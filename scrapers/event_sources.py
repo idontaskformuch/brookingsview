@@ -25,11 +25,14 @@ silently reintroduce either.
 """
 from __future__ import annotations
 
+import html as _html
+import json
 import re
 import time
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Callable
+from urllib.parse import parse_qs, urlparse
 from zoneinfo import ZoneInfo
 
 from db.db import content_hash
@@ -139,7 +142,101 @@ EMPTY_BODY_PREFIX = "warning: empty response body: "  # + ", "-joined source nam
 
 class EmptyBody(Exception):
     """A feed answered 200 with an empty body. Transient: scrapers/parsers/events.py skips the source (its rows stay as they are) and records
-    the name in scrape_runs.docs_last_error, where ops.ical-empty (scripts/check_freshness.py) opens an issue when it lasts > 3 days."""
+    the name in scrape_runs.docs_last_error, where ops.ical-empty (scripts/check_freshness.py) opens an issue when it lasts > 3 days.
+    `fallback`: the JSON-LD page read instead (source config jsonld_fallback_url, owner 2026-12-01), marked with JSONLD_MARKER; the
+    parser then reads its rows from that page, and the feed still counts as empty for ops.ical-empty."""
+
+    def __init__(self, name, fallback: bytes | None = None):
+        super().__init__(name)
+        self.fallback = fallback
+
+
+# Visit Brookings (owner 2026-12-01): ?ical=1 answered 200 with an empty body 26-28 Nov. Then, and only then, the events come from the
+# schema.org Event JSON-LD on the listing's page 1 (jsonld_fallback_url). Same host as the feed; never a /page/ address or ?eventDate=/
+# ?paged= (robots.txt disallows them); PoliteFetcher keeps the Crawl-delay. Deterministic parsing only: /events/ is llm_excluded.
+JSONLD_MARKER = b"--JSONLD-FALLBACK--\n"
+_LD_JSON = re.compile(rb'<script[^>]+type="application/ld\+json"[^>]*>(.*?)</script>', re.S | re.I)
+
+
+def _fallback_ok(url: str | None, feed_url: str) -> bool:
+    if not url:
+        return False
+    u, f = urlparse(url), urlparse(feed_url)
+    q = parse_qs(u.query)
+    return (u.scheme == "https" and u.netloc.lower() == f.netloc.lower() and "/page/" not in u.path
+            and not any(k in q for k in ("eventDate", "paged")))
+
+
+_OCCURRENCE_TAIL = re.compile(r"/\d{4}-\d{2}-\d{2}/(?:\d+/)?$")
+
+
+def occurrence_url(url: str) -> str:
+    """The event's url without a trailing occurrence date ("/event/x/2026-12-05/" and "/event/x/2026-12-05/2/" -> "/event/x/"): the feed
+    and the page do not always name an occurrence the same way; the identity key holds the day separately."""
+    return _OCCURRENCE_TAIL.sub("/", url)
+
+
+def html_text(value) -> str:
+    """A JSON-LD text field as plain text: entities decoded, tags dropped, spaces collapsed."""
+    text = re.sub(r"<[^>]+>", " ", _html.unescape(str(value or "")))
+    return re.sub(r"\s+", " ", _html.unescape(text)).strip()
+
+
+def _jsonld_nodes(page: bytes) -> list[dict]:
+    out: list[dict] = []
+    for block in _LD_JSON.findall(page):
+        try:
+            data = json.loads(block)
+        except ValueError:
+            continue
+        items = data if isinstance(data, list) else data.get("@graph", [data]) if isinstance(data, dict) else []
+        out += [n for n in items if isinstance(n, dict)]
+    return out
+
+
+def _jsonld_time(value, tzname: str) -> str | None:
+    try:
+        dt = datetime.fromisoformat(str(value))
+    except (TypeError, ValueError):
+        return None
+    return _to_iso(dt, tzname)
+
+
+def events_from_jsonld_nodes(source_name: str, nodes: list[dict], tzname: str) -> list[dict]:
+    """Event nodes -> events rows in the iCal path's shape. A node without a name or a start is skipped. Identity: the event's own
+    URL + start day ("jsonld:<url>#<YYYY-MM-DD>"); EventsParser.before_upsert gives a row the feed's identity when one exists."""
+    records = []
+    seen: set[tuple] = set()   # The Events Calendar lists some events in both of its ld+json blocks: one row per (url, start)
+    for n in nodes:
+        if n.get("@type") != "Event":
+            continue
+        if (n.get("url"), n.get("startDate")) in seen:
+            continue
+        seen.add((n.get("url"), n.get("startDate")))
+        title, starts_at = html_text(n.get("name")), _jsonld_time(n.get("startDate"), tzname)
+        url = str(n.get("url") or "").strip() or None
+        if not title or not starts_at or is_suspicious(title):
+            continue
+        loc = n.get("location") if isinstance(n.get("location"), dict) else {}
+        addr = loc.get("address") if isinstance(loc.get("address"), dict) else {}
+        parts = [loc.get("name"), addr.get("streetAddress"), addr.get("addressLocality"), addr.get("addressRegion"),
+                 addr.get("postalCode"), addr.get("addressCountry")]
+        venue = ", ".join(html_text(p) for p in parts if p and str(p).strip()) or None
+        if venue and is_suspicious(venue):
+            venue = None
+        description = html_text(n.get("description")) or None
+        uid = f"jsonld:{url}#{str(n.get('startDate'))[:10]}"
+        records.append({
+            "title": title, "starts_at": starts_at, "ends_at": _jsonld_time(n.get("endDate"), tzname), "venue": venue,
+            "source": source_name, "url": url,
+            "raw_data": {"uid": uid, "description": None if is_suspicious(description) else description, "via": "jsonld"},
+            "content_hash": content_hash("events", source_name, uid),
+        })
+    return records
+
+
+def parse_events_jsonld(source_name: str, page: bytes, tzname: str) -> list[dict]:
+    return events_from_jsonld_nodes(source_name, _jsonld_nodes(page), tzname)
 
 
 def _fetch_ical(source_cfg: dict, headers: dict) -> bytes | None:
@@ -151,7 +248,16 @@ def _fetch_ical(source_cfg: dict, headers: dict) -> bytes | None:
         # 2026-11-26 (Thanksgiving) the Visit Brookings feed answered 200 with an empty body. Transient: no blob, so the source is skipped
         # like a failed fetch and its rows stay as they are, instead of "kunde inte tolka ICS: Found no components ...".
         print(f"    [events:{source_cfg.get('name')}] warning: empty response body -- hoppar över, provas igen nästa körning")
-        raise EmptyBody(source_cfg.get("name"))
+        fallback = None
+        alt = source_cfg.get("jsonld_fallback_url")
+        if alt and not _fallback_ok(alt, url):
+            print(f"    [events:{source_cfg.get('name')}] jsonld_fallback_url {alt!r} refused (other host, /page/ or ?eventDate=/?paged=)")
+        elif alt:
+            page = _get(_fetcher(source_cfg, headers), source_cfg, alt)
+            if page and page.strip():
+                print(f"    [events:{source_cfg.get('name')}] reads the JSON-LD on {alt} instead (owner 2026-12-01)")
+                fallback = JSONLD_MARKER + page
+        raise EmptyBody(source_cfg.get("name"), fallback)
     return body
 
 
@@ -168,6 +274,8 @@ def _categories(component) -> list[str]:
 
 
 def _parse_ical(source_name: str, ics_bytes: bytes, tzname: str) -> list[dict]:
+    if ics_bytes.startswith(JSONLD_MARKER):   # the feed was empty; _fetch_ical read the JSON-LD page instead
+        return parse_events_jsonld(source_name, ics_bytes[len(JSONLD_MARKER):], tzname)
     try:
         from icalendar import Calendar
     except ImportError:

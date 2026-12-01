@@ -34,7 +34,7 @@ from __future__ import annotations
 import os
 
 from scrapers.base_parser import BaseParser, FetchResult
-from scrapers.event_sources import EMPTY_BODY_PREFIX, EVENT_SOURCE_KINDS, EmptyBody
+from scrapers.event_sources import EMPTY_BODY_PREFIX, EVENT_SOURCE_KINDS, EmptyBody, occurrence_url
 from scrapers.user_agent import user_agent
 
 _INERT_KINDS = {
@@ -89,8 +89,10 @@ class EventsParser(BaseParser):
 
             try:
                 blob = source_kind.fetch(src, self._headers())
-            except EmptyBody:  # already printed; recorded on the run for ops.ical-empty
+            except EmptyBody as exc:  # already printed; recorded on the run for ops.ical-empty
                 empty.append(name)
+                if exc.fallback:  # the JSON-LD page read instead (jsonld_fallback_url): its rows, the feed still counts as empty
+                    blobs[name] = exc.fallback
                 continue
             except Exception as exc:  # noqa: BLE001 — en trasig delkälla ska inte fälla de andra
                 print(f"    [events:{name}] fel vid hämtning: {exc}")
@@ -134,3 +136,45 @@ class EventsParser(BaseParser):
                 continue
             out.extend(source_kind.parse(name, blob, self.cfg["timezone"]))
         return out
+
+    def before_upsert(self, conn, records: list[dict]) -> list[dict]:
+        """One identity per event for a source with jsonld_fallback_url (owner 2026-12-01): the feed's rows are keyed on the feed's uid,
+        the page's on "jsonld:<url>#<day>". A record whose (url, local day) already has a stored row with ANOTHER identity takes that
+        row's content_hash and uid (its own uid kept as page_uid / feed_uid), so the page never adds a second row for a feed event and the
+        feed, once back, updates the page's row instead of adding one. A record whose own hash is already stored for that key is left
+        as it is (the source's older duplicates are not merged here)."""
+        from datetime import date, datetime, timedelta
+        from zoneinfo import ZoneInfo
+        names = {s.get("name") for s in self.source_cfg.get("sources", []) if s.get("jsonld_fallback_url")}
+        tz = ZoneInfo(self.cfg["timezone"])
+
+        def local_day(value) -> date:
+            if isinstance(value, date) and not isinstance(value, datetime):
+                return value
+            dt = value if isinstance(value, datetime) else datetime.fromisoformat(str(value))
+            return dt.astimezone(tz).date()
+
+        for name in names:
+            mine = [r for r in records if r.get("source") == name and r.get("url") and r.get("starts_at")]
+            if not mine:
+                continue
+            days = [local_day(r["starts_at"]) for r in mine]
+            rows = conn.execute(
+                "SELECT url, starts_at, content_hash, raw_data->>'uid' FROM events WHERE town_id = %s AND source = %s "
+                "AND url IS NOT NULL AND starts_at >= %s AND starts_at < %s ORDER BY id",
+                (self.town_id, name, min(days) - timedelta(days=1), max(days) + timedelta(days=2)),
+            ).fetchall()
+            stored: dict[tuple, list[tuple[str, str]]] = {}
+            for url, starts, chash, uid in rows:
+                if starts is not None:
+                    stored.setdefault((occurrence_url(url), local_day(starts)), []).append((chash, uid))
+            for r in mine:
+                key = (occurrence_url(r["url"]), local_day(r["starts_at"]))
+                have = stored.get(key)
+                if not have or r["content_hash"] in {h for h, _ in have}:
+                    continue
+                chash, uid = have[0]
+                own = r["raw_data"].get("uid")
+                r["raw_data"] = {**r["raw_data"], "uid": uid, ("page_uid" if r["raw_data"].get("via") == "jsonld" else "feed_uid"): own}
+                r["content_hash"] = chash
+        return records

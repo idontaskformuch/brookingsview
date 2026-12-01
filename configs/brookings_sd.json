@@ -307,6 +307,8 @@
           "name": "chamber",
           "kind": "ical",
           "url": "https://visitbrookingssd.com/events/?ical=1",
+          "jsonld_fallback_url": "https://visitbrookingssd.com/events/",
+          "_fallback_note": "Owner 2026-12-01: ?ical=1 answered 200 with an empty body 26-28 Nov. Only then the schema.org Event JSON-LD on page 1 of /events/ is read (scrapers/event_sources.py, deterministic: /events/ is llm_excluded, robots.txt GPTBot Disallow /events/). Never /page/ or ?eventDate=/?paged=; Crawl-delay 2 via PoliteFetcher. Same source name, same links.",
           "_note": "BEKRÄFTAD live 2026-08-11: robots.txt på visitbrookingssd.com (User-agent: *) nekar bara /events/*/page/ och ?eventDate=/?paged= (med Crawl-delay: 2, respekteras via samma refresh_minutes-spärr som övriga källor) -- ?ical=1 är INTE blockerat. 200 OK, Content-Type text/calendar, riktig The Events Calendar-export (ECPv6.16.3) med korrekt VTIMEZONE (America/Chicago). 30 riktiga events manuellt genomlästa (Farmers Market, Downtown @ Sundown, Trivia Tuesday, Fine Art Exhibition m.fl.) -- inget overifierat/icke-publikt brus hittat, ingen filtrering behövdes (till skillnad från SDSU-kalendern). source='chamber' på varje rad ger frontend en tydlig tagg skild från SDSU-innehållet, se events.astro."
         },
         {

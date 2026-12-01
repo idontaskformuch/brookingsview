@@ -140,6 +140,10 @@ def run_source(conn, cfg: dict, source_key: str, source_cfg: dict) -> None:
                 conn, town_id, source_key, fetched.url, fetched.raw, fetched.content_type
             )
         records = parser.parse(fetched)
+        # Optional per-parser step before the rows are written (events: one identity per event across a feed and its JSON-LD fallback).
+        prepare = getattr(parser, "before_upsert", None)
+        if prepare is not None:
+            records = prepare(conn, records)
         new = db.upsert_records(conn, parser.table, town_id, records, snapshot_id,
                                  conflict_columns=parser.conflict_columns,
                                  update_columns=parser.update_columns,
