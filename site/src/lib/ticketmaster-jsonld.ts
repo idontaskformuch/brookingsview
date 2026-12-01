@@ -57,7 +57,10 @@ export function buildTicketmasterEventJsonLd(
 
   // Offers only with a price AND Discovery's public on-sale date (validFrom); without that date no offers (owner 2026-11-26).
   const offers = offerField({ price: e.priceMin, currency: e.priceCurrency ?? (e.priceMin != null ? 'USD' : null), validFrom: e.onSaleFrom, url: ticketUrl });
-  const organizer = organizerField(e.promoterName);
+  // Owner 2026-12-01: an organizer without a url is left out (Search Console "Missing field 'url' (in 'organizer')"); Discovery's
+  // promoter has a name only, so today no Ticketmaster Event carries an organizer.
+  const named = organizerField(e.promoterName);
+  const organizer = named && named.url ? named : undefined;
   const description = placeDescription(e.title, e.venueName, e.venueCity);
 
   // Performer (Search Console, owner 2026-11-18: only from the source's own fields): Discovery's attractions are the acts for music and

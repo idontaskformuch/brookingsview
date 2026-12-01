@@ -120,10 +120,10 @@ describe('buildTicketmasterEventJsonLd', () => {
     expect(buildTicketmasterEventJsonLd(joe(), CANONICAL)?.description).toBe('Joe Torry at Denver Improv.');
   });
 
-  // Real row: rZ7HnEZ1Af8f17 "Chibs" at Club Vinyl, Discovery promoter "INSOMNIAC PRESENTS".
-  it('organizer only when Discovery names a promoter, never a placeholder', () => {
-    expect(buildTicketmasterEventJsonLd(joe({ promoterName: 'INSOMNIAC PRESENTS' }), CANONICAL)?.organizer)
-      .toEqual({ '@type': 'Organization', name: 'INSOMNIAC PRESENTS' });
+  // Real row: rZ7HnEZ1Af8f17 "Chibs" at Club Vinyl, Discovery promoter "INSOMNIAC PRESENTS". Owner 2026-12-01: Search Console wants
+  // organizer.url and Discovery's promoter has a name only, so an organizer without a url is left out entirely.
+  it('no organizer when the promoter has no url (Discovery never gives one), and never a placeholder', () => {
+    expect(buildTicketmasterEventJsonLd(joe({ promoterName: 'INSOMNIAC PRESENTS' }), CANONICAL)).not.toHaveProperty('organizer');
     // the same build's placeholder values: the venue itself, or nobody
     for (const p of ['PROMOTED BY VENUE', 'MISCELLANEOUS PROMOTER', null]) {
       expect(buildTicketmasterEventJsonLd(joe({ promoterName: p }), CANONICAL)?.organizer).toBeUndefined();
