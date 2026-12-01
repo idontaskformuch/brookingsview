@@ -83,6 +83,12 @@ export async function locateVisitor(postcode: string, fetchFn: FetchFn = (u, i) 
   }
 }
 
+/** A card's point from its data-lat/data-lon; both must be finite numbers, else no point (owner 2026-12-01: such a card sorts last). */
+export function cardPoint(d: { lat?: string; lon?: string }): { lat: number | null; lon: number | null } {
+  const lat = d.lat ? Number(d.lat) : NaN, lon = d.lon ? Number(d.lon) : NaN;
+  return Number.isFinite(lat) && Number.isFinite(lon) ? { lat, lon } : { lat: null, lon: null };
+}
+
 const fmtDistance = (km: number) => `${(km / 1.609).toFixed(km < 16 ? 1 : 0)} mi`;
 
 export function init(doc: Document = document): void {
@@ -122,8 +128,7 @@ export function init(doc: Document = document): void {
       const cards = byName.get(l) ?? [];
       cards.forEach((c) => c.querySelector('[data-help-distance]')?.remove());
       if (from) {
-        const num = (v?: string) => (v ? Number(v) : null);
-        const pts = cards.map((c) => ({ c, lat: num(c.dataset.lat), lon: num(c.dataset.lon) }));
+        const pts = cards.map((c) => ({ c, ...cardPoint(c.dataset) }));
         const sorted = sortByDistance(pts, from);
         for (const p of sorted) {
           if (p.lat == null || p.lon == null) continue;

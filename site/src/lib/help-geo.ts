@@ -16,7 +16,9 @@ export function distanceKm(a: { lat: number; lon: number }, b: { lat: number; lo
 }
 /** Nearest first; a point without coordinates goes last, in its old order. Used by the browser after a postcodes.io lookup. */
 export function sortByDistance<T extends { lat: number | null; lon: number | null }>(items: T[], from: { lat: number; lon: number }): T[] {
-  const d = (i: T) => (i.lat == null || i.lon == null ? Infinity : distanceKm(from, { lat: i.lat, lon: i.lon }));
+  // No point (null, or not a finite number) = Infinity: always after every card with one, in its old order.
+  const d = (i: T) => (i.lat == null || i.lon == null || !Number.isFinite(i.lat) || !Number.isFinite(i.lon) ? Infinity
+    : distanceKm(from, { lat: i.lat, lon: i.lon }));
   return items.map((it, i) => ({ it, i, d: d(it) })).sort((a, b) => a.d - b.d || a.i - b.i).map((x) => x.it);
 }
 /** Fallback when the lookup fails: the order (indices) with the visitor's own outcode first, then the same postcode area letters. */

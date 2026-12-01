@@ -18,3 +18,24 @@ describe('locateVisitor', () => {
     expect(await locateVisitor('G51 1QH', async () => { throw new Error('offline'); })).toBeNull();
   });
 });
+
+// Owner 2026-12-01: a card without lat/lon is sorted last, never first. Coordinates are live (scrapers/help_geocode.py, 2026-11-28):
+// glasgow 295 Ibrox 55.849929,-4.300626 and 300 Bridgeton 55.848448,-4.219879; the visitor stands at G51 1QH (Ibrox's postcode).
+describe('cards without coordinates sort last', () => {
+  it('reads a card point from its data attributes; empty, missing or non-numeric is no point', async () => {
+    const { cardPoint } = await import('./help-page');
+    expect(cardPoint({ lat: '55.849929', lon: '-4.300626' })).toEqual({ lat: 55.849929, lon: -4.300626 });
+    for (const d of [{ lat: '', lon: '' }, {}, { lat: 'NaN', lon: '-4.2' }, { lat: '55.8' }]) expect(cardPoint(d)).toEqual({ lat: null, lon: null });
+  });
+  it('nearest first, every card without a point after every card with one (whatever the order in)', async () => {
+    const { cardPoint } = await import('./help-page');
+    const { sortByDistance } = await import('../help-geo');
+    const cards = [
+      { key: 'no-point-1', ...cardPoint({ lat: '', lon: '' }) },                  // changed: Penilee (296) without its coordinates
+      { key: 'bridgeton', ...cardPoint({ lat: '55.848448', lon: '-4.219879' }) },
+      { key: 'no-point-2', ...cardPoint({ lat: 'x', lon: 'y' }) },                // changed: a broken attribute
+      { key: 'ibrox', ...cardPoint({ lat: '55.849929', lon: '-4.300626' }) },
+    ];
+    expect(sortByDistance(cards, { lat: 55.849929, lon: -4.300626 }).map((c) => c.key)).toEqual(['ibrox', 'bridgeton', 'no-point-1', 'no-point-2']);
+  });
+});
