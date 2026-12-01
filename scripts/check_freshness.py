@@ -225,6 +225,32 @@ def unconfirmed_hours(path: Path = HOURS_SCOPE_TS) -> set[tuple[str, str]]:
     return out
 
 
+HOURS_LINK_ONLY_TS = ROOT / "site" / "src" / "lib" / "hours-link-only.ts"
+
+
+def hours_link_only(path: Path = HOURS_LINK_ONLY_TS) -> set[tuple[str, str]]:
+    """(town_id, slug) of every place in HOURS_LINK_ONLY (site/src/lib/hours-link-only.ts, the one list): the site never shows their
+    hours, only a link to the place's own page, so their age is not a re-verification problem (owner 2026-12-01, the SDSU museums)."""
+    text = path.read_text(encoding="utf-8")
+    block = text[text.index("export const HOURS_LINK_ONLY"):]
+    block = block[:block.index("\n};")]
+    out: set[tuple[str, str]] = set()
+    town = None
+    for line in block.splitlines()[1:]:
+        m_town = re.match(r"^  ([a-z_]+): \{", line)
+        m_slug = re.match(r"^    '([a-z0-9-]+)':", line)
+        if m_town:
+            town = m_town.group(1)
+        elif m_slug and town:
+            out.add((town, m_slug.group(1)))
+    return out
+
+
+def hours_skip() -> set[tuple[str, str]]:
+    """Places the hours checks leave out: hours the site hides as unconfirmed, and link-only hours."""
+    return unconfirmed_hours() | hours_link_only()
+
+
 def hours_findings(rows: list[tuple], today: date, skip: set[tuple[str, str]] | None = None) -> list[dict]:
     """rows: (town_id, slug, verified_date, verification_method) of every place with opening hours (hours_structured or place_hours rows).
     A finding per place whose verified_date is missing or more than HOURS_WARN_DAYS before today, except the (town, slug) in `skip`
@@ -360,12 +386,12 @@ def collect(conn, now: datetime, only: set[str], today: date) -> tuple[list[dict
                                  "OR EXISTS (SELECT 1 FROM place_hours ph WHERE ph.place_id = p.id) ORDER BY town_id, slug").fetchall()
     if "hours" in only:
         rows = hour_rows
-        h = hours_findings(rows, today, unconfirmed_hours())
+        h = hours_findings(rows, today, hours_skip())
         lines.append(f"  [freshness] hours: {len(h)} of {len(rows)} place(s) with hours verified more than {HOURS_WARN_DAYS} days ago or never"
                      + "".join(f"\n    {f['town']}: {f['message'].split(';')[0]}" for f in h))
         findings += h
     if "manualexpiry" in only:
-        m = manual_expiry_findings(hour_rows, today, unconfirmed_hours())
+        m = manual_expiry_findings(hour_rows, today, hours_skip())
         lines.append(f"  [freshness] manualexpiry: {len(m)} hand-entered place(s) hidden on the site within {MANUAL_EXPIRY_DAYS} days or already"
                      + "".join(f"\n    {f['town']}: {f['path'].rsplit('/', 1)[-1]}" for f in m))
         findings += m

@@ -19,7 +19,34 @@ const museum = {
   website: 'https://prairieplay.org/',
 };
 
+// Owner order 2026-12-01 (issue #21): brookings_sd places 219 and 220 as they stand in the live DB that day (hours_structured
+// set; shortened here to a marker, the field the test changes is only whether it is null).
+const artMuseum = {
+  slug: 'south-dakota-art-museum',
+  hours_text: 'Mon-Fri 10 a.m.-5 p.m.; Sat 10 a.m.-4 p.m.; Sun noon-4 p.m. Closed Sundays January-March and on all state holidays.',
+  hours_structured: { present: true },
+  source_url: 'https://www.sdstate.edu/south-dakota-art-museum/visit-sdam',
+  website: 'https://www.sdstate.edu/south-dakota-art-museum',
+};
+const agMuseum = {
+  slug: 'south-dakota-agricultural-heritage-museum',
+  hours_text: 'Mon-Sat 10 a.m.-5 p.m.; Sun 1-5 p.m. Closed Sundays January-March.',
+  hours_structured: { present: true },
+  source_url: 'https://sdstate.edu/south-dakota-agricultural-heritage-museum/visit-ag-museum',
+  website: 'https://www.sdstate.edu/south-dakota-agricultural-heritage-museum',
+};
+
 describe('applyHoursLinkOnly', () => {
+  it('drops our own hours (text and structure, so no open/closed pill) for both SDSU museums and links to their visit pages', () => {
+    const art = applyHoursLinkOnly('brookings_sd', artMuseum);
+    expect([art.hours_text, art.hours_structured]).toEqual([null, null]);
+    expect(art.hours_link).toEqual({ label: "Hours on the South Dakota Art Museum's website", url: artMuseum.source_url });
+    const ag = applyHoursLinkOnly('brookings_sd', agMuseum);
+    expect([ag.hours_text, ag.hours_structured]).toEqual([null, null]);
+    expect(ag.hours_link).toEqual({ label: "Hours on the Agricultural Heritage Museum's website", url: agMuseum.source_url });
+    expect(hoursLinkOnlySlugs('brookings_sd')).toEqual(expect.arrayContaining([artMuseum.slug, agMuseum.slug]));
+  });
+
   it('drops our own wording for McCrory Gardens and links to its plan-your-visit page', () => {
     const f = applyHoursLinkOnly('brookings_sd', mccrory);
     expect(f.hours_text).toBeNull();

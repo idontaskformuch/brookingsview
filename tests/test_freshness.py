@@ -453,3 +453,19 @@ def test_only_manual_rows_and_already_hidden_rows_say_so():
 def test_manual_rows_hidden_as_unconfirmed_are_skipped():
     auditorium = ("broomfield_co", "broomfield-auditorium", date(2026, 9, 13), "manual")
     assert cf.manual_expiry_findings([auditorium], date(2026, 11, 25), cf.unconfirmed_hours()) == []
+
+
+def test_link_only_places_are_skipped_by_both_hours_checks():
+    # Owner 2026-12-01 (issue #21): the SDSU museums show only a link to their own page (site/src/lib/hours-link-only.ts), so neither
+    # hours check reports them. Real rows: brookings_sd places 219 and 220, manual, verified 2026-10-23 (the site would hide them 2026-12-08).
+    museums = [("brookings_sd", "south-dakota-art-museum", date(2026, 10, 23), "manual"),
+               ("brookings_sd", "south-dakota-agricultural-heritage-museum", date(2026, 10, 23), "manual")]
+    link_only = cf.hours_link_only()
+    assert {("brookings_sd", "mccrory-gardens"), ("brookings_sd", "childrens-museum-of-south-dakota"),
+            *[(t, s) for t, s, _, _ in museums]} == link_only
+    assert len(cf.manual_expiry_findings(museums, date(2026, 12, 1))) == 2                 # without the skip: two findings
+    assert cf.manual_expiry_findings(museums, date(2026, 12, 1), cf.hours_skip()) == []
+    assert cf.hours_findings(museums, date(2026, 12, 1), cf.hours_skip()) == []
+    assert cf.manual_expiry_findings([LIBRARY], date(2026, 12, 1), cf.hours_skip()) != []  # the library is not link-only
+    src = Path(cf.__file__).read_text(encoding="utf-8")
+    assert "hours_findings(rows, today, hours_skip())" in src and "manual_expiry_findings(hour_rows, today, hours_skip())" in src

@@ -1,11 +1,15 @@
 /** Places whose hours we do not state in our own words: the page shows a link to the place's own hours page instead, with no
  *  open/closed pill (owner order 2026-11-25, punkt 3). Both sources disallow AI crawlers (llm_excluded), so their text is not
  *  read or rephrased here; the link goes to the row's own source_url, else its website.
- *  Rows: brookings_sd places 107 (mccrory-gardens) and 238 (childrens-museum-of-south-dakota). */
+ *  Rows: brookings_sd places 107 (mccrory-gardens) and 238 (childrens-museum-of-south-dakota); 219 (south-dakota-art-museum) and
+ *  220 (south-dakota-agricultural-heritage-museum) added 2026-12-01 (owner, issue #21: sdstate.edu is llm_excluded and the
+ *  deterministic reader cannot read their hours block). scripts/check_freshness.py reads this list too: no hours alerts for these. */
 export const HOURS_LINK_ONLY: Record<string, Record<string, string>> = {
   brookings_sd: {
     'mccrory-gardens': "Hours on McCrory Gardens' website",
     'childrens-museum-of-south-dakota': "Hours on the Children's Museum's website",
+    'south-dakota-art-museum': "Hours on the South Dakota Art Museum's website",
+    'south-dakota-agricultural-heritage-museum': "Hours on the Agricultural Heritage Museum's website",
   },
 };
 
