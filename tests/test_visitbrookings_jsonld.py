@@ -1,7 +1,8 @@
 """Visit Brookings ("chamber") JSON-LD fallback (owner 2026-12-01): when ?ical=1 answers 200 with an empty body (26-28 Nov), the events
 come from schema.org Event JSON-LD on /events/ page 1 instead; deterministic parsing only. visitbrookingssd.com/events/ is llm_excluded
-(robots.txt: GPTBot Disallow /events/), so these tests never spell out a title or place from the page: expected values are read from
-the saved page by the test itself (tests/fixtures/visitbrookings_events_2026-12-01.html, fetched once through PoliteFetcher)."""
+(robots.txt: GPTBot Disallow /events/) and this repo is public, so the fixture is SYNTHETIC (owner 2026-12-01): invented titles and
+places in the page's structure (tests/fixtures/visitbrookings_events_synthetic.html; two ld+json blocks, the second repeating some
+events, entity-escaped names, partial addresses, plain and dated urls). Expected values are still read from the fixture by the test."""
 from __future__ import annotations
 
 import copy
@@ -17,7 +18,7 @@ from scrapers.parsers.events import EventsParser
 from scrapers.polite_fetch import Fetched
 from db.db import content_hash
 
-PAGE = (Path(__file__).resolve().parent / "fixtures" / "visitbrookings_events_2026-12-01.html").read_bytes()
+PAGE = (Path(__file__).resolve().parent / "fixtures" / "visitbrookings_events_synthetic.html").read_bytes()
 TZ = "America/Chicago"
 ICAL = "https://visitbrookingssd.com/events/?ical=1"
 FALLBACK = "https://visitbrookingssd.com/events/"
@@ -47,7 +48,8 @@ def distinct_events() -> list[dict]:
 def test_every_event_on_the_page_becomes_one_row_with_the_pages_own_fields():
     nodes = distinct_events()
     recs = es.parse_events_jsonld("chamber", PAGE, TZ)
-    assert len(page_events()) == 105 and len(nodes) == 73 and len(recs) == len(nodes)
+    assert len(page_events()) == 12 and len(nodes) == 9 and len(recs) == len(nodes)
+    assert recs[0]["title"] == "SYNTHETIC Concert & Choir" and recs[1]["title"] == "SYNTHETIC Market – Winter"
     for n, r in zip(nodes, recs):
         assert r["source"] == "chamber" and r["url"] == n["url"] and r["url"].startswith("https://visitbrookingssd.com/event/")
         assert datetime.fromisoformat(r["starts_at"]) == datetime.fromisoformat(n["startDate"])
@@ -98,7 +100,7 @@ def test_empty_feed_reads_page_one_and_still_counts_as_empty(monkeypatch):
         es._fetch_ical(SOURCE, {"User-Agent": "ViewMediaBot (+https://brookingsview.com/contact)"})
     assert f.calls == [ICAL, FALLBACK]
     assert got.value.fallback is not None and got.value.fallback.startswith(es.JSONLD_MARKER)
-    assert len(es._parse_ical("chamber", got.value.fallback, TZ)) == 73
+    assert len(es._parse_ical("chamber", got.value.fallback, TZ)) == 9
 
 
 def test_a_feed_with_content_never_touches_the_page(monkeypatch):
@@ -128,7 +130,7 @@ def test_events_parser_keeps_the_fallback_rows_and_reports_the_empty_feed(monkey
     p = EventsParser({"town_id": "brookings_sd", "timezone": TZ}, {"sources": [SOURCE]})
     fetched = p.fetch()
     assert fetched.docs_last_error == f"{es.EMPTY_BODY_PREFIX}chamber"
-    assert len(p.parse(fetched)) == 73
+    assert len(p.parse(fetched)) == 9
 
 
 # --- one identity per event across the feed and the page (no duplicate rows when the feed comes back) ---------------------------
