@@ -424,3 +424,32 @@ def test_the_register_workflow_runs_the_cut_off_check_and_has_the_alert_webhook(
     wf = (Path(__file__).resolve().parent.parent / ".github" / "workflows" / "evening-register.yml").read_text(encoding="utf-8")
     assert "python -m scripts.check_freshness --only registercut" in wf
     assert "ALERT_WEBHOOK: ${{ secrets.ALERT_WEBHOOK }}" in wf and "issues: write" in wf
+
+
+# ---------------------------------------------------------------- manual hours about to be hidden (owner 2026-12-01, issue #21)
+# Real row: brookings_sd/public-library, verification_method 'manual', verified 2026-10-23 (no job re-reads a manual row; the site hides
+# hours from day 46, 2026-12-08). One issue per town, from 14 days before the site hides them.
+LIBRARY = ("brookings_sd", "public-library", date(2026, 10, 23), "manual")
+
+
+def test_manual_hours_hidden_within_14_days_is_a_finding():
+    assert cf.MANUAL_EXPIRY_DAYS == 14
+    assert cf.manual_expiry_findings([LIBRARY], date(2026, 11, 23)) == []            # hidden 2026-12-08: 15 days away
+    found = cf.manual_expiry_findings([LIBRARY], date(2026, 11, 24))                  # 14 days away
+    assert [(f["check"], f["town"], f["pattern"], f["path"]) for f in found] == [
+        ("ops.hours-manual-expiring", "brookings_sd", "hours-manual", "/brookings_sd/hours-manual/public-library")]
+    assert "hidden on the site from 2026-12-08 (in 14 days)" in found[0]["message"] and "re-verify by hand" in found[0]["message"]
+    assert cf.CHECK_ID["manualexpiry"] == "ops.hours-manual-expiring"
+
+
+def test_only_manual_rows_and_already_hidden_rows_say_so():
+    # The same row with the one changed field marked: verification_method facility_catalog (a job re-reads it): no finding here.
+    assert cf.manual_expiry_findings([(*LIBRARY[:3], "facility_catalog")], date(2026, 12, 1)) == []
+    # past day 45 the hours are already hidden: still a finding, worded as hidden
+    found = cf.manual_expiry_findings([LIBRARY], date(2026, 12, 9))
+    assert len(found) == 1 and "hidden on the site since 2026-12-08" in found[0]["message"]
+
+
+def test_manual_rows_hidden_as_unconfirmed_are_skipped():
+    auditorium = ("broomfield_co", "broomfield-auditorium", date(2026, 9, 13), "manual")
+    assert cf.manual_expiry_findings([auditorium], date(2026, 11, 25), cf.unconfirmed_hours()) == []

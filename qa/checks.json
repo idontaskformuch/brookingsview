@@ -137,6 +137,11 @@
       "born_from": "2026-11-25 run 45701360375: glasgow/swg3's model reply was cut off at max_tokens 8000 (the page lists a year of shows); the annotation pointed only to '.github#28' (GitHub's location for a ::warning:: without a file, no issue) and the alert was never sent (ALERT_WEBHOOK missing in evening-register.yml). Owner 2026-11-26: never raise max_tokens again, crop the page / send it in parts, and let the alert point to an issue that exists. Regression fixtures: tests/fixtures/evening_register/swg3-events-2026-11-26.html (test_swg3_* in tests/test_evening_register.py) and the registercut tests in tests/test_freshness.py.",
       "what": "a venue whose latest evening-register check had a model reply cut off at max_tokens (one issue per venue; the refresh run's alert links to it)"
     },
+    "ops.hours-manual-expiring": {
+      "severity": "hard",
+      "born_from": "Issue #21 (2026-11-28, ops.hours-verified, 4 Brookings places): the four rows have verification_method 'manual' and no job re-reads a manual row (REVERIFIERS covers Glasgow Life only; the monthly catalog confirms a manual row only when it parses the same week, and runs in the first week of a month), so the 35-day warning would have been followed by the hours vanishing from the site on 2026-12-08. Owner 2026-12-01: an issue when a manual row is hidden within 14 days. Regression fixture: tests/test_freshness.py 'manual' tests (real row brookings_sd/public-library, manual, verified 2026-10-23), fail before the fix.",
+      "what": "a place whose opening hours were entered by hand (verification_method manual) and that the site hides within 14 days (day 46 after verified_date), or already hides; one issue per town"
+    },
     "ops.hours-verified": {
       "severity": "hard",
       "born_from": "Owner 2026-11-25: Glasgow's 12 places were verified 2026-10-23 and would have lost their hours on the site on 2026-12-07 (45-day limit) with nothing watching; the monthly facility-hours re-verification can be missed. scripts/check_freshness.py (GitHub's own schedule) opens an issue when a place's verified_date is older than 35 days. Regression fixture: tests/test_freshness.py 'hours' tests (brookings_sd/city-hall verified 2026-10-15, glasgow/the-mitchell-library verified 2026-11-25).",

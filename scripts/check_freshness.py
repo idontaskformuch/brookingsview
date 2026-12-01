@@ -18,6 +18,8 @@ issues are independent (qa/report.py `scope_checks`: a run of this script only e
                          alerts itself and links to this issue; it also runs this check right after itself)
   ops.hours-verified     a place with opening hours whose verified_date is older than HOURS_WARN_DAYS (35), or missing: the site hides
                          hours older than 45 days (placeStaleness.hoursDays), so a missed monthly facility-hours run shows 10 days early
+  ops.hours-manual-expiring  a place whose hours were entered by hand (verification_method 'manual': no job re-reads it) that the site
+                         hides within MANUAL_EXPIRY_DAYS (14), or already hides; one issue per town (owner 2026-12-01, issue #21)
 
 Runs on GitHub's own schedule (.github/workflows/freshness-check.yml), not from the Worker: a dead Worker must not silence its own alarm.
 The `events` table cannot show alerts liveness (rows are written only when a warning changes); hence the heartbeat table (migration 069).
@@ -55,7 +57,8 @@ ICAL_EMPTY_DAYS = 3
 ICAL_EMPTY_LOOKBACK_DAYS = 14  # runs read per town; a feed empty for the whole window reports "14.0 days"
 CHECK_ID = {"sport": "ops.sport-freshness", "sportwarn": "ops.sport-warning", "icalempty": "ops.ical-empty", "weather": "ops.weather-freshness", "alerts": "ops.alerts-freshness",
             "safety": "ops.safety-freshness", "register": "ops.evening-register-freshness", "token": "ops.token-expiry",
-            "hours": "ops.hours-verified", "registercut": "ops.evening-register-cutoff"}
+            "hours": "ops.hours-verified", "registercut": "ops.evening-register-cutoff",
+            "manualexpiry": "ops.hours-manual-expiring"}
 # Checks that only open/close an issue: the job that finds the problem already sends its own alert (scripts/refresh_evening_register.py
 # alert_cut_off), so notify() would be a second alert for the same problem.
 ISSUE_ONLY_CHECKS = {"ops.evening-register-cutoff"}
@@ -84,6 +87,11 @@ REGISTER_PATTERN = "evening-register"  # both findings of a town share it, so th
 HOURS_WARN_DAYS = 35
 HOURS_HIDDEN_DAYS = 45
 HOURS_PATTERN = "hours-verified"  # every place of a town in one issue
+# Owner 2026-12-01 (issue #21): a hand-entered row (verification_method 'manual') is re-read by no job, so the 35-day warning alone
+# leaves it to fall off the site. A separate issue from 14 days before the site hides it (day HOURS_HIDDEN_DAYS + 1).
+MANUAL_EXPIRY_DAYS = 14
+MANUAL_METHOD = "manual"
+MANUAL_PATTERN = "hours-manual"
 
 
 def is_stale(last: datetime | None, now: datetime, max_hours: float) -> bool:
@@ -236,6 +244,25 @@ def hours_findings(rows: list[tuple], today: date, skip: set[tuple[str, str]] | 
     return out
 
 
+def manual_expiry_findings(rows: list[tuple], today: date, skip: set[tuple[str, str]] | None = None) -> list[dict]:
+    """rows as hours_findings. A finding per MANUAL place whose hours the site hides within MANUAL_EXPIRY_DAYS (or already hides):
+    hidden from verified_date + HOURS_HIDDEN_DAYS + 1. Pure."""
+    out: list[dict] = []
+    for town, slug, verified, method in rows:
+        if method != MANUAL_METHOD or verified is None or (skip and (town, slug) in skip):
+            continue
+        hidden = verified + timedelta(days=HOURS_HIDDEN_DAYS + 1)
+        left = (hidden - today).days
+        if left > MANUAL_EXPIRY_DAYS:
+            continue
+        when = f"hidden on the site from {hidden.isoformat()} (in {left} days)" if left > 0 else f"hidden on the site since {hidden.isoformat()}"
+        out.append({"check": CHECK_ID["manualexpiry"], "town": town, "pattern": MANUAL_PATTERN, "path": f"/{town}/{MANUAL_PATTERN}/{slug}",
+                    "message": f"{slug}: opening hours entered by hand (verification_method manual), last verified {verified.isoformat()}; "
+                               f"{when}. No job re-reads a manual row: re-verify by hand from the source and set verified_date, "
+                               "or give the place a reader."})
+    return out
+
+
 _HINT = {"sport": " Check the brookings-sports workflow run and sport_sources_health.last_error.",
          "weather": " Check the cron-dispatcher Worker's logs (forecast fetch) and weather_snapshots.",
          "alerts": " Check the cron-dispatcher Worker's logs and dispatcher_heartbeat.last_error.",
@@ -327,13 +354,21 @@ def collect(conn, now: datetime, only: set[str], today: date) -> tuple[list[dict
             lines.append(f"  [freshness] registercut {town}: {'ISSUE' if cut else 'ok'} -- "
                          + (", ".join(f["pattern"].split("/")[-1] for f in cut) if cut else "no cut-off reply in the latest checks"))
             findings += cut
+    hour_rows = None
+    if set(only) & {"hours", "manualexpiry"}:   # one read for both checks (places with opening hours)
+        hour_rows = conn.execute("SELECT town_id, slug, verified_date, verification_method FROM places p WHERE hours_structured IS NOT NULL "
+                                 "OR EXISTS (SELECT 1 FROM place_hours ph WHERE ph.place_id = p.id) ORDER BY town_id, slug").fetchall()
     if "hours" in only:
-        rows = conn.execute("SELECT town_id, slug, verified_date, verification_method FROM places p WHERE hours_structured IS NOT NULL "
-                            "OR EXISTS (SELECT 1 FROM place_hours ph WHERE ph.place_id = p.id) ORDER BY town_id, slug").fetchall()
+        rows = hour_rows
         h = hours_findings(rows, today, unconfirmed_hours())
         lines.append(f"  [freshness] hours: {len(h)} of {len(rows)} place(s) with hours verified more than {HOURS_WARN_DAYS} days ago or never"
                      + "".join(f"\n    {f['town']}: {f['message'].split(';')[0]}" for f in h))
         findings += h
+    if "manualexpiry" in only:
+        m = manual_expiry_findings(hour_rows, today, unconfirmed_hours())
+        lines.append(f"  [freshness] manualexpiry: {len(m)} hand-entered place(s) hidden on the site within {MANUAL_EXPIRY_DAYS} days or already"
+                     + "".join(f"\n    {f['town']}: {f['path'].rsplit('/', 1)[-1]}" for f in m))
+        findings += m
     if "token" in only:
         t = token_findings(today)
         lines.append(f"  [freshness] token: {'ISSUE' if t else 'ok'} -- expires {TOKEN_EXPIRES.isoformat()}")
