@@ -86,6 +86,21 @@ def public_verdict(categories: list[int], title: str, text: str) -> tuple[bool, 
     return False, "no public category and no 'open to the public'"
 
 
+_ICS_LOCATION = re.compile(r"^LOCATION[^:\r\n]*:(.*(?:\r?\n[ \t].*)*)", re.M)
+
+
+def venue_in_broomfield(ics: str | None) -> tuple[bool, str]:
+    """Owner 2026-12-02: a chamber event is kept only when its venue is in Broomfield -- the word Broomfield in the address or town
+    of the event's own LOCATION. No LOCATION is a no (the chamber lists events across the metro area)."""
+    m = _ICS_LOCATION.search(ics or "")
+    loc = re.sub(r"\r?\n[ \t]", "", m.group(1)).replace("\\,", ",").replace("\\n", " ").strip() if m else ""
+    if not loc:
+        return False, "no venue address"
+    if re.search(r"\bbroomfield\b", loc, re.I):
+        return True, ""
+    return False, f"venue outside Broomfield ({loc[:80]})"
+
+
 def parse_gz_details(page: bytes) -> dict:
     t = page.decode("utf-8", errors="replace")
     box = re.search(r'class="[^"]*gz-event-details([^"]*)"', t)
@@ -130,6 +145,9 @@ def fetch_growthzone(source_cfg: dict, headers: dict, *, today: date | None = No
             sleep(GZ_DELAY_SECONDS)
             ics = get(f"{base}/events/ICal/{slug}.ics")
             item["ics"] = ics.decode("utf-8", errors="replace") if ics else None
+            in_town, where = venue_in_broomfield(item["ics"])
+            if not in_town:
+                item.update(keep=False, why=where)
         items.append(item)
     return json.dumps({"items": items}).encode()
 

@@ -291,8 +291,8 @@
           "name": "broomfield_chamber",
           "kind": "growthzone_public",
           "calendar_url": "https://members.broomfieldchamber.com/events/calendar/",
-          "paused": {"since": "2026-12-02", "reason": "dry run only until the owner's yes (2026-12-02)"},
-          "_note": "Owner 2026-12-02: Broomfield Area Chamber's own GrowthZone calendar, PUBLIC events only (scrapers/event_sources_html.py public_verdict: member networking, members-only, ribbon cuttings without a public part and B2B meetings are left out; default no). robots.txt (2 Dec) disallows /events/search and ?rendermode= -- neither is ever requested; the month pages, /events/details/<slug> and /events/ICal/<slug>.ics are allowed, no Crawl-delay (1 s between requests anyway). No terms published. Every row links to the chamber's own details page. Replaces the BizWest copy (chamber, blocked) declined 2026-10-08. See .claude/audit/discovery-broomfield.md."
+          "paused": {"since": "2026-12-02", "reason": "owner 2026-12-02: stays paused; take up again only if the chamber publishes a public category (dry run 2 Dec: 0 of 90 kept)"},
+          "_note": "Owner 2026-12-02: Broomfield Area Chamber's own GrowthZone calendar, PUBLIC events only (scrapers/event_sources_html.py public_verdict: member networking, members-only, ribbon cuttings without a public part and B2B meetings are left out; default no; wine tastings and other shop events are not let through). The venue must be in Broomfield (venue_in_broomfield: 'Broomfield' in the event's LOCATION, address or town). robots.txt (2 Dec) disallows /events/search and ?rendermode= -- neither is ever requested; the month pages, /events/details/<slug> and /events/ICal/<slug>.ics are allowed, no Crawl-delay (1 s between requests anyway). No terms published. Every row links to the chamber's own details page. Replaces the BizWest copy (chamber, blocked) declined 2026-10-08. See .claude/audit/discovery-broomfield.md."
         },
         {
           "name": "four_noses_broomfield",

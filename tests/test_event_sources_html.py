@@ -103,10 +103,38 @@ def test_fetch_growthzone_month_pages_details_and_ics_only_for_kept(monkeypatch)
                     "https://members.broomfieldchamber.com/events/ICal/lifewave-social-12-17-2026-28695.ics"]
     assert not any("/events/search" in u.lower() for u in urls)          # robots.txt disallows it
     assert not any("28110" in u for u in urls)                            # the slug's own date (24 Nov) is past: no request
+    # The real Lifewave Social is at Zoe's Coffee House in Westminster: public, but not in Broomfield -> left out (owner 2026-12-02).
+    life = next(i for i in json.loads(raw)["items"] if i["title"] == "Lifewave Social")
+    assert life["keep"] is False and life["why"].startswith("venue outside Broomfield (Zoe's Coffee House 11225 N Decatur St")
+    assert h.parse_growthzone("broomfield_chamber", raw, TZ) == []
+
+
+def test_growthzone_keeps_a_public_event_in_broomfield(monkeypatch):
+    """Lifewave Social with ONE changed field: the town in its LOCATION, Westminster -> Broomfield."""
+    urls: list[str] = []
+    _fake_site(monkeypatch, urls)
+    real = h._fetch
+
+    def fetch(cfg, headers):
+        get = real(cfg, headers)
+        return lambda url: (get(url) or b"").replace(b"Westminster", b"Broomfield") or None
+    monkeypatch.setattr(h, "_fetch", fetch)
+    raw = h.fetch_growthzone({"calendar_url": CAL}, {}, today=date(2026, 12, 2), sleep=lambda s: None)
     rows = h.parse_growthzone("broomfield_chamber", raw, TZ)
     assert [(r["title"], r["url"]) for r in rows] == [
         ("Lifewave Social", "https://members.broomfieldchamber.com/events/details/lifewave-social-12-17-2026-28695")]
     assert rows[0]["raw_data"]["categories"] == ["Recreation & Sports", "Member Event"] and rows[0]["raw_data"]["fees"] == "FREE"
+
+
+@pytest.mark.parametrize("ics, why", [
+    (ICS, "venue outside Broomfield (Zoe's Coffee House 11225 N Decatur St Unit 200 Westminster, CO 80234)"),
+    (ICS.replace("Westminster", "Broomfield"), ""),
+    (ICS.replace("LOCATION:Zoe's Coffee House 11225 N Decatur St Unit 200 Westminster\\, CO 80234\r\n", ""), "no venue address"),
+    (None, "no venue address"),
+])
+def test_venue_in_broomfield(ics, why):
+    """The Lifewave Social .ics as is (Westminster), with the town changed, and with no LOCATION line."""
+    assert h.venue_in_broomfield(ics) == (why == "", why)
 
 
 def test_a_search_calendar_url_is_never_fetched(monkeypatch):
