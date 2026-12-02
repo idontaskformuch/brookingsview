@@ -577,4 +577,5 @@ EVENT_SOURCE_KINDS: dict[str, EventSourceKind] = {
     "tribe_rest": EventSourceKind(fetch=_fetch_tribe_rest, parse=_parse_tribe_rest),
     # Broomfield, owner 2026-12-02 (scrapers/event_sources_html.py): chamber GrowthZone (public events only), 4 Noses, the symphony
     "growthzone_public": EventSourceKind(fetch=event_sources_html.fetch_growthzone, parse=event_sources_html.parse_growthzone),
+    "squarespace_events": EventSourceKind(fetch=event_sources_html.fetch_squarespace, parse=event_sources_html.parse_squarespace),
 }

@@ -82,6 +82,14 @@
         "default_group": "Quiz & pub nights",
         "place_slug": "the-old-man-bar",
         "_added": "owner 2026-11-13 (happy hour 3-6pm, from 15:00)"
+      },
+      {
+        "venue_id": "four-noses",
+        "name": "4 Noses Brewing",
+        "type": "brewery",
+        "url": "https://www.4nosesbrewing.com/broomfield-events",
+        "default_group": "Quiz & pub nights",
+        "_added": "owner 2026-12-02 (Broomfield taproom, 8855 W 116th Cir; also the events source four_noses_broomfield). robots.txt: AI crawlers share the `*` group, so the page is not llm_excluded; ?format=ical is disallowed and never requested."
       }
     ]
   },
@@ -285,6 +293,14 @@
           "calendar_url": "https://members.broomfieldchamber.com/events/calendar/",
           "paused": {"since": "2026-12-02", "reason": "dry run only until the owner's yes (2026-12-02)"},
           "_note": "Owner 2026-12-02: Broomfield Area Chamber's own GrowthZone calendar, PUBLIC events only (scrapers/event_sources_html.py public_verdict: member networking, members-only, ribbon cuttings without a public part and B2B meetings are left out; default no). robots.txt (2 Dec) disallows /events/search and ?rendermode= -- neither is ever requested; the month pages, /events/details/<slug> and /events/ICal/<slug>.ics are allowed, no Crawl-delay (1 s between requests anyway). No terms published. Every row links to the chamber's own details page. Replaces the BizWest copy (chamber, blocked) declined 2026-10-08. See .claude/audit/discovery-broomfield.md."
+        },
+        {
+          "name": "four_noses_broomfield",
+          "kind": "squarespace_events",
+          "url": "https://www.4nosesbrewing.com/broomfield-events",
+          "venue_label": "4 Noses Brewing Company",
+          "paused": {"since": "2026-12-02", "reason": "dry run only until the owner's yes (2026-12-02)"},
+          "_note": "Owner 2026-12-02: 4 Noses Brewing's Broomfield taproom event list (Squarespace HTML only). robots.txt (2 Dec) disallows ?format=ical / ?format=json for every agent: never requested; times come from each event's Google Calendar link on the page. The AI crawlers share the `*` group, so the page is not llm_excluded. No terms published. Every row links to the event's own page on 4nosesbrewing.com. Also in evening_register (/tonight); buildEveningEntries merges the same show at the same start."
         }
       ],
       "refresh_minutes": 1440,

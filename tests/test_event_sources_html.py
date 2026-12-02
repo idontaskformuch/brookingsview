@@ -120,3 +120,58 @@ def test_chamber_registered_and_paused_until_the_owner_says_yes():
     assert "growthzone_public" in EVENT_SOURCE_KINDS
     assert SOURCES["broomfield_chamber"]["paused"]["since"] == "2026-12-02"
     assert "search" not in SOURCES["broomfield_chamber"]["calendar_url"].lower()
+
+
+# --- squarespace_events -----------------------------------------------------------------------------------------------------
+
+def _article(state, path, title, dates):
+    return (f'<article class="eventlist-event eventlist-event--{state} eventlist-event--hasimg eventlist-hasimg">'
+            f'<h1 class="eventlist-title"><a href="{path}" class="eventlist-title-link">{title}</a></h1>'
+            f'<li class="eventlist-meta-item eventlist-meta-address event-meta-item">4 Noses Brewing Company '
+            f'<a href="http://maps.google.com?q=8855 West 116th Circle Broomfield, CO, 80021 United States" class="eventlist-meta-address-maplink" target="_blank">(map)</a></li>'
+            f'<a href="http://www.google.com/calendar/event?action=TEMPLATE&text=x&dates={dates}&location=y" class="eventlist-meta-export-google">Google Calendar</a>'
+            f'<a href="{path}?format=ical" class="eventlist-meta-export-ical">ICS</a></article>')
+
+
+PAGE_4N = "".join([
+    _article("past", "/broomfield-events/2026/9/14/broncos-touchdown-club-pxc3t-ge3sj-by7fb-cb7rk-lzw2m-yc7kx", "Broncos Touchdown Club",
+             "20261127T200000Z/20261127T230000Z"),
+    _article("upcoming", "/broomfield-events/2025/9/7/book-swap-ke4gl-xdbs8-bwmys-s43k4-54d6b-yrs3f", "Book Swap", "20261206T190000Z/20261206T210000Z"),
+    _article("upcoming", "/broomfield-events/2026/11/26/closed-for-thanksgiving-t4pf2", "Closed For Christmas", "20261225T180000Z/20261226T050000Z"),
+])
+URL_4N = "https://www.4nosesbrewing.com/broomfield-events"
+
+
+def _sq(page=PAGE_4N):
+    return json.dumps({"page_url": URL_4N, "venue_label": "4 Noses Brewing Company", "html": page}).encode()
+
+
+def test_squarespace_upcoming_event_with_local_times_and_own_link():
+    rows = h.parse_squarespace("four_noses_broomfield", _sq(), TZ)
+    assert [(r["title"], r["starts_at"], r["ends_at"]) for r in rows] == [("Book Swap", "2026-12-06T12:00:00-07:00", "2026-12-06T14:00:00-07:00")]
+    assert rows[0]["url"] == "https://www.4nosesbrewing.com/broomfield-events/2025/9/7/book-swap-ke4gl-xdbs8-bwmys-s43k4-54d6b-yrs3f"
+    assert rows[0]["venue"] == "4 Noses Brewing Company, 8855 West 116th Circle Broomfield, CO, 80021"
+
+
+def test_squarespace_drops_past_and_opening_hours_notices():
+    titles = [r["title"] for r in h.parse_squarespace("x", _sq(), TZ)]
+    assert "Broncos Touchdown Club" not in titles and "Closed For Christmas" not in titles
+
+
+@pytest.mark.parametrize("title", ["Christmas Eve Hours", "Black Friday Hours", "Closed For Staff Holiday Party"])
+def test_squarespace_hours_notices_seen_on_2_dec(title):
+    """The Book Swap row with ONE changed field: the title, each one a notice seen on the page 2 Dec."""
+    assert h.parse_squarespace("x", _sq(PAGE_4N.replace(">Book Swap<", f">{title}<")), TZ) == []
+
+
+def test_squarespace_never_requests_a_format_url(monkeypatch):
+    monkeypatch.setattr(h, "_fetch", lambda cfg, headers: pytest.fail("fetched"))
+    assert h.fetch_squarespace({"url": URL_4N + "?format=ical"}, {}) is None
+
+
+def test_four_noses_registered_paused_and_in_the_evening_register():
+    assert "squarespace_events" in EVENT_SOURCE_KINDS
+    assert SOURCES["four_noses_broomfield"]["paused"]["since"] == "2026-12-02"
+    assert SOURCES["four_noses_broomfield"]["url"] == URL_4N
+    v = next(v for v in ROOT_CFG["evening_register"]["venues"] if v["venue_id"] == "four-noses")
+    assert v["url"] == URL_4N and "format=" not in v["url"]

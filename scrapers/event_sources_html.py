@@ -147,3 +147,57 @@ def parse_growthzone(source_name: str, raw: bytes, tzname: str) -> list[dict]:
                                "fees": item.get("fees") or None, "kept_because": item["why"]}
             out.append(rec)
     return out
+
+
+# --- squarespace_events -----------------------------------------------------------------------------------------------------
+
+_SQ_ARTICLE = re.compile(r'<article class="eventlist-event([^"]*)"(.*?)</article>', re.S)
+_SQ_GCAL = re.compile(r'google\.com/calendar/event\?action=TEMPLATE[^"]*?dates=(\d{8}T\d{6}Z)/(\d{8}T\d{6}Z)')
+# Opening-hours notices in the same list ("Closed For Christmas", "Christmas Eve Hours", "Black Friday Hours", 4 Noses 2 Dec): not events.
+_SQ_HOURS_NOTICE = re.compile(r"^\s*closed\b|\bhours\s*$", re.I)
+
+
+def fetch_squarespace(source_cfg: dict, headers: dict) -> bytes | None:
+    url = source_cfg.get("url")
+    if not url or "format=" in url:
+        return None  # robots.txt disallows ?format=ical / ?format=json on Squarespace
+    page = _fetch(source_cfg, headers)(url)
+    if page is None:
+        return None
+    return json.dumps({"page_url": url, "venue_label": source_cfg.get("venue_label"), "html": page.decode("utf-8", errors="replace")}).encode()
+
+
+def _utc(stamp: str, tz: ZoneInfo) -> str:
+    return datetime.strptime(stamp, "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc).astimezone(tz).isoformat()
+
+
+def parse_squarespace(source_name: str, raw: bytes, tzname: str) -> list[dict]:
+    blob = json.loads(raw)
+    tz = ZoneInfo(tzname)
+    out: list[dict] = []
+    seen: set[tuple] = set()
+    for classes, body in _SQ_ARTICLE.findall(blob["html"]):
+        if "eventlist-event--upcoming" not in classes:
+            continue
+        link = re.search(r'<a href="([^"]+)" class="eventlist-title-link">(.*?)</a>', body, re.S)
+        when = _SQ_GCAL.search(body)
+        if not link or not when:
+            continue
+        title = _text(link.group(2))
+        url = urljoin(blob["page_url"], _html.unescape(link.group(1)))
+        if not title or is_suspicious(title) or _SQ_HOURS_NOTICE.search(title) or (url, when.group(1)) in seen:
+            continue
+        seen.add((url, when.group(1)))
+        addr = re.search(r'class="eventlist-meta-address-maplink"[^>]*href="[^"]*\?q=([^"]+)"|href="[^"]*\?q=([^"]+)"[^>]*class="eventlist-meta-address-maplink"', body)
+        address = _text(_html.unescape((addr.group(1) or addr.group(2)) if addr else ""))
+        venue = ", ".join(p for p in (blob.get("venue_label"), address.replace(" United States", "")) if p) or None
+        desc = re.search(r'<div class="eventlist-description">(.*)', body, re.S)
+        description = _text(desc.group(1))[:2000] if desc else None
+        uid = f"{urlparse(url).path}#{when.group(1)[:8]}"
+        out.append({
+            "title": title, "starts_at": _utc(when.group(1), tz), "ends_at": _utc(when.group(2), tz), "venue": venue,
+            "source": source_name, "url": url,
+            "raw_data": {"uid": uid, "description": None if is_suspicious(description) else description, "via": "squarespace_html"},
+            "content_hash": content_hash("events", source_name, uid),
+        })
+    return out
