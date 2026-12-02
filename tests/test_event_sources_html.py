@@ -239,6 +239,7 @@ def test_bso_every_performance_with_ticket_link_and_venue():
     assert rows[0]["raw_data"]["ticket_url"] == "https://www.simpletix.com/e/holiday-movie-music-with-the-broomfield-sy-tickets-281479"
     assert rows[0]["raw_data"].get("sold_out") and rows[1]["raw_data"].get("sold_out") and rows[1]["raw_data"].get("matinee")
     assert not rows[2]["raw_data"].get("sold_out")
+    assert [bool(r["raw_data"].get("matinee")) for r in rows] == [False, True, False, True, False]  # April: MATINEE on the line before
     assert len({r["content_hash"] for r in rows}) == 5
 
 

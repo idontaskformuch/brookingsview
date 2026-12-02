@@ -289,13 +289,17 @@ def parse_bso(source_name: str, raw: bytes, tzname: str) -> list[dict]:
             hour = int(d.group(4)) % 12 + (12 if d.group(6).upper() == "PM" else 0)
             starts = datetime(year, month, day, hour, int(d.group(5)), tzinfo=tz)
             rest = d.group(7) or ""
+            # April 2027: "MATINEE" closes the line before the date line, not the date line itself (that line reads "TICKETS MATINEE":
+            # the previous concert's ticket button text runs into it, as </a> does not break a line).
+            before = text[:d.start()].rstrip("\n").rsplit("\n", 1)[-1]
+            matinee = bool(re.search(r"matinee", rest, re.I) or re.search(r"\bmatinee\s*[:–-]?\s*$", before, re.I))
             uid = f"{urlparse(tickets.group(1)).path}#{starts.date().isoformat()}T{starts:%H%M}"
             out.append({
                 "title": f"Broomfield Symphony Orchestra: {title}", "starts_at": starts.isoformat(), "ends_at": None,
                 "venue": blob.get("venue_label"), "source": source_name, "url": blob["page_url"],
                 "raw_data": {"uid": uid, "description": None, "ticket_url": _html.unescape(tickets.group(1)),
                              **({"sold_out": True} if re.search(r"sold out", rest, re.I) else {}),
-                             **({"matinee": True} if re.search(r"matinee", rest, re.I) else {})},
+                             **({"matinee": True} if matinee else {})},
                 "content_hash": content_hash("events", source_name, uid),
             })
     return out
