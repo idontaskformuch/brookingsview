@@ -24,7 +24,8 @@ def _vevent(uid: str, title: str, dtstart: str = "20260101T100000Z") -> str:
 def test_registry_has_the_known_kinds():
     # "blocked"/"unconfirmed" are inert markers handled in events.py before
     # the registry is even consulted -- see event_sources.py's own comment.
-    assert set(EVENT_SOURCE_KINDS) == {"ical", "ical_civicplus", "html_listing_ics", "glasgow_life", "tribe_rest"}
+    assert set(EVENT_SOURCE_KINDS) == {"ical", "ical_civicplus", "html_listing_ics", "glasgow_life", "tribe_rest",
+                                       "growthzone_public"}
 
 
 def _tribe_blob() -> bytes:

@@ -278,6 +278,13 @@
           "venue_city": "Broomfield",
           "venue_label": "100 Nickel at Chipper's Lanes",
           "_note": "Owner yes 2026-11-13: Chipper's Lanes' own The Events Calendar REST feed, at most one fetch a day (refresh_minutes 1440 above), robots.txt checked each run. The feed covers all four Chipper's sites; only public, listed events with venue city Broomfield and the 'Broomfield' category are kept (13 Nov: 4 of 14). Ticket links go to chipperslanes.thundertix.com, which answered 403 + a Cloudflare challenge on 13 Nov: kept as a link only (raw_data.ticket_url), never fetched. Evidence: .claude/evidence/feeds-2026-11/broomfield/chippers-events-rest.json."
+        },
+        {
+          "name": "broomfield_chamber",
+          "kind": "growthzone_public",
+          "calendar_url": "https://members.broomfieldchamber.com/events/calendar/",
+          "paused": {"since": "2026-12-02", "reason": "dry run only until the owner's yes (2026-12-02)"},
+          "_note": "Owner 2026-12-02: Broomfield Area Chamber's own GrowthZone calendar, PUBLIC events only (scrapers/event_sources_html.py public_verdict: member networking, members-only, ribbon cuttings without a public part and B2B meetings are left out; default no). robots.txt (2 Dec) disallows /events/search and ?rendermode= -- neither is ever requested; the month pages, /events/details/<slug> and /events/ICal/<slug>.ics are allowed, no Crawl-delay (1 s between requests anyway). No terms published. Every row links to the chamber's own details page. Replaces the BizWest copy (chamber, blocked) declined 2026-10-08. See .claude/audit/discovery-broomfield.md."
         }
       ],
       "refresh_minutes": 1440,

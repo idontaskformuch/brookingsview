@@ -36,7 +36,7 @@ from urllib.parse import parse_qs, urlparse
 from zoneinfo import ZoneInfo
 
 from db.db import content_hash
-from scrapers import glasgow_life_events
+from scrapers import event_sources_html, glasgow_life_events
 from scrapers.polite_fetch import PoliteFetcher, Refused
 from scrapers.user_agent import SITE_DOMAINS
 from scrapers.text_sanity import is_suspicious
@@ -123,7 +123,8 @@ def _to_iso(dt, tzname: str) -> str | None:
 def _fetcher(source_cfg: dict, headers: dict) -> PoliteFetcher:
     ua = headers["User-Agent"]
     town_id = next((t for t, d in SITE_DOMAINS.items() if f"//{d}/" in ua), None)
-    return PoliteFetcher("source", town_id, ua=ua)
+    # "_purpose": "dryrun" only from scripts/dry_run_event_source.py (one fetch per URL per day, a saved copy after that)
+    return PoliteFetcher(source_cfg.get("_purpose", "source"), town_id, ua=ua)
 
 
 def _get(fetcher: PoliteFetcher, source_cfg: dict, url: str, params: dict | None = None) -> bytes | None:
@@ -574,4 +575,6 @@ EVENT_SOURCE_KINDS: dict[str, EventSourceKind] = {
     "glasgow_life": EventSourceKind(fetch=glasgow_life_events.fetch_pages, parse=glasgow_life_events.parse_pages),
     # The Events Calendar REST API, one city's public events (Chipper's Lanes / 100 Nickel, Broomfield)
     "tribe_rest": EventSourceKind(fetch=_fetch_tribe_rest, parse=_parse_tribe_rest),
+    # Broomfield, owner 2026-12-02 (scrapers/event_sources_html.py): chamber GrowthZone (public events only), 4 Noses, the symphony
+    "growthzone_public": EventSourceKind(fetch=event_sources_html.fetch_growthzone, parse=event_sources_html.parse_growthzone),
 }
