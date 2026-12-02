@@ -201,3 +201,83 @@ def parse_squarespace(source_name: str, raw: bytes, tzname: str) -> list[dict]:
             "content_hash": content_hash("events", source_name, uid),
         })
     return out
+
+
+# --- bso_concerts -----------------------------------------------------------------------------------------------------------
+
+_MONTHS = {m: i for i, m in enumerate(("january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
+                                        "november", "december"), start=1)}
+_BSO_DATE = re.compile(r"(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,\s+([A-Z][a-z]+)\s+(\d{1,2})(?:,\s*(\d{4}))?\s*@\s*(\d{1,2}):(\d{2})\s*([AP]M)"
+                       r"([^\n]*)", re.I)
+_BSO_TICKETS = re.compile(r'<a [^>]*href="(https://(?:www\.)?simpletix\.com/e/[^"]+)"[^>]*>', re.I)
+_BSO_TITLE = re.compile(r"[“\"]([^”\"]{3,120})[”\"]")
+
+
+def fetch_bso(source_cfg: dict, headers: dict) -> bytes | None:
+    url = source_cfg.get("url")
+    if not url:
+        return None
+    page = _fetch(source_cfg, headers)(url)
+    if page is None:
+        return None
+    return json.dumps({"page_url": url, "venue_label": source_cfg.get("venue_label"), "html": page.decode("utf-8", errors="replace"),
+                       "today": datetime.now(timezone.utc).date().isoformat()}).encode()
+
+
+def _year_for(month: int, day: int, today: date) -> int:
+    """A date line without a year ("Saturday, December 12 @ 7:30 PM"): the first such date from 60 days back on."""
+    for year in (today.year, today.year + 1):
+        if date(year, month, day) >= today - timedelta(days=60):
+            return year
+    return today.year + 1
+
+
+def parse_bso(source_name: str, raw: bytes, tzname: str) -> list[dict]:
+    blob = json.loads(raw)
+    tz = ZoneInfo(tzname)
+    today = date.fromisoformat(blob["today"])
+    html_text = re.sub(r"<(script|style)\b.*?</\1>", " ", blob["html"], flags=re.S | re.I)
+    out: list[dict] = []
+    start = 0
+    for tickets in _BSO_TICKETS.finditer(html_text):
+        segment = html_text[start:tickets.start()]
+        start = tickets.end()
+        lines = [ln for ln in (_text(x) for x in re.split(r"<(?:br|/p|/h\d|/div|/li)[^>]*>", segment, flags=re.I)) if ln]
+        text = "\n".join(lines)
+        dates = list(_BSO_DATE.finditer(text))
+        if not dates:
+            continue
+        quoted = _BSO_TITLE.search(text[dates[-1].end():])
+        if quoted:
+            title = quoted.group(1).strip()
+        else:  # no quoted title (April 2027: "Beethoven – Piano Concerto No. 3"): the lines after the date up to "featuring"
+            tail = text[dates[-1].end():].split("\n")
+            words = []
+            for ln in tail:
+                if not ln or ln.lower().startswith("featuring"):
+                    if words:
+                        break
+                    continue
+                words.append(ln)
+            title = re.sub(r"\s*(–|-)\s*", " – ", " ".join(words)).strip(" –") if words else ""
+        if not title or is_suspicious(title):
+            continue
+        for d in dates:
+            month = _MONTHS.get(d.group(1).lower())
+            if not month:
+                continue
+            day = int(d.group(2))
+            year = int(d.group(3)) if d.group(3) else _year_for(month, day, today)
+            hour = int(d.group(4)) % 12 + (12 if d.group(6).upper() == "PM" else 0)
+            starts = datetime(year, month, day, hour, int(d.group(5)), tzinfo=tz)
+            rest = d.group(7) or ""
+            uid = f"{urlparse(tickets.group(1)).path}#{starts.date().isoformat()}T{starts:%H%M}"
+            out.append({
+                "title": f"Broomfield Symphony Orchestra: {title}", "starts_at": starts.isoformat(), "ends_at": None,
+                "venue": blob.get("venue_label"), "source": source_name, "url": blob["page_url"],
+                "raw_data": {"uid": uid, "description": None, "ticket_url": _html.unescape(tickets.group(1)),
+                             **({"sold_out": True} if re.search(r"sold out", rest, re.I) else {}),
+                             **({"matinee": True} if re.search(r"matinee", rest, re.I) else {})},
+                "content_hash": content_hash("events", source_name, uid),
+            })
+    return out

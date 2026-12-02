@@ -175,3 +175,52 @@ def test_four_noses_registered_paused_and_in_the_evening_register():
     assert SOURCES["four_noses_broomfield"]["url"] == URL_4N
     v = next(v for v in ROOT_CFG["evening_register"]["venues"] if v["venue_id"] == "four-noses")
     assert v["url"] == URL_4N and "format=" not in v["url"]
+
+
+# --- bso_concerts -----------------------------------------------------------------------------------------------------------
+
+BSO_PAGE = """
+<p>SOLD OUT</p><p>Saturday, December 12 @ 7:30 PM – SOLD OUT</p><p>or</p><p>Sunday, December 13 @ 3:00 PM – MATINEE – SOLD OUT</p>
+<p>“Music of Hope and Joy”</p><p>featuring holiday favorites from around the world, including selections from classic Christmas movies.</p>
+<a class="et_pb_button" href="https://www.simpletix.com/e/holiday-movie-music-with-the-broomfield-sy-tickets-281479">TICKETS</a>
+<p>Saturday, February 20, 2027 @ 7:30 PM</p><p>“Music from England”</p><p>Haydn –</p><p>London Symphony</p>
+<a class="et_pb_button" href="https://www.simpletix.com/e/the-bso-presents-music-from-england-tickets-281481">TICKETS</a>
+<p>MATINEE</p><p>Sunday, April 4, 2027 @ 3:00 PM</p><p>Beethoven</p><p>–</p><p>Piano Concerto No. 3</p><p>featuring Piano Soloist</p><p>Brenna Berman</p>
+<a class="et_pb_button" href="https://www.simpletix.com/e/the-bso-presents-beethoven-s-piano-concert-tickets-281484">TICKETS</a>
+<p>Saturday, May 22, 2027 @ 7:30 PM</p><p>“Future Stars”</p>
+<a class="et_pb_button" href="https://www.simpletix.com/e/the-bso-presents-future-stars-tickets-281485">TICKETS</a>
+"""
+VENUE = "Broomfield Auditorium, 3 Community Park Road, Broomfield, Colorado 80020"
+
+
+def _bso(today="2026-12-02"):
+    raw = json.dumps({"page_url": "https://broomfieldsymphony.org/", "venue_label": VENUE, "html": BSO_PAGE, "today": today}).encode()
+    return h.parse_bso("broomfield_symphony", raw, TZ)
+
+
+def test_bso_every_performance_with_ticket_link_and_venue():
+    rows = _bso()
+    assert [(r["starts_at"], r["title"]) for r in rows] == [
+        ("2026-12-12T19:30:00-07:00", "Broomfield Symphony Orchestra: Music of Hope and Joy"),
+        ("2026-12-13T15:00:00-07:00", "Broomfield Symphony Orchestra: Music of Hope and Joy"),
+        ("2027-02-20T19:30:00-07:00", "Broomfield Symphony Orchestra: Music from England"),
+        ("2027-04-04T15:00:00-06:00", "Broomfield Symphony Orchestra: Beethoven – Piano Concerto No. 3"),
+        ("2027-05-22T19:30:00-06:00", "Broomfield Symphony Orchestra: Future Stars"),
+    ]
+    assert all(r["venue"] == VENUE and r["url"] == "https://broomfieldsymphony.org/" for r in rows)
+    assert rows[0]["raw_data"]["ticket_url"] == "https://www.simpletix.com/e/holiday-movie-music-with-the-broomfield-sy-tickets-281479"
+    assert rows[0]["raw_data"].get("sold_out") and rows[1]["raw_data"].get("sold_out") and rows[1]["raw_data"].get("matinee")
+    assert not rows[2]["raw_data"].get("sold_out")
+    assert len({r["content_hash"] for r in rows}) == 5
+
+
+def test_bso_a_date_without_a_year_takes_the_next_one():
+    """Same page read on a later day: 'December 12' (no year) read on 2027-11-01 is December 2027."""
+    assert _bso("2027-11-01")[0]["starts_at"].startswith("2027-12-12")
+
+
+
+def test_bso_registered_and_paused_until_the_owner_says_yes():
+    assert "bso_concerts" in EVENT_SOURCE_KINDS
+    assert SOURCES["broomfield_symphony"]["paused"]["since"] == "2026-12-02"
+    assert SOURCES["broomfield_symphony"]["venue_label"] == VENUE
