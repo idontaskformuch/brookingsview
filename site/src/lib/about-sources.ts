@@ -5,12 +5,31 @@
  *
  * Display name and public-facing URL are hand-curated here (configs/
  * <town>.json's own url/endpoint fields are frequently API roots or raw
- * ICS/KML feeds -- exactly the wrong thing to hand a reader), but each
- * entry is gated against that config's data_sources[key].enabled at build
- * time. Disable a source in config and it silently drops off this list on
- * the next build -- no separate edit here, so the two can't drift apart on
- * the "is this source actually live" question, which is the drift that
- * actually matters for reader trust.
+ * ICS/KML feeds -- exactly the wrong thing to hand a reader). WHETHER a row
+ * is shown is derived from config only (owner 2026-12-02): each row names
+ * the config sources it credits (`refs`) and is shown only while one of
+ * them actually runs.
+ *
+ * A ref is one of:
+ *   '<key>'            data_sources[key] (a block without sub-sources)
+ *   '<key>.<name>'     one sub-source in data_sources[key].sources (e.g. 'events.library')
+ *   'sports.<program>' one entry in the top-level sports.sources (local sports, sports/runner.py)
+ *   'ticketmaster'     features.whats_on.ticketmaster
+ *
+ * A source RUNS when its block is enabled, not paused, not manual curation
+ * (facilities: hand-checked facts, nothing is fetched) and not a stub parser
+ * (StubParser: fetches nothing). A sub-source additionally runs only when it
+ * is not `paused` (the only switch EventsParser honours on a sub-source) and
+ * its kind is not one that is never fetched ('blocked', 'unconfirmed').
+ *
+ * creditProblems() is the build check (owner 2026-12-02): it fails when a
+ * running source has no credit row, when a row points at a paused, blocked
+ * or unconfirmed source, when a ref names a source that does not exist, or
+ * when a row credits a whole multi-source block without naming the
+ * sub-source. It runs on all four real configs when this module is loaded,
+ * so every build of every city (and every test importing it) throws on a
+ * problem. Rows for sources that are merely disabled, or stubs, may stay
+ * pre-written: they are hidden and appear when the source starts running.
  */
 import brookingsConfig from '../../../configs/brookings_sd.json';
 import morenoValleyConfig from '../../../configs/moreno_valley_ca.json';
@@ -19,90 +38,95 @@ import glasgowConfig from '../../../configs/glasgow.json';
 
 export interface AboutSource { name: string; url: string; }
 
-// sourceName: for a multi-source block (data_sources.events.sources), the one sub-source this row credits. The row then
-// also needs that sub-source to exist, not be `paused` (the only switch EventsParser honours on a sub-source) and not be a
-// kind that is never fetched ('blocked', 'unconfirmed').
-interface CuratedSource { configKey: string; sourceName?: string; name: string; url: string; }
+export interface CuratedSource { refs: string[]; name: string; url: string; }
 
 const NEVER_FETCHED_KINDS = new Set(['blocked', 'unconfirmed']);
+
+// Mirror of scrapers/runner.py REGISTRY keys and the subset whose parser is a StubParser.
+// tests/test_about_sources_registry_mirror.py fails when either drifts from the Python side.
+export const RUNNER_KEYS = [
+  'noaa', 'nws', 'met_office_warnings', 'met_office_datahub', 'legistar', 'escribe', 'agendalink', 'coins', 'jobs',
+  'rivco_assessor', 'pro_sports', 'school_alerts', 'sdsu_events', 'traffic', 'cdot', 'vail_news', 'usda',
+  'alert_center_restrictions', 'capital_projects', 'smartgov', 'civicengage_agenda_center', 'sd_dot_511', 'county_alerts',
+  'events',
+];
+export const STUB_RUNNER_KEYS = ['sd_dot_511', 'smartgov'];
+const RUNNER = new Set(RUNNER_KEYS);
+const STUBS = new Set(STUB_RUNNER_KEYS);
 
 // URLs verified live elsewhere in this codebase (data/facilities/*.json,
 // or the config's own already-human-facing url/endpoint field) -- never
 // guessed here.
 const BROOKINGS_CURATED: CuratedSource[] = [
-  { configKey: 'city_meetings', name: 'City Council agendas (Legistar)', url: 'https://cityofbrookings.legistar.com' },
-  { configKey: 'county_meetings', name: 'Brookings County Commission agendas', url: 'https://www.brookingscountysd.gov/AgendaCenter' },
-  { configKey: 'events', name: 'Brookings Public Library events calendar', url: 'https://www.brookingslibrary.org/' },
-  // 2026-10-01 cleanup round, item 2: 'events' bundles THREE real, distinct
-  // feeds in config (library/chamber/chamber_business -- see
-  // configs/brookings_sd.json's own events.sources array), but only the
-  // library was ever listed here. Same configKey on purpose -- several
-  // curated rows can share one config gate (see BROOMFIELD_CURATED's own
-  // precedent), so all three appear/disappear together with the one real
-  // enabled flag that actually governs them.
-  { configKey: 'events', name: 'Brookings Area Chamber of Commerce events (GrowthZone)', url: 'https://brookingsareachamberofcommerce.growthzoneapp.com/events/Search' },
-  { configKey: 'events', name: 'Visit Brookings events calendar', url: 'https://visitbrookingssd.com/events/' },
-  { configKey: 'sdsu_events', name: 'SDSU campus events calendar', url: 'https://www.sdstate.edu/event-calendar' },
-  { configKey: 'sports', name: 'SDSU Jackrabbits athletics', url: 'https://gojacks.com' },
-  { configKey: 'weather', name: 'National Weather Service forecast', url: 'https://www.weather.gov' },
-  { configKey: 'weather_alerts', name: 'National Weather Service alerts', url: 'https://alerts.weather.gov' },
-  { configKey: 'county_alerts', name: 'Brookings County alerts', url: 'https://www.brookingscountysd.gov' },
-  { configKey: 'ag_markets', name: 'USDA market prices', url: 'https://www.ams.usda.gov/market-news' },
-  { configKey: 'jobs', name: 'Adzuna job listings', url: 'https://www.adzuna.com' },
-  { configKey: 'business_licenses', name: 'City of Brookings business & liquor licenses (SmartGov)', url: 'https://ci-brookings-sd.smartgovcommunity.com/' },
-  { configKey: 'whats_on_ticketmaster', name: 'Ticketmaster (concerts & tickets)', url: 'https://www.ticketmaster.com' },
+  { refs: ['city_meetings'], name: 'City Council agendas (Legistar)', url: 'https://cityofbrookings.legistar.com' },
+  { refs: ['county_meetings'], name: 'Brookings County Commission agendas', url: 'https://www.brookingscountysd.gov/AgendaCenter' },
+  { refs: ['events.library'], name: 'Brookings Public Library events calendar', url: 'https://www.brookingslibrary.org/' },
+  { refs: ['events.chamber_business'], name: 'Brookings Area Chamber of Commerce events (GrowthZone)', url: 'https://brookingsareachamberofcommerce.growthzoneapp.com/events/Search' },
+  // The same Visit Brookings feed also carries Jacks Club Hockey (sports program sdsu-club-hockey).
+  { refs: ['events.chamber', 'sports.sdsu-club-hockey'], name: 'Visit Brookings events calendar', url: 'https://visitbrookingssd.com/events/' },
+  { refs: ['sdsu_events'], name: 'SDSU campus events calendar', url: 'https://www.sdstate.edu/event-calendar' },
+  { refs: ['sports.sdsu'], name: 'SDSU Jackrabbits athletics', url: 'https://gojacks.com' },
+  // Owner 2026-12-02: the school closures/alerts feed was running uncredited. URL = config's own public_url.
+  { refs: ['school_alerts'], name: 'Brookings School District alerts', url: 'https://www.brookings.k12.sd.us/' },
+  { refs: ['weather'], name: 'National Weather Service forecast', url: 'https://www.weather.gov' },
+  { refs: ['weather_alerts'], name: 'National Weather Service alerts', url: 'https://alerts.weather.gov' },
+  { refs: ['county_alerts'], name: 'Brookings County alerts', url: 'https://www.brookingscountysd.gov' },
+  { refs: ['ag_markets'], name: 'USDA market prices', url: 'https://www.ams.usda.gov/market-news' },
+  { refs: ['jobs'], name: 'Adzuna job listings', url: 'https://www.adzuna.com' },
+  // SmartGovParser is a stub (fetches nothing): hidden until it is built.
+  { refs: ['business_licenses'], name: 'City of Brookings business & liquor licenses (SmartGov)', url: 'https://ci-brookings-sd.smartgovcommunity.com/' },
+  { refs: ['ticketmaster'], name: 'Ticketmaster (concerts & tickets)', url: 'https://www.ticketmaster.com' },
 ];
 
 const MORENO_VALLEY_CURATED: CuratedSource[] = [
-  { configKey: 'city_meetings', name: 'City Council & Planning Commission agendas (eSCRIBE)', url: 'https://pub-morenovalley.escribemeetings.com' },
-  { configKey: 'events', name: "City of Moreno Valley and library event calendars", url: 'https://www.moval.org/mymoval/calendar.html' },
-  { configKey: 'property_sales', name: "Riverside County Assessor's property sales report", url: 'https://www.rivcoacr.org/property-sales-report' },
-  { configKey: 'weather', name: 'National Weather Service forecast', url: 'https://www.weather.gov' },
-  { configKey: 'weather_alerts', name: 'National Weather Service alerts', url: 'https://alerts.weather.gov' },
-  { configKey: 'school_alerts', name: 'Moreno Valley Unified School District news', url: 'https://www.mvusd.net/engage/news' },
-  { configKey: 'traffic', name: 'Caltrans QuickMap', url: 'https://quickmap.dot.ca.gov' },
-  { configKey: 'pro_sports', name: 'MLB Stats API (Angels, Dodgers, Inland Empire 66ers)', url: 'https://www.mlb.com' },
-  { configKey: 'jobs', name: 'Adzuna job listings', url: 'https://www.adzuna.com' },
-  { configKey: 'workplace_watch', name: 'Glassdoor and Indeed (via aggregated search summaries)', url: 'https://www.glassdoor.com' },
-  { configKey: 'whats_on_ticketmaster', name: 'Ticketmaster (concerts & tickets)', url: 'https://www.ticketmaster.com' },
+  { refs: ['city_meetings'], name: 'City Council & Planning Commission agendas (eSCRIBE)', url: 'https://pub-morenovalley.escribemeetings.com' },
+  // Owner 2026-12-02: the city and library Tockify calendars are paused (waiting for permission), so they are not
+  // credited; when a pause is lifted the build check demands a credit row for it. Farm House Collective is the events
+  // sub-source that runs. URL = the site's root (the config holds only the ?ical=1 export).
+  { refs: ['events.farm_house_collective'], name: 'Farm House Collective events (Riverside)', url: 'https://farmhousecollective.com/' },
+  { refs: ['property_sales'], name: "Riverside County Assessor's property sales report", url: 'https://www.rivcoacr.org/property-sales-report' },
+  { refs: ['weather'], name: 'National Weather Service forecast', url: 'https://www.weather.gov' },
+  { refs: ['weather_alerts'], name: 'National Weather Service alerts', url: 'https://alerts.weather.gov' },
+  { refs: ['school_alerts'], name: 'Moreno Valley Unified School District news', url: 'https://www.mvusd.net/engage/news' },
+  { refs: ['traffic'], name: 'Caltrans QuickMap', url: 'https://quickmap.dot.ca.gov' },
+  { refs: ['pro_sports'], name: 'MLB Stats API (Angels, Dodgers, Inland Empire 66ers)', url: 'https://www.mlb.com' },
+  { refs: ['jobs'], name: 'Adzuna job listings', url: 'https://www.adzuna.com' },
+  { refs: ['workplace_watch'], name: 'Glassdoor and Indeed (via aggregated search summaries)', url: 'https://www.glassdoor.com' },
+  { refs: ['ticketmaster'], name: 'Ticketmaster (concerts & tickets)', url: 'https://www.ticketmaster.com' },
 ];
 
-// CONFIRMED 2026-08-26 (Broomfield launch research) -- only listed for
-// sources this config actually marks enabled:true will these show up (see
-// enabledSources() below); entries for still-disabled sources (city_meetings,
-// school_alerts_*, events, traffic) are pre-written here so they appear
-// automatically the moment their config flips to enabled, same "can't drift"
-// guarantee the module docstring describes.
+// Rows for disabled sources (school_alerts_*, vail_news) are pre-written and appear when their config is enabled.
 const BROOMFIELD_CURATED: CuratedSource[] = [
-  { configKey: 'city_meetings', name: 'City Council agendas (AgendaLink)', url: 'https://horizon.agendalink.app/engage/broomfield/' },
-  { configKey: 'school_alerts_adams12', name: 'Adams 12 Five Star Schools closures', url: 'https://www.adams12.org/our-district/communications/weather-delays-and-closures' },
-  { configKey: 'school_alerts_bvsd', name: 'Boulder Valley School District', url: 'https://www.bvsd.org' },
-  // Owner 2026-12-02: the events credit names the sub-sources that are actually fetched, each gated on its own
-  // data_sources.events.sources entry (sourceName). The city's WebTrac/calendar entries are kind "blocked" and never
-  // fetched, so they are not credited. The chamber is pre-written and appears only once its `paused` is lifted.
-  { configKey: 'events', sourceName: 'chippers_100_nickel', name: "100 Nickel at Chipper's Lanes events", url: 'https://chipperslanes.com/' },
-  { configKey: 'events', sourceName: 'four_noses_broomfield', name: '4 Noses Brewing (Broomfield taproom) events', url: 'https://www.4nosesbrewing.com/broomfield-events' },
-  { configKey: 'events', sourceName: 'broomfield_symphony', name: 'Broomfield Symphony Orchestra concerts', url: 'https://broomfieldsymphony.org/' },
-  { configKey: 'events', sourceName: 'broomfield_chamber', name: 'Broomfield Area Chamber public events (GrowthZone)', url: 'https://members.broomfieldchamber.com/events/calendar/' },
-  { configKey: 'weather', name: 'National Weather Service forecast', url: 'https://www.weather.gov' },
-  { configKey: 'weather_alerts', name: 'National Weather Service alerts', url: 'https://alerts.weather.gov' },
-  { configKey: 'traffic', name: 'CDOT / COtrip', url: 'https://www.cotrip.org' },
-  { configKey: 'jobs', name: 'Adzuna job listings', url: 'https://www.adzuna.com' },
-  { configKey: 'workplace_watch', name: 'Glassdoor and Indeed (via aggregated search summaries)', url: 'https://www.glassdoor.com' },
-  { configKey: 'vail_news', name: 'Vail Resorts news & stories (regional roundup)', url: 'https://news.vailresorts.com/news-and-stories' },
-  { configKey: 'whats_on_ticketmaster', name: 'Ticketmaster (concerts & tickets)', url: 'https://www.ticketmaster.com' },
+  { refs: ['city_meetings'], name: 'City Council agendas (AgendaLink)', url: 'https://horizon.agendalink.app/engage/broomfield/' },
+  { refs: ['school_alerts_adams12'], name: 'Adams 12 Five Star Schools closures', url: 'https://www.adams12.org/our-district/communications/weather-delays-and-closures' },
+  { refs: ['school_alerts_bvsd'], name: 'Boulder Valley School District', url: 'https://www.bvsd.org' },
+  // Owner 2026-12-02: the events credit names the sub-sources that are actually fetched. The city's WebTrac/calendar
+  // entries are kind "blocked" and never fetched. broomfield_chamber is paused and has no row: lifting the pause makes
+  // the build check demand one.
+  { refs: ['events.chippers_100_nickel'], name: "100 Nickel at Chipper's Lanes events", url: 'https://chipperslanes.com/' },
+  { refs: ['events.four_noses_broomfield'], name: '4 Noses Brewing (Broomfield taproom) events', url: 'https://www.4nosesbrewing.com/broomfield-events' },
+  { refs: ['events.broomfield_symphony'], name: 'Broomfield Symphony Orchestra concerts', url: 'https://broomfieldsymphony.org/' },
+  // Owner 2026-12-02: the city's own restrictions and capital projects sources get their own rows. URLs = the config's
+  // own page URLs (the fire category page of the Alert Center; the capital projects list).
+  { refs: ['restrictions'], name: 'Broomfield fire and water restrictions (city Alert Center)', url: 'https://broomfield.org/AlertCenter.aspx?CID=Fire-Alerts-and-Restrictions-8' },
+  { refs: ['capital_projects'], name: 'Broomfield current capital improvement projects', url: 'https://www.broomfield.org/3763/Current-Capital-Improvement-Projects' },
+  { refs: ['weather'], name: 'National Weather Service forecast', url: 'https://www.weather.gov' },
+  { refs: ['weather_alerts'], name: 'National Weather Service alerts', url: 'https://alerts.weather.gov' },
+  { refs: ['traffic'], name: 'CDOT / COtrip', url: 'https://www.cotrip.org' },
+  { refs: ['jobs'], name: 'Adzuna job listings', url: 'https://www.adzuna.com' },
+  { refs: ['workplace_watch'], name: 'Glassdoor and Indeed (via aggregated search summaries)', url: 'https://www.glassdoor.com' },
+  { refs: ['vail_news'], name: 'Vail Resorts news & stories (regional roundup)', url: 'https://news.vailresorts.com/news-and-stories' },
+  { refs: ['ticketmaster'], name: 'Ticketmaster (concerts & tickets)', url: 'https://www.ticketmaster.com' },
 ];
 
-// Glasgow (skeleton): every entry is pre-written and only appears once its config flips to enabled:true, same
-// "can't drift" guarantee as above. Nothing is enabled yet, so /about says so plainly.
 const GLASGOW_CURATED: CuratedSource[] = [
-  { configKey: 'city_meetings', name: 'Glasgow City Council committees and councillors', url: 'https://onlineservices.glasgow.gov.uk/councillorsandcommittees/' },
-  { configKey: 'weather', name: 'Met Office forecast', url: 'https://www.metoffice.gov.uk' },
-  { configKey: 'weather_alerts', name: 'Met Office weather warnings', url: 'https://www.metoffice.gov.uk/weather/warnings-and-advice/uk-warnings' },
-  { configKey: 'traffic', name: 'Traffic Scotland', url: 'https://www.trafficscotland.org' },
-  { configKey: 'events', name: "Glasgow Life what's on", url: 'https://www.glasgowlife.org.uk' },
-  { configKey: 'jobs', name: 'Adzuna job listings', url: 'https://www.adzuna.co.uk' },
-  { configKey: 'whats_on_ticketmaster', name: 'Ticketmaster (concerts & tickets)', url: 'https://www.ticketmaster.co.uk' },
+  { refs: ['city_meetings'], name: 'Glasgow City Council committees and councillors', url: 'https://onlineservices.glasgow.gov.uk/councillorsandcommittees/' },
+  { refs: ['weather'], name: 'Met Office forecast', url: 'https://www.metoffice.gov.uk' },
+  { refs: ['weather_alerts'], name: 'Met Office weather warnings', url: 'https://www.metoffice.gov.uk/weather/warnings-and-advice/uk-warnings' },
+  { refs: ['traffic'], name: 'Traffic Scotland', url: 'https://www.trafficscotland.org' },
+  { refs: ['events.glasgow_life'], name: "Glasgow Life what's on", url: 'https://www.glasgowlife.org.uk' },
+  { refs: ['jobs'], name: 'Adzuna job listings', url: 'https://www.adzuna.co.uk' },
+  { refs: ['ticketmaster'], name: 'Ticketmaster (concerts & tickets)', url: 'https://www.ticketmaster.co.uk' },
 ];
 
 const CURATED_BY_TOWN: Record<string, { config: any; curated: CuratedSource[] }> = {
@@ -112,32 +136,110 @@ const CURATED_BY_TOWN: Record<string, { config: any; curated: CuratedSource[] }>
   glasgow: { config: glasgowConfig, curated: GLASGOW_CURATED },
 };
 
-// 'whats_on_ticketmaster' isn't a data_sources entry at all -- Ticketmaster
-// is gated under features.whats_on.ticketmaster.enabled instead (see
-// configs/<town>.json's own "features" block). A plain dataSources[key]
-// lookup would silently never match it and the curated row would just
-// never appear -- this one special case keeps that gate real instead of
-// hardcoding "always show Ticketmaster," so a town that ever disables it
-// drops it here too.
-function isEnabled(config: any, configKey: string): boolean {
-  if (configKey === 'whats_on_ticketmaster') {
-    return config.features?.whats_on?.ticketmaster?.enabled === true;
-  }
-  // Local sports (sports/runner.py -> sport_events) are gated by the top-level sports block, not by data_sources.
-  if (configKey === 'sports') return config.sports?.enabled === true;
-  return config.data_sources?.[configKey]?.enabled === true;
+// 'live' = runs; 'off' = disabled, stub or manual curation (a pre-written row may wait for it);
+// 'paused' / 'never_fetched' = a credit row must not point at it; 'missing' = no such source in config.
+export type RefStatus = 'live' | 'off' | 'paused' | 'never_fetched' | 'missing';
+
+// Mirrors scrapers/runner.py _resolve_key: provider, type, parser, (type=api -> provider), then the data_sources key.
+function runnerKey(block: any, key: string): string | null {
+  for (const c of [block.provider, block.type, block.parser]) if (c && RUNNER.has(c)) return c;
+  return RUNNER.has(key) ? key : null;
 }
 
-function subSourceLive(config: any, configKey: string, sourceName: string): boolean {
-  const subs: any[] = config.data_sources?.[configKey]?.sources ?? [];
-  const s = subs.find((x) => x && typeof x === 'object' && x.name === sourceName);
-  return !!s && !s.paused && !NEVER_FETCHED_KINDS.has(s.kind);
+function blockRuns(block: any, key: string): boolean {
+  if (!block || block.enabled !== true || block.paused) return false;
+  if (block.type === 'manual_curation') return false;
+  const rk = runnerKey(block, key);
+  return !(rk && STUBS.has(rk));
+}
+
+function subSources(block: any): any[] {
+  return (Array.isArray(block?.sources) ? block.sources : []).filter((s: any) => s && typeof s === 'object');
+}
+
+function subStatus(s: any): RefStatus {
+  if (s.paused) return 'paused';
+  if (NEVER_FETCHED_KINDS.has(s.kind)) return 'never_fetched';
+  return 'live';
+}
+
+export function refStatus(config: any, ref: string): RefStatus {
+  if (ref === 'ticketmaster') {
+    const tm = config.features?.whats_on?.ticketmaster;
+    if (tm === undefined) return 'missing';
+    return (tm === true || tm?.enabled === true) ? 'live' : 'off';
+  }
+  const dot = ref.indexOf('.');
+  const key = dot < 0 ? ref : ref.slice(0, dot);
+  const sub = dot < 0 ? null : ref.slice(dot + 1);
+  if (key === 'sports') {
+    const s = (config.sports?.sources ?? []).find((x: any) => x?.program === sub);
+    if (!s) return 'missing';
+    return config.sports?.enabled === true ? 'live' : 'off';
+  }
+  const block = config.data_sources?.[key];
+  if (!block) return 'missing';
+  if (sub === null) return blockRuns(block, key) ? 'live' : 'off';
+  const s = subSources(block).find((x) => x.name === sub);
+  if (!s) return 'missing';
+  const st = subStatus(s);
+  if (st !== 'live') return st;
+  return blockRuns(block, key) ? 'live' : 'off';
+}
+
+/** Every source in the config that actually runs, as refs. */
+export function runningRefs(config: any): string[] {
+  const out: string[] = [];
+  for (const [key, block] of Object.entries<any>(config.data_sources ?? {})) {
+    if (!blockRuns(block, key)) continue;
+    const subs = subSources(block);
+    if (subs.length === 0) out.push(key);
+    else for (const s of subs) if (subStatus(s) === 'live') out.push(`${key}.${s.name}`);
+  }
+  if (config.sports?.enabled === true) {
+    for (const s of config.sports.sources ?? []) if (s?.program) out.push(`sports.${s.program}`);
+  }
+  if (refStatus(config, 'ticketmaster') === 'live') out.push('ticketmaster');
+  return out;
+}
+
+/** The build check: an empty list means every running source is credited and no credit points at a stopped source. */
+export function creditProblems(config: any, curated: CuratedSource[]): string[] {
+  const problems: string[] = [];
+  const town = config.town_id ?? '?';
+  const credited = new Set(curated.flatMap((c) => c.refs));
+  for (const ref of runningRefs(config)) {
+    if (!credited.has(ref)) problems.push(`${town}: source ${ref} runs but has no credit row`);
+  }
+  for (const c of curated) {
+    if (c.refs.length === 0) problems.push(`${town}: credit "${c.name}" names no source`);
+    for (const ref of c.refs) {
+      const st = refStatus(config, ref);
+      if (st === 'missing') problems.push(`${town}: credit "${c.name}" points at ${ref}, which is not in config`);
+      if (st === 'paused') problems.push(`${town}: credit "${c.name}" points at paused source ${ref}`);
+      if (st === 'never_fetched') problems.push(`${town}: credit "${c.name}" points at blocked/unconfirmed source ${ref}`);
+      if (!ref.includes('.') && subSources(config.data_sources?.[ref]).length > 0) {
+        problems.push(`${town}: credit "${c.name}" credits the whole block ${ref}; name the sub-source (${ref}.<name>)`);
+      }
+    }
+  }
+  return problems;
 }
 
 function enabledSources(config: any, curated: CuratedSource[]): AboutSource[] {
   return curated
-    .filter((c) => isEnabled(config, c.configKey) && (!c.sourceName || subSourceLive(config, c.configKey, c.sourceName)))
+    .filter((c) => c.refs.some((r) => refStatus(config, r) === 'live'))
     .map((c) => ({ name: c.name, url: c.url }));
+}
+
+/** Problems across all four real configs; the module throws on load if there are any. */
+export function allCreditProblems(): string[] {
+  return Object.values(CURATED_BY_TOWN).flatMap((e) => creditProblems(e.config, e.curated));
+}
+
+const LOAD_PROBLEMS = allCreditProblems();
+if (LOAD_PROBLEMS.length > 0) {
+  throw new Error(`about-sources: source credits do not match config (owner 2026-12-02):\n  ${LOAD_PROBLEMS.join('\n  ')}`);
 }
 
 // A binary (townId === 'brookings_sd' ? A : B) ternary here would silently

@@ -524,7 +524,7 @@ const CITIES: Record<string, SiteConfig> = {
     description:
       'Meetings, events, Jackrabbits games, weather and market prices in Brookings, South Dakota. Updated twice a day.',
     sourceBlurb:
-      'Brookings View gathers public information from the City of Brookings, Brookings County, South Dakota State University, and Brookings Public Library.',
+      'Brookings View gathers public information from the City of Brookings, Brookings County, South Dakota State University, the Brookings School District, and Brookings Public Library.',
     removalEmail: 'hello@brookingsview.com',
     noTrafficSourceNote:
       "checked SD511.org and South Dakota DOT's GIS server directly -- neither exposes an open incident API at this time",
