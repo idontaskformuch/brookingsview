@@ -2500,6 +2500,18 @@ export async function getOsmSnapshot(): Promise<{ fetchedAt: string; elements: u
   }
 }
 
+/** Register venues that are actually read: last check passed robots and the identity check (status 'ok', the same rule as
+ *  getEveningRegister). /about credits only these (owner 2026-12-02). Empty when the table is unreadable: nothing is linked. */
+export async function getEveningRegisterOkVenueIds(): Promise<Set<string>> {
+  try {
+    const rows = (await sql`SELECT venue_id FROM evening_register_venues WHERE town_id = ${TOWN_ID} AND status = 'ok'`) as Array<{ venue_id: string }>;
+    return new Set(rows.map((r) => String(r.venue_id)));
+  } catch (e) {
+    console.warn(`[about] evening venue credits left out, evening_register_venues unreadable (${e instanceof Error ? e.message : String(e)})`);
+    return new Set();
+  }
+}
+
 /** The curated venue register for /tonight: validated rules from venues whose last check passed robots and the identity check
  *  (status 'ok'; flagged or skipped venues contribute nothing and are never linked). Empty when the tables do not exist yet. */
 export async function getEveningRegister(): Promise<RegisterRow[]> {

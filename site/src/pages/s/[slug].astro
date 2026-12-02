@@ -27,6 +27,7 @@ import {
 } from '../../lib/events';
 import { buildArticleJsonLd, buildDatasetJsonLd, buildRecipeJsonLd, buildBreadcrumbJsonLd, type BreadcrumbEntry } from '../../lib/article-jsonld';
 import { siteConfig } from '../../lib/site-config';
+import { sourceBlurbFor } from '../../lib/about-sources';
 import { countryProfile } from '../../lib/country-profile';
 import { resolveImage, contentTrackCropPaths } from '../../lib/images';
 import { categoryImagesFor } from '../../config/category-images';
@@ -728,7 +729,7 @@ const metaDescriptionText = displayBody.trim() || factsDescription(story, {
           Read it if you need the full detail — this summary is deliberately short.
         </p>
       ) : (
-        <p>{siteConfig.sourceBlurb}</p>
+        <p>{sourceBlurbFor(siteConfig.townId, siteConfig.siteName)}</p>
       )}
       <p class="data">
         Published {formatDate(story.published_at)} ·

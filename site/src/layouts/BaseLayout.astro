@@ -24,6 +24,7 @@ import { ga4GuardProblem, ga4NeedsOptIn } from '../lib/ga4';
 import { fitDescription, requireDescription } from '../lib/meta-description';
 import { placeLabel, countryProfile } from '../lib/country-profile';
 import { footerCredits } from '../lib/footer-credits';
+import { sourceBlurbFor } from '../lib/about-sources';
 import { enabledSections, resolveNav } from '../lib/nav-sections';
 import { isSectionBuilt } from '../lib/sections';
 import SectionNav from '../components/SectionNav.astro';
@@ -911,7 +912,7 @@ main { padding-block: 1.75rem 3.5rem; }
       <a href="/rss.xml">RSS</a>
     </nav>
     <p>
-      {siteConfig.sourceBlurb} News and listings link to their original
+      {sourceBlurbFor(siteConfig.townId, siteConfig.siteName)} News and listings link to their original
       sources. <a href="/corrections/">Corrections are welcome</a>.
     </p>
     {creditLines.length > 0 && <p class="data" style="margin-top:0.75rem; font-size:0.75rem;">{creditLines.join(' · ')}</p>}

@@ -25,6 +25,7 @@
  *  this file exists for. */
 import type { APIRoute } from 'astro';
 import { siteConfig } from '../lib/site-config';
+import { sourceBlurbFor } from '../lib/about-sources';
 import { placeAbbr } from '../lib/country-profile';
 import { llmsAboutLines } from '../lib/llms-about';
 import { computeTownGraph } from '../lib/clusters';
@@ -46,7 +47,7 @@ export const GET: APIRoute = async () => {
   const lines: string[] = [
     `# ${siteConfig.siteName}`,
     '',
-    ...llmsAboutLines({ siteName: siteConfig.siteName, place: placeAbbr(siteConfig), sourceBlurb: siteConfig.sourceBlurb, projects: siteConfig.country !== 'gb' }),
+    ...llmsAboutLines({ siteName: siteConfig.siteName, place: placeAbbr(siteConfig), sourceBlurb: sourceBlurbFor(siteConfig.townId, siteConfig.siteName), projects: siteConfig.country !== 'gb' }),
     '',
     // AI-written text is never printed (lib/ai-text.ts, owner 2026-11-06), so the old "summaries are written by an AI model" and
     // "AI-written reviews, recipes, editorials" lines are gone: llms.txt may only describe what the pages actually contain.

@@ -139,8 +139,6 @@ export interface SiteConfig {
   meetingDecisionsTracked: boolean;
   /** Meta description-standard */
   description: string;
-  /** Rader i footerns "var informationen kommer ifrån" */
-  sourceBlurb: string;
   removalEmail: string;
   /** Verified local movie theaters, for Reviews' "showing locally" anchor
    *  (see NEEDS-HUMAN-REVIEW.md "3.3 Reviews" and "Review Writing Standard")
@@ -523,8 +521,6 @@ const CITIES: Record<string, SiteConfig> = {
     meetingDecisionsTracked: true,
     description:
       'Meetings, events, Jackrabbits games, weather and market prices in Brookings, South Dakota. Updated twice a day.',
-    sourceBlurb:
-      'Brookings View gathers public information from the City of Brookings, Brookings County, South Dakota State University, the Brookings School District, and Brookings Public Library.',
     removalEmail: 'hello@brookingsview.com',
     noTrafficSourceNote:
       "checked SD511.org and South Dakota DOT's GIS server directly -- neither exposes an open incident API at this time",
@@ -689,8 +685,6 @@ const CITIES: Record<string, SiteConfig> = {
     meetingDecisionsTracked: false,
     description:
       'City council decisions, events, weather and local happenings in Moreno Valley, California. Updated twice a day.',
-    sourceBlurb:
-      'Moreno Valley View gathers public information from the City of Moreno Valley, Riverside County, and the Moreno Valley Public Library.',
     removalEmail: 'hello@morenovalleyview.com',
     trafficSource: {
       name: 'Caltrans QuickMap',
@@ -827,8 +821,6 @@ const CITIES: Record<string, SiteConfig> = {
     meetingDecisionsTracked: true,
     description:
       'City Council decisions, events, weather and local happenings in Broomfield, Colorado. Updated twice a day.',
-    sourceBlurb:
-      'Broomfield View gathers public information from the City and County of Broomfield, the National Weather Service, and the Colorado Department of Transportation.',
     removalEmail: 'hello@broomfieldview.com',
     trafficSource: {
       name: 'CDOT / COtrip',
@@ -905,7 +897,6 @@ const CITIES: Record<string, SiteConfig> = {
     meetingsHaveTime: true,
     meetingDecisionsTracked: false,
     description: 'Council decisions, events and local happenings in Glasgow, Scotland.',
-    sourceBlurb: 'Glasgow Loop gathers public information from Glasgow City Council, Glasgow Life, and the Met Office.',
     removalEmail: 'hello@glasgowloop.co.uk',
   },
 };

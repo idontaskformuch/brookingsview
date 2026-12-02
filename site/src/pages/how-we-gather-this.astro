@@ -29,7 +29,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { siteConfig } from '../lib/site-config';
 import { metaDescription } from '../lib/meta-description';
 import { forCountry } from '../lib/country-profile';
-import { aboutSourcesFor } from '../lib/about-sources';
+import { aboutSourcesFor, sourceBlurbFor } from '../lib/about-sources';
 import { pageExplainers } from '../lib/page-explainers';
 import { aiDisclosure } from '../lib/ai-disclosure';
 
@@ -54,7 +54,7 @@ const pages = pageExplainers(siteConfig);
         ))}
       </ul>
     ) : (
-      <p>{siteConfig.sourceBlurb}</p>
+      <p>{sourceBlurbFor(siteConfig.townId, siteConfig.siteName)}</p>
     )}
     <p>This list is generated from the same configuration the collectors
     run from. If a source is switched off, it drops off this page on the next

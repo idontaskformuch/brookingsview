@@ -10,11 +10,13 @@ import { siteConfig, ALL_SITES } from '../lib/site-config';
 import { isSectionBuilt } from '../lib/sections';
 import { metaDescription } from '../lib/meta-description';
 import AboutGb from '../components/legal/gb/AboutBody.astro';
-import { aboutSourcesFor } from '../lib/about-sources';
+import { aboutSourcesFor, eveningVenueSourcesFor } from '../lib/about-sources';
+import { getEveningRegisterOkVenueIds } from '../lib/db';
 
 const isBrookings = siteConfig.townId === 'brookings_sd';
 const isMorenoValley = siteConfig.townId === 'moreno_valley_ca';
 const sources = aboutSourcesFor(siteConfig.townId);
+const venueSources = siteConfig.country === 'gb' ? [] : eveningVenueSourcesFor(siteConfig.townId, await getEveningRegisterOkVenueIds());
 const siblingSites = ALL_SITES.filter((s) => s.townId !== siteConfig.townId);
 // ---- Notes on the template below (moved here 2026-11-25: a JS comment inside an Astro template can drop all CSS from a
 // build; scripts/verify_astro_template_comments.mjs). Each note names the markup it is about.
@@ -109,6 +111,16 @@ const siblingSites = ALL_SITES.filter((s) => s.townId !== siteConfig.townId);
         <li><a href={s.url} rel="noopener">{s.name}</a></li>
       ))}
     </ul>
+    {venueSources.length > 0 && (
+      <>
+        <p>The evening listings on <a href="/tonight/">tonight</a> are read from these venues' own pages:</p>
+        <ul class="sources">
+          {venueSources.map((s) => (
+            <li><a href={s.url} rel="noopener">{s.name}</a></li>
+          ))}
+        </ul>
+      </>
+    )}
 
     <h2>Corrections</h2>
     <p>The software occasionally gets something wrong, for example a time zone, a

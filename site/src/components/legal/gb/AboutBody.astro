@@ -3,10 +3,12 @@
  *  pipeline. Same honesty rules as the US page: say plainly that this is an automated site run by one
  *  person, and disclose the sister sites from day one. */
 import { siteConfig, ALL_SITES } from '../../../lib/site-config';
-import { aboutSourcesFor } from '../../../lib/about-sources';
+import { aboutSourcesFor, eveningVenueSourcesFor } from '../../../lib/about-sources';
 import { aiDisclosure } from '../../../lib/ai-disclosure';
+import { getEveningRegisterOkVenueIds } from '../../../lib/db';
 
 const sources = aboutSourcesFor(siteConfig.townId);
+const venueSources = eveningVenueSourcesFor(siteConfig.townId, await getEveningRegisterOkVenueIds());
 const siblingSites = ALL_SITES.filter((s) => s.townId !== siteConfig.townId);
 ---
 <article class="prose">
@@ -47,6 +49,16 @@ const siblingSites = ALL_SITES.filter((s) => s.townId !== siteConfig.townId);
           <li><a href={s.url} rel="noopener">{s.name}</a></li>
         ))}
       </ul>
+      {venueSources.length > 0 && (
+        <>
+          <p>The evening listings on <a href="/tonight/">tonight</a> are read from these venues' own pages:</p>
+          <ul class="sources">
+            {venueSources.map((s) => (
+              <li><a href={s.url} rel="noopener">{s.name}</a></li>
+            ))}
+          </ul>
+        </>
+      )}
     </>
   ) : (
     <p>No sources are switched on yet. Each one is added only after its availability and terms of use have been

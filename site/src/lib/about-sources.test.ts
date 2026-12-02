@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { aboutSourcesFor, allCreditProblems, creditProblems, runningRefs, type CuratedSource } from './about-sources';
+import {
+  aboutSourcesFor, allCreditProblems, blurbProblems, creditProblems, eveningVenueSourcesFor, refStatus, registerRows, runningRefs,
+  sourceBlurbFor, type CuratedSource,
+} from './about-sources';
+import glasgowConfig from '../../../configs/glasgow.json';
 import { ALL_CONFIGS } from './site-config';
 import brookingsConfig from '../../../configs/brookings_sd.json';
 import morenoValleyConfig from '../../../configs/moreno_valley_ca.json';
@@ -89,8 +93,52 @@ describe('aboutSourcesFor', () => {
     expect(names.some((n) => n.includes('SmartGov'))).toBe(false);
   });
 
-  it("Brookings' footer source description names the school district", () => {
-    expect(ALL_CONFIGS.find((c) => c.townId === 'brookings_sd')!.sourceBlurb).toContain('Brookings School District');
+  // Owner 2026-12-02: the footer's source sentence is derived from config by the same rule as /about.
+  it('derives the footer source sentence from config for every town (Moreno no longer names the paused library)', () => {
+    const blurb = (t: string) => sourceBlurbFor(t, ALL_CONFIGS.find((c) => c.townId === t)!.siteName);
+    expect(blurb('brookings_sd')).toBe('Brookings View gathers public information from the City of Brookings, Brookings County, South Dakota State University, the Brookings School District, and Brookings Public Library.');
+    expect(blurb('moreno_valley_ca')).toBe('Moreno Valley View gathers public information from the City of Moreno Valley and Riverside County.');
+    expect(blurb('broomfield_co')).toBe('Broomfield View gathers public information from the City and County of Broomfield, the National Weather Service, and the Colorado Department of Transportation.');
+    expect(blurb('glasgow')).toBe('Glasgow Loop gathers public information from Glasgow City Council, Glasgow Life, and the Met Office.');
+  });
+
+  it('the source-sentence check refuses a body on a paused source: Moreno library (paused in the real config)', () => {
+    expect(blurbProblems(morenoValleyConfig, [{ refs: ['city_meetings'], label: 'the City' }, { refs: ['events.library'], label: 'the Library' }]))
+      .toEqual(['moreno_valley_ca: source sentence names "the Library" for paused source events.library']);
+  });
+
+  // Owner 2026-12-02: the evening register (/tonight) is part of the same check.
+  describe('evening register', () => {
+    it('every venue in the real Broomfield and Glasgow registers runs and is credited (4 Noses via its events row)', () => {
+      const bf = runningRefs(broomfieldConfig).filter((r) => r.startsWith('evening_register.'));
+      expect(bf).toHaveLength((broomfieldConfig as any).evening_register.venues.length);
+      expect(registerRows(broomfieldConfig, [{ refs: ['evening_register.four-noses'], name: 'x', url: 'https://x' }]).map((r) => r.refs[0]))
+        .not.toContain('evening_register.four-noses');
+      expect(runningRefs(glasgowConfig).filter((r) => r.startsWith('evening_register.'))).toHaveLength((glasgowConfig as any).evening_register.venues.length);
+      expect(runningRefs(brookingsConfig).some((r) => r.startsWith('evening_register.'))).toBe(false);
+    });
+
+    it('a register that is switched off is not running: Broomfield with ai.generators.evening_register.enabled false (the only changed field)', () => {
+      const cfg = structuredClone(broomfieldConfig) as any;
+      cfg.ai.generators.evening_register.enabled = false;
+      expect(runningRefs(cfg).some((r) => r.startsWith('evening_register.'))).toBe(false);
+      expect(refStatus(cfg, 'evening_register.wonderland')).toBe('off');
+    });
+
+    it('a credit for a venue that is not in the register fails: Broomfield with big-choice removed (the only changed field)', () => {
+      const cfg = structuredClone(broomfieldConfig) as any;
+      cfg.evening_register.venues = cfg.evening_register.venues.filter((v: any) => v.venue_id !== 'big-choice');
+      expect(creditProblems(cfg, [{ refs: ['evening_register.big-choice'], name: 'Big Choice Brewing', url: 'https://www.bigchoicebrewing.com/' }]))
+        .toContain('broomfield_co: credit "Big Choice Brewing" points at evening_register.big-choice, which is not in config');
+    });
+
+    it('/about lists only venues whose last check passed (status ok), with name and URL from the register', () => {
+      expect(eveningVenueSourcesFor('broomfield_co', new Set(['wonderland', 'four-noses']))).toEqual([
+        { name: 'Wonderland Brewing', url: 'https://www.wonderlandbrewing.com/events' },
+      ]);
+      expect(eveningVenueSourcesFor('broomfield_co', new Set())).toEqual([]);
+      expect(eveningVenueSourcesFor('brookings_sd', new Set(['wonderland']))).toEqual([]);
+    });
   });
 
   it('Broomfield credits restrictions and capital projects on their own rows', () => {

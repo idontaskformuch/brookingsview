@@ -21,7 +21,7 @@ function baseCfg(overrides: Partial<SiteConfig> = {}): SiteConfig {
   return {
     townId: 'brookings_sd', cityName: 'Brookings', stateName: 'South Dakota', stateAbbr: 'SD',
     brandLead: 'Brookings', brandTail: 'View', siteName: 'Brookings View', domain: 'brookingsview.com',
-    siteUrl: 'https://brookingsview.com', timezone: 'America/Chicago', description: 'd', sourceBlurb: 's',
+    siteUrl: 'https://brookingsview.com', timezone: 'America/Chicago', description: 'd',
     removalEmail: 'hello@brookingsview.com',
     ...overrides,
   } as SiteConfig;

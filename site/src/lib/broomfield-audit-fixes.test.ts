@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ALL_CONFIGS } from './site-config';
+import { sourceBlurbFor } from './about-sources';
 
 // Broomfield AdSense audit (.claude/specs/broomfield-adsense-audit.md), owner decisions 2026-11-04.
 const broomfield = ALL_CONFIGS.find((c) => c.townId === 'broomfield_co')!;
@@ -8,7 +9,7 @@ const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8'
 
 describe('Broomfield audit fixes', () => {
   it('sourceBlurb names no school district (both sources are dead ends, school_alerts enabled:false)', () => {
-    expect(broomfield.sourceBlurb).not.toMatch(/Adams 12|Boulder Valley|school/i);
+    expect(sourceBlurbFor('broomfield_co', broomfield.siteName)).not.toMatch(/Adams 12|Boulder Valley|school/i);
   });
   it('the AI content track is retired and its sections are off', () => {
     expect(broomfield.contentTrackRetired).toBe(true);
