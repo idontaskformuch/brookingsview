@@ -19,7 +19,12 @@ import glasgowConfig from '../../../configs/glasgow.json';
 
 export interface AboutSource { name: string; url: string; }
 
-interface CuratedSource { configKey: string; name: string; url: string; }
+// sourceName: for a multi-source block (data_sources.events.sources), the one sub-source this row credits. The row then
+// also needs that sub-source to exist, not be `paused` (the only switch EventsParser honours on a sub-source) and not be a
+// kind that is never fetched ('blocked', 'unconfirmed').
+interface CuratedSource { configKey: string; sourceName?: string; name: string; url: string; }
+
+const NEVER_FETCHED_KINDS = new Set(['blocked', 'unconfirmed']);
 
 // URLs verified live elsewhere in this codebase (data/facilities/*.json,
 // or the config's own already-human-facing url/endpoint field) -- never
@@ -72,7 +77,13 @@ const BROOMFIELD_CURATED: CuratedSource[] = [
   { configKey: 'city_meetings', name: 'City Council agendas (AgendaLink)', url: 'https://horizon.agendalink.app/engage/broomfield/' },
   { configKey: 'school_alerts_adams12', name: 'Adams 12 Five Star Schools closures', url: 'https://www.adams12.org/our-district/communications/weather-delays-and-closures' },
   { configKey: 'school_alerts_bvsd', name: 'Boulder Valley School District', url: 'https://www.bvsd.org' },
-  { configKey: 'events', name: 'Broomfield recreation & library events (WebTrac)', url: 'https://broomfield.org/ProgramGuide' },
+  // Owner 2026-12-02: the events credit names the sub-sources that are actually fetched, each gated on its own
+  // data_sources.events.sources entry (sourceName). The city's WebTrac/calendar entries are kind "blocked" and never
+  // fetched, so they are not credited. The chamber is pre-written and appears only once its `paused` is lifted.
+  { configKey: 'events', sourceName: 'chippers_100_nickel', name: "100 Nickel at Chipper's Lanes events", url: 'https://chipperslanes.com/' },
+  { configKey: 'events', sourceName: 'four_noses_broomfield', name: '4 Noses Brewing (Broomfield taproom) events', url: 'https://www.4nosesbrewing.com/broomfield-events' },
+  { configKey: 'events', sourceName: 'broomfield_symphony', name: 'Broomfield Symphony Orchestra concerts', url: 'https://broomfieldsymphony.org/' },
+  { configKey: 'events', sourceName: 'broomfield_chamber', name: 'Broomfield Area Chamber public events (GrowthZone)', url: 'https://members.broomfieldchamber.com/events/calendar/' },
   { configKey: 'weather', name: 'National Weather Service forecast', url: 'https://www.weather.gov' },
   { configKey: 'weather_alerts', name: 'National Weather Service alerts', url: 'https://alerts.weather.gov' },
   { configKey: 'traffic', name: 'CDOT / COtrip', url: 'https://www.cotrip.org' },
@@ -117,9 +128,15 @@ function isEnabled(config: any, configKey: string): boolean {
   return config.data_sources?.[configKey]?.enabled === true;
 }
 
+function subSourceLive(config: any, configKey: string, sourceName: string): boolean {
+  const subs: any[] = config.data_sources?.[configKey]?.sources ?? [];
+  const s = subs.find((x) => x && typeof x === 'object' && x.name === sourceName);
+  return !!s && !s.paused && !NEVER_FETCHED_KINDS.has(s.kind);
+}
+
 function enabledSources(config: any, curated: CuratedSource[]): AboutSource[] {
   return curated
-    .filter((c) => isEnabled(config, c.configKey))
+    .filter((c) => isEnabled(config, c.configKey) && (!c.sourceName || subSourceLive(config, c.configKey, c.sourceName)))
     .map((c) => ({ name: c.name, url: c.url }));
 }
 

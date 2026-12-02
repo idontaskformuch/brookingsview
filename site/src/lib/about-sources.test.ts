@@ -59,6 +59,15 @@ describe('aboutSourcesFor', () => {
     expect(sources.some((s) => s.name.includes('GrowthZone'))).toBe(true);
   });
 
+  // Owner 2026-12-02: Broomfield's events credit named WebTrac, a blocked source that is never fetched.
+  it('credits Broomfield events by the sub-sources actually fetched, not WebTrac or a paused source', () => {
+    const names = aboutSourcesFor('broomfield_co').map((s) => s.name);
+    expect(names.some((n) => n.includes('WebTrac'))).toBe(false);
+    expect(names).toEqual(expect.arrayContaining(["100 Nickel at Chipper's Lanes events", '4 Noses Brewing (Broomfield taproom) events',
+      'Broomfield Symphony Orchestra concerts']));
+    expect(names.some((n) => n.includes('Chamber'))).toBe(false); // broomfield_chamber is paused
+  });
+
   it('includes Broomfield\'s Vail Resorts regional news source', () => {
     const sources = aboutSourcesFor('broomfield_co');
     expect(sources.some((s) => s.name.includes('Vail Resorts'))).toBe(false);
