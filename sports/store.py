@@ -53,6 +53,39 @@ def upsert_events(cur, town_id: str, events: list[NormalizedEvent]) -> int:
     return len(events)
 
 
+def adopt_stored_uids(cur, town_id: str, source: str, program_ids: list[str], events: list[NormalizedEvent]) -> int:
+    """Same identity rule as the events parser's before_upsert (scrapers/parsers/events.py, owner 2026-12-01), for a source that names one
+    game two ways (Visit Brookings: the feed's "<post id>:<day>", the JSON-LD page's "jsonld:<url>#<day>"). An event whose own uid is not
+    stored, but whose (url without the occurrence date, local day) matches a stored row of the same source and program, takes that row's
+    source_uid -- so the page never adds a second row for a feed game (nor withdraws it as "moved"), and the feed, once back, updates the
+    page's row. Each stored uid goes to at most one event of the run. Returns how many events changed uid."""
+    from scrapers.event_sources import occurrence_url
+    from zoneinfo import ZoneInfo
+    if not program_ids or not events:
+        return 0
+    cur.execute("SELECT source_uid, url, start_at FROM sport_events WHERE town_id = %s AND source = %s AND program_id = ANY(%s) "
+                "AND url IS NOT NULL ORDER BY id", (town_id, source, list(program_ids)))
+    rows = [r if isinstance(r, dict) else dict(zip(("source_uid", "url", "start_at"), r)) for r in cur.fetchall()]
+    own = {r["source_uid"] for r in rows}
+    stored: dict[tuple, list[tuple[str, datetime]]] = {}
+    for r in rows:
+        if r.get("url") and r.get("start_at") is not None:
+            stored.setdefault(occurrence_url(r["url"]), []).append((r["source_uid"], r["start_at"]))
+    taken = {e.source_uid for e in events}
+    changed = 0
+    for e in events:
+        if not e.url or e.source_uid in own:
+            continue
+        zone = ZoneInfo(e.tz)
+        day = e.start_at.astimezone(zone).date()
+        uid = next((u for u, s in stored.get(occurrence_url(e.url), []) if s.astimezone(zone).date() == day and u not in taken), None)
+        if uid:
+            taken.add(uid)
+            e.source_uid = uid
+            changed += 1
+    return changed
+
+
 def record_skip(cur, town_id: str, source_id: str, reason: str) -> None:
     """Why the source was skipped (robots.txt unreadable/refused, with its status code) and when, in last_skip_reason / last_skip_at (migration 076).
     Never overwritten by a successful run. Inside a savepoint, so a database that has not run migration 076 yet only loses this note: the

@@ -17,6 +17,8 @@ Robots: through sports.http.PoliteHttp (standard mode: our user-agent group, els
 /events/*/page/, /?eventDate= and /?paged=, Crawl-delay 2 (honoured in full); /events/?ical=1 is allowed (checked 2026-11-08, fixtures in
 tests/fixtures/robots/visitbrookings.txt). ToS: none published -- only a privacy policy, footer "All Rights Reserved" -- so the same
 facts-and-link rule applies as for the other sources; see .claude/state.md (2026-11-08).
+
+Empty feed (200, empty body): params.jsonld_fallback_url, /events/ page 1's JSON-LD, read once that run; see fetch() and parse_jsonld().
 """
 from __future__ import annotations
 
@@ -78,11 +80,74 @@ def parse_feed(ics_text: str, params: dict) -> list[NormalizedEvent]:
     return out
 
 
+def parse_jsonld(page: str, params: dict) -> list[NormalizedEvent]:
+    """The schema.org Event JSON-LD on /events/ page 1 -> the same rows parse_feed gives, read the same deterministic way as the events
+    parser (scrapers/event_sources.py: same node reader, one node per (url, startDate), same occurrence-url rule). The page carries no
+    CATEGORIES and no post id, so here the configured team's "X vs/at/@ Y" title alone selects a game (SDSU Football still never matches),
+    and the uid is "visitbrookings:jsonld:<url without occurrence date>#<local day>"; sports/store.py adopt_stored_uids gives it the feed
+    row's uid when that game is already stored. A node without a url, a name or a start time is skipped."""
+    from scrapers.event_sources import _jsonld_nodes, html_text, occurrence_url
+
+    tz = params.get("tz", "America/Chicago")
+    zone = ZoneInfo(tz)
+    teams = [(_title_matcher(t["name"]), t) for t in params["teams"]]
+    program = params["program"]
+    out: list[NormalizedEvent] = []
+    seen: set[tuple] = set()
+    for n in _jsonld_nodes(page.encode("utf-8")):
+        if n.get("@type") != "Event" or (n.get("url"), n.get("startDate")) in seen:
+            continue
+        seen.add((n.get("url"), n.get("startDate")))
+        title, url, start = html_text(n.get("name")), str(n.get("url") or "").strip(), str(n.get("startDate") or "")
+        hit = next(((m, t) for rx, t in teams if (m := rx.match(title))), None)
+        if hit is None or not url or "T" not in start:
+            continue
+        try:
+            when = datetime.fromisoformat(start)
+        except ValueError:
+            continue
+        when = when.astimezone(zone) if when.tzinfo else when.replace(tzinfo=zone)
+        match, team = hit
+        away = match.group(1).lower() in ("at", "@")
+        opponent = match.group(2).strip()
+        loc = n.get("location") if isinstance(n.get("location"), dict) else {}
+        venue = html_text(loc.get("name")) or None
+        us = {"away_program_id": program} if away else {"home_program_id": program}
+        them = {"home_name": opponent} if away else {"away_name": opponent}
+        out.append(NormalizedEvent(
+            source="internal", source_uid=f"{SOURCE_PREFIX}:jsonld:{occurrence_url(url)}#{when.date().isoformat()}",
+            sport=team["sport"], level=params.get("level", "amateur"), gender=team.get("gender"),
+            start_at=when, tz=tz, program_id=program, venue=venue, url=url, **us, **them))
+    return out
+
+
 def fetch(params: dict, http) -> list[NormalizedEvent]:
     """A 200 with an empty body (2026-11-26, Thanksgiving) is transient, not an error: every configured team counts as not read, so the
-    runner keeps their rows as they are and records a success with a warning (sports/runner.py). Any other body that does not parse still raises."""
+    runner keeps their rows as they are and records a success with a warning (sports/runner.py). Any other body that does not parse still raises.
+
+    Then, and only then, `jsonld_fallback_url` (owner 2026-12-02, same rule as the events parser's 2026-12-01): /events/ page 1, same host,
+    never a /page/ address or ?eventDate=/?paged= (scrapers/event_sources.py _fallback_ok). Its games are written, but the teams still
+    count as not read: page 1 covers only the next days, so a game it does not list is never missed or withdrawn on its account. A refusal
+    or failure on the page leaves just the empty-feed warning (no second try)."""
+    from scrapers.event_sources import _fallback_ok
+
     text = http.get_text(params["url"])
-    if not text.strip():
-        return Fetched(unread=[{"program": params["program"], "sport": t["sport"], "gender": t.get("gender"), "slug": t["name"],
-                                "reason": "the feed answered with an empty body (transient; tried again next run)"} for t in params["teams"]])
-    return parse_feed(text, params)
+    if text.strip():
+        return Fetched(parse_feed(text, params), identity_by_url=True)
+    reason = "the feed answered with an empty body (transient; tried again next run)"
+    events: list[NormalizedEvent] = []
+    alt = params.get("jsonld_fallback_url")
+    log = params.get("_log") or (lambda line: None)
+    if alt and not _fallback_ok(alt, params["url"]):
+        log(f"jsonld_fallback_url {alt!r} refused (other host, /page/ or ?eventDate=/?paged=)")
+    elif alt:
+        try:
+            page = http.get_text(alt)
+        except Exception as exc:  # noqa: BLE001 -- SourceSkipped (403/robots) or a failure: the page is a no this run
+            reason += f"; JSON-LD page not read ({str(exc)[:80]})"
+        else:
+            if page.strip():
+                events = parse_jsonld(page, params)  # the runner cuts a reason at 120 characters: this one stays under it
+                reason = f"the feed answered with an empty body; {len(events)} game(s) read from the JSON-LD on page 1 instead"
+    return Fetched(events, unread=[{"program": params["program"], "sport": t["sport"], "gender": t.get("gender"), "slug": t["name"],
+                                    "reason": reason} for t in params["teams"]], identity_by_url=True)

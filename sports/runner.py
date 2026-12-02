@@ -38,6 +38,8 @@ def run_source(cur, town_id: str, source: dict, *, http: PoliteHttp | None = Non
         events = [r for r in rows if isinstance(r, NormalizedEvent)]
         programs = [source["program"]] if source.get("program") else sorted({e.program_id for e in events if e.program_id})
         known = withdraw.load_known(cur, town_id, source["adapter"], programs)  # before the upsert: "new to the table" is judged against it
+        if getattr(rows, "identity_by_url", False):  # before the upsert AND the withdraw plan: both compare by source_uid
+            store.adopt_stored_uids(cur, town_id, source["adapter"], programs, events)
         store.upsert_events(cur, town_id, events)
         unread = list(getattr(rows, "unread", []))
         decision = withdraw.plan(known, events, datetime.now(timezone.utc), {(u["program"], u["sport"], u["gender"]) for u in unread})

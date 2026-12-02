@@ -149,6 +149,123 @@ def test_runner_empty_body_keeps_the_rows_and_is_ok_with_a_warning_not_an_error(
     assert "[sports:internal:sdsu-club-hockey] warning:" in capsys.readouterr().out
 
 
+# --- JSON-LD fallback (owner 2026-12-02): /events/ page 1, only when ?ical=1 answers 200 with an empty body. ------------------------------
+# The page is the SYNTHETIC events-parser fixture; each test names the one field it changes. Node "SYNTHETIC Film Six" (url
+# /event/synthetic-film-six/2026-12-05/, 2026-12-05 19:00 CT, SYNTHETIC Cinema) gets a home-game title; "SYNTHETIC Concert &amp; Choir"
+# (listed in BOTH ld+json blocks, /event/synthetic-concert-one/, 2026-12-01 19:00 CT) gets an away title.
+PAGE = (Path(__file__).parent / "fixtures" / "visitbrookings_events_synthetic.html").read_text(encoding="utf-8")
+HOCKEY_PAGE = (PAGE.replace('"SYNTHETIC Film Six"', '"Jacks Club Hockey vs SYNTHETIC Opponent A"')
+               .replace('"SYNTHETIC Concert &amp; Choir"', '"Jacks Club Hockey at SYNTHETIC Opponent B"'))
+EVENTS_URL = "https://visitbrookingssd.com/events/"
+ICAL_URL = "https://visitbrookingssd.com/events/?ical=1"
+
+
+class SiteNet(Net):
+    """The feed and /events/ page 1 (status per url)."""
+
+    def __init__(self, feed="", page=HOCKEY_PAGE, page_status=200):
+        super().__init__(feed)
+        self.page, self.page_status = page, page_status
+
+    def get(self, url, ua):
+        if url == EVENTS_URL:
+            self.urls.append(url)
+            return self.page_status, self.page if self.page_status == 200 else ""
+        return super().get(url, ua)
+
+
+def run_site(net, **param_changes):
+    params = {**adapters.merged_params(SOURCE), **param_changes}
+    params["_http"] = net.http()
+    return adapters.get("internal")(params)
+
+
+def test_fallback_is_configured_on_the_club_hockey_source():
+    assert adapters.merged_params(SOURCE)["jsonld_fallback_url"] == EVENTS_URL
+
+
+def test_empty_feed_reads_page_one_json_ld_once_with_the_crawl_delay():
+    net = SiteNet()
+    rows = run_site(net)
+    assert net.urls == ["https://visitbrookingssd.com/robots.txt", ICAL_URL, EVENTS_URL]
+    assert abs(sum(net.sleeps) - 4.0) < 1e-6   # Crawl-delay 2 s before the feed and before the page
+    by_name = {(e.home_name, e.away_name): e for e in rows}
+    assert set(by_name) == {(None, "SYNTHETIC Opponent A"), ("SYNTHETIC Opponent B", None)}  # Concert node is in both blocks: one game
+    home = by_name[(None, "SYNTHETIC Opponent A")]
+    assert home.start_at.astimezone(ZoneInfo("America/Chicago")).strftime("%Y-%m-%d %H:%M") == "2026-12-05 19:00"
+    assert (home.home_program_id, home.venue, home.url) == ("sdsu-club-hockey", "SYNTHETIC Cinema",
+                                                            "https://visitbrookingssd.com/event/synthetic-film-six/2026-12-05/")
+    assert home.source_uid == "visitbrookings:jsonld:https://visitbrookingssd.com/event/synthetic-film-six/#2026-12-05"
+    away = by_name[("SYNTHETIC Opponent B", None)]
+    assert (away.away_program_id, away.home_program_id) == ("sdsu-club-hockey", None)
+    for e in rows:
+        assert e.problems() == []
+    # page 1 covers only the next days: the team still counts as not read, so nothing is missed or withdrawn on its account
+    assert [u["program"] for u in rows.unread] == ["sdsu-club-hockey"]
+    assert "empty" in rows.unread[0]["reason"] and "2 game(s)" in rows.unread[0]["reason"] and len(rows.unread[0]["reason"]) <= 120
+    assert rows.identity_by_url
+
+
+def test_the_page_without_a_team_title_gives_no_games():
+    """Unchanged synthetic page: no node is titled for a configured team (the page has no CATEGORIES; the title alone selects)."""
+    rows = run_site(SiteNet(page=PAGE))
+    assert list(rows) == [] and len(rows.unread) == 1
+
+
+def test_a_feed_with_a_body_never_reads_the_page():
+    net = SiteNet(feed=FEED)
+    assert len(run_site(net)) == 2 and EVENTS_URL not in net.urls
+
+
+@pytest.mark.parametrize("alt", ["https://visitbrookingssd.com/events/page/2/", "https://visitbrookingssd.com/events/?eventDate=2026-12-05",
+                                 "https://visitbrookingssd.com/events/?paged=2", "https://example.org/events/", "http://visitbrookingssd.com/events/"])
+def test_refused_fallback_addresses_are_never_fetched(alt):
+    net = SiteNet()
+    rows = run_site(net, jsonld_fallback_url=alt)
+    assert list(rows) == [] and net.urls == ["https://visitbrookingssd.com/robots.txt", ICAL_URL]
+
+
+def test_a_403_on_the_page_is_a_no_not_retried_and_the_feed_stays_a_transient_warning():
+    net = SiteNet(page_status=403)
+    rows = run_site(net)
+    assert list(rows) == [] and net.urls.count(EVENTS_URL) == 1
+    assert "empty" in rows.unread[0]["reason"] and "not read" in rows.unread[0]["reason"]
+
+
+def _stored(uid, url, local):
+    from datetime import datetime
+    start = datetime.fromisoformat(local).replace(tzinfo=ZoneInfo("America/Chicago"))
+    return dict(id=1, source_uid=uid, url=url, program_id="sdsu-club-hockey", sport="hockey", gender=None, start_at=start, status="scheduled",
+                withdrawn_at=None, missed_runs=0, home_program_id="sdsu-club-hockey", home_name=None, away_program_id=None, away_name="x")
+
+
+def _upserted_uids(db):
+    return [params[2] for sql, params in db.calls if "INSERT INTO sport_events" in sql]
+
+
+def test_runner_page_game_takes_the_stored_feed_uid_no_second_row():
+    """Stored row: the feed's uid for the Film Six node's game (only changed fields: uid/url/start set to that node's)."""
+    db = Db([_stored("visitbrookings:90000006:2026-12-05", "https://visitbrookingssd.com/event/synthetic-film-six/2026-12-05/", "2026-12-05T19:00")])
+    assert runner.run_source(db, "brookings_sd", SOURCE, http=SiteNet().http()) == "ok"
+    assert sorted(_upserted_uids(db)) == sorted(["visitbrookings:90000006:2026-12-05",
+                                                 "visitbrookings:jsonld:https://visitbrookingssd.com/event/synthetic-concert-one/#2026-12-01"])
+    assert not any(sql.startswith("UPDATE sport_events") for sql, _ in db.calls)   # nothing missed or withdrawn
+
+
+def test_runner_feed_back_updates_the_page_row_instead_of_adding_one():
+    """Stored row: a page row for the fixture feed's game 90000001 (synthetic-hockey-a, 2026-11-08 11:00 CT)."""
+    page_uid = "visitbrookings:jsonld:https://visitbrookingssd.com/event/synthetic-hockey-a/#2026-11-08"
+    db = Db([_stored(page_uid, "https://visitbrookingssd.com/event/synthetic-hockey-a/2026-11-08/", "2026-11-08T11:00")])
+    assert runner.run_source(db, "brookings_sd", SOURCE, http=Net().http()) == "ok"
+    assert _upserted_uids(db) == [page_uid, "visitbrookings:90000003:2026-11-14"]
+
+
+def test_runner_other_day_same_url_is_not_merged():
+    db = Db([_stored("visitbrookings:90000006:2026-12-04", "https://visitbrookingssd.com/event/synthetic-film-six/", "2026-12-04T19:00")])
+    runner.run_source(db, "brookings_sd", SOURCE, http=SiteNet().http())
+    assert "visitbrookings:90000006:2026-12-04" not in _upserted_uids(db)
+
+
 def test_config_is_valid_and_the_two_sources_have_their_own_ids():
     assert validate_sports_config(CFG) == []
     ids = [runner.source_id(s) for s in CFG["sports"]["sources"]]

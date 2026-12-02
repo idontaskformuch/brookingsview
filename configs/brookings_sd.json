@@ -151,6 +151,7 @@
         "params": {
           "provider": "visitbrookings",
           "category": "Sports",
+          "jsonld_fallback_url": "https://visitbrookingssd.com/events/",
           "teams": [
             { "name": "Jacks Club Hockey", "sport": "hockey", "gender": null }
           ]
