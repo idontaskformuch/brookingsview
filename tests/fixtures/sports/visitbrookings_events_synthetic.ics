@@ -1,0 +1,95 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//SYNTHETIC fixture - ECPv6.17.5//NONSGML v1.0//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:SYNTHETIC calendar
+X-ORIGINAL-URL:https://visitbrookingssd.com
+X-WR-CALDESC:SYNTHETIC fixture. Not a copy of the Visit Brookings feed (/events/ is llm_excluded and this repo is public). Only the structure (The Events Calendar iCal: VTIMEZONE\, UID <post id>-<start>-<end>@host\, CATEGORIES on some events\, LOCATION name first) mirrors the feed as seen 2026-11-08. "Jacks Club Hockey" and "SDSU Football" are the names our own config and adapter look for\; every opponent\, place and slug is invented.
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-Robots-Tag:noindex
+X-PUBLISHED-TTL:PT1H
+BEGIN:VTIMEZONE
+TZID:America/Chicago
+BEGIN:DAYLIGHT
+TZOFFSETFROM:-0600
+TZOFFSETTO:-0500
+TZNAME:CDT
+DTSTART:20260308T080000
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:-0500
+TZOFFSETTO:-0600
+TZNAME:CST
+DTSTART:20261101T070000
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20261108T110000
+DTEND;TZID=America/Chicago:20261108T133000
+DTSTAMP:20261108T120000Z
+CREATED:20261001T120000Z
+LAST-MODIFIED:20261001T120000Z
+UID:90000001-1794135600-1794144600@visitbrookingssd.com
+SUMMARY:Jacks Club Hockey vs SYNTHETIC Opponent A
+DESCRIPTION:
+URL:https://visitbrookingssd.com/event/synthetic-hockey-a/2026-11-08/
+LOCATION:SYNTHETIC Ice Rink\, 100 Synthetic Street\, Testville\, SD\, 00001\, United States
+CATEGORIES:Sports,University
+ATTACH;FMTTYPE=image/jpeg:https://visitbrookingssd.com/synthetic-hockey.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20261110T190000
+DTEND;TZID=America/Chicago:20261110T210000
+DTSTAMP:20261108T120000Z
+CREATED:20261001T120000Z
+LAST-MODIFIED:20261001T120000Z
+UID:90000002-1794358800-1794366000@visitbrookingssd.com
+SUMMARY:SYNTHETIC Quiz Night
+DESCRIPTION:
+URL:https://visitbrookingssd.com/event/synthetic-quiz-night/2026-11-10/
+LOCATION:SYNTHETIC Pub\, 200 Synthetic Avenue\, Suite 1\, Testville\, SD
+ATTACH;FMTTYPE=image/jpeg:https://visitbrookingssd.com/synthetic-quiz.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20261114T190000
+DTEND;TZID=America/Chicago:20261114T213000
+DTSTAMP:20261108T120000Z
+CREATED:20261001T120000Z
+LAST-MODIFIED:20261001T120000Z
+UID:90000003-1794704400-1794713400@visitbrookingssd.com
+SUMMARY:Jacks Club Hockey vs SYNTHETIC Opponent B
+DESCRIPTION:
+URL:https://visitbrookingssd.com/event/synthetic-hockey-b/
+LOCATION:SYNTHETIC Ice Rink\, 100 Synthetic Street\, Testville\, SD\, 00001\, United States
+CATEGORIES:Sports,University
+ATTACH;FMTTYPE=image/jpeg:https://visitbrookingssd.com/synthetic-hockey.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20261117T190000
+DTEND;TZID=America/Chicago:20261117T210000
+DTSTAMP:20261108T120000Z
+CREATED:20261001T120000Z
+LAST-MODIFIED:20261001T120000Z
+UID:90000004-1794963600-1794970800@visitbrookingssd.com
+SUMMARY:SYNTHETIC Quiz Night
+DESCRIPTION:
+URL:https://visitbrookingssd.com/event/synthetic-quiz-night/2026-11-17/
+LOCATION:SYNTHETIC Pub\, 200 Synthetic Avenue\, Suite 1\, Testville\, SD
+ATTACH;FMTTYPE=image/jpeg:https://visitbrookingssd.com/synthetic-quiz.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20261121T140000
+DTEND;TZID=America/Chicago:20261121T170000
+DTSTAMP:20261108T120000Z
+CREATED:20261001T120000Z
+LAST-MODIFIED:20261001T120000Z
+UID:90000005-1795291200-1795302000@visitbrookingssd.com
+SUMMARY:SDSU Football vs SYNTHETIC Opponent C
+DESCRIPTION:
+URL:https://visitbrookingssd.com/event/synthetic-football-c/
+LOCATION:SYNTHETIC Stadium\, 500 Synthetic Road\, Testville\, SD\, 00005\,
+CATEGORIES:Sports,University
+ATTACH;FMTTYPE=image/jpeg:https://visitbrookingssd.com/synthetic-football.jpg
+END:VEVENT
+END:VCALENDAR

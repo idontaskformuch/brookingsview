@@ -1,4 +1,5 @@
-"""sports/adapters/visitbrookings.py (internal provider `visitbrookings`) against a recorded slice of the Visit Brookings iCal feed."""
+"""sports/adapters/visitbrookings.py (internal provider `visitbrookings`) against a SYNTHETIC feed in the Visit Brookings iCal structure
+(owner 2026-12-01: /events/ is llm_excluded and the repo is public, so no recorded slice; opponents, places and slugs are invented)."""
 import json
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -11,7 +12,7 @@ from sports.adapters import visitbrookings
 from sports.http import PoliteHttp, SourceSkipped
 
 ROOT = Path(__file__).parent.parent
-FEED = (Path(__file__).parent / "fixtures" / "sports" / "visitbrookings_events.ics").read_text(encoding="utf-8")
+FEED = (Path(__file__).parent / "fixtures" / "sports" / "visitbrookings_events_synthetic.ics").read_text(encoding="utf-8")
 ROBOTS = (Path(__file__).parent / "fixtures" / "robots" / "visitbrookings.txt").read_text(encoding="utf-8")
 CFG = json.loads((ROOT / "configs" / "brookings_sd.json").read_text(encoding="utf-8"))
 SOURCE = next(s for s in CFG["sports"]["sources"] if s["program"] == "sdsu-club-hockey")
@@ -41,42 +42,42 @@ def run(feed=FEED):
 
 def test_only_the_configured_club_team_comes_through():
     events = run()
-    assert [e.away_name for e in events] == ["Creighton", "Augustana"]
+    assert [e.away_name for e in events] == ["SYNTHETIC Opponent A", "SYNTHETIC Opponent B"]
     for e in events:
         assert e.problems() == []
         assert (e.source, e.sport, e.level, e.program_id, e.home_program_id, e.status) == ("internal", "hockey", "amateur", "sdsu-club-hockey", "sdsu-club-hockey", "scheduled")
-        assert e.venue == "Larson Ice Center" and e.gender is None and not e.time_tba and e.score_home is None
+        assert e.venue == "SYNTHETIC Ice Rink" and e.gender is None and not e.time_tba and e.score_home is None
 
 
 def test_dedup_against_internal_sdsu_sdsu_football_is_in_the_feed_and_is_not_read():
-    """'SDSU Football vs Indiana State' carries the Sports category too; internal:sdsu (gojacks.com) is its one source."""
-    assert "SDSU Football vs Indiana State" in FEED and "CATEGORIES:Sports,University" in FEED
-    assert not [e for e in run() if "indiana" in (e.away_name or "").lower()]
+    """'SDSU Football vs SYNTHETIC Opponent C' carries the Sports category too; internal:sdsu (gojacks.com) is its one source."""
+    assert "SDSU Football vs SYNTHETIC Opponent C" in FEED and "CATEGORIES:Sports,University" in FEED
+    assert not [e for e in run() if "opponent c" in (e.away_name or "").lower()]
 
 
 def test_category_decides_not_the_title():
     no_category = FEED.replace("CATEGORIES:Sports,University", "CATEGORIES:University")
     assert run(no_category) == []
-    other_title = FEED.replace("SUMMARY:Jacks Club Hockey vs Creighton", "SUMMARY:Jacks Club Hockey Fan Night")
-    assert [e.away_name for e in run(other_title)] == ["Augustana"]
+    other_title = FEED.replace("SUMMARY:Jacks Club Hockey vs SYNTHETIC Opponent A", "SUMMARY:Jacks Club Hockey Fan Night")
+    assert [e.away_name for e in run(other_title)] == ["SYNTHETIC Opponent B"]
 
 
 def test_times_are_local_central_and_uid_is_the_posts_id_plus_date():
     e = run()[0]
     assert e.start_at.astimezone(ZoneInfo("America/Chicago")).strftime("%Y-%m-%d %H:%M") == "2026-11-08 11:00"
-    assert e.source_uid == "visitbrookings:10020482:2026-11-08"
+    assert e.source_uid == "visitbrookings:90000001:2026-11-08"
     assert len({x.source_uid for x in run()}) == 2
 
 
 def test_link_back_to_the_visit_brookings_event_page():
-    assert [e.url for e in run()] == ["https://visitbrookingssd.com/event/jacks-club-hockey-vs-creighton/2026-11-08/",
-                                      "https://visitbrookingssd.com/event/jacks-club-hockey-vs-augustana-3/"]
+    assert [e.url for e in run()] == ["https://visitbrookingssd.com/event/synthetic-hockey-a/2026-11-08/",
+                                      "https://visitbrookingssd.com/event/synthetic-hockey-b/"]
 
 
 def test_an_away_listing_puts_the_club_on_the_away_side():
-    feed = FEED.replace("SUMMARY:Jacks Club Hockey vs Augustana", "SUMMARY:Jacks Club Hockey at Augustana")
+    feed = FEED.replace("SUMMARY:Jacks Club Hockey vs SYNTHETIC Opponent B", "SUMMARY:Jacks Club Hockey at SYNTHETIC Opponent B")
     e = run(feed)[1]
-    assert (e.away_program_id, e.home_name, e.home_program_id) == ("sdsu-club-hockey", "Augustana", None) and e.problems() == []
+    assert (e.away_program_id, e.home_name, e.home_program_id) == ("sdsu-club-hockey", "SYNTHETIC Opponent B", None) and e.problems() == []
 
 
 def test_crawl_delay_two_seconds_is_waited_in_full_and_robots_allows_the_feed():
@@ -131,7 +132,7 @@ class Db:
 
 def test_runner_empty_body_keeps_the_rows_and_is_ok_with_a_warning_not_an_error(capsys):
     from datetime import datetime, timedelta, timezone
-    # The two real games in the fixture (UIDs 10020482 Creighton, 10020465 Augustana); the only changed field is start_at, moved into the future
+    # The two games in the synthetic fixture (UIDs 90000001, 90000003); the only changed field is start_at, moved into the future
     # so both are upcoming rows the withdraw step would judge.
     future = datetime.now(timezone.utc) + timedelta(days=30)
     db_rows = [dict(id=i, source_uid=e.source_uid, program_id=e.program_id, sport=e.sport, gender=e.gender, start_at=future + timedelta(days=i),

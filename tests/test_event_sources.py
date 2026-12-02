@@ -409,10 +409,10 @@ def test_civicplus_identity_is_the_feeds_own_uid():
 def test_parse_ical_keeps_the_feeds_own_categories_in_raw_data():
     """2026-11-08: the sports source filters on the feed's CATEGORIES, so the events table keeps them too (only when the feed has any)."""
     from pathlib import Path
-    ics = (Path(__file__).parent / "fixtures" / "sports" / "visitbrookings_events.ics").read_bytes()
+    ics = (Path(__file__).parent / "fixtures" / "sports" / "visitbrookings_events_synthetic.ics").read_bytes()
     recs = {r["title"]: r for r in _parse_ical("chamber", ics, "America/Chicago")}
-    assert recs["Jacks Club Hockey vs Creighton"]["raw_data"]["categories"] == ["Sports", "University"]
-    assert "categories" not in recs["Trivia Tuesday"]["raw_data"]  # that listing has no CATEGORIES line in the feed
+    assert recs["Jacks Club Hockey vs SYNTHETIC Opponent A"]["raw_data"]["categories"] == ["Sports", "University"]
+    assert "categories" not in recs["SYNTHETIC Quiz Night"]["raw_data"]  # that listing has no CATEGORIES line in the feed
     plain = _parse_ical("library", _ics(_vevent("u1", "No categories here")), "America/Chicago")[0]
     assert "categories" not in plain["raw_data"]
     # identity is untouched: the hash still comes from (source, uid) alone
