@@ -64,7 +64,7 @@ function pickPhoneConnector(slug: string): string {
  */
 const DAY_ABBR = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-function clockWord(hhmm: string): string {
+export function clockWord(hhmm: string): string {
   if (hhmm === 'sunrise') return 'sunrise';
   const [h, m] = hhmm.split(':').map(Number);
   if (h === 12 && m === 0) return 'noon';
