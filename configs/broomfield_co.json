@@ -299,16 +299,14 @@
           "kind": "squarespace_events",
           "url": "https://www.4nosesbrewing.com/broomfield-events",
           "venue_label": "4 Noses Brewing Company",
-          "paused": {"since": "2026-12-02", "reason": "dry run only until the owner's yes (2026-12-02)"},
-          "_note": "Owner 2026-12-02: 4 Noses Brewing's Broomfield taproom event list (Squarespace HTML only). robots.txt (2 Dec) disallows ?format=ical / ?format=json for every agent: never requested; times come from each event's Google Calendar link on the page. The AI crawlers share the `*` group, so the page is not llm_excluded. No terms published. Every row links to the event's own page on 4nosesbrewing.com. Also in evening_register (/tonight); buildEveningEntries merges the same show at the same start."
+          "_note": "Owner 2026-12-02 (yes, live): 4 Noses Brewing's Broomfield taproom event list (Squarespace HTML only). robots.txt (2 Dec) disallows ?format=ical / ?format=json for every agent: never requested; times come from each event's Google Calendar link on the page. The AI crawlers share the `*` group, so the page is not llm_excluded. No terms published. Every row links to the event's own page on 4nosesbrewing.com. Also in evening_register (/tonight); buildEveningEntries merges the same show at the same start."
         },
         {
           "name": "broomfield_symphony",
           "kind": "bso_concerts",
           "url": "https://broomfieldsymphony.org/",
           "venue_label": "Broomfield Auditorium, 3 Community Park Road, Broomfield, Colorado 80020",
-          "paused": {"since": "2026-12-02", "reason": "dry run only until the owner's yes (2026-12-02)"},
-          "_note": "Owner 2026-12-02: Broomfield Symphony Orchestra's concert list on its home page (WordPress). robots.txt (2 Dec) allows everything but /wp-admin/. No terms published. Each concert's SimpleTix ticket link is kept as raw_data.ticket_url, never fetched; the row links to broomfieldsymphony.org."
+          "_note": "Owner 2026-12-02 (yes, live): Broomfield Symphony Orchestra's concert list on its home page (WordPress). robots.txt (2 Dec) allows everything but /wp-admin/. No terms published. Each concert's SimpleTix ticket link is kept as raw_data.ticket_url, never fetched; the row links to broomfieldsymphony.org."
         }
       ],
       "refresh_minutes": 1440,

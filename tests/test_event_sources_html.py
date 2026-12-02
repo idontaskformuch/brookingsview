@@ -197,9 +197,9 @@ def test_squarespace_never_requests_a_format_url(monkeypatch):
     assert h.fetch_squarespace({"url": URL_4N + "?format=ical"}, {}) is None
 
 
-def test_four_noses_registered_paused_and_in_the_evening_register():
+def test_four_noses_registered_live_and_in_the_evening_register():
     assert "squarespace_events" in EVENT_SOURCE_KINDS
-    assert SOURCES["four_noses_broomfield"]["paused"]["since"] == "2026-12-02"
+    assert "paused" not in SOURCES["four_noses_broomfield"]  # owner yes 2026-12-02
     assert SOURCES["four_noses_broomfield"]["url"] == URL_4N
     v = next(v for v in ROOT_CFG["evening_register"]["venues"] if v["venue_id"] == "four-noses")
     assert v["url"] == URL_4N and "format=" not in v["url"]
@@ -249,7 +249,7 @@ def test_bso_a_date_without_a_year_takes_the_next_one():
 
 
 
-def test_bso_registered_and_paused_until_the_owner_says_yes():
+def test_bso_registered_and_live_after_the_owner_said_yes():
     assert "bso_concerts" in EVENT_SOURCE_KINDS
-    assert SOURCES["broomfield_symphony"]["paused"]["since"] == "2026-12-02"
+    assert "paused" not in SOURCES["broomfield_symphony"]  # owner yes 2026-12-02
     assert SOURCES["broomfield_symphony"]["venue_label"] == VENUE
