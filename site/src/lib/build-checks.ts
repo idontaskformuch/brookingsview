@@ -154,8 +154,8 @@ async function assertVenueMatchingReachable(): Promise<void> {
 /** No known-exception mechanism here, unlike assertVenueMatchingReachable()
  *  above -- a missing content-track image has no "not fully wired up yet"
  *  excuse the way Broomfield's venue_raw gap does; it's either a real
- *  generation failure (see scripts/backfill_content_track_image.py to fix
- *  it directly, without a full article regeneration) or a path pointing at
+ *  generation failure (the illustration generator and its backfill script
+ *  were removed 3 dec (11) with the content track; git history has them) or a path pointing at
  *  a file that never made it into the build output. Both are always
  *  actionable, so both always hard-fail. */
 async function assertContentTrackImagesComplete(): Promise<void> {
@@ -166,8 +166,8 @@ async function assertContentTrackImagesComplete(): Promise<void> {
     const list = missing.map((r) => `${TOWN_ID}/${r.slug} (${r.source_type})`).join(', ');
     throw new Error(
       `Build-time content-track image check failed: ${missing.length} row(s) with no image_path -- ` +
-      `${list}. Content-track types have no category fallback -- see ` +
-      'scripts/backfill_content_track_image.py to regenerate just the illustration for an existing story.',
+      `${list}. Content-track types have no category fallback. The illustration generator ` +
+      '(scripts/backfill_content_track_image.py) was removed 3 dec (11); it is in git history.',
     );
   }
 

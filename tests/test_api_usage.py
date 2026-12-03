@@ -160,10 +160,10 @@ def test_finalize_generation_failure_uses_fallback_outcome(fake_db):
     assert fake_db[ids[0]]["outcome"] == "template_fallback"
 
 
-def test_finalize_generation_content_track_has_no_template_fallback(fake_db):
-    """content/_base.py's content track has no TEMPLATERS concept -- a final
-    failure there is 'guardrail_rejected', never 'template_fallback'."""
-    ids = [api_usage.log_usage(provider="anthropic", generator="editorial", attempt=1)]
+def test_finalize_generation_guardrail_rejected_fallback_outcome(fake_db):
+    """closure_watch_digest.py (and event_deck_digest/whats_on_intro) pass fallback_outcome='guardrail_rejected':
+    a final failure there is never 'template_fallback'."""
+    ids = [api_usage.log_usage(provider="anthropic", generator="closure_watch_prose", attempt=1)]
     api_usage.finalize_generation(ids, succeeded=False, fallback_outcome="guardrail_rejected")
     assert fake_db[ids[0]]["outcome"] == "guardrail_rejected"
 

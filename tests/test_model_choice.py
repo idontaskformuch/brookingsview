@@ -22,8 +22,3 @@ def test_a_per_type_override_wins_and_nothing_else_changes(monkeypatch):
     monkeypatch.setitem(fp.CONTENT_TYPE_MODEL_OVERRIDES, "editorial", fp.SONNET)
     assert fp.resolve_model("editorial") == fp.SONNET
     assert fp.resolve_model("weekly") == fp.TEXT_MODEL
-
-
-def test_content_base_follows_the_central_default():
-    import content._base as base
-    assert base.DEFAULT_MODEL == fp.TEXT_MODEL

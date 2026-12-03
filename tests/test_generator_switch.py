@@ -19,8 +19,9 @@ SWITCHED_OFF = ["closure_watch_prose", "project_thread_synthesis",
                 "local_sports_weekly_digest", "new_in_town_digest", "home_sales_digest", "workplace_watch_digest",
                 "free_teaser_facility", "free_teaser_event", "new_in_town_extraction", "meeting_followups",
                 "vardagsmiddag", "media_recension", "vetenskap_kronika", "kvick_essa", "editorial", "culture_essay", "illustrations"]
-# The format_record() source types publish.py passes (SOURCES + alerts) and the content-track types generate_article() is called with.
-DYNAMIC_NAMES = {"meeting", "event", "alert", "vardagsmiddag", "media_recension", "vetenskap_kronika", "kvick_essa", "editorial", "culture_essay"}
+# The format_record() source types publish.py passes (SOURCES + alerts). The content track's generate_article() and its
+# generators were removed 3 dec (11), point 4; their config keys stay switched off (SWITCHED_OFF).
+DYNAMIC_NAMES = {"meeting", "event", "alert"}
 # Workflow steps and config keys removed by the owner 2026-11-07; modules remain, and fail-closed keeps them off without a key.
 REMOVED = {"event_deck_digest", "whats_on_intro"}
 CODE_DIRS = ["ai_pipeline", "content", "scripts", "scrapers"]
@@ -115,11 +116,6 @@ def test_project_thread_match_with_no_switch_entry_makes_no_model_call():
     assert out["match_project_id"] is None and out["reasoning"] == "generator switched off"
 
 
-def test_generate_article_with_no_switch_entry_makes_no_model_call():
-    from content._base import generate_article
-    assert generate_article("sys", "input", [], cfg={"ai": {}}, client=Boom(), content_type="editorial") is None
-
-
 def test_meeting_followups_with_no_switch_entry_makes_no_model_call():
     from ai_pipeline.meeting_followups import generate
     text, by, _ = generate({"ai": {}}, "City Council", "Nov 10", "minutes text", client=Boom())
@@ -153,7 +149,7 @@ GUARDED = {
     "weekly": "def generate(", "sports_weekly_digest": "def generate(", "sdsu_weekly_digest": "def generate(",
     "local_sports_weekly_digest": "def generate(",
     "new_in_town_digest": "def generate_roundup(", "home_sales_digest": "def generate(",
-    "workplace_watch_digest": "def generate(", "free_teasers": "def generate_facility_teaser(",
+    "free_teasers": "def generate_facility_teaser(",
     "project_threads": "def generate_rolling_summary(",
 }
 
@@ -177,38 +173,15 @@ def test_switched_off_rolling_summary_makes_no_model_call():
     assert by == "template_fallback" and "Drain basin" in text
 
 
-def test_illustrations_with_no_switch_entry_or_off_make_no_provider_call(monkeypatch, tmp_path):
-    from content.illustrations import generate_illustration as gi
-
-    def boom(*a, **k):
-        raise AssertionError("the image provider must not be called")
-
-    monkeypatch.setattr(gi, "_PROVIDERS", {gi.IMAGE_API_PROVIDER: boom})
-    assert gi.generate_illustration("theme", "slug", out_dir=tmp_path) is None  # no cfg at all
-    assert gi.generate_illustration("theme", "slug", out_dir=tmp_path, cfg={"ai": {}}) is None
-    off = {"ai": {"generators": {"illustrations": {"enabled": False}}}}
-    assert gi.generate_illustration("theme", "slug", out_dir=tmp_path, cfg=off) is None
-    assert list(tmp_path.iterdir()) == []
-
-
-def test_illustrations_on_reaches_the_provider(monkeypatch, tmp_path):
-    from content.illustrations import generate_illustration as gi
-
-    called = []
-
-    def fake(model_id, prompt):
-        called.append(prompt)
-        raise RuntimeError("stop here")  # past the switch; generate_illustration swallows it and returns None
-
-    monkeypatch.setattr(gi, "_PROVIDERS", {gi.IMAGE_API_PROVIDER: fake})
-    monkeypatch.setattr(gi.api_usage, "log_usage", lambda **k: None)
-    on = {"ai": {"generators": {"illustrations": {"enabled": True}}}}
-    assert gi.generate_illustration("theme", "slug", out_dir=tmp_path, cfg=on) is None
-    assert len(called) == 1
-
-
-def test_every_caller_of_generate_illustration_passes_cfg():
-    for rel in ["ai_pipeline/daily_content.py", "scripts/backfill_content_track_image.py"]:
-        src = (ROOT / rel).read_text(encoding="utf-8")
-        calls = re.findall(r"= generate_illustration\((.*)\)$", src, re.M)
-        assert calls and all("cfg=cfg" in c for c in calls), rel
+def test_the_content_track_generators_are_gone():
+    """Owner 3 dec (11), point 4: the content track's output answers 410, so its generators (and the illustration generator
+    only they used) were removed. Nothing may call or import them again."""
+    gone = ["ai_pipeline/daily_content.py", "scheduler", "content/kronikor", "content/recensioner", "content/recept",
+            "content/illustrations", "content/now_playing.py", "content/local_context.py", "content/seasonal_ingredients.py",
+            "config/image_model.py", "scripts/backfill_content_track_image.py"]
+    assert [g for g in gone if (ROOT / g).exists()] == []
+    importers = [str(f.relative_to(ROOT)) for f in _py_files()
+                 if re.search(r"^\s*(from|import)\s+\S*(daily_content|weekly_rotation|scheduler|kronikor|recensioner|recept|illustrations"
+                              r"|now_playing|local_context|seasonal_ingredients|image_model)\b|import .*\bgenerate_article\b",
+                              f.read_text(encoding="utf-8"), re.M)]
+    assert importers == []
