@@ -20,15 +20,18 @@ def _run(tmp_path, verify_reds: int, build_fails: int = 0):
     vc, bc = tmp_path / "v", tmp_path / "b"
     vc.write_text("0"); bc.write_text("0")
     fake_v = tmp_path / "v.sh"
-    fake_v.write_text(f'n=$(cat "{vc.as_posix()}"); n=$((n+1)); echo $n > "{vc.as_posix()}"; [ $n -gt {verify_reds} ]\n')
+    # like verify_dist.sh, a red round names its red checks in $VERIFY_FAILED_FILE
+    fake_v.write_text(f'n=$(cat "{vc.as_posix()}"); n=$((n+1)); echo $n > "{vc.as_posix()}"; [ $n -gt {verify_reds} ] && exit 0; '
+                      'echo "page-css nav-links" > "$VERIFY_FAILED_FILE"; exit 1\n')
     fake_b = tmp_path / "b.sh"
     fake_b.write_text(f'n=$(cat "{bc.as_posix()}"); n=$((n+1)); echo $n > "{bc.as_posix()}"; [ $n -gt {build_fails} ]\n')
     out = tmp_path / "outcome.jsonl"
     env = dict(os.environ, BUILD_CMD=f"bash {fake_b.as_posix()}", VERIFY_CMD=f"bash {fake_v.as_posix()}",
                VERIFY_OUTCOME_FILE=out.as_posix(), GITHUB_STEP_SUMMARY=(tmp_path / "summary").as_posix())
     r = subprocess.run([BASH, SCRIPT.as_posix(), "moreno_valley_ca"], env=env, capture_output=True, text=True)
-    outcomes = [json.loads(l)["outcome"] for l in out.read_text().splitlines()] if out.exists() else []
-    return r.returncode, int(bc.read_text()), int(vc.read_text()), outcomes, r.stdout
+    lines = [json.loads(l) for l in out.read_text().splitlines()] if out.exists() else []
+    _run.lines = lines  # the whole outcome line, for the tests of "failed" / "first_red" / "seconds"
+    return r.returncode, int(bc.read_text()), int(vc.read_text()), [l["outcome"] for l in lines], r.stdout
 
 
 @pytest.mark.skipif(BASH is None, reason="bash not available")
@@ -54,6 +57,42 @@ def test_red_twice_stops_the_deploy(tmp_path):
 def test_a_failed_build_is_not_verified(tmp_path):
     rc, builds, verifies, outcomes, _ = _run(tmp_path, 0, build_fails=1)
     assert (rc, builds, verifies, outcomes) == (1, 1, 0, ["build-failed"])
+
+
+@pytest.mark.skipif(BASH is None, reason="bash not available")
+def test_outcome_line_names_the_red_checks_and_the_time(tmp_path):
+    """Owner 3 dec (6), 2b + 2d: the alert names the check that fell, the measurement week counts flakes and seconds."""
+    red, flake = tmp_path / "red", tmp_path / "flake"
+    red.mkdir(); flake.mkdir()
+    _run(red, 5)
+    line = _run.lines[0]
+    assert (line["failed"], line["first_red"]) == ("page-css nav-links", "page-css nav-links")
+    assert isinstance(line["seconds"], int) and line["seconds"] >= 0
+    _run(flake, 1)
+    line = _run.lines[0]
+    assert (line["outcome"], line["failed"], line["first_red"]) == ("green-after-rebuild", "", "page-css nav-links")
+
+
+@pytest.mark.skipif(BASH is None, reason="bash not available")
+def test_a_red_verifier_that_names_nothing_is_unknown_not_empty(tmp_path):
+    fake_v = tmp_path / "v.sh"
+    fake_v.write_text("exit 1\n")
+    out = tmp_path / "o.jsonl"
+    env = dict(os.environ, BUILD_CMD="true", VERIFY_CMD=f"bash {fake_v.as_posix()}", VERIFY_OUTCOME_FILE=out.as_posix())
+    subprocess.run([BASH, SCRIPT.as_posix(), "broomfield_co"], env=env, capture_output=True, text=True)
+    assert json.loads(out.read_text())["failed"] == "unknown"
+
+
+def test_broomfield_scrape_builds_through_build_verify_before_its_deploy():
+    """SPEC Fas 5 steg 2a (owner 3 dec (6)): red twice = the build step fails, so the deploy (implicit success()) never runs."""
+    text = (ROOT / ".github" / "workflows" / "broomfield-scrape.yml").read_text(encoding="utf-8")
+    i_build = text.index("run: bash ../scripts/build_verify.sh broomfield_co")
+    i_deploy = text.index("run: bash ../scripts/wrangler_deploy_retry.sh")
+    assert i_build < i_deploy
+    assert "npx astro build" not in text
+    assert "VERIFY_OUTCOME_FILE:" in text and "name: verify-outcome-broomfield_co-${{ github.run_id }}" in text
+    deploy_step = text[text.rindex("- name:", 0, i_deploy):i_deploy]
+    assert "always()" not in deploy_step and "continue-on-error" not in deploy_step
 
 
 @pytest.mark.parametrize("wf,town", DEPLOYS.items())

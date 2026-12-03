@@ -33,6 +33,8 @@ check no-schedule-time node "$here/verify_no_schedule_time.mjs"
 check sitemap-noindex-disjoint node "$here/verify_sitemap_noindex_disjoint.mjs" "$dist"
 if [ "${#failed[@]}" -gt 0 ]; then
   echo "[verify] ${#failed[@]} red: ${failed[*]}"
+  # build_verify.sh names the failed checks in its outcome line and the alert (owner 3 dec (6), 2b)
+  if [ -n "${VERIFY_FAILED_FILE:-}" ]; then echo "${failed[*]}" > "$VERIFY_FAILED_FILE"; fi
   exit 1
 fi
 echo "[verify] all green ($town)"

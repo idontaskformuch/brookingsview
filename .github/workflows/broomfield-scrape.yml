@@ -73,10 +73,13 @@ jobs:
         if: steps.changed.outputs.changed == 'true'
         working-directory: site
         run: npm ci
-      - name: Build (Broomfield)
+      # SPEC Fas 5 steg 2a (owner 3 dec (6)): the same build + checks as broomfield-deploy.yml, with ONE rebuild on red. Red twice
+      # = this step fails, the deploy below is skipped and the previous version stays live.
+      - name: Build (Broomfield) + build checks (one rebuild on red; scripts/build_verify.sh)
         if: steps.changed.outputs.changed == 'true'
         working-directory: site
         env:
+          VERIFY_OUTCOME_FILE: ${{ runner.temp }}/verify-outcome.jsonl  # green / green-after-rebuild / red-twice, seconds, failed checks
           SITE_CITY: broomfield_co
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           IMAGE_HISTORY_WRITE: '1'  # production build: may record this week's image (site/src/lib/db.ts)
@@ -89,7 +92,15 @@ jobs:
           # returns [] rather than crashing on a missing key -- see Part 4's
           # new build-log warning for making that failure mode visible).
           TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
-        run: npx astro build
+        run: bash ../scripts/build_verify.sh broomfield_co
+      - name: Keep the build-check outcome (green-after-rebuild counts as a flake)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-outcome-broomfield_co-${{ github.run_id }}
+          path: ${{ runner.temp }}/verify-outcome.jsonl
+          if-no-files-found: ignore
+          retention-days: 90
       - name: Deploy to Cloudflare Workers (Broomfield)
         if: steps.changed.outputs.changed == 'true'
         working-directory: site
