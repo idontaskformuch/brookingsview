@@ -44,7 +44,7 @@ def test_every_workflow_sets_the_neutral_agent_for_its_own_town():
         for ua in pat.findall(wf.read_text(encoding="utf-8")):
             seen += 1
             assert re.fullmatch(r"ViewMediaBot \(\+https://(%s)/contact\)" % "|".join(map(re.escape, SITE_DOMAINS.values())), ua), f"{wf.name}: {ua}"
-    assert seen >= 15
+    assert seen >= 14  # 3 dec (11): two digest workflows removed (owner)
 
 
 def test_no_code_hardcodes_the_old_string():

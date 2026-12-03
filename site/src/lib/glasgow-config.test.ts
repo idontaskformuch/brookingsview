@@ -63,7 +63,8 @@ describe('Glasgow skeleton config', () => {
     expect(others).not.toContain(glasgow.brand?.accent);
   });
 
-  it('lists only the enabled sources on /about (meetings, Met Office forecast and warnings, Glasgow Life events, Adzuna jobs, Ticketmaster)', () => {
+  // Adzuna jobs left the list when Glasgow's collection was switched off (owner 3 dec (11), point 3).
+  it('lists only the enabled sources on /about (meetings, Met Office forecast and warnings, Glasgow Life events, Ticketmaster)', () => {
     expect(aboutSourcesFor('glasgow')).toEqual([
       {
         name: 'Glasgow City Council committees and councillors',
@@ -72,7 +73,6 @@ describe('Glasgow skeleton config', () => {
       { name: 'Met Office forecast', url: 'https://www.metoffice.gov.uk' },
       { name: 'Met Office weather warnings', url: 'https://www.metoffice.gov.uk/weather/warnings-and-advice/uk-warnings' },
       { name: "Glasgow Life what's on", url: 'https://www.glasgowlife.org.uk' },
-      { name: 'Adzuna job listings', url: 'https://www.adzuna.co.uk' },
       { name: 'Ticketmaster (concerts & tickets)', url: 'https://www.ticketmaster.co.uk' },
     ]);
   });

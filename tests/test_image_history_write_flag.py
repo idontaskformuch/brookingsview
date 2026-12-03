@@ -32,7 +32,9 @@ def deploying_workflows() -> list[Path]:
 
 def test_every_production_build_step_sets_the_flag():
     paths = deploying_workflows()
-    assert len(paths) >= 19  # 2026-11-18: 20 workflows build + deploy; 2026-12-03: moval-local-sports-digest removed (owner)
+    # 2026-11-18: 20 workflows build + deploy; 2026-12-03: moval-local-sports-digest removed (owner);
+    # 3 dec (11): moval-home-sales-digest + broomfield-workplace-watch-digest removed (owner) -> 17.
+    assert len(paths) >= 17
     missing = [p.name for p in paths if not FLAG_LINE.search(build_step(p.read_text(encoding="utf-8")))]
     assert missing == []
 
