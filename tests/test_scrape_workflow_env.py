@@ -53,6 +53,8 @@ def test_glasgow_workflow_before_fix_is_caught():
         "    steps:\n"
     )
     cfg = json.loads((ROOT / "configs" / "glasgow.json").read_text(encoding="utf-8"))
+    # The one changed field: jobs was enabled then; the owner turned Glasgow's collection off 3 dec (11), point 3.
+    cfg["data_sources"]["jobs"]["enabled"] = True
     assert required_keys(cfg) - job_env_keys(before) == {"ADZUNA_APP_ID", "ADZUNA_APP_KEY", "ALERT_WEBHOOK"}
 
 
