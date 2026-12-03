@@ -294,7 +294,8 @@ class PoliteFetcher:
             if isinstance(got, Refused):
                 self._robots[origin] = (403, "")
             else:
-                self._robots[origin] = (got.status, got.text if got.status == 200 else "")
+                # any 2xx keeps its text: scrapers/robots.py parses a 2xx with content like a 200 (RFC 9309, owner 2026-12-03)
+                self._robots[origin] = (got.status, got.text if got.status is not None and 200 <= got.status < 300 else "")
         status, body = self._robots[origin]
         verdict = _robots.verdict(status, body, url)
         if verdict.llm_excluded:

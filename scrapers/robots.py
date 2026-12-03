@@ -142,12 +142,17 @@ def names_ai_bot(text: str | None) -> str | None:
 
 
 def verdict(status: int | None, text: str | None, url: str, *, token: str = BOT_NAME) -> Verdict:
-    """`status` None = no answer at all (timeout, DNS)."""
+    """`status` None = no answer at all (timeout, DNS).
+    Any 2xx WITH content is a successful fetch and is parsed like a 200 (RFC 9309 2.3.1.1; owner 2026-12-03 (4), C2: Queen's Park
+    answered 202 on 30 Nov). A 2xx other than 200 with no content stays unreadable (skipped, tried again next run). A 200 with an empty
+    body is unchanged: an empty robots.txt, nothing disallowed."""
     if status is None:
         return Verdict(False, "robots.txt unreachable (no answer): skipped")
     if status == 404:
         return Verdict(True, "no robots.txt (404)")
-    if status != 200:
+    if 200 < status < 300 and not (text or "").strip():
+        return Verdict(False, f"robots.txt answered {status} with no content: skipped")
+    if not 200 <= status < 300:
         return Verdict(False, f"robots.txt answered {status}: skipped")
     body = text or ""
     groups = _groups(body)
