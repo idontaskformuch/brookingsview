@@ -45,48 +45,25 @@ jobs:
       - name: Install site deps
         working-directory: site
         run: npm ci
-      - name: Build (Moreno Valley)
+      - name: Build (Moreno Valley) + build checks (one rebuild on red; scripts/build_verify.sh)
         working-directory: site
         env:
+          VERIFY_OUTCOME_FILE: ${{ runner.temp }}/verify-outcome.jsonl  # green / green-after-rebuild / red-twice
           SITE_CITY: moreno_valley_ca
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           IMAGE_HISTORY_WRITE: '1'  # production build: may record this week's image (site/src/lib/db.ts)
           TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
-        run: bash ../scripts/build_retry.sh
-      - name: Verify no empty messages or explanation boxes (Moreno Valley)
-        run: node scripts/verify_no_empty_messages.mjs site/dist
-      - name: Content first (no explanations between H1 and content)
-        run: node scripts/verify_content_first.mjs site/dist
-      - name: Every page carries its CSS (build.page-css; the deploy script refuses too)
-        run: node scripts/verify_page_css.mjs site/dist
-      - name: No internal notes (NEEDS-HUMAN-REVIEW, .md, TODO, PENDING, FIXME) on any page
-        run: node scripts/verify_no_internal_notes.mjs site/dist
-      - name: After Election Day, no live wording on /election-results/ and /vote/ noindex and unlinked
-        run: node scripts/verify_election_pages.mjs site/dist
-      - name: Only this town's games in the build
-        run: node scripts/verify_town_games.mjs site/dist moreno_valley_ca
-      - name: Local images resolved from site/public (astro 6 .prerender path)
-        run: node scripts/verify_local_images.mjs site/dist moreno_valley_ca
-      - name: Every redirect stub has a Worker redirect
-        run: node scripts/verify_stub_redirects.mjs site/dist moreno_valley_ca
-      - name: Menu and footer link only to built, indexable pages
-        run: node scripts/verify_nav_links.mjs site/dist moreno_valley_ca
-      - name: Every internal link reaches a built page, not a redirect stub
-        run: node scripts/verify_internal_links.mjs site/dist
-      - name: /today/ is written into the page and shows its date
-        run: node scripts/verify_today_page.mjs site/dist moreno_valley_ca
-      - name: Facility hours in JSON-LD only while checked within the hours limit
-        run: node scripts/verify_hours_schema_fresh.mjs site/dist
-      - name: Meetings on /this-week/ sit on the day their title names
-        run: node scripts/verify_this_week_days.mjs site/dist
-      - name: A meta description names the day the page shows
-        run: node scripts/verify_description_days.mjs site/dist
-      - name: A meta description does not repeat a place the headline names
-        run: node scripts/verify_description_venue.mjs site/dist
-      - name: Meeting times come from AgendaLink scheduleIso, never scheduleTime
-        run: node scripts/verify_no_schedule_time.mjs
+        run: bash ../scripts/build_verify.sh moreno_valley_ca
       - name: Meta descriptions are whole sentences (indexable pages)
         run: node scripts/report_meta_descriptions.mjs site/dist "$RUNNER_TEMP/meta-descriptions.tsv"
+      - name: Keep the build-check outcome (green-after-rebuild counts as a flake)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-outcome-moreno_valley_ca-${{ github.run_id }}
+          path: ${{ runner.temp }}/verify-outcome.jsonl
+          if-no-files-found: ignore
+          retention-days: 90
       - name: Deploy to Cloudflare Workers (Moreno Valley)
         working-directory: site
         env:

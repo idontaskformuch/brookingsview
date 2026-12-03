@@ -14,9 +14,11 @@ DEPLOYS = ["deploy.yml", "moval-deploy.yml", "broomfield-deploy.yml", "glasgow-d
 
 @pytest.mark.parametrize("wf", DEPLOYS)
 def test_deploy_workflow_builds_through_retry_script(wf):
+    # Since 2026-12-03 (owner, point 6) the deploy builds through scripts/build_verify.sh, whose default build IS build_retry.sh.
     text = (ROOT / ".github" / "workflows" / wf).read_text(encoding="utf8")
-    assert "run: bash ../scripts/build_retry.sh" in text
+    assert "run: bash ../scripts/build_verify.sh " in text
     assert "run: npx astro build" not in text
+    assert 'build="${BUILD_CMD:-bash ../scripts/build_retry.sh}"' in (ROOT / "scripts" / "build_verify.sh").read_text(encoding="utf8")
 
 
 def _run(tmp_path, fails, msg):

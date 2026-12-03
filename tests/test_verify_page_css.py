@@ -31,9 +31,11 @@ def test_cookie_banner_has_no_comment_inside_its_template():
 def test_every_deploy_is_gated():
     """Owner 2026-11-25: a page without CSS can never be deployed. Every deploy goes through scripts/wrangler_deploy_retry.sh
     (tests/test_wrangler_deploy_retry.py: no workflow calls wrangler deploy directly), which runs the check before wrangler; the four
-    *-deploy.yml also run it as a named step next to the other dist checks."""
+    *-deploy.yml also run it with the other dist checks: since 2026-12-03 inside scripts/verify_dist.sh, which
+    scripts/build_verify.sh runs before the deploy step (owner, order 3 dec (2) point 6)."""
     script = (ROOT / "scripts" / "wrangler_deploy_retry.sh").read_text(encoding="utf-8")
     assert 'node "$(dirname "$0")/verify_page_css.mjs" dist' in script
     assert script.index("verify_page_css.mjs") < script.index("$cmd \"$@\"")
+    assert 'check page-css node "$here/verify_page_css.mjs" "$dist"' in (ROOT / "scripts" / "verify_dist.sh").read_text(encoding="utf-8")
     for wf in ("deploy.yml", "glasgow-deploy.yml", "broomfield-deploy.yml", "moval-deploy.yml"):
-        assert "run: node scripts/verify_page_css.mjs site/dist" in (ROOT / ".github" / "workflows" / wf).read_text(encoding="utf-8"), wf
+        assert "run: bash ../scripts/build_verify.sh " in (ROOT / ".github" / "workflows" / wf).read_text(encoding="utf-8"), wf

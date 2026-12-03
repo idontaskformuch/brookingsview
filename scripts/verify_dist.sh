@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Every build check of one town's finished dist, in one place (owner 2026-12-03 (2), point 6). Was a separate workflow step per check in
+# the four deploy workflows; now scripts/build_verify.sh runs this after the build and, on red, rebuilds ONCE and runs it again.
+# Runs every check (does not stop at the first red) so the log shows all of them; exit 1 if any failed.
+# Usage: bash scripts/verify_dist.sh <town_id> <dist-dir>
+set -u
+town="$1"
+dist="$2"
+here="$(cd "$(dirname "$0")" && pwd)"
+failed=()
+check() {  # name, command...
+  local name="$1"; shift
+  if "$@"; then echo "[verify] ok: $name"; else echo "[verify] RED: $name"; failed+=("$name"); fi
+}
+check empty-messages node "$here/verify_no_empty_messages.mjs" "$dist"
+if [ "$town" = "glasgow" ]; then check holiday-season node "$here/verify_holiday_season.mjs" "$dist"; fi
+check content-first node "$here/verify_content_first.mjs" "$dist"
+check page-css node "$here/verify_page_css.mjs" "$dist"
+check internal-notes node "$here/verify_no_internal_notes.mjs" "$dist"
+check election-pages node "$here/verify_election_pages.mjs" "$dist"
+check town-games node "$here/verify_town_games.mjs" "$dist" "$town"
+if [ "$town" != "glasgow" ]; then check local-images node "$here/verify_local_images.mjs" "$dist" "$town"; fi
+check stub-redirects node "$here/verify_stub_redirects.mjs" "$dist" "$town"
+check nav-links node "$here/verify_nav_links.mjs" "$dist" "$town"
+check internal-links node "$here/verify_internal_links.mjs" "$dist"
+check today-page node "$here/verify_today_page.mjs" "$dist" "$town"
+check hours-schema node "$here/verify_hours_schema_fresh.mjs" "$dist"
+check this-week-days node "$here/verify_this_week_days.mjs" "$dist"
+check description-days node "$here/verify_description_days.mjs" "$dist"
+check description-venue node "$here/verify_description_venue.mjs" "$dist"
+check no-schedule-time node "$here/verify_no_schedule_time.mjs"
+# Sitemap and noindex never disagree (SPEC Fas 5): the sitemap now follows each built page's own decision (site/src/lib/index-decision.mjs).
+check sitemap-noindex-disjoint node "$here/verify_sitemap_noindex_disjoint.mjs" "$dist"
+if [ "${#failed[@]}" -gt 0 ]; then
+  echo "[verify] ${#failed[@]} red: ${failed[*]}"
+  exit 1
+fi
+echo "[verify] all green ($town)"

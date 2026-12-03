@@ -14,6 +14,9 @@ import { FROZEN_EVENT_SOURCES, FROZEN_HIDDEN_EVENTS_ASSET, hiddenFrozenSlugs } f
 import { stripForeignGames } from './src/lib/game-owners.mjs';
 import { NAV_ONLY_INDEXABLE_TOWNS, pruneNavInDist } from './src/lib/nav-prune.mjs';
 import { checkNewIndexable, fetchLiveSitemapPaths, sitemapPaths } from './scripts/new-indexable.mjs';
+import { builtPageIndexable } from './src/lib/index-decision.mjs';
+/** The build's output dir, set in astro:build:done before the sitemap filter runs (integration 'index-decision-dir'). */
+let BUILT_DIR = null;
 import imageVariants from './integrations/image-variants.mjs';
 import { driveLetterProblem } from './scripts/require-upper-drive.mjs';
 
@@ -971,11 +974,20 @@ export default defineConfig({
         },
       },
     },
+    {
+      // ONE index decision per build (src/lib/index-decision.mjs, owner 2026-12-03): remember where the finished pages are, so the
+      // sitemap filter below (sitemap's own astro:build:done, which runs after this one) reads each page's own robots/canonical.
+      name: 'index-decision-dir',
+      hooks: { 'astro:build:done': async ({ dir }) => { BUILT_DIR = fileURLToPath(dir); } },
+    },
     sitemap({
       filter: (page) => {
         // Towns with SiteConfig.noindexSite (Glasgow until real data flows): nothing is advertised.
         if (NOINDEX_SITE_TOWNS.has(activeCity)) return false;
         const pathname = new URL(page).pathname;
+        // A built HTML page decides for itself; the rules below are only the fallback for an URL without one.
+        const own = builtPageIndexable(BUILT_DIR, pathname);
+        if (own !== null) return own;
         // The noindex /whats-on/<slug>/ detail pages are no longer built (SPEC Fas 13a); the guard stays so one can never reach the sitemap.
         const isWhatsOnDetailPage = pathname.startsWith('/whats-on/') && pathname !== '/whats-on/';
         // Phase 4, "Add to calendar" (2026-10-09): per-event .ics files

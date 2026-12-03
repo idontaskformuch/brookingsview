@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 WORKFLOWS = ROOT / ".github" / "workflows"
 FLAG_LINE = re.compile(r"^\s+IMAGE_HISTORY_WRITE: '1'", re.M)
-BUILD_RUN = re.compile(r"run:\s*(npx astro build|bash \.\./scripts/build_retry\.sh)")
+BUILD_RUN = re.compile(r"run:\s*(npx astro build|bash \.\./scripts/build_retry\.sh|bash \.\./scripts/build_verify\.sh)")
 DEPLOY = re.compile(r"wrangler_deploy_retry|wrangler deploy")
 
 
@@ -32,7 +32,7 @@ def deploying_workflows() -> list[Path]:
 
 def test_every_production_build_step_sets_the_flag():
     paths = deploying_workflows()
-    assert len(paths) >= 20  # 2026-11-18: 20 workflows build + deploy
+    assert len(paths) >= 19  # 2026-11-18: 20 workflows build + deploy; 2026-12-03: moval-local-sports-digest removed (owner)
     missing = [p.name for p in paths if not FLAG_LINE.search(build_step(p.read_text(encoding="utf-8")))]
     assert missing == []
 
