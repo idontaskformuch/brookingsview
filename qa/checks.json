@@ -26,6 +26,11 @@
       "born_from": "Policy audit 2026-12-03, owner order 3 dec (10) D: US /terms/ called the site 'an automated local news site', Glasgow's 'an automated local information site', /about 'local information service'; 'Comments and polls' stood on /terms/ in all three US towns although only Moreno Valley and Broomfield had Worker Pulse. Now one approved sentence (lib/terms-text.ts) in all four, and the section follows lib/reader-input.ts hasCommentsOrPolls (the feature, not the town). Regression fixture: site/src/lib/terms-text.test.ts (fails before: the old wording and the ungated section).",
       "what": "/terms/ describes the site in other words than lib/terms-text.ts, or shows 'Comments and polls' on a site without comments or polls (vitest terms-text.test.ts)"
     },
+    "logic.about-links-corrections": {
+      "severity": "soft",
+      "born_from": "Policy audit 2026-12-03, owner order 3 dec (10) point 7: the US /about/ linked /corrections/ only in Brookings ({isBrookings && ...}) although /corrections/ is built and in the sitemap in all four towns. Regression fixture: site/src/lib/about-corrections.test.ts (fails before: the link sat behind isBrookings).",
+      "what": "an About page without a link to /corrections/, or the link behind a town condition (vitest about-corrections.test.ts)"
+    },
     "web.img": {
       "severity": "hard",
       "born_from": "Q0 baseline",
