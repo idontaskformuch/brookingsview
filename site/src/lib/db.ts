@@ -1204,6 +1204,8 @@ async function freshClusterSignal(clusterKey: string, currentPageType: RelatedPa
         : null;
       for (const t of ['workplace_watch_digest', 'home_sales_digest'] as const) {
         if (t === ownDigestType) continue;
+        // Owner 2026-12-03 (2), point 5: the home-sales digest is closed (data ends 2025-10-31); /workplace-watch/ never links it.
+        if (t === 'home_sales_digest' && currentPageType === 'workplace_watch') continue;
         const item = await latestStoryByType(t);
         if (item) return item;
       }
@@ -1334,8 +1336,7 @@ export async function getRelatedContent(pageType: RelatedPageType): Promise<Rela
     if (siteConfig.trafficSource) items.push({ href: '/traffic/', title: 'Traffic', kicker: 'Traffic', description: 'Current road incidents and closures.' });
     if (gameItem) items.push(gameItem);
   } else if (pageType === 'workplace_watch') {
-    const homeSales = await latestStoryByType('home_sales_digest');
-    if (homeSales) items.push(homeSales);
+    // Owner 2026-12-03 (2), point 5: no link to the (closed) home-sales digest from this indexable page.
     // Real bug found building the topical authority handoff's Phase 3
     // (both description strings hardcoded "Moreno Valley" unconditionally,
     // even though hasWorkplaceWatch is also true for Broomfield -- a

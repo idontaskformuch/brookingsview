@@ -11,8 +11,8 @@ name: moval-home-sales-digest
 # att vänta på nästa schemalagda körning.
 
 on:
-  schedule:
-    - cron: "0 15 1 * *"   # första i varje månad, 15:00 UTC (08:00 PDT)
+  # STÄNGD 2026-12-03 (ägaren, SPEC Fas 5 P6-6): ingen cron. Datan slutar 2025-10-31, digestsidorna och /home-sales/ är noindex,
+  # och länken från /workplace-watch/ är borttagen (lib/db.ts). Bara manuell körning.
   workflow_dispatch: {}
 
 jobs:

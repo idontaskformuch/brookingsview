@@ -96,6 +96,8 @@ const todayPeriod = weatherPeriods.find((p) => p.is_daytime) ?? weatherPeriods[0
 const hasJobStats = jobStatsList.some((s) => s.postings_now !== null);
 // ---- Notes on the template below (moved here 2026-11-25: a JS comment inside an Astro template can drop all CSS from a
 // build; scripts/verify_astro_template_comments.mjs). Each note names the markup it is about.
+// [at: {e.period_label ? (] owner 2026-12-03 (2): Moreno's job writes employer_ratings without a digest (theme_summary NULL), so the
+//   cell keys on the month's ratings row existing, not on theme_summary.
 // [at: <small class="data">{e.period_label}</small>]
 //   2026-10-02: the raw theme_summary excerpt is withheld here
 //                         too, not just the structured rating/trend columns -- it
@@ -168,7 +170,7 @@ const hasJobStats = jobStatsList.some((s) => s.postings_now !== null);
               </span>
             )}
             <span class="wp-summary" role="cell">
-              {e.theme_summary ? (
+              {e.period_label ? (
                 <>
                   <small class="data">{e.period_label}</small>
                   <span class="excerpt muted">Review-theme summary withheld pending a sourcing review.</span>

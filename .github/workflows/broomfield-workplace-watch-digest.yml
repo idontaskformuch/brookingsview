@@ -9,8 +9,8 @@ name: broomfield-workplace-watch-digest
 # volym ändras inte snabbt nog för att motivera oftare körningar.
 
 on:
-  schedule:
-    - cron: "0 14 1 * *"   # 1:a varje månad, 14:00 UTC (07:00-08:00 Mountain beroende på DST)
+  # STÄNGD 2026-12-03 (ägaren, SPEC Fas 5 P6-6): ingen cron. Allt den matar är noindex (/s/-digesten, /workplace-watch/,
+  # /vail-resorts/, /jobs/) och ingen indexerbar sida länkar dit. Bara manuell körning.
   workflow_dispatch: {}
 
 jobs:

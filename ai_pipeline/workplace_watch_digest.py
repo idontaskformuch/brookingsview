@@ -54,6 +54,11 @@ Körning:
     python -m ai_pipeline.workplace_watch_digest --config configs/moreno_valley_ca.json
     python -m ai_pipeline.workplace_watch_digest --config configs/moreno_valley_ca.json --force
     python -m ai_pipeline.workplace_watch_digest --config configs/moreno_valley_ca.json --dry-run
+    python -m ai_pipeline.workplace_watch_digest --config configs/moreno_valley_ca.json --ratings-only
+
+--ratings-only (owner 2026-12-03 (2), point 5: Moreno's digest step is removed, employer_ratings stays): the same search, rating,
+delta and employer_job_stats, but no model call and no `stories` row; employer_ratings.theme_summary is NULL (the page withholds it
+anyway). Unchanged search results (same content_hash on this month's employer_ratings row) skip the write.
 """
 from __future__ import annotations
 
@@ -306,6 +311,47 @@ def generate(employer_name: str, results: list[dict], cfg: dict, client=None,
     return template_fallback(employer_name, results), "template_fallback", True
 
 
+def ratings_row(town_id: str, employer_id: int, period, rating: float | None, prev: float | None, new_hash: str) -> tuple:
+    """The employer_ratings values for --ratings-only: no theme_summary (no digest text exists). Pure."""
+    delta = (rating - prev) if (rating is not None and prev is not None) else None
+    note = "based on recent Glassdoor/Indeed search results" if rating is not None else None
+    return (town_id, employer_id, period, rating, note, None, delta, new_hash)
+
+
+def write_ratings_only(conn, town_id: str, employer: dict, period, results: list[dict], cfg: dict, new_hash: str,
+                       force: bool, dry_run: bool) -> None:
+    with conn.cursor() as cur:
+        cur.execute("SELECT content_hash FROM employer_ratings WHERE town_id=%s AND employer_id=%s AND period=%s",
+                    (town_id, employer["id"], period))
+        row = cur.fetchone()
+    if row and row[0] == new_hash and not force:
+        print("  underlaget oförändrat -- hoppar över")
+        return
+    rating = extract_rating(build_grounding_text(employer["name"], results, cfg))
+    values = ratings_row(town_id, employer["id"], period, rating, previous_rating(conn, town_id, employer["id"], period), new_hash)
+    if dry_run:
+        print(f"  ratings-only (dry run): rating={values[3]} delta={values[6]}")
+        return
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            INSERT INTO employer_ratings
+                (town_id, employer_id, period, overall_rating, rating_source_note,
+                 theme_summary, rating_delta_vs_last_month, content_hash)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
+            ON CONFLICT (town_id, employer_id, period) DO UPDATE SET
+                overall_rating = EXCLUDED.overall_rating,
+                rating_source_note = EXCLUDED.rating_source_note,
+                theme_summary = EXCLUDED.theme_summary,
+                rating_delta_vs_last_month = EXCLUDED.rating_delta_vs_last_month,
+                content_hash = EXCLUDED.content_hash
+            """,
+            values,
+        )
+    conn.commit()
+    print(f"  ratings-only: rating={values[3]}, delta={values[6]}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True)
@@ -314,6 +360,8 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true",
                     help="generera och skriv ut, men skriv INTE till DB "
                          "(gör riktiga sök-/AI-anrop -- kostar samma som en publicering)")
+    ap.add_argument("--ratings-only", action="store_true",
+                    help="bara employer_ratings + employer_job_stats: ingen story, inget AI-anrop (ägaren 2026-12-03)")
     args = ap.parse_args()
 
     cfg = json.loads(Path(args.config).read_text(encoding="utf-8"))
@@ -380,6 +428,9 @@ def main() -> int:
                 conn.commit()
 
             new_hash = results_hash(results)
+            if args.ratings_only:
+                write_ratings_only(conn, town_id, employer, period, results, cfg, new_hash, args.force, args.dry_run)
+                continue
             with conn.cursor() as cur:
                 cur.execute(
                     "SELECT content_hash FROM stories WHERE town_id=%s AND slug=%s",
