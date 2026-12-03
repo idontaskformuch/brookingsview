@@ -152,7 +152,9 @@ export const CONTENT_TRACK_TYPES: SourceType[] = [
  *  one under the same source_type. */
 /** Source types a retired content track (SiteConfig.contentTrackRetired) must never read back: empty for towns that still show the track.
  *  `source_type != ALL(empty array)` is true, so the filter is a no-op there. */
-const RETIRED_TYPES: SourceType[] = siteConfig.contentTrackRetired ? CONTENT_TRACK_TYPES : [];
+/** Digest types no town builds any more (owner 3 dec (10)): Home Sales (A2). The Worker answers their /s/ addresses itself. */
+const GONE_DIGEST_TYPES: SourceType[] = ['home_sales_digest'];
+const RETIRED_TYPES: SourceType[] = [...(siteConfig.contentTrackRetired ? CONTENT_TRACK_TYPES : []), ...GONE_DIGEST_TYPES];
 
 export function isAiWrittenContent(sourceType: SourceType): boolean {
   return CONTENT_TRACK_TYPES.includes(sourceType);
@@ -165,7 +167,6 @@ export function isAiWrittenContent(sourceType: SourceType): boolean {
  *  trots att de inte är i CONTENT_TRACK_TYPES ovan -- href-uppslaget är
  *  oberoende av rotationslistan. */
 export const CATEGORY_HREFS: Partial<Record<SourceType, string>> = {
-  home_sales_digest: '/home-sales/',
   sports_digest: '/sports/',
   university_digest: '/university/',
   workplace_watch_digest: '/workplace-watch/',
@@ -695,6 +696,7 @@ export async function getStoriesForNewsSitemap(): Promise<Story[]> {
       FROM stories
      WHERE town_id = ${TOWN_ID}
        AND source_type != ALL(${CONTENT_TRACK_TYPES})
+       AND source_type != ALL(${RETIRED_TYPES})
        AND published_at >= now() - interval '48 hours'
        AND superseded_by_slug IS NULL
        AND slug != ALL(${hidden}::text[]) -- FROZEN_FILTER
@@ -1018,6 +1020,7 @@ export async function getRelatedStories(
        -- nothing, same as the empty-section handling everywhere else) stops
        -- it being suggested as "related" from any indexable page.
        AND source_type != ALL(${CONTENT_TRACK_TYPES})
+       AND source_type != ALL(${RETIRED_TYPES})
        AND occurs_at IS NOT NULL
        -- An unpublished row (e.g. a contamination-quarantine row, see
        -- NEEDS-HUMAN-REVIEW.md) still carries a real occurs_at from when it
@@ -1044,6 +1047,7 @@ export async function getRelatedStories(
      WHERE town_id = ${TOWN_ID}
        AND slug <> ALL(${seen})
        AND source_type != ALL(${CONTENT_TRACK_TYPES})
+       AND source_type != ALL(${RETIRED_TYPES})
        AND occurs_at IS NOT NULL
        AND published_at IS NOT NULL
        AND superseded_by_slug IS NULL
@@ -1077,7 +1081,7 @@ export async function getRelatedStories(
  */
 export type RelatedPageType =
   | 'traffic' | 'events' | 'university' | 'workplace_watch'
-  | 'city_hall' | 'jobs' | 'home_sales' | 'vail_news' | 'closure_watch' | 'new_in_town'
+  | 'city_hall' | 'jobs' | 'vail_news' | 'closure_watch' | 'new_in_town'
   | 'facilities';
 
 export interface RelatedItem {
@@ -1093,7 +1097,7 @@ export interface RelatedItem {
  *  imports FROM db.ts (calendarDateParts), so importing this-week.ts back
  *  here would be a circular module dependency. Same "duplicate across
  *  layers" tradeoff this codebase already makes for OUTLIER_PRICE_FLOOR /
- *  normalize_venue() / slugifyAddress() in astro.config.mjs. */
+ *  normalize_venue(). */
 function isoWeekSlug(occursAt: string, timezone: string): string {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit',
@@ -1155,7 +1159,6 @@ const RELATED_PAGE_TYPE_ROUTE_KEY: Partial<Record<RelatedPageType, string>> = {
   workplace_watch: 'workplace-watch',
   city_hall: 'city-hall',
   jobs: 'jobs',
-  home_sales: 'home-sales',
   vail_news: 'vail-resorts',
   facilities: 'facilities/detail', // only ever called from facilities/[slug].astro
 };
@@ -1192,18 +1195,8 @@ async function freshClusterSignal(clusterKey: string, currentPageType: RelatedPa
         : null;
     }
     case 'work_and_money': {
-      const ownDigestType: SourceType | null =
-        currentPageType === 'workplace_watch' ? 'workplace_watch_digest'
-        : currentPageType === 'home_sales' ? 'home_sales_digest'
-        : null;
-      for (const t of ['workplace_watch_digest', 'home_sales_digest'] as const) {
-        if (t === ownDigestType) continue;
-        // Owner 2026-12-03 (2), point 5: the home-sales digest is closed (data ends 2025-10-31); /workplace-watch/ never links it.
-        if (t === 'home_sales_digest' && currentPageType === 'workplace_watch') continue;
-        const item = await latestStoryByType(t);
-        if (item) return item;
-      }
-      return null;
+      if (currentPageType === 'workplace_watch') return null;
+      return latestStoryByType('workplace_watch_digest');
     }
     default:
       return null; // civic, places, local_life -- see doc comment above
@@ -1343,9 +1336,6 @@ export async function getRelatedContent(pageType: RelatedPageType): Promise<Rela
   } else if (pageType === 'city_hall') {
     items.push({ href: '/city-hall/archive/', title: 'Meeting archive', kicker: 'Archive', description: 'Every past meeting covered here, by month.' });
     items.push({ href: '/city-hall/projects/', title: 'Active city hall projects', kicker: 'City hall', description: 'Real developments and ordinances, tracked meeting by meeting.' });
-    if (isMorenoValley) {
-      items.push({ href: '/home-sales/', title: 'Recent home sales', kicker: 'Home sales', description: 'See how nearby decisions line up with local sale prices.' });
-    }
     items.push({ href: '/events/', title: "What's on", kicker: 'Events', description: 'Community events this week.' });
   } else if (pageType === 'jobs') {
     if (isMorenoValley) {
@@ -1354,9 +1344,6 @@ export async function getRelatedContent(pageType: RelatedPageType): Promise<Rela
       if (digest) items.push(digest);
     }
     if (gameItem) items.push(gameItem);
-  } else if (pageType === 'home_sales') {
-    items.push({ href: '/home-sales/archive/', title: 'Digest archive', kicker: 'Archive', description: 'Every monthly home-sales digest, oldest to newest.' });
-    items.push({ href: '/city-hall/projects/', title: 'City hall projects', kicker: 'City hall', description: 'Developments that may affect nearby home values.' });
   } else if (pageType === 'vail_news') {
     // Broomfield-only, same as the page itself -- links to the OTHER things
     // a Vail Resorts employee/investor/local reader would plausibly want
@@ -2263,27 +2250,8 @@ export async function getAgPriceSeries(): Promise<AgPriceSeries[]> {
   return series;
 }
 
-/**
- * Husförsäljningar -- STRUKTURERAD DATA, precis som sport/väder/råvarupriser
- * (se publish.py-docstringen, punkt 4): en story per rad hade gett tusentals
- * nästan identiska sidor, samma "scaled content"-signal som redan flaggades
- * där. property_sales läses därför direkt härifrån och renderas som tabell
- * på /home-sales, aldrig via ai_pipeline.publish/stories.
- *
- * sale_date är ett rent kalenderdatum (samma lagringsform som meeting_date)
- * -- formatera med formatCalendarDate(), inte formatDate(), annars skiftar
- * datumet bakåt en dag. Se kommentaren vid formatCalendarDate() nedan.
- */
-export async function getRecentPropertySales(limit = 250): Promise<PropertySale[]> {
-  return (await sql`
-    SELECT address, sale_price, sale_date, pin
-      FROM property_sales
-     WHERE town_id = ${TOWN_ID}
-     ORDER BY sale_date DESC
-     LIMIT ${limit}
-  `) as PropertySale[];
-}
-
+/** property_sales is read only by Month in Review (Moreno Valley). The /home-sales/ pages are gone (owner 3 dec (10), A2).
+ *  sale_date is a plain calendar date: format with formatCalendarDate(), not formatDate(). */
 /** Month in Review: every recorded sale whose sale_date falls in
  *  [start, end). Mirrors ai_pipeline/home_sales_digest.py's own
  *  collect_month() query shape exactly (same bounds, same columns) so this
@@ -2300,9 +2268,7 @@ export async function getPropertySalesInMonth(start: Date, end: Date): Promise<P
   `) as PropertySale[];
 }
 
-/** Most recent recorded sale date for this town -- same figure
- *  home-sales.astro's own lede already discloses ("county records lag
- *  behind actual sales"). Reused here so Month in Review can tell "this
+/** Most recent recorded sale date for this town. Month in Review uses it to tell "this
  *  month's data hasn't arrived yet" apart from "this month really had
  *  zero sales". */
 export async function getMostRecentPropertySaleDate(): Promise<string | null> {
@@ -2310,34 +2276,6 @@ export async function getMostRecentPropertySaleDate(): Promise<string | null> {
     SELECT MAX(sale_date) AS most_recent FROM property_sales WHERE town_id = ${TOWN_ID}
   `;
   return (rows[0] as { most_recent: string | null })?.most_recent ?? null;
-}
-
-/** One row per distinct parcel (its most recently-recorded address
- *  spelling), for /home-sales/[slug].astro's getStaticPaths -- the full
- *  set of permalink pages to build. sale_date is that most recent sale's
- *  own date (DISTINCT ON (pin) + ORDER BY sale_date DESC already picks
- *  it) -- render-window handoff: the page-generation layer filters on it
- *  via isWithinRenderWindow(), this function stays an unfiltered fetch of
- *  every parcel regardless of window (see lib/render-window.ts's own
- *  module doc on why db.ts never applies this filter itself). */
-export async function getPropertySaleParcels(): Promise<{ pin: string; address: string; sale_date: string | null }[]> {
-  return (await sql`
-    SELECT DISTINCT ON (pin) pin, address, sale_date
-      FROM property_sales
-     WHERE town_id = ${TOWN_ID} AND pin IS NOT NULL
-     ORDER BY pin, sale_date DESC
-  `) as { pin: string; address: string; sale_date: string | null }[];
-}
-
-/** A single parcel's full recorded sale history, most recent first -- the
- *  "sold March 2024; previously sold 2019" timeline an address page shows. */
-export async function getPropertySalesByPin(pin: string): Promise<PropertySale[]> {
-  return (await sql`
-    SELECT address, sale_price, sale_date, pin, doc_number
-      FROM property_sales
-     WHERE town_id = ${TOWN_ID} AND pin = ${pin}
-     ORDER BY sale_date DESC
-  `) as PropertySale[];
 }
 
 /**

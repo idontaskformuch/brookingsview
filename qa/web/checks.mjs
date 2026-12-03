@@ -17,7 +17,7 @@ export const DESCRIPTION_MIN = 70;
 export const DESCRIPTION_MAX = 160;
 
 /** Key pages for Pass B (kept only if they are in the town's sitemap). */
-export const KEY_PAGES = ['/', '/today/', '/events/', '/whats-on/', '/this-week/', '/city-hall/', '/weather/', '/traffic/', '/closures/', '/jobs/', '/about/', '/sports/', '/trash-recycling/', '/home-sales/'];
+export const KEY_PAGES = ['/', '/today/', '/events/', '/whats-on/', '/this-week/', '/city-hall/', '/weather/', '/traffic/', '/closures/', '/jobs/', '/about/', '/sports/', '/trash-recycling/'];
 /** Pass C: browser clock at these town-local times, on these pages. */
 export const CLOCK_TIMES = ['07:00', '19:00', '23:30'];
 export const CLOCK_PAGES = ['/today/', '/events/', '/'];

@@ -217,11 +217,6 @@ export const PAGE_META_PATTERNS: Record<string, PageMetaPattern> = {
     h1Pattern: '{FacilityName}: Hours, Location and What\'s There',
     ledeRequirement: 'Must include the street address in prose form (already shipped, see facility-lede.ts).',
   },
-  'home-sales': {
-    titlePattern: 'Recent Home Sales in {Town} | {Site}',
-    h1Pattern: 'What Homes Are Actually Selling For in {Town}',
-    ledeRequirement: "Name the assessor source and the reporting lag.",
-  },
   'workplace-watch': {
     titlePattern: "Working at {Town}'s Biggest Employers | {Site}",
     h1Pattern: '{Town} Worker Pulse: What Employees Say About Local Employers',

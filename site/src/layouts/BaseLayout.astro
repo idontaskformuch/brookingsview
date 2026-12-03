@@ -49,11 +49,8 @@ interface Props {
   wide?: boolean;
   /** Slug att hämta delningsbild för. Utelämnad -> sajtens standardbild. */
   ogSlug?: string;
-  /** True för sidor som ännu inte har substans (t.ex. en "inte publicerat
-   *  än"-notis för en home-sales-månad) -- se home-sales-state-designen i
-   *  ai_pipeline/home_sales_state.py. Måste flippas till false (utelämnas)
-   *  igen så fort sidan får riktigt innehåll, annars fastnar den i
-   *  noindex permanent. */
+  /** True för sidor som ännu inte har substans. Måste flippas till false (utelämnas) igen så fort sidan får riktigt
+   *  innehåll, annars fastnar den i noindex permanent. */
   noindex?: boolean;
   /** Section identity accent (see NEEDS-HUMAN-REVIEW.md "Liveliness Spec"
    *  §3 and lib/section-theme.ts) -- sets --section-accent for THIS page
@@ -141,7 +138,7 @@ const path = Astro.url.pathname;
 // item list that could drift from it.
 const FOOTER_GROUPS: { label: string; hrefs: string[] }[] = [
   { label: 'Today & events', hrefs: ['/today/', '/this-week/', '/events/', '/whats-on/', '/university/', '/jackrabbits/', '/play/', '/burro-bonanza/'] },
-  { label: 'City', hrefs: ['/city-hall/', '/closures/', '/facilities/', '/traffic/', '/farm-report/', '/home-sales/', '/month/'] },
+  { label: 'City', hrefs: ['/city-hall/', '/closures/', '/facilities/', '/traffic/', '/farm-report/', '/month/'] },
   { label: 'Community', hrefs: ['/new-in-town/', '/workplace-watch/', '/vail-resorts/', '/sports/', '/jobs/'] },
   // Phase 0 (2026-10-07): used to also list reviews/recipes/editorials/
   // columns -- see `nav`'s own comment just above for why those hrefs no

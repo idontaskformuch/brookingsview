@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MIN_INDEXABLE_PROJECTS_HUB, shouldNoindexProjectsHub } from './project-noindex';
-import { HOME_SALES_STALE_DAYS, homeSalesStale } from './home-sales';
 import { ELECTION_BY_TOWN } from '../config/election';
 
 // SPEC Fas 13b (audit pass 6, owner 2026-11-16): thin indexable pages go noindex, and the sitemap filter in astro.config.mjs
@@ -19,24 +18,6 @@ describe('/city-hall/projects/ hub', () => {
   it('astro.config.mjs mirrors the same minimum and the page passes it to the layout', () => {
     expect(cfg).toContain(`const MIN_INDEXABLE_PROJECTS_HUB = ${MIN_INDEXABLE_PROJECTS_HUB};`);
     expect(page('pages/city-hall/projects/index.astro')).toContain('noindex={noindex}');
-  });
-});
-
-describe('/home-sales/ and /home-sales/archive/ while the county data is stale (B6)', () => {
-  const day = 86_400_000;
-  // Moreno's newest recorded sale on 2026-11-16 was 2025-10-31 (audit 06-prune.md 2b).
-  const now = Date.parse('2026-11-16T12:00:00Z');
-  it('stale past 120 days, not before; no sale at all is not stale', () => {
-    expect(homeSalesStale('2025-10-31', now)).toBe(true);
-    expect(homeSalesStale(new Date(now - 119 * day), now)).toBe(false);
-    expect(homeSalesStale(new Date(now - 121 * day), now)).toBe(true);
-    expect(homeSalesStale(null, now)).toBe(false);
-  });
-  it('astro.config.mjs mirrors the same number for both pages, and both pages pass the verdict to the layout', () => {
-    expect(cfg).toContain(`const HOME_SALES_STALE_DAYS = ${HOME_SALES_STALE_DAYS};`);
-    expect(cfg).toContain("noindexThinPageUrls.add('/home-sales/archive/');");
-    expect(page('pages/home-sales.astro')).toContain('noindex={recordsAreStale}');
-    expect(page('pages/home-sales/archive.astro')).toContain('noindex={recordsAreStale}');
   });
 });
 

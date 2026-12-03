@@ -19,9 +19,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import AboutThisPage from '../../components/ui/AboutThisPage.astro';
 import ShareButton from '../../components/ShareButton.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import { getContentByType } from '../../lib/db';
-import { storyHref } from '../../lib/content-slugs';
-import { ownPageHref } from '../../lib/ai-text';
 import {
   listEligibleMonths, monthLabel, monthSlug,
   buildDecisionsModule, buildProjectsModule, buildSalesModule, buildEventsModule,
@@ -48,17 +45,13 @@ const ctx: MonthContext = { year, month, timezone: siteConfig.timezone, meetings
 const label = monthLabel(year, month);
 const slug = monthSlug(year, month);
 
-const [decisions, projects, sales, events, traffic, jobs, digests] = await Promise.all([
+const [decisions, projects, sales, events, traffic, jobs] = await Promise.all([
   buildDecisionsModule(ctx),
   buildProjectsModule(ctx),
   buildSalesModule(ctx),
   buildEventsModule(ctx, siteConfig.townId, siteConfig.cityName, siteConfig.townCenter),
   buildTrafficModule(ctx, siteConfig.townId, siteConfig.trafficCorridors, siteConfig.trafficCorridorMaxMiles),
   buildJobsModule(ctx, siteConfig.cityName),
-  // Bidirectional link with the existing AI home-sales digest (research
-  // section 2: "link, don't replace" -- the digest is the only real
-  // editorial content for this topic, Phase 8 itself is numbers-only).
-  getContentByType(['home_sales_digest'], 999),
 ]);
 
 const cleared = clearedModuleCount({ decisions, projects, sales, events, traffic, jobs });
@@ -69,22 +62,14 @@ const shownKinds = new Set<string>(clearedModuleKinds({ decisions, projects, sal
 // page is built either way -- never a 404 (owner 2026-11-17).
 const isNoindex = cleared < MIN_MODULES_FOR_INDEX;
 
-const digestSlug = `home-sales-digest-${year}-${String(month).padStart(2, '0')}`;
-// generated_by === 'data_pending' is the same "county hasn't released this
-// month yet" placeholder s/[slug].astro and astro.config.mjs's own
-// noindexStoryUrls already treat specially -- its body literally says
-// "Sales data for ... has not yet been released," so linking to it here
-// as "what sold" would be misleading. Only link when a REAL digest exists,
-// which in practice tracks `sales.status === 'full'` anyway, but checking
-// generated_by directly is the one source of truth, not a re-derived proxy.
-const digestExists = digests.some((d) => d.slug === digestSlug && d.generated_by !== 'data_pending' && ownPageHref(d)); // withheld text (lib/ai-text.ts) = empty page
 
-interface ModuleRow { key: string; label: string; text: string | null; href: string }
+// href null: the section has no page any more (Home Sales, owner 3 dec (10) A2); the sentence stays, the link does not.
+interface ModuleRow { key: string; label: string; text: string | null; href: string | null }
 const trafficSourceName = siteConfig.trafficSource?.name ?? 'our traffic coverage';
 const rows = ([
   { key: 'decisions', label: 'City hall', text: decisionsSentence(decisions, label, siteConfig.cityName, siteConfig.siteName), href: '/city-hall/' },
   { key: 'projects', label: 'Active projects', text: projectsSentence(projects, label, siteConfig.cityName, siteConfig.siteName), href: '/city-hall/projects/' },
-  { key: 'sales', label: 'Home sales', text: salesSentence(sales, label, siteConfig.cityName), href: '/home-sales/' },
+  { key: 'sales', label: 'Home sales', text: salesSentence(sales, label, siteConfig.cityName), href: null },
   { key: 'events', label: 'Events', text: eventsSentence(events, label, siteConfig.cityName, siteConfig.siteName), href: '/events/' },
   { key: 'traffic', label: 'Traffic', text: trafficSentence(traffic, label, siteConfig.cityName, trafficSourceName), href: '/traffic/' },
   { key: 'jobs', label: 'Jobs', text: jobsSentence(jobs, label, siteConfig.cityName), href: '/jobs/' },
@@ -113,17 +98,12 @@ const breadcrumbTrail: BreadcrumbEntry[] = [
         {rows.map((r) => (
           <li class="module">
             <p class="module__text">{r.text}</p>
-            <p class="module__link"><a href={r.href}>See {r.label} →</a></p>
+            {r.href && <p class="module__link"><a href={r.href}>See {r.label} →</a></p>}
           </li>
         ))}
       </ul>
     ) : null}
 
-    {digestExists && (
-      <p class="digest-link">
-        Read the full write-up: <a href={storyHref(digestSlug)}>{siteConfig.cityName} home sales: what sold in {label} →</a>
-      </p>
-    )}
 
     <p class="back"><a href="/month/">← All months</a></p>
   </article>
@@ -144,6 +124,5 @@ const breadcrumbTrail: BreadcrumbEntry[] = [
 .module { border: 1px solid var(--rule); padding: 0.875rem 1rem; }
 .module__text { margin: 0; }
 .module__link { margin: 0.375rem 0 0; font-size: 0.875rem; }
-.digest-link { margin-top: 1.25rem; font-size: 0.9375rem; }
 .back { margin-top: 2rem; font-size: 0.9375rem; }
 </style>

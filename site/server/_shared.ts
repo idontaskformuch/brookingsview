@@ -278,8 +278,6 @@ const STATIC_GATE_REDIRECTS: Record<string, Record<string, StaticGateRedirect>> 
     '/sports/': { to: '/', status: 302 },
     '/vail-resorts/': { to: '/', status: 302 },
     '/burro-bonanza/': { to: '/', status: 302 },
-    '/home-sales/': { to: '/', status: 302 },
-    '/home-sales/archive/': { to: '/', status: 302 },
     '/workplace-watch/': { to: '/', status: 302 },
     '/new-in-town/': { to: '/', status: 302 },
     // /help/ (help-resources Phase 3): siteConfig.help off here (under min_entries 6); help.astro redirects. Mirror: nav-sections.test.ts.
@@ -316,8 +314,6 @@ const STATIC_GATE_REDIRECTS: Record<string, Record<string, StaticGateRedirect>> 
     '/play/': { to: '/', status: 302 },
     '/farm-report/': { to: '/', status: 302 },
     '/burro-bonanza/': { to: '/', status: 302 },
-    '/home-sales/': { to: '/', status: 302 },
-    '/home-sales/archive/': { to: '/', status: 302 },
     '/closures/': { to: '/', status: 302 },
     '/new-in-town/': { to: '/', status: 302 },
     // /help/ (help-resources Phase 3): siteConfig.help off here (under min_entries 6); help.astro redirects. Mirror: nav-sections.test.ts.
@@ -341,8 +337,6 @@ const STATIC_GATE_REDIRECTS: Record<string, Record<string, StaticGateRedirect>> 
     '/election-results/': { to: '/', status: 302 },
     '/farm-report/': { to: '/', status: 302 },
     '/game-day/': { to: '/', status: 302 },
-    '/home-sales/': { to: '/', status: 302 },
-    '/home-sales/archive/': { to: '/', status: 302 },
     '/how-city-council-works/': { to: '/', status: 302 },
     // Fas 3 hub (06802739, 2026-11-19): only towns with confirmed answer pages (config/city-answers); Glasgow has none
     // (G1/G2 link-only), so how-do-i.astro redirects. Remove this line when Glasgow gets its first confirmed answer.
@@ -406,19 +400,28 @@ export const RETIRED_STORY_PREFIXES = [
   'science-column', 'quick-essay', 'review', 'recipe',
 ];
 
+/** Gone in every town: the retired story prefixes, and Home Sales (owner 3 dec (10), A2) -- the hub, the archive, every
+ *  parcel and ZIP page and the monthly digests. Before A2 the other three towns answered /home-sales/ with a 302 to /. */
+const GONE_PREFIXES_ALL = [
+  ...RETIRED_STORY_PREFIXES.map((p) => `/s/${p}-`),
+  '/home-sales/', '/s/home-sales-digest-',
+];
+
 /** Path prefixes that answer 410 in a town (everything at or below the prefix). */
 export const GONE_PREFIXES_BY_TOWN: Record<string, string[]> = {
-  brookings_sd: RETIRED_STORY_PREFIXES.map((p) => `/s/${p}-`),
-  moreno_valley_ca: RETIRED_STORY_PREFIXES.map((p) => `/s/${p}-`),
-  broomfield_co: RETIRED_STORY_PREFIXES.map((p) => `/s/${p}-`),
-  glasgow: RETIRED_STORY_PREFIXES.map((p) => `/s/${p}-`),
+  brookings_sd: GONE_PREFIXES_ALL,
+  moreno_valley_ca: GONE_PREFIXES_ALL,
+  broomfield_co: GONE_PREFIXES_ALL,
+  glasgow: GONE_PREFIXES_ALL,
 };
 
 /** True when the Worker answers 410 for `pathname`: a retired section or anything under a gone prefix. */
 export function isGone(pathname: string, townId: string | null): boolean {
   if (!townId) return false;
   if (isGoneSection(pathname, townId)) return true;
-  return (GONE_PREFIXES_BY_TOWN[townId] ?? []).some((p) => pathname.startsWith(p));
+  // A prefix that is a whole section ('/home-sales/') also covers the address without its trailing slash.
+  const withSlash = pathname.endsWith('/') ? pathname : `${pathname}/`;
+  return (GONE_PREFIXES_BY_TOWN[townId] ?? []).some((p) => pathname.startsWith(p) || withSlash === p);
 }
 
 /** `pathname` with or without a trailing slash resolves the same entry

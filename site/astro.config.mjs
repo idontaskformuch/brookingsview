@@ -92,7 +92,7 @@ function eveningIndexable(townId) {
 }
 
 // Local Accent Identity. Mirrors site-config.ts's per-town `brand` field
-// exactly -- same duplication tradeoff as slugifyAddress/extractZip/
+// exactly -- same duplication tradeoff as slugifyCategory/
 // slugifyCategory below: site-config.ts reads import.meta.env.SITE_CITY at
 // module scope, which isn't available yet when this file evaluates, so it
 // can't be imported directly here. Keep both in sync by hand.
@@ -148,29 +148,7 @@ fs.writeFileSync(path.join(process.cwd(), 'public', 'accent-tokens.css'), accent
 // assertStatusContrast), so shipped CSS and checked contrast cannot drift.
 fs.writeFileSync(path.join(process.cwd(), 'public', 'status-tokens.css'), statusTokensCss());
 
-// Mirrors lib/home-sales.ts's slugifyAddress() exactly -- deliberately
-// duplicated rather than imported, since this file runs before Vite's
-// module graph (and import.meta.env) exist, the same "duplicate across
-// layers" tradeoff this codebase already makes for OUTLIER_PRICE_FLOOR /
-// normalize_venue() / QUORUM_NOTICE_RE.
-function slugifyAddress(address) {
-  return address
-    .toLowerCase()
-    .replace(/,.*$/, '')
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
-
-// Mirrors lib/home-sales.ts's extractZip() exactly -- same duplication
-// tradeoff as slugifyAddress above.
-function extractZip(address) {
-  const match = address?.match(/\b(\d{5})\b\s*$/);
-  return match ? match[1] : '';
-}
-
-// Mirrors lib/jobs.ts's slugifyCategory() exactly -- same duplication
-// tradeoff as slugifyAddress above.
+// Mirrors lib/jobs.ts's slugifyCategory() exactly (duplicated: this file runs before Vite's module graph exists).
 function slugifyCategory(category) {
   return category
     .toLowerCase()
@@ -180,7 +158,7 @@ function slugifyCategory(category) {
 
 // AdSense "low value content" remediation, Phase A4: thin tag/category
 // pages (fewer than 3 items) are noindexed in their own page frontmatter
-// (jobs/category/[category].astro, home-sales/zip/[zip].astro) -- mirrored
+// (jobs/category/[category].astro) -- mirrored
 // here so the sitemap agrees.
 //
 // events/[facet].astro UPDATE (2026-10-07, Broomfield sitemap fix): this was
@@ -205,7 +183,7 @@ const MIN_TAG_PAGE_ITEMS = 3;
 
 // Mirrors lib/noindex.ts's THIN_SCRAPED_SOURCE_TYPES / THIN_CONTENT_WORD_THRESHOLD
 // / shouldNoindexStory() exactly -- same duplication tradeoff as
-// slugifyAddress above. Keep both in sync: this decides which /s/<slug>/
+// slugifyCategory above. Keep both in sync: this decides which /s/<slug>/
 // URLs are excluded from the sitemap, and it must agree with what the page
 // itself puts in its own <meta name="robots"> (site/src/pages/s/[slug].astro),
 // or a page could end up noindexed but still listed in the sitemap.
@@ -234,8 +212,8 @@ function isThinStory(sourceType, body, ingredients, instructions) {
 // fewer than MIN_TAG_PAGE_ITEMS real items are noindexed in the page itself
 // (this-week/[week].astro, via lib/week-count.mjs's isThinWeek())
 // -- mirrored here so the sitemap agrees, same MIN_TAG_PAGE_ITEMS threshold
-// already used for jobs/category and home-sales/zip above. Same
-// duplication tradeoff as slugifyAddress/BRAND_TOKENS: site-config.ts's
+// already used for jobs/category above. Same
+// duplication tradeoff as slugifyCategory/BRAND_TOKENS: site-config.ts's
 // per-town timezone can't be imported here, and lib/this-week.ts's week-
 // boundary math (mondayContaining/isoWeekInfo) is pure date logic with no
 // DB/site-config dependency, so it's safe to copy verbatim rather than
@@ -291,28 +269,8 @@ function isoWeekSlugMirror({ y, m, d }) {
   return `${isoYear}-w${String(isoWeek).padStart(2, '0')}`;
 }
 
-// Render-window handoff: mirrors site/src/lib/site-config.ts's
-// CITIES.moreno_valley_ca.renderWindow.homeSales exactly -- same
-// duplication tradeoff as slugifyAddress above (site-config.ts can't be
-// imported here, same import.meta.env timing issue that file's own
-// comment already documents). 24 months, signed off 2026-09-12 (12 was
-// tried first the same day and reverted -- see site-config.ts's own
-// comment on this value for why: Riverside County's data carries ~11-13
-// months of built-in reporting lag, so a window measured from TODAY needs
-// real headroom, not just the raw lag amount). Keep this in sync BY HAND
-// with site-config.ts's own value, or this thin-page count silently
-// drifts from what home-sales/zip/[zip].astro's own getStaticPaths
-// actually builds.
-const RENDER_WINDOW_HOME_SALES_MONTHS = 12; // keep equal to site-config.ts moreno_valley_ca renderWindow.homeSales (render-window.test.ts checks)
-function isWithinRenderWindowMirror(saleDate, months) {
-  if (months === null || !saleDate) return true;
-  const cutoff = new Date();
-  cutoff.setMonth(cutoff.getMonth() - months);
-  return new Date(saleDate) >= cutoff;
-}
-
 // Mirrors lib/cross-site-canonical.ts's CROSS_SITE_CANONICAL_ORIGINS
-// exactly -- same duplication tradeoff as slugifyAddress above. A
+// exactly -- same duplication tradeoff as slugifyCategory above. A
 // non-origin town's page for one of these types carries a cross-domain
 // <link rel="canonical"> (Phase C: cross-site duplication remediation),
 // so it has no business also being advertised as this town's own
@@ -333,18 +291,17 @@ const CROSS_SITE_CANONICAL_ORIGINS = {
 // to `/` when a town/feature is inactive, but this-week/index.astro
 // always bounces to the current week's own page). Astro's static output
 // still builds a real stub HTML file for every such redirect -- confirmed
-// live TWICE: Brookings' own sitemap carried `/home-sales/` and
-// `/home-sales/archive/` despite Brookings having zero property_sales data,
+// live TWICE: Brookings' own sitemap carried a stub for a Moreno-only page,
 // and this exact list's first version still missed `/reviews/` and
 // `/this-week/` because they redirect to a URL other than `/` -- caught by
 // scripts/verify_sitemap_noindex_disjoint.mjs actually reading a real
 // build's dist/ output, not by re-reading this list by eye. Mirrors each
 // page's own gate condition and site-config.ts's CITIES table exactly
-// (duplicated, not imported -- same tradeoff as slugifyAddress above).
+// (duplicated, not imported -- same tradeoff as slugifyCategory above).
 // Keep both in sync: a page's gate condition changing without a matching
-// update here silently lets a stub back into the sitemap. (The three
+// update here silently lets a stub back into the sitemap. (The two
 // dynamic-route redirects -- city-hall/projects/[slug].astro,
-// facilities/[slug].astro, home-sales/[slug].astro's "0 sales" branch --
+// facilities/[slug].astro --
 // are excluded from this list on purpose: getStaticPaths() only ever
 // generates pages for rows that exist, so those branches are unreachable
 // dead code in a static build and never produce a stub file.)
@@ -352,8 +309,6 @@ const CROSS_SITE_CANONICAL_ORIGINS = {
 const CAPITAL_PROJECT_TOWNS = ['broomfield_co'];
 const TOWN_GATED_PAGES = [
   { path: '/burro-bonanza/', activeFor: ['moreno_valley_ca'] },
-  { path: '/home-sales/', activeFor: ['moreno_valley_ca'] },
-  { path: '/home-sales/archive/', activeFor: ['moreno_valley_ca'] },
   // Phase 8 ("Month in <Town>") -- moreno_valley_ca only today. Only the
   // static hub (/month/) needs an entry here; /month/<yyyy-mm>/ detail
   // pages are dynamic (getStaticPaths-driven) and naturally produce zero
@@ -419,16 +374,7 @@ const TOWN_GATED_PAGES = [
  */
 async function buildLastmodMap(townId, databaseUrl) {
   const map = new Map();
-  // Individual home-sale parcel pages are always excluded from the
-  // sitemap (AdSense "low value content" remediation, Phase A2 -- thin,
-  // derivative content against Riverside County's own public assessor
-  // report, noindexed unconditionally in home-sales/[slug].astro
-  // regardless of sale recency) -- built alongside lastmod since it
-  // reuses the exact same parcels query below. The aggregate /home-sales
-  // table, its ZIP facets, and the monthly digest are untouched -- only
-  // per-parcel URLs ever land here.
-  const noindexHomeSaleUrls = new Set();
-  // Thin tag/category pages (jobs/category/*, home-sales/zip/*) -- see
+  // Thin tag/category pages (jobs/category/*) -- see
   // MIN_TAG_PAGE_ITEMS' own comment above.
   //
   // AdSense "low value content" remediation, Phase 0 (2026-10-07): the four
@@ -486,7 +432,7 @@ async function buildLastmodMap(townId, databaseUrl) {
   // build failure.
   if (!databaseUrl) {
     return {
-      map, noindexHomeSaleUrls, excludedGatedPages, noindexStoryUrls: new Set(),
+      map, excludedGatedPages, noindexStoryUrls: new Set(),
       noindexThinPageUrls, crossCanonicalStoryUrls: new Set(),
     };
   }
@@ -630,33 +576,6 @@ async function buildLastmodMap(townId, databaseUrl) {
     if (words(f.description) + words((f.services ?? []).join(' ')) < THIN_FACILITY_MIN_OWN_WORDS) noindexThinPageUrls.add(`/facilities/${f.slug}/`);
   }
 
-  // property_sales only exists for Moreno Valley (Riverside County's
-  // assessor report doesn't cover South Dakota) -- same naturally-empty-
-  // elsewhere pattern as getPropertySaleParcels() in lib/db.ts.
-  if (townId === 'moreno_valley_ca') {
-    const parcels = await sql`
-      SELECT DISTINCT ON (pin) pin, address, sale_date
-        FROM property_sales
-       WHERE town_id = ${townId} AND pin IS NOT NULL
-       ORDER BY pin, sale_date DESC
-    `;
-    // Mirrors lib/home-sales.ts homeSalesStale() (HOME_SALES_STALE_DAYS 120, owner B6): the hub and the digest archive are noindex
-    // while the newest recorded sale is older than that. src/lib/thin-pages-13b.test.ts fails if the two numbers disagree.
-    const HOME_SALES_STALE_DAYS = 120;
-    // Same row as getRecentPropertySales()[0] (newest sale_date over all rows, pin or not).
-    const [{ newest }] = await sql`SELECT max(sale_date) AS newest FROM property_sales WHERE town_id = ${townId}`;
-    if (newest && Date.now() - new Date(newest).getTime() > HOME_SALES_STALE_DAYS * 86_400_000) {
-      noindexThinPageUrls.add('/home-sales/');
-      noindexThinPageUrls.add('/home-sales/archive/');
-    }
-    for (const p of parcels) {
-      if (!p.address) continue;
-      const pathname = `/home-sales/${slugifyAddress(p.address)}/`;
-      if (p.sale_date) map.set(pathname, p.sale_date);
-      noindexHomeSaleUrls.add(pathname);
-    }
-  }
-
   // jobs isn't town-restricted (see jobs.astro's own "no town redirect"
   // reasoning) -- built for all three towns. Mirrors getJobsInWindow()
   // (JOBS_MAX_AGE_DAYS=45, no LIMIT): category pages are built from the
@@ -678,28 +597,6 @@ async function buildLastmodMap(townId, databaseUrl) {
   }
   for (const category of jobCategoryCounts.keys()) {
     noindexThinPageUrls.add(`/jobs/category/${slugifyCategory(category)}/`); // all job categories noindex (2026-10-22)
-  }
-
-  // property_sales only exists for Moreno Valley -- home-sales/zip/[zip].astro
-  // is naturally never built elsewhere (getStaticPaths returns [] there).
-  // Mirrors getRecentPropertySales(5000)'s call shape from that page exactly.
-  if (townId === 'moreno_valley_ca') {
-    const zipSales = await sql`
-      SELECT address, sale_date FROM property_sales
-       WHERE town_id = ${townId}
-       ORDER BY sale_date DESC
-       LIMIT 5000
-    `;
-    const zipCounts = new Map();
-    for (const s of zipSales) {
-      if (!isWithinRenderWindowMirror(s.sale_date, RENDER_WINDOW_HOME_SALES_MONTHS)) continue;
-      const zip = extractZip(s.address);
-      if (!zip) continue;
-      zipCounts.set(zip, (zipCounts.get(zip) ?? 0) + 1);
-    }
-    for (const [zip, count] of zipCounts) {
-      if (count < MIN_TAG_PAGE_ITEMS) noindexThinPageUrls.add(`/home-sales/zip/${zip}/`);
-    }
   }
 
   // /month/<yyyy-mm>/ noindex (owner condition 7, rows per module since audit Fas 7a): the SAME gate function as the page
@@ -875,13 +772,13 @@ async function buildLastmodMap(townId, databaseUrl) {
   }
 
   return {
-    map, noindexHomeSaleUrls, excludedGatedPages, noindexStoryUrls, noindexThinPageUrls,
+    map, excludedGatedPages, noindexStoryUrls, noindexThinPageUrls,
     crossCanonicalStoryUrls, frozenHiddenSlugs,
   };
 }
 
 const {
-  map: lastmodMap, noindexHomeSaleUrls, excludedGatedPages, noindexStoryUrls, noindexThinPageUrls,
+  map: lastmodMap, excludedGatedPages, noindexStoryUrls, noindexThinPageUrls,
   crossCanonicalStoryUrls, frozenHiddenSlugs,
 } = await buildLastmodMap(activeCity, env.DATABASE_URL);
 // Holiday pages: lastmod = the day a row last changed (data-updated.json), never the build date.
@@ -970,8 +867,7 @@ export default defineConfig({
         // The page's own verdict wins for /today/ where it writes one (it can be indexable with no events this week).
         if (pathname === '/today/' && todayVerdict(activeCity) !== null) return todayVerdict(activeCity);
         const isEveningNoindex = (pathname === '/tonight/' || pathname === '/this-weekend/') && !eveningIndexable(activeCity);
-        return !noindexHomeSaleUrls.has(pathname)
-          && !isEveningNoindex
+        return !isEveningNoindex
           && !(pathname === '/open-late/' && !openLateIndexable(activeCity))
           && !(pathname === '/traffic/' && !trafficIndexable(activeCity))
           && !excludedGatedPages.has(pathname)

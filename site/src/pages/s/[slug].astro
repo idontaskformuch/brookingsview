@@ -25,7 +25,7 @@ import {
   eventPriceAgeLine, buildEventFeed, eventsAtVenue, selectWeekendNearby, artsEventAsStory, isOwnFeedItem,
   type FeedItem,
 } from '../../lib/events';
-import { buildArticleJsonLd, buildDatasetJsonLd, buildBreadcrumbJsonLd, type BreadcrumbEntry } from '../../lib/article-jsonld';
+import { buildArticleJsonLd, buildBreadcrumbJsonLd, type BreadcrumbEntry } from '../../lib/article-jsonld';
 import { siteConfig } from '../../lib/site-config';
 import { sourceBlurbFor } from '../../lib/about-sources';
 import { countryProfile } from '../../lib/country-profile';
@@ -149,19 +149,7 @@ const decisionsDecidedWithProjects = await Promise.all(
 // An "AI-generated" byline on a story no model wrote (a template digest stored before 2026-11-18, owner G5) is not shown.
 const hasByline = Boolean(story.byline) && !(story.byline === 'AI-generated' && !isAiText(story));
 const category = CATEGORY_LABELS[story.source_type] ?? story.source_type;
-// Home sales digests keep a byline (AI-generated) like other generated
-// content, so the generic `when` slot below is normally empty for them --
-// reuse it for an explicit "Covering <Month Year>" label instead, since
-// occurs_at already stores the digest's covered month (see
-// ai_pipeline/home_sales_digest.py) and was previously only surfaced on the
-// /home-sales listing card, never on the digest's own page.
-const isHomeSalesDigest = story.source_type === 'home_sales_digest';
-const coveringMonth = isHomeSalesDigest && story.occurs_at
-  ? new Date(story.occurs_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
-  : null;
-const when = hasByline
-  ? (coveringMonth ? `Covering ${coveringMonth}` : null)
-  : (formatOccursAt(story) || null);
+const when = hasByline ? null : (formatOccursAt(story) || null);
 // UK site (owner 2026-10-27): when/where/cost/how-to-take-part from the source's own fields, so the page adds what the list
 // does not say. A series has no real start time, only the next date.
 const ukFacts = siteConfig.country === 'gb' && (isEvent || story.source_type === 'meeting') && story.occurs_at
@@ -216,16 +204,6 @@ const isThinScrapedType = THIN_SCRAPED_SOURCE_TYPES.includes(story.source_type);
 const hasRealPublishedContent = story.generated_by !== 'data_pending' && story.published_at !== null;
 // No Article schema for a page whose model-written text is withheld: it would describe text the page does not show.
 const emitArticleSchema = hasRealPublishedContent && !isAiText(story) && (!isNoindex || isThinScrapedType);
-// City-hall development items often name a ZIP directly ("...in the 92553
-// area...") -- cross-link to the home-sales table pre-filtered to it, per
-// NEEDS-HUMAN-REVIEW.md "3.2 City hall". Deliberately scoped to Moreno
-// Valley's actual ZIP codes (a fixed, known list, see home-sales.astro's own
-// zip-filter options) rather than a bare \d{5} match, which would also catch
-// case/file numbers already common in meeting text.
-const MOVAL_ZIPS = ['92551', '92552', '92553', '92555', '92557'];
-const mentionedZips = isMeeting
-  ? [...new Set(MOVAL_ZIPS.filter((z) => story.body.includes(z)))]
-  : [];
 // Internal linking pass (NEEDS-HUMAN-REVIEW.md "4.3"): a VISIBLE reader-
 // facing link to the /facilities/ page, not just structured data for
 // search engines. Events reuse the exact same venue registry Event JSON-LD
@@ -288,7 +266,6 @@ const CLUSTER_STORY_ROUTE_KEYS: Partial<Record<string, string>> = {
   weekly: 'story:weekly',
   alert: 'story:alert',
   workplace_watch_digest: 'story:workplace_watch_digest',
-  home_sales_digest: 'story:home_sales_digest',
 };
 const clusterStoryRouteKey = CLUSTER_STORY_ROUTE_KEYS[story.source_type];
 // Topical authority handoff cleanup: same "in prose, high on the page"
@@ -304,7 +281,6 @@ const HUB_BACKLINK_COPY: Partial<Record<string, string>> = {
   weekly: "Looking for the rest of what's happening this week",
   alert: 'Looking for more on road conditions and closures',
   workplace_watch_digest: 'Curious what employees say about other local employers',
-  home_sales_digest: 'Want to browse individual recent home sales',
 };
 const hubBacklink = clusterStoryRouteKey ? resolveHubBacklink(clusterStoryRouteKey, siteConfig) : null;
 const hubBacklinkLead = HUB_BACKLINK_COPY[story.source_type];
@@ -544,17 +520,6 @@ const metaDescriptionText = displayBody.trim() || factsDescription(story, {
         openGroups={digestOpenGroups} campusGroups={digestCampusGroups} />
     )}
 
-    {mentionedZips.length > 0 && (
-      <p class="story__zip-links data">
-        See recent home sales in {mentionedZips.map((zip, i) => (
-          <>
-            {i > 0 && ', '}
-            <a href={`/home-sales/?zip=${zip}`}>{zip}</a>
-          </>
-        ))}
-      </p>
-    )}
-
     {venueFacility && (
       <p class="story__venue-link data">
         📍 <a href={`/facilities/${venueFacility.slug}/`}>{venueFacility.name}</a>
@@ -710,15 +675,6 @@ const metaDescriptionText = displayBody.trim() || factsDescription(story, {
   <script type="application/ld+json" is:inline set:html={JSON.stringify(
     buildBreadcrumbJsonLd(breadcrumbTrail, canonicalUrl)
   )} />
-
-  {(() => {
-    const datasetJsonLd = story.source_type === 'home_sales_digest'
-      ? buildDatasetJsonLd(story, canonicalUrl, siteConfig.cityName, siteConfig.siteName)
-      : null;
-    return datasetJsonLd && (
-      <script type="application/ld+json" is:inline set:html={JSON.stringify(datasetJsonLd)} />
-    );
-  })()}
 
   {eventJsonLdObject && (
     <script type="application/ld+json" is:inline set:html={JSON.stringify(eventJsonLdObject)} />

@@ -148,9 +148,6 @@ const itemListJsonLd = updates.length > 0 ? {
           📍 {project.location_text}
           {' '}<a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(project.location_text)}`}
                  target="_blank" rel="noopener">Map</a>
-          {project.home_sales_zip && (
-            <> · <a href={`/home-sales/?zip=${project.home_sales_zip}`}>Home sales in this ZIP</a></>
-          )}
         </p>
       )}
       {siteConfig.hasWorkplaceWatch && project.workplace_watch_employer_name && (

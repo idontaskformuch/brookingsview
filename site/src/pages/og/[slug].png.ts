@@ -14,7 +14,6 @@ import { placeLabel } from '../../lib/country-profile';
 import { weekInfoForInstant, currentWeekInfo, type WeekInfo } from '../../lib/this-week';
 
 const isBrookings = siteConfig.townId === 'brookings_sd';
-const isMorenoValley = siteConfig.townId === 'moreno_valley_ca';
 const isBroomfield = siteConfig.townId === 'broomfield_co';
 
 // Section/vertical pages -- distinct from per-story cards below. Before
@@ -43,9 +42,6 @@ const SECTION_CARDS: { slug: string; title: string; kicker: string }[] = [
   { slug: 'section-jobs', title: `Jobs in and near ${siteConfig.cityName}`, kicker: 'Jobs' },
   { slug: 'section-facilities', title: `Local facilities — ${siteConfig.cityName}`, kicker: 'Facilities' },
   { slug: 'section-corrections', title: `Corrections — ${siteConfig.siteName}`, kicker: 'Corrections' },
-  ...(isMorenoValley ? [
-    { slug: 'section-home-sales', title: `Recent home sales — ${siteConfig.cityName}`, kicker: 'Home sales' },
-  ] : []),
   ...(siteConfig.hasWorkplaceWatch ? [
     { slug: 'section-workplace-watch', title: `Worker Pulse — ${siteConfig.cityName}`, kicker: 'Worker Pulse' },
   ] : []),

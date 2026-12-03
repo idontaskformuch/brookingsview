@@ -50,7 +50,7 @@ export interface ClusterDefinition {
  *  PRIMARY spoke (or a hub) somewhere -- `resolveCluster()` only ever
  *  looks for a primary home first, so a route with only a secondary
  *  registration would be unreachable (a real bug found and fixed building
- *  Phase 2's breadcrumbs: `story:weekly` and `story:home_sales_digest`
+ *  Phase 2's breadcrumbs: `story:weekly`
  *  were briefly secondary-only, which meant a real `/s/[slug]/` page of
  *  either type would have resolved to `null` -- an orphan -- and gotten
  *  no breadcrumb cluster crumb at all despite being real cluster content).
@@ -78,15 +78,11 @@ export const CLUSTERS: Record<string, ClusterDefinition> = {
       // getting_around/work_and_money (the research file's own original
       // plan) -- that would put it at 4 total cluster memberships,
       // breaking validateClusterConfig()'s real "max 2" rule. Cross-links
-      // to home-sales/traffic/jobs/events are plain teaser links on those
+      // to traffic/jobs/events are plain teaser links on those
       // pages instead, not a second cluster membership.
       'month', 'month/detail',
     ],
-    // home-sales: the handoff's own explicit cross-cluster example --
-    // "genuinely relevant from /city-hall/ when a development decision is
-    // in play." Primary home is work_and_money; this is its one allowed
-    // secondary membership.
-    secondarySpokes: ['home-sales'],
+    secondarySpokes: [],
   },
   whats_happening: {
     key: 'whats_happening',
@@ -111,8 +107,6 @@ export const CLUSTERS: Record<string, ClusterDefinition> = {
     hubRoute: 'workplace-watch',
     primarySpokes: [
       'jobs', 'jobs/category', 'story:workplace_watch_digest',
-      'home-sales', 'home-sales/detail', 'home-sales/archive', 'home-sales/zip',
-      'story:home_sales_digest',
     ],
     secondarySpokes: [],
   },
@@ -247,15 +241,6 @@ export const ROUTE_AVAILABILITY: Record<string, RouteAvailability> = {
   // than silently accepting as "part of a disabled cluster."
   jobs: (c) => isSectionBuilt('jobs', c),
   'jobs/category': (c) => isSectionBuilt('jobs', c),
-  // home-sales.astro hard-gates on townId === 'moreno_valley_ca';
-  // hasHousingMarket mirrors that exactly (only Moreno Valley sets it) --
-  // reading the flag here rather than re-deriving the townId check a
-  // second time.
-  'home-sales': (c) => Boolean(c.hasHousingMarket),
-  'home-sales/detail': (c) => Boolean(c.hasHousingMarket),
-  'home-sales/archive': (c) => Boolean(c.hasHousingMarket),
-  'home-sales/zip': (c) => Boolean(c.hasHousingMarket),
-  'story:home_sales_digest': (c) => Boolean(c.hasHousingMarket),
   // Phase 8 -- moreno_valley_ca only today (owner condition 6). A hard
   // townId gate, not a feature flag, since this isn't really about
   // housing data -- it's "which towns has this brand-new recap shipped
@@ -420,11 +405,6 @@ export const SPOKE_NAV_COPY: Record<string, SpokeNavCopy> = {
     label: 'Jobs',
     href: '/jobs/',
     description: 'Local job listings pulled daily, filterable by category.',
-  },
-  'home-sales': {
-    label: 'Home sales',
-    href: '/home-sales/',
-    description: "What homes are actually selling for, straight from the county assessor's own records.",
   },
   // Places
   weather: {

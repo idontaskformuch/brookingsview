@@ -42,7 +42,6 @@ import legacyMeetingRedirects from './legacy-meeting-redirects.json';
 import eventSeriesRedirects from './event-series-redirects.json';
 import duplicateStoryRedirects from './duplicate-story-redirects.json';
 import facilityRedirects from './facility-redirects.json';
-import { homeSalesParcelSlugFromPath, wasHomeSalesParcelEverRecorded } from './home-sales-gone';
 import { matchAiCrawler, logAiCrawlerHit } from './ai-crawler-log';
 
 /** Alias host -> canonical host. glasgowloop.uk and every www. redirect to the apex. */
@@ -265,37 +264,6 @@ export default {
       const target = new URL(staticGateRedirect.to, url.origin);
       target.search = url.search;
       return Response.redirect(target.toString(), staticGateRedirect.status);
-    }
-
-    // Render-window handoff, Phase 5: a home-sales parcel page that USED
-    // to build (its most recent sale was once inside the render window)
-    // and no longer does gets a 301 to /home-sales/ (owner 2026-10-28; it was a 410 Gone) -- see
-    // home-sales-gone.ts's own module doc for why this is a live query
-    // rather than a precomputed/diffed list. Only touches the DB on the
-    // (rare) 404 case for a genuine parcel-detail path -- every page still
-    // inside the window serves straight from ASSETS below with zero extra
-    // query, same as before this handoff. run_worker_first must include
-    // "/home-sales/*" (see wrangler.jsonc) or this branch is dead code,
-    // same failure mode that file's own comment already documents for
-    // /this-week/ and /api/*.
-    const parcelSlug = homeSalesParcelSlugFromPath(url.pathname);
-    if (parcelSlug) {
-      const assetResponse = await env.ASSETS.fetch(request);
-      if (assetResponse.status !== 404) return assetResponse;
-
-      const townId = townFromHostname(request.url, env.DEV_TOWN_ID);
-      if (townId) {
-        const sql = neon(env.DATABASE_URL);
-        const querySales = async (forTown: string) => (await sql`
-          SELECT address FROM property_sales WHERE town_id = ${forTown}
-        `) as { address: string | null }[];
-        const everRecorded = await wasHomeSalesParcelEverRecorded(parcelSlug, townId, querySales);
-        if (everRecorded) {
-          // 301 to the index, not 410 (owner 2026-10-28): the parcel's sales are still listed there and a link someone shared still lands somewhere useful.
-          return Response.redirect(new URL('/home-sales/', url.origin).toString(), 301);
-        }
-      }
-      return assetResponse; // genuinely never existed (or town unresolved) -- the normal 404
     }
 
     // Old events have no page (lib/old-events.ts): a missing /s/event-N/ is a permanent redirect to the archive, not a 404.

@@ -575,44 +575,16 @@ const CITIES: Record<string, SiteConfig> = {
     nav: {
       tabs: ['today', 'tonight', 'events'],
       // Desktop row after the tabs (Fas 2): getting around high (owner 2026-11-19).
-      desktop: ['traffic', 'cityhall', 'whatson', 'sports', 'facilities', 'weather', 'safety', 'closures', 'thisweek', 'holidays', 'jobs', 'homesales', 'workplace', 'month', 'play'],
+      desktop: ['traffic', 'cityhall', 'whatson', 'sports', 'facilities', 'weather', 'safety', 'closures', 'thisweek', 'holidays', 'jobs', 'workplace', 'month', 'play'],
       groups: {
         Now: ['today', 'tonight', 'events', 'whatson', 'thisweek', 'weather', 'safety'],
         City: ['cityhall', 'traffic', 'closures', 'facilities', 'help', 'holidays'],
-        'Work & Home': ['workplace', 'homesales', 'jobs'],
+        'Work & Home': ['workplace', 'jobs'],
         More: ['sports', 'play', 'month'],
       },
     },
-    // Render-window handoff, Phase 3+4 (merged, per that spec's own
-    // review): home sales enabled first -- see NEEDS-HUMAN-REVIEW.md for
-    // the Phase 0a link-audit evidence that motivated shipping this
-    // merged with home-sales.astro/home-sales/zip/[zip].astro's own
-    // listing-query filter in the same change (2409 parcel pages were
-    // linked from just 5 indexable listing pages). meetings/events stay
-    // null -- meetings are the spec's own "unbounded, civic-reference
-    // value" case; events wasn't reviewed/signed off yet.
-    //
-    // 12 months (the spec's own suggested value, signed off 2026-09-12)
-    // was tried first and immediately reverted the same day: Riverside
-    // County's own sales data carries ~11-13 months of built-in reporting
-    // lag (most recent recorded sale was October 2025, real volume not
-    // resuming until August 2025), so a window measured from TODAY landed
-    // almost exactly where the county's own data runs out -- confirmed
-    // live: 4381->1971 pages and 27.3->12.9min build (the mechanism
-    // worked exactly as designed), but /home-sales/'s own table dropped
-    // to 2 rows and 3 of 4 ZIP facets stopped generating at all. 24
-    // months (also signed off 2026-09-12) comfortably covers the known
-    // lag. KNOWN IMPROVEMENT, not yet built -- see
-    // lib/render-window.ts's own module doc: define this window relative
-    // to the data's own latest sale_date, not relative to "today", so it
-    // stays correct automatically as reporting lag drifts, instead of
-    // needing a repeat of this exact incident every time it does. Do this
-    // before extending the render-window mechanism to more towns or page
-    // types, since events/meetings will have their own version of the
-    // same "is the cutoff measured against the right clock" question.
-    // 12 months (owner 2026-10-28, was 24): the 1 236 parcel pages were a third of Moreno's build time. A parcel outside the window
-    // gets a 301 to /home-sales/ from the Worker (server/worker.ts), not a 410.
-    renderWindow: { homeSales: 12, meetings: null, events: null },
+    // Home sales retired (owner 3 dec (10), A2): no parcel pages, so no render window.
+    renderWindow: NO_RENDER_WINDOW,
     hasHeatAdvisory: true,
     stateName: 'California',
     stateAbbr: 'CA',
@@ -672,7 +644,6 @@ const CITIES: Record<string, SiteConfig> = {
         url: 'https://www.valverde.edu/',
       },
     },
-    hasHousingMarket: true,
     brandLead: 'Moreno Valley',
     brandTail: 'View',
     ga4MeasurementId: 'G-5KH1S9H8SB',

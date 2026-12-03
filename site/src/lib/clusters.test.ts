@@ -31,14 +31,9 @@ describe('resolveCluster', () => {
     expect(result?.siblingSpokes).toContain('city-hall');
   });
 
-  it("resolves home-sales' primary cluster as work_and_money with civic as secondary (the handoff's own cross-cluster example)", () => {
-    const result = resolveCluster('home-sales', MORENO_VALLEY);
-    expect(result?.primary.clusterKey).toBe('work_and_money');
-    expect(result?.secondary.map((s) => s.clusterKey)).toContain('civic');
-  });
-
-  it('returns null for home-sales in a town where it is not available (Brookings)', () => {
-    expect(resolveCluster('home-sales', BROOKINGS)).toBeNull();
+  // Owner 3 dec (10), A2: Home Sales is retired in every town (the Worker answers 410).
+  it('returns null for home-sales in every town', () => {
+    for (const town of [BROOKINGS, MORENO_VALLEY, BROOMFIELD]) expect(resolveCluster('home-sales', town)).toBeNull();
   });
 
   it('returns null for a genuinely unregistered route key (a trust page)', () => {
@@ -173,9 +168,9 @@ describe('resolveHubNavItems', () => {
     expect(resolveHubNavItems('sports', BROOKINGS)).toEqual([]);
   });
 
-  it('work_and_money nav for Moreno Valley includes home-sales (available there)', () => {
+  it('work_and_money nav for Moreno Valley has no Home sales item', () => {
     const items = resolveHubNavItems('workplace-watch', MORENO_VALLEY);
-    expect(items.map((i) => i.label)).toContain('Home sales');
+    expect(items.map((i) => i.label)).not.toContain('Home sales');
   });
 
   // QA finding #4 (2026-10): ClusterNav must stop linking to the dead

@@ -62,11 +62,11 @@ loadEnv();
 /** Candidate section paths; kept only when they answer 200 without redirecting away. */
 const CANDIDATES = ['/', '/today/', '/events/', '/whats-on/', '/this-week/', '/city-hall/', '/weather/', '/traffic/', '/closures/', '/jobs/',
   '/facilities/', '/university/', '/sports/', '/jackrabbits/', '/vote/', '/election-results/', '/thanksgiving/', '/trash-recycling/', '/game-day/',
-  '/how-city-council-works/', '/sdsu-campus-open-to-public/', '/home-sales/archive/', '/new-in-town/', '/workplace-watch/', '/home-sales/', '/farm-report/', '/vail-resorts/',
+  '/how-city-council-works/', '/sdsu-campus-open-to-public/', '/new-in-town/', '/workplace-watch/', '/farm-report/', '/vail-resorts/',
   '/tonight/', '/this-weekend/', '/about/', '/contact/', '/privacy/', '/cookies/'];
 /** list page -> link pattern of a representative DETAIL page found inside it. */
 const DETAIL_OF = { '/events/': /^\/s\/event-[^/]+\/$/, '/city-hall/': /^\/s\/[^/]+\/$/, '/this-week/': /^\/this-week\/[^/]+\/$/,
-  '/facilities/': /^\/facilities\/[^/]+\/$/, '/jobs/': /^\/jobs\/[^/]+\/$/, '/university/': /^\/s\/university-digest-[^/]+\/$/, '/home-sales/': /^\/home-sales\/[^/]+\/$/ };
+  '/facilities/': /^\/facilities\/[^/]+\/$/, '/jobs/': /^\/jobs\/[^/]+\/$/, '/university/': /^\/s\/university-digest-[^/]+\/$/ };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 

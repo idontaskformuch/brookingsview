@@ -242,6 +242,26 @@ describe('isGone (retired story prefixes, A1)', () => {
   });
 });
 
+// Owner 3 dec (10), A2: Home Sales answers 410 in every town. Before: Moreno served the pages (200 noindex) and a parcel the
+// render window dropped got a 301 to /home-sales/; the other three towns answered /home-sales/ with a 302 to /.
+// Real rows: property_sales id 2609 (15601 LASSELLE ST #10, MORENO VALLEY 92551, sale 2025-10-31) and the digests
+// home-sales-digest-2024-01 / home-sales-digest-2026-12 (the first and last moreno_valley_ca rows).
+describe('isGone (Home Sales, A2)', () => {
+  const PATHS = [
+    '/home-sales/', '/home-sales', '/home-sales/archive/', '/home-sales/zip/92551/', '/home-sales/15601-lasselle-st-10/',
+    '/s/home-sales-digest-2024-01/', '/s/home-sales-digest-2026-12/',
+  ];
+  it('answers 410 in every town and no town redirects it any more', () => {
+    for (const town of ['brookings_sd', 'moreno_valley_ca', 'broomfield_co', 'glasgow']) {
+      for (const p of PATHS) expect(isGone(p, town), `${town} ${p}`).toBe(true);
+      expect(resolveStaticGateRedirect('/home-sales/', town), town).toBeNull();
+    }
+  });
+  it('does not catch a path that only starts with the same letters', () => {
+    expect(isGone('/home-salesx/', 'moreno_valley_ca')).toBe(false);
+  });
+});
+
 describe('resolveWhatsOnDetailRedirect (SPEC Fas 13a)', () => {
   // A real detail path from the Brookings build of 2026-11-16 (Casey Donahew, Ticketmaster id Z7r9jZ1A7q3eb), before the pages were removed.
   it('sends an old Ticketmaster detail address to the listing, with or without the trailing slash', () => {

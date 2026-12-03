@@ -58,7 +58,6 @@ export const SECTIONS: NavSection[] = [
   { id: 'help', href: '/help/', label: 'Food & help', enabled: (c) => !!c.help?.enabled },
   { id: 'facilities', href: '/facilities/', label: 'Facilities', enabled: (c) => isSectionBuilt('facilities', c) },
   { id: 'farm', href: '/farm-report/', label: 'Farm Report', footerLabel: 'Farm report', enabled: BROOKINGS },
-  { id: 'homesales', href: '/home-sales/', label: 'Home sales', enabled: MORENO },
   { id: 'month', href: '/month/', label: 'Month in review', enabled: MORENO },
   { id: 'sports', href: '/sports/', label: 'Sports', enabled: (c) => isSectionBuilt('sports', c) },
   { id: 'workplace', href: '/workplace-watch/', label: 'Worker Pulse', enabled: (c) => !!c.hasWorkplaceWatch },

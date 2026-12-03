@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buildArticleJsonLd, buildDatasetJsonLd, buildBreadcrumbJsonLd,
+  buildArticleJsonLd, buildBreadcrumbJsonLd,
   buildFaqJsonLd, buildSchoolClosureNewsArticleJsonLd, buildOrganizationJsonLd,
 } from './article-jsonld';
 
 const SITE_NAME = 'Moreno Valley View';
 const HERO_URL = 'https://morenovalleyview.com/og/culture_essay-2026-08-01.png';
-const CANONICAL_URL = 'https://morenovalleyview.com/s/home-sales-digest-2026-07/';
 
 function baseStory(overrides: Partial<Parameters<typeof buildArticleJsonLd>[0]>) {
   return {
@@ -82,45 +81,6 @@ describe('buildArticleJsonLd -- type selection', () => {
 
     const withoutSource = buildArticleJsonLd(baseStory({ source_url: null }), HERO_URL, SITE_NAME);
     expect(withoutSource.isBasedOn).toBeUndefined();
-  });
-});
-
-describe('buildDatasetJsonLd', () => {
-  it('emits Dataset markup with the covered month as temporalCoverage', () => {
-    const story = {
-      title: 'Moreno Valley home sales: what sold in July 2026',
-      body: 'One hundred homes sold...',
-      occurs_at: '2026-07-01T00:00:00.000Z',
-      published_at: '2026-08-01T15:00:00.000Z',
-    };
-    const result = buildDatasetJsonLd(story, CANONICAL_URL, 'Moreno Valley', SITE_NAME);
-    expect(result).not.toBeNull();
-    expect(result!['@type']).toBe('Dataset');
-    expect(result!.temporalCoverage).toBe('2026-07');
-    expect(result!.spatialCoverage).toEqual({ '@type': 'Place', name: 'Moreno Valley' });
-  });
-
-  it('emits nothing without a covered month (occurs_at)', () => {
-    const story = {
-      title: 'Untitled', body: 'x', occurs_at: null, published_at: '2026-08-01T15:00:00.000Z',
-    };
-    expect(buildDatasetJsonLd(story, CANONICAL_URL, 'Moreno Valley', SITE_NAME)).toBeNull();
-  });
-
-  it('handles occurs_at coming back as a Date object, not just a string', () => {
-    // Regression test: the Neon driver returns a TIMESTAMPTZ column as
-    // either a string or an already-parsed Date depending on context (same
-    // caveat db.ts's calendarDateParts() already documents) -- a real
-    // `astro build` caught this as a runtime TypeError (`.slice is not a
-    // function`) before this test existed.
-    const story = {
-      title: 'Moreno Valley home sales: what sold in July 2026',
-      body: 'x',
-      occurs_at: new Date('2026-07-01T00:00:00.000Z'),
-      published_at: '2026-08-01T15:00:00.000Z',
-    };
-    const result = buildDatasetJsonLd(story, CANONICAL_URL, 'Moreno Valley', SITE_NAME);
-    expect(result!.temporalCoverage).toBe('2026-07');
   });
 });
 

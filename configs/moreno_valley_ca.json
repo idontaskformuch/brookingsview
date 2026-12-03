@@ -463,9 +463,9 @@
       "_notes": "Handoff: Information Hub Tier 1, Feature B. Config surface only -- the Brave-search-and-summarize pipeline (local_businesses table, weekly digest) isn't built yet. Stays enabled:false until that pipeline exists."
     },
     "housing_market": {
-      "enabled": true,
+      "enabled": false,
       "sales_source": "riverside-county-assessor",
-      "_notes": "Handoff: Information Hub Tier 1, Feature C. Presentation layer over the already-live property_sales data source above (Riverside County Assessor quarterly file) -- the only town with real sales data today. /home-sales stays as the raw table; this adds the narrative monthly read on top."
+      "_notes": "Home Sales retired (owner 2026-12-03 (10), A2): /home-sales/ and its digests answer 410; data ended 2025-10-31. Kept in sync with site-config.ts's hasHousingMarket (tests/test_feature_flags.py)."
     },
     "whats_on": {
       "enabled": true,

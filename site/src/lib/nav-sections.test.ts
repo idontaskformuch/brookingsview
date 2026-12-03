@@ -23,7 +23,7 @@ describe('registry == the old nav array plus Holidays (footer links must not cha
   it('Brookings', () => expect(hrefs(BROOKINGS)).toEqual(['/today/', '/this-week/', '/events/', '/whats-on/', '/game-day/', '/university/', '/jackrabbits/', '/play/',
     '/city-hall/', '/closures/', '/facilities/', '/farm-report/', '/jobs/', '/weather/', '/holidays/', '/vote/'])); // no traffic source, no /traffic/ (owner 2026-11-07)
   it('Moreno Valley', () => expect(hrefs(MORENO)).toEqual(['/today/', '/this-week/', '/events/', '/whats-on/', '/burro-bonanza/', '/city-hall/', '/closures/',
-    '/facilities/', '/home-sales/', '/month/', '/sports/', '/workplace-watch/', '/traffic/', '/jobs/', '/weather/', '/holidays/', '/vote/']));
+    '/facilities/', '/month/', '/sports/', '/workplace-watch/', '/traffic/', '/jobs/', '/weather/', '/holidays/', '/vote/']));
   it('Broomfield', () => expect(hrefs(BROOMFIELD)).toEqual(['/today/', '/this-week/', '/events/', '/whats-on/', '/city-hall/', '/facilities/',
     '/workplace-watch/', '/vail-resorts/', '/traffic/', '/jobs/', '/weather/', '/holidays/', '/vote/']));
   it('footer labels keep their old capitalisation', () => {
@@ -82,7 +82,8 @@ describe('real town configs', () => {
     expect(hrefs('jacks')).toEqual(['brookings_sd']);
     // Vail Resorts is Broomfield's only, and quiet there since owner B3 (2026-11-11): in no town's nav
     expect(hrefs('vail')).toEqual([]);
-    expect(hrefs('homesales')).toEqual(['moreno_valley_ca']);
+    // Home sales retired (owner 3 dec (10), A2): no nav item anywhere.
+    expect(hrefs('homesales')).toEqual([]);
     // Broomfield's Worker Pulse is quiet (2026-10-23, SiteConfig.quietSections): out of the nav until it has content
     expect(hrefs('workplace').sort()).toEqual(['moreno_valley_ca']);
   });
