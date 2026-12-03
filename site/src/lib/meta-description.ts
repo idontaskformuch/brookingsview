@@ -76,7 +76,7 @@ const TEMPLATES: Record<string, (c: DescFields) => string> = {
   cookies: (c) => `Which cookies and browser storage ${c.siteName} uses for security, analytics and advertising, and how to change your cookie choice at any time.`,
   corrections: (c) => `A public record of corrections made on ${c.siteName}: what was wrong, what was fixed and when, and how to report a mistake on a ${c.cityName} page.`,
   advertising: (c) => `How sponsorship and advertising work on ${c.siteName}: what we accept, what we never do, how ads are labeled and how to ask about a placement.`,
-  'editorial-policy': (c) => `How ${c.siteName} is written, which automated fact-checks every item must pass before it publishes, and how a mistake is corrected.`,
+  'editorial-policy': (c) => `What ${c.siteName} covers, which sources it uses, what the software does and does not do, and how a mistake is corrected.`,
   'how-we-gather': (c) => `Every source ${c.siteName} draws from for ${c.cityName}, how often they are checked, and what the software works out itself.`,
   today: (c) => `What is happening today in ${placeAbbr(c)}: the weather, ${forCountry(c.country, 'school and road alerts', 'travel and weather warnings')}, events and anything that changes your day.`,
   events: (c) => `Events in ${placeLabel(c)} this week and beyond: library programs, city events and community happenings, with dates, times and where to go.`,
