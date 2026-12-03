@@ -120,7 +120,9 @@ export function memberLabel(names: string[], shown = MEMBER_NAMES_SHOWN): string
 export function weekMatrixRows(places: MatrixPlace[], mergeMin = MERGE_MIN): WeekRow[] {
   const keyed = places.map((p) => {
     const cells = weekCells(p.rows);
-    return { p, cells, key: JSON.stringify([cells, p.note, p.statusJson]) };
+    // Grouped by the times shown, whatever their source (owner 3 Dec (2)): Dakota Nature Park's own 6am–11pm joins the five parks
+    // under the town's park rule. The source is still said on each place's own page.
+    return { p, cells, key: JSON.stringify(cells) };
   });
   const size = new Map<string, number>();
   for (const k of keyed) size.set(k.key, (size.get(k.key) ?? 0) + 1);
@@ -137,7 +139,12 @@ export function weekMatrixRows(places: MatrixPlace[], mergeMin = MERGE_MIN): Wee
       continue;
     }
     const m = mergedAt.get(key);
-    if (m) { m.row.members.push(p.slug); m.names.push(p.name); m.row.label = memberLabel(m.names); continue; }
+    if (m) {
+      m.row.members.push(p.slug); m.names.push(p.name); m.row.label = memberLabel(m.names);
+      // A note ("City park hours", a season) only when every place in the row has it.
+      if (m.row.note !== p.note) m.row.note = null;
+      continue;
+    }
     const row: WeekRow = { href: null, label: p.name, ...base(p, cells), count: n, members: [p.slug] };
     mergedAt.set(key, { row, names: [p.name] });
     out.push(row);

@@ -85,8 +85,8 @@ Komponenter i site/src/components/holiday/, data som rena funktioner i lib/holid
   `cellClock` överallt: "9:30a", "8p", "12a" (midnatt), "12p" (middag), "Sunrise", fönstret på två rader ("9:30a" / "–8p"); nyckel
   under matrisen "a = am · p = pm". Samma fönster alla dagar = en cell över veckan "Daily · Sunrise–11pm" (full klocka). "Closed" =
   ikon, "–" = okänt (aldrig stängt). Radläge i stället för matris (`showAsMatrix`) när gruppen har en rad eller alla rader är Daily:
-  en rad per ställe med namn, tid ("Daily · …" eller veckoraden) och status. >= `MERGE_MIN` = 3 ställen med exakt samma vecka (celler +
-  not + statusrader, utan place_id) = en rad med tre namn + "+N" (`memberLabel`; gemensamt slutord som "Park" tas bort bara om alla
+  en rad per ställe med namn, tid ("Daily · …" eller veckoraden) och status. >= `MERGE_MIN` = 3 ställen med samma visade tider (bara
+  cellerna, oavsett källa, ägaren 3 dec (2); noten bara om alla har den) = en rad med tre namn + "+N" (`memberLabel`; gemensamt slutord som "Park" tas bort bara om alla
   visade namn har det och inget då slutar på bindeord); ställena listas under i ett block "19 places · Daily sunrise–11pm". Ställen
   utan strukturerade tider: "Not in the table above" med källans text eller länk. Webbläsaren (lib/client/facilities-week.ts, varje
   minut): dagens kolumn, status "Open now" / "Closed · opens 1pm" / "Closed · opens Thu 9:30am" / "Closed", digest "6 open now ·

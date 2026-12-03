@@ -108,9 +108,22 @@ describe('weekMatrixRows: repetition said once', () => {
     const rows = weekMatrixRows([place('kelvin-hall', KELVINGROVE), place('riverside-museum', KELVINGROVE)]);
     expect(rows.map((x) => x.href)).toEqual(['/facilities/kelvin-hall/', '/facilities/riverside-museum/']);
   });
-  it('the same cells with another note (the park rule) are not the same week', () => {
-    const rows = weekMatrixRows([place('a', ARROWHEAD), place('b', ARROWHEAD), place('c', ARROWHEAD, 'City park hours')]);
-    expect(rows).toHaveLength(3);
+  it('grouped by the times shown, whatever the source (owner 3 Dec (2)): Dakota Nature Park joins the park-rule parks', () => {
+    // dakota-nature-park's own place_hours ("06:00:00"–"23:00:00", 7 rows) and the town's rule ("06:00"–"23:00") for bark-park and
+    // fishback-soccer-park (names as on the hub): the same cells, so one row; the note is dropped as not all of them have it.
+    const rule: [string, string] = ['06:00', '23:00'];
+    const ruleRows = rowsFromWeek({ monday: rule, tuesday: rule, wednesday: rule, thursday: rule, friday: rule, saturday: rule, sunday: rule });
+    const dakota = [0, 1, 2, 3, 4, 5, 6].map((d) => r(d, '06:00:00', '23:00:00'));
+    const rows = weekMatrixRows([place('bark-park', ruleRows, 'City park hours', 'Bark Park'),
+      place('dakota-nature-park', dakota, null, 'Dakota Nature Park'), place('fishback-soccer-park', ruleRows, 'City park hours', 'Fishback Soccer Park')]);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].count).toBe(3);
+    expect(rows[0].note).toBeNull();
+    expect(rows[0].label).toBe('Bark, Dakota Nature, Fishback Soccer');
+  });
+  it('a note shared by every place in the row stays', () => {
+    const rows = weekMatrixRows(['a', 'b', 'c'].map((s) => place(s, ARROWHEAD, 'City park hours')));
+    expect(rows[0].note).toBe('City park hours');
   });
 });
 
