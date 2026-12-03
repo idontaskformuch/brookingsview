@@ -1,8 +1,9 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { answerPagesFor } from '../src/config/city-answers';
 import {
   isoWeekSlugForInstant, previousIsoWeekSlug, timezoneForTown, townFromHostname,
-  resolveStaticGateRedirect, isGoneSection, resolveWhatsOnDetailRedirect,
+  resolveStaticGateRedirect, isGoneSection, isGone, resolveWhatsOnDetailRedirect,
 } from './_shared';
 
 // Mirrors site/src/lib/this-week.test.ts's own isoWeekInfo coverage --
@@ -203,6 +204,41 @@ describe('isGoneSection', () => {
     expect(isGoneSection('/recipes/x/', 'broomfield_co')).toBe(false);
     expect(isGoneSection('/recipes/', null)).toBe(false);
     expect(isGoneSection('/recipes/', 'unknown_town')).toBe(false);
+  });
+});
+
+// Owner 3 dec (10), A1: an old Swedish-prefixed slug was a 301 to the English slug, which was 404 (a 301 -> 404 chain).
+// Real rows from the stories table (slug, town in the comment). Every retired prefix now answers 410 directly.
+describe('isGone (retired story prefixes, A1)', () => {
+  const REAL_RETIRED_SLUGS = [
+    'culture_essay-2026-07-26', // moreno_valley_ca
+    'editorial-2026-07-21', // brookings_sd
+    'kvick_essa-2026-07-25', // moreno_valley_ca
+    'media_recension-2026-07-22', // brookings_sd
+    'quick-essay-2026-10-03', // broomfield_co
+    'recipe-2026-08-27', // broomfield_co
+    'review-2026-10-07', // broomfield_co
+    'science-column-2026-10-02', // broomfield_co
+    'vardagsmiddag-2026-07-23', // brookings_sd
+    'vetenskap_kronika-2026-07-24', // moreno_valley_ca
+  ];
+  it('answers 410 for every retired prefix in every town, with and without trailing slash', () => {
+    for (const town of ['brookings_sd', 'moreno_valley_ca', 'broomfield_co', 'glasgow']) {
+      for (const slug of REAL_RETIRED_SLUGS) {
+        expect(isGone(`/s/${slug}/`, town), `${town} ${slug}`).toBe(true);
+        expect(isGone(`/s/${slug}`, town), `${town} ${slug}`).toBe(true);
+      }
+    }
+  });
+  it('keeps the retired sections and leaves live story paths alone', () => {
+    expect(isGone('/recipes/', 'brookings_sd')).toBe(true);
+    expect(isGone('/s/meeting-2026-08-27-11040/', 'brookings_sd')).toBe(false);
+    expect(isGone('/s/event-163864/', 'broomfield_co')).toBe(false);
+    expect(isGone('/reviews-and-more/', 'brookings_sd')).toBe(false);
+    expect(isGone('/s/recipe-2026-08-27/', null)).toBe(false);
+  });
+  it('the 301 layer for old prefixes is gone', () => {
+    expect(existsSync(new URL('./content-slug-redirects.ts', import.meta.url))).toBe(false);
   });
 });
 

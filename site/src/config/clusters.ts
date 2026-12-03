@@ -144,8 +144,7 @@ export const CLUSTERS: Record<string, ClusterDefinition> = {
   // this config deliberately does NOT follow the handoff literally, for
   // the same reason page-meta.ts's sports/jackrabbits correction didn't:
   // /sports/ redirects away for both Brookings and Broomfield, so it
-  // cannot be their hub. The shared spoke list below (recipes/editorials/
-  // columns/reviews, plus every town-specific page) is real per the
+  // cannot be their hub. The shared spoke list below (every town-specific page) is real per the
   // handoff's own "town-specific" framing -- ROUTE_AVAILABILITY decides
   // which ones survive per town, not a hand-written per-town spoke list.
   local_life: {
@@ -154,7 +153,6 @@ export const CLUSTERS: Record<string, ClusterDefinition> = {
     hubRoute: 'sports', // overridden per town below -- never resolved as-is
     primarySpokes: [
       'university', 'play', 'farm-report', 'burro-bonanza',
-      'recipes', 'editorials', 'columns', 'reviews',
     ],
     secondarySpokes: [],
   },
@@ -285,21 +283,6 @@ export const ROUTE_AVAILABILITY: Record<string, RouteAvailability> = {
   'farm-report': (c) => c.townId === 'brookings_sd',
   // Moreno-Valley-only spoke.
   'burro-bonanza': (c) => c.townId === 'moreno_valley_ca',
-  // QA finding #4 (2026-10), owner-approved: the generic AI content track
-  // (recipes/editorials/columns) was shut down 2026-10-07, but these three
-  // stayed `() => true` -- ClusterNav kept funneling readers from live,
-  // indexable hub pages (sports/jackrabbits/vail-resorts, and these pages'
-  // own siblings) into a track that hadn't published anything in 1-2+
-  // weeks. Unlike the per-town hard gates elsewhere in this file, this is
-  // the SAME value for every town -- the track is dead everywhere, not
-  // town-specific -- so it's always false rather than reading a feature
-  // flag that doesn't exist for this. reviews is deliberately NOT included
-  // here (not part of this finding; still live).
-  recipes: () => false,
-  editorials: () => false,
-  columns: () => false,
-  // Section pages: the same rule the page gates on (lib/sections.ts, F18 2026-11-13: /vail-resorts/ linked the /reviews/ redirect).
-  reviews: (c) => isSectionBuilt('reviews', c),
 };
 
 /** Phase 2 (breadcrumbs): the real, canonical URL for every route key that
@@ -469,25 +452,5 @@ export const SPOKE_NAV_COPY: Record<string, SpokeNavCopy> = {
     label: 'Play Burro Bonanza',
     href: '/burro-bonanza/',
     description: 'Our free match-3 game -- help Dusty clear the trail.',
-  },
-  recipes: {
-    label: 'Recipes',
-    href: '/recipes/',
-    description: "Simple weeknight dinners built around what's in season.",
-  },
-  editorials: {
-    label: 'Editorials',
-    href: '/editorials/',
-    description: 'Opinion pieces on issues facing the town, written by us and clearly labeled as such.',
-  },
-  columns: {
-    label: 'Columns',
-    href: '/columns/',
-    description: 'Culture essays, light commentary and science columns.',
-  },
-  reviews: {
-    label: 'Reviews',
-    href: '/reviews/',
-    description: "Reviews of what's currently playing locally.",
   },
 };

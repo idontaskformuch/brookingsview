@@ -30,14 +30,13 @@ import { handleSafety } from './safety';
 import { handleWeatherWarnings } from './weather-warnings';
 import { handleContactStatus } from './contact-status';
 import { handleTicketmasterImage, handleTicketmasterImagePurge } from './ticketmaster-image';
-import { resolveContentSlugRedirect } from './content-slug-redirects';
 import { resolvePlaceRedirect } from './place-redirects';
 import { withPrunedEventRedirect, mergedOccurrenceRedirect } from './pruned-events';
 import { handleAlerts } from './alerts';
 import { handleWeather } from './weather';
 import {
   type Env, townFromHostname,
-  resolveLegacyMeetingRedirect, resolveFacilityRedirect, resolveStaticGateRedirect, isGoneSection, resolveWhatsOnDetailRedirect,
+  resolveLegacyMeetingRedirect, resolveFacilityRedirect, resolveStaticGateRedirect, isGone, resolveWhatsOnDetailRedirect,
 } from './_shared';
 import legacyMeetingRedirects from './legacy-meeting-redirects.json';
 import eventSeriesRedirects from './event-series-redirects.json';
@@ -222,19 +221,6 @@ export default {
       return Response.redirect(target.toString(), 301);
     }
 
-    // Old Swedish-prefixed content slugs (vardagsmiddag-/vetenskap_kronika-/
-    // kvick_essa-/media_recension-) -- 2026-10-01 cleanup round, item 4. See
-    // content-slug-redirects.ts's own comment: a pure prefix swap, not a
-    // table, so this never needs regenerating as rows are added. Same 301
-    // reasoning as the legacy meeting block above -- the new slug, once
-    // decided, never changes again.
-    const contentSlugRedirectPath = resolveContentSlugRedirect(url.pathname);
-    if (contentSlugRedirectPath) {
-      const target = new URL(contentSlugRedirectPath, url.origin);
-      target.search = url.search;
-      return Response.redirect(target.toString(), 301);
-    }
-
     // Facilities Traffic Pass, 2026-10-03: the retired Broomfield-only
     // /place/[slug] + /places/ -> the unified /facilities/[slug] +
     // /facilities/ every town now uses (see place-redirects.ts's own
@@ -260,8 +246,8 @@ export default {
     // turn into a 2-second <meta refresh> + HTTP 200, never a real 3xx.
     // Resolved from the request's own hostname, same as /this-week/
     // above -- never a build-time SITE_CITY this Worker bundle lacks.
-    // Retired content-track sections: 410 Gone (see GONE_SECTIONS in _shared.ts).
-    if (isGoneSection(url.pathname, townFromHostname(request.url, env.DEV_TOWN_ID))) {
+    // Retired sections and retired story prefixes: 410 Gone (GONE_SECTIONS + GONE_PREFIXES_BY_TOWN in _shared.ts).
+    if (isGone(url.pathname, townFromHostname(request.url, env.DEV_TOWN_ID))) {
       return new Response(
         '<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Gone</title><p>This section has been retired. <a href="/">Back to the front page</a>.</p>',
         { status: 410, headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store' } },

@@ -398,6 +398,29 @@ export function isGoneSection(pathname: string, townId: string | null): boolean 
   return GONE_SECTIONS_BY_TOWN[townId]?.includes(normalized) ?? false;
 }
 
+/** Slug prefixes of the retired content track (owner 3 dec (10), A1): the six source types under their own names
+ *  plus the four English public prefixes they were later published under. Checked against the stories table
+ *  3 dec: no other source type uses any of them. Every /s/<prefix>-... address answers 410 directly. */
+export const RETIRED_STORY_PREFIXES = [
+  'culture_essay', 'editorial', 'vetenskap_kronika', 'kvick_essa', 'media_recension', 'vardagsmiddag',
+  'science-column', 'quick-essay', 'review', 'recipe',
+];
+
+/** Path prefixes that answer 410 in a town (everything at or below the prefix). */
+export const GONE_PREFIXES_BY_TOWN: Record<string, string[]> = {
+  brookings_sd: RETIRED_STORY_PREFIXES.map((p) => `/s/${p}-`),
+  moreno_valley_ca: RETIRED_STORY_PREFIXES.map((p) => `/s/${p}-`),
+  broomfield_co: RETIRED_STORY_PREFIXES.map((p) => `/s/${p}-`),
+  glasgow: RETIRED_STORY_PREFIXES.map((p) => `/s/${p}-`),
+};
+
+/** True when the Worker answers 410 for `pathname`: a retired section or anything under a gone prefix. */
+export function isGone(pathname: string, townId: string | null): boolean {
+  if (!townId) return false;
+  if (isGoneSection(pathname, townId)) return true;
+  return (GONE_PREFIXES_BY_TOWN[townId] ?? []).some((p) => pathname.startsWith(p));
+}
+
 /** `pathname` with or without a trailing slash resolves the same entry
  *  (mirrors this-week's own dual `/this-week` + `/this-week/` check in
  *  worker.ts, generalized via normalization instead of listing both

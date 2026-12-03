@@ -10,7 +10,7 @@
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
-import { resolveStaticGateRedirect, isGoneSection } from '../site/server/_shared.ts';
+import { resolveStaticGateRedirect, isGone } from '../site/server/_shared.ts';
 
 const dist = process.argv[2];
 const town = process.argv[3] ?? process.env.SITE_CITY;
@@ -33,7 +33,7 @@ for (const file of indexFiles(dist)) {
   stubs += 1;
   const dir = relative(dist, file).split(sep).slice(0, -1).join('/');
   const path = dir ? `/${dir}/` : '/';
-  if (!resolveStaticGateRedirect(path, town) && !isGoneSection(path, town)) unserved.push(path);
+  if (!resolveStaticGateRedirect(path, town) && !isGone(path, town)) unserved.push(path);
 }
 if (unserved.length) {
   console.error(`verify_stub_redirects: ${town} has redirect stubs the Worker would serve as 200: ${unserved.sort().join(', ')}`);

@@ -25,7 +25,7 @@ import {
   eventPriceAgeLine, buildEventFeed, eventsAtVenue, selectWeekendNearby, artsEventAsStory, isOwnFeedItem,
   type FeedItem,
 } from '../../lib/events';
-import { buildArticleJsonLd, buildDatasetJsonLd, buildRecipeJsonLd, buildBreadcrumbJsonLd, type BreadcrumbEntry } from '../../lib/article-jsonld';
+import { buildArticleJsonLd, buildDatasetJsonLd, buildBreadcrumbJsonLd, type BreadcrumbEntry } from '../../lib/article-jsonld';
 import { siteConfig } from '../../lib/site-config';
 import { sourceBlurbFor } from '../../lib/about-sources';
 import { countryProfile } from '../../lib/country-profile';
@@ -38,7 +38,7 @@ import { hasEnded, isAllDay } from '../../lib/local-day';
 import { hasEventCalendar } from '../../lib/event-calendar';
 import { canonicalUrlForStory } from '../../lib/cross-site-canonical';
 import { buildClusterBreadcrumbTrail, resolveHubBacklink } from '../../lib/clusters';
-import { publicSlug, storyHref } from '../../lib/content-slugs';
+import { storyHref } from '../../lib/content-slugs';
 import { redactWorkerPulseBody } from '../../lib/content-redaction';
 import { getAcademicDatesBetween, getSdsuEventsBetween, getSeasonGames } from '../../lib/db';
 import { buildWeekDays } from '../../lib/this-week';
@@ -68,15 +68,9 @@ export async function getStaticPaths() {
     ...weeklyStories.filter((w) => w.occurs_at).map((w) => weekInfoForInstant(new Date(w.occurs_at as string), siteConfig.timezone).slug),
   ], siteConfig.recentWeeksIndexed);
   const { items: upcomingEventItems } = buildEventFeed(upcomingEvents, upcomingArts, siteConfig.timezone);
-  // 2026-10-01, item 4: the route param is the PUBLIC slug (publicSlug());
-  // `story.slug` itself (passed through unchanged via props) stays the
-  // real DB value everywhere below -- story.slug.match(/-(\d+)$/) just
-  // below, WorkerPulseComments' pageSlug, etc. all need the real slug, not
-  // the public one, since they're DB keys, not URLs. Old-prefixed requests
-  // 301 to this new path via server/content-slug-redirects.ts.
   // Old events are not built (lib/old-events.ts); the Worker 301s their URLs to /events/past/.
   return stories.filter((story) => !isPrunedEvent(story)).map((story) => ({
-    params: { slug: publicSlug(story.slug) }, props: { story, facilities, upcomingEvents, upcomingEventItems, recentWeeks },
+    params: { slug: story.slug }, props: { story, facilities, upcomingEvents, upcomingEventItems, recentWeeks },
   }));
 }
 
@@ -104,7 +98,7 @@ const eventHasPassed = isEvent && !story.is_recurring_series && !!story.occurs_a
 // Built before the event: the browser swaps in "This event is on now." / "has passed." (data-event-status).
 const eventStatusProbe = isEvent && !story.is_recurring_series && !!story.occurs_at && !eventHasPassed;
 // Phase 4, "Add to calendar" (2026-10-09): only when this build made the file -- the one rule both use (lib/event-calendar.ts).
-const icsUrl = isEvent && await hasEventCalendar(story.slug) ? `/s/${publicSlug(story.slug)}.ics` : null;
+const icsUrl = isEvent && await hasEventCalendar(story.slug) ? `/s/${story.slug}.ics` : null;
 // Events correctness Step A, point 3: "Free"/price + age, structured-only
 // (see eventPriceAgeLine's own comment) -- null for the vast majority of
 // rows the source never mentioned a price/age for.
@@ -314,23 +308,10 @@ const HUB_BACKLINK_COPY: Partial<Record<string, string>> = {
 };
 const hubBacklink = clusterStoryRouteKey ? resolveHubBacklink(clusterStoryRouteKey, siteConfig) : null;
 const hubBacklinkLead = HUB_BACKLINK_COPY[story.source_type];
-// Every other source_type (the content-track essay/review/recipe types,
-// plus the remaining digest types) isn't modeled as its own cluster
-// story-group -- their INDEX page (recipes/editorials/columns/etc.) is the
-// spoke, not each individual story -- so they keep the pre-existing
-// CATEGORY_HREFS-driven trail exactly as before. Same "a story with no
-// known parent section just gets a 2-level trail" fallback either way.
-//
-// Recipe SEO handoff: /recipes.astro's own breadcrumb (and H1/<title>) says
-// "Recipes", plural -- CATEGORY_LABELS' "Recipe" is the right word for the
-// singular Byline kicker text (`category`, used elsewhere on this same
-// page) but reads as a mismatched middle crumb here. Scoped to vardagsmiddag
-// only, not applied to every other section (reviews/editorials/columns have
-// the exact same singular-vs-plural mismatch today, but fixing those wasn't
-// asked for here -- see NEEDS-HUMAN-REVIEW.md for that flagged, not silently
-// expanded, scope).
+// Every other source_type (the remaining digest types) isn't modeled as its own cluster story-group, so it keeps the
+// CATEGORY_HREFS-driven trail. A story with no known parent section gets a 2-level trail.
 const sectionHref = CATEGORY_HREFS[story.source_type];
-const breadcrumbSectionLabel = story.source_type === 'vardagsmiddag' ? 'Recipes' : category;
+const breadcrumbSectionLabel = category;
 const breadcrumbTrail: BreadcrumbEntry[] = clusterStoryRouteKey
   ? buildClusterBreadcrumbTrail(clusterStoryRouteKey, siteConfig, { label: story.title, href: canonicalUrl })
   : [
@@ -376,23 +357,6 @@ const heroImage = resolveImage(story, {
 const additionalImages = story.image_path
   ? contentTrackCropPaths(story.image_path)
       .map((f) => new URL(f, Astro.site ?? siteConfig.siteUrl).href)
-  : [];
-
-// Recipe SEO handoff: Recipe JSON-LD replaces Article JSON-LD entirely for
-// vardagsmiddag (a recipe genuinely isn't an Article -- see article-jsonld.ts's
-// own comment on buildRecipeJsonLd()), so the Article block below is
-// skipped for this one source_type rather than emitted alongside it.
-const isRecipe = story.source_type === 'vardagsmiddag';
-// Recipe rich results want a real photo, not the site's generic /og/
-// social card (see buildRecipeJsonLd's own comment) -- heroImage is the
-// actual illustration whenever resolveImage() found one (which for a
-// published vardagsmiddag row is effectively always, since
-// ai_pipeline/daily_content.py generates one for every content type except
-// media_recension). Falls back to ogImageUrl only in the rare case
-// generation itself failed and no image resolved at all -- Recipe schema
-// still wants SOME image rather than none.
-const recipeImages = isRecipe
-  ? (heroImage ? [new URL(heroImage.path, Astro.site ?? siteConfig.siteUrl).href, ...additionalImages] : [ogImageUrl])
   : [];
 
 // Kommentarer bara på Worker Pulse-digester (se WorkerPulseComments.astro-
@@ -476,14 +440,6 @@ const metaDescriptionText = displayBody.trim() || factsDescription(story, {
 //               own specialty, not duplicated per event page). Never a guessed
 //               field: both are plain `Facility` columns, rendered only when
 //               actually populated.
-// [at: <div class="story__theaters">]
-//   The local anchor a review needs to justify running on a local site
-//            at all -- see NEEDS-HUMAN-REVIEW.md "3.3 Reviews" and "Review
-//            Writing Standard". Address/phone/one practical detail per venue,
-//            never showtimes: no permitted showtimes feed exists for these
-//            chains (same category as MaxPreps/HomeCampus -- proprietary,
-//            ticketing-partner-gated, not open data), so this points the reader
-//            to the theater's own site rather than asserting what's playing when.
 // [at: {otherEventsHere.length > 0 && (]
 //   Phase 3, "Event <-> facility hub" (2026-10-09): both sections render
 //         nothing (not an empty heading) when there's nothing real to show --
@@ -496,7 +452,7 @@ const metaDescriptionText = displayBody.trim() || factsDescription(story, {
 //         are real items (never an empty heading, same rule as the venue block
 //         above); the link to /events/ is always there on an event page, so a quiet
 //         weekend or a locality-less feed still leaves the reader a next step.
-// [at: {emitArticleSchema && !isRecipe && (]
+// [at: {emitArticleSchema && (]
 //   AdSense remediation Phase E's own rule still holds for every type
 //         EXCEPT the four handled by emitArticleSchema's own comment above:
 //         Article schema only on genuinely original (or, now, genuinely
@@ -510,8 +466,7 @@ const metaDescriptionText = displayBody.trim() || factsDescription(story, {
 //         real, verifiable content -- it's the OPPOSITE, a real named source
 //         is exactly what isBasedOn asserts, and the schema claims nothing
 //         beyond what's already visibly rendered (title, body, the "Source:"
-//         link). isRecipe stays excluded regardless -- Recipe schema replaces
-//         Article for that type entirely, see isRecipe's own definition.
+//         link).
 // [at: <script type="application/ld+json" is:inline set:html={JSON.stringify(eventJsonLdObject)} ]
 //   Resolved against the curated facilities registry -- see
 //          lib/event-jsonld.ts and ai_pipeline/venue_registry.py. Never ships a
@@ -615,40 +570,6 @@ const metaDescriptionText = displayBody.trim() || factsDescription(story, {
     )}
 
     {priceAge && !ukFacts.some((r) => r.label === 'Cost') && <p class="story__price-age data">{priceAge}</p>}
-
-    {story.ingredients && story.ingredients.length > 0 && (
-      <>
-        <h2 class="story__section-label">Ingredients</h2>
-        <ul class="story__ingredients">
-          {story.ingredients.map((ingredient) => <li>{ingredient}</li>)}
-        </ul>
-      </>
-    )}
-
-    {story.instructions && story.instructions.length > 0 && (
-      <>
-        <h2 class="story__section-label">Instructions</h2>
-        <ol class="story__instructions">
-          {story.instructions.map((step) => <li>{step}</li>)}
-        </ol>
-      </>
-    )}
-
-    {story.source_type === 'media_recension' && siteConfig.localTheaters && siteConfig.localTheaters.length > 0 && (
-      <div class="story__theaters">
-        <h2 class="story__section-label">How to see it in {siteConfig.cityName}</h2>
-        <ul>
-          {siteConfig.localTheaters.map((t) => (
-            <li>
-              <p class="theater__name"><a href={t.url} rel="noopener">{t.name}</a></p>
-              <p class="theater__meta">{t.address} · {t.phone}</p>
-              <p class="theater__detail">{t.detail}</p>
-            </li>
-          ))}
-        </ul>
-        <p class="theater__note">Check the theater's own site for current showtimes.</p>
-      </div>
-    )}
 
     {decisionsOpen.length > 0 && (
       <>
@@ -780,7 +701,7 @@ const metaDescriptionText = displayBody.trim() || factsDescription(story, {
 
   {isWorkerPulseDigest && <WorkerPulseComments pageSlug={story.slug} comments={comments} />}
 
-  {emitArticleSchema && !isRecipe && (
+  {emitArticleSchema && (
     <script type="application/ld+json" is:inline set:html={JSON.stringify(
       buildArticleJsonLd({ ...story, body: displayBody }, ogImageUrl, siteConfig.siteName, additionalImages)
     )} />
@@ -789,13 +710,6 @@ const metaDescriptionText = displayBody.trim() || factsDescription(story, {
   <script type="application/ld+json" is:inline set:html={JSON.stringify(
     buildBreadcrumbJsonLd(breadcrumbTrail, canonicalUrl)
   )} />
-
-  {!isNoindex && (() => {
-    const recipeJsonLd = buildRecipeJsonLd(story, recipeImages, siteConfig.siteName);
-    return recipeJsonLd && (
-      <script type="application/ld+json" is:inline set:html={JSON.stringify(recipeJsonLd)} />
-    );
-  })()}
 
   {(() => {
     const datasetJsonLd = story.source_type === 'home_sales_digest'
@@ -878,23 +792,6 @@ const metaDescriptionText = displayBody.trim() || factsDescription(story, {
 .venue-events__list a { font-weight: 600; }
 .venue-events__all { margin: 0.75rem 0 0; font-family: var(--font-ui); font-size: 0.875rem; font-weight: 600; }
 .venue-events__list .when { color: var(--ink-soft); white-space: nowrap; font-size: 0.8125rem; }
-.story__ingredients {
-  margin: 0;
-  padding: 1rem 1.25rem;
-  background: var(--paper-tint, rgba(0, 0, 0, 0.03));
-  border: 1px solid var(--rule);
-  border-radius: 0.375rem;
-  font-size: 1.0625rem;
-  line-height: 1.5;
-}
-.story__ingredients li { margin: 0.25rem 0; }
-.story__instructions {
-  margin: 0;
-  padding-left: 1.5rem;
-  font-size: 1.0625rem;
-  line-height: 1.6;
-}
-.story__instructions li { margin: 0 0 0.75rem; padding-left: 0.25rem; }
 .thread-banner {
   margin: 1rem 0 0;
   padding: 0.625rem 0.875rem;
@@ -915,13 +812,6 @@ const metaDescriptionText = displayBody.trim() || factsDescription(story, {
 .story__fact dd { margin: 0; overflow-wrap: anywhere; }
 .story__venue-link { color: var(--ink-soft); font-size: 0.875rem; margin: -0.5rem 0 1.25rem; }
 .story__price-age { color: var(--ink-soft); font-size: 0.875rem; margin: -0.5rem 0 1.25rem; }
-.story__theaters { margin: 1.75rem 0; }
-.story__theaters ul { margin: 0.5rem 0 0; padding: 0; list-style: none; display: grid; gap: 1rem; }
-.story__theaters li { border-top: 1px solid var(--rule); padding-top: 0.75rem; }
-.story__theaters .theater__name { font-weight: 600; margin: 0; }
-.story__theaters .theater__meta { color: var(--ink-soft); font-size: 0.875rem; margin: 0.125rem 0; }
-.story__theaters .theater__detail { color: var(--ink-soft); font-size: 0.875rem; margin: 0; }
-.story__theaters .theater__note { color: var(--ink-soft); font-size: 0.8125rem; margin: 0.75rem 0 0; }
 .decisions__list { margin: 0; padding: 0; list-style: none; display: grid; gap: 1rem; }
 .decisions__list li { border-top: 1px solid var(--rule); padding-top: 0.75rem; }
 .decisions__number { font-weight: 600; margin-right: 0.375rem; }

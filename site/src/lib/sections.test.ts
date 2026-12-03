@@ -14,8 +14,8 @@ describe('isSectionBuilt: one rule for a section page and every link to it (F18 
     expect(isSectionBuilt('jobs', town('glasgow'))).toBe(false);
     expect(linksToBuiltSection('/jobs/', town('glasgow'))).toBe(false);
   });
-  it('Broomfield builds no /reviews/ and no sports page', () => {
-    expect(isSectionBuilt('reviews', town('broomfield_co'))).toBe(false);
+  it('no town links a retired section; Broomfield builds no sports page', () => {
+    for (const c of ALL_CONFIGS) for (const p of ['/reviews/', '/recipes/', '/columns/', '/editorials/']) expect(linksToBuiltSection(p, c)).toBe(false);
     expect(sportsHref(town('broomfield_co'))).toBeNull();
   });
   it('the sports page is each town’s own', () => {
@@ -33,7 +33,6 @@ describe('isSectionBuilt: one rule for a section page and every link to it (F18 
         if (!isSectionBuilt(id, c)) expect(navHrefs.has(`/${id}/`), `${c.townId} nav ${id}`).toBe(false);
         expect(ROUTE_AVAILABILITY[id](c), `${c.townId} cluster ${id}`).toBe(isSectionBuilt(id, c));
       }
-      expect(ROUTE_AVAILABILITY.reviews(c)).toBe(isSectionBuilt('reviews', c));
     }
   });
 });

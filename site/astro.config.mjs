@@ -178,36 +178,6 @@ function slugifyCategory(category) {
     .replace(/^-+|-+$/g, '');
 }
 
-// Mirrors lib/content-slugs.ts's OLD_PREFIX_TO_PUBLIC/publicSlug() exactly --
-// same duplication tradeoff as slugifyAddress above. Found missing here
-// 2026-10-07 (AdSense remediation Phase 0, via a real
-// verify_sitemap_noindex_disjoint.mjs run): every `/s/${s.slug}/` below used
-// the raw DB slug (e.g. "vetenskap_kronika-2026-07-24"), but
-// getStaticPaths() in s/[slug].astro actually builds the page at the PUBLIC
-// slug (publicSlug(story.slug), e.g. "science-column-2026-07-24" -- see that
-// file's own 2026-10-01 item 4 comment). The two paths never collided
-// before because none of the four old-prefixed types were ever noindexed
-// (only word-count-gated, and they're usually long enough not to trip it),
-// so this mirror's wrong path simply never got checked against anything.
-// Phase 0 made all six content-track types noindex unconditionally, which
-// is what surfaced it: this mirror's noindexStoryUrls entry for e.g.
-// "vetenskap_kronika-2026-07-24" could never match the real built page's
-// pathname ("science-column-2026-07-24"), so the sitemap filter's
-// `!noindexStoryUrls.has(pathname)` check always passed -- the real,
-// noindexed page stayed listed in the sitemap anyway.
-const OLD_PREFIX_TO_PUBLIC = {
-  vardagsmiddag: 'recipe',
-  vetenskap_kronika: 'science-column',
-  kvick_essa: 'quick-essay',
-  media_recension: 'review',
-};
-const OLD_PREFIX_RE_MIRROR = new RegExp(`^(${Object.keys(OLD_PREFIX_TO_PUBLIC).join('|')})-`);
-function publicSlugMirror(dbSlug) {
-  const match = dbSlug.match(OLD_PREFIX_RE_MIRROR);
-  if (!match) return dbSlug;
-  return OLD_PREFIX_TO_PUBLIC[match[1]] + dbSlug.slice(match[0].length - 1);
-}
-
 // AdSense "low value content" remediation, Phase A4: thin tag/category
 // pages (fewer than 3 items) are noindexed in their own page frontmatter
 // (jobs/category/[category].astro, home-sales/zip/[zip].astro) -- mirrored
@@ -538,7 +508,7 @@ async function buildLastmodMap(townId, databaseUrl) {
      WHERE town_id = ${townId} AND slug != ALL(${frozenHiddenSlugs}::text[])
   `;
   for (const s of stories) {
-    const storyPathname = `/s/${publicSlugMirror(s.slug)}/`;
+    const storyPathname = `/s/${s.slug}/`;
     map.set(storyPathname, s.published_at);
     // generated_by === 'data_pending': mirrors s/[slug].astro's own
     // pre-existing noindex rule for "not yet released" placeholders (see
@@ -820,7 +790,7 @@ async function buildLastmodMap(townId, databaseUrl) {
   for (const s of stories) {
     if ((s.source_type !== 'weekly' && s.source_type !== 'university_digest') || !s.occurs_at) continue;
     if (!recentWeekSlugsMirror.has(isoWeekSlugMirror(localDatePartsMirror(new Date(s.occurs_at), thisWeekTz)))) {
-      noindexStoryUrls.add(`/s/${publicSlugMirror(s.slug)}/`);
+      noindexStoryUrls.add(`/s/${s.slug}/`);
     }
   }
 

@@ -19,13 +19,6 @@
  *  a good lede already exists on several of these pages (/city-hall/ is
  *  the reference example) and this catalog must never risk mangling it.
  *
- *  Deliberately EXCLUDES /recipes/, /editorials/, /columns/: these are
- *  Phase C cross-site-canonical content (see lib/cross-site-canonical.ts)
- *  -- a town-specific keyword pattern here would compete with, not
- *  complement, that already-shipped canonical-consolidation logic. The
- *  handoff's own text names this exact tradeoff and asks to check Phase C
- *  before touching them; the check says leave them alone.
- *
  *  Also excludes the homepage (masthead already carries the town name,
  *  per the handoff's own H1 exception), story pages (already have
  *  per-item generated titles; only the length/uniqueness GUARD applies,

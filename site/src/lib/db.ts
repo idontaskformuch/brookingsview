@@ -165,12 +165,6 @@ export function isAiWrittenContent(sourceType: SourceType): boolean {
  *  trots att de inte är i CONTENT_TRACK_TYPES ovan -- href-uppslaget är
  *  oberoende av rotationslistan. */
 export const CATEGORY_HREFS: Partial<Record<SourceType, string>> = {
-  culture_essay: '/columns/',
-  kvick_essa: '/columns/',
-  vetenskap_kronika: '/columns/',
-  editorial: '/editorials/',
-  media_recension: '/reviews/',
-  vardagsmiddag: '/recipes/',
   home_sales_digest: '/home-sales/',
   sports_digest: '/sports/',
   university_digest: '/university/',

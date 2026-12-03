@@ -17,11 +17,6 @@ const GATES = {
   facilities: () => true,
   // [traffic].astro builds no path without a source (owner 2026-11-07).
   traffic: (c: SectionGate) => !!c.trafficSource,
-  // reviews.astro 301s to /columns/ for Moreno Valley (media_recension folded in there).
-  reviews: (c: SectionGate) => c.townId !== 'moreno_valley_ca',
-  recipes: () => true,
-  editorials: () => true,
-  columns: () => true,
   // Each town's own local-life hub, a hard townId gate in its page.
   jackrabbits: (c: SectionGate) => c.townId === 'brookings_sd',
   sports: (c: SectionGate) => c.townId === 'moreno_valley_ca',
@@ -38,7 +33,11 @@ const SECTION_BY_PATH = new Map(Object.keys(GATES).map((id) => [`/${id}/`, id as
 
 /** False for a link to a section page the town does not build; true for every other link. For lists of links assembled
  *  from many branches (related cards), so a new branch cannot bring a dead section link back. */
+/** Retired sections: no town builds them; the Worker answers 410 (GONE_SECTIONS in server/_shared.ts). */
+const GONE_SECTION_PATHS = new Set(['/recipes/', '/reviews/', '/columns/', '/editorials/']);
+
 export function linksToBuiltSection(href: string, c: SectionGate): boolean {
+  if (GONE_SECTION_PATHS.has(href)) return false;
   const id = SECTION_BY_PATH.get(href);
   return id === undefined || isSectionBuilt(id, c);
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { resolveCluster, validateClusterConfig, computeTownGraph, buildClusterBreadcrumbTrail, resolveHubNavItems, resolveHubBacklink } from './clusters';
+import { ROUTE_AVAILABILITY } from '../config/clusters';
 
 const BROOKINGS = { townId: 'brookings_sd', cityName: 'Brookings', siteName: 'Brookings View' } as any;
 const MORENO_VALLEY = { townId: 'moreno_valley_ca', cityName: 'Moreno Valley', siteName: 'Moreno Valley View', hasWorkplaceWatch: true, hasClosureWatch: true, hasWhatsOn: true, hasHousingMarket: true } as any;
@@ -166,7 +167,8 @@ describe('resolveHubNavItems', () => {
   it("resolves each town's own local_life hub key independently (jackrabbits/sports/vail-resorts)", () => {
     expect(resolveHubNavItems('jackrabbits', BROOKINGS).length).toBeGreaterThan(0);
     expect(resolveHubNavItems('sports', MORENO_VALLEY).length).toBeGreaterThan(0);
-    expect(resolveHubNavItems('vail-resorts', BROOMFIELD).length).toBeGreaterThan(0);
+    // Broomfield's local_life hub had only retired content-track spokes left (A1, 3 dec): nothing to list.
+    expect(resolveHubNavItems('vail-resorts', BROOMFIELD)).toEqual([]);
     // A local_life hub key that ISN'T this town's own resolves to nothing.
     expect(resolveHubNavItems('sports', BROOKINGS)).toEqual([]);
   });
@@ -180,14 +182,11 @@ describe('resolveHubNavItems', () => {
   // recipes/editorials/columns track from every town's local_life hub
   // (sports/jackrabbits/vail-resorts) -- reviews stays (not part of this
   // finding, still live).
-  it('excludes recipes/editorials/columns from every town\'s local_life hub nav, keeps reviews', () => {
+  it('lists none of the retired sections in any town\'s local_life hub nav', () => {
     for (const [hubRouteKey, town] of [['jackrabbits', BROOKINGS], ['sports', MORENO_VALLEY], ['vail-resorts', BROOMFIELD]] as const) {
       const labels = resolveHubNavItems(hubRouteKey, town).map((i) => i.label);
-      expect(labels).not.toContain('Recipes');
-      expect(labels).not.toContain('Editorials');
-      expect(labels).not.toContain('Columns');
+      for (const l of ['Recipes', 'Editorials', 'Columns', 'Reviews']) expect(labels).not.toContain(l);
     }
-    expect(resolveHubNavItems('jackrabbits', BROOKINGS).map((i) => i.label)).toContain('Reviews');
   });
 });
 
@@ -206,19 +205,13 @@ describe('resolveHubBacklink', () => {
     expect(resolveHubBacklink('home-sales', BROOKINGS)).toBeNull();
   });
 
-  it("resolves each town's own local_life hub as the backlink target (reviews, still live)", () => {
-    expect(resolveHubBacklink('reviews', BROOKINGS)?.hubHref).toBe('/jackrabbits/');
-    expect(resolveHubBacklink('reviews', BROOMFIELD)?.hubHref).toBe('/vail-resorts/');
-  });
-
-  // QA finding #4 (2026-10): recipes/editorials/columns are now always
-  // unavailable (the dead AI content track) -- this must resolve to null
-  // like any other unavailable route, not the town's local_life hub.
-  it('returns null for recipes/editorials/columns (dead content track, removed from ClusterNav sitewide)', () => {
-    for (const routeKey of ['recipes', 'editorials', 'columns']) {
+  // Owner 3 dec (10), A1: the content-track sections are gone from the cluster registry (the Worker answers 410).
+  it('has no route for the retired sections recipes/editorials/columns/reviews', () => {
+    for (const routeKey of ['recipes', 'editorials', 'columns', 'reviews']) {
       expect(resolveHubBacklink(routeKey, BROOKINGS)).toBeNull();
       expect(resolveHubBacklink(routeKey, MORENO_VALLEY)).toBeNull();
       expect(resolveHubBacklink(routeKey, BROOMFIELD)).toBeNull();
+      expect(routeKey in ROUTE_AVAILABILITY, routeKey).toBe(false);
     }
   });
 });

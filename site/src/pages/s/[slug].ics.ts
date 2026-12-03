@@ -18,12 +18,12 @@ import { getCalendarEvents } from '../../lib/event-calendar';
 import type { Story, Facility } from '../../lib/db';
 import { buildIcsEvent } from '../../lib/ics';
 import { siteConfig } from '../../lib/site-config';
-import { publicSlug, storyHref } from '../../lib/content-slugs';
+import { storyHref } from '../../lib/content-slugs';
 
 export async function getStaticPaths() {
   // The same list s/[slug].astro asks before it shows the link (lib/event-calendar.ts).
   const [events, facilities] = await Promise.all([getCalendarEvents(), getFacilities()]);
-  return events.map((story) => ({ params: { slug: publicSlug(story.slug) }, props: { story, facilities } }));
+  return events.map((story) => ({ params: { slug: story.slug }, props: { story, facilities } }));
 }
 
 export const GET: APIRoute = ({ props, site }) => {
@@ -41,7 +41,7 @@ export const GET: APIRoute = ({ props, site }) => {
   return new Response(ics, {
     headers: {
       'Content-Type': 'text/calendar; charset=utf-8',
-      'Content-Disposition': `attachment; filename="${publicSlug(story.slug)}.ics"`,
+      'Content-Disposition': `attachment; filename="${story.slug}.ics"`,
     },
   });
 };
