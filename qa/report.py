@@ -188,6 +188,35 @@ def apply_actions(actions: list[dict], token: str, repo: str, run_url: str = "")
             print(f"  [qa-report] #{a['number']} {a['op']}")
 
 
+def tracked_by_open_issue(findings: list[dict], open_issues: list[dict]) -> dict[str, int]:
+    """fingerprint -> issue number for every finding fingerprint that an open issue already tracks and that is NOT new this run:
+    an issue whose latest comments are clean runs (the finding is back) or a finding with items flagged `announce` counts as new.
+    Owner 2026-12-03 (3), A (scripts/check_freshness.py run_exit). Pure."""
+    groups = group(findings)
+    by_fp = {fp_of_body(i["body"]): i for i in open_issues if fp_of_body(i["body"])}
+    out: dict[str, int] = {}
+    for fp, issue in by_fp.items():
+        if fp not in groups or trailing_clean(issue.get("comments", [])) > 0 or any(it.get("announce") for it in groups[fp]["items"]):
+            continue
+        out[fp] = issue["number"]
+    return out
+
+
+def report_tracked(findings: list[dict], *, scope_towns: set[str] | None = None, clean_to_close: int = 3, run_url: str = "",
+                   scope_checks: Callable[[str], bool] | None = None) -> tuple[list[dict], dict[str, int] | None]:
+    """report() that also says which findings an open issue already tracks (tracked_by_open_issue). Without GITHUB_TOKEN /
+    GITHUB_REPOSITORY (a local run) nothing is filed and tracked is None: the caller cannot tell new from old."""
+    token, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
+    if not (token and repo):
+        return report(findings, report_only=False, scope_towns=scope_towns, clean_to_close=clean_to_close, run_url=run_url,
+                      scope_checks=scope_checks), None
+    open_issues = load_open_issues(token, repo)
+    tracked = tracked_by_open_issue(findings, open_issues)   # before this run's actions: a new issue is never "already tracked"
+    actions = plan_actions(findings, open_issues, clean_to_close, scope_towns, scope_checks)
+    apply_actions(actions, token, repo, run_url)
+    return actions, tracked
+
+
 def report(findings: list[dict], *, report_only: bool, scope_towns: set[str] | None = None,
            clean_to_close: int = 3, run_url: str = "", scope_checks: Callable[[str], bool] | None = None) -> list[dict]:
     token, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")

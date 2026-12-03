@@ -1,4 +1,7 @@
 """Watchdog: fails loudly (red X + one GitHub issue per stale item) when a data job that is meant to run on its own has stopped.
+Owner 2026-12-03 (3): the run is red only for a NEW finding; a finding an open issue already tracks gives a green run with a
+"still open #N" line (run_exit). The alert channel (one alert, a daily reminder, one "resolved") is unchanged. A sport source that has
+never succeeded gets 48 hours from its config "added" before "never" is a finding.
 
 The scrape watchdog (check_scrape_liveness.py) covers the twice-daily scrape. This one covers the rest, each with its own check id so the
 issues are independent (qa/report.py `scope_checks`: a run of this script only ever opens/closes ops.*-freshness / token issues):
@@ -39,7 +42,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from db.db import get_conn
-from qa.report import report
+from qa.report import fingerprint, report_tracked
 from scrapers.alert_state import reconcile
 from scrapers.alerts import send_alert
 from scrapers.event_sources import EMPTY_BODY_PREFIX
@@ -111,6 +114,28 @@ def sport_sources(configs_dir: Path = ROOT / "configs") -> list[tuple[str, str]]
         if block.get("enabled") is True or block.get("collect") is True:
             out += [(town, f"{s['adapter']}:{s.get('program', '*')}") for s in block.get("sources", [])]
     return out
+
+
+NEW_SOURCE_GRACE_HOURS = 48   # owner 2026-12-03 (3), point 3 (B)
+
+
+def sport_source_added(configs_dir: Path = ROOT / "configs") -> dict[tuple[str, str], datetime]:
+    """(town_id, source_id) -> when the source was added, from the source's own "added" ("YYYY-MM-DD", read as 00:00 UTC, or an ISO
+    timestamp) in configs/<town>.json sports.sources. A source without "added" is an old one: no grace."""
+    out: dict[tuple[str, str], datetime] = {}
+    for town in ALL_TOWNS:
+        block = json.loads((configs_dir / f"{town}.json").read_text(encoding="utf-8")).get("sports") or {}
+        for s in block.get("sources", []):
+            if s.get("added"):
+                ts = datetime.fromisoformat(str(s["added"]))
+                out[(town, f"{s['adapter']}:{s.get('program', '*')}")] = ts if ts.tzinfo else ts.replace(tzinfo=timezone.utc)
+    return out
+
+
+def in_new_source_grace(last: datetime | None, added: datetime | None, now: datetime) -> bool:
+    """True while a source that has NEVER succeeded was added less than NEW_SOURCE_GRACE_HOURS ago: its "never" is not a finding yet
+    (owner 2026-12-03 (3), B: the Glasgow 16-17 Nov and Brookings 9 Nov reds were sources that had not had their first run). Pure."""
+    return last is None and added is not None and now - added < timedelta(hours=NEW_SOURCE_GRACE_HOURS)
 
 
 def register_towns(configs_dir: Path = ROOT / "configs") -> list[str]:
@@ -334,10 +359,16 @@ def collect(conn, now: datetime, only: set[str], today: date) -> tuple[list[dict
             findings.append(stale_finding(kind, town, what, last, now, note))
 
     if "sport" in only:
+        added = sport_source_added()
         for town, source_id in sport_sources():
             row = conn.execute("SELECT last_success FROM sport_sources_health WHERE town_id = %s AND source_id = %s", (town, source_id)).fetchone()
+            last = row[0] if row else None
+            if in_new_source_grace(last, added.get((town, source_id)), now):
+                lines.append(f"  [freshness] sport {town}/{source_id}: ok -- never, new source (added {added[(town, source_id)].isoformat()}, "
+                             f"grace {NEW_SOURCE_GRACE_HOURS} h)")
+                continue
             skip = _skip_columns(conn, town, source_id)
-            judge("sport", town, source_id, row[0] if row else None, skip_note(*skip))
+            judge("sport", town, source_id, last, skip_note(*skip))
     if "sportwarn" in only:
         for town, source_id in sport_sources():
             row = conn.execute("SELECT last_error, last_error_at FROM sport_sources_health WHERE town_id = %s AND source_id = %s", (town, source_id)).fetchone()
@@ -435,12 +466,36 @@ def main() -> int:
         only_checks = {CHECK_ID[k] for k in only}
         notify(conn, findings, only_checks)
     print("\n".join(lines))
+    tracked: dict[str, int] | None = None
     try:  # always called (also with no findings) so a fixed item closes its own issue; only this script's own check ids are in scope
-        report(findings, report_only=False, scope_towns=set(ALL_TOWNS) | {TOKEN_TOWN}, clean_to_close=2, run_url=_run_url(),
-               scope_checks=lambda c: c in only_checks)
+        _, tracked = report_tracked(findings, scope_towns=set(ALL_TOWNS) | {TOKEN_TOWN}, clean_to_close=2, run_url=_run_url(),
+                                    scope_checks=lambda c: c in only_checks)
     except Exception as exc:  # pragma: no cover -- the red X below must never depend on GitHub's API
         print(f"  [freshness] issue reporting failed: {exc}", file=sys.stderr)
-    return 1 if findings else 0
+    code, still_open = run_exit(findings, tracked)
+    for number, f in still_open:
+        line = f"still open #{number} (no new finding): {f['check']} {f['town']} {f['pattern']}"
+        print(f"  [freshness] {line}")
+        summary = os.environ.get("GITHUB_STEP_SUMMARY")
+        if summary:
+            with open(summary, "a", encoding="utf-8") as fh:
+                fh.write(f"- {line}\n")
+    return code
+
+
+def run_exit(findings: list[dict], tracked: dict[str, int] | None) -> tuple[int, list[tuple[int, dict]]]:
+    """(exit code, [(issue number, finding)] already tracked). Owner 2026-12-03 (3), A: the run is red only for a NEW finding -- one
+    whose fingerprint has no open issue that already tracks it (qa/report.report_tracked; an issue that comes back after a clean run
+    is new again). A finding an open issue already tracks gives a green run with a pointer to that issue. tracked=None (issues could
+    not be read, or no GitHub token: a local run) keeps the old rule, red on any finding, so an alarm is never lost. The alert
+    channel (notify() / scrapers/alert_state.py: one alert, one reminder a day, one "resolved") is not affected. Pure."""
+    if not findings:
+        return 0, []
+    if tracked is None:
+        return 1, []
+    still_open = [(tracked[fingerprint(f)], f) for f in findings if fingerprint(f) in tracked]
+    new = [f for f in findings if fingerprint(f) not in tracked]
+    return (1 if new else 0), still_open
 
 
 if __name__ == "__main__":
