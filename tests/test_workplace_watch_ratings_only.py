@@ -17,3 +17,14 @@ def test_ratings_only_row_has_no_theme_summary_and_keeps_rating_and_delta():
 def test_ratings_only_row_without_rating_has_no_note_or_delta():
     row = ratings_row("moreno_valley_ca", 2, date(2026, 12, 1), None, 3.5, "27e536068da8")
     assert row[3] is None and row[4] is None and row[6] is None
+
+
+def test_the_digest_generation_is_gone_and_ratings_only_is_required(monkeypatch):
+    """Owner 3 dec (11), point 4: no stories write, no model call; without --ratings-only the script refuses (exit 2)."""
+    import sys
+    from pathlib import Path
+    from ai_pipeline import workplace_watch_digest as wwd
+    src = Path(wwd.__file__).read_text(encoding="utf-8")
+    assert "INSERT INTO stories" not in src and "safe_create" not in src and "anthropic" not in src
+    monkeypatch.setattr(sys, "argv", ["workplace_watch_digest", "--config", "configs/moreno_valley_ca.json"])
+    assert wwd.main() == 2

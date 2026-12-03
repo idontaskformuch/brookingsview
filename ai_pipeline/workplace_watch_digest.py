@@ -1,4 +1,7 @@
-"""Worker Pulse / Workplace Watch -- månatlig arbetsgivar-review-digest.
+"""Worker Pulse / Workplace Watch -- månatliga arbetsgivarbetyg (employer_ratings) och annonsvolym (employer_job_stats).
+
+OWNER 3 dec (11), point 4: the digest generation (model-written /s/workplace-watch-* stories) is removed; its output answers
+301/410. --ratings-only is the only mode left and must be given. The history below describes the removed digest too.
 
 Town-generic (se site/src/pages/workplace-watch) -- körs mot valfri config
 vars data_sources.workplace_watch är enabled (Moreno Valley, Broomfield).
@@ -51,10 +54,9 @@ träffarnas titel+beskrivning -- samma mönster som sdsu_weekly_digest.py.
 Oförändrade sökresultat sedan förra körningen kostar inget nytt AI-anrop.
 
 Körning:
-    python -m ai_pipeline.workplace_watch_digest --config configs/moreno_valley_ca.json
-    python -m ai_pipeline.workplace_watch_digest --config configs/moreno_valley_ca.json --force
-    python -m ai_pipeline.workplace_watch_digest --config configs/moreno_valley_ca.json --dry-run
     python -m ai_pipeline.workplace_watch_digest --config configs/moreno_valley_ca.json --ratings-only
+    python -m ai_pipeline.workplace_watch_digest --config configs/moreno_valley_ca.json --ratings-only --force
+    python -m ai_pipeline.workplace_watch_digest --config configs/moreno_valley_ca.json --ratings-only --dry-run
 
 --ratings-only (owner 2026-12-03 (2), point 5: Moreno's digest step is removed, employer_ratings stays): the same search, rating,
 delta and employer_job_stats, but no model call and no `stories` row; employer_ratings.theme_summary is NULL (the page withholds it
@@ -81,25 +83,8 @@ import psycopg
 from db.db import connect as db_connect
 from psycopg.rows import dict_row
 
-from ai_pipeline.generator_switch import generator_enabled
-from ai_pipeline import api_usage, guardrails, search_client
+from ai_pipeline import api_usage, search_client
 from ai_pipeline.guardrails import normalize_name
-from validation import pre_publish_check
-from ai_pipeline.format_prompt import (
-    GenerationUnavailable, build_system_prompt, _spent_this_month, _record_spend,
-    resolve_model, pricing_for, safe_create,
-)
-
-try:
-    import anthropic
-except ImportError:  # pragma: no cover
-    anthropic = None
-
-SOURCE_TYPE = "workplace_watch_digest"
-
-# under så här många ord är resultatet inte en riktig sammanfattning (kortare
-# format än university-digestens 60 -- spec:en efterfrågar 3-5 meningar)
-MIN_WORDS = 30
 
 _RATING_RE = re.compile(r"(\d\.\d)\s*(?:out of 5|/\s*5|stars)", re.IGNORECASE)
 
@@ -202,115 +187,6 @@ def build_grounding_text(employer_name: str, results: list[dict], cfg: dict) -> 
     return "\n".join(parts)
 
 
-def build_prompt(cfg: dict, employer_name: str) -> str:
-    return build_system_prompt(cfg) + f"""
-
-FORMAT OVERRIDE -- WORKER PULSE MONTHLY EMPLOYER DIGEST:
-You are writing a short (3-5 sentence) paragraph summarizing recurring THEMES
-in recent online reviews about {employer_name}'s {cfg["display_name"]} facility,
-based on the search result snippets below.
-
-HARD RULES SPECIFIC TO THIS FORMAT (in addition to the rules above):
-- {employer_name} is a REAL, NAMED company. Every claim about it must be
-  attributed, not asserted as fact: "reviews mention...", "employees
-  describe...", "several reviews note...". Never write a bare claim like
-  "the facility is understaffed" -- always hedge it as what reviews say.
-- NEVER quote review text verbatim, even short phrases. Paraphrase only.
-- If the snippets contain a specific star rating, you may mention it, but do
-  NOT invent or estimate a rating that isn't explicitly present.
-- If the snippets contain little or no substantive review content, say so
-  plainly rather than padding with generic filler.
-
-Return ONLY the paragraph. No title, no preamble."""
-
-
-def template_fallback(employer_name: str, results: list[dict]) -> str:
-    """Ren, korrekt fallback när AI-vägen inte håller. Torr men sann."""
-    if not results:
-        return f"No summarized review update is available for {employer_name} this month."
-    return (f"No AI-generated summary passed review this month for {employer_name}. "
-            f"Check back next month for an updated Worker Pulse summary.")
-
-
-def generate(employer_name: str, results: list[dict], cfg: dict, client=None,
-             dry_run: bool = False) -> tuple[str, str, bool]:
-    """Returnerar (text, generated_by, verified). See weekly.generate()'s
-    docstring for why `dry_run` matters to api_usage logging here too --
-    --dry-run makes a real AI call (see main()'s own comment) but never
-    writes to DB."""
-    src = build_grounding_text(employer_name, results, cfg)
-    ai_cfg = cfg.get("ai", {})
-    cap = float(ai_cfg.get("monthly_budget_usd", 20))
-
-    if not generator_enabled(cfg, "workplace_watch_digest"):
-        return template_fallback(employer_name, results), "template_fallback", True
-
-    if _spent_this_month() >= cap:
-        return template_fallback(employer_name, results), "template_fallback", True
-
-    if client is None:
-        if anthropic is None:
-            return template_fallback(employer_name, results), "template_fallback", True
-        client = anthropic.Anthropic()
-
-    model = resolve_model(SOURCE_TYPE, cfg)
-    price_in, price_out = pricing_for(model)
-    system = build_prompt(cfg, employer_name)
-
-    usage_ids: list[int] = []
-
-    def call(extra: str = "") -> str:
-        msg = safe_create(
-            client,
-            model=model, max_tokens=500, system=system + extra,
-            messages=[{"role": "user", "content": f"SOURCE DATA:\n{src}"}],
-            attempt=len(usage_ids) + 1,
-        )
-        usage_id = api_usage.take_last_usage_id()
-        if usage_id is not None:
-            usage_ids.append(usage_id)
-        _record_spend(msg.usage.input_tokens * price_in + msg.usage.output_tokens * price_out)
-        return "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
-
-    def _checks_pass(candidate: str) -> tuple[bool, list[str]]:
-        fact_result = guardrails.validate(candidate, src, cfg)
-        hedge_result = guardrails.validate_employer_hedging(candidate, [employer_name])
-        violations = fact_result.violations + hedge_result.violations
-        if not violations:
-            violations = pre_publish_check(
-                candidate, source_records=results, cfg=cfg, content_type=SOURCE_TYPE,
-            ).violations
-        return not violations, violations
-
-    try:
-        text = call()
-        passed, violations = _checks_pass(text)
-
-        if not passed:
-            text = call("\n\nYour previous attempt included details not found in the "
-                        "source, or stated a claim about the company as settled fact "
-                        "instead of attributing it to reviews. Rewrite using ONLY facts "
-                        "from the SOURCE DATA, and hedge every claim about the company "
-                        "as something reviews/employees say, not as fact.")
-            passed, violations = _checks_pass(text)
-    except GenerationUnavailable as exc:
-        print(f"  AI-anrop misslyckades ({exc}) -- faller tillbaka på mall")
-        api_usage.finalize_generation(usage_ids, succeeded=False)
-        return template_fallback(employer_name, results), "template_fallback", True
-
-    if passed and len(text.split()) >= MIN_WORDS:
-        api_usage.finalize_generation(usage_ids, succeeded=True,
-                                      success_outcome="dry_run" if dry_run else "published")
-        return text, f"ai:{model}", True
-
-    reason = "guardrail" if not passed else "too short"
-    print(f"  faller tillbaka på mall ({reason})")
-    for v in violations[:5]:
-        print(f"    - {v}")
-    api_usage.finalize_generation(usage_ids, succeeded=False)
-    return template_fallback(employer_name, results), "template_fallback", True
-
-
 def ratings_row(town_id: str, employer_id: int, period, rating: float | None, prev: float | None, new_hash: str) -> tuple:
     """The employer_ratings values for --ratings-only: no theme_summary (no digest text exists). Pure."""
     delta = (rating - prev) if (rating is not None and prev is not None) else None
@@ -363,6 +239,9 @@ def main() -> int:
     ap.add_argument("--ratings-only", action="store_true",
                     help="bara employer_ratings + employer_job_stats: ingen story, inget AI-anrop (ägaren 2026-12-03)")
     args = ap.parse_args()
+    if not args.ratings_only:
+        print("The Worker Pulse digest was removed (owner 3 dec (11)); run with --ratings-only.", file=sys.stderr)
+        return 2
 
     cfg = json.loads(Path(args.config).read_text(encoding="utf-8"))
     town_id = cfg["town_id"]
@@ -385,8 +264,7 @@ def main() -> int:
             return 0
 
         for employer in employers:
-            slug = f"workplace-watch-{employer['slug']}-{period.strftime('%Y-%m')}"
-            print(f"\n{employer['name']} ({slug})")
+            print(f"\n{employer['name']}")
 
             try:
                 results = (
@@ -427,77 +305,7 @@ def main() -> int:
                     )
                 conn.commit()
 
-            new_hash = results_hash(results)
-            if args.ratings_only:
-                write_ratings_only(conn, town_id, employer, period, results, cfg, new_hash, args.force, args.dry_run)
-                continue
-            with conn.cursor() as cur:
-                cur.execute(
-                    "SELECT content_hash FROM stories WHERE town_id=%s AND slug=%s",
-                    (town_id, slug))
-                row = cur.fetchone()
-
-            if row and row[0] == new_hash and not args.force and not args.dry_run:
-                print("  underlaget oförändrat -- hoppar över (inget AI-anrop)")
-                continue
-
-            text, generated_by, verified = generate(employer["name"], results, cfg, dry_run=args.dry_run)
-            rating = extract_rating(build_grounding_text(employer["name"], results, cfg))
-            prev = previous_rating(conn, town_id, employer["id"], period)
-            delta = (rating - prev) if (rating is not None and prev is not None) else None
-            # AdSense remediation Phase B2: no town-name prefix -- see
-            # ai_pipeline/daily_content.py's own comment on why.
-            title = f"Worker Pulse: {employer['name']} — {period_label}"
-
-            if args.dry_run:
-                print("\n" + "=" * 70)
-                print(f"TITEL: {title}")
-                print(f"RATING: {rating}  DELTA: {delta}  GENERATED_BY: {generated_by}  "
-                      f"VERIFIED: {verified}  {len(text.split())} ord")
-                print("=" * 70)
-                print(text)
-                print("=" * 70)
-                continue
-
-            with conn.cursor() as cur:
-                cur.execute(
-                    """
-                    INSERT INTO stories
-                        (town_id, title, slug, body, source_type, occurs_at,
-                         generated_by, verified, content_hash, published_at, byline)
-                    VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,now(),'AI-generated')
-                    ON CONFLICT (town_id, slug) DO UPDATE SET
-                        title = EXCLUDED.title,
-                        body = EXCLUDED.body,
-                        generated_by = EXCLUDED.generated_by,
-                        verified = EXCLUDED.verified,
-                        content_hash = EXCLUDED.content_hash,
-                        published_at = now()
-                    """,
-                    (town_id, title, slug, text, SOURCE_TYPE, period,
-                     generated_by, verified, new_hash),
-                )
-                cur.execute(
-                    """
-                    INSERT INTO employer_ratings
-                        (town_id, employer_id, period, overall_rating, rating_source_note,
-                         theme_summary, rating_delta_vs_last_month, content_hash)
-                    VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
-                    ON CONFLICT (town_id, employer_id, period) DO UPDATE SET
-                        overall_rating = EXCLUDED.overall_rating,
-                        rating_source_note = EXCLUDED.rating_source_note,
-                        theme_summary = EXCLUDED.theme_summary,
-                        rating_delta_vs_last_month = EXCLUDED.rating_delta_vs_last_month,
-                        content_hash = EXCLUDED.content_hash
-                    """,
-                    (town_id, employer["id"], period, rating,
-                     "based on recent Glassdoor/Indeed search results" if rating is not None else None,
-                     text, delta, new_hash),
-                )
-            conn.commit()
-
-            action = "uppdaterad" if row else "skapad"
-            print(f"  {action}: {generated_by}, rating={rating}, delta={delta}")
+            write_ratings_only(conn, town_id, employer, period, results, cfg, results_hash(results), args.force, args.dry_run)
 
     return 0
 

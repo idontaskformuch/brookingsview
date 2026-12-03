@@ -27,9 +27,9 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Uppdatera arbetsgivarlistan
         run: python -m scripts.seed_employers moreno_valley_ca
-      - name: Generera månadens Worker Pulse-digest
+      - name: Uppdatera arbetsgivarbetyg och annonsvolym
         # Ägaren 2026-12-03 (2): digest-steget borttaget (ingen story, inget AI-anrop); employer_ratings + employer_job_stats kvar
-        # för den indexerbara /workplace-watch/.
+        # för den indexerbara /workplace-watch/. 3 dec (11): digestkoden borttagen, --ratings-only är enda läget.
         run: python -m ai_pipeline.workplace_watch_digest --config configs/moreno_valley_ca.json --ratings-only
       # DEPLOY: replaces the old PAGES_DEPLOY_HOOK_MOVAL curl step
       # (2026-09-09) -- see scrape.yml's own comment and
