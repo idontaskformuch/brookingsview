@@ -13,7 +13,8 @@ Verbatim CDFA rows (pdfplumber, the table wraps):
 CDFA says "Biweekly" for the college market but gives no start date, so its dates cannot be computed from CDFA alone. The
 college's own page (https://mvc.edu/student-support/health-wellness/montys-market/farmers-market.php, read 2026-12-03) says
 "every first and third Tuesday of the month from 10 am - 2 pm" and "Open to both students and the community": those are the
-dated rows below, inside CDFA's certification period 9/15/26-5/18/27. Contact names/phones in the CDFA table are never stored.
+dated rows below, inside CDFA's certification period 9/15/26-5/18/27. Owner 2026-12-03 (2): for this market the college's page is
+the source (source_url) and its place "Coudures Plaza" is used. Contact names/phones in the CDFA table are never stored.
 
 day_of_week: 0 = Sunday .. 6 = Saturday (as every place_hours writer).
 
@@ -46,8 +47,9 @@ MARKETS = [
     {
         "slug": "heritage-moreno-valley-college-farmers-market",
         "name": "Heritage @ Moreno Valley College Certified Farmers' Market",
-        "address": "16130 Lasselle St, Moreno Valley, CA 92551",
-        "source_url": CDFA_URL,
+        # Owner 2026-12-03 (2), point 3: the college's own page decides dates and place ("Coudures Plaza"; CDFA says "Lot B").
+        "address": "Coudures Plaza, Moreno Valley College, 16130 Lasselle St, Moreno Valley, CA 92551",
+        "source_url": MVC_URL,
         "website": MVC_URL,
         "hours_text": "1st and 3rd Tuesday of the month, 10am–2pm (season through May 18, 2027)",
         "weekly": None,
@@ -103,6 +105,7 @@ def write(conn, today: date) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
+    import db.db  # noqa: F401 -- takes --prod out of sys.argv (db/db.py) before argparse reads it
     ap = argparse.ArgumentParser()
     ap.add_argument("--write", action="store_true", help="write to the database (live DB: --prod + ALLOW_PROD_WRITE, owner's yes)")
     args = ap.parse_args(argv)
