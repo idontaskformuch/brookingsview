@@ -4,18 +4,18 @@
  *  confirm it -- left out here on purpose. Not legal advice. */
 import { siteConfig } from '../../../lib/site-config';
 import { aiDisclosure } from '../../../lib/ai-disclosure';
+import { termsServiceSentence } from '../../../lib/terms-text';
+import { hasCommentsOrPolls } from '../../../lib/reader-input';
 ---
 <article class="prose">
   <h1>Terms of Use</h1>
-  <p><em>Last updated October 2026.</em></p>
+  <p><em>Last updated December 2026.</em></p>
 
   <p>By using {siteConfig.siteName}, you agree to these terms. They are written plainly on purpose: see
   <a href="/about/">about</a> for who runs this site and how.</p>
 
   <h2>What this site is</h2>
-  <p>{siteConfig.siteName} is an automated local information site. Public information, such as council meeting
-  papers, calendars and official alerts, is collected by software and shown as the source published it, without
-  a person reviewing each item first. We do not write news stories. {aiDisclosure(false)}
+  <p>{termsServiceSentence(siteConfig.siteName)} We do not write news stories. {aiDisclosure(false)}
   Items link back to their original source. See
   <a href="/how-we-gather-this/">how we gather this</a> and our
   <a href="/editorial-policy/">editorial policy</a> for the specifics.</p>
@@ -33,6 +33,15 @@ import { aiDisclosure } from '../../../lib/ai-disclosure';
   redistribute its content at scale without asking first; <a href="/contact/">get in touch</a> if you want to do
   something beyond normal reading and sharing.</p>
   <p>Content that comes from elsewhere (linked source documents, third-party sites) belongs to whoever made it.</p>
+
+  {hasCommentsOrPolls(siteConfig) && (
+    <>
+      <h2>Comments and polls</h2>
+      <p>If a page lets you leave a comment or vote in a poll, do not post anything false, abusive or intended to mislead
+      other readers. Submissions can be held, edited for length or removed at our discretion. See
+      <a href="/privacy/">privacy</a> for how that data is handled.</p>
+    </>
+  )}
 
   <h2>Links to other sites</h2>
   <p>Items link to their original public source. We do not control those sites and are not responsible for

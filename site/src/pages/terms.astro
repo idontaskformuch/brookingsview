@@ -10,6 +10,8 @@ import { siteConfig } from '../lib/site-config';
 import { isSectionBuilt } from '../lib/sections';
 import { metaDescription } from '../lib/meta-description';
 import TermsGb from '../components/legal/gb/TermsBody.astro';
+import { termsServiceSentence } from '../lib/terms-text';
+import { hasCommentsOrPolls } from '../lib/reader-input';
 
 const canonicalUrl = new URL('/terms/', Astro.site ?? siteConfig.siteUrl).href;
 const title = `Terms of Use — ${siteConfig.siteName}`;
@@ -25,7 +27,7 @@ const webPageJsonLd = {
   name: title,
   description,
   datePublished: PUBLISHED_DATE,
-  dateModified: PUBLISHED_DATE,
+  dateModified: '2026-12-03',
   publisher: { '@type': 'Organization', name: siteConfig.siteName },
 };
 ---
@@ -33,17 +35,14 @@ const webPageJsonLd = {
   {siteConfig.country === 'gb' ? <TermsGb /> : (
   <article class="prose">
     <h1>Terms of Use</h1>
-    <p><em>Last updated August 2026.</em></p>
+    <p><em>Last updated December 2026.</em></p>
 
     <p>By using {siteConfig.siteName}, you agree to these terms. They're
     written plainly on purpose — see <a href="/about/">/about</a> for who
     runs this site and how.</p>
 
     <h2>What this site is</h2>
-    <p>{siteConfig.siteName} is an automated local news site: public
-    information — meeting agendas, calendars, official alerts, and similar
-    sources — collected by software and shown as the source published it,
-    without a person reviewing each item first. Listings link back to their
+    <p>{termsServiceSentence(siteConfig.siteName)} Listings link back to their
     original source. We don't write news stories. {aiDisclosure()}
     See <a href="/how-we-gather-this/">how we gather this</a> and
     our <a href="/editorial-policy/">editorial policy</a> for the
@@ -67,12 +66,14 @@ const webPageJsonLd = {
     material, third-party sites we link to) belongs to whoever made it, not
     to us.</p>
 
+    {hasCommentsOrPolls(siteConfig) && (<>
     <h2>Comments and polls</h2>
     <p>If a page lets you leave a comment or vote in a poll, don't post
     anything false, abusive, or intended to mislead other readers.
     Submissions can be held, edited for length, or removed at our
     discretion. See <a href="/privacy/">privacy</a> for how that data is
     handled.</p>
+    </>)}
 
     {siteConfig.ads.enabled && (<>
     <h2>Advertising</h2>

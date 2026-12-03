@@ -21,6 +21,11 @@
       "born_from": "Policy audit 2026-12-03, owner order 3 dec (10) C: Moreno Valley loaded adsbygoogle.js (client ca-pub-9173970727436631 hard-coded in BaseLayout) after Accept and served /ads.txt, while /privacy/, /cookies/ and /terms/ in all three US towns said the site 'may show advertising served by Google AdSense' and the US banner spoke only of ads, not of the Google Analytics that runs. Glasgow's pages described Cloudflare Web Analytics, which no live page loads. Now SiteConfig.ads.enabled (false in all four) decides the loader, AdSlot, /ads.txt, the banner text and the advertising sections; the build fails when ad code is in dist/ while it is off. Regression fixture: site/src/lib/ads.test.ts (the old Moreno loader and ads.txt record fail lib/ad-code-check.mjs; a clean build passes; ADS_ENABLED_TOWNS mirrors the configs) + site/src/lib/ga4.test.ts (no Cloudflare Web Analytics in Glasgow's pages).",
       "what": "ad code (the AdSense loader, an ad unit, or a seller record in /ads.txt) in a town's dist/ while its SiteConfig.ads.enabled is off (lib/ad-code-check.mjs in astro:build:done, so the build fails)"
     },
+    "logic.terms-match-site": {
+      "severity": "soft",
+      "born_from": "Policy audit 2026-12-03, owner order 3 dec (10) D: US /terms/ called the site 'an automated local news site', Glasgow's 'an automated local information site', /about 'local information service'; 'Comments and polls' stood on /terms/ in all three US towns although only Moreno Valley and Broomfield had Worker Pulse. Now one approved sentence (lib/terms-text.ts) in all four, and the section follows lib/reader-input.ts hasCommentsOrPolls (the feature, not the town). Regression fixture: site/src/lib/terms-text.test.ts (fails before: the old wording and the ungated section).",
+      "what": "/terms/ describes the site in other words than lib/terms-text.ts, or shows 'Comments and polls' on a site without comments or polls (vitest terms-text.test.ts)"
+    },
     "web.img": {
       "severity": "hard",
       "born_from": "Q0 baseline",

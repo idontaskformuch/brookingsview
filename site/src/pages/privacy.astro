@@ -4,6 +4,7 @@ import { siteConfig } from '../lib/site-config';
 import { metaDescription } from '../lib/meta-description';
 import PrivacyGb from '../components/legal/gb/PrivacyBody.astro';
 import { gaCookieNames } from '../lib/ga-cookies';
+import { hasCommentsOrPolls } from '../lib/reader-input';
 ---
 <BaseLayout title={`Privacy — ${siteConfig.siteName}`} description={metaDescription('privacy', siteConfig)}>
   {siteConfig.country === 'gb' ? <PrivacyGb /> : (
@@ -20,7 +21,7 @@ import { gaCookieNames } from '../lib/ga-cookies';
     <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare's
     own privacy policy</a>.</p>
 
-    {siteConfig.hasWorkplaceWatch && (<>
+    {hasCommentsOrPolls(siteConfig) && (<>
     <h2>Comments and polls</h2>
     <p>If you leave a Worker Pulse comment or vote in a shift poll, we don't
     store your raw IP address. It's converted with a one-way hash (combined
