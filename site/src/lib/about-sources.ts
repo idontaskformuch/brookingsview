@@ -88,6 +88,8 @@ const MORENO_VALLEY_CURATED: CuratedSource[] = [
   // credited; when a pause is lifted the build check demands a credit row for it. Farm House Collective is the events
   // sub-source that runs. URL = the site's root (the config holds only the ?ical=1 export).
   { refs: ['events.farm_house_collective'], name: 'Farm House Collective events (Riverside)', url: 'https://farmhousecollective.com/' },
+  // Owner 2026-12-03: the Business & Employment Resource Center's workshop calendar (config holds only the ?ical=1 export).
+  { refs: ['events.berc'], name: 'Moreno Valley Economic Development', url: 'https://morenovalleybusiness.com/events/' },
   { refs: ['property_sales'], name: "Riverside County Assessor's property sales report", url: 'https://www.rivcoacr.org/property-sales-report' },
   { refs: ['weather'], name: 'National Weather Service forecast', url: 'https://www.weather.gov' },
   { refs: ['weather_alerts'], name: 'National Weather Service alerts', url: 'https://alerts.weather.gov' },

@@ -198,6 +198,18 @@
           "kind": "ical",
           "url": "https://farmhousecollective.com/events/?ical=1",
           "_note": "BEKRÄFTAD live 2026-09-05 (Fas 3, event source registry): robots.txt på farmhousecollective.com är helt rent (bara /wp-admin/ blockerad, ingen AI-crawler-specifik regel). Den gissade exporten https://farmhousecollective.com/events/?ical=1 fungerar -- HTTP 200, text/calendar, riktig The Events Calendar-export (ECPv6.17.4, samma plugin som Brookings chamber-källan), korrekt VTIMEZONE (America/Los_Angeles) och korrekt formaterad REFRESH-INTERVAL (PT1H, med T-designatorn -- INTE samma P15M-bugg som Tockify-källorna). 30 riktiga aktuella events körda genom scrapers/event_sources.py:s _parse_ical (Farmers Market, Pocket Change Market, konserter) -- titel/datum/plats (fast adress: Farm House Collective, 1393 University Ave, Riverside, CA) alltid rena. DESCRIPTION-fältet innehåller genomgående orenderad widget-HTML-whitespace (30+ mellanslag i rad, ingen riktig text) -- korrekt nollat av is_suspicious(), inte en bugg. Privat regional spelplats i centrala Riverside (grundad av en familj med Moreno Valley-rötter), konserter + marknader + food events, matchar den beslutade regionala/'allt är intressant'-scopen bättre än de rena kommunkällorna. Tredjepartssajter (Bandsintown/JamBase) listar deras program men är själva inte lämpliga att skrapa som primärkälla."
+        },
+        {
+          "name": "berc",
+          "kind": "ical",
+          "url": "https://morenovalleybusiness.com/events/?ical=1",
+          "_note": "Ägaren 2026-12-03 (specs/order-2026-12-03.md 1a; audit/discovery-moreno-valley.md nr 1): Moreno Valley Economic Development / Business & Employment Resource Center, gratis workshops (CV, intervju, VA-förmåner, privatekonomi, småföretag). The Events Calendar-export (ECPv6.18.4.1). robots.txt: User-agent * Disallow tomt (allt tillåtet), bara AdsBot nekad; Crawl-delay: 600 -- över PoliteFetchers tak, så värden får EN begäran per körning (aldrig förkortad), vilket är exakt en hämtning av detta flöde. Nov 2026: 14 VEVENT. Stadens egen sajt: om staden säger nej till BeWith-kalendern pausas denna källa också (state.md). Samma workshops finns i BeWith (14 nov) -- dubbletter hanteras när BeWith slås på."
+        },
+        {
+          "name": "moval_chamber",
+          "kind": "blocked",
+          "url": "https://business.movalchamber.org/events/calendar",
+          "_note": "Ägaren 2026-12-03: BARA LÄNK. business.movalchamber.org (GrowthZone) svarade med Cloudflare-utmaning 2026-12-03 07:55 UTC -> regel 13, aldrig hämtad. movalchamber.org (WordPress) är läsbar men ger bara 2 signature events/år. MVUSD:s Events and Activities: NEJ (ägaren 2026-12-03; dec 109 av 119 poster skolsport)."
         }
       ],
       "refresh_minutes": 1440,
