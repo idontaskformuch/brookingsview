@@ -1,23 +1,32 @@
 """Deploy only ever from main (owner 3 dec (8); proven on branch test/2c-verify-red, run 47115296294): every step in these workflows that
 runs a Cloudflare deploy carries `github.ref == 'refs/heads/main'` in its `if:`. A dispatch on another branch may build and check, never
 deploy. 2e (deploy.yml/scrape.yml, moval-*, glasgow-*) and 2f (the eleven other deploying workflows) add their files to WORKFLOWS."""
+import re
 from pathlib import Path
 
 import pytest
-import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 WORKFLOWS = ["broomfield-scrape.yml", "broomfield-deploy.yml"]
 MAIN_ONLY = "github.ref == 'refs/heads/main'"
 
 
+def _steps(text: str) -> list[str]:
+    """Each step's text block (a line '      - ' at step indent starts one). Plain text: the battery's Python has no PyYAML."""
+    lines = text.splitlines()
+    starts = [i for i, l in enumerate(lines) if re.match(r"^\s{6}- ", l)]
+    return ["\n".join(lines[a:b]) for a, b in zip(starts, starts[1:] + [len(lines)])]
+
+
 def offenders(text: str) -> tuple[int, list[str]]:
     """(number of deploy steps, names of those whose if: lacks the main-only condition or can bypass it)."""
-    doc = yaml.safe_load(text)
-    steps = [s for job in doc["jobs"].values() for s in job.get("steps", [])
-             if "wrangler_deploy_retry" in s.get("run", "") or "wrangler deploy" in s.get("run", "")]
-    bad = [s.get("name", "?") for s in steps
-           if MAIN_ONLY not in s.get("if", "") or "always()" in s.get("if", "") or "||" in s.get("if", "")]
+    steps = [s for s in _steps(text) if re.search(r"^\s*run:.*(wrangler_deploy_retry|wrangler deploy)", s, re.M)]
+    bad = []
+    for s in steps:
+        cond = (re.search(r"^\s{8}if:\s*(.*)$", s, re.M) or [None, ""])[1]
+        if MAIN_ONLY not in cond or "always()" in cond or "||" in cond:
+            name = re.search(r"name:\s*(.*)", s)
+            bad.append(name[1].strip() if name else "?")
     return len(steps), bad
 
 
