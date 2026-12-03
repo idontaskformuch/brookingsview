@@ -25,9 +25,11 @@
  *  belong in an archive. */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AboutThisPage from '../ui/AboutThisPage.astro';
-import StoryCard from '../../components/StoryCard.astro';
+import DayGroup from '../ui/DayGroup.astro';
+import MeetingRow from './MeetingRow.astro';
+import { archiveRow, monthDigest } from '../../lib/meeting-rows';
 import ShareButton from '../../components/ShareButton.astro';
-import { getContentByType, formatMonthYear } from '../../lib/db';
+import { getContentByType, formatMonthYear, getStoryMeetings } from '../../lib/db';
 import { meetingDayKey } from '../../lib/meeting-day.mjs';
 import type { Story } from '../../lib/db';
 import { siteConfig } from '../../lib/site-config';
@@ -76,6 +78,12 @@ for (const group of groups.values()) {
   group.sort((a, b) => (a.occurs_at ? new Date(a.occurs_at).getTime() : 0) - (b.occurs_at ? new Date(b.occurs_at).getTime() : 0));
 }
 const sortedMonths = [...groups.keys()].sort().reverse();
+// Designrunda d (owner 2026-12-03): each month a digest and compact rows (lib/meeting-rows.ts archiveRow), with the organ and the
+// agenda/minutes links of the meeting row each story is about (stories.meeting_id).
+const cfg = MEETINGS_TOWNS[siteConfig.townId] ?? null;
+const storyMeetings = await getStoryMeetings();
+const rowsFor = (key: string) => groups.get(key)!.map((s) => archiveRow(s, linkTarget(s), storyMeetings.get(s.slug) ?? null, cfg,
+  siteConfig.timezone, siteConfig.meetingsHaveTime, meetingDayKey(s.occurs_at, siteConfig.timezone, siteConfig.meetingsHaveTime)));
 
 const pageMeta = resolvePageMeta('city-hall/archive', siteConfig);
 const title = page > 1 ? `${pageMeta.title} (page ${page})` : pageMeta.title;
@@ -100,14 +108,16 @@ const itemListJsonLd = shown.length > 0 ? {
     <ShareButton title={title} url={canonicalUrl} />
   </header>
 
-  {sortedMonths.length > 0 ? sortedMonths.map((key) => (
-    <section class="month">
-      <h2 class="month__heading">{key === 'undated' ? 'Undated' : formatMonthYear(`${key}-01`)}</h2>
-      <div class="stack">
-        {groups.get(key)!.map((story) => <StoryCard story={story} compact />)}
+  {sortedMonths.map((key) => {
+    const rows = rowsFor(key);
+    return (
+      <div class="month">
+        <DayGroup level={2} label={key === 'undated' ? 'Undated' : formatMonthYear(`${key}-01`)} digest={monthDigest(rows) ?? undefined}>
+          {rows.map((r) => <MeetingRow r={r} />)}
+        </DayGroup>
       </div>
-    </section>
-  )) : null}
+    );
+  })}
 
   {pageCount > 1 && (
     <nav class="pager" aria-label="Archive pages">
@@ -133,14 +143,7 @@ const itemListJsonLd = shown.length > 0 ? {
 .lede { max-width: 42rem; }
 .lede p { color: var(--ink-soft); margin: 0.75rem 0 0; }
 .month-teaser { font-size: 0.875rem; }
-.month { margin-top: 2rem; }
-.month__heading {
-  font-size: 1.0625rem;
-  border-top: 2px solid var(--rule-strong);
-  padding-top: 0.4375rem;
-  margin: 0 0 0.875rem;
-}
-.stack { display: grid; gap: 0.75rem; max-width: 44rem; }
+.month { margin-top: 2rem; max-width: 44rem; }
 .pager { display: flex; justify-content: space-between; align-items: center; gap: 1rem; max-width: 44rem; margin: 2rem 0 0; padding-top: 0.75rem; border-top: 2px solid var(--rule-strong); font-weight: 600; }
 .pager a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 </style>

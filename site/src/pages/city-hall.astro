@@ -7,7 +7,11 @@ import RelatedContent from '../components/RelatedContent.astro';
 import ClusterNav from '../components/ClusterNav.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import MeetingsUpcoming from '../components/meetings/MeetingsUpcoming.astro';
-import { getUpcomingStories, getPastStories, getProjects, formatMeetingDate } from '../lib/db';
+import { getUpcomingStories, getPastStories, getProjects, formatMeetingDate, getStoryMeetings } from '../lib/db';
+import MeetingRow from '../components/meetings/MeetingRow.astro';
+import { archiveRow } from '../lib/meeting-rows';
+import { linkTarget } from '../lib/ai-text';
+import { meetingDayKey } from '../lib/meeting-day.mjs';
 import MeetingsFollow from '../components/meetings/MeetingsFollow.astro';
 import { loadUpcomingMeetings } from '../lib/meetings-data';
 import { buildMeetingJsonLd, nextMeetingDescription, followableOrgans } from '../lib/meetings-view';
@@ -25,6 +29,12 @@ const upcoming = meetingsTown ? [] : await getUpcomingStories(['meeting'], 40);
 const pastAll = await getPastStories(['meeting', 'meeting_followup'], meetingsTown ? 40 : 30);
 // A notice of quorum is a story about a meeting that is not one (see StoryCard); it stays out of the recent list.
 const past = meetingsTown ? pastAll.filter((s) => !s.title.startsWith('Notice: possible quorum')).slice(0, 10) : pastAll;
+// Designrunda d (owner 2026-12-03): recent meetings as compact rows, with the organ and agenda/minutes of the meeting row each story is about.
+const storyMeetings = meetingsTown ? await getStoryMeetings() : new Map();
+const recentRows = meetingsTown
+  ? past.map((s) => archiveRow(s, linkTarget(s), storyMeetings.get(s.slug) ?? null, meetingsTown, siteConfig.timezone, siteConfig.meetingsHaveTime,
+      meetingDayKey(s.occurs_at, siteConfig.timezone, siteConfig.meetingsHaveTime)))
+  : [];
 const projects = await getProjects();
 const canonicalUrl = new URL('/city-hall/', Astro.site ?? siteConfig.siteUrl).href;
 const breadcrumbTrail: BreadcrumbEntry[] = [
@@ -76,12 +86,13 @@ const eventJsonLd = meetingsTown
         commentHref={meetingsTown.comment?.href ?? null}
         commentBodyKeys={meetingsTown.comment?.bodyKeys ?? []}
         portal={meetingsTown.portal}
+        cfg={meetingsTown}
       />
 
       {past.length > 0 && (
         <>
           <SectionRule label="Recent meetings" />
-          <div class="stack">{past.map((story) => <StoryCard story={story} />)}</div>
+          <ul class="recent">{recentRows.map((r) => <MeetingRow r={r} />)}</ul>
           <p class="all-past"><a href="/city-hall/archive/">All past meetings →</a></p>
         </>
       )}
@@ -156,6 +167,7 @@ const eventJsonLd = meetingsTown
 .lede p { color: var(--ink-soft); margin: 0.75rem 0 0; }
 .stack { display: grid; gap: 0.75rem; max-width: 44rem; }
 .all-past { margin: 0.875rem 0 0; font-weight: 600; }
+.recent { margin: 0; padding: 0; max-width: 44rem; border-bottom: 1px solid var(--rule); }
 .projects-teaser {
   margin: 0 0 1.25rem;
   padding: 0.625rem 0.875rem;

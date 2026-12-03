@@ -137,7 +137,14 @@ Format per layout: syfte (frågan den besvarar), komponent, config-fält, tomma 
 
 ### Meetings
 - Syfte: "När är nästa möte, vad står på dagordningen och hur tar jag mig dit?"
-- Komponent: components/meetings/{MeetingCard,MeetingsUpcoming,ArchivePage}.astro + lib/meetings-view.ts; .ics via pages/city-hall/calendar/[id].ics.ts.
+- Komponent: components/meetings/{MeetingCard,MeetingRow,MeetingsUpcoming,ArchivePage}.astro + lib/meetings-view.ts + lib/meeting-rows.ts; .ics via pages/city-hall/calendar/[id].ics.ts.
+- Designrunda d (ägaren 3 dec), alla städer: nästa möte = utvalt MeetingCard; övriga kommande som kompakta rader (MeetingRow: datum,
+  veckodag, tid på egen rad, organ + pills, plats, chips Agenda/Minutes/Summary, dagordningspunkterna ordagrant bakom tryck) under
+  sin vecka i DayGroup, rubrik "Week of Mon, Dec 7" (aldrig "This week" vid build) + digest `weekDigest`: "3 meetings · 1 council ·
+  agenda out for 2 · 1 cancelled" (ingen för en vecka med ett möte). "council" = config `digestCouncil` (Glasgow: bara Glasgow City
+  Council), annars tone 'council'. "Recent meetings" och arkivet: samma rader från mötesberättelserna, organ/agenda/protokoll från
+  mötesraden (stories.meeting_id, db.getStoryMeetings), arkivet per månad med `monthDigest` "8 meetings · 3 council · minutes for 5".
+  Webbläsaren döljer passerade möten och en vecka som blir tom. Tester: lib/meeting-rows.test.ts (riktiga rader 3 dec).
 - Fokus: nästa möte ("Next up") som ett vanligt MeetingCard (organ, rubrik med datum · tid, "in N days" från webbläsaren · plats), ingen stor siffra (ägaren 2026-11-25, Tillägg A). Datarader: datum, tid, organ, plats, dagordningspunkter ordagrant från källan, länk till agenda/protokoll, .ics. Ingen AI-text (beslut 2026-11-05).
 - Config: MEETINGS_TOWNS och BODIES per stad (flyttas till per-stad-config i Fas 3; Glasgow: Area Partnerships i utfällbar grupp).
 - Regler: dedup = samma datum + normaliserat organ, Legistar behålls; tidskonflikt mellan källor visar "Time: see agenda"; quorum-notiser är inte möten; Event-JSON-LD och .ics bara med start+plats.

@@ -1451,6 +1451,17 @@ export async function getMeetingRowsForView(limit = 80): Promise<MeetingRow[]> {
   `) as MeetingRow[];
 }
 
+/** Designrunda d (2026-12-03): the meeting row each meeting story is about (stories.meeting_id), by story slug, for the archive's
+ *  compact rows (organ, date, time, agenda and minutes links). A story without a meeting row is simply not in the map. */
+export async function getStoryMeetings(): Promise<Map<string, import('./meeting-rows').StoryMeeting>> {
+  const rows = (await sql`
+    SELECT s.slug, m.body, m.meeting_date, m.agenda_url, m.minutes_url, m.raw_data
+      FROM stories s JOIN meetings m ON m.id = s.meeting_id
+     WHERE s.town_id = ${TOWN_ID} AND s.source_type IN ('meeting', 'meeting_followup')
+  `) as Array<{ slug: string; body: string | null; meeting_date: string | Date; agenda_url: string | null; minutes_url: string | null; raw_data: Record<string, any> | null }>;
+  return new Map(rows.map(({ slug, ...m }) => [slug, m]));
+}
+
 /** The sport_events rows of one program in the current season (see lib/sport-events.ts), soonest first. Local sports Phase 1: replaces
  *  getSeasonGames for /jackrabbits. Rows are never deleted, so the season window is applied here, not left to the table. */
 export async function getSportEvents(programId: string, now: Date = new Date()): Promise<SportEventRow[]> {

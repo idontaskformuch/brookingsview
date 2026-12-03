@@ -1,0 +1,57 @@
+---
+/** One meeting as a compact row (designrunda d, owner 2026-12-03), shared by /city-hall/'s weeks, its "Recent meetings" and the
+ *  archive, every town: the date on the left ("Dec 14" over "Mon · 4:00 PM"), then the organ with its pills, the place, and chips for
+ *  agenda / minutes / summary. Agenda titles, verbatim, behind a tap. Data: lib/meeting-rows.ts (upcomingRow, archiveRow). */
+import Pill from '../ui/Pill.astro';
+import type { MeetingRowData } from '../../lib/meeting-rows';
+
+interface Props { r: MeetingRowData }
+const { r } = Astro.props;
+const n = r.items.length;
+---
+<li class="mrow" id={r.id ?? undefined} data-organ={r.organKey ?? undefined} data-ymd={r.ymd ?? undefined} data-end={r.endMs ?? undefined}>
+  <span class="mrow__when">
+    <span class="mrow__day">{r.day}</span>
+    {r.weekday && <span class="mrow__wd">{r.weekday}</span>}
+    {r.time && <span class="mrow__wd mrow__time">{r.time}</span>}
+  </span>
+  <span class="mrow__main">
+    <span class="mrow__organ">
+      {r.href ? <a href={r.href}>{r.organ}</a> : r.organ}
+      {r.pills.map((p) => <Pill tone={p.tone}>{p.text}</Pill>)}
+    </span>
+    {r.location && <span class="mrow__where">{r.location}</span>}
+    {r.chips.length > 0 && (
+      <span class="mrow__chips">
+        {r.chips.map((c) => <a class="mrow__chip" href={c.href} rel={c.external ? 'noopener' : undefined}>{c.label}</a>)}
+      </span>
+    )}
+    {n > 0 && (
+      <details class="mrow__items">
+        <summary>{n} agenda {n === 1 ? 'item' : 'items'}</summary>
+        <ul>{r.items.map((t) => <li>{t}</li>)}</ul>
+      </details>
+    )}
+  </span>
+</li>
+
+<style>
+  .mrow { list-style: none; display: grid; grid-template-columns: 4.25rem minmax(0, 1fr); gap: var(--ui-3); padding: var(--ui-3) 0;
+    border-top: 1px solid var(--rule); font-family: var(--font-ui); font-variant-numeric: tabular-nums; scroll-margin-top: var(--ui-5); }
+  .mrow[hidden] { display: none; }
+  .mrow__when { display: flex; flex-direction: column; gap: 0.1rem; }
+  .mrow__day { font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .mrow__wd { font-size: var(--ui-meta); color: var(--ink-soft); }
+  .mrow__time { white-space: nowrap; }
+  .mrow__main { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+  .mrow__organ { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-1) var(--ui-2); font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+  .mrow__organ a { color: inherit; }
+  .mrow__where { font-size: var(--ui-meta); color: var(--ink-soft); }
+  .mrow__chips { display: flex; flex-wrap: wrap; gap: var(--ui-2); }
+  .mrow__chip { display: inline-flex; align-items: center; min-height: 2rem; padding: 0 0.7rem; border-radius: 999px; font-size: var(--ui-meta); font-weight: 600;
+    color: var(--accent); background: var(--ui-surface-2); text-decoration: none; }
+  .mrow__chip:hover { text-decoration: underline; }
+  .mrow__items summary { cursor: pointer; font-size: var(--ui-meta); font-weight: 600; color: var(--ink-soft); padding: 0.2rem 0; }
+  .mrow__items ul { margin: var(--ui-1) 0 0; padding-left: 1.1rem; font-size: 0.875rem; line-height: 1.45; color: var(--ink); }
+  .mrow__items li { margin: 0.15rem 0; overflow-wrap: anywhere; }
+</style>

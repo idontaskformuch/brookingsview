@@ -48,6 +48,9 @@ export interface MeetingsTownConfig {
   /** Groups shown folded under a "N meetings" summary instead of among the main list. */
   collapsedGroups: string[];
   topicLabels: boolean;
+  /** The organ keys a digest counts as "council" ("3 meetings · 1 council", lib/meeting-rows.ts). Default: every organ with tone
+   *  'council'. Glasgow's tone covers all its council committees, so it names the full council only. */
+  digestCouncil?: string[];
   /** 'us': "Tue, Nov 10", "6:00 PM". 'gb': "Tue 10 Nov", "18:00". */
   locale: 'us' | 'gb';
   /** Which organs the how-to-comment guide covers, and where it lives. */

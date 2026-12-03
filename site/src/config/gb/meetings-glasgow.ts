@@ -34,6 +34,8 @@ const GLASGOW_BODIES: Record<string, BodyInfo> = {
 
 export const GLASGOW_MEETINGS: MeetingsTownConfig = {
   bodies: GLASGOW_BODIES,
+  // "1 council" in a digest is the full council, not the committees that share its group (designrunda d, 2026-12-03).
+  digestCouncil: [slug('Glasgow City Council')],
   // Employment/personnel negotiation: hidden like the Personnel Appeals Committee (which the scraper never stores).
   hidden: ['Local Negotiating Committee for Teaching Staff'],
   groupRules: [{ test: /Area Partnership$/, group: GLASGOW_GROUPS.areas, tone: 'other' }],

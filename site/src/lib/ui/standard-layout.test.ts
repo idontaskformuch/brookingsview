@@ -19,7 +19,9 @@ const LAYOUT_FILES = ['components/SectionNav.astro', 'components/HolidayPage.ast
   // Designsystem Fas 4 (2026-11-25): the facilities hub.
   'pages/facilities/index.astro', 'lib/facilities-hub.ts', 'config/park-amenities.ts',
   // Designrunda c (2026-12-02): the week matrix.
-  'components/facilities/WeekMatrix.astro', 'lib/facilities-week.ts', 'lib/client/facilities-week.ts'];
+  'components/facilities/WeekMatrix.astro', 'lib/facilities-week.ts', 'lib/client/facilities-week.ts',
+  // Designrunda d (2026-12-03): meeting weeks, rows and the archive.
+  'components/meetings/MeetingRow.astro', 'components/meetings/MeetingsUpcoming.astro', 'lib/meeting-rows.ts'];
 
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((f) => {
