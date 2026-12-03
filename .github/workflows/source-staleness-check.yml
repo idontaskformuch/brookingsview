@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false   # one town's stale source shouldn't hide another's
       matrix:
-        town: [brookings_sd, moreno_valley_ca, broomfield_co]
+        town: [brookings_sd, moreno_valley_ca, broomfield_co, glasgow]   # glasgow: SPEC Fas 5, owner 2026-12-03
     env:
       DATABASE_URL:   ${{ secrets.DATABASE_URL }}
       ALERT_WEBHOOK:  ${{ secrets.ALERT_WEBHOOK }}

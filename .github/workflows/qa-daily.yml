@@ -34,7 +34,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        town: [brookings_sd, moreno_valley_ca, broomfield_co]
+        # Glasgow (SPEC Fas 5, owner 2026-12-03): Cloudflare challenges some visitors outside the UK. run.mjs checks the home page
+        # first; a challenge gives ONE web.status finding and no sweep, until the WAF rule for x-qa-bypass exists (qa/README.md).
+        town: [brookings_sd, moreno_valley_ca, broomfield_co, glasgow]
     env:
       QA_BYPASS_TOKEN: ${{ secrets.QA_BYPASS_TOKEN }}
       QA_REPORT_ONLY:  ${{ vars.QA_REPORT_ONLY || '1' }}

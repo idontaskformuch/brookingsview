@@ -3,7 +3,23 @@ import { readFileSync } from 'node:fs';
 import { parse } from 'ultrahtml';
 import { querySelectorAll } from 'ultrahtml/selector';
 // plain .mjs shared with the Node QA runner (qa/web/run.mjs)
-import { checkPage, checkDiag, checkRun, compileBlocklist, applyWaivers, zonedInstant, duplicateContentFindings, routeFindings, eveningFindings, safetyFindings } from '../../../qa/web/checks.mjs';
+import { checkPage, checkDiag, checkRun, compileBlocklist, applyWaivers, zonedInstant, duplicateContentFindings, routeFindings, eveningFindings, safetyFindings, challengeFinding } from '../../../qa/web/checks.mjs';
+
+describe('qa preflight: a challenged home page is one finding, not one per URL (Glasgow into qa-daily, owner 2026-12-03)', () => {
+  it('cf-mitigated: challenge', () => {
+    const f = challengeFinding('glasgow', 'https://glasgowloop.co.uk/', 403, { 'cf-mitigated': 'challenge' }, '');
+    expect(f?.check).toBe('web.status');
+    expect(f?.path).toBe('/');
+    expect(f?.message).toMatch(/sweep skipped/);
+  });
+  it('403 with the challenge page body, no header', () => {
+    expect(challengeFinding('glasgow', 'u', 403, {}, '<title>Just a moment...</title>')).not.toBeNull();
+  });
+  it('a normal 200 or a plain 404 is not a challenge', () => {
+    expect(challengeFinding('glasgow', 'u', 200, {}, '')).toBeNull();
+    expect(challengeFinding('glasgow', 'u', 404, {}, 'Not found')).toBeNull();
+  });
+});
 
 const GOOD_DESC = 'A page about hello world in town, with enough words to read as a real description of what the page answers for a resident.';
 const base = {

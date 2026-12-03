@@ -65,6 +65,22 @@ export function finding(check, town, snap, message, extra = {}) {
   return { check, town, url: snap.url, path: snap.path, message, ...extra };
 }
 
+/** Preflight of the home page before a sweep (SPEC Fas 5, owner 2026-12-03: Glasgow into qa-daily). A Cloudflare challenge on the
+ *  first request means every page would be challenged too: the sweep is skipped and this ONE finding stands for the whole town, instead
+ *  of one web.status finding per sitemap URL. Same signals as scrapers/polite_fetch.py _is_challenge. Pure. */
+export function challengeFinding(town, url, status, headers, bodyHead = '') {
+  const mitigated = (headers?.['cf-mitigated'] ?? '').toLowerCase();
+  const head = bodyHead.slice(0, 4000).toLowerCase();
+  const challenged = mitigated === 'challenge'
+    || ([403, 429, 503].includes(status) && (head.includes('challenge-platform') || head.includes('just a moment...')));
+  if (!challenged) return null;
+  return {
+    check: 'web.status', town, url, path: '/',
+    message: `Cloudflare challenge on the home page (HTTP ${status}${mitigated ? `, cf-mitigated ${mitigated}` : ''}) -- sweep skipped; `
+      + 'needs the WAF rule that lets x-qa-bypass through (qa/README.md)',
+  };
+}
+
 /** Compile a town's blocklist ({town: terms[]}) into one RegExp per town. */
 export function compileBlocklist(blocklist) {
   const out = {};

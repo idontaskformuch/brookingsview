@@ -25,6 +25,7 @@ import { fileURLToPath } from 'node:url';
 import {
   checkPage, checkDiag, checkRun, compileBlocklist, applyWaivers, zonedInstant, ALLOW_SIBLING_SELECTOR,
   KEY_PAGES, CLOCK_TIMES, CLOCK_PAGES, routeFindings, EVENING_PAGES, weekPagePath, DIGEST_LINK_RE, eveningFindings, safetyFindings,
+  challengeFinding,
 } from './checks.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -386,6 +387,20 @@ async function linkChecks(context, snaps, inSitemap) {
 
 async function main() {
   const started = new Date().toISOString();
+  // Preflight (Glasgow, owner 2026-12-03): a challenged home page = one finding for the town, no sweep.
+  try {
+    requests.routes++;
+    const r = await fetch(`${base}/`, { headers: firstPartyHeaders(), signal: AbortSignal.timeout(20000) });
+    const challenged = challengeFinding(town, `${base}/`, r.status, Object.fromEntries(r.headers), r.status === 200 ? '' : (await r.text()));
+    if (challenged) {
+      const result = { town, base, started, finished: new Date().toISOString(), passes: [], loads: {}, links_checked: 0, pages: 0, requests,
+        requests_total: requests.routes, clock_seen: {}, user_agent: UA, bypass_header: !!BYPASS, skipped: 'cloudflare challenge', findings: [challenged] };
+      mkdirSync(dirname(outFile), { recursive: true });
+      writeFileSync(outFile, JSON.stringify(result, null, 2));
+      console.log(`[qa] ${town}: ${challenged.message}`);
+      return;
+    }
+  } catch { /* no answer: the sweep's own status checks report it */ }
   let paths = await sitemapPaths();
   if (limit) paths = paths.slice(0, limit);
   const inSitemap = new Set(paths);
