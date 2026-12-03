@@ -2746,6 +2746,8 @@ export const FACILITY_CATEGORY_LABELS: Record<string, string> = {
   museum: 'Museums',
   // Glasgow Club gyms, pools and pitches fit neither community centre nor museum.
   leisure: 'Sport and leisure',
+  // Owner 2026-12-03: certified farmers' markets (Moreno Valley, CDFA list), hand-entered with dated or weekly hours.
+  farmers_market: "Farmers' markets",
   // Venue categories (owner 2026-11-13): see VENUE_CATEGORIES below.
   bar_brewery: 'Breweries and bars',
   music_venue: 'Music venues',
@@ -2860,6 +2862,8 @@ export const FACILITY_SCHEMA_TYPE: Record<string, string> = {
   // Step 5: also a real, dedicated schema.org type, not a fallback.
   museum: 'Museum',
   leisure: 'SportsActivityLocation',
+  // schema.org has no farmers'-market type; Place is the honest general type (not a civic building).
+  farmers_market: 'Place',
   bar_brewery: 'BarOrPub',
   music_venue: 'MusicVenue',
   shopping: 'ShoppingCenter',
