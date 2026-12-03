@@ -43,7 +43,8 @@ describe('resolveCluster', () => {
   it("resolves local_life's hub per town identity, not a single shared route", () => {
     expect(resolveCluster('jackrabbits', BROOKINGS)?.primary.clusterKey).toBe('local_life');
     expect(resolveCluster('sports', MORENO_VALLEY)?.primary.clusterKey).toBe('local_life');
-    expect(resolveCluster('vail-resorts', BROOMFIELD)?.primary.clusterKey).toBe('local_life');
+    // /vail-resorts/ is gone (owner 3 dec (10), A3): Broomfield has no local_life hub.
+    expect(resolveCluster('vail-resorts', BROOMFIELD)).toBeNull();
     // Each hub is exclusively its own town's -- never resolvable as a
     // cluster member for a different town.
     expect(resolveCluster('jackrabbits', MORENO_VALLEY)).toBeNull();

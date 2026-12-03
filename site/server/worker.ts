@@ -36,7 +36,7 @@ import { handleAlerts } from './alerts';
 import { handleWeather } from './weather';
 import {
   type Env, townFromHostname,
-  resolveLegacyMeetingRedirect, resolveFacilityRedirect, resolveStaticGateRedirect, isGone, resolveWhatsOnDetailRedirect,
+  resolveLegacyMeetingRedirect, resolveFacilityRedirect, resolveStaticGateRedirect, isGone, resolveRetiredDigestRedirect, resolveWhatsOnDetailRedirect,
 } from './_shared';
 import legacyMeetingRedirects from './legacy-meeting-redirects.json';
 import eventSeriesRedirects from './event-series-redirects.json';
@@ -245,6 +245,10 @@ export default {
     // turn into a 2-second <meta refresh> + HTTP 200, never a real 3xx.
     // Resolved from the request's own hostname, same as /this-week/
     // above -- never a build-time SITE_CITY this Worker bundle lacks.
+    // Moreno's Worker Pulse digests: 301 to /workplace-watch/ (owner 3 dec (10), A3).
+    const retiredDigestTarget = resolveRetiredDigestRedirect(url.pathname, townFromHostname(request.url, env.DEV_TOWN_ID));
+    if (retiredDigestTarget) return Response.redirect(new URL(retiredDigestTarget, url.origin).toString(), 301);
+
     // Retired sections and retired story prefixes: 410 Gone (GONE_SECTIONS + GONE_PREFIXES_BY_TOWN in _shared.ts).
     if (isGone(url.pathname, townFromHostname(request.url, env.DEV_TOWN_ID))) {
       return new Response(

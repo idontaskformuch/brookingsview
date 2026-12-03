@@ -25,7 +25,7 @@ describe('registry == the old nav array plus Holidays (footer links must not cha
   it('Moreno Valley', () => expect(hrefs(MORENO)).toEqual(['/today/', '/this-week/', '/events/', '/whats-on/', '/burro-bonanza/', '/city-hall/', '/closures/',
     '/facilities/', '/month/', '/sports/', '/workplace-watch/', '/traffic/', '/jobs/', '/weather/', '/holidays/', '/vote/']));
   it('Broomfield', () => expect(hrefs(BROOMFIELD)).toEqual(['/today/', '/this-week/', '/events/', '/whats-on/', '/city-hall/', '/facilities/',
-    '/workplace-watch/', '/vail-resorts/', '/traffic/', '/jobs/', '/weather/', '/holidays/', '/vote/']));
+    '/workplace-watch/', '/traffic/', '/jobs/', '/weather/', '/holidays/', '/vote/']));
   it('footer labels keep their old capitalisation', () => {
     const l = enabledSections(BROOKINGS).map((s) => s.label);
     expect(l).toContain('City hall');

@@ -717,7 +717,7 @@ const CITIES: Record<string, SiteConfig> = {
     disabledSections: ['reviews', 'recipes', 'editorials', 'columns'],
     recentWeeksIndexed: 1,
     eveningLayer: { mode: 'threshold', maxMiles: 20, includeTicketmasterSports: true, openLate: true, register: true, nearMiles: 5, h1: 'Tonight in and around Broomfield', indexApproved: true, cards: { regions: {}, hidePrice: true, cityLabels: true } },
-    // Owner-approved 2026-10-21: six tabs for now, a seventh to be chosen (events / workplace / vail / weather).
+    // Owner-approved 2026-10-21: six tabs for now, a seventh to be chosen (events / weather).
     nav: {
       tabs: ['today', 'tonight', 'whatson'],
       desktop: ['cityhall', 'traffic', 'facilities', 'weather', 'safety', 'thisweek', 'holidays'],
@@ -726,13 +726,12 @@ const CITIES: Record<string, SiteConfig> = {
         City: ['cityhall', 'traffic', 'facilities', 'holidays'],
       },
     },
-    // /events/ has no events (the city calendar feed is empty) and Workplace Watch shows only withheld summaries and 0 listings:
-    // noindex and out of the nav until they have content. Jobs and Vail Resorts (already noindex) left the nav too (owner B3, 2026-11-11).
-    quietSections: ['events', 'workplace', 'jobs', 'vail'],
+    // /events/ has no events (the city calendar feed is empty): noindex and out of the nav until it has content. Jobs (already
+    // noindex) left the nav too (owner B3, 2026-11-11). Worker Pulse and /vail-resorts/ are gone here (owner 3 dec (10), A3: 410).
+    quietSections: ['events', 'jobs'],
     renderWindow: NO_RENDER_WINDOW,
     stateName: 'Colorado',
     stateAbbr: 'CO',
-    hasWorkplaceWatch: true,
     hasPlaces: true,
     placeStaleness: { hoursDays: 45, addressPhoneDays: 180 },
     // Owner 2026-11-12: noindex until 19 Nov whatever the data (a week to watch the blocks), then OpenStreetMap data + >= 3 filled blocks.
@@ -772,8 +771,7 @@ const CITIES: Record<string, SiteConfig> = {
     capitalProjects: { listUrl: 'https://www.broomfield.org/3763/Current-Capital-Improvement-Projects' },
     // Local Accent Identity, Broomfield-first rollout. A muted Front Range
     // slate-teal (H185) -- deliberately not green (avoids reading as an
-    // interpretation of Vail Resorts' own branding, which this town's
-    // /vail-resorts page already covers) and far enough in hue from both
+    // interpretation of Vail Resorts' own branding) and far enough in hue from both
     // the existing shared --navy (H212) and the shared CTA --accent orange
     // (H17) to never be confused with either. Both values verified via
     // lib/accent-contrast.ts against real WCAG minimums, not eyeballed --

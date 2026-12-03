@@ -276,7 +276,6 @@ interface StaticGateRedirect { to: string; status: 301 | 302; }
 const STATIC_GATE_REDIRECTS: Record<string, Record<string, StaticGateRedirect>> = {
   brookings_sd: {
     '/sports/': { to: '/', status: 302 },
-    '/vail-resorts/': { to: '/', status: 302 },
     '/burro-bonanza/': { to: '/', status: 302 },
     '/workplace-watch/': { to: '/', status: 302 },
     '/new-in-town/': { to: '/', status: 302 },
@@ -289,7 +288,6 @@ const STATIC_GATE_REDIRECTS: Record<string, Record<string, StaticGateRedirect>> 
   },
   moreno_valley_ca: {
     '/jackrabbits/': { to: '/', status: 302 },
-    '/vail-resorts/': { to: '/', status: 302 },
     '/university/': { to: '/', status: 302 },
     '/play/': { to: '/', status: 302 },
     '/farm-report/': { to: '/', status: 302 },
@@ -352,7 +350,6 @@ const STATIC_GATE_REDIRECTS: Record<string, Record<string, StaticGateRedirect>> 
     '/trash-recycling/': { to: '/', status: 302 },
     '/university/': { to: '/', status: 302 },
     '/university/weeks/': { to: '/', status: 302 },
-    '/vail-resorts/': { to: '/', status: 302 },
     '/vote/': { to: '/', status: 302 },
     '/winter-guide/': { to: '/', status: 302 },
     '/workplace-watch/': { to: '/', status: 302 },
@@ -400,20 +397,28 @@ export const RETIRED_STORY_PREFIXES = [
   'science-column', 'quick-essay', 'review', 'recipe',
 ];
 
-/** Gone in every town: the retired story prefixes, and Home Sales (owner 3 dec (10), A2) -- the hub, the archive, every
- *  parcel and ZIP page and the monthly digests. Before A2 the other three towns answered /home-sales/ with a 302 to /. */
+/** Gone in every town: the retired story prefixes, Home Sales (owner 3 dec (10), A2) -- the hub, the archive, every
+ *  parcel and ZIP page and the monthly digests -- and /vail-resorts/ (A3, Broomfield's only; the other towns had a 302).
+ *  Before A2 the other three towns answered /home-sales/ with a 302 to /. */
 const GONE_PREFIXES_ALL = [
   ...RETIRED_STORY_PREFIXES.map((p) => `/s/${p}-`),
-  '/home-sales/', '/s/home-sales-digest-',
+  '/home-sales/', '/s/home-sales-digest-', '/vail-resorts/',
 ];
 
-/** Path prefixes that answer 410 in a town (everything at or below the prefix). */
+/** Path prefixes that answer 410 in a town (everything at or below the prefix). Broomfield's Worker Pulse (A3): the page
+ *  and its digests. Moreno keeps /workplace-watch/; its digests are a 301 there (resolveRetiredDigestRedirect). */
 export const GONE_PREFIXES_BY_TOWN: Record<string, string[]> = {
   brookings_sd: GONE_PREFIXES_ALL,
   moreno_valley_ca: GONE_PREFIXES_ALL,
-  broomfield_co: GONE_PREFIXES_ALL,
+  broomfield_co: [...GONE_PREFIXES_ALL, '/workplace-watch/', '/s/workplace-watch-'],
   glasgow: GONE_PREFIXES_ALL,
 };
+
+/** Moreno Valley's Worker Pulse digests are no longer built (owner 3 dec (10), A3): each answers 301 to /workplace-watch/,
+ *  which stays. Null everywhere else and for every other path. */
+export function resolveRetiredDigestRedirect(pathname: string, townId: string | null): string | null {
+  return townId === 'moreno_valley_ca' && pathname.startsWith('/s/workplace-watch-') ? '/workplace-watch/' : null;
+}
 
 /** True when the Worker answers 410 for `pathname`: a retired section or anything under a gone prefix. */
 export function isGone(pathname: string, townId: string | null): boolean {

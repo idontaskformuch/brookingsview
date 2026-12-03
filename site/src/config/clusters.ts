@@ -106,7 +106,7 @@ export const CLUSTERS: Record<string, ClusterDefinition> = {
     label: 'Work and money',
     hubRoute: 'workplace-watch',
     primarySpokes: [
-      'jobs', 'jobs/category', 'story:workplace_watch_digest',
+      'jobs', 'jobs/category',
     ],
     secondarySpokes: [],
   },
@@ -129,8 +129,7 @@ export const CLUSTERS: Record<string, ClusterDefinition> = {
   },
   // hubRoute here is a placeholder only -- see CLUSTER_TOWN_OVERRIDES.
   // Every real town has its own distinct flagship "local life" page
-  // (jackrabbits.astro / sports.astro / vail-resorts.astro -- three
-  // separate files, not one shared route with per-town content, the SAME
+  // (jackrabbits.astro / sports.astro -- separate files, not one shared route with per-town content, the SAME
   // real architecture shape the metadata handoff already found and
   // corrected for sports/jackrabbits specifically -- see
   // NEEDS-HUMAN-REVIEW.md #49). The handoff's own literal text names
@@ -161,7 +160,6 @@ export const CLUSTERS: Record<string, ClusterDefinition> = {
 export const CLUSTER_TOWN_OVERRIDES: Record<string, Partial<Record<string, Pick<ClusterDefinition, 'hubRoute'>>>> = {
   brookings_sd: { local_life: { hubRoute: 'jackrabbits' } },
   moreno_valley_ca: { local_life: { hubRoute: 'sports' } },
-  broomfield_co: { local_life: { hubRoute: 'vail-resorts' } },
 };
 
 export type RouteAvailability = (config: SiteConfig) => boolean;
@@ -233,7 +231,6 @@ export const ROUTE_AVAILABILITY: Record<string, RouteAvailability> = {
   // !hasWorkplaceWatch -- false for Brookings today (no Worker Pulse
   // source there).
   'workplace-watch': (c) => Boolean(c.hasWorkplaceWatch),
-  'story:workplace_watch_digest': (c) => Boolean(c.hasWorkplaceWatch),
   // jobs.astro has no gate at all (Adzuna's own coverage decides what
   // shows, not a per-town flag -- see that page's own comment) -- even a
   // town whose workplace-watch hub is dark still gets a real /jobs/ page,
@@ -261,7 +258,6 @@ export const ROUTE_AVAILABILITY: Record<string, RouteAvailability> = {
   // CLUSTER_TOWN_OVERRIDES.
   jackrabbits: (c) => isSectionBuilt('jackrabbits', c),
   sports: (c) => isSectionBuilt('sports', c),
-  'vail-resorts': (c) => isSectionBuilt('vail-resorts', c),
   // Brookings-only spokes (each its own hard townId gate).
   university: (c) => c.townId === 'brookings_sd',
   play: (c) => c.townId === 'brookings_sd',
@@ -285,7 +281,6 @@ export const HUB_HREF: Record<string, string> = {
   facilities: '/facilities/',
   jackrabbits: '/jackrabbits/',
   sports: '/sports/',
-  'vail-resorts': '/vail-resorts/',
   'how-do-i': '/how-do-i/',
 };
 
@@ -298,7 +293,7 @@ export const HUB_HREF: Record<string, string> = {
  *  shipped <BaseLayout description="..."> -- never freshly invented copy
  *  for a file that's never rendered to a reader -- with {Town}
  *  interpolated the same simple way page-meta.ts's own patterns are.
- *  jackrabbits/sports/vail-resorts need no {Town} placeholder: each is a
+ *  jackrabbits/sports need no {Town} placeholder: each is a
  *  hard single-town gate (see ROUTE_AVAILABILITY), so its description is
  *  already written for that one real town specifically. */
 export const HUB_NAV_COPY: Record<string, { label: string; description: string }> = {
@@ -333,10 +328,6 @@ export const HUB_NAV_COPY: Record<string, { label: string; description: string }
   sports: {
     label: 'Sports',
     description: 'Schedules and results for pro and minor-league teams that matter in Moreno Valley: the Inland Empire 66ers, Angels and Dodgers.',
-  },
-  'vail-resorts': {
-    label: 'Vail Resorts newsroom',
-    description: "Vail Resorts' own newsroom feed, collected here for Broomfield residents who work there, invest there, or just want to keep up.",
   },
 };
 

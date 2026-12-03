@@ -29,7 +29,7 @@ describe('isSectionBuilt: one rule for a section page and every link to it (F18 
   it('menu, footer and cluster links ask the same rule in every town', () => {
     for (const c of ALL_CONFIGS) {
       const navHrefs = new Set(enabledSections(c).map((s) => s.href));
-      for (const id of ['jobs', 'weather', 'facilities', 'traffic', 'jackrabbits', 'sports', 'vail-resorts'] as const) {
+      for (const id of ['jobs', 'weather', 'facilities', 'traffic', 'jackrabbits', 'sports'] as const) {
         if (!isSectionBuilt(id, c)) expect(navHrefs.has(`/${id}/`), `${c.townId} nav ${id}`).toBe(false);
         expect(ROUTE_AVAILABILITY[id](c), `${c.townId} cluster ${id}`).toBe(isSectionBuilt(id, c));
       }

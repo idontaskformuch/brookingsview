@@ -329,7 +329,6 @@ const TOWN_GATED_PAGES = [
   { path: '/sdsu-campus-open-to-public/', activeFor: ['brookings_sd'] },
   { path: '/play/', activeFor: ['brookings_sd'] },
   { path: '/university/', activeFor: ['brookings_sd'] },
-  { path: '/vail-resorts/', activeFor: ['broomfield_co'] },
   // Fas 5 source 2 (owner 2026-11-20): towns with siteConfig.capitalProjects (src/lib/capital-projects.test.ts checks the mirror).
   { path: '/projects/', activeFor: ['broomfield_co'] },
   // Election 2026 /vote/: every town has an enabled `election` block today (config/election.ts); a town
@@ -346,7 +345,7 @@ const TOWN_GATED_PAGES = [
   // Feature-flag-gated (not town-gated) -- mirrors CITIES' hasClosureWatch/
   // hasWorkplaceWatch/hasNewInTown booleans in site-config.ts exactly.
   { path: '/closures/', activeFor: ['brookings_sd', 'moreno_valley_ca'] },
-  { path: '/workplace-watch/', activeFor: ['moreno_valley_ca', 'broomfield_co'] },
+  { path: '/workplace-watch/', activeFor: ['moreno_valley_ca'] },
   // hasNewInTown is false for all three towns today (the Brave-search
   // pipeline behind it isn't built yet -- see configs/*.json's new_in_town
   // "_notes") -- a pure stub everywhere until that ships.
@@ -387,18 +386,17 @@ async function buildLastmodMap(townId, databaseUrl) {
   // TOWN_GATED_PAGES/excludedGatedPages above) -- adding it here too is
   // harmless for that town (the Set just never matches a pathname that was
   // never built).
-  // /vail-resorts/ (Broomfield) joined 2026-10-21: a headline+link mirror of Vail Resorts' newsroom, noindex in the page itself.
   // 2026-10-22 (owner, Brookings AdSense review): /jobs/ (+ every category, below), every /events/<facet>/,
   // /events/past/ and /offline/ are noindex in the page itself -- mirrored here.
   // /tonight/ and /this-weekend/ (evening layer, step 7): NOT in this set. The pages decide (threshold verdict AND the owner's yes, lib/evening-verdict.ts),
   // write the answer to .evening-verdict.json and the sitemap filter below reads it, so tag and sitemap cannot disagree.
   // /play/ (Brookings) and /burro-bonanza/ (Moreno) are games, noindex in the page (SPEC Fas 13b, owner 2026-11-16).
-  const noindexThinPageUrls = new Set(['/reviews/', '/recipes/', '/editorials/', '/columns/', '/vail-resorts/',
+  const noindexThinPageUrls = new Set(['/reviews/', '/recipes/', '/editorials/', '/columns/',
     '/jobs/', '/events/past/', '/offline/', '/university/weeks/', '/_design/', '/play/', '/burro-bonanza/',
     ...['today', 'this-weekend', 'free', 'kids', 'library', 'outdoor', 'campus'].map((f) => `/events/${f}/`)]);
   // Quiet sections (SiteConfig.quietSections, owner 2026-10-23): reachable, noindex in the page, out of the sitemap here. Mirrors
   // site-config.ts by hand; src/lib/quiet-sections.test.ts fails if the two disagree.
-  const QUIET_PAGES = { brookings_sd: ['/traffic/'], broomfield_co: ['/events/', '/workplace-watch/', '/jobs/', '/vail-resorts/'] };
+  const QUIET_PAGES = { brookings_sd: ['/traffic/'], broomfield_co: ['/events/', '/jobs/'] };
   for (const p of QUIET_PAGES[townId] ?? []) noindexThinPageUrls.add(p);
   // Sections a town has switched off (SiteConfig.disabledSections) still build a stub page that redirects home and carries noindex;
   // keep those out of the sitemap. Mirrors site-config.ts by hand; src/lib/disabled-sections-sitemap.test.ts fails if the two disagree.

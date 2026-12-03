@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { answerPagesFor } from '../src/config/city-answers';
 import {
   isoWeekSlugForInstant, previousIsoWeekSlug, timezoneForTown, townFromHostname,
-  resolveStaticGateRedirect, isGoneSection, isGone, resolveWhatsOnDetailRedirect,
+  resolveStaticGateRedirect, isGoneSection, isGone, resolveRetiredDigestRedirect, resolveWhatsOnDetailRedirect,
 } from './_shared';
 
 // Mirrors site/src/lib/this-week.test.ts's own isoWeekInfo coverage --
@@ -148,7 +148,7 @@ describe('resolveStaticGateRedirect', () => {
   it('workplace-watch only redirects for brookings_sd (the only town without it)', () => {
     expect(resolveStaticGateRedirect('/workplace-watch/', 'brookings_sd')).toEqual({ to: '/', status: 302 });
     expect(resolveStaticGateRedirect('/workplace-watch/', 'moreno_valley_ca')).toBeNull();
-    expect(resolveStaticGateRedirect('/workplace-watch/', 'broomfield_co')).toBeNull();
+    expect(resolveStaticGateRedirect('/workplace-watch/', 'broomfield_co')).toBeNull(); // 410 there instead (isGone, A3)
   });
 
   it('month only exists for moreno_valley_ca', () => {
@@ -163,10 +163,10 @@ describe('resolveStaticGateRedirect', () => {
     expect(resolveStaticGateRedirect('/new-in-town/', 'broomfield_co')).toEqual({ to: '/', status: 302 });
   });
 
-  it('vail-resorts is only available for broomfield_co', () => {
-    expect(resolveStaticGateRedirect('/vail-resorts/', 'brookings_sd')).toEqual({ to: '/', status: 302 });
-    expect(resolveStaticGateRedirect('/vail-resorts/', 'moreno_valley_ca')).toEqual({ to: '/', status: 302 });
-    expect(resolveStaticGateRedirect('/vail-resorts/', 'broomfield_co')).toBeNull();
+  it('vail-resorts is no gate redirect in any town (it is 410 everywhere, owner 3 dec (10) A3)', () => {
+    for (const town of ['brookings_sd', 'moreno_valley_ca', 'broomfield_co', 'glasgow']) {
+      expect(resolveStaticGateRedirect('/vail-resorts/', town), town).toBeNull();
+    }
   });
 
   // glasgow-deploy failed 19-20 Nov (verify_stub_redirects: "/how-do-i/"): the Fas 3 hub (06802739) redirects in a town with no
@@ -259,6 +259,33 @@ describe('isGone (Home Sales, A2)', () => {
   });
   it('does not catch a path that only starts with the same letters', () => {
     expect(isGone('/home-salesx/', 'moreno_valley_ca')).toBe(false);
+  });
+});
+
+// Owner 3 dec (10), A3. Before: Broomfield's /workplace-watch/ and its 12 digests answered 200 noindex, Moreno's 25 digests
+// 200 noindex, /vail-resorts/ 200 noindex in Broomfield and a 302 elsewhere. Real rows (stories, source_type
+// workplace_watch_digest): broomfield_co workplace-watch-ball-corporation-2026-09 .. workplace-watch-vail-resorts-2026-12,
+// moreno_valley_ca workplace-watch-aldi-2026-08 .. workplace-watch-skechers-2026-12.
+describe('Worker Pulse and Vail Resorts (A3)', () => {
+  it('Broomfield: the page and every digest answer 410', () => {
+    for (const p of ['/workplace-watch/', '/workplace-watch', '/s/workplace-watch-ball-corporation-2026-09/', '/s/workplace-watch-vail-resorts-2026-12/']) {
+      expect(isGone(p, 'broomfield_co'), p).toBe(true);
+      expect(resolveRetiredDigestRedirect(p, 'broomfield_co'), p).toBeNull();
+    }
+  });
+  it('Moreno Valley: the page stays, every digest is a 301 to it', () => {
+    expect(isGone('/workplace-watch/', 'moreno_valley_ca')).toBe(false);
+    expect(resolveRetiredDigestRedirect('/workplace-watch/', 'moreno_valley_ca')).toBeNull();
+    for (const slug of ['workplace-watch-aldi-2026-08', 'workplace-watch-skechers-2026-12']) {
+      expect(resolveRetiredDigestRedirect(`/s/${slug}/`, 'moreno_valley_ca')).toBe('/workplace-watch/');
+      expect(isGone(`/s/${slug}/`, 'moreno_valley_ca')).toBe(false);
+    }
+  });
+  it('/vail-resorts/ answers 410 in every town', () => {
+    for (const town of ['brookings_sd', 'moreno_valley_ca', 'broomfield_co', 'glasgow']) {
+      expect(isGone('/vail-resorts/', town), town).toBe(true);
+      expect(isGone('/vail-resorts', town), town).toBe(true);
+    }
   });
 });
 

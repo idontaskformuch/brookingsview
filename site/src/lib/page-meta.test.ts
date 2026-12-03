@@ -132,9 +132,4 @@ describe('resolvePageMeta', () => {
     expect(result.h1.split(/\s+/).length).toBeGreaterThanOrEqual(4);
   });
 
-  it('vail-resorts has a real, 4+-word H1 (was "Vail Resorts Newsroom", 3 words)', () => {
-    const result = resolvePageMeta('vail-resorts', BROOMFIELD);
-    expect(result.title).toBe('Vail Resorts Newsroom | Broomfield View');
-    expect(result.h1.split(/\s+/).length).toBeGreaterThanOrEqual(4);
-  });
 });

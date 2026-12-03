@@ -61,7 +61,6 @@ export const SECTIONS: NavSection[] = [
   { id: 'month', href: '/month/', label: 'Month in review', enabled: MORENO },
   { id: 'sports', href: '/sports/', label: 'Sports', enabled: (c) => isSectionBuilt('sports', c) },
   { id: 'workplace', href: '/workplace-watch/', label: 'Worker Pulse', enabled: (c) => !!c.hasWorkplaceWatch },
-  { id: 'vail', href: '/vail-resorts/', label: 'Vail Resorts', enabled: (c) => isSectionBuilt('vail-resorts', c) },
   { id: 'traffic', href: '/traffic/', label: 'Traffic', enabled: (c) => isSectionBuilt('traffic', c) }, // no source, no page (owner 2026-11-07)
   { id: 'jobs', href: '/jobs/', label: 'Jobs', enabled: (c) => isSectionBuilt('jobs', c) },
   { id: 'weather', href: '/weather/', label: 'Weather', enabled: (c) => isSectionBuilt('weather', c) },

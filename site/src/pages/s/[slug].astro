@@ -7,10 +7,9 @@ import ShareButtons from '../../components/ShareButtons.astro';
 import RelatedStories from '../../components/RelatedStories.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Byline from '../../components/Byline.astro';
-import WorkerPulseComments from '../../components/WorkerPulseComments.astro';
 import {
   getAllStories, getRelatedStories, formatOccursAt, showsSeriesKicker, formatDate, formatTime, formatMeetingDate, formatDateTime, seriesClockText, titleTagForStory, CATEGORY_LABELS, CATEGORY_HREFS,
-  getWorkerPulseComments, getFacilities, buildVenueIndex, resolveVenue, getProjectForMeetingId,
+  getFacilities, buildVenueIndex, resolveVenue, getProjectForMeetingId,
   isSandboxUrl, getUpcomingStories, getAllWeeklyStories, getUpcomingArtsEvents, getMeetingDecisions, getProjectForMatterId,
 } from '../../lib/db';
 import type { Story, Facility } from '../../lib/db';
@@ -265,7 +264,6 @@ const CLUSTER_STORY_ROUTE_KEYS: Partial<Record<string, string>> = {
   event: 'story:event',
   weekly: 'story:weekly',
   alert: 'story:alert',
-  workplace_watch_digest: 'story:workplace_watch_digest',
 };
 const clusterStoryRouteKey = CLUSTER_STORY_ROUTE_KEYS[story.source_type];
 // Topical authority handoff cleanup: same "in prose, high on the page"
@@ -280,7 +278,6 @@ const HUB_BACKLINK_COPY: Partial<Record<string, string>> = {
   event: 'Looking for more upcoming events',
   weekly: "Looking for the rest of what's happening this week",
   alert: 'Looking for more on road conditions and closures',
-  workplace_watch_digest: 'Curious what employees say about other local employers',
 };
 const hubBacklink = clusterStoryRouteKey ? resolveHubBacklink(clusterStoryRouteKey, siteConfig) : null;
 const hubBacklinkLead = HUB_BACKLINK_COPY[story.source_type];
@@ -335,11 +332,6 @@ const additionalImages = story.image_path
       .map((f) => new URL(f, Astro.site ?? siteConfig.siteUrl).href)
   : [];
 
-// Kommentarer bara på Worker Pulse-digester (se WorkerPulseComments.astro-
-// docstringen) -- source_type existerar bara för Moreno Valley-storys, så
-// det här blir aldrig sant på en Brookings-build.
-const isWorkerPulseDigest = story.source_type === 'workplace_watch_digest';
-const comments = isWorkerPulseDigest ? await getWorkerPulseComments(story.slug) : [];
 // 2026-10-02 follow-up: hiding the STRUCTURED rating/trend display (see
 // WorkplaceWatchWidget.astro's own comment) turned out not to be enough --
 // grepping the real built output found the AI-generated theme_summary
@@ -664,7 +656,6 @@ const metaDescriptionText = displayBody.trim() || factsDescription(story, {
 
   <RelatedStories stories={related} />
 
-  {isWorkerPulseDigest && <WorkerPulseComments pageSlug={story.slug} comments={comments} />}
 
   {emitArticleSchema && (
     <script type="application/ld+json" is:inline set:html={JSON.stringify(

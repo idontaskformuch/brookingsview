@@ -152,8 +152,9 @@ export const CONTENT_TRACK_TYPES: SourceType[] = [
  *  one under the same source_type. */
 /** Source types a retired content track (SiteConfig.contentTrackRetired) must never read back: empty for towns that still show the track.
  *  `source_type != ALL(empty array)` is true, so the filter is a no-op there. */
-/** Digest types no town builds any more (owner 3 dec (10)): Home Sales (A2). The Worker answers their /s/ addresses itself. */
-const GONE_DIGEST_TYPES: SourceType[] = ['home_sales_digest'];
+/** Digest types no town builds any more (owner 3 dec (10)): Home Sales (A2) and Worker Pulse (A3). The Worker answers their
+ *  /s/ addresses itself (410, or 301 to /workplace-watch/ in Moreno Valley). */
+const GONE_DIGEST_TYPES: SourceType[] = ['home_sales_digest', 'workplace_watch_digest'];
 const RETIRED_TYPES: SourceType[] = [...(siteConfig.contentTrackRetired ? CONTENT_TRACK_TYPES : []), ...GONE_DIGEST_TYPES];
 
 export function isAiWrittenContent(sourceType: SourceType): boolean {
@@ -169,7 +170,6 @@ export function isAiWrittenContent(sourceType: SourceType): boolean {
 export const CATEGORY_HREFS: Partial<Record<SourceType, string>> = {
   sports_digest: '/sports/',
   university_digest: '/university/',
-  workplace_watch_digest: '/workplace-watch/',
   // Fas 2.3 (breadcrumbs) -- see CATEGORY_LABELS' own comment just above
   // for why these are new here specifically for that purpose. 'alert' is
   // deliberately NOT included: there's no dedicated alerts section page,
@@ -1081,7 +1081,7 @@ export async function getRelatedStories(
  */
 export type RelatedPageType =
   | 'traffic' | 'events' | 'university' | 'workplace_watch'
-  | 'city_hall' | 'jobs' | 'vail_news' | 'closure_watch' | 'new_in_town'
+  | 'city_hall' | 'jobs' | 'closure_watch' | 'new_in_town'
   | 'facilities';
 
 export interface RelatedItem {
@@ -1159,7 +1159,6 @@ const RELATED_PAGE_TYPE_ROUTE_KEY: Partial<Record<RelatedPageType, string>> = {
   workplace_watch: 'workplace-watch',
   city_hall: 'city-hall',
   jobs: 'jobs',
-  vail_news: 'vail-resorts',
   facilities: 'facilities/detail', // only ever called from facilities/[slug].astro
 };
 
@@ -1194,10 +1193,6 @@ async function freshClusterSignal(clusterKey: string, currentPageType: RelatedPa
         ? { href: closure.url || '/events/', title: closure.title || 'School closure alert', kicker: 'School alert', description: closure.district }
         : null;
     }
-    case 'work_and_money': {
-      if (currentPageType === 'workplace_watch') return null;
-      return latestStoryByType('workplace_watch_digest');
-    }
     default:
       return null; // civic, places, local_life -- see doc comment above
   }
@@ -1225,8 +1220,6 @@ function hubRelatedItem(hubRoute: string): RelatedItem | null {
       return { href: '/jackrabbits/', title: 'Jackrabbits', kicker: 'Sports', description: 'Schedule and results.' };
     case 'sports':
       return { href: '/sports/', title: 'Regional sports', kicker: 'Sports', description: "Scores and schedules for the region's pro and minor-league teams." };
-    case 'vail-resorts':
-      return { href: '/vail-resorts/', title: 'Vail Resorts Newsroom', kicker: 'Vail Resorts', description: "Company news from the town's largest employer." };
     default:
       return null;
   }
@@ -1340,17 +1333,8 @@ export async function getRelatedContent(pageType: RelatedPageType): Promise<Rela
   } else if (pageType === 'jobs') {
     if (isMorenoValley) {
       items.push({ href: '/workplace-watch/', title: 'Worker Pulse', kicker: 'Worker Pulse', description: 'Employer review trends for Moreno Valley.' });
-      const digest = await latestStoryByType('workplace_watch_digest');
-      if (digest) items.push(digest);
     }
     if (gameItem) items.push(gameItem);
-  } else if (pageType === 'vail_news') {
-    // Broomfield-only, same as the page itself -- links to the OTHER things
-    // a Vail Resorts employee/investor/local reader would plausibly want
-    // next, not a generic "more sections" grab-bag.
-    items.push({ href: '/workplace-watch/', title: 'Worker Pulse', kicker: 'Worker Pulse', description: "Review-trend digests for Broomfield's major employers, including Vail Resorts." });
-    items.push({ href: '/jobs/', title: 'Jobs', kicker: 'Jobs', description: 'Recent listings in and near Broomfield.' });
-    if (siteConfig.trafficSource) items.push({ href: '/traffic/', title: 'Traffic', kicker: 'Traffic', description: 'Current road incidents and closures.' });
   } else if (pageType === 'facilities') {
     items.push({ href: '/events/free/', title: 'Free things to do', kicker: 'Free', description: 'Always-free facilities and free events, in one place.' });
     items.push({ href: '/facilities/', title: 'Venues & facilities', kicker: 'Facilities', description: 'Every park, library and civic building we track.' });
@@ -2955,49 +2939,6 @@ export async function getEmployerJobStats(): Promise<EmployerJobStats[]> {
     postings_now: row.posting_count === null ? null : Number(row.posting_count),
     postings_change: row.postings_change === null ? null : Number(row.postings_change),
   }));
-}
-
-/**
- * Vail Resorts corporate newsroom feed -- Broomfield only (/vail-resorts).
- * See db/migrations/029_vail_news.sql and
- * scrapers/parsers/vail_news_v1.py -- a mirrored feed of the company's own
- * newsroom, NOT hyperlocal Broomfield reporting (Vail Resorts is
- * Broomfield's HQ employer-brand, hence the section existing at all).
- *
- * published_label formatted via to_char() IN THE QUERY, not new Date() in
- * frontend code -- published_at is a plain calendar DATE, and neon's driver
- * anchors DATE columns to the BUILD MACHINE's local timezone, which has
- * already produced wrong month/day labels elsewhere on this site (see
- * getLatestEmployerRatings' comment just above for the exact bug).
- *
- * is_translation=false is filtered here, in SQL, not in the .astro page --
- * so every caller (the page itself, the front-page widget) gets the same
- * "never show a detected Spanish duplicate" guarantee for free, with no
- * risk of one caller forgetting the filter.
- */
-export interface VailNewsItem {
-  external_url: string;
-  title: string;
-  published_label: string;
-  categories: string[];
-  teaser: string | null;
-  image_url: string | null;
-}
-
-export async function getVailNews(limit = 30): Promise<VailNewsItem[]> {
-  return (await sql`
-    SELECT external_url, title, categories, teaser, image_url,
-           to_char(published_at, 'FMMonth DD, YYYY') AS published_label
-      FROM vail_news
-     WHERE town_id = ${TOWN_ID} AND is_translation = false
-     ORDER BY published_at DESC
-     LIMIT ${limit}
-  `) as VailNewsItem[];
-}
-
-export async function getLatestVailNewsItem(): Promise<VailNewsItem | null> {
-  const rows = await getVailNews(1);
-  return rows[0] ?? null;
 }
 
 /**

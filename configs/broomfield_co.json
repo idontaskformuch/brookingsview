@@ -434,7 +434,8 @@
     },
     "workplace_watch": {
       "type": "search_summary",
-      "enabled": true,
+      "enabled": false,
+      "_retired": "Owner 2026-12-03 (10), A3: /workplace-watch/ and its digests answer 410 in Broomfield; the cron was stopped 3 dec.",
       "provider": "brave_search",
       "local_dir": "data/employers/broomfield_co",
       "loader": "scripts/seed_employers.py",
