@@ -14,13 +14,19 @@ export function townWeekday(now: Date, tz: string): number {
 
 export type RowState = { state: 'open' | 'opens' | 'closed'; text: string } | null;
 
-/** The short status said under a place's name; null when the rows do not tell (nothing is shown). */
-export function rowState(rows: PlaceHoursRow[], now: Date, tz: string, gb: boolean, coords: { lat: number; lon: number } | null): RowState {
-  const s = computePlaceOpenStatus(rows, [], now, tz, gb, coords);
+/** The status said under a place's name; null when the rows do not tell (nothing is shown). Closed says the next opening (owner
+ *  3 Dec): "Closed · opens 1pm" later today, "Closed · opens Thu 9:30am" on another day, plain "Closed" when nothing opens within
+ *  the week. The time is always "9:30am" / "12pm" (one clock in every town). */
+export function rowState(rows: PlaceHoursRow[], now: Date, tz: string, coords: { lat: number; lon: number } | null): RowState {
+  const s = computePlaceOpenStatus(rows, [], now, tz, true, coords);
   if (!s.known) return null;
   if (s.isOpen) return { state: 'open', text: 'Open now' };
-  if (s.opensAt && s.opensLabel === 'today') return { state: 'opens', text: `Opens ${s.opensAt}` };
-  return { state: 'closed', text: 'Closed' };
+  if (!s.opensAt) return { state: 'closed', text: 'Closed' };
+  if (s.opensLabel === 'today') return { state: 'opens', text: `Closed · opens ${s.opensAt}` };
+  const day = s.opensLabel === 'tomorrow'
+    ? new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: tz }).format(new Date(now.getTime() + 86_400_000))
+    : s.opensLabel.slice(0, 3);
+  return { state: 'closed', text: `Closed · opens ${day} ${s.opensAt}` };
 }
 
 export interface DigestRow { label: string; count: number; open: boolean | null; closedToday: boolean }
@@ -45,11 +51,10 @@ export function digestText(rows: DigestRow[]): string {
 }
 
 /** Fills every [data-fwm] matrix on the page and its group's [data-fwm-digest]. */
-export function applyFacilitiesWeek(doc: Document, now: Date, scroll = false): void {
+export function applyFacilitiesWeek(doc: Document, now: Date): void {
   doc.querySelectorAll<HTMLElement>('[data-fwm]').forEach((root) => {
     const tz = root.dataset.tz;
     if (!tz) return;
-    const gb = root.dataset.gb === '1';
     let coords: { lat: number; lon: number } | null = null;
     try { coords = root.dataset.sun ? JSON.parse(root.dataset.sun) : null; } catch { coords = null; }
     const wd = String(townWeekday(now, tz));
@@ -60,7 +65,7 @@ export function applyFacilitiesWeek(doc: Document, now: Date, scroll = false): v
     root.querySelectorAll<HTMLElement>('[data-fwm-row]').forEach((tr) => {
       let rows: PlaceHoursRow[] = [];
       try { rows = JSON.parse(tr.dataset.hours || '[]'); } catch { rows = []; }
-      const st = rowState(rows, now, tz, gb, coords);
+      const st = rowState(rows, now, tz, coords);
       const slot = tr.querySelector<HTMLElement>('[data-fwm-status]');
       const pill = slot?.querySelector<HTMLElement>('.ui-pill');
       if (slot && pill) {
@@ -70,10 +75,9 @@ export function applyFacilitiesWeek(doc: Document, now: Date, scroll = false): v
         pill.classList.toggle('ui-pill--neutral', st?.state !== 'open');
         slot.hidden = !st;
       }
-      const todayCell = tr.querySelector<HTMLElement>(`td[data-dow="${wd}"]`);
       digest.push({
         label: tr.dataset.label ?? '', count: Number(tr.dataset.count) || 1,
-        open: st ? st.state === 'open' : null, closedToday: todayCell?.dataset.cell === 'closed',
+        open: st ? st.state === 'open' : null, closedToday: (tr.dataset.closedDays ?? '').split(',').includes(wd),
       });
     });
 
@@ -85,12 +89,5 @@ export function applyFacilitiesWeek(doc: Document, now: Date, scroll = false): v
       line.hidden = text === '';
     }
 
-    // On a phone the week scrolls sideways: bring today's column into view once, beside the sticky names.
-    if (scroll) {
-      const box = root.querySelector<HTMLElement>('[data-fwm-scroll]');
-      const th = root.querySelector<HTMLElement>(`thead th[data-dow="${wd}"]`);
-      const corner = root.querySelector<HTMLElement>('thead th:first-child');
-      if (box && th && corner && th.offsetLeft + th.offsetWidth > box.clientWidth) box.scrollLeft = th.offsetLeft - corner.offsetWidth;
-    }
   });
 }

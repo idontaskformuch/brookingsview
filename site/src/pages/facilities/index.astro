@@ -23,7 +23,6 @@ import { siteConfig } from '../../lib/site-config';
 import { isSectionBuilt } from '../../lib/sections';
 import { metaDescription } from '../../lib/meta-description';
 if (!isSectionBuilt('facilities', siteConfig)) return Astro.redirect('/', 302);
-import { forCountry } from '../../lib/country-profile';
 import { buildBreadcrumbJsonLd, type BreadcrumbEntry } from '../../lib/article-jsonld';
 import { resolvePageMeta } from '../../lib/page-meta';
 import { resolveHubNavItems } from '../../lib/clusters';
@@ -111,7 +110,7 @@ const groupFor = (cat: string) => {
   const blocks = matrixRows.filter((r) => r.members.length > 0).map((r) => {
     const first = bySlug.get(r.members[0])!;
     const line = weeklyHoursLine(hoursById.get(first.id)!.rows);
-    return { heading: [r.label, line, r.note].filter(Boolean).join(' · '), items: r.members.map((s) => item(bySlug.get(s)!)) };
+    return { heading: [`${r.count} places`, line, r.note].filter(Boolean).join(' · '), items: r.members.map((s) => item(bySlug.get(s)!)) };
   });
   const rest = places.filter((f) => !inMatrixSlugs.has(f.slug)).map(item);
   if (rest.length > 0) blocks.push({ heading: matrixRows.length > 0 ? 'Not in the table above' : '', items: rest });
@@ -145,7 +144,6 @@ const breadcrumbTrail: BreadcrumbEntry[] = [
         {g.matrixRows.length > 0 && <p class="fac-digest" data-fwm-digest hidden></p>}
         {g.matrixRows.length > 0 && (
           <WeekMatrix rows={g.matrixRows} id={`week-${cat}`} label={groupLabel(cat)} tz={siteConfig.timezone}
-            gb={forCountry(siteConfig.country, false, true)}
             sun={JSON.stringify(siteConfig.townCenter)} />
         )}
         {g.blocks.map((b) => (
@@ -178,7 +176,7 @@ const breadcrumbTrail: BreadcrumbEntry[] = [
   <script>
     // Today's column, "Open now" and the group digests: counted here with a fresh "now", never baked in at build, and again every minute.
     import { applyFacilitiesWeek } from '../../lib/client/facilities-week';
-    applyFacilitiesWeek(document, new Date(), true);
+    applyFacilitiesWeek(document, new Date());
     setInterval(() => applyFacilitiesWeek(document, new Date()), 60_000);
   </script>
   <AboutThisPage slot="about">

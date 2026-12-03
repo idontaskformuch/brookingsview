@@ -80,13 +80,17 @@ Komponenter i site/src/components/holiday/, data som rena funktioner i lib/holid
   Nearby-block (lib/evening-rows.ts eveningRow/isNearbyEntry); "Up next"-listan borttagen (dubblerade kvällens rader). Nearby-blockets
   stil global i DayGroup (.nearby-block). Rader i blocket säger orten en gång (day-digest withoutNearbyWord).
 - **Utrullning c (order 2 dec): /facilities/ veckomatris**, alla städer: components/facilities/WeekMatrix.astro + lib/facilities-week.ts.
-  Per grupp: SectionRule, digest-rad, matris (ställen med strukturerade tider, Mon–Sun, riktig `<table>`, sticky första kolumn), sedan
-  kompakt lista. Cell = ett fönster per rad (delade tider två rader), "Closed" (källans stängda dag, ikon) eller "–" (okänt, aldrig
-  stängt), max MAX_CELL. >= `MERGE_MIN` = 3 ställen med exakt samma vecka (celler + not + statusrader, utan place_id) = en rad "N places";
-  ställena listas under matrisen i ett block med rubrik "19 places · Daily sunrise–11pm". Ställen utan strukturerade tider: listan
-  "Not in the table above" med källans text (hours_text) eller länk (hours-link-only), aldrig i matrisen. Webbläsaren
-  (lib/client/facilities-week.ts, varje minut): dagens kolumn (stadens veckodag, skrollas fram på mobil), "Open now"/"Opens 1pm"/"Closed"
-  per rad, digest "6 open now · Gorbals Library closed today" (räknar ställen; max 3 namn + "+N more"; ingen digest under 2 ställen).
+  Per grupp: SectionRule, digest-rad, matris, sedan kompakt lista. Matrisen (justerad 3 dec): Mon–Sun, riktig `<table>`, hela veckan
+  i 375 px utan sidscroll: varje ställe = egen tbody, namnet (+ not + status) på en rad över veckan, dagarna under. Cellernas klocka
+  `cellClock` överallt: "9:30a", "8p", "12a" (midnatt), "12p" (middag), "Sunrise", fönstret på två rader ("9:30a" / "–8p"); nyckel
+  under matrisen "a = am · p = pm". Samma fönster alla dagar = en cell över veckan "Daily · Sunrise–11pm" (full klocka). "Closed" =
+  ikon, "–" = okänt (aldrig stängt). Radläge i stället för matris (`showAsMatrix`) när gruppen har en rad eller alla rader är Daily:
+  en rad per ställe med namn, tid ("Daily · …" eller veckoraden) och status. >= `MERGE_MIN` = 3 ställen med exakt samma vecka (celler +
+  not + statusrader, utan place_id) = en rad med tre namn + "+N" (`memberLabel`; gemensamt slutord som "Park" tas bort bara om alla
+  visade namn har det och inget då slutar på bindeord); ställena listas under i ett block "19 places · Daily sunrise–11pm". Ställen
+  utan strukturerade tider: "Not in the table above" med källans text eller länk. Webbläsaren (lib/client/facilities-week.ts, varje
+  minut): dagens kolumn, status "Open now" / "Closed · opens 1pm" / "Closed · opens Thu 9:30am" / "Closed", digest "6 open now ·
+  Gorbals Library closed today" (räknar ställen, stängt i dag från radens data-closed-days; max 3 namn + "+N more"; ingen under 2).
   Tester: lib/facilities-week.test.ts (riktiga rader 2 dec).
 - **Kvällsgrupperna** (evening-items eveningGroup): categorize först, sedan delas kategorin i kvällsgrupper (music -> Live music/Clubs &
   late, nightlife -> Quiz/Clubs/Live music/Comedy & shows, arts -> Film/Theatre/Comedy & shows; food/civic/utställning: ingen grupp).
