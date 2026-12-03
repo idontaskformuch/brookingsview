@@ -24,6 +24,8 @@ jobs:
       ALERT_WEBHOOK:      ${{ secrets.ALERT_WEBHOOK }}
       ALERT_AFTER_FAILURES: "3"
     steps:
+      - name: Start time (run time per run in the verify-outcome artifact; SPEC Fas 5 2d)
+        run: echo "RUN_T0=$(date +%s)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
@@ -93,14 +95,6 @@ jobs:
           # new build-log warning for making that failure mode visible).
           TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
         run: bash ../scripts/build_verify.sh broomfield_co
-      - name: Keep the build-check outcome (green-after-rebuild counts as a flake)
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: verify-outcome-broomfield_co-${{ github.run_id }}
-          path: ${{ runner.temp }}/verify-outcome.jsonl
-          if-no-files-found: ignore
-          retention-days: 90
       - name: Deploy to Cloudflare Workers (Broomfield)
         if: steps.changed.outputs.changed == 'true'
         working-directory: site
@@ -135,3 +129,21 @@ jobs:
         run: |
           sleep 10
           python -m scripts.check_deployed_content --config configs/broomfield_co.json
+      # SPEC Fas 5 2b + 2d (owner 3 dec (6)): red twice -> ONE alert via ALERT_WEBHOOK (alert_state: new / daily reminder / resolved on the
+      # next green build), and one "kind":"run" line (run time, built, outcome) in the outcome file. Always exits 0.
+      - name: Build-check alert + run measurement
+        if: always()
+        env:
+          BUILT: ${{ steps.changed.outputs.changed }}
+          JOB_STATUS: ${{ job.status }}
+        run: >-
+          python -m scripts.verify_run_report --town broomfield_co --workflow broomfield-scrape
+          --outcome-file "$RUNNER_TEMP/verify-outcome.jsonl" --built "${BUILT:-false}" --job-status "$JOB_STATUS"
+      - name: Keep the build-check outcome and the run line (green-after-rebuild counts as a flake)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-outcome-broomfield_co-${{ github.run_id }}
+          path: ${{ runner.temp }}/verify-outcome.jsonl
+          if-no-files-found: ignore
+          retention-days: 90
