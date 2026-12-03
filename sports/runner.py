@@ -5,6 +5,7 @@ one failing source never stops the others. Writes go through the caller's cursor
 """
 from __future__ import annotations
 
+import re
 from datetime import datetime, timezone
 
 from sports import adapters, store, withdraw
@@ -30,8 +31,30 @@ def read_source(town_id: str, source: dict, *, http: PoliteHttp | None = None, l
     return adapters.get(source["adapter"])(params)
 
 
-def run_source(cur, town_id: str, source: dict, *, http: PoliteHttp | None = None) -> str:
-    """Returns 'ok', 'skipped' or 'error'."""
+REASON_LIMIT = 300
+_QUERY = re.compile(r"(https?://[^\s?#]+)[?#]\S*")
+_SECRET = re.compile(r"(?i)\b(api[_-]?token|access[_-]?token|token|api[_-]?key|key|secret|password|authorization)(\s*[=:]\s*)\S+")
+
+
+def safe_reason(text: str, limit: int = REASON_LIMIT) -> str:
+    """The text of an error or skip as it may appear in a log and the run summary (owner 2026-12-03 (4), C3): no query string on any
+    URL (a token can ride there), no `token=`/`key:`-style value, one line, at most `limit` characters (never a whole response body).
+    The full text still goes to sport_sources_health as before. Pure."""
+    t = _SECRET.sub(lambda m: f"{m.group(1)}{m.group(2)}…", _QUERY.sub(r"\1?…", text))
+    t = " ".join(t.split())
+    return t if len(t) <= limit else t[:limit] + "…"
+
+
+def _note(notes: list | None, sid: str, status: str, reason: str) -> None:
+    """Prints the source's outcome line and keeps it for the run summary (main)."""
+    line = f"{sid}: {status}: {safe_reason(reason)}"
+    print(f"    [sports:{sid}] {status}: {safe_reason(reason)}")
+    if notes is not None:
+        notes.append((status, line))
+
+
+def run_source(cur, town_id: str, source: dict, *, http: PoliteHttp | None = None, notes: list | None = None) -> str:
+    """Returns 'ok', 'skipped' or 'error'. The reason of a skip or an error is printed (and added to `notes`), cleaned by safe_reason."""
     sid = source_id(source)
     try:
         rows = read_source(town_id, source, http=http, log=lambda line: print(f"    [sports:{sid}] {line}"))
@@ -48,9 +71,11 @@ def run_source(cur, town_id: str, source: dict, *, http: PoliteHttp | None = Non
     except SourceSkipped as exc:
         store.record_health(cur, town_id, sid, error=f"skipped: {exc}")
         store.record_skip(cur, town_id, sid, str(exc))  # its own columns: a later clean run does not wipe the reason
+        _note(notes, sid, "skipped", str(exc))
         return "skipped"
     except Exception as exc:
         store.record_health(cur, town_id, sid, error=f"{type(exc).__name__}: {exc}")
+        _note(notes, sid, "error", f"{type(exc).__name__}: {exc}")
         return "error"
     if decision.withdraw:
         print(f"    [sports:{sid}] withdrew {len(decision.withdraw)} upcoming game(s) the source no longer lists")
@@ -60,13 +85,34 @@ def run_source(cur, town_id: str, source: dict, *, http: PoliteHttp | None = Non
     return "ok"
 
 
-def run_town(cur, cfg: dict, *, http_factory=None) -> dict[str, str]:
+def run_town(cur, cfg: dict, *, http_factory=None, notes: list | None = None) -> dict[str, str]:
     block = cfg.get("sports") or {}
     if not (block.get("enabled") or block.get("collect")):  # `collect` = gather into sport_events; `enabled` = also show it on the site
         return {}
     store.sync_programs(cur, cfg["town_id"], block)
-    return {source_id(s): run_source(cur, cfg["town_id"], s, http=http_factory(s) if http_factory else None)
+    return {source_id(s): run_source(cur, cfg["town_id"], s, http=http_factory(s) if http_factory else None, notes=notes)
             for s in block.get("sources") or []}
+
+
+def exit_code(outcome: dict[str, str]) -> int:
+    """Owner 2026-12-03 (4), C1: red only for an error. A source that was only skipped (robots.txt unreadable, a refusal, a delay over
+    the cap) is a warning: the run stays green and freshness-check raises it if the skip lasts past the sport limit. No sources at all
+    (a town with sports off) stays red, as before. Pure."""
+    return 0 if outcome and all(v in ("ok", "skipped") for v in outcome.values()) else 1
+
+
+def write_summary(town: str, outcome: dict[str, str], notes: list, env=None) -> None:
+    """GitHub annotations (::warning for a skip, ::error for an error) and one line per source in the run summary."""
+    import os
+    env = env if env is not None else os.environ
+    for status, line in notes:
+        print(f"::{'warning' if status == 'skipped' else 'error'} title=sport source {status}::{line}")
+    path = env.get("GITHUB_STEP_SUMMARY")
+    if path:
+        with open(path, "a", encoding="utf-8") as fh:
+            fh.write(f"### sports {town}\n")
+            fh.writelines(f"- {line}\n" for _, line in notes)
+            fh.writelines(f"- {sid}: ok\n" for sid, v in outcome.items() if v == "ok")
 
 
 def _describe(e: NormalizedEvent) -> str:
@@ -127,12 +173,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.dry_run:
         outcome = dry_run_town(cfg)
         print(json.dumps(outcome, indent=1))
-        return 0 if outcome and all(v == "ok" for v in outcome.values()) else 1
+        return exit_code(outcome)
     declare_action("sports_runner")
+    notes: list = []
     with get_conn() as conn, conn.cursor() as cur:
-        outcome = run_town(cur, cfg)
+        outcome = run_town(cur, cfg, notes=notes)
     print(json.dumps(outcome, indent=1))
-    return 0 if outcome and all(v == "ok" for v in outcome.values()) else 1
+    write_summary(args.town, outcome, notes)
+    return exit_code(outcome)
 
 
 if __name__ == "__main__":
