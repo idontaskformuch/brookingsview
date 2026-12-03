@@ -120,7 +120,6 @@ const dateline = now.toLocaleDateString(countryProfile(siteConfig.country).local
   timeZone: siteConfig.timezone,
 });
 
-const isMorenoValley = siteConfig.townId === 'moreno_valley_ca';
 // The section list (route, label, per-town gating) lives in lib/nav-sections.ts -- one registry for the
 // header (SectionNav / legacy two-tier nav) and the footer below. Notes that used to sit on individual
 // entries here: Phase 8 Month/Sports are moreno_valley_ca only (config/clusters.ts ROUTE_AVAILABILITY);
@@ -184,8 +183,8 @@ const footerGroups = FOOTER_GROUPS
 //       This exact <link> line is identical on every page, in every town, so
 //       tuning a color later only ever changes this file's content, never any
 //       page's HTML.
-// [at: <script is:inline data-adsense-client="ca-pub-9173970727436631">]
-//   AdSense site-level script, Moreno Valley only for now. Deliberately NOT
+// [at: <script is:inline data-adsense-client={siteConfig.ads.client}>]
+//   AdSense site-level script, only where siteConfig.ads.enabled (owner 3 dec (10), C: off in all four towns). Deliberately NOT
 //        a raw <script async src="...adsbygoogle.js?client=..."> tag -- that
 //        would load Google's ad script on every pageview regardless of cookie
 //        consent, contradicting both /cookies.astro's current "no tracking or
@@ -194,12 +193,7 @@ const footerGroups = FOOTER_GROUPS
 //        This mirrors that same pattern instead: only fires after a visitor has
 //        actively accepted cookies (see CookieBanner.astro), and shares AdSlot's
 //        window.__bvAdsLoaded guard so the two never double-inject the script if
-//        a page ends up using both. Client ID is hardcoded here rather than
-//        routed through PUBLIC_ADSENSE_CLIENT (which AdSlot.astro reads and
-//        which is currently unset) -- this is the account-level/site-
-//        verification script, a separate concern from individual AdSlot ad
-//        units, and unlike those this was handed over as a specific, already-
-//        live client ID meant to go out now.
+//        a page ends up using both. The client id is siteConfig.ads.client, the same one AdSlot uses.
 // [at: <script is:inline data-ga4-id={siteConfig.ga4MeasurementId}>]
 //   GA4 (gtag.js) -- Mediavine Journey verification (2026-10-08).
 //        Per-town measurement ID lives ONLY in site-config.ts
@@ -318,8 +312,8 @@ const footerGroups = FOOTER_GROUPS
   buildOrganizationJsonLd(siteConfig, siblingSiteUrls)
 )} />
 
-{isMorenoValley && (
-  <script is:inline data-adsense-client="ca-pub-9173970727436631">
+{siteConfig.ads.enabled && siteConfig.ads.client && (
+  <script is:inline data-adsense-client={siteConfig.ads.client}>
     (function () {
       var CLIENT = document.currentScript.dataset.adsenseClient;
       function load() {

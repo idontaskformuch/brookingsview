@@ -74,10 +74,12 @@ const webPageJsonLd = {
     discretion. See <a href="/privacy/">privacy</a> for how that data is
     handled.</p>
 
+    {siteConfig.ads.enabled && (<>
     <h2>Advertising</h2>
     <p>This site may show advertising, including through Google AdSense.
     Ads are always distinguishable from editorial content{isSectionBuilt('advertising', siteConfig)
       ? <> — see our <a href="/advertising/">advertising policy</a>.</> : '.'}</p>
+    </>)}
 
     <h2>Links to other sites</h2>
     <p>News and listing summaries link to their original public source. We

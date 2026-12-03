@@ -3,18 +3,19 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { siteConfig } from '../lib/site-config';
 import { metaDescription } from '../lib/meta-description';
 import CookiesGb from '../components/legal/gb/CookiesBody.astro';
+import { gaCookieNames } from '../lib/ga-cookies';
 ---
 <BaseLayout title={`Cookies — ${siteConfig.siteName}`} description={metaDescription('cookies', siteConfig)}>
   {siteConfig.country === 'gb' ? <CookiesGb /> : (
   <article class="prose">
     <h1>Cookies</h1>
-    <p><em>Last updated October 2026.</em></p>
+    <p><em>Last updated December 2026.</em></p>
 
     <p>Cloudflare, our hosting provider, may use a small number of strictly
     necessary cookies to keep the site secure and running smoothly; these
     aren't used to track you across other sites.</p>
 
-    <p>This site may show advertising served by Google AdSense. If it does,
+    {siteConfig.ads.enabled && <p>This site may show advertising served by Google AdSense. If it does,
     Google and its advertising partners use cookies to serve ads based on a
     visitor's prior visits to this site or others, and to measure ad
     performance. Ads only load after you accept cookies through the banner
@@ -23,16 +24,11 @@ import CookiesGb from '../components/legal/gb/CookiesBody.astro';
     or opt out of personalized advertising directly through
     <a href="https://adssettings.google.com/" rel="noopener">Google's Ad
     Settings</a> or <a href="https://www.aboutads.info/choices/" rel="noopener">aboutads.info</a>,
-    independent of the banner here.</p>
+    independent of the banner here.</p>}
 
-    <p>This site may also use Google Analytics to measure how many people
-    visit and which pages they read. Unlike the advertising above, it runs
-    by default from your first page view, before the banner is answered —
-    declining there turns it off for the rest of your visit, though the
-    page view that was already loading when you decline may still be
-    counted. This is separate from the strictly-necessary Cloudflare
-    cookies mentioned above, which aren't affected by this choice either
-    way.</p>
+    {siteConfig.ga4MeasurementId && <p>This site uses Google Analytics to count visits and see which pages are read. It loads
+    on your first page view. If you press Decline, it stops for the rest of your visit. It sets the cookies
+    {gaCookieNames(siteConfig.ga4MeasurementId)}.</p>}
 
     <p>Your choice is remembered in your browser only (via local storage),
     not sent to us or stored on our servers. <button type="button" id="cookie-reset" class="linklike">Change cookie settings</button></p>

@@ -435,6 +435,11 @@ export interface SiteConfig {
    *  enabling a window for a page type is a deliberate, reviewed, one-line
    *  change per type per town, never a default. */
   renderWindow: RenderWindow;
+  /** Ads (owner 3 dec (10), C): the ONE switch for the AdSense loader (BaseLayout), ad units (AdSlot), /ads.txt, the cookie
+   *  banner's wording and the advertising sections of /privacy/, /cookies/ and /terms/. `client` is the AdSense client id
+   *  (ca-pub-...), needed only when enabled. The build fails when ad code is in dist/ while this is off
+   *  (lib/ad-code-check.mjs, run from astro.config.mjs; ADS_ENABLED_TOWNS there mirrors this, ads.test.ts checks). */
+  ads: { enabled: boolean; client?: string };
 }
 
 /** See SiteConfig.renderWindow's own doc comment. Each key names a page
@@ -459,6 +464,7 @@ const CITIES: Record<string, SiteConfig> = {
     disabledSections: ['reviews', 'recipes', 'editorials', 'columns'],
     eveningLayer: { mode: 'never', maxMiles: 75, includeTicketmasterSports: false, cards: { regions: {}, hidePrice: true, cityLabels: true } },
     renderWindow: NO_RENDER_WINDOW,
+    ads: { enabled: false },
     // Spec example + the sections it left out (This week, What's On, Closure Watch are enabled here and
     // must be in a group; phase 2 merges them later).
     nav: {
@@ -585,6 +591,7 @@ const CITIES: Record<string, SiteConfig> = {
     },
     // Home sales retired (owner 3 dec (10), A2): no parcel pages, so no render window.
     renderWindow: NO_RENDER_WINDOW,
+    ads: { enabled: false },
     hasHeatAdvisory: true,
     stateName: 'California',
     stateAbbr: 'CA',
@@ -730,6 +737,7 @@ const CITIES: Record<string, SiteConfig> = {
     // noindex) left the nav too (owner B3, 2026-11-11). Worker Pulse and /vail-resorts/ are gone here (owner 3 dec (10), A3: 410).
     quietSections: ['events', 'jobs'],
     renderWindow: NO_RENDER_WINDOW,
+    ads: { enabled: false },
     stateName: 'Colorado',
     stateAbbr: 'CO',
     hasPlaces: true,
@@ -851,6 +859,7 @@ const CITIES: Record<string, SiteConfig> = {
     ticketmaster: { enabled: true, latitude: 55.8642, longitude: -4.2518, radiusMiles: 15, marqueeSize: 6 },
     navLabels: { cityhall: 'Council' },
     renderWindow: NO_RENDER_WINDOW,
+    ads: { enabled: false },
     region: 'Scotland',
     townCenter: { lat: 55.8642, lon: -4.2518 },
     // Glasgow Life is a town-wide events source (configs/glasgow.json), so "Tonight" may say 0 (audit decision 1, 2026-11-16).

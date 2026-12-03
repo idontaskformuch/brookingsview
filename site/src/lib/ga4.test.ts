@@ -23,8 +23,10 @@ describe('ga4GuardProblem', () => {
 
 describe('gb legal texts match what the site does (owner 2026-11-24)', () => {
   const privacyGb = readFileSync(new URL('../components/legal/gb/PrivacyBody.astro', import.meta.url), 'utf8');
-  it('cookies page: Cloudflare is cookie-free, GA4 only after Accept, change via Cookie settings, the _ga cookies named', () => {
-    expect(cookiesGb).toContain('It is cookie-free');
+  // Owner 3 dec (10), C: the Cloudflare Web Analytics sentences are gone (no beacon in the live HTML of any town).
+  it('cookies page: no Cloudflare Web Analytics, GA4 only after Accept, change via Cookie settings, the _ga cookies named', () => {
+    expect(cookiesGb).not.toContain('Cloudflare Web Analytics');
+    expect(privacyGb).not.toContain('Cloudflare Web Analytics');
     expect(cookiesGb).toContain('switched off until you press <strong>Accept</strong>');
     expect(cookiesGb).toContain('data-cookie-settings>Cookie settings</button>');
     expect(cookiesGb).toContain('<code>_ga</code>');

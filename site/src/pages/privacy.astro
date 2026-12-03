@@ -3,12 +3,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { siteConfig } from '../lib/site-config';
 import { metaDescription } from '../lib/meta-description';
 import PrivacyGb from '../components/legal/gb/PrivacyBody.astro';
+import { gaCookieNames } from '../lib/ga-cookies';
 ---
 <BaseLayout title={`Privacy — ${siteConfig.siteName}`} description={metaDescription('privacy', siteConfig)}>
   {siteConfig.country === 'gb' ? <PrivacyGb /> : (
   <article class="prose">
     <h1>Privacy</h1>
-    <p><em>Last updated October 2026.</em></p>
+    <p><em>Last updated December 2026.</em></p>
 
     <p>{siteConfig.siteName} is a simple, static website. There are no user accounts
     or logins.</p>
@@ -29,17 +30,18 @@ import PrivacyGb from '../components/legal/gb/PrivacyBody.astro';
     anything else about you, and isn't shared with anyone.</p>
     </>)}
 
+    {siteConfig.ads.enabled && (<>
     <h2>Advertising</h2>
     <p>This site may show advertising served by Google AdSense, gated behind
     the cookie banner — see the <a href="/cookies/">cookies page</a> for
     exactly what that involves and how to opt out of personalized ads.</p>
+    </>)}
 
+    {siteConfig.ga4MeasurementId && (<>
     <h2>Analytics</h2>
-    <p>This site may use Google Analytics to understand how many people
-    read it and which pages they visit. Unlike the advertising above, it
-    runs by default from your first page view — declining in the cookie
-    banner turns it off for the rest of your visit. See the
-    <a href="/cookies/">cookies page</a> for exactly how.</p>
+    <p>This site uses Google Analytics to count visits and see which pages are read. It loads on your first page view. If
+    you press Decline, it stops for the rest of your visit. It sets the cookies {gaCookieNames(siteConfig.ga4MeasurementId)}.</p>
+    </>)}
 
     <h2>If you email us or use the contact form</h2>
     <p>We use your email address only to respond to you. We don't add it to a

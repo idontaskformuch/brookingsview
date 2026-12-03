@@ -16,6 +16,11 @@
       "born_from": "Policy audit 2026-12-03, owner order 3 dec (10) B: /editorial-policy/ was one hand-written page for all four towns; it named Brookings, Moreno Valley and Broomfield on every site (Glasgow too) and said 'nothing here tells you when to buy or sell a home' (Home Sales, retired), with no list of sections and no build check. Now the sections come from the nav registry, the sources from about-sources, and site/src/lib/editorial-policy.ts throws on load (every build of every town) when a rule names another town or a retired section or links a section the town does not build. Regression fixture: site/src/lib/editorial-policy.test.ts 'fails on the old text' (the old sentences added to Glasgow's rules produce the three problems).",
       "what": "the editorial policy names another town, a retired section, or a section the town does not build, or lists no section or no source (site/src/lib/editorial-policy.ts on load, so the build fails; vitest editorial-policy.test.ts)"
     },
+    "build.ad-code-off": {
+      "severity": "hard",
+      "born_from": "Policy audit 2026-12-03, owner order 3 dec (10) C: Moreno Valley loaded adsbygoogle.js (client ca-pub-9173970727436631 hard-coded in BaseLayout) after Accept and served /ads.txt, while /privacy/, /cookies/ and /terms/ in all three US towns said the site 'may show advertising served by Google AdSense' and the US banner spoke only of ads, not of the Google Analytics that runs. Glasgow's pages described Cloudflare Web Analytics, which no live page loads. Now SiteConfig.ads.enabled (false in all four) decides the loader, AdSlot, /ads.txt, the banner text and the advertising sections; the build fails when ad code is in dist/ while it is off. Regression fixture: site/src/lib/ads.test.ts (the old Moreno loader and ads.txt record fail lib/ad-code-check.mjs; a clean build passes; ADS_ENABLED_TOWNS mirrors the configs) + site/src/lib/ga4.test.ts (no Cloudflare Web Analytics in Glasgow's pages).",
+      "what": "ad code (the AdSense loader, an ad unit, or a seller record in /ads.txt) in a town's dist/ while its SiteConfig.ads.enabled is off (lib/ad-code-check.mjs in astro:build:done, so the build fails)"
+    },
     "web.img": {
       "severity": "hard",
       "born_from": "Q0 baseline",

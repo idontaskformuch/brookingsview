@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { statusTokensCss } from './src/lib/status-tokens.mjs';
+import { adCodeProblems } from './src/lib/ad-code-check.mjs';
 import { holidayLastmodEntries } from './src/config/holiday-pages/lastmod.mjs';
 import { countWeekItems, isThinWeek } from './src/lib/week-count.mjs';
 import { MONTH_IN_REVIEW_START, monthsFromStart, monthGate, monthQueryWindow } from './src/lib/month-gate.mjs';
@@ -92,12 +93,14 @@ function eveningIndexable(townId) {
 }
 
 // Local Accent Identity. Mirrors site-config.ts's per-town `brand` field
-// exactly -- same duplication tradeoff as slugifyCategory/
-// slugifyCategory below: site-config.ts reads import.meta.env.SITE_CITY at
+// exactly -- same duplication tradeoff as slugifyCategory
+// below: site-config.ts reads import.meta.env.SITE_CITY at
 // module scope, which isn't available yet when this file evaluates, so it
 // can't be imported directly here. Keep both in sync by hand.
 // Mirrors SiteConfig.noindexSite (site-config.ts): the whole site is noindex and the sitemap is empty.
 const NOINDEX_SITE_TOWNS = new Set([]);
+// Towns with SiteConfig.ads.enabled (owner 3 dec (10), C: none). Mirror by hand; src/lib/ads.test.ts fails if they differ.
+const ADS_ENABLED_TOWNS = new Set([]);
 
 const BRAND_TOKENS = {
   brookings_sd: { accent: '#746311', accentInk: '#473d0a', accentDark: '#a08918', accentInkDark: '#c4a91c' },
@@ -817,9 +820,14 @@ export default defineConfig({
       hooks: {
         'astro:build:done': async ({ dir }) => {
           const root = fileURLToPath(dir);
-          // /ads.txt exists only for a town with a real AdSense publisher id (src/pages/ads.txt.ts serves one for Moreno Valley
-          // only). Everywhere else the route's placeholder body is removed so the host answers a real 404, not a 200 "Not found".
-          if (activeCity !== 'moreno_valley_ca') fs.rmSync(path.join(root, 'ads.txt'), { force: true });
+          // Ads (owner 3 dec (10), C): no ad code in dist/ unless the town's siteConfig.ads.enabled is on (ADS_ENABLED_TOWNS
+          // mirrors it). Checked before the placeholder is removed, so a real seller record in ads.txt also fails the build.
+          const adsOn = ADS_ENABLED_TOWNS.has(activeCity);
+          const adProblems = adCodeProblems(root, adsOn);
+          if (adProblems.length > 0) throw new Error(`[build] ad code while ads.enabled is off for ${activeCity}: ${adProblems.join(', ')}`);
+          // /ads.txt exists only for a town with ads on (src/pages/ads.txt.ts). Everywhere else the route's placeholder body is
+          // removed so the host answers a real 404, not a 200 "Not found".
+          if (!adsOn) fs.rmSync(path.join(root, 'ads.txt'), { force: true });
           // Dated events from a frozen source past its window (lib/frozen-sources.mjs): the Worker 302s these to /events/ instead of
           // the archive 301 (server/pruned-events.ts, owner 2026-11-14). Series are told apart by their path and are not listed.
           fs.writeFileSync(path.join(root, FROZEN_HIDDEN_EVENTS_ASSET),

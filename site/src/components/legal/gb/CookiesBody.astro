@@ -1,6 +1,6 @@
 ---
 /** UK cookies notice (PECR), Glasgow Phase 2. Describes only what the site does today: no cookies
- *  that need consent are set; Cloudflare Web Analytics (cookie-free) is disclosed (owner decision 2026-10-23). With a GA4 id (owner 2026-11-24) the
+ *  that need consent are set (the Cloudflare analytics paragraph is gone, owner 3 dec (10)). With a GA4 id (owner 2026-11-24) the
  *  text says Google Analytics cookies are set only after "Accept" in the banner, and offers "Cookie settings" to change the choice; without one it
  *  says nothing is set. BaseLayout loads GA4 only after opt-in. Not legal advice. */
 import { siteConfig } from '../../../lib/site-config';
@@ -26,10 +26,6 @@ import { siteConfig } from '../../../lib/site-config';
     <p>{siteConfig.siteName} does not set any analytics or advertising cookies, so there is no cookie banner and
     nothing for you to accept or refuse.</p>
   )}
-
-  <p>We use Cloudflare Web Analytics to measure page views and page performance. It is cookie-free and does not
-  track you between sites. Our lawful basis is legitimate interests; see our
-  <a href="/privacy/">privacy notice</a> for details.</p>
 
   <p>Cloudflare, our hosting provider, may use a small number of strictly necessary cookies to keep the site
   secure and running smoothly. These are exempt from the consent requirement in the Privacy and Electronic

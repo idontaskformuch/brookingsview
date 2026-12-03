@@ -1,10 +1,8 @@
 ---
 /**
- * Cookie-samtycke. Gate:ar nu på riktigt -- BaseLayout.astro:s AdSense-
- * skript (Moreno Valley) laddas bara efter window.bvConsent === 'accepted'.
- * Byggdes ursprungligen innan den strikt behövdes (se git-historik för den
- * äldre kommentaren); texten nedan uppdaterad 2026-08-29 för att inte
- * påstå att samtycket "inte styr något än" när det faktiskt redan gör det.
+ * Cookie-samtycke. USA: GA4 laddas vid första sidvisningen och Decline stänger av det (BaseLayout). Annonsskriptet laddas
+ * bara efter Accept och bara där siteConfig.ads.enabled är på (ägaren 3 dec (10), C: av i alla fyra). Texten följer det
+ * fältet: utan annonser nämns bara Google Analytics (ägarens godkända text 3 dec).
  *
  * Ren vanilla JS, inget klientbibliotek -- konsekvent med resten av sajten,
  * som medvetet inte kör tunga ramverk för enkla saker.
@@ -19,11 +17,11 @@ const { optIn = false } = Astro.props;
     {optIn ? (
       <p>We use cookies to see which pages people read. <a href="/cookies/">More</a></p>
     ) : (
-      <p>
-        This site may show ads that use cookies to personalize what you see.
-        Accepting lets those load; declining keeps them off.
-        <a href="/cookies/">Read more</a>
-      </p>
+      siteConfig.ads.enabled ? (
+        <p>We use Google Analytics to see which pages people read, and ads that use cookies. Decline turns both off. <a href="/cookies/">More</a></p>
+      ) : (
+        <p>We use Google Analytics to see which pages people read. Decline turns it off. <a href="/cookies/">More</a></p>
+      )
     )}
     <div class="banner__actions">
       <button type="button" data-consent="declined">Decline</button>
