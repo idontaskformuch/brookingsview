@@ -100,6 +100,33 @@ def test_run_line_for_the_measurement_week(tmp_path, monkeypatch):
     assert vr.last_outcome(f, "broomfield_co")["outcome"] == "green-after-rebuild"
 
 
+def test_broomfield_deploy_alerts_too_under_its_own_key():
+    """Owner 3 dec (7) point 4: same alert on the deploy path, own alert_state key (a green scrape never closes a red deploy)."""
+    text = (ROOT / ".github" / "workflows" / "broomfield-deploy.yml").read_text(encoding="utf-8")
+    i_build = text.index("run: bash ../scripts/build_verify.sh broomfield_co")
+    i_report = text.index("python -m scripts.verify_run_report --town broomfield_co --workflow broomfield-deploy")
+    i_upload = text.index("name: verify-outcome-broomfield_co-${{ github.run_id }}")
+    assert i_build < i_report < i_upload
+    assert "if: always()" in text[text.rindex("- name:", 0, i_report):i_report]
+    assert "ALERT_WEBHOOK: ${{ secrets.ALERT_WEBHOOK }}" in text
+    assert vr.alert_key("broomfield_co", "broomfield-deploy") != vr.alert_key("broomfield_co", "broomfield-scrape")
+
+
+def test_scrape_and_deploy_alerts_do_not_close_each_other(tmp_path):
+    conn = FakeConn()
+    _main(tmp_path, _outcome(tmp_path, "red-twice", "page-css"), conn)  # broomfield-scrape red
+    sent = []
+
+    @contextmanager
+    def factory():
+        yield conn
+
+    vr.main(["--town", "broomfield_co", "--workflow", "broomfield-deploy", "--outcome-file", str(_outcome(tmp_path, "green")),
+             "--built", "true"], env=dict(ENV), conn_factory=factory,
+            send=lambda m, title=None, priority="default": sent.append(m) or True)
+    assert sent == [] and conn.rows[vr.alert_key("broomfield_co", "broomfield-scrape")]["resolved"] is None
+
+
 def test_broomfield_scrape_reports_and_uploads_after_everything_always():
     text = (ROOT / ".github" / "workflows" / "broomfield-scrape.yml").read_text(encoding="utf-8")
     assert text.index('RUN_T0=$(date +%s)') < text.index("uses: actions/checkout")
