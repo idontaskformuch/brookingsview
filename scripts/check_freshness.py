@@ -187,7 +187,7 @@ def sport_warning_finding(town: str, source_id: str, last_error: str | None, sin
     days = (now - since).total_seconds() / 86400
     return {"check": CHECK_ID["sportwarn"], "town": town, "pattern": source_id, "path": f"/{town}/{source_id}",
             "message": f"{source_id}: the same warning has been in sport_sources_health.last_error for {days:.1f} days (limit {SPORT_WARNING_DAYS}): "
-                       f"{last_error[:300]} Part of the schedule is not being read; check the brookingsview sports workflow log."}
+                       f"{last_error[:300]} Part of the schedule is not being read; check the {sport_workflow(town)} workflow log."}
 
 
 def _empty_feeds(text: str | None) -> set[str]:
@@ -314,7 +314,16 @@ def manual_expiry_findings(rows: list[tuple], today: date, skip: set[tuple[str, 
     return out
 
 
-_HINT = {"sport": " Check the brookings-sports workflow run and sport_sources_health.last_error.",
+def sport_workflow(town: str, workflows_dir: Path = ROOT / ".github" / "workflows") -> str:
+    """The workflow that runs this town's sports (the file whose run line is `sports.runner --town <town>`), e.g. glasgow-sports.
+    Owner 2026-12-03 (4), C4: the alert used to name brookings-sports for Glasgow's sources too."""
+    for path in sorted(workflows_dir.glob("*.yml")):
+        if re.search(rf"sports\.runner --town {re.escape(town)}\b", path.read_text(encoding="utf-8")):
+            return path.stem
+    return f"{town} sports (no workflow runs sports.runner --town {town})"
+
+
+_HINT = {"sport": " Check the {workflow} workflow run and sport_sources_health.last_error.",
          "weather": " Check the cron-dispatcher Worker's logs (forecast fetch) and weather_snapshots.",
          "alerts": " Check the cron-dispatcher Worker's logs and dispatcher_heartbeat.last_error.",
          "safety": " Check the cron-dispatcher Worker's logs and dispatcher_heartbeat.last_error."}
@@ -327,7 +336,8 @@ def skip_note(reason: str | None, at: datetime | None) -> str:
 
 def stale_finding(kind: str, town: str, what: str, last: datetime | None, now: datetime, note: str = "") -> dict:
     return {"check": CHECK_ID[kind], "town": town, "pattern": what, "path": f"/{town}/{what}",
-            "message": f"{what}: last success {age_text(last, now)} (limit {LIMIT_HOURS[kind]} h)." + note + _HINT[kind]}
+            "message": f"{what}: last success {age_text(last, now)} (limit {LIMIT_HOURS[kind]} h)." + note
+                       + (_HINT[kind].format(workflow=sport_workflow(town)) if kind == "sport" else _HINT[kind])}
 
 
 def _parse_ts(value: str | None) -> datetime | None:
