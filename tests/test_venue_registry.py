@@ -76,6 +76,15 @@ def test_is_virtual_false_for_physical_venue():
     assert is_virtual("Main Library,25480 Alessandro Blvd, Moreno Valley, CA 92553, USA") is False
 
 
+def test_is_virtual_whole_text_online():
+    """Owner 2026-12-03 (2): BERC's LOCATION "Online" (berc dry run 3 dec, "Veteran Friendly Employer Certification" 16 Dec) is a
+    virtual venue, so publish.py does not queue it for venue review; "online" inside a longer text is not enough."""
+    assert is_virtual("Online") is True
+    assert is_virtual(" online ") is True
+    assert is_virtual("Online Storytime") is False
+    assert is_virtual("Moreno Valley Business & Employment Resource  Center, 12625 Frederick St., Moreno Valley, 92553, United States") is False
+
+
 def test_has_resolved_address_requires_both_fields():
     assert has_resolved_address(MAIN_LIBRARY) is True
     assert has_resolved_address(CITY_HALL_NO_ADDRESS) is False

@@ -3481,11 +3481,15 @@ const VIRTUAL_VENUE_KEYWORDS = [
   'virtual', 'online event', 'zoom', 'webinar', 'livestream', 'webex',
   'google meet', 'microsoft teams', 'teams meeting', 'via video',
 ];
+/** Whole-text matches only; mirrors ai_pipeline/venue_registry.py _VIRTUAL_WHOLE. */
+const VIRTUAL_VENUE_WHOLE: ReadonlySet<string> = new Set(['online']);
 
 /** Same keyword set as ai_pipeline.venue_registry.is_virtual() -- see that
  *  module for why this stays deliberately conservative (a false negative
  *  just falls through to normal venue resolution, never a wrong address). */
 export function isVirtualVenue(...texts: (string | null | undefined)[]): boolean {
+  // A text that is exactly "Online" (BERC's LOCATION for a web event, owner 2026-12-03) is virtual; "online" inside a longer text is not.
+  if (texts.some((t) => t != null && VIRTUAL_VENUE_WHOLE.has(t.replace(/\s+/g, ' ').trim().toLowerCase()))) return true;
   const joined = texts.filter(Boolean).join(' ').toLowerCase();
   return VIRTUAL_VENUE_KEYWORDS.some((kw) => joined.includes(kw));
 }

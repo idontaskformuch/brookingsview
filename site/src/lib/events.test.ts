@@ -10,6 +10,7 @@ import {
 } from './events';
 import { classifyLocalityByCoords } from './town-boundary';
 import type { Story, SdsuEvent, Facility } from './db';
+import { isVirtualVenue } from './db';
 
 function story(overrides: Partial<Story>): Story {
   return {
@@ -726,6 +727,16 @@ describe('classifyEventLocality', () => {
   it('treats a virtual venue as in_town rather than nearby/unknown', () => {
     const item = storyItem(story({ venue_raw: 'Zoom Webinar' }));
     expect(classifyEventLocality(item, facilities, townId, cityName, townCenter)).toEqual({ zone: 'in_town', distanceMiles: null, method: 'default' });
+  });
+
+  // Owner 2026-12-03 (2), point 2: BERC's online events are shown, labelled "Online", never as Nearby. Real row: berc dry run
+  // 2026-12-03, "Veteran Friendly Employer Certification" 2026-12-16 15:30, LOCATION "Online".
+  it('a venue that is exactly "Online" is virtual (in town, its own text "Online" as the place); "online" inside a title is not', () => {
+    const item = storyItem(story({ title: 'Veteran Friendly Employer Certification', venue_raw: 'Online' }));
+    expect(classifyEventLocality(item, facilities, townId, cityName, townCenter)).toEqual({ zone: 'in_town', distanceMiles: null, method: 'default' });
+    expect(isVirtualVenue('Online')).toBe(true);
+    expect(isVirtualVenue(' online ')).toBe(true);
+    expect(isVirtualVenue('Online Storytime')).toBe(false);
   });
 
   // Owner correction, 2026-10-08: an unresolved venue naming a different

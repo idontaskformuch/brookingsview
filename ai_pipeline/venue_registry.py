@@ -40,6 +40,7 @@ _VIRTUAL_KEYWORDS = (
     "virtual", "online event", "zoom", "webinar", "livestream", "webex",
     "google meet", "microsoft teams", "teams meeting", "via video",
 )
+_VIRTUAL_WHOLE = ("online",)   # site/src/lib/db.ts VIRTUAL_VENUE_WHOLE mirrors this
 
 
 def normalize_venue(raw: str | None) -> str | None:
@@ -60,7 +61,11 @@ def is_virtual(*texts: str | None) -> bool:
     virtual-only event. Deliberately keyword-based and conservative -- a
     false negative here just means the event goes through normal venue
     resolution (worst case: queued for review), never a wrong physical
-    address."""
+    address.
+    A text that is exactly one of _VIRTUAL_WHOLE ("Online", the BERC feed's LOCATION for a web event, owner 2026-12-03) is virtual
+    too; "online" as a substring is not (too broad: "Online Storytime" titles, "register online" in bodies)."""
+    if any(t and _WHITESPACE_RE.sub(" ", t).strip().lower() in _VIRTUAL_WHOLE for t in texts):
+        return True
     joined = " ".join(t for t in texts if t).lower()
     return any(kw in joined for kw in _VIRTUAL_KEYWORDS)
 

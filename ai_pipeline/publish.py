@@ -76,7 +76,7 @@ from ai_pipeline import guardrails, meta_only, structured_meta, uk_guardrails
 from ai_pipeline.format_prompt import FormatResult, format_record, TEMPLATERS
 from scrapers.llm_gate import LlmGate
 from scrapers.alerts import send_alert
-from ai_pipeline.venue_registry import load_registry, normalize_venue, queue_for_review, resolve_venue
+from ai_pipeline.venue_registry import is_virtual, load_registry, normalize_venue, queue_for_review, resolve_venue
 from db.db import content_hash
 
 # A record discarded this many consecutive scheduled runs (both AI attempts
@@ -1160,7 +1160,8 @@ def publish_table(
         # automatically without touching `stories` again. See
         # ai_pipeline/venue_registry.py's module docstring.
         if table == "events" and venue_raw and not is_recurring_series:
-            if resolve_venue(venue_registry, venue_raw) is None:
+            # An online event has no place to resolve (owner 2026-12-03: BERC's "Online" rows are shown, labelled Online).
+            if resolve_venue(venue_registry, venue_raw) is None and not is_virtual(venue_raw):
                 queue_for_review(conn, town_id, venue_raw)
 
         meeting_id = row["id"] if source_type == "meeting" else None
