@@ -50,6 +50,22 @@ describe('ads.enabled (owner 3 dec (10), C)', () => {
       expect(readFileSync(new URL(rel, import.meta.url), 'utf8')).not.toMatch(/pub-\d{6,}/);
     }
   });
+  // Owner 3 dec (11), 2: /advertising/ said "via Google AdSense" in every town with ads off.
+  it('every AdSense mention in the policy pages sits inside a {siteConfig.ads.enabled && ...} block', () => {
+    const GATE = '{siteConfig.ads.enabled &&';
+    for (const page of ['advertising', 'privacy', 'cookies', 'terms']) {
+      let src = readFileSync(new URL(`../pages/${page}.astro`, import.meta.url), 'utf8');
+      for (let i = src.indexOf(GATE); i !== -1; i = src.indexOf(GATE)) {
+        let depth = 0, j = i;
+        for (; j < src.length; j++) {
+          if (src[j] === '{') depth++;
+          else if (src[j] === '}' && --depth === 0) break;
+        }
+        src = src.slice(0, i) + src.slice(j + 1);
+      }
+      expect(src, page).not.toMatch(/AdSense/);
+    }
+  });
   it('names the two GA4 cookies from the measurement id', () => {
     expect(gaCookieNames('G-ABC123')).toBe('_ga and _ga_ABC123');
   });
