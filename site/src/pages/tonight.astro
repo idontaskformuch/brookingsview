@@ -21,8 +21,8 @@ import { getTicketmasterEventsForTown, IN_TOWN_THRESHOLD_MILES } from '../lib/ti
 import { buildEveningEntries, toThresholdItems, type EveningSource } from '../lib/evening-items';
 import { indexingForTown } from '../lib/evening-verdict';
 import { withSeasonEntries } from '../lib/holiday-page-build';
-import { buildEveningSections, eveningEntries, isNearEntry } from '../lib/evening-page';
-import { tonightTitle, tonightDescription, gigsLinkLabel } from '../lib/evening-meta';
+import { buildEveningSections, eveningEntries } from '../lib/evening-page';
+import { tonightTitle, tonightDescription, gigsLinkLabel, inTownRows } from '../lib/evening-meta';
 import { eveningListJsonLd } from '../lib/evening-jsonld';
 import { GIGS_TOWNS } from '../lib/gigs';
 import { loadEveningData } from '../lib/evening-load';
@@ -140,7 +140,7 @@ const canonicalUrl = new URL('/tonight/', Astro.site ?? siteConfig.siteUrl).href
 // count and no date, a search engine keeps them for days. The Event list below may carry tonight's own rows.
 const metaCountry = siteConfig.country === 'gb' ? 'gb' : 'us';
 const title = tonightTitle(siteConfig.cityName, metaCountry, siteConfig.siteName);
-const description = tonightDescription(siteConfig.cityName, metaCountry, entries.filter((e) => isNearEntry(e, nearMiles)));
+const description = tonightDescription(siteConfig.cityName, metaCountry, inTownRows(entries, siteConfig.cityName));
 const eventList = eveningListJsonLd(
   sections.flatMap((s) => [...s.highlights, ...s.groups.flatMap((g) => g.entries), ...s.farGroups.flatMap((g) => g.entries)]),
   { ticketmaster: tm, facilities, pageUrl: canonicalUrl, site: { cityName: siteConfig.cityName, stateAbbr: siteConfig.stateAbbr, region: siteConfig.region, addressCountry: countryProfile(siteConfig.country).addressCountry, timezone: tz } },

@@ -49,6 +49,18 @@ export function fitTitle(candidates: string[], siteName: string): string {
 
 const listWords = (p: string[]) => (p.length <= 1 ? (p[0] ?? '') : `${p.slice(0, -1).join(', ')} and ${p[p.length - 1]}`);
 
+/** Straight-line miles within which a venue may be named as the town's own (lib/ticketmaster.ts IN_TOWN_THRESHOLD_MILES). */
+export const META_IN_TOWN_MILES = 5;
+
+/** The rows whose venue may be named in an "in <town>" title or description: within META_IN_TOWN_MILES (or no distance: an own or register
+ *  row) and, where the source states the venue's city, that city is the town. The pages may list regional rows (Moreno Valley's cards have no
+ *  near radius; Brookings' Ticketmaster rows are in Sioux Falls), the meta never names them as the town's (build 2026-12-04: "Tonight in
+ *  Moreno Valley: live music at Yaamava Theater"). */
+export function inTownRows<T extends Pick<EveningEntry, 'distanceMiles' | 'venueCity'>>(rows: T[], city: string): T[] {
+  return rows.filter((r) => (r.distanceMiles == null || r.distanceMiles <= META_IN_TOWN_MILES)
+    && (!r.venueCity || r.venueCity.trim().toLowerCase() === city.toLowerCase()));
+}
+
 /** Venues with the most rows, most first (ties: name order), each once, short names only. `groups` limits the rows; omitted = all. */
 export function topVenues(rows: Row[], max: number, groups?: EveningGroup[]): string[] {
   const n = new Map<string, { name: string; count: number }>();

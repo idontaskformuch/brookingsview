@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   dayRange, monthYear, tonightTitle, tonightDescription, weekendTitle, weekendDescription, whatsOnTitle, whatsOnDescription, topVenues,
-  gigsTitle, gigsDescription, thisWeekTitle, eveningLinks, gigsLinkLabel, EVENING_TITLE_MAX,
+  gigsTitle, gigsDescription, thisWeekTitle, eveningLinks, gigsLinkLabel, inTownRows, EVENING_TITLE_MAX,
 } from './evening-meta';
 import { DESCRIPTION_MAX } from './meta-description';
 import type { EveningGroup } from './evening-items';
@@ -41,6 +41,24 @@ describe('topVenues', () => {
   it('ranks venues by their number of rows in the group, ties by name', () => {
     expect(topVenues(ROWS, 3, ['Live music'])).toEqual(['O2 Academy Glasgow', 'SWG3', 'Barrowland Ballroom']);
     expect(topVenues(ROWS, 1, ['Comedy & shows'])).toEqual(['The Stand Comedy Club']);
+  });
+});
+
+describe('inTownRows (QA logic.meta-venue-in-town, battery 2026-12-04)', () => {
+  // Real Glasgow rows; the ONE changed field per row is named. Before the fix Moreno Valley's meta read "Tonight in Moreno Valley: live music
+  // at Yaamava Theater and Morongo Casino Resort and Spa" (venues 20-40 miles away in another city).
+  const base = { distanceMiles: null as number | null, venueCity: null as string | null };
+  const o2 = { ...ROWS[3], ...base };
+  const swg3 = { ...ROWS[5], ...base };
+  const otherCity = { ...ROWS[4], ...base, venueCity: 'Highland' }; // changed: venueCity
+  const far = { ...ROWS[2], ...base, distanceMiles: 25 }; // changed: distanceMiles
+  const sameCity = { ...ROWS[1], ...base, venueCity: 'Glasgow' }; // changed: venueCity = the town
+  it('keeps rows in the town, drops a venue in another city or beyond 5 miles', () => {
+    expect(inTownRows([o2, swg3, otherCity, far, sameCity], 'Glasgow').map((r) => r.venue)).toEqual(['O2 Academy Glasgow', 'SWG3', 'McChuills']);
+  });
+  it('a description never names the dropped venues', () => {
+    const d = tonightDescription('Glasgow', 'gb', inTownRows([otherCity, far, otherCity], 'Glasgow'));
+    expect(d).not.toMatch(/O2 Academy|Barrowland/);
   });
 });
 

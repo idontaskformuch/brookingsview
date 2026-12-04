@@ -14,7 +14,7 @@ import EveningAbout from '../components/evening/EveningAbout.astro';
 import { getWeather, getActiveAlerts, getUpcomingStories, getUpcomingArtsEvents, getFacilities, getOsmSnapshot, getEveningRegister } from '../lib/db';
 import { buildEventFeed, isFreeEvent } from '../lib/events';
 import { siteConfig } from '../lib/site-config';
-import { weekendTitle, weekendDescription, gigsLinkLabel } from '../lib/evening-meta';
+import { weekendTitle, weekendDescription, gigsLinkLabel, inTownRows } from '../lib/evening-meta';
 import { eveningListJsonLd } from '../lib/evening-jsonld';
 import { GIGS_TOWNS } from '../lib/gigs';
 import { loadEveningData } from '../lib/evening-load';
@@ -94,7 +94,7 @@ const sourceNames = (siteConfig.hasWhatsOn ? 'Local event calendars and Ticketma
 // Title with the weekend's dates (valid all three days; the page is rebuilt daily and sent to IndexNow), description with the venues the
 // weekend's in-town rows name most, never a count (lib/evening-meta.ts, owner 4 dec 2026). The Event list carries the weekend's own rows.
 const metaCountry = siteConfig.country === 'gb' ? 'gb' : 'us';
-const nearRows = sections.flatMap((s) => [...s.highlights, ...s.groups.flatMap((g) => g.entries)]);
+const nearRows = inTownRows(sections.flatMap((s) => [...s.highlights, ...s.groups.flatMap((g) => g.entries)]), siteConfig.cityName);
 const title = weekendTitle(siteConfig.cityName, sections[0].day, metaCountry, siteConfig.siteName);
 const description = weekendDescription(siteConfig.cityName, sections[0].day, metaCountry, nearRows);
 const eventList = eveningListJsonLd(
