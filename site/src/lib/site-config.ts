@@ -577,7 +577,7 @@ const CITIES: Record<string, SiteConfig> = {
     disabledSections: ['reviews', 'recipes', 'editorials', 'columns'],
     safetyNotices: true,
     eveningLayer: { mode: 'threshold', maxMiles: 35, includeTicketmasterSports: true, cards: { regions: {}, hidePrice: true, cityLabels: true } },
-    // Owner-approved 2026-10-21. Tabs follow GA4 traffic (facilities, not home sales); Home sales sits in Work & Home.
+    // Owner-approved 2026-10-21. Tabs follow GA4 traffic. Group 'Work' (was 'Work & Home'; home sales retired, owner 4 dec (2)).
     nav: {
       tabs: ['today', 'tonight', 'events'],
       // Desktop row after the tabs (Fas 2): getting around high (owner 2026-11-19).
@@ -585,7 +585,7 @@ const CITIES: Record<string, SiteConfig> = {
       groups: {
         Now: ['today', 'tonight', 'events', 'whatson', 'thisweek', 'weather', 'safety'],
         City: ['cityhall', 'traffic', 'closures', 'facilities', 'help', 'holidays'],
-        'Work & Home': ['workplace'],
+        Work: ['workplace'],
         More: ['sports', 'play', 'month'],
       },
     },

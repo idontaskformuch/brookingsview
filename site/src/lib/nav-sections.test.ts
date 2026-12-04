@@ -123,6 +123,11 @@ describe('real town configs', () => {
  *  nav_tab_click / nav_all_open; evaluate 2026-11-26). Facilities, council and traffic are linked from /today and the footer. */
 describe('tabs by intent (all towns)', () => {
   const tabsOf = (id: string) => ALL_CONFIGS.find((c) => c.townId === id)!.nav!.tabs;
+  it("Moreno Valley's sheet group for Worker Pulse is 'Work': home sales are gone (owner 4 dec (2))", () => {
+    const nav = ALL_CONFIGS.find((c) => c.townId === 'moreno_valley_ca')!.nav!;
+    expect(Object.keys(nav.groups)).toEqual(['Now', 'City', 'Work', 'More']);
+    expect(nav.groups.Work).toEqual(['workplace']);
+  });
   it('Glasgow and Moreno Valley: today, tonight, events', () => {
     expect(tabsOf('glasgow')).toEqual(['today', 'tonight', 'events']);
     expect(tabsOf('moreno_valley_ca')).toEqual(['today', 'tonight', 'events']);
