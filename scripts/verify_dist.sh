@@ -20,6 +20,7 @@ check internal-notes node "$here/verify_no_internal_notes.mjs" "$dist"
 check election-pages node "$here/verify_election_pages.mjs" "$dist"
 check town-games node "$here/verify_town_games.mjs" "$dist" "$town"
 check sportmonks-town node "$here/verify_sportmonks_town.mjs" "$dist" "$town"
+check sports-hub node "$here/verify_sports_hub.mjs" "$dist"
 if [ "$town" != "glasgow" ]; then check local-images node "$here/verify_local_images.mjs" "$dist" "$town"; fi
 check stub-redirects node "$here/verify_stub_redirects.mjs" "$dist" "$town"
 check nav-links node "$here/verify_nav_links.mjs" "$dist" "$town"

@@ -31,6 +31,7 @@ import { currentSeason, type SportEventRow, type SportPhase } from './sport-even
 import { gamesFromEvents, upcomingGames } from './sport-games';
 import { exportableSportEvents } from './sport-export';
 import { keepSportmonksTeams } from './sportmonks-teams';
+import type { HubRow } from './sports-hub';
 import { townSportsBlock } from './town-sports-config';
 
 /** Locale for calendar-date text ("Tue, October 27" vs "Tue 27 October"). Times still en-US. */
@@ -1485,6 +1486,26 @@ export async function getExportableSportEvents(programId: string, now: Date = ne
     exhibition: r.exhibition, venue: r.venue, homeProgramId: r.home_program_id, homeName: r.home_name,
     awayProgramId: r.away_program_id, awayName: r.away_name, scoreHome: r.score_home, scoreAway: r.score_away,
   })), townSportsBlock(TOWN_ID)));
+}
+
+/** The sports hub's rows (lib/sports-hub.ts, S6): every non-withdrawn row of the given programs from `from` to `to`. A PAGE reader:
+ *  Sportmonks rows are included (display is allowed) and filtered on team_ids again in sports-hub hubGames; never use it for an export. */
+export async function getHubSportEvents(programIds: string[], from: Date, to: Date): Promise<HubRow[]> {
+  if (!programIds.length) return [];
+  const rows = (await sql`
+    SELECT id, source, program_id, home_program_id, home_name, away_program_id, away_name, start_at, tz, time_tba, status,
+           score_home, score_away, venue, competition, url
+      FROM sport_events
+     WHERE town_id = ${TOWN_ID} AND program_id = ANY(${programIds}) AND withdrawn_at IS NULL
+       AND start_at >= ${from.toISOString()} AND start_at < ${to.toISOString()}
+     ORDER BY start_at ASC, id ASC
+  `) as Record<string, any>[];
+  return rows.map((r) => ({
+    id: Number(r.id), source: r.source, programId: r.program_id, homeProgramId: r.home_program_id, homeName: r.home_name,
+    awayProgramId: r.away_program_id, awayName: r.away_name, startAt: new Date(r.start_at), tz: r.tz, timeTba: Boolean(r.time_tba),
+    status: r.status, scoreHome: r.score_home == null ? null : Number(r.score_home), scoreAway: r.score_away == null ? null : Number(r.score_away),
+    venue: r.venue, competition: r.competition, url: r.url,
+  }));
 }
 
 /** Jackrabbits games for the pages that list games next to other things. Read from sport_events through the shared rule in

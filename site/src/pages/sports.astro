@@ -19,16 +19,22 @@ import { resolvePageMeta } from '../lib/page-meta';
 import { resolveHubNavItems } from '../lib/clusters';
 import ClusterNav from '../components/ClusterNav.astro';
 import { todayIn } from '../lib/election';
-import { OFF_SEASON_DAYS, seasonStatus, ageLabel, splitTeamGames } from '../lib/sports-season';
+import { OFF_SEASON_DAYS, seasonStatus, ageLabel, splitTeamGames, sportsHubPage, townIsSportsHub } from '../lib/sports-season';
 
 if (!isSectionBuilt('sports', siteConfig)) {
   return Astro.redirect('/', 302);
 }
 
+// A sports-hub town (lib/sports-hub.ts; Glasgow once sports.enabled is true; sports-deep S6, owner 2026-12-04) gets the hub, built as
+// HTML strings by lib/sports-hub-page.ts. Moreno Valley's page below is unchanged and stays in THIS file: Astro's scoped-style hash
+// follows the file path and Astro bundles the CSS of every component a page imports, so moving this code or importing a hub component
+// here would change Moreno's /sports/ HTML. The hub imports no component; its CSS travels in its own <style>.
+const hubPage = townIsSportsHub() ? await sportsHubPage() : null;
+
 const pageMeta = resolvePageMeta('sports', siteConfig);
 const clusterNavItems = resolveHubNavItems('sports', siteConfig);
 
-const [games, digests, localDigests] = await Promise.all([
+const [games, digests, localDigests] = hubPage ? [[], [], []] : await Promise.all([
   getRegionalSports(),
   getContentByType(['sports_digest'], 12),
   // FAS 2: se ai_pipeline/local_sports_weekly_digest.py -- skoldistriktets
@@ -70,7 +76,10 @@ const resultText = (g: (typeof games)[number]) => {
 
 const leagueLabel = (l: string) => l.toUpperCase();
 ---
-<BaseLayout title={pageMeta.title} wide
+{hubPage ? <BaseLayout title={hubPage.title} description={hubPage.description}>
+  <Fragment set:html={hubPage.html} />
+  <AboutThisPage slot="about" sources={hubPage.sources}><Fragment set:html={hubPage.aboutHtml} /></AboutThisPage>
+</BaseLayout> : <BaseLayout title={pageMeta.title} wide
   description={`Schedules and results for pro and minor-league teams that matter in ${siteConfig.cityName}: the Inland Empire 66ers, Angels and Dodgers.`}>
   <header class="lede">
     <h1>{pageMeta.h1}</h1>
@@ -175,7 +184,7 @@ const leagueLabel = (l: string) => l.toUpperCase();
     weekly recap rounds up the games from the previous week once they're
     final.</p>
   </AboutThisPage>
-</BaseLayout>
+</BaseLayout>}
 
 <style>
 .lede { max-width: 40rem; }

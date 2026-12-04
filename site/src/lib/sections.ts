@@ -6,6 +6,8 @@
  *  Built = the section's own town gate passes AND the town has not switched it off in SiteConfig.disabledSections. Types
  *  only from site-config.ts, so the nav and cluster registries can import this without a cycle. */
 import type { SiteConfig } from './site-config';
+import { isSportsHub } from './sports-hub';
+import { townSportsBlock } from './town-sports-config';
 
 export type SectionGate = Pick<SiteConfig, 'townId' | 'disabledSections' | 'trafficSource'>;
 
@@ -18,7 +20,9 @@ const GATES = {
   traffic: (c: SectionGate) => !!c.trafficSource,
   // Each town's own local-life hub, a hard townId gate in its page.
   jackrabbits: (c: SectionGate) => c.townId === 'brookings_sd',
-  sports: (c: SectionGate) => c.townId === 'moreno_valley_ca',
+  // Moreno Valley's regional page, or a town whose sports config is a hub (lib/sports-hub.ts: enabled, register, teams with a group;
+  // sports-deep S6, owner 2026-12-04). Glasgow's hub stays off until sports.enabled is true.
+  sports: (c: SectionGate) => c.townId === 'moreno_valley_ca' || isSportsHub(townSportsBlock(c.townId)),
 } satisfies Record<string, (c: SectionGate) => boolean>;
 
 export type SectionId = keyof typeof GATES;

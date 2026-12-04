@@ -21,7 +21,9 @@ const LAYOUT_FILES = ['components/SectionNav.astro', 'components/HolidayPage.ast
   // Designrunda c (2026-12-02): the week matrix.
   'components/facilities/WeekMatrix.astro', 'lib/facilities-week.ts', 'lib/client/facilities-week.ts',
   // Designrunda d (2026-12-03): meeting weeks, rows and the archive.
-  'components/meetings/MeetingRow.astro', 'components/meetings/MeetingsUpcoming.astro', 'lib/meeting-rows.ts'];
+  'components/meetings/MeetingRow.astro', 'components/meetings/MeetingsUpcoming.astro', 'lib/meeting-rows.ts',
+  // Sports hub (S6, 2026-12-04): /sports/ and /sports/<team>/ for every hub town, config-driven.
+  'lib/sports-hub.ts', 'lib/sports-hub-html.ts', 'lib/sports-hub-page.ts', 'pages/sports/[team].astro'];
 
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((f) => {

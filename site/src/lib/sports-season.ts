@@ -55,3 +55,7 @@ export function splitTeamGames<T extends SeasonGame>(games: T[], keepFinals = KE
   const older = new Set(finals.slice(0, Math.max(0, finals.length - keepFinals)));
   return { shown: games.filter((g) => !older.has(g)), earlier: games.filter((g) => older.has(g)) };
 }
+
+// The sports hub (S6) is reached through this module so that pages/sports.astro keeps its import list: Astro orders a page's CSS by
+// its imports, and one more import line there changed Moreno Valley's /sports/ HTML (owner 2026-12-04: byte for byte the same).
+export { sportsHubPage, townIsSportsHub } from './sports-hub-page';

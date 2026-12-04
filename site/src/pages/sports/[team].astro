@@ -1,0 +1,20 @@
+---
+/** /sports/<team>/ for each team with a source in a sports-hub town (sports-deep S6, owner 2026-12-04; spec section 3). No path at all in a
+ *  town that is not a hub (Glasgow until sports.enabled is true), so no town gets a file or a stub. Built by lib/sports-hub-page.ts
+ *  teamPage (same markup and styles as /sports/); noindex unless the index rule holds (the sitemap follows the page's own robots meta). */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AboutThisPage from '../../components/ui/AboutThisPage.astro';
+import { hubTeamPaths, teamPage } from '../../lib/sports-hub-page';
+import type { HubTeam } from '../../lib/sports-hub';
+
+export function getStaticPaths() {
+  return hubTeamPaths();
+}
+
+interface Props { team: HubTeam }
+const page = await teamPage(Astro.props.team);
+---
+<BaseLayout title={page.title} description={page.description} noindex={page.noindex}>
+  <Fragment set:html={page.html} />
+  <AboutThisPage slot="about" sources={page.sources}><Fragment set:html={page.aboutHtml} /></AboutThisPage>
+</BaseLayout>
