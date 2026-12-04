@@ -111,6 +111,11 @@
       "born_from": "2026-12-04 S5 F1: clanihc.com moved the next game (sport_events 3976, Glasgow Clan v Belfast Giants, Fri 4 Dec 19:30) out of its list into the Next Game box; the runner counted it as gone and withdrew it on 1 Dec while the game was still on",
       "what": "a stored game that the source shows only in its Next Game box is withdrawn, or the box creates a row of its own, or confirms a row whose weekday, day, time, side or opponent differ or that is more than 14 days ahead (pytest tests/test_sports_clan_next_game.py)"
     },
+    "logic.sport-home-venue-town": {
+      "severity": "soft",
+      "born_from": "2026-12-04 S5 F4: sports.venues had no town for 'The city Stadium' (Queen's Park), 'Celtic Park' or 'Ibrox Stadium', so the site could not place them in the city or around it",
+      "what": "a home ground of a Glasgow team with a source (Queen's Park calendars, Sportmonks Celtic/Rangers, config home_venue) has no sports.venues entry with a town (pytest tests/test_sports_home_venues_known.py)"
+    },
     "logic.event-sport-overlap": {
       "severity": "hard",
       "born_from": "2026-12-04 S5 F2: Visit Brookings listed the 5 Dec FCS playoff game three times at 03:30 'vs. TBD' (events 335522-335524); 335522 was published as story 4418 next to sport_events 5012 (SDSU v Weber State, 14:00). Story deleted by the owner's yes; the rows stay",

@@ -295,7 +295,13 @@
       "the Arena at Playsport": { "lat": null, "lon": null, "town": "East Kilbride",
         "source": "https://www.caledoniagladiators.com/mens-fixtures/ (\"PLAYSPORT STEWARTFIELD WAY, EAST KILBRIDE G74 4GT\"); Nominatim 0 hits twice, no more lookups (owner 2026-11-15)", "fetched": "2026-11-15" },
       "Kirkintilloch Community Sport Complex": { "lat": null, "lon": null, "town": "Kirkintilloch",
-        "source": "https://queensparkfc.co.uk/calendar/womens-combined-26-27/ (venue name, Queen's Park Women home games); Nominatim q=Kirkintilloch+Community+Sport+Complex 0 hits (owner 2026-11-15: one lookup as for Braehead)", "fetched": "2026-11-15" }
+        "source": "https://queensparkfc.co.uk/calendar/womens-combined-26-27/ (venue name, Queen's Park Women home games); Nominatim q=Kirkintilloch+Community+Sport+Complex 0 hits (owner 2026-11-15: one lookup as for Braehead)", "fetched": "2026-11-15" },
+      "The city Stadium": { "lat": null, "lon": null, "town": "Glasgow",
+        "source": "https://queensparkfc.co.uk/calendar/mens-combined-26-27/ (the club's contact block: \"The City Stadium / Mount Florida / Glasgow, G42 9BA\"); Nominatim q=The+city+Stadium,+Glasgow 0 hits (owner 2026-12-04: one lookup each, no more)", "fetched": "2026-12-04" },
+      "Celtic Park": { "lat": 55.8501815, "lon": -4.2068227, "town": "Glasgow",
+        "source": "https://nominatim.openstreetmap.org/search?q=Celtic+Park%2C+Glasgow (leisure/stadium, city Glasgow, G40 3RE)", "fetched": "2026-12-04" },
+      "Ibrox Stadium": { "lat": 55.8532207, "lon": -4.3093239, "town": "Glasgow",
+        "source": "https://nominatim.openstreetmap.org/search?q=Ibrox+Stadium%2C+Glasgow (leisure/stadium, city Glasgow, G51 2XD)", "fetched": "2026-12-04" }
     },
     "sources": [
       {
