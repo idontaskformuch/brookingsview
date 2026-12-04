@@ -18,7 +18,7 @@ import FestiveDay from './FestiveDay.astro';
 import { siteConfig } from '../../lib/site-config';
 import { countryProfile } from '../../lib/country-profile';
 import {
-  buildHolidayMeta, buildHolidayEventsJsonLd, checkedSpan, checkTitleLength, formatCheckedSpan, formatIsoDate, localToday,
+  buildHolidayMeta, buildHolidayEventsJsonLd, checkedSpan, checkTitleLength, formatCheckedSpan, formatIsoDate, localToday, withFacilityAddresses,
   type ConfirmedEvent, type ConfirmedFact, type HolidayPageData,
 } from '../../lib/holiday-page';
 import { closureGrid, groupSources, holidayInsights, regularHoursRows, seasonClosureGrid } from '../../lib/holiday-view';
@@ -26,7 +26,7 @@ import { adventStrip, dayBlocks, holidayMatrix, runDates, seasonRuns, timeText, 
 import { HOLIDAY_THEMES, themeStyle } from '../../config/holiday-themes';
 import { BANK_HOLIDAYS_SOURCE } from '../../config/holiday-pages/gb/bank-holidays';
 import type { HolidayPageDef } from '../../config/holiday-pages/calendar';
-import { resolveThisWeekImage } from '../../lib/db';
+import { facilityAddressResolver, getFacilities, resolveThisWeekImage } from '../../lib/db';
 import { weekInfoForInstant } from '../../lib/this-week';
 import { seasonForMonth } from '../../lib/this-week-images';
 import { thisWeekImagesFor } from '../../config/this-week-images';
@@ -73,7 +73,8 @@ const frontPhoto = siteConfig.noindexSite && photoPool.length === 0
 const [ty, tm, td] = today.split('-').map(Number);
 const band = holidayBandImage(siteConfig.townId, def.holidayId, { y: ty, m: tm, d: td }, photoWeek.slug, frontPhoto?.id ?? null);
 const bandSrc = band ? responsiveSrc(band.path) : null;
-const jsonLd = buildHolidayEventsJsonLd(page, tz, countryProfile(siteConfig.country).addressCountry, today,
+// Owner 4 dec p3: a venue without the organizer's street takes our own facility's verified address, or gets no Event markup.
+const jsonLd = buildHolidayEventsJsonLd(withFacilityAddresses(page, facilityAddressResolver(await getFacilities())), tz, countryProfile(siteConfig.country).addressCountry, today,
   bandSrc ? new URL(bandSrc.src, Astro.site ?? siteConfig.siteUrl).href : undefined);
 ---
 <BaseLayout title={meta.title} description={meta.description} wide modified={page.dataUpdatedOn}>

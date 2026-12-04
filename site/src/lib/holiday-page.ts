@@ -130,7 +130,8 @@ export type UnconfirmedFact = FactBase & {
 
 export type HolidayFact = ConfirmedFact | UnconfirmedFact;
 
-/** `street` and `region` are left out where the organizer's page does not give them (nothing is looked up elsewhere). */
+/** `street` and `region` are left out where the organizer's page does not give them. For the Event markup only, a missing
+ *  street may come from our own facility with a verified address (withFacilityAddresses); no other source is read. */
 export interface EventVenue {
   name: string;
   street?: string;
@@ -459,6 +460,23 @@ export function localToday(nowMs: number, timeZone: string): string {
 }
 
 /** True once the event's last day (the day itself for a one-day event) is before today. */
+/** A facility's verified structured address, as the resolver hands it over (db.ts Facility, hasResolvedAddress true). */
+export interface FacilityAddress { street_address: string; postal_code: string }
+
+/** Owner 2026-12-04 (p3): a confirmed event whose organizer gives no street takes the street and ZIP of the facility its venue
+ *  name resolves to -- `resolve` is db.ts resolveVenue over places' name + aliases (exact after normalizeVenue), returning a
+ *  facility only when it has a verified structured address (hasResolvedAddress). No hit: the event is unchanged and gets no
+ *  Event markup. An organizer's own street is never replaced. No source is read (sdstate.edu and libcal are llm_excluded). */
+export function withFacilityAddresses(page: HolidayPageData, resolve: (venueName: string) => FacilityAddress | null): HolidayPageData {
+  const events = page.events.map((e) => {
+    if (e.status !== 'confirmed' || e.venue.street) return e;
+    const f = resolve(e.venue.name);
+    if (!f) return e;
+    return { ...e, venue: { ...e.venue, street: f.street_address, postalCode: f.postal_code } };
+  });
+  return { ...page, events };
+}
+
 export function isEventPast(e: HolidayEvent, today: string): boolean {
   if (e.status !== 'confirmed') return false;
   return (e.endDate ?? e.date) < today;
@@ -467,8 +485,8 @@ export function isEventPast(e: HolidayEvent, today: string): boolean {
 /** Event JSON-LD for the confirmed events only. An unconfirmed event never gets markup, nor does a confirmed one
  *  without a start time, unless it is a run flagged `seasonJsonLd` (date-only startDate/endDate). With `today`
  *  (local date), an event whose last day has passed gets none: markup is only for events still ahead.
- *  Nor does one whose venue has no street address from the organizer's page (owner 2026-12-04): the event stays on the
- *  page, but a location without a street is left out of the markup rather than looked up elsewhere. */
+ *  Nor does one whose venue has no street address (owner 2026-12-04): from the organizer's page, or from one of our own
+ *  facilities via withFacilityAddresses; the event stays on the page, but no other source is read for an address. */
 /*  `image` (absolute URL) is the page's own band photo, the one picture the page shows: the events have no photo of their own, and
  *  Search Console asks for one (owner 2026-11-18: never a picture the page does not show). */
 export function buildHolidayEventsJsonLd(

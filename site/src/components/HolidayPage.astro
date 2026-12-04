@@ -19,14 +19,14 @@ import AboutThisPage from './ui/AboutThisPage.astro';
 import { siteConfig } from '../lib/site-config';
 import { countryProfile } from '../lib/country-profile';
 import {
-  buildHolidayMeta, buildTimelessHolidayMeta, buildHolidayEventsJsonLd, checkedSpan, formatCheckedSpan, formatIsoDate, localToday, checkTitleLength,
+  buildHolidayMeta, buildTimelessHolidayMeta, buildHolidayEventsJsonLd, checkedSpan, formatCheckedSpan, formatIsoDate, localToday, checkTitleLength, withFacilityAddresses,
   type HolidayPageData,
 } from '../lib/holiday-page';
 import { buildGroups, regularHoursRows, holidayStatusDate, statusDay, holidayInsights, closureGrid, groupSources, isTimeless, timelessGroups } from '../lib/holiday-view';
 import { evergreenLines, occurrenceDay, type HolidayPageState } from '../lib/holiday-calendar';
 import type { HolidayPageDef } from '../config/holiday-pages/calendar';
 import CityPhoto from './CityPhoto.astro';
-import { resolveThisWeekImage } from '../lib/db';
+import { facilityAddressResolver, getFacilities, resolveThisWeekImage } from '../lib/db';
 import { weekInfoForInstant } from '../lib/this-week';
 import { seasonForMonth } from '../lib/this-week-images';
 import { thisWeekImagesFor } from '../config/this-week-images';
@@ -92,7 +92,8 @@ const [ty, tm, td] = today.split('-').map(Number);
 const band = holidayBandImage(siteConfig.townId, def.holidayId, { y: ty, m: tm, d: td }, photoWeek.slug, frontPhoto?.id ?? null);
 const bandSrc = band ? responsiveSrc(band.path) : null;
 // Event image = the band photo above (the only picture the page shows).
-const jsonLd = buildHolidayEventsJsonLd(page, siteConfig.timezone, countryProfile(siteConfig.country).addressCountry, today,
+// Owner 4 dec p3: a venue without the organizer's street takes our own facility's verified address, or gets no Event markup.
+const jsonLd = buildHolidayEventsJsonLd(withFacilityAddresses(page, facilityAddressResolver(await getFacilities())), siteConfig.timezone, countryProfile(siteConfig.country).addressCountry, today,
   bandSrc ? new URL(bandSrc.src, Astro.site ?? siteConfig.siteUrl).href : undefined);
 // ---- Notes on the template below (moved here 2026-11-25: a JS comment inside an Astro template can drop all CSS from a
 // build; scripts/verify_astro_template_comments.mjs). Each note names the markup it is about.

@@ -3217,6 +3217,16 @@ export function hasResolvedAddress(facility: Facility | null): boolean {
   return Boolean(facility && facility.street_address && facility.postal_code);
 }
 
+/** Venue name -> the facility's verified street + ZIP, or null (no exact name/alias hit, or no verified structured address).
+ *  For holiday-page.ts withFacilityAddresses (owner 2026-12-04 p3). */
+export function facilityAddressResolver(facilities: Facility[]): (venueName: string) => { street_address: string; postal_code: string } | null {
+  const index = buildVenueIndex(facilities);
+  return (venueName) => {
+    const f = resolveVenue(index, venueName);
+    return f && hasResolvedAddress(f) ? { street_address: f.street_address!, postal_code: f.postal_code! } : null;
+  };
+}
+
 const VIRTUAL_VENUE_KEYWORDS = [
   'virtual', 'online event', 'zoom', 'webinar', 'livestream', 'webex',
   'google meet', 'microsoft teams', 'teams meeting', 'via video',

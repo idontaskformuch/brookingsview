@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { buildHolidayEventsJsonLd, buildHolidayMeta, isBlockedHost, type HolidayPageData } from './holiday-page';
+import { buildHolidayEventsJsonLd, buildHolidayMeta, isBlockedHost, withFacilityAddresses, type HolidayPageData } from './holiday-page';
+import { facilityAddressResolver, type Facility } from './db';
+import brookingsFacilities from '../../../data/facilities/brookings_sd.json';
 import { pageWindow, resolvePageState } from './holiday-calendar';
 import { buildChristmasPage, CHRISTMAS_TOWN_IDS } from '../config/holiday-pages/christmas';
 import { brookingsChristmasMoves, TOWN_CENTRE } from '../config/holiday-pages/christmas-us';
@@ -146,6 +148,28 @@ describe('Event JSON-LD only for confirmed, timed events', () => {
     expect(page('brookings_sd').events.map((e) => e.name)).toContain("Mayor's Holiday Tree Lighting");
     const [tree] = buildHolidayEventsJsonLd(page('moreno_valley_ca'), 'America/Los_Angeles', 'US');
     expect((tree.location as { address: Record<string, unknown> }).address.streetAddress).toBe('14177 Frederick St.');
+  });
+
+  it('an unaddressed venue takes our own facility\'s verified street on an exact name/alias hit; no hit, no markup (owner 4 dec p3)', () => {
+    // Real rows: christmas-us.ts BROOKINGS_EVENTS and data/facilities/brookings_sd.json (the places seed). No source is read.
+    const facilities = (brookingsFacilities as unknown as { facilities: Facility[] }).facilities;
+    const enriched = withFacilityAddresses(page('brookings_sd'), facilityAddressResolver(facilities));
+    const ld = buildHolidayEventsJsonLd(enriched, 'America/Chicago', 'US', '2026-12-01');
+    const where = ld.map((x) => {
+      const loc = x.location as { name: string; address: Record<string, unknown> };
+      return `${x.name} | ${loc.name} | ${loc.address.streetAddress} ${loc.address.postalCode ?? ''}`.trim();
+    });
+    // public-library (alias "Brookings Public Library") and south-dakota-agricultural-heritage-museum (name) hit.
+    expect(where).toContain('Merry & Bright Ornament Workshop | Brookings Public Library | 515 3rd St 57006');
+    expect(where).toContain('Holiday Market at the Ag Heritage Museum | South Dakota Agricultural Heritage Museum | 977 11th Street 57007');
+    // "The Oscar Larson Performing Arts Center" and "McCrory Gardens Education and Visitor Center" are no exact name/alias: no markup.
+    expect(ld.some((x) => /Oscar Larson|McCrory/.test((x.location as { name: string }).name))).toBe(false);
+    // The organizer's own street is never replaced (parade, read from downtownbrookings.com).
+    expect(where.find((w) => w.startsWith('Festival of Lights Parade |'))).toMatch(/\| 1321 6th Street 57006$/);
+    // The same rows with the library's street_address removed (the one changed field): no verified address, no markup.
+    const noStreet = facilities.map((f) => (f.slug === 'public-library' ? { ...f, street_address: null } : f));
+    const ld2 = buildHolidayEventsJsonLd(withFacilityAddresses(page('brookings_sd'), facilityAddressResolver(noStreet as Facility[])), 'America/Chicago', 'US', '2026-12-01');
+    expect(ld2.some((x) => x.name === 'Merry & Bright Ornament Workshop')).toBe(false);
   });
 
   it("every Event carries the page's band photo as image when given, none without (Search Console, owner 2026-11-18)", () => {
