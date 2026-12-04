@@ -86,6 +86,12 @@ def adopt_stored_uids(cur, town_id: str, source: str, program_ids: list[str], ev
     return changed
 
 
+def confirm_rows(cur, ids: list[int]) -> None:
+    """Rows a confirm-only description matched (sports/confirm.py): listed this run, so a withdrawal is undone, like an upsert would."""
+    if ids:
+        cur.execute("UPDATE sport_events SET withdrawn_at = NULL, missed_runs = 0, last_seen = now() WHERE id = ANY(%s)", (list(ids),))
+
+
 def record_skip(cur, town_id: str, source_id: str, reason: str) -> None:
     """Why the source was skipped (robots.txt unreadable/refused, with its status code) and when, in last_skip_reason / last_skip_at (migration 076).
     Never overwritten by a successful run. Inside a savepoint, so a database that has not run migration 076 yet only loses this note: the

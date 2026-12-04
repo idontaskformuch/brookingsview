@@ -8,7 +8,7 @@ from __future__ import annotations
 import re
 from datetime import datetime, timezone
 
-from sports import adapters, store, withdraw
+from sports import adapters, confirm, store, withdraw
 from sports.http import DEFAULT_MAX_CRAWL_DELAY, PoliteHttp, SourceSkipped
 from sports.models import NormalizedEvent
 from scrapers.user_agent import user_agent
@@ -65,9 +65,15 @@ def run_source(cur, town_id: str, source: dict, *, http: PoliteHttp | None = Non
             store.adopt_stored_uids(cur, town_id, source["adapter"], programs, events)
         store.upsert_events(cur, town_id, events)
         unread = list(getattr(rows, "unread", []))
-        decision = withdraw.plan(known, events, datetime.now(timezone.utc), {(u["program"], u["sport"], u["gender"]) for u in unread})
+        now = datetime.now(timezone.utc)
+        tz = (source.get("params") or {}).get("tz") or source.get("tz") or "UTC"
+        kept = confirm.confirmed(known, list(getattr(rows, "confirm_only", [])), tz, now)  # confirms stored rows only, never creates one
+        decision = withdraw.plan(known, events, now, {(u["program"], u["sport"], u["gender"]) for u in unread}, {k.source_uid for k in kept})
         decision.warnings += [f"{u.get('slug') or u['sport']}: not read ({u['reason'][:120]}); its rows were left as they were" for u in unread]
         withdraw.apply(cur, decision)
+        store.confirm_rows(cur, [k.id for k in kept])
+        if kept:
+            print(f"    [sports:{sid}] confirmed {len(kept)} stored game(s) shown outside the list: {', '.join(k.source_uid for k in kept)}")
     except SourceSkipped as exc:
         store.record_health(cur, town_id, sid, error=f"skipped: {exc}")
         store.record_skip(cur, town_id, sid, str(exc))  # its own columns: a later clean run does not wipe the reason

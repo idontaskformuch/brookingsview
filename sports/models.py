@@ -66,9 +66,11 @@ class Fetched(list):
     file it could not read this time, each with a short reason. The runner writes the events, warns about the unread scopes and leaves their
     rows exactly as they were (no missed_runs, no withdrawal; sports/withdraw.py). An adapter that reads nothing at all raises instead."""
 
-    def __init__(self, events=(), unread=(), *, identity_by_url: bool = False):
+    def __init__(self, events=(), unread=(), *, identity_by_url: bool = False, confirm_only=()):
         super().__init__(events)
         self.unread: list[dict] = list(unread)
+        # Descriptions that may only CONFIRM a stored row, never create one (sports/confirm.py; first user: clanihc's Next Game box).
+        self.confirm_only: list[dict] = list(confirm_only)
         # True: the source names one game two ways (feed uid / page url), so the runner gives an event the uid of a stored row with the same
         # (url without its occurrence date, local day) before the upsert (sports/store.py adopt_stored_uids).
         self.identity_by_url = identity_by_url

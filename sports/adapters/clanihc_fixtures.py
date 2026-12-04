@@ -3,7 +3,10 @@
 First user: clanihc.com/games/fixtures/ + /games/fixtures/page/2/ and /games/results/ (sports-deep S4, owner 2026-11-15 v4, built
 2026-11-27). Each game is a div.lg:flex card: a date block ("Wed 25" + "Nov 2026 7:30 pm"; on the results list "Nov 2026" with no time),
 then div.grid.grid-cols-9 with two h4 team names, home first, each followed by a div.text-lg score cell (empty until played).
-The "Next Game" box at the top (div.grid.grid-cols-3, "Fri 20th 2026" with no month) is never read (owner, spec 1a).
+The "Next Game" box at the top (section.next-game, "Fri 4th 2026 - 7:30 pm" with no month) never gives a game (owner, spec 1a). The club
+moves the next game OUT of the list into the box, so without it that game looked gone and was withdrawn (S5 F1, 2026-12-04: row 3976,
+Glasgow Clan v Belfast Giants, Fri 4 Dec 19:30). parse_next_game reads the box as a description only (weekday, day, year, clock time,
+side, opponent); fetch hands it over in Fetched.confirm_only, and the runner uses it only to confirm a stored row (sports/confirm.py).
 
 params: url (fixtures page 1), pages (all fixtures pages, in order), results (the results page), program, team ("Glasgow Clan"), sport,
 level, gender, optional tz.
@@ -28,7 +31,7 @@ from bs4 import BeautifulSoup
 
 from sports import adapters
 from sports.http import PoliteHttp
-from sports.models import NormalizedEvent
+from sports.models import Fetched, NormalizedEvent
 
 NAME = "clanihc_fixtures"
 _DAY = re.compile(r"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\w*\s+(\d{1,2})$", re.I)
@@ -86,6 +89,28 @@ def parse_cards(html: str, params: dict, results: bool) -> list[NormalizedEvent]
     return out
 
 
+_BOX_WHEN = re.compile(r"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\w*\s+(\d{1,2})(?:st|nd|rd|th)?\s+(\d{4})\s*-\s*(\d{1,2}):(\d{2})\s*([ap])\.?m\.?$", re.I)
+
+
+def parse_next_game(html: str, params: dict) -> dict | None:
+    """The Next Game box as a description, or None (no box, or anything in it not as expected). Never a NormalizedEvent."""
+    box = BeautifulSoup(html, "html.parser").select_one("section.next-game")
+    grid = box.select_one("div.grid.grid-cols-3") if box else None
+    if grid is None:
+        return None
+    names = [_plain(h.get_text(" ", strip=True)) for h in grid.find_all("h4")]
+    team = _plain(params["team"]).lower()
+    if len(names) != 2 or team not in (names[0].lower(), names[1].lower()):
+        return None
+    when = next((m for m in (_BOX_WHEN.match(_plain(d.get_text(" ", strip=True))) for d in box.find_all("div") if not d.find("div")) if m), None)
+    if when is None:
+        return None
+    home = names[0].lower() == team
+    return {"weekday": when.group(1).lower()[:3], "day": int(when.group(2)), "year": int(when.group(3)),
+            "hour": int(when.group(4)) % 12 + (12 if when.group(6).lower() == "p" else 0), "minute": int(when.group(5)),
+            "side": "home" if home else "away", "opponent": names[1] if home else names[0], "program": params["program"]}
+
+
 def merge(fixtures: list[NormalizedEvent], results: list[NormalizedEvent]) -> list[NormalizedEvent]:
     """One row per game; the results list wins for a game on both, keeping the fixtures list's clock time (the results list has none)."""
     by_uid = {e.source_uid: e for e in fixtures}
@@ -100,5 +125,8 @@ def merge(fixtures: list[NormalizedEvent], results: list[NormalizedEvent]) -> li
 @adapters.register(NAME)
 def fetch(params: dict) -> list[NormalizedEvent]:
     http = params.get("_http") or PoliteHttp(max_crawl_delay=params.get("max_crawl_delay", 60))
-    fixtures = [e for url in params.get("pages") or [params["url"]] for e in parse_cards(http.get_text(url), params, results=False)]
-    return merge(fixtures, parse_cards(http.get_text(params["results"]), params, results=True))
+    pages = [(url, http.get_text(url)) for url in params.get("pages") or [params["url"]]]
+    fixtures = [e for _url, html in pages for e in parse_cards(html, params, results=False)]
+    box = parse_next_game(pages[0][1], params)
+    return Fetched(merge(fixtures, parse_cards(http.get_text(params["results"]), params, results=True)),
+                   confirm_only=[box] if box else [])
