@@ -362,3 +362,17 @@ def test_team_filter_leaves_other_games_out_without_reporting_them_unread():
     # An unread scope stops withdrawal for the whole league; a filtered-out game is a choice, not a failed read.
     got = glasgow_fetch(DEC04)
     assert got.unread == []
+
+
+def test_team_ids_and_program_sportmonks_team_ids_are_the_same_set():
+    """Owner 2026-12-04 (S6 del A p3): the pages filter Sportmonks rows on team_ids a second time through the program carrying each id
+    (site/src/lib/sportmonks-teams.ts), so an id without a program, or a program id no source lists, fails the config."""
+    assert validate_sports_config(CFG) == []
+    progs = {p["id"]: p for p in CFG["sports"]["programs"]}
+    assert (progs["celtic"]["sportmonks_team_id"], progs["rangers"]["sportmonks_team_id"]) == (53, 62)
+    extra_id = {**CFG, "sports": {**CFG["sports"], "sources": [
+        {**s, "params": {**s["params"], "team_ids": [53, 62, 7]}} if s["adapter"] == "sportmonks" else s for s in CFG["sports"]["sources"]]}}
+    assert any("team_ids has 7" in m for m in validate_sports_config(extra_id))
+    no_ids = {**CFG, "sports": {**CFG["sports"], "sources": [
+        {**s, "params": {**s["params"], "team_ids": []}} if s["adapter"] == "sportmonks" else s for s in CFG["sports"]["sources"]]}}
+    assert sum("that no sportmonks source lists" in m for m in validate_sports_config(no_ids)) == 2

@@ -9,7 +9,7 @@ NON_ADAPTER_SOURCES = ("manual_verified", "submissions")
 _TOP = {"enabled", "collect", "nearby_radius_miles", "programs", "rivalries", "sources", "source_priority", "submissions",
         "register", "venues", "distance_origin", "overlap_requires_opponent"}
 _PROGRAM = {"id", "name", "short", "nickname", "colors", "home_venue", "level_default", "kind",
-            "group", "status", "sport", "gender", "link", "venue_overrides"}
+            "group", "status", "sport", "gender", "link", "venue_overrides", "sportmonks_team_id"}
 # sports-deep (owner 2026-11-15): programs are teams WITH a source; `register` holds the rest (shown as a link or not at all, never
 # written to sport_programs). group "around" = played outside the town and the team does not carry its name.
 GROUPS = ("town", "around")
@@ -175,10 +175,37 @@ def validate_sports_config(cfg: dict) -> list[str]:
             for name in sorted(used - set(priority)):
                 bad(f"source_priority: missing adapter {name!r} that sources use")
 
+    _check_sportmonks_teams(block, bad)
+
     subs = block.get("submissions")
     if subs is not None and not (isinstance(subs, dict) and set(subs) <= {"enabled"} and isinstance(subs.get("enabled"), bool)):
         bad("submissions: must be {enabled: true|false}")
     return p
+
+
+def _check_sportmonks_teams(block: dict, bad) -> None:
+    """Owner 2026-12-04 (S6 del A p3): a sportmonks source with params.team_ids keeps only those teams' games, and the pages filter on the
+    same ids a second time (site/src/lib/sportmonks-teams.ts). sport_events stores names, not Sportmonks ids, so each id must belong to
+    exactly one program (`sportmonks_team_id`) whose `name` is the name Sportmonks gives that id; the two lists must be the same set."""
+    team_ids = [i for s in block.get("sources") or [] if isinstance(s, dict) and s.get("adapter") == "sportmonks"
+                for i in ((s.get("params") or {}).get("team_ids") or [])]
+    on_programs: dict[int, str] = {}
+    for i, prog in enumerate(block.get("programs") or []):
+        if not isinstance(prog, dict) or "sportmonks_team_id" not in prog:
+            continue
+        tid = prog["sportmonks_team_id"]
+        if isinstance(tid, bool) or not isinstance(tid, int):
+            bad(f"programs[{i}].sportmonks_team_id: must be an integer (the Sportmonks team id)")
+        elif tid in on_programs:
+            bad(f"programs[{i}].sportmonks_team_id: {tid} is already on {on_programs[tid]!r}")
+        else:
+            on_programs[tid] = prog.get("id", "?")
+    for tid in team_ids:
+        if tid not in on_programs:
+            bad(f"sources: sportmonks team_ids has {tid!r} but no program has sportmonks_team_id {tid!r}")
+    for tid, pid in sorted(on_programs.items()):
+        if tid not in team_ids:
+            bad(f"programs: {pid!r} has sportmonks_team_id {tid} that no sportmonks source lists in team_ids")
 
 
 def _check_team_fields(entry: dict, where: str, bad) -> None:

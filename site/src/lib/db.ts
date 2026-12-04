@@ -30,6 +30,8 @@ import { forCountry, formatClockCompact } from './country-profile';
 import { currentSeason, type SportEventRow, type SportPhase } from './sport-events';
 import { gamesFromEvents, upcomingGames } from './sport-games';
 import { exportableSportEvents } from './sport-export';
+import { keepSportmonksTeams } from './sportmonks-teams';
+import { townSportsBlock } from './town-sports-config';
 
 /** Locale for calendar-date text ("Tue, October 27" vs "Tue 27 October"). Times still en-US. */
 const DATE_LOCALE = forCountry(siteConfig.country, 'en-US', 'en-GB');
@@ -1476,12 +1478,13 @@ export async function getExportableSportEvents(programId: string, now: Date = ne
        AND start_at >= ${season.start.toISOString()} AND start_at < ${season.end.toISOString()}
      ORDER BY start_at ASC, id ASC
   `) as Record<string, any>[];
-  return exportableSportEvents(rows.map((r) => ({
+  // keepSportmonksTeams: second guard (owner 2026-12-04); Sportmonks rows are already dropped by exportableSportEvents.
+  return exportableSportEvents(keepSportmonksTeams(rows.map((r) => ({
     id: Number(r.id), source: r.source as string, sourceUid: r.source_uid as string, sport: r.sport, gender: r.gender,
     startAt: new Date(r.start_at), tz: r.tz, status: r.status, timeTba: r.time_tba, neutralSite: r.neutral_site,
     exhibition: r.exhibition, venue: r.venue, homeProgramId: r.home_program_id, homeName: r.home_name,
     awayProgramId: r.away_program_id, awayName: r.away_name, scoreHome: r.score_home, scoreAway: r.score_away,
-  })));
+  }))), townSportsBlock(TOWN_ID));
 }
 
 /** Jackrabbits games for the pages that list games next to other things. Read from sport_events through the shared rule in
