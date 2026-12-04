@@ -819,7 +819,7 @@ describe('assertCategoryImagesComplete', () => {
     } catch (e) {
       const message = (e as Error).message;
       expect(message).toContain('weather_alert');
-      expect(message).toContain('jobs');
+      expect(message).toContain('movie_review');
       expect(message).not.toContain('city_hall');
       expect(message).not.toContain('events');
     }
@@ -965,10 +965,10 @@ describe('resolveImage -- Glasgow landmark pools', () => {
 
 describe('requiredCategoriesFor: sections a town has switched off need no photo pool', () => {
   const base = { townId: 'glasgow', hasWorkplaceWatch: false, hasClosureWatch: false, hasHousingMarket: false, trafficSource: undefined } as const;
-  it('jobs and movie_review are required unless the town disables jobs / reviews', () => {
-    expect(requiredCategoriesFor(base)).toEqual(expect.arrayContaining(['jobs', 'movie_review']));
-    const off = requiredCategoriesFor({ ...base, disabledSections: ['jobs', 'reviews', 'traffic'] });
-    expect(off).not.toContain('jobs');
+  it('movie_review is required unless the town disables reviews; jobs never (owner 4 dec (1): no /jobs/ anywhere)', () => {
+    expect(requiredCategoriesFor(base)).toEqual(expect.arrayContaining(['movie_review']));
+    expect(requiredCategoriesFor(base)).not.toContain('jobs');
+    const off = requiredCategoriesFor({ ...base, disabledSections: ['reviews', 'traffic'] });
     expect(off).not.toContain('movie_review');
     expect(off).toEqual(expect.arrayContaining(['city_hall', 'events', 'weather_alert']));
   });

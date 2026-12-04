@@ -166,7 +166,7 @@ export function categoryForSourceType(sourceType: SourceType): ImageCategory | n
 
 /** Every enabled town needs these regardless of feature flags: every town
  *  has meetings (city_hall), a weekly roundup (events), NOAA/NWS weather
- *  alerts (weather_alert), and Adzuna jobs (jobs). 'movie_review' is also
+ *  alerts (weather_alert). ('jobs' left with /jobs/, owner 4 dec (1).) 'movie_review' is also
  *  universal -- media_recension runs for all three towns via the shared
  *  scheduler (scheduler/weekly_rotation.py), and now resolves its image
  *  through this category pool instead of a per-title generation (see
@@ -175,7 +175,7 @@ export function categoryForSourceType(sourceType: SourceType): ImageCategory | n
  *  local_sports_digest-producing source at all (see NEEDS-HUMAN-REVIEW.md,
  *  "Broomfield launch") -- structurally unreachable, not just unpopulated,
  *  so it's correctly excluded rather than flagged as a gap. */
-const ALWAYS_REQUIRED: ImageCategory[] = ['city_hall', 'events', 'weather_alert', 'jobs', 'movie_review'];
+const ALWAYS_REQUIRED: ImageCategory[] = ['city_hall', 'events', 'weather_alert', 'movie_review'];
 
 /** The category pools an ENABLED town actually needs, derived from real,
  *  checkable feature flags -- not "every category for every town" (which
@@ -186,9 +186,9 @@ export function requiredCategoriesFor(config: Pick<SiteConfig,
 ): ImageCategory[] {
   const off = config.disabledSections ?? [];
   const required = ALWAYS_REQUIRED.filter((cat) =>
-    // A section a town has switched off (SiteConfig.disabledSections) never renders its pool: Glasgow disables 'jobs' and 'reviews',
-    // so it needs no jobs / movie_review photos (found 2026-10-28 when its build was tried with noindex off).
-    !(cat === 'jobs' && off.includes('jobs')) && !(cat === 'movie_review' && off.includes('reviews')) &&
+    // A section a town has switched off (SiteConfig.disabledSections) never renders its pool: Glasgow disables 'reviews',
+    // so it needs no movie_review photos (found 2026-10-28 when its build was tried with noindex off).
+    !(cat === 'movie_review' && off.includes('reviews')) &&
     // 'events' temporarily excluded for broomfield_co (2026-10-07): its
     // former pool entries were cross-town references (brookings_sd's own
     // event photo files, relabeled) -- removed in config/category-images.ts
