@@ -22,3 +22,9 @@ def test_workplace_watch_writes_no_posting_counts():
     src = (ROOT / "ai_pipeline" / "workplace_watch_digest.py").read_text(encoding="utf-8")
     assert "INSERT INTO employer_job_stats" not in src
     assert "FROM jobs" not in src
+
+
+def test_no_workflow_maps_adzuna_secrets():
+    # Owner 4 dec (2), point 3: the mappings go and the repo's ADZUNA_* secrets are deleted, so a mapping would resolve to "".
+    hits = [p.name for p in sorted((ROOT / ".github" / "workflows").glob("*.yml")) if "ADZUNA" in p.read_text(encoding="utf-8")]
+    assert hits == []
