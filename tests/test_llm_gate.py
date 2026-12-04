@@ -180,6 +180,13 @@ def test_unknown_format_maps_nothing():
 
 
 # --- publish_table: a gated row never reaches format_record ------------------------------------------------------------------------
+@pytest.fixture(autouse=True)
+def _no_sport_index(monkeypatch):
+    """The MagicMock cursor answers every query with the event rows, the sport_events/sport_programs reads too (S5 F2,
+    ai_pipeline/sport_event_overlap.py, has its own tests): no games here, so the sport rule is out of these tests."""
+    monkeypatch.setattr(publish.sport_event_overlap, "load_index", lambda conn, cfg, now=None: {})
+
+
 def _conn(rows):
     cur = MagicMock()
     cur.fetchall.return_value = rows
