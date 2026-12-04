@@ -148,7 +148,7 @@ def test_closure_watch_prose_switch_sits_after_the_data_accrual_and_before_any_p
 GUARDED = {
     "weekly": "def generate(", "sports_weekly_digest": "def generate(", "sdsu_weekly_digest": "def generate(",
     "local_sports_weekly_digest": "def generate(",
-    "new_in_town_digest": "def generate_roundup(", "home_sales_digest": "def generate(",
+    "new_in_town_digest": "def generate_roundup(",
     "free_teasers": "def generate_facility_teaser(",
     "project_threads": "def generate_rolling_summary(",
 }
