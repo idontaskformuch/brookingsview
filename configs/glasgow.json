@@ -302,7 +302,9 @@
       "Celtic Park": { "lat": 55.8501815, "lon": -4.2068227, "town": "Glasgow",
         "source": "https://nominatim.openstreetmap.org/search?q=Celtic+Park%2C+Glasgow (leisure/stadium, city Glasgow, G40 3RE)", "fetched": "2026-12-04" },
       "Ibrox Stadium": { "lat": 55.8532207, "lon": -4.3093239, "town": "Glasgow",
-        "source": "https://nominatim.openstreetmap.org/search?q=Ibrox+Stadium%2C+Glasgow (leisure/stadium, city Glasgow, G51 2XD)", "fetched": "2026-12-04" }
+        "source": "https://nominatim.openstreetmap.org/search?q=Ibrox+Stadium%2C+Glasgow (leisure/stadium, city Glasgow, G51 2XD)", "fetched": "2026-12-04" },
+      "OVO Hydro": { "lat": 55.8601411, "lon": -4.2852072, "town": "Glasgow",
+        "source": "https://nominatim.openstreetmap.org/search?q=OVO+Hydro%2C+Glasgow (amenity/events_venue, city Glasgow, G3 8GF; owner 2026-12-04 S6 A p6: one lookup)", "fetched": "2026-12-04" }
     },
     "sources": [
       {
