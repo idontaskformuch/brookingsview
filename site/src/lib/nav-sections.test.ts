@@ -76,6 +76,17 @@ describe('real town configs', () => {
       expect(r.tabs.length, c.townId).toBeLessThanOrEqual(7);
     }
   });
+  it('/gigs/ (data-gated, owner 4 dec 2026): in Glasgow\'s sheet and desktop row only in a build where the page is built; never a failed build', () => {
+    const glasgow = ALL_CONFIGS.find((c) => c.townId === 'glasgow')!;
+    const has = (r: ReturnType<typeof resolveNav>) => ({
+      sheet: r.groups.some((g) => g.items.some((i) => i.href === '/gigs/')), desktop: r.desktop.some((i) => i.href === '/gigs/'),
+    });
+    expect(has(resolveNav(glasgow.nav, { ...glasgow, gigsBuilt: false }))).toEqual({ sheet: false, desktop: false });
+    expect(has(resolveNav(glasgow.nav, { ...glasgow, gigsBuilt: true }))).toEqual({ sheet: true, desktop: true });
+    expect(enabledSections({ ...glasgow, gigsBuilt: false }).some((s) => s.href === '/gigs/')).toBe(false);
+    // a town that does not list it: built or not, the build would fail only if it were on and unlisted (GIGS_TOWNS keeps it off there)
+    for (const c of ALL_CONFIGS.filter((x) => x.townId !== 'glasgow')) expect(() => resolveNav(c.nav, { ...c, gigsBuilt: false })).not.toThrow();
+  });
   it('no cross-town sections: University/Jackrabbits only Brookings, Worker Pulse never Brookings, Vail only Broomfield', () => {
     const hrefs = (id: string) => ALL_CONFIGS.filter((c) => resolveNav(c.nav, c).groups.some((g) => g.items.some((i) => i.id === id))).map((c) => c.townId);
     expect(hrefs('university')).toEqual(['brookings_sd']);

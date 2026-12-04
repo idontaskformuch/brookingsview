@@ -1,0 +1,100 @@
+---
+/** /gigs/ -- "Where can I hear live music tonight, this weekend or in the next two weeks?" (owner 4 dec 2026,
+ *  .claude/specs/ctr-from-impressions-2026-12-04.md point 3 + answer 3). The Live music rows /tonight/ already lists (own calendars,
+ *  Ticketmaster, the venue register; lib/evening-load.ts), in town, from now to GIGS_DAYS days ahead, one block per day with the same row
+ *  component as /tonight/ and /this-weekend/ (components/evening/EveningDay.astro).
+ *  Built only for a town in GIGS_TOWNS with at least GIGS_MIN gigs (lib/gigs.ts): otherwise this route gives no path, the host answers
+ *  404, and the menu, /tonight/, /this-weekend/ and the front page do not link it. Built = indexable. The count is in the build log. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ShareButton from '../components/ShareButton.astro';
+import EveningDay from '../components/evening/EveningDay.astro';
+import EveningAbout from '../components/evening/EveningAbout.astro';
+import { siteConfig } from '../lib/site-config';
+import { countryProfile } from '../lib/country-profile';
+import { loadEveningData } from '../lib/evening-load';
+import { GIGS_DAYS } from '../lib/gigs';
+import { gigsTitle, gigsDescription } from '../lib/evening-meta';
+import { eveningListJsonLd } from '../lib/evening-jsonld';
+import { weekendFriday } from '../lib/evening-weekend';
+import { localDayNumber } from '../lib/local-day';
+import { buildBreadcrumbJsonLd, type BreadcrumbEntry } from '../lib/article-jsonld';
+
+export async function getStaticPaths() {
+  const data = await loadEveningData();
+  return data.gigsBuilt ? [{ params: { gigs: 'gigs' } }] : [];
+}
+
+const { now, gigs, ticketmaster, facilities } = await loadEveningData();
+const tz = siteConfig.timezone;
+const country = siteConfig.country === 'gb' ? 'gb' : 'us';
+const dateLocale = countryProfile(siteConfig.country).locale;
+const today = localDayNumber(now, tz);
+const friday = weekendFriday(now, tz);
+const byDay = new Map<number, typeof gigs>();
+for (const g of gigs) {
+  const d = localDayNumber(new Date(g.start), tz);
+  byDay.set(d, [...(byDay.get(d) ?? []), g]);
+}
+const days = [...byDay.keys()].sort((a, b) => a - b);
+// Day headings name the weekday, never "Tonight"/"Tomorrow": the page can be a day old when it is read.
+const weekdayOf = (day: number) => new Intl.DateTimeFormat(dateLocale, { timeZone: 'UTC', weekday: 'long' }).format(new Date(day * 86_400_000));
+const dateOf = (day: number) => new Intl.DateTimeFormat(dateLocale, { timeZone: 'UTC', day: 'numeric', month: 'long' }).format(new Date(day * 86_400_000));
+const firstWeekendDay = days.find((d) => d >= friday && d <= friday + 2) ?? null;
+const laterDay = days.find((d) => d > friday + 2) ?? null;
+const updatedLabel = new Intl.DateTimeFormat(dateLocale, { timeZone: tz, day: 'numeric', month: 'long', year: 'numeric' }).format(now);
+const checked = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+
+const title = gigsTitle(siteConfig.cityName, country, siteConfig.siteName);
+const description = gigsDescription(siteConfig.cityName, country, gigs);
+const h1 = country === 'gb' ? `Gigs in ${siteConfig.cityName}` : `Live music in ${siteConfig.cityName}`;
+const canonicalUrl = new URL('/gigs/', Astro.site ?? siteConfig.siteUrl).href;
+const breadcrumbTrail: BreadcrumbEntry[] = [{ label: 'Home', href: '/' }, { label: h1, href: canonicalUrl }];
+const eventList = eveningListJsonLd(gigs, {
+  ticketmaster, facilities, pageUrl: canonicalUrl,
+  site: { cityName: siteConfig.cityName, stateAbbr: siteConfig.stateAbbr, region: siteConfig.region, addressCountry: countryProfile(siteConfig.country).addressCountry, timezone: tz },
+});
+console.log(`[gigs] Event JSON-LD: ${eventList.emitted} with an address, ${eventList.skipped} without (left out)`);
+const sourceNames = (siteConfig.hasWhatsOn ? 'Local event calendars, Ticketmaster listings' : 'Local event calendars') + ' and venue websites';
+---
+<BaseLayout title={title} canonicalUrl={canonicalUrl} description={description}>
+  <Breadcrumbs trail={breadcrumbTrail} />
+  <header class="ev-head">
+    <h1>{h1}</h1>
+    <ShareButton title={title} />
+  </header>
+  <p class="ev-updated">Updated {updatedLabel} · <a href="#about-this-page">How we gather this</a></p>
+  <p class="gigs-lede">Live music in {siteConfig.cityName} over the next {GIGS_DAYS} days, day by day, with start times and venues. Check times with the venue before you go.</p>
+  <nav class="gigs-jump" aria-label="Jump to">
+    {days[0] === today && <a href={`#gig-${today}`}>Tonight</a>}
+    {firstWeekendDay !== null && <a href={`#gig-${firstWeekendDay}`}>This weekend</a>}
+    {laterDay !== null && <a href={`#gig-${laterDay}`}>Next two weeks</a>}
+  </nav>
+
+  <div data-ev-page>
+    {days.map((day) => (
+      <EveningDay
+        id={`gig-${day}`} heading={weekdayOf(day)} dateLabel={dateOf(day)}
+        highlights={[]} groups={[{ name: 'Live music', entries: byDay.get(day)! }]} count={byDay.get(day)!.length} tz={tz}
+      />
+    ))}
+  </div>
+
+  <p class="ev-more-links">Comedy, quizzes and clubs too: <a href="/tonight/">what is on tonight</a> · <a href="/this-weekend/">this weekend</a>.</p>
+
+  <EveningAbout>
+    <Fragment slot="sources">{sourceNames}, read {checked}. <a href="/how-we-gather-this/">How we gather this</a>.</Fragment>
+  </EveningAbout>
+
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(buildBreadcrumbJsonLd(breadcrumbTrail, canonicalUrl))} />
+  {eventList.jsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(eventList.jsonLd)} />}
+</BaseLayout>
+
+<style>
+  .ev-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.25rem; }
+  .ev-updated { margin: 0 0 1rem; color: var(--ink-soft); font-size: 0.9375rem; }
+  .gigs-lede { margin: 0 0 0.75rem; max-width: 44rem; }
+  .gigs-jump { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin: 0 0 1.25rem; font-family: var(--font-ui); font-size: 0.9375rem; font-weight: 600; }
+  .gigs-jump a { min-height: 24px; }
+  .ev-more-links { margin: 1.5rem 0 0; }
+</style>

@@ -22,8 +22,10 @@ import { buildEveningEntries, toThresholdItems, type EveningSource } from '../li
 import { indexingForTown } from '../lib/evening-verdict';
 import { withSeasonEntries } from '../lib/holiday-page-build';
 import { buildEveningSections, eveningEntries, isNearEntry } from '../lib/evening-page';
-import { tonightTitle, tonightDescription } from '../lib/evening-meta';
+import { tonightTitle, tonightDescription, gigsLinkLabel } from '../lib/evening-meta';
 import { eveningListJsonLd } from '../lib/evening-jsonld';
+import { GIGS_TOWNS } from '../lib/gigs';
+import { loadEveningData } from '../lib/evening-load';
 import TonightRows from '../components/tonight/TonightRows.astro';
 import TonightStyles from '../components/tonight/TonightStyles.astro';
 import { chipPlan, countByRegion, cityScope, dayView, heroFor, pairNights, regionOf, scopeLine, unmappedAreas, isBigShow, bigShowsLine, partitionBig, type CardTown } from '../lib/tonight-cards';
@@ -143,6 +145,9 @@ const eventList = eveningListJsonLd(
   sections.flatMap((s) => [...s.highlights, ...s.groups.flatMap((g) => g.entries), ...s.farGroups.flatMap((g) => g.entries)]),
   { ticketmaster: tm, facilities, pageUrl: canonicalUrl, site: { cityName: siteConfig.cityName, stateAbbr: siteConfig.stateAbbr, region: siteConfig.region, addressCountry: countryProfile(siteConfig.country).addressCountry, timezone: tz } },
 );
+// /gigs/ only when it is built (lib/gigs.ts), with the words people search for
+const gigsLink = GIGS_TOWNS.has(siteConfig.townId) && (await loadEveningData()).gigsBuilt
+  ? gigsLinkLabel(siteConfig.cityName, metaCountry) : null;
 console.log(`[tonight] Event JSON-LD: ${eventList.emitted} with an address, ${eventList.skipped} without (left out)`);
 const breadcrumbTrail: BreadcrumbEntry[] = [{ label: 'Home', href: '/' }, { label: 'Tonight', href: canonicalUrl }];
 const sourceNames = (siteConfig.hasWhatsOn ? 'Local event calendars and Ticketmaster listings' : 'Local event calendars') + (register.length > 0 ? ' and venue websites' : '');
@@ -257,7 +262,7 @@ const sourceNames = (siteConfig.hasWhatsOn ? 'Local event calendars and Ticketma
     </section>
   )}
 
-  <p class="ev-more-links">More than tonight: <a href="/this-weekend/">this weekend</a> · the <a href="/events/">full events list</a>.</p>
+  <p class="ev-more-links">More than tonight: <a href="/this-weekend/">this weekend</a>{gigsLink && <> · <a href="/gigs/">{gigsLink}</a></>} · the <a href="/events/">full events list</a>.</p>
 
   <EveningAbout>
     <Fragment slot="sources">{sourceNames}, read {checked}. <a href="/how-we-gather-this/">How we gather this</a>.</Fragment>

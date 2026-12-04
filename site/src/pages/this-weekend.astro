@@ -14,8 +14,10 @@ import EveningAbout from '../components/evening/EveningAbout.astro';
 import { getWeather, getActiveAlerts, getUpcomingStories, getUpcomingArtsEvents, getFacilities, getOsmSnapshot, getEveningRegister } from '../lib/db';
 import { buildEventFeed, isFreeEvent } from '../lib/events';
 import { siteConfig } from '../lib/site-config';
-import { weekendTitle, weekendDescription } from '../lib/evening-meta';
+import { weekendTitle, weekendDescription, gigsLinkLabel } from '../lib/evening-meta';
 import { eveningListJsonLd } from '../lib/evening-jsonld';
+import { GIGS_TOWNS } from '../lib/gigs';
+import { loadEveningData } from '../lib/evening-load';
 import { countryProfile } from '../lib/country-profile';
 import { getTicketmasterEventsForTown, IN_TOWN_THRESHOLD_MILES } from '../lib/ticketmaster';
 import { buildEveningEntries } from '../lib/evening-items';
@@ -99,6 +101,9 @@ const eventList = eveningListJsonLd(
   sections.flatMap((s) => [...s.highlights, ...s.groups.flatMap((g) => g.entries), ...s.farGroups.flatMap((g) => g.entries)]),
   { ticketmaster: tm, facilities, pageUrl: canonicalUrl, site: { cityName: siteConfig.cityName, stateAbbr: siteConfig.stateAbbr, region: siteConfig.region, addressCountry: countryProfile(siteConfig.country).addressCountry, timezone: tz } },
 );
+// /gigs/ only when it is built (lib/gigs.ts), with the words people search for
+const gigsLink = GIGS_TOWNS.has(siteConfig.townId) && (await loadEveningData()).gigsBuilt
+  ? gigsLinkLabel(siteConfig.cityName, metaCountry) : null;
 console.log(`[this-weekend] Event JSON-LD: ${eventList.emitted} with an address, ${eventList.skipped} without (left out)`);
 ---
 <BaseLayout title={title} canonicalUrl={canonicalUrl} noindex={!indexing.indexable}
@@ -135,7 +140,7 @@ console.log(`[this-weekend] Event JSON-LD: ${eventList.emitted} with an address,
   </div>
 
 
-  <p class="ev-more-links">Just tonight? See <a href="/tonight/">what is on tonight</a> · the <a href="/events/">full events list</a>.</p>
+  <p class="ev-more-links">Just tonight? See <a href="/tonight/">what is on tonight</a>{gigsLink && <> · <a href="/gigs/">{gigsLink}</a></>} · the <a href="/events/">full events list</a>.</p>
 
   <EveningAbout>
     <Fragment slot="sources">{sourceNames}, read {checked}. <a href="/how-we-gather-this/">How we gather this</a>.</Fragment>

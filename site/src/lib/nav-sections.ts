@@ -14,7 +14,15 @@ import { isVoteOver, todayIn } from './election';
 import { isSectionBuilt } from './sections';
 
 export type NavGate = Pick<SiteConfig, 'townId' | 'hasWhatsOn' | 'hasClosureWatch' | 'hasNewInTown' | 'hasWorkplaceWatch' | 'disabledSections' | 'quietSections' | 'navLabels' | 'eveningLayer' | 'safetyNotices' | 'trafficSource' | 'help'>
-  & Partial<Pick<SiteConfig, 'timezone'>> & { /** YYYY-MM-DD; tests pin it, the build uses the town's today. */ today?: string };
+  & Partial<Pick<SiteConfig, 'timezone'>> & {
+    /** YYYY-MM-DD; tests pin it, the build uses the town's today. */ today?: string;
+    /** /gigs/ is built in this build (lib/gigs.ts: GIGS_TOWNS and at least GIGS_MIN gigs); BaseLayout passes it from lib/evening-load.ts. */
+    gigsBuilt?: boolean;
+  };
+
+/** Sections whose page exists only when the build's data says so (/gigs/, owner 4 dec 2026: no page and no link under the threshold). A
+ *  town lists them in its nav config; resolveNav() drops them silently while they are off instead of failing the build. */
+const DATA_GATED = new Set(['gigs']);
 
 /** Election 2026 (/vote) is in the nav until Election Day is over in the town (owner B4, 2026-11-11). */
 export function voteInNav(c: NavGate): boolean {
@@ -46,6 +54,7 @@ export const SECTIONS: NavSection[] = [
   { id: 'events', href: '/events/', label: 'Events', enabled: () => true },
   // Evening layer: towns with mode 'threshold' only (Brookings is 'never'; its /tonight/ page still builds, noindex, unlinked from the nav).
   { id: 'tonight', href: '/tonight/', label: 'Tonight', enabled: (c) => c.eveningLayer?.mode === 'threshold' },
+  { id: 'gigs', href: '/gigs/', label: 'Gigs', enabled: (c) => !!c.gigsBuilt },
   { id: 'whatson', href: '/whats-on/', label: "What's On", enabled: (c) => !!c.hasWhatsOn },
   { id: 'gameday', href: '/game-day/', label: 'Game day', enabled: BROOKINGS },
   { id: 'university', href: '/university/', label: 'University', enabled: BROOKINGS },
@@ -100,8 +109,15 @@ export function enabledSections(c: NavGate): ResolvedSection[] {
 }
 
 /** Validate a town's nav config against the registry and the town's gating; throws on any problem. */
-export function resolveNav(cfg: NavConfig, c: NavGate): ResolvedNav {
+export function resolveNav(navConfig: NavConfig, c: NavGate): ResolvedNav {
   const byId = new Map(SECTIONS.map((s) => [s.id, s]));
+  // A data-gated section that is off in this build is left out of the config before it is checked (DATA_GATED).
+  const off = (id: string) => DATA_GATED.has(id) && !isOn(byId.get(id)!, c);
+  const cfg: NavConfig = {
+    tabs: navConfig.tabs.filter((id) => !off(id)),
+    groups: Object.fromEntries(Object.entries(navConfig.groups).map(([t, ids]) => [t, ids.filter((id) => !off(id))])),
+    ...(navConfig.desktop ? { desktop: navConfig.desktop.filter((id) => !off(id)) } : {}),
+  };
   const problems: string[] = [];
   const known = (id: string, where: string): NavSection | null => {
     const s = byId.get(id);

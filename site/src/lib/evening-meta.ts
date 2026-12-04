@@ -157,6 +157,20 @@ export function whatsOnDescription(city: string, day: number, country: MetaCount
   });
 }
 
+// ---- internal links in the words people search for (owner 4 dec 2026, ctr point 5)
+/** "gigs in Glasgow" / "live music in Broomfield": the /gigs/ link text on /tonight/, /this-weekend/ and the front page. */
+export const gigsLinkLabel = (city: string, country: MetaCountry): string => (country === 'gb' ? `gigs in ${city}` : `live music in ${city}`);
+
+/** The front page's links under "Tonight & this weekend": /tonight/ and /this-weekend/ where the evening layer is live (mode 'threshold'),
+ *  /gigs/ where it is built. */
+export function eveningLinks(city: string, country: MetaCountry, o: { evening: boolean; gigs: boolean }): { href: string; label: string }[] {
+  const gigs = gigsLinkLabel(city, country);
+  return [
+    ...(o.evening ? [{ href: '/tonight/', label: `What's on in ${city} tonight` }, { href: '/this-weekend/', label: `Things to do in ${city} this weekend` }] : []),
+    ...(o.gigs ? [{ href: '/gigs/', label: gigs.charAt(0).toUpperCase() + gigs.slice(1) }] : []),
+  ];
+}
+
 // ---- /gigs/
 export const gigsTitle = (city: string, country: MetaCountry, siteName: string): string =>
   fitTitle(country === 'gb'

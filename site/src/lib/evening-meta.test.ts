@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   dayRange, monthYear, tonightTitle, tonightDescription, weekendTitle, weekendDescription, whatsOnTitle, whatsOnDescription, topVenues,
-  gigsTitle, gigsDescription, thisWeekTitle, EVENING_TITLE_MAX,
+  gigsTitle, gigsDescription, thisWeekTitle, eveningLinks, gigsLinkLabel, EVENING_TITLE_MAX,
 } from './evening-meta';
 import { DESCRIPTION_MAX } from './meta-description';
 import type { EveningGroup } from './evening-items';
@@ -97,6 +97,19 @@ describe('/whats-on/', () => {
     const d = whatsOnDescription('Glasgow', FRI_4_DEC, 'gb', ['O2 Academy Glasgow', 'SWG3', 'Barrowland Ballroom'], 75);
     expect(d).toBe('Events in Glasgow in December 2026: concerts, theatre and touring shows at O2 Academy Glasgow and SWG3, within 75 miles, with dates and venues.');
     expect(d.length).toBeLessThanOrEqual(DESCRIPTION_MAX);
+  });
+});
+
+describe('front-page links (ctr point 5)', () => {
+  it('link texts match the searches; each link only where its page is live/built', () => {
+    expect(eveningLinks('Glasgow', 'gb', { evening: true, gigs: true })).toEqual([
+      { href: '/tonight/', label: "What's on in Glasgow tonight" },
+      { href: '/this-weekend/', label: 'Things to do in Glasgow this weekend' },
+      { href: '/gigs/', label: 'Gigs in Glasgow' },
+    ]);
+    expect(eveningLinks('Broomfield', 'us', { evening: true, gigs: false }).map((l) => l.href)).toEqual(['/tonight/', '/this-weekend/']);
+    expect(eveningLinks('Brookings', 'us', { evening: false, gigs: false })).toEqual([]);
+    expect(gigsLinkLabel('Moreno Valley', 'us')).toBe('live music in Moreno Valley');
   });
 });
 

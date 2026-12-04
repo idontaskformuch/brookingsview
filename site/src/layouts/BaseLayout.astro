@@ -26,6 +26,8 @@ import { placeLabel, countryProfile } from '../lib/country-profile';
 import { footerCredits } from '../lib/footer-credits';
 import { sourceBlurbFor } from '../lib/about-sources';
 import { enabledSections, resolveNav } from '../lib/nav-sections';
+import { GIGS_TOWNS } from '../lib/gigs';
+import { loadEveningData } from '../lib/evening-load';
 import { isSectionBuilt } from '../lib/sections';
 import SectionNav from '../components/SectionNav.astro';
 import { runBuildTimeChecks } from '../lib/build-checks';
@@ -34,7 +36,7 @@ import { assertStatusContrast } from '../lib/status-contrast';
 import '../design/ui-tokens.css';
 import '../design/ui-components.css';
 import { toDarkAccent } from '../lib/dark-color';
-import { buildOrganizationJsonLd, buildWebSiteJsonLd } from '../lib/article-jsonld';
+import { buildOrganizationJsonLd } from '../lib/article-jsonld';
 import CookieBanner from '../components/CookieBanner.astro';
 import MetOfficeWarnings from '../components/MetOfficeWarnings.astro';
 import LiveAlerts from '../components/LiveAlerts.astro';
@@ -124,9 +126,12 @@ const dateline = now.toLocaleDateString(countryProfile(siteConfig.country).local
 // header (SectionNav / legacy two-tier nav) and the footer below. Notes that used to sit on individual
 // entries here: Phase 8 Month/Sports are moreno_valley_ca only (config/clusters.ts ROUTE_AVAILABILITY);
 // the Reviews/Recipes/Editorials/Columns links were removed 2026-10-07 (AdSense remediation Phase 0).
-const nav = enabledSections(siteConfig);
+// /gigs/ is in the menu only in a build where the page is built (lib/gigs.ts); the rows load once per build (lib/evening-load.ts).
+const gigsBuilt = GIGS_TOWNS.has(siteConfig.townId) ? (await loadEveningData()).gigsBuilt : false;
+const navGate = { ...siteConfig, gigsBuilt };
+const nav = enabledSections(navGate);
 // Every town has a nav config; resolveNav() throws (fails the build) on a bad one.
-const sectionNav = resolveNav(siteConfig.nav, siteConfig);
+const sectionNav = resolveNav(siteConfig.nav, navGate);
 const path = Astro.url.pathname;
 
 // Footer: the FULL list again, grouped -- this is what guarantees every
@@ -311,8 +316,6 @@ const footerGroups = FOOTER_GROUPS
 <script type="application/ld+json" is:inline set:html={JSON.stringify(
   buildOrganizationJsonLd(siteConfig, siblingSiteUrls)
 )} />
-{Astro.url.pathname === '/' && <script type="application/ld+json" is:inline set:html={JSON.stringify(buildWebSiteJsonLd(siteConfig))} />}
-
 {siteConfig.ads.enabled && siteConfig.ads.client && (
   <script is:inline data-adsense-client={siteConfig.ads.client}>
     (function () {

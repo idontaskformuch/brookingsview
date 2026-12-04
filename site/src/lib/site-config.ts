@@ -843,11 +843,12 @@ const CITIES: Record<string, SiteConfig> = {
     } } },
     nav: {
       tabs: ['today', 'tonight', 'events'],
-      desktop: ['whatson', 'cityhall', 'facilities', 'weather', 'thisweek', 'holidays'],
+      // gigs: data-gated (lib/nav-sections.ts DATA_GATED): shown only in a build where /gigs/ is built (lib/gigs.ts, owner 4 dec 2026).
+      desktop: ['gigs', 'whatson', 'cityhall', 'facilities', 'weather', 'thisweek', 'holidays'],
       groups: {
         // sports: in the sheet once the sports hub is built (sports.enabled; the same gate as lib/sections.ts), so turning it on needs
         // no nav change and a disabled section is never listed (resolveNav rejects that).
-        Now: ['today', 'tonight', 'thisweek', 'events', 'whatson', ...(isSportsHubBlock(glasgowTownConfig.sports) ? ['sports'] : []), 'weather'],
+        Now: ['today', 'tonight', 'gigs', 'thisweek', 'events', 'whatson', ...(isSportsHubBlock(glasgowTownConfig.sports) ? ['sports'] : []), 'weather'],
         City: ['cityhall', 'facilities', 'help', 'holidays'],
       },
     },
