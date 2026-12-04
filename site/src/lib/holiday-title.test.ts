@@ -16,7 +16,8 @@ const EXPECTED: [string, string, string, string][] = [
   ['broomfield_co', 'veterans-day', "Veterans Day 2026 in Broomfield: what's closed on Nov 11", 'Veterans Day in Broomfield: closures and hours'],
   ['broomfield_co', 'thanksgiving', 'Thanksgiving 2026 in Broomfield: closures, events, food help', 'Thanksgiving in Broomfield: closures, events, food help'],
   ['broomfield_co', 'christmas', 'Christmas 2026 in Broomfield: tree lighting, events, closures', 'Christmas in Broomfield: tree lighting, events, closures'],
-  ['glasgow', 'christmas', 'Christmas and New Year 2026 in Glasgow: closures, transit, events', 'Christmas and New Year in Glasgow: closures, transit, events'],
+  // Owner 4 dec 2026 (ctr point 1): concrete hooks from the page's own confirmed rows instead of the section words.
+  ['glasgow', 'christmas', 'Christmas 2026 in Glasgow: Winter Wonderland, opening hours', 'Christmas in Glasgow: Winter Wonderland, opening hours, trains'],
 ];
 
 describe('holiday titles, every town x holiday x mode (real rows)', () => {

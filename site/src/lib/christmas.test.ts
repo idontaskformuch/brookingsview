@@ -209,7 +209,8 @@ describe('Glasgow /christmas/ data as approved 2026-11-04', () => {
 describe('Glasgow meta', () => {
   const meta = buildHolidayMeta(page, 'Christmas', 'Glasgow');
   it('names only sections with a confirmed row, with the en-GB words; the H1 is the owner\'s (G1, 2026-11-14)', () => {
-    expect(meta.title).toBe('Christmas and New Year 2026 in Glasgow: closures, transit, events'); // "support" struck: 74 > 65 (title rule B, owner 2026-11-18)
+    // Owner 4 dec 2026 (ctr point 1): title topics from confirmed rows; "trains" struck: 67 > 65 (title rule B, owner 2026-11-18)
+    expect(meta.title).toBe('Christmas 2026 in Glasgow: Winter Wonderland, opening hours');
     expect(meta.h1).toBe('Christmas and New Year in Glasgow');
     expect(meta.title).not.toMatch(/bin|trash/i);
   });
@@ -221,7 +222,7 @@ describe('Glasgow meta', () => {
     expect(meta.description.match(/Winter Wonderland/g)).toHaveLength(1);
   });
   it('running text uses the lower-case section words; the H2 label is unchanged', () => {
-    expect(meta.title).toContain('closures, transit, events');
+    expect(meta.title).not.toMatch(/[A-Z].*\b(Closures|Transit|Events)\b/);
     expect(sectionMetaWord('trash', 'en-GB')).toBe('bin collections');
     expect(sectionHeading('trash', 'en-GB')).toBe('Bin collections');
   });

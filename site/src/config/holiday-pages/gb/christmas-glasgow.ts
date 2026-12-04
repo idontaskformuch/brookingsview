@@ -298,6 +298,14 @@ export function buildGlasgowChristmasPage(): HolidayPageData {
     holiday: 'christmas', year: CHRISTMAS_PAGE_YEAR, locale: 'en-GB', townId: 'glasgow',
     dataUpdatedOn: dataUpdatedOn('christmas', 'glasgow'),
     label: 'Christmas and New Year', h1: 'Christmas and New Year in Glasgow', noClosedCount: true,
+    // Title (owner 4 dec 2026, ctr point 1: 417 impressions at position 8, CTR 1.2 %): "Christmas" as people search it, then concrete hooks
+    // from confirmed rows (Winter Wonderland's festive hours and 25 Dec closure, ScotRail's days without trains), not section words.
+    titleLabel: 'Christmas',
+    titleTopics: [
+      { text: 'Winter Wonderland', event: "Glasgow's Winter Wonderland, St Enoch Square" },
+      { text: 'opening hours', closed: true },
+      { text: 'trains' },
+    ],
     season: { days },
     frontPage: last ? [{
       label: 'Hogmanay and New Year', from: `${CHRISTMAS_PAGE_YEAR}-${HOGMANAY_POST_FROM}`, to: last, anchor: 'dec-31',
