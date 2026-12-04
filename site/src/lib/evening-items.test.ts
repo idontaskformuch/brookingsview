@@ -252,7 +252,7 @@ describe('registerEntries: weeks of the month and an end date (migration 071, ow
   });
 });
 
-// Owner 4 dec p4: Farm House Collective (Riverside) gets its distance from its address (one Nominatim read, lib/own-venue-miles.ts).
+// Owner 4 dec p4: Farm House Collective (Riverside) gets its distance from its address (one OSM geocoder read, kept as a number in lib/own-venue-miles.ts).
 // Real row: stories event-335160 (moreno_valley_ca), title, occurs_at and venue_raw ordagrant from the DB 2026-12-04.
 describe('own rows at a listed out-of-town venue carry its distance', () => {
   const MV = { now: new Date('2026-12-04T22:00:00Z'), timezone: 'America/Los_Angeles', checked: '2026-12-04', cityName: 'Moreno Valley', townId: 'moreno_valley_ca' };

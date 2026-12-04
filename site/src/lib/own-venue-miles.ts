@@ -1,7 +1,7 @@
 /** Straight-line miles from the town centre (site-config.ts townCenter) for venues of the town's OWN calendar rows that lie outside the
  *  town, keyed by normVenue(name before the first comma). Own rows carry no coordinates, so without this they read as in town.
  *
- *  moreno_valley_ca / Farm House Collective (owner 4 dec p4): one Nominatim read 2026-12-04 via PoliteFetcher of the address in
+ *  moreno_valley_ca / Farm House Collective (owner 4 dec p4): one OpenStreetMap geocoder read 2026-12-04 via PoliteFetcher (never from the site; tests/test_sports_venues.py) of the address in
  *  data/facilities/moreno_valley_ca.json ("1393 University Ave, Riverside, CA 92507") -> house-level hit 33.9757710, -117.3419681
  *  (OSM way 650708094) -> 11.0 km = 6.8 mi from 33.9425, -117.2297. © OpenStreetMap contributors (ODbL). */
 import { normVenue } from './areas';
