@@ -45,8 +45,8 @@ export interface SiteConfig {
   /** The AI content track (recipes, reviews, editorials, columns, essays) is retired for this town (owner 2026-11-04, Broomfield): its stories are
    *  not built (no /s/ page, 404), not listed on the front page, and the pages that described the track as live drop that text. Rows stay in the database. */
   contentTrackRetired?: boolean;
-  /** How many of the newest weeks keep /this-week/<week>/ and their weekly story indexable. Unset = RECENT_WEEKS_INDEXED (8). Broomfield 1 = only the
-   *  current week; a passed week is noindex (owner 2026-11-04). */
+  /** How many of the newest weeks keep /this-week/<week>/ and their weekly story indexable. Unset = RECENT_WEEKS_INDEXED (1 since owner 4 dec 2026:
+   *  only the current week in every town). Broomfield 1 = only the current week; a passed week is noindex (owner 2026-11-04). */
   recentWeeksIndexed?: number;
   /** Evening layer (/tonight, /this-weekend), see lib/evening-threshold.ts. 'threshold' = indexable once the median over the next 14 evenings
    *  reaches 10 items in 3 groups (8 to stay); 'never' = always noindex (Brookings). Unset = the town has no evening layer. Owner 2026-10-28. */

@@ -15,6 +15,7 @@ import type { ThisWeekProps } from '../lib/this-week-pages';
 import { siteConfig } from '../lib/site-config';
 import { weekDescription } from '../lib/meta-description';
 import { resolvePageMeta } from '../lib/page-meta';
+import { thisWeekTitle } from '../lib/evening-meta';
 import { resolveHubBacklink } from '../lib/clusters';
 import { sportsHref as townSportsHref } from '../lib/sections';
 import { weekDayBlocks } from '../lib/week-groups';
@@ -30,7 +31,11 @@ const weeklyParagraphs = (weeklyStory ? publicBody(weeklyStory) : '').split('\n'
 const weeklyIntro = weeklyParagraphs[0] ?? '';
 const pageMeta = resolvePageMeta('this-week', siteConfig, { WeekLabel: week.label });
 const hubBacklink = resolveHubBacklink('this-week', siteConfig);
-const title = pageMeta.title;
+// The current week gets its own title for the whole week (owner 4 dec 2026, ctr answer 2: "This week in Glasgow, 30 Nov–6 Dec"); a past week,
+// noindex, keeps the dated pattern.
+const title = isCurrent
+  ? thisWeekTitle(siteConfig.cityName, Date.UTC(week.monday.y, week.monday.m - 1, week.monday.d) / 86_400_000, siteConfig.country === 'gb' ? 'gb' : 'us', siteConfig.siteName)
+  : pageMeta.title;
 const description = weekDescription(siteConfig, week.label, siteConfig.townId === 'brookings_sd');
 const canonicalUrl = new URL(`/this-week/${week.slug}/`, Astro.site ?? siteConfig.siteUrl).href;
 const isBrookings = siteConfig.townId === 'brookings_sd';

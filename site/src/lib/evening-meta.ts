@@ -137,6 +137,11 @@ export function weekendDescription(city: string, friday: number, country: MetaCo
   });
 }
 
+// ---- /this-week/<current week>/ (owner 4 dec 2026, answer 2: its own title for the whole week, so /this-weekend/ owns the weekend)
+/** "This week in Glasgow, 30 Nov–6 Dec". `monday` is the week's Monday as a local day number. */
+export const thisWeekTitle = (city: string, monday: number, country: MetaCountry, siteName: string): string =>
+  fitTitle([`This week in ${city}, ${dayRange(monday, monday + 6, country)}`], siteName);
+
 // ---- /whats-on/
 export const whatsOnTitle = (city: string, day: number, siteName: string): string =>
   fitTitle([`Events in ${city}: concerts & shows, ${monthYear(day)}`, `Events in ${city}, ${monthYear(day)}`], siteName);

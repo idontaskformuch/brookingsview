@@ -646,9 +646,11 @@ async function buildLastmodMap(townId, databaseUrl) {
   // Only the newest RECENT_WEEKS_INDEXED weeks stay indexable -- mirrors lib/this-week.ts's
   // recentWeekSlugs(): older /this-week/<week>/ pages AND their /s/weekly-* stories are noindex.
   // Per-town override mirrors SiteConfig.recentWeeksIndexed (Broomfield 1 = only the current week); src/lib/recent-weeks-mirror.test.ts fails if they disagree.
+  // Default 1 (owner 4 dec 2026, ctr point 2: only the current week, every town); never a week after the current one (same as the page).
   const RECENT_WEEKS_OVERRIDE = { broomfield_co: 1 };
-  const RECENT_WEEKS_INDEXED = RECENT_WEEKS_OVERRIDE[townId] ?? 8;
-  const recentWeekSlugsMirror = new Set([...pageWeekSlugs].sort().reverse().slice(0, RECENT_WEEKS_INDEXED));
+  const RECENT_WEEKS_INDEXED = RECENT_WEEKS_OVERRIDE[townId] ?? 1;
+  const currentWeekSlugMirror = isoWeekSlugMirror(localDatePartsMirror(new Date(), thisWeekTz));
+  const recentWeekSlugsMirror = new Set([...pageWeekSlugs].filter((s) => s <= currentWeekSlugMirror).sort().reverse().slice(0, RECENT_WEEKS_INDEXED));
   for (const slug of pageWeekSlugs) {
     if (isThinWeek(weekItemCounts.get(slug) ?? 0) || !recentWeekSlugsMirror.has(slug)) noindexThinPageUrls.add(`/this-week/${slug}/`);
   }

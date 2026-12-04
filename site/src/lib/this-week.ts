@@ -437,11 +437,14 @@ export { THIS_WEEK_MIN_ITEMS } from './week-count.mjs';
 
 /** Only the newest N weeks stay indexable (owner, 2026-10-22, Brookings AdSense review): older
  *  /this-week/<week>/ pages and their /s/weekly-* stories are noindex,follow. Slugs are
- *  zero-padded ISO weeks ("2026-w05"), so a plain string sort is chronological. */
-export const RECENT_WEEKS_INDEXED = 8;
+ *  zero-padded ISO weeks ("2026-w05"), so a plain string sort is chronological.
+ *  Owner 4 dec 2026 (ctr point 2): every town keeps only the current week (was 8; Broomfield already 1), so one page answers
+ *  "this week" and /this-weekend/ owns the weekend searches. Mirrored in astro.config.mjs (sitemap filter). */
+export const RECENT_WEEKS_INDEXED = 1;
 
-export function recentWeekSlugs(weekSlugs: Iterable<string>, n: number = RECENT_WEEKS_INDEXED): Set<string> {
-  return new Set([...new Set(weekSlugs)].sort().reverse().slice(0, n));
+/** The newest `n` distinct week slugs, never one after `current` (a weekly story dated next week must not push the current week out). */
+export function recentWeekSlugs(weekSlugs: Iterable<string>, n: number = RECENT_WEEKS_INDEXED, current?: string): Set<string> {
+  return new Set([...new Set(weekSlugs)].filter((s) => !current || s <= current).sort().reverse().slice(0, n));
 }
 
 function firstLine(body: string): string {

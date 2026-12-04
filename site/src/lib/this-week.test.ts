@@ -313,9 +313,15 @@ describe('recentWeekSlugs', () => {
     expect(recent.has('2025-w51')).toBe(true);
     expect(recent.has('2026-w06')).toBe(true);
   });
-  it('defaults to 8 weeks', async () => {
+  it('defaults to the current week only (owner 4 dec 2026: earlier weeks noindex and out of the sitemap)', async () => {
     const { recentWeekSlugs, RECENT_WEEKS_INDEXED } = await import('./this-week');
-    expect(RECENT_WEEKS_INDEXED).toBe(8);
-    expect(recentWeekSlugs(Array.from({ length: 20 }, (_, i) => `2026-w${String(i + 1).padStart(2, '0')}`)).size).toBe(8);
+    expect(RECENT_WEEKS_INDEXED).toBe(1);
+    // Brookings' built weeks 2026-12-04 (w29..w49, current w49): only w49 stays indexable.
+    const built = Array.from({ length: 21 }, (_, i) => `2026-w${String(i + 29).padStart(2, '0')}`);
+    expect([...recentWeekSlugs(built, undefined, '2026-w49')]).toEqual(['2026-w49']);
+  });
+  it('never counts a week after the current one: a weekly story dated next week cannot push the current week out', async () => {
+    const { recentWeekSlugs } = await import('./this-week');
+    expect([...recentWeekSlugs(['2026-w48', '2026-w49', '2026-w50'], 1, '2026-w49')]).toEqual(['2026-w49']);
   });
 });

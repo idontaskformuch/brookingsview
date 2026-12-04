@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   dayRange, monthYear, tonightTitle, tonightDescription, weekendTitle, weekendDescription, whatsOnTitle, whatsOnDescription, topVenues,
-  gigsTitle, gigsDescription, EVENING_TITLE_MAX,
+  gigsTitle, gigsDescription, thisWeekTitle, EVENING_TITLE_MAX,
 } from './evening-meta';
 import { DESCRIPTION_MAX } from './meta-description';
 import type { EveningGroup } from './evening-items';
@@ -80,6 +80,14 @@ describe('/this-weekend/', () => {
     const d = weekendDescription('Glasgow', FRI_4_DEC, 'gb', ROWS);
     expect(d).toBe('Things to do in Glasgow this weekend, 4–6 Dec: gigs at O2 Academy Glasgow, SWG3 and Barrowland Ballroom, plus comedy, markets and family events.');
     expect(d.length).toBeLessThanOrEqual(DESCRIPTION_MAX);
+  });
+});
+
+describe('/this-week/ (current week)', () => {
+  it('"This week in <town>, <Mon–Sun>" (week 2026-w49: Monday 30 Nov to Sunday 6 Dec)', () => {
+    const mon30Nov = Date.UTC(2026, 10, 30) / 86_400_000;
+    expect(thisWeekTitle('Glasgow', mon30Nov, 'gb', 'Glasgow Loop')).toBe('This week in Glasgow, 30 Nov–6 Dec | Glasgow Loop');
+    expect(thisWeekTitle('Brookings', mon30Nov, 'us', 'Brookings View')).toBe('This week in Brookings, Nov 30–Dec 6 | Brookings View');
   });
 });
 
