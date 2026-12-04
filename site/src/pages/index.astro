@@ -20,6 +20,10 @@ import OrientationHeader from '../components/OrientationHeader.astro';
 import RailLayout from '../components/RailLayout.astro';
 import RailModules from '../components/rail/RailModules.astro';
 import SectionBlock from '../components/ui/SectionBlock.astro';
+import { buildWebSiteJsonLd } from '../lib/article-jsonld';
+import { eveningLinks } from '../lib/evening-meta';
+import { GIGS_TOWNS } from '../lib/gigs';
+import { loadEveningData } from '../lib/evening-load';
 import { railMeetings } from '../lib/rail';
 import {
   getUpcomingStories, getActiveAlerts, getSeasonGames, getActiveSchoolAlerts, getUpcomingArtsEvents, getRecentProjectUpdates,
@@ -187,6 +191,10 @@ const tonightItems: BlockItem[] = wants.has('tonight_weekend')
   ? distinctBy([...rowCands, ...tmCands].filter((c) => c.title.trim().toLowerCase() !== leadTitle).sort((a, b) => a.start.localeCompare(b.start)), (c) => c.title, 4).map((c) => c.build())
   : [];
 const tonightSeeAll = siteConfig.nav.tabs.includes('tonight') ? '/tonight/' : '/events/';
+// Text links in the words people search for (owner 4 dec 2026, ctr point 5): /tonight/ and /this-weekend/ where the evening layer is live,
+// /gigs/ where it is built (lib/gigs.ts). Strings in lib/evening-meta.ts.
+const gigsOn = GIGS_TOWNS.has(siteConfig.townId) && (await loadEveningData()).gigsBuilt;
+const tonightLinks = eveningLinks(siteConfig.cityName, siteConfig.country, { evening: siteConfig.eveningLayer?.mode === 'threshold', gigs: gigsOn });
 
 // ---- Sports (list)
 const sportsBlock: BlockItem[] = wants.has('sports') && sportsBuilt
@@ -222,8 +230,8 @@ const placesBlock: BlockItem[] = wants.has('places')
   ? facilities.filter((f) => f.image_path && !f.image_needs_review).map((f) => ({ href: `/facilities/${f.slug}/`, title: f.name, meta: f.address ?? undefined, image: { path: f.image_path!, alt: f.image_alt ?? f.name, width: 1200, height: 800 } }))
   : [];
 
-const BLOCKS: Record<HomeBlockId, { kicker?: string; title: string; seeAllHref?: string; seeAllLabel?: string; variant: 'cards' | 'list'; items: BlockItem[] }> = {
-  tonight_weekend: { kicker: 'Out and about', title: 'Tonight & this weekend', seeAllHref: tonightSeeAll, variant: 'cards', items: tonightItems },
+const BLOCKS: Record<HomeBlockId, { kicker?: string; title: string; seeAllHref?: string; seeAllLabel?: string; variant: 'cards' | 'list'; items: BlockItem[]; links?: { href: string; label: string }[] }> = {
+  tonight_weekend: { kicker: 'Out and about', title: 'Tonight & this weekend', seeAllHref: tonightSeeAll, variant: 'cards', items: tonightItems, links: tonightLinks },
   sports: { kicker: 'Sports', title: 'Next games and results', seeAllHref: isSectionBuilt('jackrabbits', siteConfig) ? '/jackrabbits/' : '/sports/', variant: 'list', items: sportsBlock },
   cityhall: { kicker: 'City Hall', title: 'Meetings and decisions', seeAllHref: '/city-hall/', seeAllLabel: 'All meetings', variant: 'list', items: cityHallBlock },
   guides: { kicker: 'Guides', title: `Living in ${siteConfig.cityName}`, variant: 'cards', items: guidesBlock },
@@ -285,12 +293,7 @@ const statusItems: { label: string; text: string; href: string }[] = [
 
   {sections.lower.map((id) => <SectionBlock id={id} {...BLOCKS[id]} />)}
 
-  <script type="application/ld+json" is:inline set:html={JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: siteConfig.siteName,
-    url: siteConfig.siteUrl,
-  })} />
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(buildWebSiteJsonLd(siteConfig))} />
 </BaseLayout>
 
 <style>
