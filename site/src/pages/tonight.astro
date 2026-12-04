@@ -17,12 +17,13 @@ import { getWeather, getActiveAlerts, getUpcomingStories, getUpcomingArtsEvents,
 import { buildEventFeed, isFreeEvent, ownVenueCity } from '../lib/events';
 import { siteConfig } from '../lib/site-config';
 import { countryProfile } from '../lib/country-profile';
-import { metaDescription } from '../lib/meta-description';
 import { getTicketmasterEventsForTown, IN_TOWN_THRESHOLD_MILES } from '../lib/ticketmaster';
 import { buildEveningEntries, toThresholdItems, type EveningSource } from '../lib/evening-items';
 import { indexingForTown } from '../lib/evening-verdict';
 import { withSeasonEntries } from '../lib/holiday-page-build';
-import { buildEveningSections, eveningEntries } from '../lib/evening-page';
+import { buildEveningSections, eveningEntries, isNearEntry } from '../lib/evening-page';
+import { tonightTitle, tonightDescription } from '../lib/evening-meta';
+import { eveningListJsonLd } from '../lib/evening-jsonld';
 import TonightRows from '../components/tonight/TonightRows.astro';
 import TonightStyles from '../components/tonight/TonightStyles.astro';
 import { chipPlan, countByRegion, cityScope, dayView, heroFor, pairNights, regionOf, scopeLine, unmappedAreas, isBigShow, bigShowsLine, partitionBig, type CardTown } from '../lib/tonight-cards';
@@ -73,7 +74,8 @@ const osm = placesFromSnapshot(osmSnapshot, now) ?? [];
 const osmChecked = osmSnapshot ? osmSnapshot.fetchedAt.slice(0, 10) : checked;
 const indexing = await indexingForTown({ townId: siteConfig.townId, siteUrl: siteConfig.siteUrl, layer, entries, osm, now, tz });
 
-const sections = buildEveningSections(entries, now, tz, layer.cards ? layer.nearMiles : (layer.nearMiles ?? IN_TOWN_THRESHOLD_MILES));
+const nearMiles = layer.cards ? layer.nearMiles : (layer.nearMiles ?? IN_TOWN_THRESHOLD_MILES);
+const sections = buildEveningSections(entries, now, tz, nearMiles);
 const anyFree = sections.some((s) => [...s.highlights, ...s.groups.flatMap((g) => g.entries), ...s.farGroups.flatMap((g) => g.entries)].some((e) => e.labels.includes('Free')));
 // Open tonight (owner 2026-11-07): open after 18:00, closing time shown only for recent data, no list at all under 3 places, no times on holidays.
 const lateBySection = new Map(sections.map((s) => [s.day, openTonightSection(decorateOpenLate(openTonightRows(osm, { day: s.day, tz, now, holiday: isHolidayDay(siteConfig.country, s.day) }), siteConfig.townId, areaData), now, tz)]));
@@ -132,11 +134,21 @@ const updatedLabel = new Intl.DateTimeFormat(dateLocale, { timeZone: tz, day: 'n
 
 const pageMeta = resolvePageMeta('tonight', siteConfig);
 const canonicalUrl = new URL('/tonight/', Astro.site ?? siteConfig.siteUrl).href;
+// Title and description from a template + the venues with the most upcoming rows in town (lib/evening-meta.ts, owner 4 dec 2026): no
+// count and no date, a search engine keeps them for days. The Event list below may carry tonight's own rows.
+const metaCountry = siteConfig.country === 'gb' ? 'gb' : 'us';
+const title = tonightTitle(siteConfig.cityName, metaCountry, siteConfig.siteName);
+const description = tonightDescription(siteConfig.cityName, metaCountry, entries.filter((e) => isNearEntry(e, nearMiles)));
+const eventList = eveningListJsonLd(
+  sections.flatMap((s) => [...s.highlights, ...s.groups.flatMap((g) => g.entries), ...s.farGroups.flatMap((g) => g.entries)]),
+  { ticketmaster: tm, facilities, pageUrl: canonicalUrl, site: { cityName: siteConfig.cityName, stateAbbr: siteConfig.stateAbbr, region: siteConfig.region, addressCountry: countryProfile(siteConfig.country).addressCountry, timezone: tz } },
+);
+console.log(`[tonight] Event JSON-LD: ${eventList.emitted} with an address, ${eventList.skipped} without (left out)`);
 const breadcrumbTrail: BreadcrumbEntry[] = [{ label: 'Home', href: '/' }, { label: 'Tonight', href: canonicalUrl }];
 const sourceNames = (siteConfig.hasWhatsOn ? 'Local event calendars and Ticketmaster listings' : 'Local event calendars') + (register.length > 0 ? ' and venue websites' : '');
 ---
-<BaseLayout title={pageMeta.title} canonicalUrl={canonicalUrl} noindex={!indexing.indexable}
-  description={metaDescription('tonight', siteConfig)}>
+<BaseLayout title={title} canonicalUrl={canonicalUrl} noindex={!indexing.indexable}
+  description={description}>
   <Breadcrumbs trail={breadcrumbTrail} />
   <header class:list={['ev-head', { 'ev-head--cards': !!cards }]}>
     <h1>{layer.h1 ?? pageMeta.h1}</h1>
@@ -259,6 +271,7 @@ const sourceNames = (siteConfig.hasWhatsOn ? 'Local event calendars and Ticketma
   </EveningAbout>
 
   <script type="application/ld+json" is:inline set:html={JSON.stringify(buildBreadcrumbJsonLd(breadcrumbTrail, canonicalUrl))} />
+  {eventList.jsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(eventList.jsonLd)} />}
 </BaseLayout>
 
 <script>

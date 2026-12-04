@@ -1,0 +1,165 @@
+/** Titles and meta descriptions for /tonight/, /this-weekend/, /whats-on/ and /gigs/, from templates + the page's own rows (owner 4 dec
+ *  2026, .claude/specs/ctr-from-impressions-2026-12-04.md point 1 and the owner's correction the same day). No model text.
+ *
+ *  The meta-description.ts rule still holds: no counts and no "today"/"tonight" date in a title or description, because a search engine
+ *  keeps a snippet for days. What may change with the data:
+ *    - venue names (they change rarely): the venues with the most upcoming rows in a group, so the same names come back day after day;
+ *    - the weekend's dates on /this-weekend/ (valid for three days; the page is rebuilt daily and sent to IndexNow);
+ *    - the month on /whats-on/.
+ *  Never "open today"/"closed today". */
+import type { EveningEntry, EveningGroup } from './evening-items';
+import { DESCRIPTION_MAX } from './meta-description';
+
+export const EVENING_TITLE_MAX = 60;
+const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTH_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/** A venue name longer than this is left out of a description (it would push the others out). */
+const VENUE_MAX = 32;
+
+export type MetaCountry = 'us' | 'gb';
+type Row = Pick<EveningEntry, 'venue' | 'group'>;
+
+const ymdOf = (day: number) => {
+  const d = new Date(day * 86_400_000);
+  return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate() };
+};
+
+/** "4–6 Dec" (gb) / "Dec 4–6" (us); across a month "30 Jan–1 Feb" / "Jan 30–Feb 1". Local day numbers. */
+export function dayRange(first: number, last: number, country: MetaCountry): string {
+  const a = ymdOf(first), b = ymdOf(last);
+  if (country === 'gb') return a.m === b.m ? `${a.d}–${b.d} ${MONTH_SHORT[b.m]}` : `${a.d} ${MONTH_SHORT[a.m]}–${b.d} ${MONTH_SHORT[b.m]}`;
+  return a.m === b.m ? `${MONTH_SHORT[a.m]} ${a.d}–${b.d}` : `${MONTH_SHORT[a.m]} ${a.d}–${MONTH_SHORT[b.m]} ${b.d}`;
+}
+
+/** "December 2026" for a local day number. */
+export function monthYear(day: number): string {
+  const p = ymdOf(day);
+  return `${MONTH_LONG[p.m]} ${p.y}`;
+}
+
+/** The first candidate that fits EVENING_TITLE_MAX: with " | Site" when that still fits, else bare (the words people search for come before
+ *  the site name). None fits: the shortest. */
+export function fitTitle(candidates: string[], siteName: string): string {
+  for (const c of candidates) {
+    if (`${c} | ${siteName}`.length <= EVENING_TITLE_MAX) return `${c} | ${siteName}`;
+    if (c.length <= EVENING_TITLE_MAX) return c;
+  }
+  return [...candidates].sort((a, b) => a.length - b.length)[0];
+}
+
+const listWords = (p: string[]) => (p.length <= 1 ? (p[0] ?? '') : `${p.slice(0, -1).join(', ')} and ${p[p.length - 1]}`);
+
+/** Venues with the most rows, most first (ties: name order), each once, short names only. `groups` limits the rows; omitted = all. */
+export function topVenues(rows: Row[], max: number, groups?: EveningGroup[]): string[] {
+  const n = new Map<string, { name: string; count: number }>();
+  for (const r of rows) {
+    if (groups && !(r.group && groups.includes(r.group))) continue;
+    const name = r.venue?.trim();
+    if (!name || name.length > VENUE_MAX) continue;
+    const key = name.toLowerCase();
+    const v = n.get(key) ?? { name, count: 0 };
+    v.count++;
+    n.set(key, v);
+  }
+  return [...n.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)).slice(0, max).map((v) => v.name);
+}
+
+/** The first of `candidates` that fits DESCRIPTION_MAX; the last one must always fit. */
+function firstFitting(candidates: string[]): string {
+  return candidates.find((c) => c.length <= DESCRIPTION_MAX) ?? candidates[candidates.length - 1];
+}
+
+/** Each venue list shortened from its end until the sentence fits: build(k) for k = max..0. */
+function shrink(max: number, build: (k: number) => string): string {
+  const c: string[] = [];
+  for (let k = max; k >= 0; k--) c.push(build(k));
+  return firstFitting(c);
+}
+
+const words = (country: MetaCountry) => (country === 'gb'
+  ? { gigs: 'gigs', theatre: 'theatre', liveMusic: 'live music' }
+  : { gigs: 'live music', theatre: 'theater', liveMusic: 'live music' });
+
+// ---- /tonight/
+export const tonightTitle = (city: string, country: MetaCountry, siteName: string): string => {
+  const w = words(country);
+  return fitTitle([
+    `What's on in ${city} tonight: ${w.gigs}, comedy and ${w.theatre}`,
+    `What's on in ${city} tonight: ${w.gigs} and comedy`,
+    `What's on in ${city} tonight`,
+  ], siteName);
+};
+
+/** "Tonight in Glasgow: gigs at O2 Academy Glasgow, SWG3 and Barrowland Ballroom; comedy at The Stand Comedy Club. Start times and venues
+ *  for each." Venues from the upcoming rows (`rows`: all of them in town, not only tonight's), so the names hold from day to day. */
+export function tonightDescription(city: string, country: MetaCountry, rows: Row[]): string {
+  const w = words(country);
+  const gig = topVenues(rows, 3, ['Live music']);
+  const comedy = topVenues(rows, 1, ['Comedy & shows']);
+  const theatre = topVenues(rows, 1, ['Theatre']);
+  const tail = ' Start times and venues for each.';
+  const fixed = `Things to do in ${city} tonight: ${w.gigs}, comedy, quiz nights and more, with start times and venues for each.`;
+  if (gig.length + comedy.length + theatre.length === 0) return fixed;
+  // Shrink order: the third and second gig venue go first, then theatre, then comedy.
+  const plans: [number, boolean, boolean][] = [[3, true, true], [2, true, true], [1, true, true], [1, true, false], [1, false, false], [0, true, false]];
+  const candidates = plans.map(([g, c, t]) => {
+    const parts = [
+      gig.length && g > 0 ? `${w.gigs} at ${listWords(gig.slice(0, g))}` : null,
+      comedy.length && c ? `comedy at ${comedy[0]}` : null,
+      theatre.length && t ? `${w.theatre} at ${theatre[0]}` : null,
+    ].filter((p): p is string => !!p);
+    if (parts.length === 0) return fixed;
+    const s = `Tonight in ${city}: ${parts.join('; ')}.`;
+    return s.length + tail.length <= DESCRIPTION_MAX ? s + tail : s;
+  });
+  return firstFitting([...candidates, fixed]);
+}
+
+// ---- /this-weekend/
+export const weekendTitle = (city: string, friday: number, country: MetaCountry, siteName: string): string => {
+  const range = dayRange(friday, friday + 2, country);
+  return fitTitle([`What's on in ${city} this weekend (${range})`, `${city} this weekend (${range})`], siteName);
+};
+
+/** "Things to do in Glasgow this weekend, 4–6 Dec: gigs at Barrowland and SWG3, markets, family events and sport, with times and venues
+ *  for each." No counts (meta-description.ts rule). */
+export function weekendDescription(city: string, friday: number, country: MetaCountry, rows: Row[]): string {
+  const w = words(country);
+  const range = dayRange(friday, friday + 2, country);
+  const gig = topVenues(rows, 3, ['Live music']);
+  const tail = ' Times and venues for each.';
+  return shrink(gig.length, (k) => {
+    const head = `Things to do in ${city} this weekend, ${range}: `;
+    const s = k > 0
+      ? `${head}${w.gigs} at ${listWords(gig.slice(0, k))}, plus comedy, markets and family events.`
+      : `${head}${w.gigs}, comedy, markets, family events and sport, with start times and venues for each.`;
+    return k > 0 && s.length + tail.length <= DESCRIPTION_MAX ? s + tail : s;
+  });
+}
+
+// ---- /whats-on/
+export const whatsOnTitle = (city: string, day: number, siteName: string): string =>
+  fitTitle([`Events in ${city}: concerts & shows, ${monthYear(day)}`, `Events in ${city}, ${monthYear(day)}`], siteName);
+
+/** "Events in Glasgow in December 2026: concerts, theatre and touring shows at OVO Hydro, Barrowland and King's Theatre, within 75 miles,
+ *  with dates and venues." Venues = the most-listed ones. */
+export function whatsOnDescription(city: string, day: number, country: MetaCountry, venues: string[], radiusMiles: number): string {
+  const w = words(country);
+  const v = venues.filter((x) => x.length <= VENUE_MAX).slice(0, 3);
+  return shrink(v.length, (k) => {
+    const at = k > 0 ? ` at ${listWords(v.slice(0, k))}` : '';
+    return `Events in ${city} in ${monthYear(day)}: concerts, ${w.theatre} and touring shows${at}, within ${radiusMiles} miles, with dates and venues.`;
+  });
+}
+
+// ---- /gigs/
+export const gigsTitle = (city: string, country: MetaCountry, siteName: string): string =>
+  fitTitle(country === 'gb'
+    ? [`Gigs in ${city}: live music tonight, this weekend & soon`, `Gigs in ${city}: live music this week`, `Gigs in ${city}`]
+    : [`Live music in ${city}: concerts tonight & this weekend`, `Live music in ${city}`], siteName);
+
+export function gigsDescription(city: string, country: MetaCountry, rows: Row[]): string {
+  const venues = topVenues(rows, 4, ['Live music']);
+  const what = country === 'gb' ? 'Gigs and live music' : 'Live music and concerts';
+  return shrink(venues.length, (k) => `${what} in ${city} tonight, this weekend and over the next two weeks${k > 0 ? `, at ${listWords(venues.slice(0, k))}` : ''}. Start times, venues and ticket links.`);
+}

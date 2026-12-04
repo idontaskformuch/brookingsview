@@ -14,7 +14,9 @@ import EveningAbout from '../components/evening/EveningAbout.astro';
 import { getWeather, getActiveAlerts, getUpcomingStories, getUpcomingArtsEvents, getFacilities, getOsmSnapshot, getEveningRegister } from '../lib/db';
 import { buildEventFeed, isFreeEvent } from '../lib/events';
 import { siteConfig } from '../lib/site-config';
-import { metaDescription } from '../lib/meta-description';
+import { weekendTitle, weekendDescription } from '../lib/evening-meta';
+import { eveningListJsonLd } from '../lib/evening-jsonld';
+import { countryProfile } from '../lib/country-profile';
 import { getTicketmasterEventsForTown, IN_TOWN_THRESHOLD_MILES } from '../lib/ticketmaster';
 import { buildEveningEntries } from '../lib/evening-items';
 import { buildWeekendSections, weekendDayHidden } from '../lib/evening-weekend';
@@ -87,9 +89,20 @@ const pageMeta = resolvePageMeta('this-weekend', siteConfig);
 const canonicalUrl = new URL('/this-weekend/', Astro.site ?? siteConfig.siteUrl).href;
 const breadcrumbTrail: BreadcrumbEntry[] = [{ label: 'Home', href: '/' }, { label: 'This weekend', href: canonicalUrl }];
 const sourceNames = (siteConfig.hasWhatsOn ? 'Local event calendars and Ticketmaster listings' : 'Local event calendars') + (register.length > 0 ? ' and venue websites' : '');
+// Title with the weekend's dates (valid all three days; the page is rebuilt daily and sent to IndexNow), description with the venues the
+// weekend's in-town rows name most, never a count (lib/evening-meta.ts, owner 4 dec 2026). The Event list carries the weekend's own rows.
+const metaCountry = siteConfig.country === 'gb' ? 'gb' : 'us';
+const nearRows = sections.flatMap((s) => [...s.highlights, ...s.groups.flatMap((g) => g.entries)]);
+const title = weekendTitle(siteConfig.cityName, sections[0].day, metaCountry, siteConfig.siteName);
+const description = weekendDescription(siteConfig.cityName, sections[0].day, metaCountry, nearRows);
+const eventList = eveningListJsonLd(
+  sections.flatMap((s) => [...s.highlights, ...s.groups.flatMap((g) => g.entries), ...s.farGroups.flatMap((g) => g.entries)]),
+  { ticketmaster: tm, facilities, pageUrl: canonicalUrl, site: { cityName: siteConfig.cityName, stateAbbr: siteConfig.stateAbbr, region: siteConfig.region, addressCountry: countryProfile(siteConfig.country).addressCountry, timezone: tz } },
+);
+console.log(`[this-weekend] Event JSON-LD: ${eventList.emitted} with an address, ${eventList.skipped} without (left out)`);
 ---
-<BaseLayout title={pageMeta.title} canonicalUrl={canonicalUrl} noindex={!indexing.indexable}
-  description={metaDescription('this-weekend', siteConfig)}>
+<BaseLayout title={title} canonicalUrl={canonicalUrl} noindex={!indexing.indexable}
+  description={description}>
   <Breadcrumbs trail={breadcrumbTrail} />
   <header class="ev-head">
     <h1>{pageMeta.h1}</h1>
@@ -137,6 +150,7 @@ const sourceNames = (siteConfig.hasWhatsOn ? 'Local event calendars and Ticketma
   </EveningAbout>
 
   <script type="application/ld+json" is:inline set:html={JSON.stringify(buildBreadcrumbJsonLd(breadcrumbTrail, canonicalUrl))} />
+  {eventList.jsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(eventList.jsonLd)} />}
 </BaseLayout>
 
 <script>
