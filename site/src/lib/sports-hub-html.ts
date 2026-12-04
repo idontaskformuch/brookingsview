@@ -4,7 +4,7 @@
  *  module adds no CSS; the hub's styles travel in its own <style> (HUB_CSS). Data: lib/sports-hub.ts. No town names, no prose:
  *  every word is a data field or a template from strings/<country>/sports.json `hub`. */
 import { sectionHeaderHtml } from './ui/ui-html';
-import { MAX_ROWS, fill, type HubDay, type HubGame, type HubStrings, type RegisterSport } from './sports-hub';
+import { MAX_ROWS, fill, safeHref, type HubDay, type HubGame, type HubStrings, type RegisterSport } from './sports-hub';
 
 const esc = (v: unknown): string =>
   String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -12,8 +12,10 @@ const esc = (v: unknown): string =>
 const whereOf = (g: HubGame, groundShown?: string | null): string =>
   [g.venue, g.venue !== groundShown && g.place && (g.distance ? `${g.place}, ${g.distance}` : g.place)].filter(Boolean).join(' · ');
 
-const srcLink = (g: HubGame, cls: string): string =>
-  `<a class="${cls}" href="${esc(g.href)}" rel="noopener" data-hub-source>${esc(g.sourceDomain)}</a>`;
+const srcLink = (g: HubGame, cls: string): string => {
+  const href = safeHref(g.href);
+  return href ? `<a class="${esc(cls)}" href="${esc(href)}" rel="noopener" data-hub-source>${esc(g.sourceDomain)}</a>` : '';
+};
 
 const rowAttrs = (g: HubGame): string => ` data-hub-row data-ymd="${esc(g.ymd)}"${g.place ? ` data-place="${esc(g.place)}"` : ''}`
   + `${g.distance ? ' data-distance' : ''}${g.venueUnknown ? ` data-venue-unknown="${esc(g.venue)}"` : ''}${g.sportmonks ? ` data-sportmonks="${esc(g.title)}"` : ''}`;
@@ -60,8 +62,8 @@ export function resultsHtml(games: HubGame[]): string {
 
 /** Every team per sport; teams with a source first (their own page), the rest behind a tap after MAX_ROWS. */
 export function registerHtml(sports: RegisterSport[], s: HubStrings): string {
-  const item = (e: RegisterSport['entries'][number]) =>
-    `<li class="hub-reg__item${e.internal ? ' hub-reg__item--own' : ''}"><a href="${esc(e.href)}"${e.internal ? '' : ' rel="noopener"'}>${esc(e.name)}</a></li>`;
+  const item = (e: RegisterSport['entries'][number]) => !safeHref(e.href) ? '' :
+    `<li class="hub-reg__item${e.internal ? ' hub-reg__item--own' : ''}"><a href="${esc(safeHref(e.href))}"${e.internal ? '' : ' rel="noopener"'}>${esc(e.name)}</a></li>`;
   return `<div class="hub-reg">${sports.map((sp) => `<section class="hub-reg__sport"><h3 class="hub-reg__label">${esc(sp.label)}</h3>`
     + `<ul class="hub-reg__list">${sp.entries.slice(0, MAX_ROWS).map(item).join('')}</ul>`
     + (sp.entries.length > MAX_ROWS

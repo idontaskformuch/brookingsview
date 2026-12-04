@@ -492,6 +492,11 @@
         "born_from": "Broomfield AdSense audit 2026-11-11 (F7): public/games/ was copied into every build, so broomfieldview.com served Brookings' /games/jackrabbit.html (200, indexable) and Moreno Valley's /games/burro-bonanza.html. Owners in site/src/lib/game-owners.mjs. Regression fixture: site/src/lib/game-owners.test.ts (the live 2026-11-11 listing fails).",
         "what": "dist/games/ holds a file the building town does not own (scripts/verify_town_games.mjs in every deploy workflow)"
     },
+    "build.string-html-escape": {
+        "severity": "hard",
+        "born_from": "Owner 2026-12-04 (escaping review after S6): the sports hub and team pages are HTML strings (lib/sports-hub-html.ts, sports-hub-page.ts). Every text value went through esc(), but links were only escaped, not checked: a source url or config link 'javascript:...' would have been written as a live href. Fixed: safeHref (http(s) or a site path, never '//' or a backslash after the first slash); a row without a safe link falls back to the club link or is dropped. Weather string modules (lib/weather-html.ts, lib/ui/ui-html.ts) reviewed: source text is escaped, numbers are type-checked; no change. Regression fixture: site/src/lib/html-escape.test.ts (real rows 262/3979 and weather snapshot 5252 with & < > quote and <script> in text and href; the javascript:/data:/protocol-relative cases fail without safeHref).",
+        "what": "a data value in the string-built hub, team or weather HTML that is not escaped, or a hub link that is not http(s) or a site path (vitest html-escape.test.ts in battery.sh and tests.yml)"
+    },
     "build.sports-hub": {
         "severity": "hard",
         "born_from": "sports-deep spec section 4 (.claude/specs/sports-deep-phase3-draft-2026-11-15.md; S6 built 2026-12-04, owner order 4 dec). Found while building: Queen's Park Women's home game 22 Nov 2026 (sport_events 1413) was at Petershill Park, which is not in configs/glasgow.json sports.venues, so its town is unknown. Regression fixture: site/src/lib/sports-hub.test.ts 'dist QA for the hub' (a mini dist rendered from the real rows in sports-hub.fixture.json passes; row 1413, a row without its link, a deep eliteleague.co.uk link, a missing OpenStreetMap credit and Celtic v St. Johnstone (262) in rss.xml each fail).",

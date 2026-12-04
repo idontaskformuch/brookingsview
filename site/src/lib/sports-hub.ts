@@ -96,6 +96,20 @@ function timeLabel(d: Date, tz: string, locale: string): string {
     .format(d).replace(/\s?([AP])M$/i, (_, a) => ` ${a.toUpperCase()}M`);
 }
 
+/** A link the hub may write: an absolute http(s) URL or a site path ("/sports/celtic/"), else null. Escaping keeps a value inside its
+ *  attribute; this keeps "javascript:", "data:" and protocol-relative "//host" links out altogether (owner 2026-12-04). */
+export function safeHref(href: string | null | undefined): string | null {
+  if (typeof href !== 'string') return null;
+  const h = href.trim();
+  if (/^\/(?![/\\])/.test(h)) return h; // "/\host" is read as "//host" by browsers
+  try {
+    const u = new URL(h);
+    return u.protocol === 'https:' || u.protocol === 'http:' ? h : null;
+  } catch {
+    return null;
+  }
+}
+
 export const domainOf = (href: string): string => {
   try { return new URL(href).hostname.replace(/^www\./, ''); } catch { return ''; }
 };
@@ -136,7 +150,7 @@ export function toGame(row: HubRow, block: HubConfig, ctx: HubContext, s: HubStr
   const homeName = row.homeName ?? (row.homeProgramId ? byId.get(row.homeProgramId) ?? null : null);
   const awayName = row.awayName ?? (row.awayProgramId ? byId.get(row.awayProgramId) ?? null : null);
   if (!homeName || !awayName) return null;
-  const href = row.url ?? team.fixtures_link ?? team.link ?? null;
+  const href = safeHref(row.url) ?? safeHref(team.fixtures_link) ?? safeHref(team.link);
   if (!href) return null;
   const ymd = ymdIn(row.startAt, ctx.tz);
   let venue = row.venue;
@@ -220,8 +234,9 @@ export function registerBySport(block: HubConfig, country: string): RegisterSpor
   };
   for (const t of hubTeams(block)) add(t.sport, { id: t.id, name: t.name, href: `/sports/${t.id}/`, internal: true, note: null });
   for (const r of block.register ?? []) {
-    if ((r.status === 'link' || r.status === 'awaiting_written_answer') && r.link) {
-      add(r.sport, { id: r.id, name: r.name, href: r.link, internal: false, note: null });
+    const link = safeHref(r.link);
+    if ((r.status === 'link' || r.status === 'awaiting_written_answer') && link) {
+      add(r.sport, { id: r.id, name: r.name, href: link, internal: false, note: null });
     }
   }
   return [...out.values()];

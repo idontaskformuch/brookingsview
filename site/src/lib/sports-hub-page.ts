@@ -8,7 +8,7 @@ import { countryProfile } from './country-profile';
 import { townSportsBlock } from './town-sports-config';
 import { sportLabel } from './sports-registry.generated';
 import {
-  addDays, domainOf, fill, hubGames, hubProgramIds, hubStrings, hubTeams, isSportsHub, latestResults, nextGame, registerBySport, teamForm,
+  addDays, domainOf, safeHref, fill, hubGames, hubProgramIds, hubStrings, hubTeams, isSportsHub, latestResults, nextGame, registerBySport, teamForm,
   teamIndexable, weekDays, INDEX_WINDOW_DAYS, MAX_ROWS, RESULT_DAYS, WEEK_DAYS, type HubGame, type HubStrings, type HubTeam,
 } from './sports-hub';
 import { gameRowHtml, hubBodyHtml, hubStyleHtml, ledeHtml, nextMatchHtml, sectionHtml } from './sports-hub-html';
@@ -108,7 +108,7 @@ export async function teamPage(team: HubTeam, nowMs = Date.now()): Promise<HubPa
       if (out.at(-1)?.label !== label) out.push({ label, ym: g.ymd.slice(0, 7), games: [] });
       out.at(-1)!.games.push(g);
     }
-    return out.map((m) => `<section class="hub-day"><h3 class="hub-day__label"><time datetime="${m.ym}">${esc(m.label)}</time></h3>`
+    return out.map((m) => `<section class="hub-day"><h3 class="hub-day__label"><time datetime="${esc(m.ym)}">${esc(m.label)}</time></h3>`
       + `<ul class="hub-rows">${m.games.map((g) => gameRowHtml(g, rowOpts)).join('')}</ul></section>`).join('');
   };
   const more = (n: number, body: string) => (n > 0 ? `<details class="hub-more"><summary>${esc(fill(s.more, { n }))}</summary>${body}</details>` : '');
@@ -122,7 +122,7 @@ export async function teamPage(team: HubTeam, nowMs = Date.now()): Promise<HubPa
         + `<span class="hub-vh">${esc(`${long[f.result]}: ${f.game.title} ${f.game.result}, ${f.game.day}`)}</span></li>`).join('')
       + `</ol></section>`
     : '';
-  const clubList = team.fixtures_link ?? team.link ?? null;
+  const clubList = safeHref(team.fixtures_link) ?? safeHref(team.link);
   const meta = [sport, oneComp, groundText && fill(s.team_home_ground, { venue: groundText })].filter(Boolean).join(' · ') || null;
   const html = hubStyleHtml()
     + ledeHtml(team.name, meta)
