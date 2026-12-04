@@ -1484,7 +1484,7 @@ export async function getExportableSportEvents(programId: string, now: Date = ne
     startAt: new Date(r.start_at), tz: r.tz, status: r.status, timeTba: r.time_tba, neutralSite: r.neutral_site,
     exhibition: r.exhibition, venue: r.venue, homeProgramId: r.home_program_id, homeName: r.home_name,
     awayProgramId: r.away_program_id, awayName: r.away_name, scoreHome: r.score_home, scoreAway: r.score_away,
-  }))), townSportsBlock(TOWN_ID));
+  })), townSportsBlock(TOWN_ID)));
 }
 
 /** Jackrabbits games for the pages that list games next to other things. Read from sport_events through the shared rule in

@@ -174,6 +174,7 @@ for t in $TOWNS; do
   node ../scripts/verify_page_css.mjs dist 2>&1 | tail -3; step "page-css $t" "${PIPESTATUS[0]}"
   node ../scripts/verify_no_internal_notes.mjs dist 2>&1 | tail -5; step "internal-notes $t" "${PIPESTATUS[0]}"
   node ../scripts/verify_town_games.mjs dist "$t"; step "town-games $t" $?
+  node ../scripts/verify_sportmonks_town.mjs dist "$t"; step "sportmonks-town $t" $?
   # Same check as every deploy workflow (2026-11-20: glasgow-deploy failed 19-20 Nov on /how-do-i/, which no local step caught).
   node ../scripts/verify_stub_redirects.mjs dist "$t"; step "stub-redirects $t" $?
   node ../scripts/verify_local_images.mjs dist "$t"; step "local-images $t" $?

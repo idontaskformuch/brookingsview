@@ -492,6 +492,11 @@
         "born_from": "Broomfield AdSense audit 2026-11-11 (F7): public/games/ was copied into every build, so broomfieldview.com served Brookings' /games/jackrabbit.html (200, indexable) and Moreno Valley's /games/burro-bonanza.html. Owners in site/src/lib/game-owners.mjs. Regression fixture: site/src/lib/game-owners.test.ts (the live 2026-11-11 listing fails).",
         "what": "dist/games/ holds a file the building town does not own (scripts/verify_town_games.mjs in every deploy workflow)"
     },
+    "build.sportmonks-town": {
+        "severity": "hard",
+        "born_from": "Owner 2026-12-04 (S6 del A p4): Sportmonks data belongs to Glasgow's site only (written terms, ticket Sportmonks-114845, cover that use); site/src/lib/town-sports-config.ts imports every town's config into every build, so the source key, a fixture id or the credit line could reach another town's pages. Regression fixture: site/src/lib/sportmonks-dist.test.ts (a dist with the real credit line and row 255's source_uid fails for Brookings, Moreno Valley and Broomfield, passes for Glasgow).",
+        "what": "the dist of a town without a sportmonks source (configs/*.json) holds 'sportmonks' in any text file: source key, source_uid 'sportmonks:<id>' or 'Data provided by Sportmonks' (scripts/verify_sportmonks_town.mjs in battery.sh and verify_dist.sh)"
+    },
     "build.game-noindex": {
         "severity": "hard",
         "born_from": "Audit pass 1 (2026-11-16, .claude/audit/01-built-pages.md 6.1): Brookings /games/jackrabbit.html (the iframe embed behind /play/) was indexable with 22 words, no canonical, in no sitemap. Regression: site/src/lib/game-owners.test.ts 'every game file ... noindex' (failed before the meta tag was added).",
