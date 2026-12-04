@@ -466,7 +466,9 @@ export function isEventPast(e: HolidayEvent, today: string): boolean {
 
 /** Event JSON-LD for the confirmed events only. An unconfirmed event never gets markup, nor does a confirmed one
  *  without a start time, unless it is a run flagged `seasonJsonLd` (date-only startDate/endDate). With `today`
- *  (local date), an event whose last day has passed gets none: markup is only for events still ahead. */
+ *  (local date), an event whose last day has passed gets none: markup is only for events still ahead.
+ *  Nor does one whose venue has no street address from the organizer's page (owner 2026-12-04): the event stays on the
+ *  page, but a location without a street is left out of the markup rather than looked up elsewhere. */
 /*  `image` (absolute URL) is the page's own band photo, the one picture the page shows: the events have no photo of their own, and
  *  Search Console asks for one (owner 2026-11-18: never a picture the page does not show). */
 export function buildHolidayEventsJsonLd(
@@ -477,8 +479,8 @@ export function buildHolidayEventsJsonLd(
     if (today !== undefined && isEventPast(e, today)) return [];
     const season = e.seasonJsonLd === true && e.endDate !== undefined;
     if (!e.startTime && !season) return [];
-    const address: Record<string, unknown> = { '@type': 'PostalAddress' };
-    if (e.venue.street) address.streetAddress = e.venue.street;
+    if (!e.venue.street) return [];
+    const address: Record<string, unknown> = { '@type': 'PostalAddress', streetAddress: e.venue.street };
     address.addressLocality = e.venue.locality;
     if (e.venue.region) address.addressRegion = e.venue.region;
     if (e.venue.postalCode) address.postalCode = e.venue.postalCode;

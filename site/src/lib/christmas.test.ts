@@ -229,7 +229,17 @@ describe('Glasgow meta', () => {
 });
 
 describe('Glasgow Event JSON-LD', () => {
-  const ld = buildHolidayEventsJsonLd(page, TZ, 'GB');
+  // No Glasgow organizer page gives a street (read 2026-12-04, evidence/ctr-2026-12-04/christmas-addr/: Winter Wonderland and Glasgow
+  // Life name the venue and a map pin only), so the real page has no Event markup while every event stays on it (owner 2026-12-04).
+  it('the real page: no Event markup, every confirmed event still on the page', () => {
+    expect(buildHolidayEventsJsonLd(page, TZ, 'GB')).toEqual([]);
+    expect(page.events.filter((e) => e.status === 'confirmed').length).toBeGreaterThan(0);
+  });
+
+  // The real rows with ONE changed field: `venue.street` (test value, not from any source), to test the rest of the markup.
+  const STREET = 'TEST street (the only field changed)';
+  const withStreet = { ...page, events: page.events.map((e) => (e.status === 'confirmed' ? { ...e, venue: { ...e.venue, street: STREET } } : e)) };
+  const ld = buildHolidayEventsJsonLd(withStreet, TZ, 'GB');
   const byName = (n: string) => ld.find((x) => String(x.name).includes(n))!;
 
   it('one Event per Winter Wonderland site (season dates) plus every timed event; nothing else', () => {
@@ -260,11 +270,12 @@ describe('Glasgow Event JSON-LD', () => {
   it('uses GB and leaves out address parts the organizer does not give', () => {
     const loc = byName('Toyland').location as { address: Record<string, unknown> };
     expect(loc.address.addressCountry).toBe('GB');
-    expect(loc.address).not.toHaveProperty('streetAddress');
+    expect(loc.address.streetAddress).toBe(STREET);
+    expect(loc.address).not.toHaveProperty('postalCode');
     expect(loc.address).not.toHaveProperty('addressRegion');
   });
   it('a run flagged seasonJsonLd without an end date, or an untimed one, gets no markup', () => {
-    const base = page.events[0] as Extract<HolidayEvent, { status: 'confirmed' }>;
+    const base = withStreet.events[0] as Extract<HolidayEvent, { status: 'confirmed' }>;
     const noEnd = { ...base, endDate: undefined } as HolidayEvent;
     const untimed = { ...base, seasonJsonLd: false } as HolidayEvent;
     expect(buildHolidayEventsJsonLd({ ...page, events: [noEnd, untimed] }, TZ, 'GB')).toEqual([]);

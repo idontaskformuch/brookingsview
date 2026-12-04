@@ -128,12 +128,24 @@ describe('Broomfield', () => {
 });
 
 describe('Event JSON-LD only for confirmed, timed events', () => {
-  it('one JSON-LD object per confirmed event with a start time, in every US town', () => {
+  it('one JSON-LD object per confirmed event with a start time and a street, in every US town', () => {
     for (const t of US) {
       const p = page(t.id);
-      const expected = p.events.filter((e) => e.status === 'confirmed' && !!e.startTime && !e.fromCalendar).length;
+      const expected = p.events.filter((e) => e.status === 'confirmed' && !!e.startTime && !e.fromCalendar && !!e.venue.street).length;
       expect(buildHolidayEventsJsonLd(p, t.tz, 'US'), t.id).toHaveLength(expected);
     }
+  });
+
+  it('a venue without a street from the organizer is left out of the markup but stays on the page (owner 2026-12-04)', () => {
+    // Streets read 2026-12-04 (evidence/ctr-2026-12-04/christmas-addr/). Snow Day's page names only "Civic Center Amphitheater",
+    // the Activity Center has no address on Downtown Brookings' page; the sdstate.edu/libcal rows are llm_excluded and not read.
+    const names = (id: string) => buildHolidayEventsJsonLd(page(id), US.find((t) => t.id === id)!.tz, 'US').map((x) => x.name);
+    expect(names('moreno_valley_ca')).toEqual(['Holiday Tree Lighting Ceremony']);
+    expect(names('brookings_sd')).toEqual(['Festival of Lights Parade']);
+    expect(page('moreno_valley_ca').events.map((e) => e.name)).toContain('Holiday Snow Day');
+    expect(page('brookings_sd').events.map((e) => e.name)).toContain("Mayor's Holiday Tree Lighting");
+    const [tree] = buildHolidayEventsJsonLd(page('moreno_valley_ca'), 'America/Los_Angeles', 'US');
+    expect((tree.location as { address: Record<string, unknown> }).address.streetAddress).toBe('14177 Frederick St.');
   });
 
   it("every Event carries the page's band photo as image when given, none without (Search Console, owner 2026-11-18)", () => {

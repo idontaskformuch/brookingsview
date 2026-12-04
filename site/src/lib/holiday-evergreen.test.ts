@@ -172,7 +172,9 @@ describe('Event JSON-LD only for events that have not passed', () => {
     expect(vp.events).toHaveLength(1);
   });
   it('a multi-day run stays until its last day', () => {
-    const g = holidayPageFor('christmas', 'glasgow')!.page;
+    // Real Glasgow rows with one changed field, `venue.street` (no Glasgow source gives one; without it there is no markup at all).
+    const real = holidayPageFor('christmas', 'glasgow')!.page;
+    const g = { ...real, events: real.events.map((e) => (e.status === 'confirmed' ? { ...e, venue: { ...e.venue, street: 'TEST street' } } : e)) };
     expect(buildHolidayEventsJsonLd(g, 'Europe/London', 'GB', '2026-12-26').length).toBeGreaterThan(0);
     expect(buildHolidayEventsJsonLd(g, 'Europe/London', 'GB', '2027-01-04')).toHaveLength(0);
   });

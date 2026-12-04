@@ -241,7 +241,9 @@ const BROOKINGS_DOWNTOWN: HolidayEvent[] = [
   },
   {
     status: 'confirmed', name: 'Festival of Lights Parade', meta: 'Festival of Lights parade Dec 4', date: '2026-12-04', startTime: '19:00',
-    venue: { name: 'Downtown Brookings', locality: 'Brookings', region: 'SD' }, url: DTB,
+    // Street and ZIP: the page's own event location, read 2026-12-04 (evidence/ctr-2026-12-04/christmas-addr/): "Downtown Brookings",
+    // "1321 6th Street", "Brookings, SD, 57006". The page gives no address for the Brookings Activity Center (no markup above).
+    venue: { name: 'Downtown Brookings', street: '1321 6th Street', locality: 'Brookings', region: 'SD', postalCode: '57006' }, url: DTB,
     details: [
       'Pre-parade activities downtown from 4 p.m., including two of Santa\'s reindeer outside the Children\'s Museum 5–7 p.m. and a free evening of play at the Children\'s Museum of South Dakota.',
       'KCountry 102.3 plays Christmas music 6:30–8 p.m.',
@@ -326,7 +328,9 @@ const MORENO_EVENTS: HolidayEvent[] = [
   },
   {
     status: 'confirmed', name: 'Holiday Tree Lighting Ceremony', meta: 'Tree lighting Dec 5', date: '2026-12-05', startTime: '17:00', endTime: '20:00',
-    venue: { name: 'City Hall', locality: 'Moreno Valley', region: 'CA' }, url: MV_TREE,
+    // Street: the page's "Location | Moreno Valley City Hall, 14177 Frederick St.", read 2026-12-04 (evidence/ctr-2026-12-04/christmas-addr/;
+    // no ZIP there). The Snow Day page names only "Civic Center Amphitheater", so that event has no markup.
+    venue: { name: 'City Hall', street: '14177 Frederick St.', locality: 'Moreno Valley', region: 'CA' }, url: MV_TREE,
     details: ['The ceremony starts at 5:45 p.m. Free, with entertainment, photos with Santa, hot cocoa and cookies.'],
     source: { name: 'City of Moreno Valley: Holiday Tree Lighting Ceremony', url: MV_TREE }, checkedOn: MV_EVENTS_READ,
   },
