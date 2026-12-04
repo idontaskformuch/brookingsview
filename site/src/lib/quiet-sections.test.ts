@@ -27,9 +27,9 @@ describe('quiet sections (reachable, noindex, out of the nav and the sitemap)', 
     expect(by.brookings_sd).toContain('traffic');
     expect(by.broomfield_co).toEqual(expect.arrayContaining(['events']));
   });
-  it('Broomfield: Jobs is out of the nav, still built as noindex (owner B3, AdSense review 2026-11-11, F3); Vail Resorts and Worker Pulse are gone (A3)', () => {
+  it('Broomfield: Jobs (quiet since owner B3, 2026-11-11) is gone with Adzuna (owner 4 dec (1)); Vail Resorts and Worker Pulse are gone (A3)', () => {
     const broomfield = ALL_CONFIGS.find((c) => c.townId === 'broomfield_co')!;
-    expect(broomfield.quietSections).toEqual(expect.arrayContaining(['jobs']));
+    expect(broomfield.quietSections).not.toContain('jobs');
     expect(broomfield.hasWorkplaceWatch).toBeFalsy();
     const hrefs = enabledSections(broomfield).map((s) => s.href);
     expect(hrefs).not.toContain('/jobs/');

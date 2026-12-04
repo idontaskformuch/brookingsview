@@ -31,7 +31,6 @@ export interface QuickLinkContext {
   hasJackrabbits: boolean;
   hasMeetings: boolean;
   hasClosures: boolean;
-  hasJobs: boolean;
   hasTraffic: boolean;
   hasWhatsOn: boolean;
   hasFacilities: boolean;
@@ -52,7 +51,6 @@ const CANDIDATES: Record<Town, QuickLinkCandidate[]> = {
     { label: 'Jackrabbits', route: '/jackrabbits/', check: 'hasJackrabbits' },
     { label: 'City meetings', route: '/city-hall/', check: 'hasMeetings' },
     { label: 'Closures', route: '/closures/', check: 'hasClosures' },
-    { label: 'Jobs', route: '/jobs/', check: 'hasJobs' },
   ],
   moreno_valley_ca: [
     THINGS_TO_DO,
@@ -60,7 +58,6 @@ const CANDIDATES: Record<Town, QuickLinkCandidate[]> = {
     { label: 'Kids & family', route: '/events/kids/', check: 'hasKids' },
     { label: 'Library', route: '/events/library/', check: 'hasLibrary' },
     { label: 'Traffic', route: '/traffic/', check: 'hasTraffic' },
-    { label: 'Jobs', route: '/jobs/', check: 'hasJobs' },
     { label: 'City meetings', route: '/city-hall/', check: 'hasMeetings' },
   ],
   broomfield_co: [
@@ -69,7 +66,6 @@ const CANDIDATES: Record<Town, QuickLinkCandidate[]> = {
     { label: 'City meetings', route: '/city-hall/', check: 'hasMeetings' },
     { label: 'Facility hours', route: '/facilities/', check: 'hasFacilities' },
     { label: 'Closures', route: '/closures/', check: 'hasClosures' },
-    { label: 'Jobs', route: '/jobs/', check: 'hasJobs' },
   ],
 };
 

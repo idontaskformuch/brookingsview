@@ -62,7 +62,6 @@ export const SECTIONS: NavSection[] = [
   { id: 'sports', href: '/sports/', label: 'Sports', enabled: (c) => isSectionBuilt('sports', c) },
   { id: 'workplace', href: '/workplace-watch/', label: 'Worker Pulse', enabled: (c) => !!c.hasWorkplaceWatch },
   { id: 'traffic', href: '/traffic/', label: 'Traffic', enabled: (c) => isSectionBuilt('traffic', c) }, // no source, no page (owner 2026-11-07)
-  { id: 'jobs', href: '/jobs/', label: 'Jobs', enabled: (c) => isSectionBuilt('jobs', c) },
   { id: 'weather', href: '/weather/', label: 'Weather', enabled: (c) => isSectionBuilt('weather', c) },
   // Wildfires near the town and the air-quality index (Moreno Valley, Broomfield; public-safety plan, owner 2026-10-29).
   { id: 'safety', href: '/safety/', label: 'Fire & air', enabled: (c) => !!c.safetyNotices },

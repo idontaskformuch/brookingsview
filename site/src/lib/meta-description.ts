@@ -90,7 +90,8 @@ const TEMPLATES: Record<string, (c: DescFields) => string> = {
   'this-weekend': (c) => `Things to do this weekend in ${c.cityName}: Friday night, Saturday and Sunday, with start times and venues for each, from official listings.`,
   projects: (c) => `Real development and civic projects in ${placeAbbr(c)}, tracked from proposal through the meetings that decide them, with the latest status of each.`,
   'month-index': (c) => `Every monthly recap of ${placeAbbr(c)}, oldest to newest: city decisions, projects, home sales and events for each month, from public data.`,
-  'workplace-watch': (c) => `Job postings counted each month for the major employers around ${c.cityName}, with the change since last month and the source of the count.`,
+  // Owner 4 dec (1): the job-posting counts are gone; ratings and summaries stay withheld (sourcing review).
+  'workplace-watch': (c) => `The major employers around ${c.cityName} that Worker Pulse follows. Review ratings and summaries are withheld while their sources' terms are reviewed.`,
   'this-week-week': (c) => `A day-by-day look at ${placeAbbr(c)} for this week: council meetings, events and sports, so you can plan the days ahead.`,
 };
 
@@ -152,7 +153,7 @@ export function descriptionFillers(c: DescFields): string[] {
 /** Monthly recap page: the label ("August 2026") is the page's own period. */
 export function monthDescription(c: DescFields, label: string): string {
   return fitDescription(
-    `A recap of ${placeAbbr(c)} for ${label}: city hall decisions, development projects, home sales, events, traffic and jobs, from public data.`,
+    `A recap of ${placeAbbr(c)} for ${label}: city hall decisions, development projects, home sales, events and traffic, from public data.`,
     descriptionFillers(c),
   );
 }

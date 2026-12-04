@@ -470,12 +470,12 @@ const CITIES: Record<string, SiteConfig> = {
     nav: {
       tabs: ['today', 'events', 'gameday'],
       // Desktop row after the tabs (Fas 2): SDSU sports high (owner 2026-11-19).
-      desktop: ['jacks', 'university', 'cityhall', 'whatson', 'weather', 'facilities', 'closures', 'thisweek', 'holidays', 'jobs', 'farm', 'play'],
+      desktop: ['jacks', 'university', 'cityhall', 'whatson', 'weather', 'facilities', 'closures', 'thisweek', 'holidays', 'farm', 'play'],
       groups: {
         Now: ['today', 'events', 'whatson', 'thisweek', 'weather'],
         Campus: ['gameday', 'university', 'jacks'],
         City: ['cityhall', 'closures', 'facilities', 'holidays'],
-        More: ['jobs', 'play', 'farm'],
+        More: ['play', 'farm'],
       },
     },
     // /traffic/ has no live incident feed (and nothing but a pointer to SD511): noindex and out of the nav until it has content.
@@ -581,11 +581,11 @@ const CITIES: Record<string, SiteConfig> = {
     nav: {
       tabs: ['today', 'tonight', 'events'],
       // Desktop row after the tabs (Fas 2): getting around high (owner 2026-11-19).
-      desktop: ['traffic', 'cityhall', 'whatson', 'sports', 'facilities', 'weather', 'safety', 'closures', 'thisweek', 'holidays', 'jobs', 'workplace', 'month', 'play'],
+      desktop: ['traffic', 'cityhall', 'whatson', 'sports', 'facilities', 'weather', 'safety', 'closures', 'thisweek', 'holidays', 'workplace', 'month', 'play'],
       groups: {
         Now: ['today', 'tonight', 'events', 'whatson', 'thisweek', 'weather', 'safety'],
         City: ['cityhall', 'traffic', 'closures', 'facilities', 'help', 'holidays'],
-        'Work & Home': ['workplace', 'jobs'],
+        'Work & Home': ['workplace'],
         More: ['sports', 'play', 'month'],
       },
     },
@@ -733,9 +733,9 @@ const CITIES: Record<string, SiteConfig> = {
         City: ['cityhall', 'traffic', 'facilities', 'holidays'],
       },
     },
-    // /events/ has no events (the city calendar feed is empty): noindex and out of the nav until it has content. Jobs (already
-    // noindex) left the nav too (owner B3, 2026-11-11). Worker Pulse and /vail-resorts/ are gone here (owner 3 dec (10), A3: 410).
-    quietSections: ['events', 'jobs'],
+    // /events/ has no events (the city calendar feed is empty): noindex and out of the nav until it has content. Worker Pulse and
+    // /vail-resorts/ are gone here (owner 3 dec (10), A3: 410); /jobs/ in every town (owner 4 dec (1): 410).
+    quietSections: ['events'],
     renderWindow: NO_RENDER_WINDOW,
     ads: { enabled: false },
     stateName: 'Colorado',
@@ -847,7 +847,7 @@ const CITIES: Record<string, SiteConfig> = {
         City: ['cityhall', 'facilities', 'help', 'holidays'],
       },
     },
-    disabledSections: ['traffic', 'jobs', 'advertising', 'reviews', 'recipes', 'editorials', 'columns'],
+    disabledSections: ['traffic', 'advertising', 'reviews', 'recipes', 'editorials', 'columns'],
     contentTrackRetired: true,
     // Launched 2026-10-28/29 (owner's yes): indexable, sitemap on (noindexSite in town-registry.mjs); thin facility pages keep noindex (lib/noindex.ts THIN_FACILITY_MIN_OWN_WORDS).
     hasMetOfficeWarnings: true,

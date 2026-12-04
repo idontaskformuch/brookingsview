@@ -1,14 +1,14 @@
-/** Phase 8 ("Month in <Town>") -- build-time, no-AI monthly recap. Six
+/** Phase 8 ("Month in <Town>") -- build-time, no-AI monthly recap. Five
  *  structured-data modules (decisions, projects, home sales, events,
- *  traffic, jobs), each independently gated on whether its SOURCE actually
+ *  traffic; jobs removed 4 dec, owner 4 dec (1)), each independently gated on whether its SOURCE actually
  *  covered the whole target month -- see .claude/phase8-research.md for
  *  the full data audit this is built from and owner approval's 8 numbered
  *  conditions (.claude/state.md).
  *
  *  COVERAGE RULE (owner condition 1): a module renders real numbers for a
  *  month only if its source was already active for the WHOLE month.
- *  Implemented uniformly for five of the six modules (decisions, projects,
- *  events, traffic, jobs) as: compare the EARLIEST row ever recorded for
+ *  Implemented uniformly for four of the five modules (decisions, projects,
+ *  events, traffic) as: compare the EARLIEST row ever recorded for
  *  this town+module (its global "first seen" floor) against the target
  *  month's start --
  *    floor < monthStart         -> 'full'    (source was already running)
@@ -38,16 +38,14 @@ import {
   getPropertySalesInMonth, getMostRecentPropertySaleDate,
   getEventStoriesOccurringBetween, getEarliestPublishedDate,
   getTrafficIncidentsFirstSeenInMonth, getTrafficIncidentsFirstEverSeen,
-  getJobsFirstScrapedInMonth, getJobsFirstEverScraped,
-  getFacilities, formatPrice, calendarDateParts, type Job,
+  getFacilities, formatPrice, calendarDateParts,
 } from './db';
 import { classifyTrafficIncident } from './traffic';
-import { jobZone, JOBS_SOURCE_NAME } from './jobs';
 import { classifyEventLocality, type FeedItem } from './events';
 import { isOutlierSale, PROPERTY_SALES_SOURCE_NAME } from './home-sales';
 import {
   MONTH_IN_REVIEW_START, MIN_MODULES_FOR_INDEX, monthQueryWindow, monthsFromStart, rowsInMonth, gateCount, floorStatus,
-  jobDistinctKey, clearedModuleCount as gateClearedModuleCount, clearedModuleKinds, type ModuleStatus,
+  clearedModuleCount as gateClearedModuleCount, clearedModuleKinds, type ModuleStatus,
 } from './month-gate.mjs';
 
 export type { ModuleStatus };
@@ -98,10 +96,10 @@ interface Coverage {
   firstEverDate: string | null; // set only when status === 'partial', for the "(data from <date>)" disclosure
 }
 
-/** Shared coverage test for the five modules that use the "global first-
+/** Shared coverage test for the four modules that use the "global first-
  *  seen floor" rule -- see this file's own module doc. Home sales does not
  *  use this (see buildSalesModule()). */
-function coverageFromFloor(kind: 'decisions' | 'projects' | 'events' | 'traffic' | 'jobs', firstEverDate: string | null, ctx: MonthContext): Coverage {
+function coverageFromFloor(kind: 'decisions' | 'projects' | 'events' | 'traffic', firstEverDate: string | null, ctx: MonthContext): Coverage {
   const status = floorStatus(kind, firstEverDate, ctx.year, ctx.month, ctx.timezone, ctx.meetingsHaveTime);
   return { status, firstEverDate: status === 'partial' ? firstEverDate : null };
 }
@@ -382,67 +380,7 @@ export function trafficSentence(mod: TrafficModule, label: string, cityName: str
   return `${mod.inTown} traffic ${pluralize(mod.inTown, 'incident')} in ${cityName} ${verb} reported by ${sourceName} in ${label}${note}${approachNote}.`;
 }
 
-// ---------------------------------------------------------------------------
-// Jobs
-// ---------------------------------------------------------------------------
-
-// Owner feedback (2026-10-14, second round): always count distinct
-// postings by title+company, every month, both zones -- no threshold, no
-// before/after parenthetical. Adzuna listings aren't deduped upstream
-// against the same role being re-posted by the same employer, so a raw
-// row count can overstate how many actually distinct openings existed;
-// simplest honest number is always the distinct one.
-function countDistinctJobs(rows: Pick<Job, 'title' | 'company'>[]): number {
-  return new Set(rows.map((r) => jobDistinctKey(r.title, r.company))).size;
-}
-
-export interface JobsModule {
-  status: ModuleStatus;
-  firstEverDate: string | null;
-  inTown: number;
-  nearby: number;
-  gateCount: number;
-}
-
-export async function buildJobsModule(ctx: MonthContext, cityName: string): Promise<JobsModule> {
-  const { start, end } = monthQueryWindow(ctx.year, ctx.month);
-  const [windowRows, firstEverDate] = await Promise.all([
-    getJobsFirstScrapedInMonth(start, end),
-    getJobsFirstEverScraped(),
-  ]);
-  const coverage = coverageFromFloor('jobs', firstEverDate, ctx);
-  if (coverage.status === 'none') {
-    return { status: 'none', firstEverDate: null, inTown: 0, nearby: 0, gateCount: 0 };
-  }
-  const rows = rowsInMonth('jobs', windowRows, ctx.year, ctx.month, ctx.timezone, ctx.meetingsHaveTime);
-  // Counting by created_at (our own first-scrape date), never Adzuna's
-  // posted_at, is what makes this "after first scrape month", not a
-  // re-count of an old posting we only happened to scrape this month
-  // (owner condition 4). Distinctness by title+company (above) is a
-  // separate, later concern: the DB's own UNIQUE(town_id,
-  // external_job_id) only rules out the exact same Adzuna listing ID
-  // appearing twice, not the same role reposted under a new ID.
-  const inTownRows = rows.filter((r) => jobZone(r.location, cityName) === 'in_town');
-  const nearbyRows = rows.filter((r) => jobZone(r.location, cityName) === 'nearby');
-  return {
-    status: coverage.status,
-    firstEverDate: coverage.firstEverDate,
-    gateCount: gateCount('jobs', rows), // distinct, before the in-town/nearby split
-    inTown: countDistinctJobs(inTownRows),
-    nearby: countDistinctJobs(nearbyRows),
-  };
-}
-
-export function jobsSentence(mod: JobsModule, label: string, cityName: string): string | null {
-  if (mod.status === 'none') return null;
-  const note = mod.status === 'partial' ? ` (data from ${formatDisclosureDate(mod.firstEverDate!)})` : '';
-  if (mod.inTown === 0 && mod.nearby === 0) {
-    return `No new job postings in ${cityName} were listed via ${JOBS_SOURCE_NAME} in ${label}${note}.`;
-  }
-  const nearbyNote = mod.nearby > 0 ? ` (plus ${mod.nearby} distinct nearby)` : '';
-  const verb = mod.inTown === 1 ? 'was' : 'were';
-  return `${mod.inTown} distinct new job ${pluralize(mod.inTown, 'posting')} in ${cityName} ${verb} listed via ${JOBS_SOURCE_NAME} in ${label}${note}${nearbyNote}.`;
-}
+// The jobs module (Adzuna) was removed: owner 4 dec (1), point 3, no aggregate built on Adzuna data.
 
 // ---------------------------------------------------------------------------
 // Noindex gate (owner condition 7, rows per module since Fas 7a)
@@ -452,7 +390,7 @@ type GateModule = { status: ModuleStatus; gateCount: number };
 
 /** Modules that reach their MONTH_GATE_MINIMUMS row count -- lib/month-gate.mjs, same function astro.config.mjs uses. */
 export function clearedModuleCount(modules: {
-  decisions: GateModule; projects: GateModule; sales: GateModule; events: GateModule; traffic: GateModule; jobs: GateModule;
+  decisions: GateModule; projects: GateModule; sales: GateModule; events: GateModule; traffic: GateModule;
 }): number {
   return gateClearedModuleCount(modules);
 }

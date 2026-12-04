@@ -4,14 +4,13 @@
  *   - closures (D3): the /traffic/ page's current list -- the latest successful read, zone-classified with classifyTrafficIncident(),
  *     deduped, trafficKind 'closure' only; hidden when that read is not fresh (lib/traffic-read.ts). Line: closures in town or on an
  *     approach road listed during each week.
- *   - jobs (D4): /jobs/'s rule (lib/jobs-hero.ts firstPostedByKey + newJobCount: an employer + title pair whose first posting in this
- *     town is in the last 7 days; a repost is not new); hidden when the jobs source has not read successfully for 7 days.
+ *   - jobs (D4) is removed (owner 4 dec (1), point 3: no aggregate built on Adzuna data).
  *   - meetings / decisions: the last full local month; meetings the source marks cancelled are left out, decisions still pending are
  *     not counted. No line: their span is a month, and D1's lines are 12 full weeks.
  *  Home sales are not a number anywhere (owner 2026-11-19: Moreno Valley's source has had no sale since 31 Oct 2025). */
 import {
   getOkReadStarts, getEventOccurrencesBetween, getTrafficClosureCandidatesSeenSince, getMeetingDatesBetween, getMeetingDecisionsInMonth,
-  getTrafficLatestRead, getTrafficIncidentsListedAt, getJobFirstPostings, getEventSourceStarts,
+  getTrafficLatestRead, getTrafficIncidentsListedAt, getEventSourceStarts,
 } from './db';
 import { FROZEN_EVENT_SOURCES } from './frozen-sources.mjs';
 import { siteConfig } from './site-config';
@@ -20,12 +19,11 @@ import { homeRailFor } from '../config/home-rail';
 import { classifyTrafficIncident, trafficKind } from './traffic';
 import { dedupeTrafficIncidents } from './traffic-hero';
 import { trafficReadState } from './traffic-read';
-import { firstPostedByKey, newJobCount } from './jobs-hero';
 import { monthQueryWindow, rowsInMonth } from './month-gate.mjs';
 import { isCancelled } from './meetings-view';
 import {
-  NUMBERS_WEEKS, JOBS_READ_MAX_AGE_DAYS, fullWeeks, weekOf, weekStartDay, countByWeek, coveredSeries, weeklyRow, closureWeekSpans,
-  lastFullMonth, readWithin, pickRows, readsSteady, readEveryWeek, sourcesConstant, type Coverage, type NumberRow, type SourceSpan,
+  NUMBERS_WEEKS, fullWeeks, weekOf, weekStartDay, countByWeek, coveredSeries, weeklyRow, closureWeekSpans,
+  lastFullMonth, pickRows, readsSteady, readEveryWeek, sourcesConstant, type Coverage, type NumberRow, type SourceSpan,
 } from './town-numbers';
 
 const DAY_MS = 86_400_000;
@@ -40,7 +38,7 @@ function coverage(read: { first: string | null; starts: string[] }, tz: string, 
   return { firstReadWeek: read.first ? weekOf(read.first, tz) : null, readWeeks: readsByWeek(read, tz), zeroIsGap };
 }
 
-/** A count read from one source (traffic, jobs): its start is the first successful read. */
+/** A count read from one source (traffic): its start is the first successful read. */
 const oneSource = (name: string, read: { first: string | null }, tz: string): SourceSpan[] =>
   [{ name, startWeek: read.first ? weekOf(read.first, tz) : null, stopWeek: null }];
 
@@ -54,19 +52,16 @@ export async function loadTownNumbers(now: Date): Promise<NumberRow[]> {
   const to = new Date(weekStartDay(weeks[weeks.length - 1] + 1) * DAY_MS + DAY_MS);
   const span = `weekly counts for the last ${NUMBERS_WEEKS} full weeks`;
   const hasTraffic = isSectionBuilt('traffic', siteConfig);
-  const hasJobs = isSectionBuilt('jobs', siteConfig);
   const month = lastFullMonth(now, tz, locale);
   const mWin = monthQueryWindow(month.y, month.m);
 
-  const [eventSources, eventReads, events, trafficReads, trafficRun, closureRows, jobReads, jobFirsts, meetings, decisions] = await Promise.all([
+  const [eventSources, eventReads, events, trafficReads, trafficRun, closureRows, meetings, decisions] = await Promise.all([
     getEventSourceStarts(),
     getOkReadStarts('events', from),
     getEventOccurrencesBetween(from, to),
     hasTraffic ? getOkReadStarts('traffic', from) : null,
     hasTraffic ? getTrafficLatestRead() : null,
     hasTraffic ? getTrafficClosureCandidatesSeenSince(from) : [],
-    hasJobs ? getOkReadStarts('jobs', from) : null,
-    hasJobs ? getJobFirstPostings() : [],
     getMeetingDatesBetween(mWin.start, mWin.end),
     getMeetingDecisionsInMonth(mWin.start, mWin.end),
   ]);
@@ -83,7 +78,7 @@ export async function loadTownNumbers(now: Date): Promise<NumberRow[]> {
     const sources: SourceSpan[] = eventSources.map((s) => ({
       name: s.source, startWeek: weekOf(s.first, tz), stopWeek: frozen[s.source] ? weekOf(`${frozen[s.source].since}T12:00:00Z`, tz) : null,
     }));
-    // Beslut 8: events and jobs need a read every week and unchanged sources; only traffic also needs a steady read count.
+    // Beslut 8: events need a read every week and unchanged sources; only traffic also needs a steady read count.
     const comparable = readEveryWeek(readsByWeek(eventReads, tz), weeks) && sourcesConstant(sources, weeks);
     rows.push(value == null ? null : weeklyRow({
       id: 'events', label: 'Events last week', value, href: '/events/', span, series, weeks, trend: !noTrend.has('events'), locale, comparable,
@@ -105,20 +100,6 @@ export async function loadTownNumbers(now: Date): Promise<NumberRow[]> {
         id: 'closures', label: 'Active road closures', value: current.length, href: '/traffic/',
         span: `road closures listed per week, last ${NUMBERS_WEEKS} full weeks`, series, weeks, trend: !noTrend.has('closures'), locale,
         comparable: readsSteady(readsByWeek(trafficReads, tz), weeks) && sourcesConstant(oneSource('traffic', trafficReads, tz), weeks),
-      }));
-    }
-  }
-
-  // Jobs (D4).
-  if (hasJobs && jobReads) {
-    const lastRead = jobReads.starts.reduce<string | null>((a, s) => (a === null || new Date(s) > new Date(a) ? s : a), null);
-    if (readWithin(lastRead, now, JOBS_READ_MAX_AGE_DAYS)) {
-      const first = firstPostedByKey(jobFirsts, siteConfig.townId);
-      const series = coveredSeries(countByWeek([...first.values()].map((t) => weekOf(new Date(t), tz)), weeks), weeks, coverage(jobReads, tz));
-      rows.push(weeklyRow({
-        id: 'jobs', label: 'New job listings, past 7 days', value: newJobCount(first, now), href: '/jobs/',
-        span: `new listings per week, last ${NUMBERS_WEEKS} full weeks`, series, weeks, trend: !noTrend.has('jobs'), locale,
-        comparable: readEveryWeek(readsByWeek(jobReads, tz), weeks) && sourcesConstant(oneSource('jobs', jobReads, tz), weeks),
       }));
     }
   }

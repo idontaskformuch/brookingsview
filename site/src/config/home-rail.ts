@@ -10,7 +10,6 @@ export type RailModuleKind =
   | 'numbers'        // "<Town> in numbers" (Fas 4)
   | 'weather'        // three days of forecast (DayStrip)
   | 'traffic'        // active traffic incidents (TrafficWidget)
-  | 'workplace'      // Workplace Watch hiring mover
   | 'markets'        // farm-report prices
   | 'play'           // the arcade-game promo card
   | 'burro_bonanza'  // the Burro Bonanza promo card
@@ -25,7 +24,7 @@ export interface RailConfig {
   reserve: RailModuleKind[];
   adSlot?: { afterModule: number };
   /** "<Town> in numbers" (Fas 4): numbers shown without a line or insight line, whatever their coverage. */
-  numbersNoTrend?: ('events' | 'closures' | 'jobs')[];
+  numbersNoTrend?: ('events' | 'closures')[];
 }
 
 const SPEC_ORDER: RailModuleKind[] = ['meeting', 'holiday', 'sport', 'numbers', 'weather'];
@@ -35,7 +34,8 @@ export const HOME_RAIL_BY_TOWN: Record<string, RailConfig> = {
   // Owner D3 2026-11-19: Moreno Valley's closures get no line and no insight until the fall in its traffic rows (260 -> 50 a week,
   // Aug-Nov 2026) is explained; see the open point in specs/full-pages-no-ai-prose.md "Beslut 7".
   moreno_valley_ca: { modules: [...SPEC_ORDER, 'traffic', 'burro_bonanza'], reserve: ['meetings_more'], adSlot: { afterModule: 2 }, numbersNoTrend: ['closures'] },
-  broomfield_co: { modules: [...SPEC_ORDER, 'traffic', 'workplace'], reserve: ['meetings_more'], adSlot: { afterModule: 2 } },
+  // Owner 4 dec (1), point 3: the Workplace Watch hiring-mover module (Adzuna postings) is removed.
+  broomfield_co: { modules: [...SPEC_ORDER, 'traffic'], reserve: ['meetings_more'], adSlot: { afterModule: 2 } },
   glasgow: { modules: [...SPEC_ORDER, 'traffic'], reserve: ['meetings_more'], adSlot: { afterModule: 2 } },
 };
 

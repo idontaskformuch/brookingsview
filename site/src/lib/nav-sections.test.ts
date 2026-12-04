@@ -9,23 +9,23 @@ const MORENO: NavGate = { today: BEFORE, townId: 'moreno_valley_ca', hasWhatsOn:
 const BROOMFIELD: NavGate = { today: BEFORE, townId: 'broomfield_co', hasWhatsOn: true, hasWorkplaceWatch: true, trafficSource: { name: 'DOT', url: 'https://example.org', scopeNote: '', heroScope: '', indexing: 'inertia' } };
 
 const BROOKINGS_NAV: NavConfig = {
-  tabs: ['today', 'events', 'university', 'jacks', 'cityhall', 'jobs'],
+  tabs: ['today', 'events', 'university', 'jacks', 'cityhall', 'farm'],
   groups: {
     Now: ['today', 'events', 'whatson', 'thisweek', 'weather', 'vote'],
     Campus: ['gameday', 'university', 'jacks'],
     City: ['cityhall', 'closures', 'facilities', 'holidays'],
-    More: ['jobs', 'play', 'farm'],
+    More: ['play', 'farm'],
   },
 };
 
 describe('registry == the old nav array plus Holidays (footer links must not change: the footer lists its hrefs by hand)', () => {
   const hrefs = (c: NavGate) => enabledSections(c).map((s) => s.href);
   it('Brookings', () => expect(hrefs(BROOKINGS)).toEqual(['/today/', '/this-week/', '/events/', '/whats-on/', '/game-day/', '/university/', '/jackrabbits/', '/play/',
-    '/city-hall/', '/closures/', '/facilities/', '/farm-report/', '/jobs/', '/weather/', '/holidays/', '/vote/'])); // no traffic source, no /traffic/ (owner 2026-11-07)
+    '/city-hall/', '/closures/', '/facilities/', '/farm-report/', '/weather/', '/holidays/', '/vote/'])); // no traffic source, no /traffic/ (owner 2026-11-07)
   it('Moreno Valley', () => expect(hrefs(MORENO)).toEqual(['/today/', '/this-week/', '/events/', '/whats-on/', '/burro-bonanza/', '/city-hall/', '/closures/',
-    '/facilities/', '/month/', '/sports/', '/workplace-watch/', '/traffic/', '/jobs/', '/weather/', '/holidays/', '/vote/']));
+    '/facilities/', '/month/', '/sports/', '/workplace-watch/', '/traffic/', '/weather/', '/holidays/', '/vote/']));
   it('Broomfield', () => expect(hrefs(BROOMFIELD)).toEqual(['/today/', '/this-week/', '/events/', '/whats-on/', '/city-hall/', '/facilities/',
-    '/workplace-watch/', '/traffic/', '/jobs/', '/weather/', '/holidays/', '/vote/']));
+    '/workplace-watch/', '/traffic/', '/weather/', '/holidays/', '/vote/']));
   it('footer labels keep their old capitalisation', () => {
     const l = enabledSections(BROOKINGS).map((s) => s.label);
     expect(l).toContain('City hall');
@@ -45,10 +45,10 @@ describe('resolveNav', () => {
     for (const s of enabledSections(BROOKINGS)) expect(inSheet.has(s.href), s.href).toBe(true);
   });
   it('FAILS when a tab is missing from groups', () => {
-    expect(() => resolveNav({ ...BROOKINGS_NAV, groups: { ...BROOKINGS_NAV.groups, More: ['play', 'farm'] } }, BROOKINGS)).toThrow(/"jobs".*missing from groups|"jobs" is missing/);
+    expect(() => resolveNav({ ...BROOKINGS_NAV, groups: { ...BROOKINGS_NAV.groups, More: ['play'] } }, BROOKINGS)).toThrow(/"farm".*missing from groups|"farm" is missing/);
   });
   it('FAILS when a section is listed twice', () => {
-    expect(() => resolveNav({ ...BROOKINGS_NAV, groups: { ...BROOKINGS_NAV.groups, More: ['jobs', 'play', 'farm', 'weather'] } }, BROOKINGS)).toThrow(/"weather" is listed twice/);
+    expect(() => resolveNav({ ...BROOKINGS_NAV, groups: { ...BROOKINGS_NAV.groups, More: ['play', 'farm', 'weather'] } }, BROOKINGS)).toThrow(/"weather" is listed twice/);
     expect(() => resolveNav({ ...BROOKINGS_NAV, tabs: ['today', 'today'] }, BROOKINGS)).toThrow(/tabs: "today" is listed twice/);
   });
   it('FAILS when an id points at a route disabled for the town', () => {

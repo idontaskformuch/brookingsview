@@ -42,7 +42,6 @@ import { ownPageHref, linkTarget, publicBody } from './ai-text';
 import { calendarDayDiff, seriesKicker } from './time';
 import type { RegisterRow } from './evening-items';
 import { isAllDay } from './local-day';
-import { canonicalJobCategory } from './jobs';
 import { ELECTION_BY_TOWN } from '../config/election';
 import { unconfirmedHoursSlugs } from '../config/hours-scope';
 import { applyHoursLinkOnly, hoursLinkOnlySlugs, type HoursLink } from './hours-link-only';
@@ -1081,7 +1080,7 @@ export async function getRelatedStories(
  */
 export type RelatedPageType =
   | 'traffic' | 'events' | 'university' | 'workplace_watch'
-  | 'city_hall' | 'jobs' | 'closure_watch' | 'new_in_town'
+  | 'city_hall' | 'closure_watch' | 'new_in_town'
   | 'facilities';
 
 export interface RelatedItem {
@@ -1158,7 +1157,6 @@ const RELATED_PAGE_TYPE_ROUTE_KEY: Partial<Record<RelatedPageType, string>> = {
   university: 'university',
   workplace_watch: 'workplace-watch',
   city_hall: 'city-hall',
-  jobs: 'jobs',
   facilities: 'facilities/detail', // only ever called from facilities/[slug].astro
 };
 
@@ -1282,7 +1280,6 @@ export async function getRelatedContent(pageType: RelatedPageType): Promise<Rela
   } else if (pageType === 'new_in_town') {
     const digest = await latestStoryByType('new_in_town_digest');
     if (digest) items.push(digest);
-    items.push({ href: '/jobs/', title: 'Jobs', kicker: 'Jobs', description: `Recent listings in and near ${siteConfig.cityName}.` });
     items.push({ href: '/events/', title: "What's on", kicker: 'Events', description: 'Community events this week.' });
     if (siteConfig.trafficSource) items.push({ href: '/traffic/', title: 'Traffic', kicker: 'Traffic', description: 'Current road incidents and closures.' });
     if (gameItem) items.push(gameItem);
@@ -1322,19 +1319,13 @@ export async function getRelatedContent(pageType: RelatedPageType): Promise<Rela
     // even though hasWorkplaceWatch is also true for Broomfield -- a
     // leftover from when Worker Pulse was Moreno-Valley-only, never
     // updated when it was extended). siteConfig.cityName is correct for
-    // every town this branch can ever run for.
-    items.push({ href: '/jobs/', title: 'Jobs', kicker: 'Jobs', description: `Recent listings in and near ${siteConfig.cityName}.` });
+    // every town this branch can ever run for. (The /jobs/ link went with /jobs/, owner 4 dec (1).)
     items.push({ href: '/events/', title: "What's on", kicker: 'Events', description: `This week in ${siteConfig.cityName}.` });
     if (gameItem) items.push(gameItem);
   } else if (pageType === 'city_hall') {
     items.push({ href: '/city-hall/archive/', title: 'Meeting archive', kicker: 'Archive', description: 'Every past meeting covered here, by month.' });
     items.push({ href: '/city-hall/projects/', title: 'Active city hall projects', kicker: 'City hall', description: 'Real developments and ordinances, tracked meeting by meeting.' });
     items.push({ href: '/events/', title: "What's on", kicker: 'Events', description: 'Community events this week.' });
-  } else if (pageType === 'jobs') {
-    if (isMorenoValley) {
-      items.push({ href: '/workplace-watch/', title: 'Worker Pulse', kicker: 'Worker Pulse', description: 'Employer review trends for Moreno Valley.' });
-    }
-    if (gameItem) items.push(gameItem);
   } else if (pageType === 'facilities') {
     items.push({ href: '/events/free/', title: 'Free things to do', kicker: 'Free', description: 'Always-free facilities and free events, in one place.' });
     items.push({ href: '/facilities/', title: 'Venues & facilities', kicker: 'Facilities', description: 'Every park, library and civic building we track.' });
@@ -1837,99 +1828,7 @@ export function formatTimeWithZone(value: string | null): string {
   });
 }
 
-/** En rad ur jobs -- se db/migrations/012_jobs.sql och
- *  scrapers/parsers/jobs_v1.py. Strukturerad data (Adzuna), ingen AI. */
-export interface Job {
-  external_job_id: string;
-  title: string;
-  company: string | null;
-  location: string | null;
-  category: string | null;
-  salary_min: number | null;
-  salary_max: number | null;
-  salary_is_predicted: boolean | null;
-  description: string | null;
-  redirect_url: string | null;
-  posted_at: string | null;
-  // Our own first-scrape timestamp -- append-only table (ON CONFLICT DO
-  // NOTHING, migration 012), so this is a true, immutable "first seen by
-  // us" date, unlike Adzuna's own posted_at (which can predate our own
-  // scraping by years). Optional: only the Month in Review query needs it.
-  created_at?: string;
-}
-
-// FAS 2: jobs ÄR append-only (se migration 012, ON CONFLICT DO NOTHING) --
-// men det betyder INTE att en annons försvinner härifrån när Adzuna
-// slutar lista den uppströms. Utan en egen åldersgräns låg annonser kvar
-// synliga i upp till 7 månader (liveverifierat). MAX_AGE_DAYS matchar
-// Adzunas egen ungefärliga "aktiv annons"-livslängd.
-const JOBS_MAX_AGE_DAYS = 45;
-
-/** Senaste jobbannonserna, nyast först, max JOBS_MAX_AGE_DAYS gamla (se
- *  ovan). posted_at IS NULL hålls kvar (Adzuna anger nästan alltid created,
- *  men om den saknas är det hellre synlig-utan-datum än tyst borttagen). */
-export async function getRecentJobs(limit = 100): Promise<Job[]> {
-  const rows = (await sql`
-    SELECT external_job_id, title, company, location, category,
-           salary_min, salary_max, salary_is_predicted, description,
-           redirect_url, posted_at
-      FROM jobs
-     WHERE town_id = ${TOWN_ID}
-       AND (posted_at IS NULL OR posted_at >= now() - (${JOBS_MAX_AGE_DAYS} || ' days')::interval)
-     ORDER BY posted_at DESC NULLS LAST
-     LIMIT ${limit}
-  `) as Job[];
-  return rows.map((j) => ({ ...j, category: canonicalJobCategory(j.category) }));
-}
-
-/** /jobs/ and /jobs/category/ (audit Fas 6b): every listing posted in the last JOBS_MAX_AGE_DAYS, newest first, no LIMIT -- the page
- *  dedupes first and takes its 100 rows after (decision 7), and the category and pay lines count the whole window (decision 2). */
-export async function getJobsInWindow(): Promise<Omit<Job, 'description'>[]> {
-  const rows = (await sql`
-    SELECT external_job_id, title, company, location, category,
-           salary_min, salary_max, salary_is_predicted,
-           redirect_url, posted_at
-      FROM jobs
-     WHERE town_id = ${TOWN_ID}
-       AND (posted_at IS NULL OR posted_at >= now() - (${JOBS_MAX_AGE_DAYS} || ' days')::interval)
-     ORDER BY posted_at DESC NULLS LAST
-  `) as Omit<Job, 'description'>[];
-  return rows.map((j) => ({ ...j, category: canonicalJobCategory(j.category) }));
-}
-
-/** /jobs/ hero: every posting this town has ever stored (not only the 45-day window), so a repost of an older ad is known as one.
- *  lib/jobs-hero.ts firstPostedByKey() takes the earliest posted_at per town + jobKey(). */
-export async function getJobFirstPostings(): Promise<{ town_id: string; company: string | null; title: string | null; posted_at: string | null }[]> {
-  return (await sql`
-    SELECT town_id, company, title, posted_at FROM jobs WHERE town_id = ${TOWN_ID} AND posted_at IS NOT NULL
-  `) as { town_id: string; company: string | null; title: string | null; posted_at: string | null }[];
-}
-
-/** Month in Review: distinct postings grouped by OUR OWN first-scrape
- *  month (created_at), never Adzuna's own posted_at -- see
- *  .claude/phase8-research.md section 1's "Important nuance for Jobs".
- *  Distinctness is already guaranteed by the table's own UNIQUE(town_id,
- *  external_job_id) + append-only insert (no row is ever duplicated or
- *  updated), so no extra DISTINCT is needed here. */
-export async function getJobsFirstScrapedInMonth(start: Date, end: Date): Promise<Job[]> {
-  return (await sql`
-    SELECT external_job_id, title, company, location, category,
-           salary_min, salary_max, salary_is_predicted, description,
-           redirect_url, posted_at, created_at
-      FROM jobs
-     WHERE town_id = ${TOWN_ID}
-       AND created_at >= ${start.toISOString()} AND created_at < ${end.toISOString()}
-  `) as Job[];
-}
-
-/** Earliest `created_at` ever recorded for this town -- same global-floor
- *  role as getTrafficIncidentsFirstEverSeen() above. */
-export async function getJobsFirstEverScraped(): Promise<string | null> {
-  const rows = await sql`
-    SELECT MIN(created_at) AS first_scraped FROM jobs WHERE town_id = ${TOWN_ID}
-  `;
-  return (rows[0] as { first_scraped: string | null })?.first_scraped ?? null;
-}
+// The jobs queries (Adzuna rows) were removed with /jobs/ (owner 4 dec (1), point 3); the jobs table itself is untouched.
 
 /** En rad ur sdsu_events -- se db/migrations/013_sdsu_events.sql,
  *  db/migrations/015_sdsu_events_bucket.sql och
@@ -2881,63 +2780,6 @@ export async function getLatestEmployerRatings(): Promise<EmployerRating[]> {
     digest_slug: row.period_ym
       ? `workplace-watch-${row.slug}-${row.period_ym}`
       : null,
-  }));
-}
-
-/**
- * Fas 4a (Recurring-traffic layer, hiring layer) -- Adzuna job-posting
- * counts per tracked employer, see db/migrations/039_employer_job_stats.sql
- * and ai_pipeline/workplace_watch_digest.py (count_matching_postings()).
- * `postings_now`/`postings_change` are DERIVED IN SQL via a LAG() window
- * function over employer_job_stats, never computed in JS -- same "dates/
- * deltas belong in Postgres, not the frontend" convention as
- * getLatestEmployerRatings' own to_char() usage just below.
- *
- * postings_change is `null` for an employer's first tracked month (no prior
- * period to compare, not a real zero) -- same "New" vs "flat" distinction
- * getLatestEmployerRatings' rating_delta_vs_last_month already makes, so the
- * two features render consistently.
- */
-export interface EmployerJobStats {
-  slug: string;
-  name: string;
-  /** "YYYY-MM", or null if this employer has no posting-count snapshot yet
-   *  (the monthly digest hasn't run since the hiring layer shipped). */
-  period_ym: string | null;
-  period_label: string | null;
-  postings_now: number | null;
-  postings_change: number | null;
-}
-
-export async function getEmployerJobStats(): Promise<EmployerJobStats[]> {
-  const rows = (await sql`
-    WITH ranked AS (
-      SELECT employer_id, period, posting_count,
-             LAG(posting_count) OVER (PARTITION BY employer_id ORDER BY period) AS prev_count
-        FROM employer_job_stats
-       WHERE town_id = ${TOWN_ID}
-    )
-    SELECT e.slug, e.name,
-           to_char(r.period, 'YYYY-MM') AS period_ym,
-           to_char(r.period, 'FMMonth YYYY') AS period_label,
-           r.posting_count,
-           CASE WHEN r.prev_count IS NULL THEN NULL ELSE r.posting_count - r.prev_count END AS postings_change
-      FROM employers e
-      LEFT JOIN LATERAL (
-        SELECT * FROM ranked WHERE ranked.employer_id = e.id
-         ORDER BY period DESC LIMIT 1
-      ) r ON true
-     WHERE e.town_id = ${TOWN_ID}
-     ORDER BY e.name
-  `) as Record<string, any>[];
-
-  return rows.map((row) => ({
-    slug: row.slug,
-    name: row.name,
-    period_ym: row.period_ym,
-    period_label: row.period_label,
-    postings_now: row.posting_count === null ? null : Number(row.posting_count),
-    postings_change: row.postings_change === null ? null : Number(row.postings_change),
   }));
 }
 

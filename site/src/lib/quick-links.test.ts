@@ -4,7 +4,7 @@ import { resolveQuickLinks, type QuickLinkContext } from './quick-links';
 const EMPTY_CTX: QuickLinkContext = {
   hasToday: false, hasWeekend: false, hasFree: false, hasKids: false,
   hasLibrary: false, hasJackrabbits: false, hasMeetings: false,
-  hasClosures: false, hasJobs: false, hasTraffic: false, hasWhatsOn: false,
+  hasClosures: false, hasTraffic: false, hasWhatsOn: false,
   hasFacilities: false,
 };
 
@@ -41,7 +41,7 @@ describe('resolveQuickLinks', () => {
     const fullCtx: QuickLinkContext = {
       hasToday: true, hasWeekend: true, hasFree: true, hasKids: true,
       hasLibrary: true, hasJackrabbits: true, hasMeetings: true,
-      hasClosures: true, hasJobs: true, hasTraffic: true, hasWhatsOn: true,
+      hasClosures: true, hasTraffic: true, hasWhatsOn: true,
       hasFacilities: true,
     };
     const result = resolveQuickLinks('brookings_sd', fullCtx);
@@ -52,7 +52,7 @@ describe('resolveQuickLinks', () => {
     const fullCtx: QuickLinkContext = {
       hasToday: true, hasWeekend: true, hasFree: true, hasKids: true,
       hasLibrary: true, hasJackrabbits: true, hasMeetings: true,
-      hasClosures: true, hasJobs: true, hasTraffic: true, hasWhatsOn: true,
+      hasClosures: true, hasTraffic: true, hasWhatsOn: true,
       hasFacilities: true,
     };
     const result = resolveQuickLinks('broomfield_co', fullCtx);

@@ -12,8 +12,8 @@
 import {
   monthLabel, parseMonthSlug, listEligibleMonths,
   buildDecisionsModule, buildProjectsModule, buildSalesModule, buildEventsModule,
-  buildTrafficModule, buildJobsModule,
-  decisionsSentence, projectsSentence, salesSentence, eventsSentence, trafficSentence, jobsSentence,
+  buildTrafficModule,
+  decisionsSentence, projectsSentence, salesSentence, eventsSentence, trafficSentence,
   clearedModuleCount, MIN_MODULES_FOR_INDEX, type MonthContext,
 } from '../src/lib/month-in-review';
 import { MONTH_GATE_MINIMUMS, moduleClears } from '../src/lib/month-gate.mjs';
@@ -38,16 +38,15 @@ async function main() {
   const ctx: MonthContext = { year, month, timezone: siteConfig.timezone, meetingsHaveTime: siteConfig.meetingsHaveTime };
   const label = monthLabel(year, month);
 
-  const [decisions, projects, sales, events, traffic, jobs] = await Promise.all([
+  const [decisions, projects, sales, events, traffic] = await Promise.all([
     buildDecisionsModule(ctx),
     buildProjectsModule(ctx),
     buildSalesModule(ctx),
     buildEventsModule(ctx, siteConfig.townId, siteConfig.cityName, siteConfig.townCenter),
     buildTrafficModule(ctx, siteConfig.townId, siteConfig.trafficCorridors, siteConfig.trafficCorridorMaxMiles),
-    buildJobsModule(ctx, siteConfig.cityName),
   ]);
 
-  const cleared = clearedModuleCount({ decisions, projects, sales, events, traffic, jobs });
+  const cleared = clearedModuleCount({ decisions, projects, sales, events, traffic });
   const noindex = cleared < MIN_MODULES_FOR_INDEX;
   const trafficSourceName = siteConfig.trafficSource?.name ?? 'our traffic coverage';
 
@@ -56,7 +55,7 @@ async function main() {
   console.log(`h1:    ${siteConfig.cityName} in ${label}`);
   console.log(`url:   /month/${slugArg}/`);
   console.log('='.repeat(78));
-  console.log(`cleared modules: ${cleared} of 6  (gate: >=${MIN_MODULES_FOR_INDEX})  ->  ${noindex ? 'NOINDEX' : 'indexable'}`);
+  console.log(`cleared modules: ${cleared} of 5  (gate: >=${MIN_MODULES_FOR_INDEX})  ->  ${noindex ? 'NOINDEX' : 'indexable'}`);
   console.log();
   console.log(`lede: A numbers-only recap of ${siteConfig.cityName}, ${siteConfig.stateAbbr} for ${label}, `
     + `compiled from public data sources. See all months.`);
@@ -68,7 +67,6 @@ async function main() {
     ['Home sales', 'sales', sales, salesSentence(sales, label, siteConfig.cityName)],
     ['Events', 'events', events, eventsSentence(events, label, siteConfig.cityName, siteConfig.siteName)],
     ['Traffic', 'traffic', traffic, trafficSentence(traffic, label, siteConfig.cityName, trafficSourceName)],
-    ['Jobs', 'jobs', jobs, jobsSentence(jobs, label, siteConfig.cityName)],
   ];
 
   for (const [name, kind, mod, sentence] of rows) {

@@ -13,7 +13,7 @@
  *      the same active sources every week (sourcesConstant) and successful reads per week within ±25 % of the window's median
  *      (readsSteady). Otherwise the number shows without a line and without an insight line.
  *  Beslut 8 (owner 2026-11-19): readsSteady applies to traffic only (incidents are short-lived, so the read count drives the row
- *      count). Events and jobs need sourcesConstant and at least one successful read every week (readEveryWeek).
+ *      count). Events need sourcesConstant and at least one successful read every week (readEveryWeek).
  *  D5: an insight line needs the same coverage as the line, at most one per number, no percentages or trend words, and "since <Month>"
  *      only when an earlier covered week really was higher (lower); a record for all the data we have gives no line. */
 import { localDayNumber } from './local-day';
@@ -23,11 +23,9 @@ export const NUMBERS_WEEKS = 12;
 export const NUMBERS_MAX = 4;
 /** Fewer rows than this and the module is not shown (a single number is not "the town in numbers"). */
 export const NUMBERS_MIN = 2;
-/** D4: the jobs number is hidden when the jobs source has not read successfully for this long. */
-export const JOBS_READ_MAX_AGE_DAYS = 7;
-
-export type NumberId = 'events' | 'closures' | 'jobs' | 'meetings' | 'decisions';
-export const NUMBER_ORDER: NumberId[] = ['events', 'closures', 'jobs', 'meetings', 'decisions'];
+// D4 (the jobs number) is removed: owner 4 dec (1), point 3, no aggregate built on Adzuna data.
+export type NumberId = 'events' | 'closures' | 'meetings' | 'decisions';
+export const NUMBER_ORDER: NumberId[] = ['events', 'closures', 'meetings', 'decisions'];
 
 const DAY_MS = 86_400_000;
 
@@ -83,7 +81,7 @@ export function readsSteady(readsByWeek: Map<number, number>, weeks: number[]): 
   return m > 0 && r.every((v) => Math.abs(v - m) <= READS_MAX_DEVIATION * m);
 }
 
-/** At least one successful read in every week of `weeks` (Beslut 8: events, jobs). */
+/** At least one successful read in every week of `weeks` (Beslut 8: events). */
 export function readEveryWeek(readsByWeek: Map<number, number>, weeks: number[]): boolean {
   return weeks.every((w) => (readsByWeek.get(w) ?? 0) >= 1);
 }
@@ -166,15 +164,14 @@ export function pickRows(rows: (NumberRow | null)[]): NumberRow[] {
   return out.length >= NUMBERS_MIN ? out : [];
 }
 
-export const INSIGHT_NOUNS: Record<'events' | 'closures' | 'jobs', InsightNouns> = {
+export const INSIGHT_NOUNS: Record<'events' | 'closures', InsightNouns> = {
   events: { busiest: 'Busiest event week', quietest: 'Quietest event week' },
   closures: { busiest: 'Most road closures in a week', quietest: 'Fewest road closures in a week' },
-  jobs: { busiest: 'Most new job listings in a week', quietest: 'Fewest new job listings in a week' },
 };
 
 /** A weekly number: its line and insight under D1/D5. `trend: false` (config) keeps the number and drops line and insight. */
 export function weeklyRow(o: {
-  id: 'events' | 'closures' | 'jobs'; label: string; value: number; href: string; span: string;
+  id: 'events' | 'closures'; label: string; value: number; href: string; span: string;
   series: (number | null)[]; weeks: number[]; trend: boolean; locale: string;
   /** Beslut 7 tillägg: readsSteady() && sourcesConstant() over the same weeks. */
   comparable: boolean;
@@ -197,7 +194,3 @@ export function closureWeekSpans(rows: { created_at: string | Date; last_seen_at
   }
   return out;
 }
-
-/** Whether `instant` (a successful read) is within `days` of `now`. */
-export const readWithin = (instant: string | Date | null, now: Date, days: number): boolean =>
-  instant != null && now.getTime() - new Date(instant).getTime() <= days * DAY_MS;

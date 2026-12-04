@@ -11,7 +11,6 @@ import SdsuEventCard from '../SdsuEventCard.astro';
 import JackrabbitGameDayLine from '../JackrabbitGameDayLine.astro';
 import JackrabbitWidget from '../JackrabbitWidget.astro';
 import BurroBonanzaWidget from '../BurroBonanzaWidget.astro';
-import WorkplaceWatchWidget from '../WorkplaceWatchWidget.astro';
 import TrafficWidget from '../TrafficWidget.astro';
 import AdSlot from '../AdSlot.astro';
 import RailMeetings from './RailMeetings.astro';
@@ -28,7 +27,7 @@ import { weekendShows, dropEnded } from '../../lib/whats-on';
 import { rowFromTicketmaster, rowEnvFor, groupByDay } from '../../lib/event-row';
 import { loadTownNumbers } from '../../lib/town-numbers-data';
 import {
-  getActiveTrafficIncidents, getUpcomingGames, getNextRegionalGame, getNextSdsuMarqueeEvent, getAgPrices, getEmployerJobStats,
+  getActiveTrafficIncidents, getUpcomingGames, getNextRegionalGame, getNextSdsuMarqueeEvent, getAgPrices,
   getRegionalSports, getWeatherSnapshot, getOsmSnapshot, getClosureWatchStatus,
 } from '../../lib/db';
 import { siteConfig } from '../../lib/site-config';
@@ -78,13 +77,12 @@ const wants = new Set<RailModuleKind>([...cfg.modules, ...cfg.reserve]);
 const fromWide = new Set<RailModuleKind>(Astro.props.page ? PAGE_RAIL[Astro.props.page].fromWide ?? [] : []);
 
 const meetingsData = Astro.props.meetingsData !== undefined ? Astro.props.meetingsData : await loadUpcomingMeetings();
-const [traffic, games, regionalNext, sdsuNext, prices, jobStats, regional, weather, numbers, osmSnapshot, tmItems] = await Promise.all([
+const [traffic, games, regionalNext, sdsuNext, prices, regional, weather, numbers, osmSnapshot, tmItems] = await Promise.all([
   wants.has('traffic') && isSectionBuilt('traffic', siteConfig) ? getActiveTrafficIncidents() : Promise.resolve([]),
   wants.has('sport') && isSectionBuilt('jackrabbits', siteConfig) ? getUpcomingGames(1) : Promise.resolve([]),
   wants.has('sport') && isSectionBuilt('sports', siteConfig) ? getNextRegionalGame() : Promise.resolve(null),
   wants.has('sport') ? getNextSdsuMarqueeEvent() : Promise.resolve(null),
   wants.has('markets') ? getAgPrices() : Promise.resolve([]),
-  wants.has('workplace') && siteConfig.hasWorkplaceWatch ? getEmployerJobStats() : Promise.resolve([]),
   wants.has('sport') && isSectionBuilt('sports', siteConfig) ? getRegionalSports() : Promise.resolve([]),
   (wants.has('weather') || wants.has('weather_today')) && isSectionBuilt('weather', siteConfig) ? getWeatherSnapshot() : Promise.resolve(null),
   wants.has('numbers') ? loadTownNumbers(now) : Promise.resolve([]),
@@ -119,18 +117,6 @@ const lastResult = latestFinal(regional.filter((g) => g.relevance_tier === 'prim
 // A draw is "D" in British usage and a tie "T" in American (the country profile's spelling, not a country branch).
 const drawLetter = profile.spelling === 'british' ? 'D' : 'T';
 
-// Workplace Watch: the biggest hiring mover (same rule the front page used; a leader tied at zero is not shown).
-const hasHiringHistory = jobStats.some((s) => s.postings_change !== null);
-const mover = jobStats.reduce<typeof jobStats[number] | null>((best, s) => {
-  if (hasHiringHistory) {
-    if (s.postings_change === null) return best;
-    return !best || Math.abs(s.postings_change) > Math.abs(best.postings_change!) ? s : best;
-  }
-  if (!s.postings_now) return best;
-  return !best || s.postings_now > (best.postings_now ?? 0) ? s : best;
-}, null);
-const hiringMover = mover && (mover.postings_now || mover.postings_change) ? mover : null;
-
 // Weather: the coming days from the forecast, one spare so the browser can drop a day that has passed since the build.
 const wxAll = weather
   ? viewFor({ periods: weather.periods, hourly: weather.hourly, fetchedAt: weather.fetchedAt },
@@ -164,7 +150,6 @@ const plan = planRail(cfg, {
   shows_weekend: weekendDays.length > 0,
   closure_status: closureStatus !== null,
   traffic: traffic.length > 0,
-  workplace: hiringMover !== null,
   markets: prices.length > 0,
   // Promo cards: the town's config decides (they have no data of their own).
   play: true,
@@ -207,9 +192,6 @@ const plan = planRail(cfg, {
         {m === 'open_now' && <RailOpenNow rows={openNowRows} osmChecked={osmSnapshot ? osmSnapshot.fetchedAt.slice(0, 10) : ''} lateHref={openLatePageIndexable(osmPlaces) ? '/open-late/' : null} max={openNowMax} />}
         {m === 'shows_weekend' && <RailShowsWeekend days={weekendDays} />}
         {m === 'traffic' && <a class="rail-mod__link" href="/traffic/"><TrafficWidget incidents={traffic} /></a>}
-        {m === 'workplace' && hiringMover && (
-          <WorkplaceWatchWidget hiringName={hiringMover.name} hiringCount={hiringMover.postings_now} hiringDelta={hiringMover.postings_change} />
-        )}
         {m === 'markets' && (
           <a class="rail-mod rail-mod__link" href="/farm-report/">
             <p class="rail-mod__label">Markets</p>

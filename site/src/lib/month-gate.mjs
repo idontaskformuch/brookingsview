@@ -5,10 +5,10 @@
  *
  * Owner decisions 2026-11-17:
  *   1. A module counts toward MIN_MODULES_FOR_INDEX only if its rows IN THE MONTH reach MONTH_GATE_MINIMUMS. The month is the
- *      town's local calendar month, not UTC: an instant (traffic/jobs created_at, events occurs_at) is read in the town's zone,
+ *      town's local calendar month, not UTC: an instant (traffic created_at, events occurs_at) is read in the town's zone,
  *      a meeting date by lib/meeting-day.mjs (Brookings' bare Legistar dates read as UTC Y/M/D), a DATE column (sale_date) as is.
  *   2. The rows counted are the rows the module's own SQL returns for the month, BEFORE classification (traffic/events zone,
- *      jobs zone, decision outcome). Projects and jobs count distinct values, like the sentences do.
+ *      decision outcome). Projects count distinct values, like the sentence does.
  *   3. Every month from MONTH_IN_REVIEW_START gets a page; one that fails the gate is noindex, never a 404.
  *
  * A module whose source had not started yet in the month (floor month after the target month) has status 'none', renders
@@ -31,10 +31,10 @@ export const MONTH_GATE_MINIMUMS = {
   sales: 15,
   events: 10,
   traffic: 10,
-  jobs: 20, // distinct title + company
 };
 
-export const MONTH_MODULE_KINDS = ['decisions', 'projects', 'sales', 'events', 'traffic', 'jobs'];
+// The jobs module (Adzuna) is removed: owner 4 dec (1), point 3, no aggregate built on Adzuna data.
+export const MONTH_MODULE_KINDS = ['decisions', 'projects', 'sales', 'events', 'traffic'];
 
 /** The date column each module buckets by. */
 export const MONTH_ROW_DATE_FIELD = {
@@ -43,7 +43,6 @@ export const MONTH_ROW_DATE_FIELD = {
   sales: 'sale_date',
   events: 'occurs_at',
   traffic: 'created_at',
-  jobs: 'created_at',
 };
 
 const DAY_MS = 86_400_000;
@@ -91,17 +90,11 @@ export function rowsInMonth(kind, rows, year, month, timezone, meetingsHaveTime)
   });
 }
 
-/** Same key the jobs sentence counts by: one posting per title + company. */
-export function jobDistinctKey(title, company) {
-  return `${title.trim().toLowerCase()}|${(company ?? '').trim().toLowerCase()}`;
-}
-
 /** What the gate counts for a module's rows in the month (decision 2: before classification). Decisions keep their
  *  'pending' rows because the module's own SQL (lib/db.ts getMeetingDecisionsInMonth, mirrored in astro.config.mjs) fetches
  *  every meeting_decisions row with no outcome filter -- pending is dropped only by the sentence's outcome split. */
 export function gateCount(kind, monthRows) {
   if (kind === 'projects') return new Set(monthRows.map((r) => r.project_slug)).size;
-  if (kind === 'jobs') return new Set(monthRows.map((r) => jobDistinctKey(r.title, r.company))).size;
   return monthRows.length;
 }
 

@@ -340,7 +340,7 @@ const STATIC_GATE_REDIRECTS: Record<string, Record<string, StaticGateRedirect>> 
     // (G1/G2 link-only), so how-do-i.astro redirects. Remove this line when Glasgow gets its first confirmed answer.
     '/how-do-i/': { to: '/', status: 302 },
     '/jackrabbits/': { to: '/', status: 302 },
-    '/jobs/': { to: '/', status: 302 },
+    // '/jobs/' answers 410 in every town (GONE_PREFIXES_ALL, owner 4 dec (1)).
     '/month/': { to: '/', status: 302 },
     '/new-in-town/': { to: '/', status: 302 },
     '/play/': { to: '/', status: 302 },
@@ -398,11 +398,14 @@ export const RETIRED_STORY_PREFIXES = [
 ];
 
 /** Gone in every town: the retired story prefixes, Home Sales (owner 3 dec (10), A2) -- the hub, the archive, every
- *  parcel and ZIP page and the monthly digests -- and /vail-resorts/ (A3, Broomfield's only; the other towns had a 302).
+ *  parcel and ZIP page and the monthly digests -- /vail-resorts/ (A3, Broomfield's only; the other towns had a 302) and
+ *  /jobs/ with its category pages (owner 4 dec (1)).
  *  Before A2 the other three towns answered /home-sales/ with a 302 to /. */
 const GONE_PREFIXES_ALL = [
   ...RETIRED_STORY_PREFIXES.map((p) => `/s/${p}-`),
   '/home-sales/', '/s/home-sales-digest-', '/vail-resorts/',
+  // Owner 4 dec (1), point 3: Adzuna off in every town; /jobs/ and every /jobs/category/<slug>/ are gone.
+  '/jobs/',
 ];
 
 /** Path prefixes that answer 410 in a town (everything at or below the prefix). Broomfield's Worker Pulse (A3): the page

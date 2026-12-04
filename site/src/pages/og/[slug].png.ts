@@ -39,7 +39,6 @@ const SECTION_CARDS: { slug: string; title: string; kicker: string }[] = [
   { slug: 'section-city-hall', title: `City hall — ${siteConfig.cityName}`, kicker: 'City hall' },
   { slug: 'section-weather', title: `Weather — ${siteConfig.cityName}`, kicker: 'Weather' },
   { slug: 'section-traffic', title: `Traffic — ${siteConfig.cityName}`, kicker: 'Traffic' },
-  { slug: 'section-jobs', title: `Jobs in and near ${siteConfig.cityName}`, kicker: 'Jobs' },
   { slug: 'section-facilities', title: `Local facilities — ${siteConfig.cityName}`, kicker: 'Facilities' },
   { slug: 'section-corrections', title: `Corrections — ${siteConfig.siteName}`, kicker: 'Corrections' },
   ...(siteConfig.hasWorkplaceWatch ? [

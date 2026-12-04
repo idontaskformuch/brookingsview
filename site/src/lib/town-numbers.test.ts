@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   NUMBERS_WEEKS, weekOf, weekOfDay, weekStartDay, fullWeeks, countByWeek, coveredSeries, lineValues, insightLine, weeklyRow,
-  closureWeekSpans, lastFullMonth, pickRows, readWithin, readsSteady, readEveryWeek, sourcesConstant, INSIGHT_NOUNS, type NumberRow,
+  closureWeekSpans, lastFullMonth, pickRows, readsSteady, readEveryWeek, sourcesConstant, INSIGHT_NOUNS, type NumberRow,
 } from './town-numbers';
 import { sparkNumberHtml, sparklineHtml } from './ui/ui-html';
 
@@ -117,9 +117,9 @@ describe('insight lines (D5), on real Brookings event weeks', () => {
 
 describe('rows', () => {
   const row = (id: NumberRow['id']): NumberRow => ({ id, label: id, value: 1, href: '/', line: null, span: null, insight: null });
-  it('order events, closures, jobs, meetings, decisions; at most four; fewer than two -> none', () => {
-    expect(pickRows([row('decisions'), row('jobs'), row('meetings'), row('events'), row('closures')]).map((r) => r.id))
-      .toEqual(['events', 'closures', 'jobs', 'meetings']);
+  it('order events, closures, meetings, decisions (no jobs number, owner 4 dec (1)); fewer than two -> none', () => {
+    expect(pickRows([row('decisions'), row('meetings'), row('events'), row('closures')]).map((r) => r.id))
+      .toEqual(['events', 'closures', 'meetings', 'decisions']);
     expect(pickRows([row('meetings'), null])).toEqual([]);
   });
   // Owner 2026-11-20. Real values: Brookings events in the week of 2026-11-09 = 14 (BROOKINGS_WEEKS above); Broomfield's traffic read on
@@ -163,12 +163,6 @@ describe('month and freshness', () => {
   it('last full month at 19 Nov 2026 is October; in January it is the previous December', () => {
     expect(lastFullMonth(new Date('2026-11-19T14:00:00Z'), CHI, 'en-US')).toEqual({ y: 2026, m: 10, name: 'October' });
     expect(lastFullMonth(new Date('2027-01-05T14:00:00Z'), CHI, 'en-US')).toEqual({ y: 2026, m: 12, name: 'December' });
-  });
-  it('jobs hidden after 7 days without a read (Glasgow: last ok read before 19 Nov was 22 Oct 2026)', () => {
-    const now = new Date('2026-11-18T12:00:00Z');
-    expect(readWithin('2026-10-22T16:25:31Z', now, 7)).toBe(false);
-    expect(readWithin('2026-11-18T23:01:27Z', new Date('2026-11-19T14:00:00Z'), 7)).toBe(true);
-    expect(readWithin(null, now, 7)).toBe(false);
   });
 });
 

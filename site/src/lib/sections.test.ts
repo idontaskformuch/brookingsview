@@ -9,10 +9,9 @@ const town = (id: string) => ALL_CONFIGS.find((c) => c.townId === id)!;
 // The redirect stubs QA build.internal-links found on 2026-11-13 (F18): Glasgow's footer /advertising/ and /jobs/,
 // Broomfield's /vail-resorts/ -> /reviews/ and its weeks -> /sports/.
 describe('isSectionBuilt: one rule for a section page and every link to it (F18 2026-11-13)', () => {
-  it('Glasgow builds neither /advertising/ nor /jobs/', () => {
+  it('Glasgow builds no /advertising/; no town links /jobs/ (Adzuna off, owner 4 dec (1))', () => {
     expect(isSectionBuilt('advertising', town('glasgow'))).toBe(false);
-    expect(isSectionBuilt('jobs', town('glasgow'))).toBe(false);
-    expect(linksToBuiltSection('/jobs/', town('glasgow'))).toBe(false);
+    for (const c of ALL_CONFIGS) expect(linksToBuiltSection('/jobs/', c), c.townId).toBe(false);
   });
   it('no town links a retired section; Broomfield builds no sports page', () => {
     for (const c of ALL_CONFIGS) for (const p of ['/reviews/', '/recipes/', '/columns/', '/editorials/']) expect(linksToBuiltSection(p, c)).toBe(false);
@@ -29,7 +28,7 @@ describe('isSectionBuilt: one rule for a section page and every link to it (F18 
   it('menu, footer and cluster links ask the same rule in every town', () => {
     for (const c of ALL_CONFIGS) {
       const navHrefs = new Set(enabledSections(c).map((s) => s.href));
-      for (const id of ['jobs', 'weather', 'facilities', 'traffic', 'jackrabbits', 'sports'] as const) {
+      for (const id of ['weather', 'facilities', 'traffic', 'jackrabbits', 'sports'] as const) {
         if (!isSectionBuilt(id, c)) expect(navHrefs.has(`/${id}/`), `${c.townId} nav ${id}`).toBe(false);
         expect(ROUTE_AVAILABILITY[id](c), `${c.townId} cluster ${id}`).toBe(isSectionBuilt(id, c));
       }

@@ -1,4 +1,4 @@
-export type MonthModuleKind = 'decisions' | 'projects' | 'sales' | 'events' | 'traffic' | 'jobs';
+export type MonthModuleKind = 'decisions' | 'projects' | 'sales' | 'events' | 'traffic';
 export type ModuleStatus = 'full' | 'partial' | 'none';
 type DateValue = string | Date | null | undefined;
 
@@ -15,7 +15,6 @@ export function localMonthOf(
 export function rowsInMonth<T>(
   kind: MonthModuleKind, rows: T[], year: number, month: number, timezone: string, meetingsHaveTime: boolean,
 ): T[];
-export function jobDistinctKey(title: string, company: string | null): string;
 export function gateCount(kind: MonthModuleKind, monthRows: object[]): number;
 export function floorStatus(
   kind: MonthModuleKind, floor: DateValue, year: number, month: number, timezone: string, meetingsHaveTime: boolean,

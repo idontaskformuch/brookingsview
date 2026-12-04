@@ -56,8 +56,9 @@ export function editorialPolicyFor(c: SiteConfig): EditorialPolicy {
 }
 
 /** Topics of retired sections (owner 3 dec (10)): the page must not describe them in any town. */
-const RETIRED_TOPICS = [/home sales?/i, /buy or sell a home/i, /\brecipes?\b/i, /\beditorials?\b/i, /\bcolumns?\b/i, /\breviews?\b/i, /vail resorts/i];
-const RETIRED_PATHS = ['/home-sales/', '/recipes/', '/reviews/', '/editorials/', '/columns/', '/vail-resorts/'];
+const RETIRED_TOPICS = [/home sales?/i, /buy or sell a home/i, /\brecipes?\b/i, /\beditorials?\b/i, /\bcolumns?\b/i, /\breviews?\b/i, /vail resorts/i, /adzuna/i];
+// /jobs/ + Adzuna: owner 4 dec (1), point 3.
+const RETIRED_PATHS = ['/home-sales/', '/recipes/', '/reviews/', '/editorials/', '/columns/', '/vail-resorts/', '/jobs/'];
 
 export function editorialPolicyProblems(c: SiteConfig, policy: EditorialPolicy = editorialPolicyFor(c)): string[] {
   const problems: string[] = [];

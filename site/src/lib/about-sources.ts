@@ -76,7 +76,6 @@ const BROOKINGS_CURATED: CuratedSource[] = [
   { refs: ['weather_alerts'], name: 'National Weather Service alerts', url: 'https://alerts.weather.gov' },
   { refs: ['county_alerts'], name: 'Brookings County alerts', url: 'https://www.brookingscountysd.gov' },
   { refs: ['ag_markets'], name: 'USDA market prices', url: 'https://www.ams.usda.gov/market-news' },
-  { refs: ['jobs'], name: 'Adzuna job listings', url: 'https://www.adzuna.com' },
   // SmartGovParser is a stub (fetches nothing): hidden until it is built.
   { refs: ['business_licenses'], name: 'City of Brookings business & liquor licenses (SmartGov)', url: 'https://ci-brookings-sd.smartgovcommunity.com/' },
   { refs: ['ticketmaster'], name: 'Ticketmaster (concerts & tickets)', url: 'https://www.ticketmaster.com' },
@@ -96,7 +95,6 @@ const MORENO_VALLEY_CURATED: CuratedSource[] = [
   { refs: ['school_alerts'], name: 'Moreno Valley Unified School District news', url: 'https://www.mvusd.net/engage/news' },
   { refs: ['traffic'], name: 'Caltrans QuickMap', url: 'https://quickmap.dot.ca.gov' },
   { refs: ['pro_sports'], name: 'MLB Stats API (Angels, Dodgers, Inland Empire 66ers)', url: 'https://www.mlb.com' },
-  { refs: ['jobs'], name: 'Adzuna job listings', url: 'https://www.adzuna.com' },
   { refs: ['workplace_watch'], name: 'Glassdoor and Indeed (via aggregated search summaries)', url: 'https://www.glassdoor.com' },
   { refs: ['ticketmaster'], name: 'Ticketmaster (concerts & tickets)', url: 'https://www.ticketmaster.com' },
 ];
@@ -119,7 +117,6 @@ const BROOMFIELD_CURATED: CuratedSource[] = [
   { refs: ['weather'], name: 'National Weather Service forecast', url: 'https://www.weather.gov' },
   { refs: ['weather_alerts'], name: 'National Weather Service alerts', url: 'https://alerts.weather.gov' },
   { refs: ['traffic'], name: 'CDOT / COtrip', url: 'https://www.cotrip.org' },
-  { refs: ['jobs'], name: 'Adzuna job listings', url: 'https://www.adzuna.com' },
   { refs: ['workplace_watch'], name: 'Glassdoor and Indeed (via aggregated search summaries)', url: 'https://www.glassdoor.com' },
   { refs: ['vail_news'], name: 'Vail Resorts news & stories (regional roundup)', url: 'https://news.vailresorts.com/news-and-stories' },
   { refs: ['ticketmaster'], name: 'Ticketmaster (concerts & tickets)', url: 'https://www.ticketmaster.com' },
@@ -131,7 +128,6 @@ const GLASGOW_CURATED: CuratedSource[] = [
   { refs: ['weather_alerts'], name: 'Met Office weather warnings', url: 'https://www.metoffice.gov.uk/weather/warnings-and-advice/uk-warnings' },
   { refs: ['traffic'], name: 'Traffic Scotland', url: 'https://www.trafficscotland.org' },
   { refs: ['events.glasgow_life'], name: "Glasgow Life what's on", url: 'https://www.glasgowlife.org.uk' },
-  { refs: ['jobs'], name: 'Adzuna job listings', url: 'https://www.adzuna.co.uk' },
   { refs: ['ticketmaster'], name: 'Ticketmaster (concerts & tickets)', url: 'https://www.ticketmaster.co.uk' },
 ];
 

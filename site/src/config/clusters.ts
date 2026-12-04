@@ -105,9 +105,8 @@ export const CLUSTERS: Record<string, ClusterDefinition> = {
     key: 'work_and_money',
     label: 'Work and money',
     hubRoute: 'workplace-watch',
-    primarySpokes: [
-      'jobs', 'jobs/category',
-    ],
+    // /jobs/ and its categories left with Adzuna (owner 4 dec (1), point 3).
+    primarySpokes: [],
     secondarySpokes: [],
   },
   places: {
@@ -231,13 +230,6 @@ export const ROUTE_AVAILABILITY: Record<string, RouteAvailability> = {
   // !hasWorkplaceWatch -- false for Brookings today (no Worker Pulse
   // source there).
   'workplace-watch': (c) => Boolean(c.hasWorkplaceWatch),
-  // jobs.astro has no gate at all (Adzuna's own coverage decides what
-  // shows, not a per-town flag -- see that page's own comment) -- even a
-  // town whose workplace-watch hub is dark still gets a real /jobs/ page,
-  // which the graph script's orphan check should surface plainly rather
-  // than silently accepting as "part of a disabled cluster."
-  jobs: (c) => isSectionBuilt('jobs', c),
-  'jobs/category': (c) => isSectionBuilt('jobs', c),
   // Phase 8 -- moreno_valley_ca only today (owner condition 6). A hard
   // townId gate, not a feature flag, since this isn't really about
   // housing data -- it's "which towns has this brand-new recap shipped
@@ -367,7 +359,7 @@ export const SPOKE_NAV_COPY: Record<string, SpokeNavCopy> = {
   month: {
     label: 'Month in review',
     href: '/month/',
-    description: 'A numbers-only monthly recap: decisions, projects, home sales, events, traffic and jobs in one place.',
+    description: 'A numbers-only monthly recap: decisions, projects, home sales, events and traffic in one place.',
   },
   // What's happening
   today: {
@@ -390,12 +382,6 @@ export const SPOKE_NAV_COPY: Record<string, SpokeNavCopy> = {
     label: 'Closure Watch',
     href: '/closures/',
     description: 'Real closure announcements and weather-alert monitoring for schools -- never a guess about tomorrow.',
-  },
-  // Work and money
-  jobs: {
-    label: 'Jobs',
-    href: '/jobs/',
-    description: 'Local job listings pulled daily, filterable by category.',
   },
   // Places
   weather: {

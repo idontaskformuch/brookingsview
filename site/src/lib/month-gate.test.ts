@@ -49,10 +49,7 @@ describe('month gate: local calendar month, not UTC (owner 2026-11-17, decision 
   it('a row late on the last local day of the month belongs to that month', () => {
     // broomfield_co traffic_incidents 2361 "1 Vehicle Crash on I-25S": 2026-09-01T03:40Z = 9:40 PM MDT Mon 31 Aug.
     expect(localMonthOf('traffic', '2026-09-01T03:40:14.845359Z', DENVER, true)).toEqual({ y: 2026, m: 8 });
-    // moreno_valley_ca jobs 4652 "Clinical Supervisor, BCBA" (Accel Therapies): 2026-10-01T02:46Z = 7:46 PM PDT Wed 30 Sep.
-    const job = { title: 'Clinical Supervisor, BCBA', company: 'Accel Therapies', created_at: '2026-10-01T02:46:27.431585Z' };
-    expect(rowsInMonth('jobs', [job], 2026, 9, LA, true)).toEqual([job]);
-    expect(rowsInMonth('jobs', [job], 2026, 10, LA, true)).toEqual([]);
+    // (A jobs row case stood here; the jobs module was removed, owner 4 dec (1).)
   });
 
   it("Brookings' bare Legistar meeting date stays on its calendar day (no zone shift to the previous evening)", () => {
@@ -126,7 +123,8 @@ describe('month gate: source exists, 0 rows', () => {
 
 describe('month gate: the whole verdict', () => {
   it('owner minimums are the ones in force', () => {
-    expect(MONTH_GATE_MINIMUMS).toEqual({ decisions: 5, projects: 2, sales: 15, events: 10, traffic: 10, jobs: 20 });
+    // jobs (20) left with Adzuna, owner 4 dec (1).
+    expect(MONTH_GATE_MINIMUMS).toEqual({ decisions: 5, projects: 2, sales: 15, events: 10, traffic: 10 });
     expect(MIN_MODULES_FOR_INDEX).toBe(4);
   });
 

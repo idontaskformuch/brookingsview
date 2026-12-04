@@ -1,7 +1,7 @@
 ---
 /** Phase 8 ("Month in <Town>") -- build-time, no-AI monthly recap across
- *  six structured-data modules (decisions, projects, home sales, events,
- *  traffic, jobs). See lib/month-in-review.ts's own module doc for the
+ *  five structured-data modules (decisions, projects, home sales, events,
+ *  traffic; jobs removed 4 dec, owner 4 dec (1)). See lib/month-in-review.ts's own module doc for the
  *  per-module coverage rule and .claude/phase8-research.md for the full
  *  data audit this is built from.
  *
@@ -22,8 +22,8 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import {
   listEligibleMonths, monthLabel, monthSlug,
   buildDecisionsModule, buildProjectsModule, buildSalesModule, buildEventsModule,
-  buildTrafficModule, buildJobsModule,
-  decisionsSentence, projectsSentence, salesSentence, eventsSentence, trafficSentence, jobsSentence,
+  buildTrafficModule,
+  decisionsSentence, projectsSentence, salesSentence, eventsSentence, trafficSentence,
   clearedModuleCount, clearedModuleKinds, MIN_MODULES_FOR_INDEX, type MonthContext,
 } from '../../lib/month-in-review';
 import { siteConfig } from '../../lib/site-config';
@@ -45,19 +45,18 @@ const ctx: MonthContext = { year, month, timezone: siteConfig.timezone, meetings
 const label = monthLabel(year, month);
 const slug = monthSlug(year, month);
 
-const [decisions, projects, sales, events, traffic, jobs] = await Promise.all([
+const [decisions, projects, sales, events, traffic] = await Promise.all([
   buildDecisionsModule(ctx),
   buildProjectsModule(ctx),
   buildSalesModule(ctx),
   buildEventsModule(ctx, siteConfig.townId, siteConfig.cityName, siteConfig.townCenter),
   buildTrafficModule(ctx, siteConfig.townId, siteConfig.trafficCorridors, siteConfig.trafficCorridorMaxMiles),
-  buildJobsModule(ctx, siteConfig.cityName),
 ]);
 
-const cleared = clearedModuleCount({ decisions, projects, sales, events, traffic, jobs });
+const cleared = clearedModuleCount({ decisions, projects, sales, events, traffic });
 // A module under its minimum (0 rows included) is neither counted nor shown (owner 2026-11-17).
-const shownKinds = new Set<string>(clearedModuleKinds({ decisions, projects, sales, events, traffic, jobs }));
-// Owner condition 7 + Fas 7a: noindex until >=4 of 6 modules reach their
+const shownKinds = new Set<string>(clearedModuleKinds({ decisions, projects, sales, events, traffic }));
+// Owner condition 7 + Fas 7a: noindex until >=4 of 5 modules reach their
 // minimum row count for this town's local month (lib/month-gate.mjs). The
 // page is built either way -- never a 404 (owner 2026-11-17).
 const isNoindex = cleared < MIN_MODULES_FOR_INDEX;
@@ -72,7 +71,6 @@ const rows = ([
   { key: 'sales', label: 'Home sales', text: salesSentence(sales, label, siteConfig.cityName), href: null },
   { key: 'events', label: 'Events', text: eventsSentence(events, label, siteConfig.cityName, siteConfig.siteName), href: '/events/' },
   { key: 'traffic', label: 'Traffic', text: trafficSentence(traffic, label, siteConfig.cityName, trafficSourceName), href: '/traffic/' },
-  { key: 'jobs', label: 'Jobs', text: jobsSentence(jobs, label, siteConfig.cityName), href: '/jobs/' },
 ] satisfies ModuleRow[]).filter((r): r is ModuleRow & { text: string } => r.text !== null && shownKinds.has(r.key));
 
 const title = `${siteConfig.cityName} in ${label} — ${siteConfig.siteName}`;

@@ -12,7 +12,6 @@ export type SectionGate = Pick<SiteConfig, 'townId' | 'disabledSections' | 'traf
 /** Each section's own town gate, before disabledSections. */
 const GATES = {
   advertising: () => true,
-  jobs: () => true,
   weather: () => true,
   facilities: () => true,
   // [traffic].astro builds no path without a source (owner 2026-11-07).
@@ -32,8 +31,9 @@ const SECTION_BY_PATH = new Map(Object.keys(GATES).map((id) => [`/${id}/`, id as
 
 /** False for a link to a section page the town does not build; true for every other link. For lists of links assembled
  *  from many branches (related cards), so a new branch cannot bring a dead section link back. */
-/** Retired sections: no town builds them; the Worker answers 410 (GONE_SECTIONS in server/_shared.ts). */
-const GONE_SECTION_PATHS = new Set(['/recipes/', '/reviews/', '/columns/', '/editorials/', '/home-sales/', '/vail-resorts/']);
+/** Retired sections: no town builds them; the Worker answers 410 (GONE_SECTIONS / GONE_PREFIXES_ALL in server/_shared.ts).
+ *  /jobs/: Adzuna off in every town (owner 4 dec (1), point 3). */
+const GONE_SECTION_PATHS = new Set(['/recipes/', '/reviews/', '/columns/', '/editorials/', '/home-sales/', '/vail-resorts/', '/jobs/']);
 
 export function linksToBuiltSection(href: string, c: SectionGate): boolean {
   if (GONE_SECTION_PATHS.has(href)) return false;
