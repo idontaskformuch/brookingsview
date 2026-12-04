@@ -72,7 +72,7 @@ import requests
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
-from ai_pipeline import guardrails, meta_only, structured_meta, uk_guardrails
+from ai_pipeline import guardrails, meta_only, sport_event_overlap, structured_meta, uk_guardrails
 from ai_pipeline.format_prompt import FormatResult, format_record, TEMPLATERS
 from scrapers.llm_gate import LlmGate
 from scrapers.alerts import send_alert
@@ -963,6 +963,8 @@ def publish_table(
         rows = group_event_slots(rows, tz)
         rows = group_recurring_events(rows, tz, show_until=frozen_show_until(cfg))
         rows = dedupe_cross_source_events(rows, tz, venue_registry)
+    # S5 F2 (owner 2026-12-04): an event naming a team with a game that day is the game, already shown from sport_events.
+    sport_index = sport_event_overlap.load_index(conn, cfg) if table == "events" else {}
 
     # Summary Tone Prompts (see NEEDS-HUMAN-REVIEW.md): the opening-diversity
     # check needs a "what's already out there" baseline per source_type,
@@ -992,6 +994,12 @@ def publish_table(
             continue
 
         if already_has_a_story(source_type, row["id"], known_meeting_ids):
+            skipped += 1
+            continue
+
+        team = sport_event_overlap.overlapping_team(row.get("title"), row.get("starts_at"), tz, sport_index) if sport_index else None
+        if team:
+            print(f"    SPORT-GAME  event {record_id}: title names {team!r}, which has a game that day (sport_events); not published")
             skipped += 1
             continue
 
