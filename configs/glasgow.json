@@ -227,8 +227,8 @@
         "short": "Premiership",
         "level_default": "pro"
       },
-      { "id": "celtic", "name": "Celtic", "sport": "soccer", "gender": "men", "level_default": "pro", "group": "town", "status": "source", "sportmonks_team_id": 53 },
-      { "id": "rangers", "name": "Rangers", "sport": "soccer", "gender": "men", "level_default": "pro", "group": "town", "status": "source", "sportmonks_team_id": 62 },
+      { "id": "celtic", "name": "Celtic", "sport": "soccer", "gender": "men", "level_default": "pro", "group": "town", "status": "source", "sportmonks_team_id": 53, "fixtures_link": "https://www.celticfc.com/fixtures/" },
+      { "id": "rangers", "name": "Rangers", "sport": "soccer", "gender": "men", "level_default": "pro", "group": "town", "status": "source", "sportmonks_team_id": 62, "fixtures_link": "https://www.rangers.co.uk/fixture/list/65" },
       { "id": "queens-park", "name": "Queen's Park", "sport": "soccer", "gender": "men", "group": "town", "status": "source", "link": "https://www.queensparkfc.co.uk/" },
       { "id": "queens-park-women", "name": "Queen's Park Women", "sport": "soccer", "gender": "women", "group": "town", "status": "source", "link": "https://www.queensparkfc.co.uk/" },
       { "id": "glasgow-clan", "name": "Glasgow Clan", "sport": "hockey", "gender": "men", "level_default": "pro", "group": "town", "status": "source",

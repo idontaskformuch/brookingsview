@@ -9,7 +9,8 @@ NON_ADAPTER_SOURCES = ("manual_verified", "submissions")
 _TOP = {"enabled", "collect", "nearby_radius_miles", "programs", "rivalries", "sources", "source_priority", "submissions",
         "register", "venues", "distance_origin", "overlap_requires_opponent"}
 _PROGRAM = {"id", "name", "short", "nickname", "colors", "home_venue", "level_default", "kind",
-            "group", "status", "sport", "gender", "link", "venue_overrides", "sportmonks_team_id"}
+            "group", "status", "sport", "gender", "link", "venue_overrides", "sportmonks_team_id",
+            "fixtures_link"}
 # sports-deep (owner 2026-11-15): programs are teams WITH a source; `register` holds the rest (shown as a link or not at all, never
 # written to sport_programs). group "around" = played outside the town and the team does not carry its name.
 GROUPS = ("town", "around")
@@ -217,3 +218,7 @@ def _check_team_fields(entry: dict, where: str, bad) -> None:
         bad(f"{where}.gender: unknown gender {entry['gender']!r}")
     if "link" in entry and not str(entry["link"]).startswith("https://"):
         bad(f"{where}.link: must be an https URL")
+    # S6 (owner 2026-12-04): the club's own fixtures page, the row link for a source that gives none (Sportmonks). Read once by hand to
+    # confirm it answers, never by a scraper.
+    if "fixtures_link" in entry and not str(entry["fixtures_link"]).startswith("https://"):
+        bad(f"{where}.fixtures_link: must be an https URL")
