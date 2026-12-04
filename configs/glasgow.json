@@ -219,6 +219,7 @@
   "sports": {
     "enabled": false,
     "collect": true,
+    "overlap_requires_opponent": true,
     "programs": [
       {
         "id": "scottish-premiership",

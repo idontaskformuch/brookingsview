@@ -965,6 +965,7 @@ def publish_table(
         rows = dedupe_cross_source_events(rows, tz, venue_registry)
     # S5 F2 (owner 2026-12-04): an event naming a team with a game that day is the game, already shown from sport_events.
     sport_index = sport_event_overlap.load_index(conn, cfg) if table == "events" else {}
+    sport_requires_opponent = sport_event_overlap.requires_opponent(cfg)  # Glasgow: team + opponent or "v"/"vs" (Celtic Connections)
 
     # Summary Tone Prompts (see NEEDS-HUMAN-REVIEW.md): the opening-diversity
     # check needs a "what's already out there" baseline per source_type,
@@ -997,7 +998,8 @@ def publish_table(
             skipped += 1
             continue
 
-        team = sport_event_overlap.overlapping_team(row.get("title"), row.get("starts_at"), tz, sport_index) if sport_index else None
+        team = sport_event_overlap.overlapping_team(row.get("title"), row.get("starts_at"), tz, sport_index,
+                                                    require_opponent=sport_requires_opponent) if sport_index else None
         if team:
             print(f"    SPORT-GAME  event {record_id}: title names {team!r}, which has a game that day (sport_events); not published")
             skipped += 1

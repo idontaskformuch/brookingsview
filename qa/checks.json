@@ -121,6 +121,11 @@
       "born_from": "2026-12-04 S5 F2: Visit Brookings listed the 5 Dec FCS playoff game three times at 03:30 'vs. TBD' (events 335522-335524); 335522 was published as story 4418 next to sport_events 5012 (SDSU v Weber State, 14:00). Story deleted by the owner's yes; the rows stay",
       "what": "an event whose title names a team (program name or nickname, or an opponent) with a sport_events game the same local day in a town that shows sports reaches publishing, or a title naming only the program's short name ('SDSU Choral Yuletide Concert') is stopped (pytest tests/test_publish_sport_overlap.py)"
     },
+    "logic.event-sport-overlap-opponent": {
+      "severity": "hard",
+      "born_from": "2026-12-04 S6 p4 (owner): in Glasgow the team name alone would stop the music festival Celtic Connections (event 333598 'AR Rahman x Rushil Ranjan with Abi Sampa & Celtic Connections Orchestra') on a Celtic match day once sports.enabled is true",
+      "what": "in a town with sports.overlap_requires_opponent an event title is stopped without naming the same game's other side or 'v'/'vs'/'vs.' as a word, or a Celtic Connections title is stopped, or a real Celtic/Clan game title is not (pytest tests/test_publish_sport_overlap.py)"
+    },
     "ops.ical-empty": {
       "severity": "hard",
       "born_from": "2026-11-26 (Thanksgiving): Brookings' chamber iCal feed answered 200 with an empty body; 715daa30 made it transient (rows kept, warning), but a feed that stays empty would only print a warning on every run while the other feeds keep the events run 'ok' and the per-town events staleness fresh",

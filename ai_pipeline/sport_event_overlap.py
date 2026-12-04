@@ -8,6 +8,10 @@ Team names for a sport_events row: for each side, the program's `name` and `nick
 opponent). Never the program's `short`: Brookings' is "SDSU", which also names the university ("SDSU Choral Yuletide Concert",
 events 335107/335110, the same day as sport_events 54). A name matches as a whole word, case-insensitive.
 
+A town with `sports.overlap_requires_opponent` (Glasgow, owner 2026-12-04 S6) asks for more: the title must name the team AND either the
+same game's other side or "v"/"vs"/"vs." as a word of its own. Found: the music festival Celtic Connections (glasgow event 333598 "AR Rahman
+x Rushil Ranjan with Abi Sampa & Celtic Connections Orchestra") names "Celtic" without being a game and must never be stopped.
+
 Only for a town whose sports block is enabled (configs/<town>.json sports.enabled): a town that collects games but does not show them
 (Glasgow until S7) keeps its events, or the event would vanish with nothing in its place. Withdrawn rows never count.
 """
@@ -17,8 +21,12 @@ import re
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-# Index: local date -> {lower-cased team name: the display name (for the log line)}
-Index = dict[date, dict[str, str]]
+# A game as the rule sees it: (one side's names, the other side's names), each {lower-cased name: display name}.
+Game = tuple[dict[str, str], dict[str, str]]
+# Index: local date -> the games of that day
+Index = dict[date, list[Game]]
+
+VERSUS = re.compile(r"(?<!\w)vs?\.?(?!\w)", re.I)  # "v", "vs", "vs." as a word of its own
 
 
 def build_index(games: list[dict], programs: dict[str, dict]) -> Index:
@@ -28,26 +36,40 @@ def build_index(games: list[dict], programs: dict[str, dict]) -> Index:
         if g.get("withdrawn_at") is not None:
             continue
         day = g["start_at"].astimezone(ZoneInfo(g["tz"])).date()
-        names = out.setdefault(day, {})
+        sides = []
         for side in ("home", "away"):
             program = programs.get(g.get(f"{side}_program_id") or "")
             candidates = (program.get("name"), program.get("nickname")) if program else (g.get(f"{side}_name"),)
-            for name in candidates:
-                if name and name.strip():
-                    names.setdefault(name.strip().lower(), name.strip())
+            sides.append({n.strip().lower(): n.strip() for n in candidates if n and n.strip()})
+        out.setdefault(day, []).append((sides[0], sides[1]))
     return out
 
 
-def overlapping_team(title: str | None, starts_at: datetime | None, tz: ZoneInfo, index: Index) -> str | None:
-    """The team name in `title` that has a game on the event's local day, or None."""
+def _named(title: str, names: dict[str, str]) -> str | None:
+    for low, shown in names.items():
+        if re.search(r"(?<!\w)" + re.escape(low) + r"(?!\w)", title, re.I):
+            return shown
+    return None
+
+
+def overlapping_team(title: str | None, starts_at: datetime | None, tz: ZoneInfo, index: Index, *,
+                     require_opponent: bool = False) -> str | None:
+    """The team name in `title` that has a game on the event's local day, or None. With `require_opponent` the title must also name that
+    game's other side or carry "v"/"vs"/"vs." as a word."""
     if not title or starts_at is None or not index:
         return None
     if starts_at.tzinfo is None:
         starts_at = starts_at.replace(tzinfo=timezone.utc)
-    for low, shown in index.get(starts_at.astimezone(tz).date(), {}).items():
-        if re.search(r"(?<!\w)" + re.escape(low) + r"(?!\w)", title, re.I):
-            return shown
+    for a, b in index.get(starts_at.astimezone(tz).date(), []):
+        for this, other in ((a, b), (b, a)):
+            team = _named(title, this)
+            if team and (not require_opponent or _named(title, other) or VERSUS.search(title)):
+                return team
     return None
+
+
+def requires_opponent(cfg: dict) -> bool:
+    return bool((cfg.get("sports") or {}).get("overlap_requires_opponent"))
 
 
 def enabled(cfg: dict) -> bool:

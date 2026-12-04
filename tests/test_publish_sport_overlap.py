@@ -67,3 +67,80 @@ def test_publish_table_applies_the_rule_before_the_model():
     src = inspect.getsource(publish.publish_table)
     assert "sport_event_overlap.load_index(conn, cfg)" in src
     assert src.index("sport_event_overlap.overlapping_team") < src.index("result = format_record(")
+
+
+# --- Glasgow (owner 2026-12-04, S6 p4): team name + (the opponent, or "v"/"vs"/"vs." as a word). Celtic Connections is never stopped. ---
+# Real rows, read 2026-12-04 from glasgow:
+# * events 333598 (glasgow_life) "AR Rahman x Rushil Ranjan with Abi Sampa & Celtic Connections Orchestra", 2027-01-16 19:30 GMT (story 4302).
+# * sport_events 772 sportmonks:19722721 Celtic v Hibernian 2027-01-13 19:45 GMT; 262 sportmonks:19722726 Celtic v St. Johnstone
+#   2026-12-05 15:00 GMT (Sportmonks' fixture name "Celtic vs St. Johnstone"; sportmonks rows carry names, no program ids).
+# * sport_events 3979 glasgow-clan:2026-12-13:cardiff devils, home program glasgow-clan, away "Cardiff Devils", 2026-12-13 16:00 GMT
+#   (clanihc.com card text "Glasgow Clan vs Cardiff Devils").
+# * sport_programs glasgow-clan: name "Glasgow Clan", no short, no nickname.
+import json as _json
+from pathlib import Path as _Path
+
+LON = ZoneInfo("Europe/London")
+GLASGOW_PROGRAMS = {"glasgow-clan": {"name": "Glasgow Clan", "short": None, "nickname": None}}
+G772 = {"start_at": datetime(2027, 1, 13, 19, 45, tzinfo=UTC), "tz": "Europe/London", "home_program_id": None, "home_name": "Celtic",
+        "away_program_id": None, "away_name": "Hibernian", "withdrawn_at": None}
+G262 = {"start_at": datetime(2026, 12, 5, 15, 0, tzinfo=UTC), "tz": "Europe/London", "home_program_id": None, "home_name": "Celtic",
+        "away_program_id": None, "away_name": "St. Johnstone", "withdrawn_at": None}
+G3979 = {"start_at": datetime(2026, 12, 13, 16, 0, tzinfo=UTC), "tz": "Europe/London", "home_program_id": "glasgow-clan", "home_name": None,
+         "away_program_id": None, "away_name": "Cardiff Devils", "withdrawn_at": None}
+CC_TITLE = "AR Rahman x Rushil Ranjan with Abi Sampa & Celtic Connections Orchestra"
+GLASGOW_CFG = _json.loads((_Path(__file__).parent.parent / "configs" / "glasgow.json").read_text(encoding="utf-8"))
+
+
+def glasgow_overlap(title, start, games):
+    return so.overlapping_team(title, start, LON, so.build_index(games, GLASGOW_PROGRAMS),
+                               require_opponent=so.requires_opponent(GLASGOW_CFG))
+
+
+def test_glasgow_config_asks_for_the_opponent():
+    assert so.requires_opponent(GLASGOW_CFG) is True
+    assert so.requires_opponent({"sports": {"enabled": True}}) is False  # Brookings & co: unchanged
+
+
+def test_celtic_connections_is_never_stopped_even_on_a_celtic_match_day():
+    # event 333598 with ONLY starts_at changed: to 13 Jan 2027 19:30, the evening of sport_events 772 (Celtic v Hibernian)
+    assert glasgow_overlap(CC_TITLE, datetime(2027, 1, 13, 19, 30, tzinfo=UTC), [G772]) is None
+    # and on its own date (16 Jan 2027, no Celtic game) as read
+    assert glasgow_overlap(CC_TITLE, datetime(2027, 1, 16, 19, 30, tzinfo=UTC), [G772]) is None
+
+
+def test_old_rule_would_have_stopped_celtic_connections():
+    """The regression this guards: without require_opponent the name alone matched (fails before the S6 rule)."""
+    index = so.build_index([G772], GLASGOW_PROGRAMS)
+    assert so.overlapping_team(CC_TITLE, datetime(2027, 1, 13, 19, 30, tzinfo=UTC), LON, index) == "Celtic"
+
+
+def test_a_real_celtic_match_is_stopped():
+    # title = Sportmonks' own fixture name for 262, at 262's kick-off: names the opponent and "vs"
+    assert glasgow_overlap("Celtic vs St. Johnstone", G262["start_at"], [G262]) == "Celtic"
+
+
+def test_a_clan_match_is_stopped():
+    # title = clanihc.com's card text for 3979, at 3979's face-off
+    assert glasgow_overlap("Glasgow Clan vs Cardiff Devils", G3979["start_at"], [G3979]) == "Glasgow Clan"
+
+
+def test_v_or_vs_as_a_word_is_enough_without_the_opponent():
+    # 3979's card text with ONLY the opponent replaced by "TBD": "vs" as a word still marks a game
+    assert glasgow_overlap("Glasgow Clan vs TBD", G3979["start_at"], [G3979]) == "Glasgow Clan"
+    assert glasgow_overlap("Glasgow Clan v. TBD", G3979["start_at"], [G3979]) == "Glasgow Clan"
+    # 3979's card text with ONLY "vs" removed: names the opponent, so still the game
+    assert glasgow_overlap("Glasgow Clan Cardiff Devils", G3979["start_at"], [G3979]) == "Glasgow Clan"
+    # The v in "Rushil Ranjan" / "Orchestra" etc. is no "v": event 333598's title with ONLY "Celtic" changed to "Glasgow Clan", on 3979's day
+    assert glasgow_overlap(CC_TITLE.replace("Celtic", "Glasgow Clan"), G3979["start_at"], [G3979]) is None
+
+
+def test_brookings_rule_is_unchanged_by_the_glasgow_flag():
+    index = so.build_index([G5012], PROGRAMS)
+    for eid, title, start in FCS_EVENTS:  # "vs. TBD" also passes the stricter rule
+        assert so.overlapping_team(title, start, CT, index, require_opponent=True) in ("South Dakota State", "Jackrabbits"), eid
+
+
+def test_publish_passes_the_town_flag():
+    src = inspect.getsource(publish.publish_table)
+    assert "require_opponent=sport_requires_opponent" in src and "sport_event_overlap.requires_opponent(cfg)" in src

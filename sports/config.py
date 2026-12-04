@@ -7,7 +7,7 @@ from sports import adapters, registry, venues
 
 NON_ADAPTER_SOURCES = ("manual_verified", "submissions")
 _TOP = {"enabled", "collect", "nearby_radius_miles", "programs", "rivalries", "sources", "source_priority", "submissions",
-        "register", "venues", "distance_origin"}
+        "register", "venues", "distance_origin", "overlap_requires_opponent"}
 _PROGRAM = {"id", "name", "short", "nickname", "colors", "home_venue", "level_default", "kind",
             "group", "status", "sport", "gender", "link", "venue_overrides"}
 # sports-deep (owner 2026-11-15): programs are teams WITH a source; `register` holds the rest (shown as a link or not at all, never
@@ -38,6 +38,8 @@ def validate_sports_config(cfg: dict) -> list[str]:
         bad(f"{key}: unknown key")
     if not isinstance(block.get("enabled"), bool):
         bad("enabled: required, true or false")
+    if "overlap_requires_opponent" in block and not isinstance(block["overlap_requires_opponent"], bool):
+        bad("overlap_requires_opponent: true or false (ai_pipeline/sport_event_overlap.py)")
     if "collect" in block and not isinstance(block["collect"], bool):
         bad("collect: true or false (collect = the runner gathers rows; enabled = the site shows them)")
     radius = block.get("nearby_radius_miles", 30)
