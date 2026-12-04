@@ -421,7 +421,8 @@
     },
     "jobs": {
       "type": "jobs",
-      "enabled": true,
+      "enabled": false,
+      "_disabled": "Owner 4 dec (1) point 3: Adzuna off in every town (terms audit .claude/audit/adzuna-terms-2026-12-03.md); /jobs/ answers 410. Existing jobs rows untouched.",
       "country": "us",
       "where": "Moreno Valley, CA",
       "results_per_page": 50,

@@ -1,7 +1,9 @@
-"""Worker Pulse / Workplace Watch -- månatliga arbetsgivarbetyg (employer_ratings) och annonsvolym (employer_job_stats).
+"""Worker Pulse / Workplace Watch -- månatliga arbetsgivarbetyg (employer_ratings).
 
 OWNER 3 dec (11), point 4: the digest generation (model-written /s/workplace-watch-* stories) is removed; its output answers
 301/410. --ratings-only is the only mode left and must be given. The history below describes the removed digest too.
+OWNER 4 dec (1), point 3: the posting counts (employer_job_stats, built on Adzuna's jobs rows) are no longer computed or
+written; existing rows stay in the database. Only employer_ratings is written.
 
 Town-generic (se site/src/pages/workplace-watch) -- körs mot valfri config
 vars data_sources.workplace_watch är enabled (Moreno Valley, Broomfield).
@@ -70,7 +72,7 @@ import json
 import os
 import re
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -84,18 +86,8 @@ from db.db import connect as db_connect
 from psycopg.rows import dict_row
 
 from ai_pipeline import api_usage, search_client
-from ai_pipeline.guardrails import normalize_name
 
 _RATING_RE = re.compile(r"(\d\.\d)\s*(?:out of 5|/\s*5|stars)", re.IGNORECASE)
-
-# Fas 4a (hiring layer): `jobs` is append-only (scrapers/parsers/jobs_v1.py --
-# ON CONFLICT DO NOTHING, a row's presence only ever means "seen at least
-# once", never "still open today"). A recency window on posted_at is the
-# honest, disclosed approximation of "openings now" -- same 30-day window
-# already established for Legistar's own listing-then-per-item-fetch pattern
-# (scrapers/parsers/legistar_v1.py), reused here rather than inventing a new
-# number.
-LOOKBACK_DAYS = 30
 
 
 def extract_rating(snippet_text: str) -> float | None:
@@ -120,43 +112,6 @@ def gather_employers(conn, town_id: str) -> list[dict]:
             (town_id,),
         )
         return [dict(r) for r in cur.fetchall()]
-
-
-def count_matching_postings(conn, town_id: str, employer: dict) -> int:
-    """Antal Adzuna-annonser (`jobs.company`) som exakt matchar denna
-    arbetsgivares namn eller någon av dess aliases, EFTER normalisering
-    (guardrails.normalize_name() -- samma possessiv-strippande normaliserare
-    som redan fixades för "Deckers Brands'"/"Skechers U.S.A.'s", ingen ny
-    skriven här). Exakt match, aldrig substräng -- se
-    db/migrations/039_employer_job_stats.sql för varför en kort arbetsgivare
-    ("Ball" i Ball Corporation) annars riskerar falska träffar. Begränsat
-    till LOOKBACK_DAYS för att approximera "öppen nu" ärligt (se modulens
-    egen kommentar ovan om varför `jobs` inte kan svara på det direkt)."""
-    match_names = {normalize_name(employer["name"])}
-    match_names |= {normalize_name(a) for a in (employer.get("aliases") or [])}
-
-    cutoff = datetime.now(timezone.utc) - timedelta(days=LOOKBACK_DAYS)
-    with conn.cursor() as cur:
-        cur.execute(
-            "SELECT company FROM jobs WHERE town_id=%s AND posted_at >= %s",
-            (town_id, cutoff),
-        )
-        return sum(
-            1 for (company,) in cur.fetchall()
-            if company and normalize_name(company) in match_names
-        )
-
-
-def previous_posting_count(conn, town_id: str, employer_id: int, period) -> int | None:
-    prev_period = (period.replace(day=1) - timedelta(days=1)).replace(day=1)
-    with conn.cursor() as cur:
-        cur.execute(
-            "SELECT posting_count FROM employer_job_stats "
-            "WHERE town_id=%s AND employer_id=%s AND period=%s",
-            (town_id, employer_id, prev_period),
-        )
-        row = cur.fetchone()
-    return int(row[0]) if row else None
 
 
 def previous_rating(conn, town_id: str, employer_id: int, period) -> float | None:
@@ -237,7 +192,7 @@ def main() -> int:
                     help="generera och skriv ut, men skriv INTE till DB "
                          "(gör riktiga sök-/AI-anrop -- kostar samma som en publicering)")
     ap.add_argument("--ratings-only", action="store_true",
-                    help="bara employer_ratings + employer_job_stats: ingen story, inget AI-anrop (ägaren 2026-12-03)")
+                    help="bara employer_ratings: ingen story, inget AI-anrop (ägaren 2026-12-03)")
     args = ap.parse_args()
     if not args.ratings_only:
         print("The Worker Pulse digest was removed (owner 3 dec (11)); run with --ratings-only.", file=sys.stderr)
@@ -276,34 +231,6 @@ def main() -> int:
             except search_client.SearchUnavailable as exc:
                 print(f"  sök misslyckades ({exc}) -- hoppar över den här arbetsgivaren")
                 continue
-
-            # Fas 4a (hiring layer): körs OVILLKORLIGT, INNAN "underlaget
-            # oförändrat"-hoppet nedan -- annonsvolym ändras oberoende av
-            # review-sök-underlaget, så en oförändrad review-digest får
-            # aldrig hindra hiring-siffrorna från att uppdateras. Ren
-            # SQL-räkning, inget AI-anrop, så det kostar inget att alltid
-            # köra den, även vid upprepade körningar samma månad.
-            posting_count = count_matching_postings(conn, town_id, employer)
-            prev_postings = previous_posting_count(conn, town_id, employer["id"], period)
-            postings_delta = (posting_count - prev_postings) if prev_postings is not None else None
-            print(f"  hiring: {posting_count} listing(s) observed (last {LOOKBACK_DAYS}d)"
-                  + (f", {postings_delta:+d} vs last month" if postings_delta is not None else ""))
-            if not args.dry_run:
-                stats_hash = hashlib.sha256(f"{town_id}|{employer['id']}|{period}|{posting_count}"
-                                             .encode("utf-8")).hexdigest()
-                with conn.cursor() as cur:
-                    cur.execute(
-                        """
-                        INSERT INTO employer_job_stats
-                            (town_id, employer_id, period, posting_count, content_hash)
-                        VALUES (%s,%s,%s,%s,%s)
-                        ON CONFLICT (town_id, employer_id, period) DO UPDATE SET
-                            posting_count = EXCLUDED.posting_count,
-                            content_hash = EXCLUDED.content_hash
-                        """,
-                        (town_id, employer["id"], period, posting_count, stats_hash),
-                    )
-                conn.commit()
 
             write_ratings_only(conn, town_id, employer, period, results, cfg, results_hash(results), args.force, args.dry_run)
 
