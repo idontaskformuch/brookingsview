@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gigRows, gigsBuilt, GIGS_MIN, GIGS_DAYS } from './gigs';
+import { aroundGigRows, gigRows, gigsBuilt, GIGS_AROUND_MILES, GIGS_MIN, GIGS_MIN_IN_TOWN, GIGS_DAYS } from './gigs';
 import type { EveningEntry } from './evening-items';
 
 /** Real rows from Glasgow's /tonight/ build of 2026-12-04 (ids as the page's data-id). The ONE changed field per row is marked. */
@@ -22,19 +22,45 @@ describe('gigRows', () => {
   });
 });
 
-describe('gigsBuilt (owner 4 dec 2026: at least 10 gigs in 14 days, Glasgow first)', () => {
+describe('aroundGigRows (owner 4 dec p4: Around = outside the near radius, within 15 mi)', () => {
+  it('Live music beyond the near radius up to 15 mi, same window; in-town, farther and distance-less rows are not Around', () => {
+    // Changed field on each: distanceMiles (8 = Around, 15 = the edge, 15.1 and 30 = beyond).
+    const at8 = { ...HIGHSTOOL, id: 'tm:at8', distanceMiles: 8 };
+    const at15 = { ...PROCLAIMERS, id: 'tm:at15', distanceMiles: 15 };
+    const past15 = { ...PROCLAIMERS, id: 'tm:past15', distanceMiles: 15.1 };
+    const at30 = { ...HIGHSTOOL, id: 'tm:at30', distanceMiles: 30 };
+    // Changed field: distanceMiles 8 on a Comedy row (not Live music).
+    const comedy8 = { ...FRIDAY_SHOW, distanceMiles: 8 };
+    const rows = [HIGHSTOOL, at8, at15, past15, at30, comedy8];
+    expect(aroundGigRows(rows, NOW, 5).map((r) => r.id)).toEqual(['tm:at8', 'tm:at15']);
+    // HIGHSTOOL has no distance: in town, never Around.
+    expect(gigRows(rows, NOW, 5).map((r) => r.id)).toEqual(['tm:1AUZko9GkemsdmC']);
+    expect(GIGS_AROUND_MILES).toBe(15);
+  });
+});
+
+describe('gigsBuilt (owner 4 dec p4: at least 10 in town + Around AND at least 5 in town, 14 days)', () => {
   // Glasgow's and Broomfield's evening layer as in site-config.ts (mode, maxMiles, includeTicketmasterSports).
   const glasgow = { townId: 'glasgow', eveningLayer: { mode: 'threshold' as const, maxMiles: 15, includeTicketmasterSports: true } };
-  it('the threshold is 10 and the window 14 days', () => {
+  it('the thresholds are 10 total and 5 in town, the window 14 days', () => {
     expect(GIGS_MIN).toBe(10);
+    expect(GIGS_MIN_IN_TOWN).toBe(5);
     expect(GIGS_DAYS).toBe(14);
   });
-  it('built from 10 gigs, not at 9', () => {
-    expect(gigsBuilt(glasgow, 10)).toBe(true);
-    expect(gigsBuilt(glasgow, 9)).toBe(false);
+  it('built at 10 in town, or 5 in town + 5 Around; not at 9 total, nor under 5 in town whatever Around adds', () => {
+    expect(gigsBuilt(glasgow, 10, 0)).toBe(true);
+    expect(gigsBuilt(glasgow, 5, 5)).toBe(true);
+    expect(gigsBuilt(glasgow, 9, 0)).toBe(false);
+    expect(gigsBuilt(glasgow, 5, 4)).toBe(false);
+    expect(gigsBuilt(glasgow, 4, 6)).toBe(false);
+    expect(gigsBuilt(glasgow, 4, 100)).toBe(false);
+  });
+  it("the 4 dec recount stays unbuilt: Moreno Valley 0 + 8 Around, Brookings 7 + 0 (state.md 22:06)", () => {
+    expect(gigsBuilt({ ...glasgow }, 0, 8)).toBe(false);
+    expect(gigsBuilt({ ...glasgow }, 7, 0)).toBe(false);
   });
   it('never for a town outside GIGS_TOWNS or without an evening layer, whatever the count', () => {
-    expect(gigsBuilt({ townId: 'broomfield_co', eveningLayer: { mode: 'threshold', maxMiles: 20, includeTicketmasterSports: true } }, 50)).toBe(false);
-    expect(gigsBuilt({ townId: 'glasgow', eveningLayer: undefined }, 50)).toBe(false);
+    expect(gigsBuilt({ townId: 'broomfield_co', eveningLayer: { mode: 'threshold', maxMiles: 20, includeTicketmasterSports: true } }, 50, 50)).toBe(false);
+    expect(gigsBuilt({ townId: 'glasgow', eveningLayer: undefined }, 50, 50)).toBe(false);
   });
 });

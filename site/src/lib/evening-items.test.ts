@@ -251,3 +251,22 @@ describe('registerEntries: weeks of the month and an end date (migration 071, ow
     expect(registerEntries([{ ...trivia, validUntil: '2026-11-20' }], BF)).toHaveLength(1);
   });
 });
+
+// Owner 4 dec p4: Farm House Collective (Riverside) gets its distance from its address (one Nominatim read, lib/own-venue-miles.ts).
+// Real row: stories event-335160 (moreno_valley_ca), title, occurs_at and venue_raw ordagrant from the DB 2026-12-04.
+describe('own rows at a listed out-of-town venue carry its distance', () => {
+  const MV = { now: new Date('2026-12-04T22:00:00Z'), timezone: 'America/Los_Angeles', checked: '2026-12-04', cityName: 'Moreno Valley', townId: 'moreno_valley_ca' };
+  const venue_raw = 'Farm House Collective, 1393 University Ave, Riverside, CA, 92507, United States';
+  const yesterdays = own('Los Yesterdays & The McCharmlys', '2026-12-05T02:00:00Z', { slug: 'event-335160', venue_raw });
+  it('Farm House Collective: 6.8 mi, with a drive time', () => {
+    const [e] = buildEveningEntries({ ...MV, feed: [yesterdays] });
+    expect(e.distanceMiles).toBe(6.8);
+    expect(e.driveMinutes).toBe(driveMinutes(6.8));
+  });
+  it('an unlisted venue (the one changed field: venue_raw) and another town keep no distance', () => {
+    const [other] = buildEveningEntries({ ...MV, feed: [{ ...yesterdays, story: { ...(yesterdays as { story: Story }).story, venue_raw: 'Moreno Valley Public Library' } } as FeedItem] });
+    expect(other.distanceMiles).toBeNull();
+    const [glasgow] = buildEveningEntries({ ...MV, townId: 'glasgow', feed: [yesterdays] });
+    expect(glasgow.distanceMiles).toBeNull();
+  });
+});

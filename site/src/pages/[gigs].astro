@@ -3,7 +3,8 @@
  *  .claude/specs/ctr-from-impressions-2026-12-04.md point 3 + answer 3). The Live music rows /tonight/ already lists (own calendars,
  *  Ticketmaster, the venue register; lib/evening-load.ts), in town, from now to GIGS_DAYS days ahead, one block per day with the same row
  *  component as /tonight/ and /this-weekend/ (components/evening/EveningDay.astro).
- *  Built only for a town in GIGS_TOWNS with at least GIGS_MIN gigs (lib/gigs.ts): otherwise this route gives no path, the host answers
+ *  Built only for a town in GIGS_TOWNS with at least GIGS_MIN gigs in town + Around and GIGS_MIN_IN_TOWN in town (lib/gigs.ts, owner 4 dec
+ *  p4); the Around rows are listed under "Nearby" in their day. Otherwise this route gives no path, the host answers
  *  404, and the menu, /tonight/, /this-weekend/ and the front page do not link it. Built = indexable. The count is in the build log. */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
@@ -13,7 +14,7 @@ import EveningAbout from '../components/evening/EveningAbout.astro';
 import { siteConfig } from '../lib/site-config';
 import { countryProfile } from '../lib/country-profile';
 import { loadEveningData } from '../lib/evening-load';
-import { GIGS_DAYS } from '../lib/gigs';
+import { GIGS_AROUND_MILES, GIGS_DAYS } from '../lib/gigs';
 import { gigsTitle, gigsDescription, inTownRows } from '../lib/evening-meta';
 import { eveningListJsonLd } from '../lib/evening-jsonld';
 import { weekendFriday } from '../lib/evening-weekend';
@@ -25,18 +26,24 @@ export async function getStaticPaths() {
   return data.gigsBuilt ? [{ params: { gigs: 'gigs' } }] : [];
 }
 
-const { now, gigs, ticketmaster, facilities } = await loadEveningData();
+const { now, gigs, aroundGigs, ticketmaster, facilities } = await loadEveningData();
 const tz = siteConfig.timezone;
 const country = siteConfig.country === 'gb' ? 'gb' : 'us';
 const dateLocale = countryProfile(siteConfig.country).locale;
 const today = localDayNumber(now, tz);
 const friday = weekendFriday(now, tz);
-const byDay = new Map<number, typeof gigs>();
-for (const g of gigs) {
-  const d = localDayNumber(new Date(g.start), tz);
-  byDay.set(d, [...(byDay.get(d) ?? []), g]);
-}
-const days = [...byDay.keys()].sort((a, b) => a - b);
+// Owner 4 dec p4: Around rows count toward the threshold, so the page lists them too, under "Nearby" in each day.
+const groupByDay = (rows: typeof gigs) => {
+  const m = new Map<number, typeof gigs>();
+  for (const g of rows) {
+    const d = localDayNumber(new Date(g.start), tz);
+    m.set(d, [...(m.get(d) ?? []), g]);
+  }
+  return m;
+};
+const byDay = groupByDay(gigs);
+const aroundByDay = groupByDay(aroundGigs);
+const days = [...new Set([...byDay.keys(), ...aroundByDay.keys()])].sort((a, b) => a - b);
 // Day headings name the weekday, never "Tonight"/"Tomorrow": the page can be a day old when it is read.
 const weekdayOf = (day: number) => new Intl.DateTimeFormat(dateLocale, { timeZone: 'UTC', weekday: 'long' }).format(new Date(day * 86_400_000));
 const dateOf = (day: number) => new Intl.DateTimeFormat(dateLocale, { timeZone: 'UTC', day: 'numeric', month: 'long' }).format(new Date(day * 86_400_000));
@@ -50,7 +57,7 @@ const description = gigsDescription(siteConfig.cityName, country, inTownRows(gig
 const h1 = country === 'gb' ? `Gigs in ${siteConfig.cityName}` : `Live music in ${siteConfig.cityName}`;
 const canonicalUrl = new URL('/gigs/', Astro.site ?? siteConfig.siteUrl).href;
 const breadcrumbTrail: BreadcrumbEntry[] = [{ label: 'Home', href: '/' }, { label: h1, href: canonicalUrl }];
-const eventList = eveningListJsonLd(gigs, {
+const eventList = eveningListJsonLd([...gigs, ...aroundGigs], {
   ticketmaster, facilities, pageUrl: canonicalUrl,
   site: { cityName: siteConfig.cityName, stateAbbr: siteConfig.stateAbbr, region: siteConfig.region, addressCountry: countryProfile(siteConfig.country).addressCountry, timezone: tz },
 });
@@ -75,7 +82,9 @@ const sourceNames = (siteConfig.hasWhatsOn ? 'Local event calendars, Ticketmaste
     {days.map((day) => (
       <EveningDay
         id={`gig-${day}`} heading={weekdayOf(day)} dateLabel={dateOf(day)}
-        highlights={[]} groups={[{ name: 'Live music', entries: byDay.get(day)! }]} count={byDay.get(day)!.length} tz={tz}
+        highlights={[]} groups={byDay.has(day) ? [{ name: 'Live music', entries: byDay.get(day)! }] : []}
+        farGroups={aroundByDay.has(day) ? [{ name: 'Live music', entries: aroundByDay.get(day)! }] : []} farHeading={`Nearby, within ${GIGS_AROUND_MILES} ${country === 'gb' ? 'miles' : 'mi'}`}
+        count={(byDay.get(day)?.length ?? 0) + (aroundByDay.get(day)?.length ?? 0)} tz={tz}
       />
     ))}
   </div>

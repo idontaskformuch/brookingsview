@@ -8,7 +8,7 @@ import { buildEveningEntries, type EveningEntry } from './evening-items';
 import { areasFor, withAreas } from './areas';
 import { withSeasonEntries } from './holiday-page-build';
 import { siteConfig } from './site-config';
-import { gigRows, gigsBuilt, nearMilesFor } from './gigs';
+import { aroundGigRows, gigRows, gigsBuilt, nearMilesFor, GIGS_AROUND_MILES, GIGS_DAYS } from './gigs';
 
 export interface EveningData {
   now: Date;
@@ -17,6 +17,8 @@ export interface EveningData {
   facilities: Facility[];
   /** Gigs (lib/gigs.ts) and whether /gigs/ is built for the town. */
   gigs: EveningEntry[];
+  /** Around gigs (lib/gigs.ts aroundGigRows): count toward the threshold and are listed under "Nearby". */
+  aroundGigs: EveningEntry[];
   gigsBuilt: boolean;
 }
 
@@ -25,7 +27,7 @@ let cached: Promise<EveningData> | null = null;
 async function load(): Promise<EveningData> {
   const layer = siteConfig.eveningLayer;
   const now = process.env.FRONT_PAGE_NOW ? new Date(process.env.FRONT_PAGE_NOW) : new Date();
-  if (!layer) return { now, entries: [], ticketmaster: [], facilities: [], gigs: [], gigsBuilt: false };
+  if (!layer) return { now, entries: [], ticketmaster: [], facilities: [], gigs: [], aroundGigs: [], gigsBuilt: false };
   const tz = siteConfig.timezone;
   const [stories, arts, facilities] = await Promise.all([getUpcomingStories(['event'], 200), getUpcomingArtsEvents(60), getFacilities()]);
   const { items } = buildEventFeed(stories, arts, tz);
@@ -41,9 +43,10 @@ async function load(): Promise<EveningData> {
     includeTicketmasterSports: layer.includeTicketmasterSports,
   }), areaData, siteConfig.cityName), now, tz);
   const gigs = gigRows(entries, now, nearMilesFor(siteConfig));
-  const built = gigsBuilt(siteConfig, gigs.length);
-  console.log(`[gigs] ${siteConfig.townId}: ${gigs.length} gigs in the next 14 days -> /gigs/ ${built ? 'built' : 'not built'}`);
-  return { now, entries, ticketmaster, facilities, gigs, gigsBuilt: built };
+  const aroundGigs = aroundGigRows(entries, now, nearMilesFor(siteConfig));
+  const built = gigsBuilt(siteConfig, gigs.length, aroundGigs.length);
+  console.log(`[gigs] ${siteConfig.townId}: ${gigs.length} in town + ${aroundGigs.length} Around (<= ${GIGS_AROUND_MILES} mi) in the next ${GIGS_DAYS} days -> /gigs/ ${built ? 'built' : 'not built'}`);
+  return { now, entries, ticketmaster, facilities, gigs, aroundGigs, gigsBuilt: built };
 }
 
 export function loadEveningData(): Promise<EveningData> {

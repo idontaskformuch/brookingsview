@@ -11,6 +11,7 @@
  *  Later steps add OSM "Open late" (5) and the curated register (6) as further sources of EveningEntry. */
 import { displayTitle, canonicalVenue } from './evening-names';
 import { normVenue } from './areas';
+import { ownVenueMiles } from './own-venue-miles';
 import type { FeedItem } from './events';
 import { itemTitle, itemUrl, itemVenue } from './events';
 import { linkTarget } from './ai-text';
@@ -256,6 +257,7 @@ function ownEntry(item: FeedItem, o: EveningEntryOptions): EveningEntry | null {
   if (o.isFree?.(item)) labels.push('Free');
   const age = ageLabel(story?.meta?.audience);
   if (age) labels.push(age);
+  const ownMiles = ownVenueMiles(o.townId, itemVenue(item));
   return {
     id: story ? `own:${story.slug}` : `own:arts:${title}|${item.occurs_at}`,
     title,
@@ -271,8 +273,9 @@ function ownEntry(item: FeedItem, o: EveningEntryOptions): EveningEntry | null {
     href: (story ? linkTarget(story) : null) ?? itemUrl(item),
     source: 'own',
     ...(story?.is_recurring_series ? { recurring: true } : {}),
-    distanceMiles: null,
-    driveMinutes: null,
+    // A listed out-of-town venue (lib/own-venue-miles.ts, owner 4 dec p4) gets its distance; every other own row stays in town.
+    distanceMiles: ownMiles,
+    driveMinutes: ownMiles != null && distanceLabel(ownMiles, o.cityName) !== `In ${o.cityName}` ? driveMinutes(ownMiles) : null,
     checked: o.checked,
   };
 }
