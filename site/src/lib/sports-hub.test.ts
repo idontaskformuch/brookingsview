@@ -162,8 +162,13 @@ describe('dist QA for the hub (spec section 4)', async () => {
     expect(sportsHubProblems(mk(`<ul>${row}</ul>`)).join('\n')).toMatch(/without a source link/);
   });
   it('fails on a home venue missing from sports.venues: Queen\'s Park Women 1413 at Petershill Park (real row, 22 Nov)', () => {
-    expect(byId(1413).venueUnknown).toBe(true);
-    expect(sportsHubProblems(mk(`<ul>${html.gameRowHtml(byId(1413))}</ul>`)).join('\n')).toMatch(/Petershill Park" is not in sports.venues/);
+    // Found 4 Dec and fixed the same day (Petershill Park added to sports.venues: Glasgow, no town shown). The one changed field here:
+    // the config without that venue, as it was before the fix.
+    expect(byId(1413)).toMatchObject({ venueUnknown: false, place: null });
+    const { 'Petershill Park': _dropped, ...before } = on.venues;
+    const g = hubGames(rows.filter((r) => r.id === 1413), { ...on, venues: before }, ctx)[0];
+    expect(g.venueUnknown).toBe(true);
+    expect(sportsHubProblems(mk(`<ul>${html.gameRowHtml(g)}</ul>`)).join('\n')).toMatch(/Petershill Park" is not in sports.venues/);
   });
   it('fails on a deep link into a home-page-only domain', () => {
     expect(sportsHubProblems(mk(body + credit + '<a href="https://www.eliteleague.co.uk/schedule">x</a>')).join('\n')).toMatch(/deep link/);
