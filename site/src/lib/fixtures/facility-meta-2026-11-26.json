@@ -86,8 +86,8 @@
    "upcomingEvents": 0
   },
   "today": "2026-11-26",
-  "title": "Broomfield Old Man Bar: Hours & Address (2026)",
-  "meta": "The Old Man Bar, 4381 West 120th Ave. Open daily 11 AM–2 AM. Includes phone number.",
+  "title": "Broomfield Old Man Bar: Hours, Address & Phone (2026)",
+  "meta": "The Old Man Bar, 4381 West 120th Ave. Open daily 11 AM–2 AM. Phone (720) 536-4821.",
   "fallbacks": []
  },
  {
@@ -185,7 +185,7 @@
   },
   "today": "2026-11-26",
   "title": "Broomfield Paul Derda Recreation Center: Hours & Address",
-  "meta": "Paul Derda Recreation Center, 13201 Lowell Blvd. Open Mon–Thu 5 AM–10 PM; Fri 5 AM–6:30 PM; Sat 7 AM–8 PM; Sun 8 AM–6 PM. Includes phone number.",
+  "meta": "Paul Derda Recreation Center, 13201 Lowell Blvd. Open Mon–Thu 5 AM–10 PM; Fri 5 AM–6:30 PM; Sat 7 AM–8 PM; Sun 8 AM–6 PM. Phone (303) 460-6900.",
   "fallbacks": []
  },
  {
@@ -215,8 +215,8 @@
    "upcomingEvents": 0
   },
   "today": "2026-11-26",
-  "title": "Broomfield Bay Aquatic Park: Address (2026)",
-  "meta": "The Bay Aquatic Park, 250 Spader Way, Broomfield, CO 80020. Includes phone number and services.",
+  "title": "Broomfield Bay Aquatic Park: Address & Phone (2026)",
+  "meta": "The Bay Aquatic Park, 250 Spader Way, Broomfield, CO 80020. Phone 303-464-5520. Includes services.",
   "fallbacks": [
    "street from the page's address line (no street_address)"
   ]
@@ -244,7 +244,7 @@
   },
   "today": "2026-11-26",
   "title": "Broomfield North Metro Fire Rescue Station 65: Address",
-  "meta": "North Metro Fire Rescue Station 65, 9900 W 120th Ave. Includes phone number.",
+  "meta": "North Metro Fire Rescue Station 65, 9900 W 120th Ave. Phone (303) 452-9910.",
   "fallbacks": []
  },
  {
@@ -342,8 +342,8 @@
    "upcomingEvents": 2
   },
   "today": "2026-11-26",
-  "title": "Glasgow International Arena: Hours & Address (2026)",
-  "meta": "Glasgow International Arena, 1000 London Rd. Open Mon–Fri 6am–10pm; Sat 8am–6pm; Sun 8am–8pm. Includes phone number, services and accessibility.",
+  "title": "Glasgow International Arena: Hours, Address & Phone (2026)",
+  "meta": "Glasgow International Arena, 1000 London Rd. Open Mon–Fri 6am–10pm; Sat 8am–6pm; Sun 8am–8pm. Phone 0141 287 7000. Includes services and accessibility.",
   "fallbacks": []
  },
  {
@@ -368,8 +368,8 @@
    "upcomingEvents": 0
   },
   "today": "2026-11-26",
-  "title": "Brookings Hillcrest Aquatic Center: Hours & Address (2026)",
-  "meta": "Hillcrest Aquatic Center, 1505 5th St North. Includes phone number.",
+  "title": "Brookings Hillcrest Aquatic Center: Hours, Address & Phone",
+  "meta": "Hillcrest Aquatic Center, 1505 5th St North. Phone (605) 692-2387.",
   "fallbacks": [
    "hours only as the source's text: no \"Open\" part (title may say \"Hours\")"
   ]
@@ -404,8 +404,8 @@
    "upcomingEvents": 0
   },
   "today": "2026-11-26",
-  "title": "Brookings Children's Museum of South Dakota: Address (2026)",
-  "meta": "Children's Museum of South Dakota, 521 4th St. A hands-on children's museum, operating as \"PrairiePlay,\" one block from the public library.",
+  "title": "Brookings Children's Museum of South Dakota: Address & Phone",
+  "meta": "Children's Museum of South Dakota, 521 4th St. Phone (605) 692-6700. Includes services and accessibility.",
   "fallbacks": [
    "no hours: no \"Open\" part, title without \"Hours\""
   ]
@@ -522,8 +522,8 @@
    "upcomingEvents": 0
   },
   "today": "2026-11-26",
-  "title": "Broomfield Police Department: Hours & Address (2026)",
-  "meta": "Broomfield Police Department, 7 DesCombes Dr. Broomfield's police department, serving the consolidated city and county.",
+  "title": "Broomfield Police Department: Hours, Address & Phone (2026)",
+  "meta": "Broomfield Police Department, 7 DesCombes Dr. Phone (303) 438-6400. Broomfield's police department, serving the consolidated city and county.",
   "fallbacks": [
    "hours state 5 of 7 days: no \"Open\" part (title may say \"Hours\")",
    "is_free on a police place: no \"Free\" (not an admission type)"
@@ -616,8 +616,8 @@
    "upcomingEvents": 0
   },
   "today": "2026-11-26",
-  "title": "Chipper's Lanes Broomfield: Hours & Address (2026)",
-  "meta": "Chipper's Lanes Broomfield, 100 Nickel St. Open Mon–Thu, Sun 10 AM–11 PM; Fri–Sat 10 AM–midnight. Includes phone number.",
+  "title": "Chipper's Lanes Broomfield: Hours, Address & Phone (2026)",
+  "meta": "Chipper's Lanes Broomfield, 100 Nickel St. Open Mon–Thu, Sun 10 AM–11 PM; Fri–Sat 10 AM–midnight. Phone (970) 305-9704.",
   "fallbacks": []
  },
  {
@@ -643,7 +643,7 @@
   },
   "today": "2026-11-26",
   "title": "Broomfield North Metro Fire Rescue Station 68: Address",
-  "meta": "North Metro Fire Rescue Station 68 (temporary), 12400 W 112th Ave. The district lists this station as a temporary structure (2026).",
+  "meta": "North Metro Fire Rescue Station 68 (temporary), 12400 W 112th Ave. Phone (303) 452-9910. The district lists this station as a temporary structure (2026).",
   "fallbacks": []
  },
  {
@@ -737,8 +737,8 @@
    "upcomingEvents": 0
   },
   "today": "2026-11-26",
-  "title": "Glasgow Mitchell Library: Hours & Address (2026)",
-  "meta": "The Mitchell Library, North St. Free. Open Mon, Wed, Fri–Sat 9am–5pm; Tue, Thu 9am–8pm. A large public library that also houses Glasgow City Archives.",
+  "title": "Glasgow Mitchell Library: Hours, Address & Phone (2026)",
+  "meta": "The Mitchell Library, North St. Free. Open Mon, Wed, Fri–Sat 9am–5pm; Tue, Thu 9am–8pm. Phone 0141 287 2999. Includes services and accessibility.",
   "fallbacks": []
  },
  {
@@ -961,8 +961,8 @@
    ]
   },
   "today": "2026-11-26",
-  "title": "Brookings Hilton M. Briggs Library: Hours & Address (2026)",
-  "meta": "Hilton M. Briggs Library, 1300 N Campus Dr. Next closed: Thu Nov 26. Includes phone number and services.",
+  "title": "Brookings Hilton M. Briggs Library: Hours, Address & Phone",
+  "meta": "Hilton M. Briggs Library, 1300 N Campus Dr. Phone (605) 688-5107. Next closed: Thu Nov 26. Includes services.",
   "fallbacks": [
    "day calendar: no regular week over the next 4 weeks: no \"Open\" part (title may say \"Hours\")"
   ]
@@ -1048,8 +1048,8 @@
    "upcomingEvents": 0
   },
   "today": "2026-11-26",
-  "title": "Brookings City Hall: Hours & Address (2026)",
-  "meta": "Brookings City Hall (City & County Government Center), 520 3rd St. Open Mon–Thu 8 AM–5 PM; Fri 8 AM–noon. Includes phone number.",
+  "title": "Brookings City Hall: Hours, Address & Phone (2026)",
+  "meta": "Brookings City Hall (City & County Government Center), 520 3rd St. Open Mon–Thu 8 AM–5 PM; Fri 8 AM–noon. Phone (605) 692-6281.",
   "fallbacks": []
  },
  {
@@ -1075,7 +1075,7 @@
   },
   "today": "2026-11-26",
   "title": "Brookings Landfill Office & Collection Shop: Hours & Address",
-  "meta": "Landfill Office & Collection Shop, 47532 30th St. Includes phone number.",
+  "meta": "Landfill Office & Collection Shop, 47532 30th St. Phone (605) 693-3667.",
   "fallbacks": [
    "hours only as the source's text: no \"Open\" part (title may say \"Hours\")"
   ]
@@ -1213,8 +1213,8 @@
    "upcomingEvents": 0
   },
   "today": "2026-11-26",
-  "title": "USPS Post Office - Broomfield: Hours & Address (2026)",
-  "meta": "USPS Post Office - Broomfield, 280 E 1st Ave. Open Mon–Fri 8 AM–6 PM; Sat 9 AM–1 PM. Broomfield's main USPS Post Office location.",
+  "title": "USPS Post Office - Broomfield: Hours, Address & Phone (2026)",
+  "meta": "USPS Post Office - Broomfield, 280 E 1st Ave. Open Mon–Fri 8 AM–6 PM; Sat 9 AM–1 PM. Phone (303) 438-0035. Broomfield's main USPS Post Office location.",
   "fallbacks": [
    "a day without a row is closed in the source's own week (hours_structured) and on the page",
    "is_free on a post_office place: no \"Free\" (not an admission type)"
@@ -1307,8 +1307,8 @@
    "upcomingEvents": 0
   },
   "today": "2026-11-26",
-  "title": "Glasgow Gallery of Modern Art (GoMA): Hours & Address (2026)",
-  "meta": "Gallery of Modern Art (GoMA), Royal Exchange Square. Free. Open Mon–Thu, Sat 10am–5pm; Fri, Sun 11am–5pm. Includes phone number and accessibility.",
+  "title": "Glasgow Gallery of Modern Art: Hours, Address & Phone (2026)",
+  "meta": "Gallery of Modern Art (GoMA), Royal Exchange Square. Free. Open Mon–Thu, Sat 10am–5pm; Fri, Sun 11am–5pm. Phone 0141 287 3050. Includes accessibility.",
   "fallbacks": []
  },
  {
@@ -1316,8 +1316,8 @@
   "slug": "broomfield-recycling-center",
   "input": {"name":"Broomfield Recycling Center","category":"recycling","hours_structured":{"friday":["00:00","23:59"],"monday":["00:00","23:59"],"sunday":["00:00","23:59"],"tuesday":["00:00","23:59"],"saturday":["00:00","23:59"],"thursday":["00:00","23:59"],"wednesday":["00:00","23:59"]},"street_address":"225 Commerce St","address":"225 Commerce St, Broomfield, CO 80020","phone":"(720) 887-2141","hours_text":"Open 24 hours a day, 7 days a week. Staff can be reached by phone or email Monday to Friday, 7:30am to 4pm.","is_free":true,"services":["recycling_dropoff"],"accessibility_note":null,"description":"Self-serve recycling drop-off, open only to Broomfield residents and closed to commercial and business use. It takes curbside-type recycling such as cardboard, newspaper, plastic containers and aluminum cans.","hoursRows":[{"day_of_week":0,"opens":"00:00:00","closes":"23:59:00"},{"day_of_week":1,"opens":"00:00:00","closes":"23:59:00"},{"day_of_week":2,"opens":"00:00:00","closes":"23:59:00"},{"day_of_week":3,"opens":"00:00:00","closes":"23:59:00"},{"day_of_week":4,"opens":"00:00:00","closes":"23:59:00"},{"day_of_week":5,"opens":"00:00:00","closes":"23:59:00"},{"day_of_week":6,"opens":"00:00:00","closes":"23:59:00"}],"hoursStale":false,"hoursSource":"own","exceptions":[],"upcomingEvents":0},
   "today": "2026-11-26",
-  "title": "Broomfield Recycling Center: Hours & Address (2026)",
-  "meta": "Broomfield Recycling Center, 225 Commerce St. Free. Open daily 24 hours. Includes phone number and services.",
+  "title": "Broomfield Recycling Center: Hours, Address & Phone (2026)",
+  "meta": "Broomfield Recycling Center, 225 Commerce St. Free. Open daily 24 hours. Phone (720) 887-2141. Includes services.",
   "fallbacks": []
  }
 ]

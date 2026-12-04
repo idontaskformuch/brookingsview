@@ -60,6 +60,9 @@ export interface AnswerFacility {
   hoursJoin?: string;
   /** The page shows a phone number (a title with neither hours nor address says "Phone"). */
   phone?: boolean;
+  /** The number itself as the page shows it ("303-460-6900"): the meta says "Phone <number>." and the title adds "Phone" where it fits
+   *  (owner 4 dec 2026, ctr point 6: searches ask for "phone number"). */
+  phoneNumber?: string;
   /** More candidates for the meta's last sentence after `rulesLine`, in order; the first that fits is used (a facility page: its own
    *  description's first sentence, then the list of what is on the page). */
   tailOptions?: string[];

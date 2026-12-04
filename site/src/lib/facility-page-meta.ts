@@ -142,8 +142,8 @@ export const HANDWRITTEN_META: Record<string, Record<string, string>> = {
  *  keeps its first items instead of losing the sentence. Empty when the page has none of them. */
 export function onPageLines(i: FacilityMetaInput): string[] {
   const f = i.facility;
+  // No "phone number" here: the meta carries the number itself (facilityAsAnswer phoneNumber, owner 4 dec 2026).
   const parts = [
-    f.phone ? 'phone number' : null,
     f.services && f.services.length > 0 ? 'services' : null,
     f.accessibility_note ? 'accessibility' : null,
     i.upcomingEvents > 0 ? 'upcoming events' : null,
@@ -198,6 +198,7 @@ export function facilityAsAnswer(i: FacilityMetaInput, today?: string): { facili
     facility: {
       // Day groups with semicolons (owner order 2026-11-26 (16) 3): "Mon–Thu, Sat 10 AM–5 PM; Fri, Sun 11 AM–5 PM".
       name: f.name, place: f.name, street: street ?? undefined, rules: false, hours, hoursAsText, hoursJoin: '; ', phone: !!f.phone,
+      phoneNumber: f.phone?.trim() || undefined,
       cost: free ? { label: 'Free' } : undefined,
       closed: [
         ...i.exceptions.filter((e) => e.opens === null && e.closes === null).map((e) => e.date),

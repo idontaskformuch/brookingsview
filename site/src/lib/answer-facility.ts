@@ -126,7 +126,9 @@ export function titleFacts(f: AnswerFacility): string[] {
   if (f.rules) return ['Hours', 'Rules'];
   const hours = (f.hours?.length ?? 0) > 0 || !!f.hoursAsText;
   const parts = [hours ? 'Hours' : null, f.street ? 'Address' : null].filter((p): p is string => !!p);
-  return parts.length > 0 ? parts : f.phone ? ['Phone'] : [];
+  // "Phone" third where the page shows the number (owner 4 dec 2026, ctr point 6); facilityTitle strikes it first when the title is too long.
+  if (parts.length > 0) return f.phoneNumber ? [...parts, 'Phone'] : parts;
+  return f.phone ? ['Phone'] : [];
 }
 
 /** "<Town> <name>: Hours & Rules (<year>)". A name that already says the town is not prefixed again ("Brookings Public Library"), and a
@@ -139,11 +141,16 @@ export function facilityTitle(f: AnswerFacility, town: string, year: number | st
   const prefixed = (n: string) => (named ? n : `${town} ${n.replace(/^the\s+/i, '')}`);
   const facts = titleFacts(f);
   const one = Math.min(facts.length, 1);
-  const t = (b: string, n: number, withYear: boolean) => `${b}${n > 0 ? `: ${facts.slice(0, n).join(' & ')}` : ''}${withYear ? ` (${year})` : ''}`;
+  const two = Math.min(facts.length, 2);
+  // "Hours & Address", "Hours, Address & Phone"
+  const factWords = (n: number) => { const p = facts.slice(0, n); return p.length <= 2 ? p.join(' & ') : `${p.slice(0, -1).join(', ')} & ${p[p.length - 1]}`; };
+  const t = (b: string, n: number, withYear: boolean) => `${b}${n > 0 ? `: ${factWords(n)}` : ''}${withYear ? ` (${year})` : ''}`;
   const variants = [
     t(prefixed(f.name), facts.length, true),
     t(prefixed(noParen), facts.length, true), // (a)
     t(prefixed(noParen), facts.length, false), // (b)
+    // "Phone" (the third fact, owner 4 dec 2026) is struck before anything else that was there before it
+    ...(facts.length > 2 ? [t(prefixed(f.name), two, true), t(prefixed(noParen), two, true), t(prefixed(noParen), two, false)] : []),
     t(prefixed(noParen), one, false), // (c)
     ...(named ? [] : [t(noParen, one, false)]), // last resort: no town prefix
   ];
@@ -161,8 +168,13 @@ export function facilityMeta(f: AnswerFacility, today: string, country: 'us' | '
   const open = f.hours?.length ? `Open ${hoursCompact(f.hours, country, f.hoursJoin)}.` : '';
   const nc = nextClosed(f.closed, today);
   const next = nc ? `Next closed: ${shortDate(nc, country)}.` : '';
+  // The number itself (owner 4 dec 2026, ctr point 6): after the hours, before "Next closed"; dropped before the hours when space runs out.
+  const phone = f.phoneNumber ? `Phone ${f.phoneNumber}.` : '';
   const tails = [f.rulesLine, ...(f.tailOptions ?? [])].filter((t): t is string => !!t);
   const join = (...p: string[]) => p.filter(Boolean).join(' ');
-  const options = [...tails.map((t) => join(first, open, next, t)), join(first, open, next), join(first, open), first];
+  const options = [
+    ...tails.map((t) => join(first, open, phone, next, t)), join(first, open, phone, next), join(first, open, phone),
+    join(first, open, next), join(first, open), join(first, phone), first,
+  ];
   return options.find((s) => s.length <= META_MAX) ?? options[options.length - 1];
 }

@@ -58,27 +58,36 @@ describe('the rules behind them', () => {
   });
   it('hours only as the source\'s text: no "Open" part, the title may still say "Hours" (Hillcrest)', () => {
     const m = run(byslug('hillcrest-aquatic-center'));
-    expect(m.title).toBe('Brookings Hillcrest Aquatic Center: Hours & Address (2026)');
+    // Owner 4 dec 2026 (ctr point 6): "Phone" third where the page shows the number; the year goes before "Phone" does.
+    expect(m.title).toBe('Brookings Hillcrest Aquatic Center: Hours, Address & Phone');
     expect(m.description).not.toContain('Open');
   });
-  it('the page\'s own first sentence is the last sentence when it fits, else the list of what is on the page (Station 65)', () => {
-    expect(run(byslug('childrens-museum-of-south-dakota')).description).toContain('A hands-on children\'s museum');
-    expect(run(byslug('north-metro-fire-station-65')).description).toBe('North Metro Fire Rescue Station 65, 9900 W 120th Ave. Includes phone number.');
+  it('the page\'s own first sentence is the last sentence when it fits after address, hours and phone, else the list of what is on the page', () => {
+    // USPS: its own sentence still fits after the number; the Children's Museum's does not (phone comes first, owner 4 dec 2026).
+    expect(run(byslug('usps-broomfield')).description).toContain("Phone (303) 438-0035. Broomfield's main USPS Post Office location.");
+    expect(run(byslug('childrens-museum-of-south-dakota')).description).toBe("Children's Museum of South Dakota, 521 4th St. Phone (605) 692-6700. Includes services and accessibility.");
+    expect(run(byslug('north-metro-fire-station-65')).description).toBe('North Metro Fire Rescue Station 65, 9900 W 120th Ave. Phone (303) 452-9910.');
   });
-  it('the list is a sentence ("Includes ..."), shortened from its end when the whole list does not fit (Paul Derda), never a fragment', () => {
-    expect(run(byslug('paul-derda-recreation-center')).description).toMatch(/ Includes phone number\.$/);
-    for (const c of CASES) expect(run(c).description).not.toMatch(/(^|\. )(Phone number|Services|Upcoming events)\b/);
+  it('the number itself, never "Includes phone number" (owner 4 dec 2026); the list is a sentence, never a fragment', () => {
+    expect(run(byslug('paul-derda-recreation-center')).description).toMatch(/ Phone \(303\) 460-6900\.$/);
+    for (const c of CASES) {
+      expect(run(c).description).not.toMatch(/phone number/i);
+      // a search engine keeps a snippet for days: never "open today"/"closed today"/"open now" (owner 4 dec 2026)
+      expect(`${run(c).title} ${run(c).description}`).not.toMatch(/\b(open|closed)\s+(today|now|tonight)\b/i);
+      expect(run(c).description).not.toMatch(/(^|\. )(Services|Upcoming events)\b/);
+    }
   });
   it('over 60: (a) the parenthesis, (b) the year, (c) "& Address", in that order (City Hall, Station 68, Paul Derda)', () => {
-    expect(run(byslug('city-hall')).title).toBe('Brookings City Hall: Hours & Address (2026)'); // (a)
+    expect(run(byslug('city-hall')).title).toBe('Brookings City Hall: Hours, Address & Phone (2026)'); // (a)
     expect(run(byslug('north-metro-fire-station-68')).title).toBe('Broomfield North Metro Fire Rescue Station 68: Address'); // (a)+(b)
+    // "Phone" is struck first: "...: Hours, Address & Phone" is 64 characters even without the year
     expect(run(byslug('paul-derda-recreation-center')).title).toBe('Broomfield Paul Derda Recreation Center: Hours & Address'); // (b)
     // None fits: the town prefix goes as a last resort and the shortest is kept (65 characters).
     expect(run(byslug('county-of-riverside-department-of-public-social-services')).title).toBe('County of Riverside Department of Public Social Services: Address');
   });
   it('no "The" after the town ("Glasgow Mitchell Library"); a name with the town is not prefixed again (Downtown Brookings)', () => {
-    expect(run(byslug('the-mitchell-library')).title).toBe('Glasgow Mitchell Library: Hours & Address (2026)');
-    expect(run(byslug('the-old-man-bar')).title).toBe('Broomfield Old Man Bar: Hours & Address (2026)');
+    expect(run(byslug('the-mitchell-library')).title).toBe('Glasgow Mitchell Library: Hours, Address & Phone (2026)');
+    expect(run(byslug('the-old-man-bar')).title).toBe('Broomfield Old Man Bar: Hours, Address & Phone (2026)');
     expect(run(byslug('downtown-main-avenue')).title).toBe('Downtown Brookings — Main Avenue: Address (2026)');
   });
   it('"Open" only when the week states all seven days (A): the police department has Mon–Fri rows and no row for Sat/Sun', () => {
@@ -90,7 +99,7 @@ describe('the rules behind them', () => {
     const briggs = run(byslug('briggs-library'));
     expect(briggs.description).not.toContain('Open');
     expect(briggs.description).toContain('Next closed: Thu Nov 26.');
-    expect(briggs.title).toBe('Brookings Hilton M. Briggs Library: Hours & Address (2026)');
+    expect(briggs.title).toBe('Brookings Hilton M. Briggs Library: Hours, Address & Phone');
     // Before the fix: this week's calendar (Thu–Sat closed for Thanksgiving) read as the week, "Open Mon–Wed …, Sun …".
     expect(briggs.description).not.toContain('Mon–Wed');
   });
@@ -167,7 +176,8 @@ describe('helpers', () => {
     expect(firstSentence('A 4.43-acre park in Moreno Valley. It has a playground.')).toBe('A 4.43-acre park in Moreno Valley.');
     expect(firstSentence('')).toBeNull();
     const i = { facility: { name: 'x', phone: '1', services: ['a'] }, hoursRows: [], hoursStale: false, exceptions: [], upcomingEvents: 2 };
-    expect(onPageLine(i)).toBe('Includes phone number, services and upcoming events.');
-    expect(onPageLines(i)).toEqual(['Includes phone number, services and upcoming events.', 'Includes phone number and services.', 'Includes phone number.']);
+    // no "phone number" in the list: the meta carries the number itself (owner 4 dec 2026)
+    expect(onPageLine(i)).toBe('Includes services and upcoming events.');
+    expect(onPageLines(i)).toEqual(['Includes services and upcoming events.', 'Includes services.']);
   });
 });
