@@ -63,9 +63,11 @@ describe('a row as the hub shows it', () => {
     expect(games.filter((g) => g.id === 292)).toHaveLength(1);
     expect(byId(292)).toMatchObject({ teamIds: ['celtic', 'rangers'], href: 'https://www.rangers.co.uk/fixture/list/65' });
   });
-  it('a final carries the score; a time-TBA row says TBA (4015 London Lions 87-76, midnight = TBA)', () => {
-    expect(byId(255)).toMatchObject({ result: '3–0', status: 'final' });
-    expect(byId(4015)).toMatchObject({ result: '87–76', time: 'TBA' });
+  it('a final carries the score; a played game without a kick-off time shows none (4015 London Lions 87-76, time_tba)', () => {
+    expect(byId(255)).toMatchObject({ result: '3–0', status: 'final', time: '19:45' });
+    expect(byId(4015)).toMatchObject({ result: '87–76', time: '' });
+    // An upcoming game without a time says TBA (262 with time_tba set: the one changed field).
+    expect(hubGames([{ ...rows.find((r) => r.id === 262)!, timeTba: true }], on, ctx)[0].time).toBe('TBA');
   });
   it('another club\'s Sportmonks game never shows (211 Aberdeen v St. Johnstone, deleted 4 Dec; the one changed field: id)', () => {
     const other = { ...rows.find((r) => r.id === 262)!, id: 211, homeName: 'Aberdeen', awayName: 'St. Johnstone' };

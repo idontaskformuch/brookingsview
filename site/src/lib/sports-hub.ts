@@ -150,7 +150,8 @@ export function toGame(row: HubRow, block: HubConfig, ctx: HubContext, s: HubStr
   const group = teams.some((t) => ids.includes(t.id) && t.group === 'town') ? 'town' : 'around';
   return {
     id: row.id, teamIds: ids, group, sport: team.sport, startMs: row.startAt.getTime(), ymd, day: dayLabel(row.startAt, ctx.tz, ctx.locale),
-    time: row.timeTba ? 'TBA' : timeLabel(row.startAt, ctx.tz, ctx.locale),
+    // A played game without a kick-off time (results pages give none) shows no time; an upcoming one says TBA.
+    time: row.timeTba ? (row.status === 'final' ? '' : 'TBA') : timeLabel(row.startAt, ctx.tz, ctx.locale),
     title: fill(s.versus, { home: homeName, away: awayName }), home: homeName, away: awayName,
     venue: tbc ? s.venue_tbc : venue, place, distance, competition: row.competition, status: row.status,
     result: final ? `${row.scoreHome}–${row.scoreAway}` : null, scoreHome: final ? row.scoreHome : null, scoreAway: final ? row.scoreAway : null,

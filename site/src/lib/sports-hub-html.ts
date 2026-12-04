@@ -9,8 +9,8 @@ import { MAX_ROWS, fill, type HubDay, type HubGame, type HubStrings, type Regist
 const esc = (v: unknown): string =>
   String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-const whereOf = (g: HubGame): string =>
-  [g.venue, g.place && (g.distance ? `${g.place}, ${g.distance}` : g.place)].filter(Boolean).join(' · ');
+const whereOf = (g: HubGame, groundShown?: string | null): string =>
+  [g.venue, g.venue !== groundShown && g.place && (g.distance ? `${g.place}, ${g.distance}` : g.place)].filter(Boolean).join(' · ');
 
 const srcLink = (g: HubGame, cls: string): string =>
   `<a class="${cls}" href="${esc(g.href)}" rel="noopener" data-hub-source>${esc(g.sourceDomain)}</a>`;
@@ -20,12 +20,12 @@ const rowAttrs = (g: HubGame): string => ` data-hub-row data-ymd="${esc(g.ymd)}"
 
 /** One game as a compact row: kick-off left (with the date over it when `showDay`), the match in serif, venue (+ town, distance),
  *  sport/competition and the source link; a final's score on the right. */
-export function gameRowHtml(g: HubGame, opts: { showDay?: boolean; sport?: string | null } = {}): string {
-  const where = whereOf(g);
-  const meta = [opts.sport, g.competition].filter(Boolean).map((m) => `<span>${esc(m)}</span>`).join('');
+export function gameRowHtml(g: HubGame, opts: { showDay?: boolean; sport?: string | null; groundShown?: string | null; hideCompetition?: boolean } = {}): string {
+  const where = whereOf(g, opts.groundShown);
+  const meta = [opts.sport, opts.hideCompetition ? null : g.competition].filter(Boolean).map((m) => `<span>${esc(m)}</span>`).join('');
   const score = g.result ? `<span class="hub-row__score" aria-label="${esc(`${g.home} ${g.scoreHome}, ${g.away} ${g.scoreAway}`)}">${esc(g.result)}</span>` : '';
-  return `<li class="hub-row"${rowAttrs(g)}><span class="hub-row__when">${opts.showDay ? `<span class="hub-row__day">${esc(g.day)}</span>` : ''}`
-    + `<span class="hub-row__time${opts.showDay ? ' hub-row__time--sub' : ''}">${esc(g.time)}</span></span>`
+  return `<li class="hub-row${opts.showDay ? ' hub-row--day' : ''}"${rowAttrs(g)}><span class="hub-row__when">${opts.showDay ? `<span class="hub-row__day">${esc(g.day)}</span>` : ''}`
+    + (g.time ? `<span class="hub-row__time${opts.showDay ? ' hub-row__time--sub' : ''}">${esc(g.time)}</span>` : '') + `</span>`
     + `<span class="hub-row__main"><span class="hub-row__title">${esc(g.title)}</span>${where ? `<span class="hub-row__where">${esc(where)}</span>` : ''}`
     + `<span class="hub-row__meta">${meta}${srcLink(g, 'hub-row__src')}</span></span>${score}</li>`;
 }
@@ -111,6 +111,7 @@ export const HUB_CSS = `
 .hub-around__h{margin:0 0 .25rem;font-family:var(--font-ui);font-size:.8125rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft)}
 .hub-around .hub-rows{border-bottom:0}
 .hub-row{list-style:none;display:grid;grid-template-columns:4.25rem minmax(0,1fr) auto;gap:var(--ui-3);padding:var(--ui-3) 0;border-top:1px solid var(--rule);font-family:var(--font-ui);font-variant-numeric:tabular-nums}
+.hub-row--day{grid-template-columns:5.75rem minmax(0,1fr) auto}
 .hub-row__when{display:flex;flex-direction:column;gap:.1rem}
 .hub-row__day,.hub-row__time{font-weight:700;color:var(--ink);white-space:nowrap}
 .hub-row__day{font-size:.9375rem}

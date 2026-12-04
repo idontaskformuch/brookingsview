@@ -93,6 +93,12 @@ export async function teamPage(team: HubTeam, nowMs = Date.now()): Promise<HubPa
   const homeCounts = new Map<string, number>();
   for (const g of mine) if (g.home === team.name && g.venue && g.venue !== s.venue_tbc) homeCounts.set(g.venue, (homeCounts.get(g.venue) ?? 0) + 1);
   const ground = team.home_venue ?? [...homeCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+  // Said once in the lede instead of on every row (principle 4): the ground's town and distance, and the competition when all rows share it.
+  const atGround = mine.find((g) => g.venue === ground && g.place);
+  const groundText = ground && (atGround ? `${ground} · ${atGround.distance ? `${atGround.place}, ${atGround.distance}` : atGround.place}` : ground);
+  const comps = new Set(mine.map((g) => g.competition));
+  const oneComp = comps.size === 1 ? [...comps][0] : null;
+  const rowOpts = { showDay: true, groundShown: ground, hideCompetition: oneComp !== null };
 
   const month = (g: HubGame) => new Intl.DateTimeFormat(ctx.locale, { timeZone: ctx.tz, month: 'long', year: 'numeric' }).format(new Date(g.startMs));
   const byMonth = (list: HubGame[]) => {
@@ -103,10 +109,10 @@ export async function teamPage(team: HubTeam, nowMs = Date.now()): Promise<HubPa
       out.at(-1)!.games.push(g);
     }
     return out.map((m) => `<section class="hub-day"><h3 class="hub-day__label"><time datetime="${m.ym}">${esc(m.label)}</time></h3>`
-      + `<ul class="hub-rows">${m.games.map((g) => gameRowHtml(g, { showDay: true })).join('')}</ul></section>`).join('');
+      + `<ul class="hub-rows">${m.games.map((g) => gameRowHtml(g, rowOpts)).join('')}</ul></section>`).join('');
   };
   const more = (n: number, body: string) => (n > 0 ? `<details class="hub-more"><summary>${esc(fill(s.more, { n }))}</summary>${body}</details>` : '');
-  const rows = (list: HubGame[]) => `<ul class="hub-rows">${list.map((g) => gameRowHtml(g, { showDay: true })).join('')}</ul>`;
+  const rows = (list: HubGame[]) => `<ul class="hub-rows">${list.map((g) => gameRowHtml(g, rowOpts)).join('')}</ul>`;
   const letter = { win: s.form_win, draw: s.form_draw, loss: s.form_loss } as const;
   const long = { win: s.form_win_long, draw: s.form_draw_long, loss: s.form_loss_long } as const;
   const formLabel = fill(s.team_form, { n: form.length });
@@ -117,7 +123,7 @@ export async function teamPage(team: HubTeam, nowMs = Date.now()): Promise<HubPa
       + `</ol></section>`
     : '';
   const clubList = team.fixtures_link ?? team.link ?? null;
-  const meta = [sport, ground && fill(s.team_home_ground, { venue: ground })].filter(Boolean).join(' · ') || null;
+  const meta = [sport, oneComp, groundText && fill(s.team_home_ground, { venue: groundText })].filter(Boolean).join(' · ') || null;
   const html = hubStyleHtml()
     + ledeHtml(team.name, meta)
     + (next ? nextMatchHtml(next, s.next_heading, sport) : '')

@@ -129,6 +129,11 @@ const GLASGOW_CURATED: CuratedSource[] = [
   { refs: ['traffic'], name: 'Traffic Scotland', url: 'https://www.trafficscotland.org' },
   { refs: ['events.glasgow_life'], name: "Glasgow Life what's on", url: 'https://www.glasgowlife.org.uk' },
   { refs: ['ticketmaster'], name: 'Ticketmaster (concerts & tickets)', url: 'https://www.ticketmaster.co.uk' },
+  // Sports hub (S6, 2026-12-04): pre-written, hidden until sports.enabled is true (the sources then run on the site).
+  { refs: ['sports.scottish-premiership'], name: 'Sportmonks football data (Celtic and Rangers)', url: 'https://www.sportmonks.com' },
+  { refs: ['sports.queens-park', 'sports.queens-park-women'], name: "Queen's Park FC fixtures", url: 'https://www.queensparkfc.co.uk/' },
+  { refs: ['sports.glasgow-clan'], name: 'Glasgow Clan fixtures and results', url: 'https://clanihc.com/games/fixtures/' },
+  { refs: ['sports.gladiators-men', 'sports.gladiators-women'], name: 'Caledonia Gladiators fixtures', url: 'https://www.caledoniagladiators.com/' },
 ];
 
 const CURATED_BY_TOWN: Record<string, { config: any; curated: CuratedSource[] }> = {

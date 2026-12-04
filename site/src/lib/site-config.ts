@@ -13,6 +13,8 @@
  */
 
 import { TOWN_REGISTRY } from './town-registry.mjs';
+import { isSportsHubBlock } from './sports-hub-gate.mjs';
+import glasgowTownConfig from '../../../configs/glasgow.json';
 import type { NavConfig } from './nav-sections';
 import type { TodayPageConfig } from './today-page';
 import type { TrafficIndexingRule } from './traffic-verdict';
@@ -843,7 +845,9 @@ const CITIES: Record<string, SiteConfig> = {
       tabs: ['today', 'tonight', 'events'],
       desktop: ['whatson', 'cityhall', 'facilities', 'weather', 'thisweek', 'holidays'],
       groups: {
-        Now: ['today', 'tonight', 'thisweek', 'events', 'whatson', 'weather'],
+        // sports: in the sheet once the sports hub is built (sports.enabled; the same gate as lib/sections.ts), so turning it on needs
+        // no nav change and a disabled section is never listed (resolveNav rejects that).
+        Now: ['today', 'tonight', 'thisweek', 'events', 'whatson', ...(isSportsHubBlock(glasgowTownConfig.sports) ? ['sports'] : []), 'weather'],
         City: ['cityhall', 'facilities', 'help', 'holidays'],
       },
     },
