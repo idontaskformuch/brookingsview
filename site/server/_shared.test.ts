@@ -289,6 +289,23 @@ describe('Worker Pulse and Vail Resorts (A3)', () => {
   });
 });
 
+// Owner 4 dec (1), point 3: Adzuna off in every town. Before: /jobs/ and /jobs/category/<slug>/ answered 200 (noindex) in
+// Brookings, Moreno Valley and Broomfield, and Glasgow's /jobs/ was a 302 to /. The category slugs are two of the parser's own
+// categories (scrapers/parsers/jobs_v1.py: "Warehouse & Logistics", "Healthcare & Nursing"), slugified as lib/jobs.ts did.
+describe('/jobs/ (owner 4 dec (1))', () => {
+  it('answers 410 in every town, the hub and every category page, and no town redirects it', () => {
+    for (const town of ['brookings_sd', 'moreno_valley_ca', 'broomfield_co', 'glasgow']) {
+      for (const p of ['/jobs/', '/jobs', '/jobs/category/warehouse-logistics/', '/jobs/category/healthcare-nursing/']) {
+        expect(isGone(p, town), `${town} ${p}`).toBe(true);
+      }
+      expect(resolveStaticGateRedirect('/jobs/', town), town).toBeNull();
+    }
+  });
+  it('does not catch a path that only starts with the same letters', () => {
+    expect(isGone('/jobsite/', 'brookings_sd')).toBe(false);
+  });
+});
+
 describe('resolveWhatsOnDetailRedirect (SPEC Fas 13a)', () => {
   // A real detail path from the Brookings build of 2026-11-16 (Casey Donahew, Ticketmaster id Z7r9jZ1A7q3eb), before the pages were removed.
   it('sends an old Ticketmaster detail address to the listing, with or without the trailing slash', () => {

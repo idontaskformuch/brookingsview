@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { statusTokensCss } from './src/lib/status-tokens.mjs';
 import { adCodeProblems } from './src/lib/ad-code-check.mjs';
+import { adzunaProblems } from './src/lib/adzuna-check.mjs';
 import { holidayLastmodEntries } from './src/config/holiday-pages/lastmod.mjs';
 import { countWeekItems, isThinWeek } from './src/lib/week-count.mjs';
 import { MONTH_IN_REVIEW_START, monthsFromStart, monthGate, monthQueryWindow } from './src/lib/month-gate.mjs';
@@ -151,18 +152,9 @@ fs.writeFileSync(path.join(process.cwd(), 'public', 'accent-tokens.css'), accent
 // assertStatusContrast), so shipped CSS and checked contrast cannot drift.
 fs.writeFileSync(path.join(process.cwd(), 'public', 'status-tokens.css'), statusTokensCss());
 
-// Mirrors lib/jobs.ts's slugifyCategory() exactly (duplicated: this file runs before Vite's module graph exists).
-function slugifyCategory(category) {
-  return category
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
-
+// (slugifyCategory, a copy of lib/jobs.ts's, was removed with /jobs/ on 4 dec; the "same duplication tradeoff" notes below refer to it.)
 // AdSense "low value content" remediation, Phase A4: thin tag/category
-// pages (fewer than 3 items) are noindexed in their own page frontmatter
-// (jobs/category/[category].astro) -- mirrored
-// here so the sitemap agrees.
+// pages (fewer than 3 items) are noindexed in their own page frontmatter.
 //
 // events/[facet].astro UPDATE (2026-10-07, Broomfield sitemap fix): this was
 // deliberately left unmirrored for exactly the reason above this edit --
@@ -376,9 +368,6 @@ const TOWN_GATED_PAGES = [
  */
 async function buildLastmodMap(townId, databaseUrl) {
   const map = new Map();
-  // Thin tag/category pages (jobs/category/*) -- see
-  // MIN_TAG_PAGE_ITEMS' own comment above.
-  //
   // AdSense "low value content" remediation, Phase 0 (2026-10-07): the four
   // content-track archive index pages carried an unconditional `noindex` prop
   // (the page files were removed in SPEC Fas 13c, 2026-11-16; the entries stay as a guard) --
@@ -389,21 +378,21 @@ async function buildLastmodMap(townId, databaseUrl) {
   // TOWN_GATED_PAGES/excludedGatedPages above) -- adding it here too is
   // harmless for that town (the Set just never matches a pathname that was
   // never built).
-  // 2026-10-22 (owner, Brookings AdSense review): /jobs/ (+ every category, below), every /events/<facet>/,
-  // /events/past/ and /offline/ are noindex in the page itself -- mirrored here.
+  // 2026-10-22 (owner, Brookings AdSense review): every /events/<facet>/,
+  // /events/past/ and /offline/ are noindex in the page itself -- mirrored here. (/jobs/ is no longer built, owner 4 dec (1).)
   // /tonight/ and /this-weekend/ (evening layer, step 7): NOT in this set. The pages decide (threshold verdict AND the owner's yes, lib/evening-verdict.ts),
   // write the answer to .evening-verdict.json and the sitemap filter below reads it, so tag and sitemap cannot disagree.
   // /play/ (Brookings) and /burro-bonanza/ (Moreno) are games, noindex in the page (SPEC Fas 13b, owner 2026-11-16).
   const noindexThinPageUrls = new Set(['/reviews/', '/recipes/', '/editorials/', '/columns/',
-    '/jobs/', '/events/past/', '/offline/', '/university/weeks/', '/_design/', '/play/', '/burro-bonanza/',
+    '/events/past/', '/offline/', '/university/weeks/', '/_design/', '/play/', '/burro-bonanza/',
     ...['today', 'this-weekend', 'free', 'kids', 'library', 'outdoor', 'campus'].map((f) => `/events/${f}/`)]);
   // Quiet sections (SiteConfig.quietSections, owner 2026-10-23): reachable, noindex in the page, out of the sitemap here. Mirrors
   // site-config.ts by hand; src/lib/quiet-sections.test.ts fails if the two disagree.
-  const QUIET_PAGES = { brookings_sd: ['/traffic/'], broomfield_co: ['/events/', '/jobs/'] };
+  const QUIET_PAGES = { brookings_sd: ['/traffic/'], broomfield_co: ['/events/'] };
   for (const p of QUIET_PAGES[townId] ?? []) noindexThinPageUrls.add(p);
   // Sections a town has switched off (SiteConfig.disabledSections) still build a stub page that redirects home and carries noindex;
   // keep those out of the sitemap. Mirrors site-config.ts by hand; src/lib/disabled-sections-sitemap.test.ts fails if the two disagree.
-  const DISABLED_PAGES = { glasgow: ['/traffic/', '/jobs/', '/advertising/', '/reviews/', '/recipes/', '/editorials/', '/columns/'] };
+  const DISABLED_PAGES = { glasgow: ['/traffic/', '/advertising/', '/reviews/', '/recipes/', '/editorials/', '/columns/'] };
   for (const p of DISABLED_PAGES[townId] ?? []) noindexThinPageUrls.add(p);
   // /safety/ exists only where siteConfig.safetyNotices is set (mirror, checked by src/lib/safety-view.test.ts); elsewhere it is a redirect stub and stays out of the sitemap.
   const SAFETY_TOWNS_MIRROR = ['moreno_valley_ca', 'broomfield_co'];
@@ -577,52 +566,29 @@ async function buildLastmodMap(townId, databaseUrl) {
     if (words(f.description) + words((f.services ?? []).join(' ')) < THIN_FACILITY_MIN_OWN_WORDS) noindexThinPageUrls.add(`/facilities/${f.slug}/`);
   }
 
-  // jobs isn't town-restricted (see jobs.astro's own "no town redirect"
-  // reasoning) -- built for all three towns. Mirrors getJobsInWindow()
-  // (JOBS_MAX_AGE_DAYS=45, no LIMIT): category pages are built from the
-  // whole deduped window since audit Fas 6b, and every category in the
-  // window is a superset of the ones dedupe leaves.
-  const jobs = await sql`
-    SELECT category FROM jobs
-     WHERE town_id = ${townId}
-       AND (posted_at IS NULL OR posted_at >= now() - interval '45 days')
-  `;
-  // Mirrors lib/jobs.ts JOB_CATEGORY_ALIASES / canonicalJobCategory() (P6-10): an Adzuna label for one of our own categories is that
-  // category's page. src/lib/jobs.test.ts fails if this copy, lib/jobs.ts and the parser disagree.
-  const JOB_CATEGORY_ALIASES = { 'Healthcare & Nursing Jobs': 'Healthcare & Nursing', 'Logistics & Warehouse Jobs': 'Warehouse & Logistics', 'Retail Jobs': 'Retail', 'Customer Services Jobs': 'Customer Service', 'Trade & Construction Jobs': 'Construction & Trades', 'Admin Jobs': 'Administrative & Office' };
-  const jobCategoryCounts = new Map();
-  for (const j of jobs) {
-    if (!j.category) continue;
-    const category = JOB_CATEGORY_ALIASES[j.category] ?? j.category;
-    jobCategoryCounts.set(category, (jobCategoryCounts.get(category) ?? 0) + 1);
-  }
-  for (const category of jobCategoryCounts.keys()) {
-    noindexThinPageUrls.add(`/jobs/category/${slugifyCategory(category)}/`); // all job categories noindex (2026-10-22)
-  }
+  // /jobs/ and its category pages are no longer built (owner 4 dec (1), point 3: Adzuna off; the Worker answers 410).
 
   // /month/<yyyy-mm>/ noindex (owner condition 7, rows per module since audit Fas 7a): the SAME gate function as the page
   // (lib/month-gate.mjs monthGate()), fed the same rows -- the WHEREs below match lib/db.ts getMeetingDecisionsInMonth,
   // getProjectUpdatesInMonth, getPropertySalesInMonth, getEventStoriesOccurringBetween, getTrafficIncidentsFirstSeenInMonth,
-  // getJobsFirstScrapedInMonth and their first-ever floors, fetched once from the first page month's window onwards.
+  // and their first-ever floors (the jobs module is removed, owner 4 dec (1)), fetched once from the first page month's window onwards.
   // Only the SQL is a hand-kept copy; scripts/verify_sitemap_noindex_disjoint.mjs catches drift against the page's robots tag.
   if (townId in MONTH_IN_REVIEW_START) {
     const monthTz = townTimezone(townId);
     const months = monthsFromStart(townId, monthTz);
     if (months.length > 0) {
       const from = monthQueryWindow(months[0].year, months[0].month).start.toISOString();
-      const [decisionRows, projectRows, salesRows, eventRows, trafficRows, jobRows,
-        [decisionsFloor], [projectsFloor], [eventsFloor], [trafficFloor], [jobsFloor]] = await Promise.all([
+      const [decisionRows, projectRows, salesRows, eventRows, trafficRows,
+        [decisionsFloor], [projectsFloor], [eventsFloor], [trafficFloor]] = await Promise.all([
         sql`SELECT m.meeting_date FROM meeting_decisions md JOIN meetings m ON m.id = md.meeting_id WHERE m.town_id = ${townId} AND m.meeting_date >= ${from}`,
         sql`SELECT u.entry_date, p.slug AS project_slug FROM project_updates u JOIN projects p ON p.id = u.project_id WHERE p.town_id = ${townId} AND u.entry_date >= ${from}`,
         sql`SELECT sale_date FROM property_sales WHERE town_id = ${townId} AND sale_date >= ${from.slice(0, 10)}`,
         sql`SELECT slug, superseded_by_slug, occurs_at FROM stories WHERE town_id = ${townId} AND source_type = 'event' AND published_at IS NOT NULL AND occurs_at >= ${from} AND slug != ALL(${frozenHiddenSlugs}::text[])`, // FROZEN_FILTER, like the page
         sql`SELECT created_at FROM traffic_incidents WHERE town_id = ${townId} AND created_at >= ${from}`,
-        sql`SELECT created_at, title, company FROM jobs WHERE town_id = ${townId} AND created_at >= ${from}`,
         sql`SELECT MIN(m.meeting_date) AS floor FROM meeting_decisions md JOIN meetings m ON m.id = md.meeting_id WHERE m.town_id = ${townId}`,
         sql`SELECT MIN(u.entry_date) AS floor FROM project_updates u JOIN projects p ON p.id = u.project_id WHERE p.town_id = ${townId}`,
         sql`SELECT MIN(published_at) AS floor FROM stories WHERE town_id = ${townId} AND source_type = 'event' AND superseded_by_slug IS NULL`,
         sql`SELECT MIN(created_at) AS floor FROM traffic_incidents WHERE town_id = ${townId}`,
-        sql`SELECT MIN(created_at) AS floor FROM jobs WHERE town_id = ${townId}`,
       ]);
       const data = {
         decisions: { rows: decisionRows, floor: decisionsFloor.floor },
@@ -630,7 +596,6 @@ async function buildLastmodMap(townId, databaseUrl) {
         sales: { rows: salesRows },
         events: { rows: eventRows.filter(isCountedOccurrence), floor: eventsFloor.floor }, // lib/event-occurrence.mjs, like the page
         traffic: { rows: trafficRows, floor: trafficFloor.floor },
-        jobs: { rows: jobRows, floor: jobsFloor.floor },
       };
       const meetingsHaveTime = THIS_WEEK_MEETINGS_HAVE_TIME[townId] ?? false;
       for (const { year, month } of months) {
@@ -825,6 +790,9 @@ export default defineConfig({
           const adsOn = ADS_ENABLED_TOWNS.has(activeCity);
           const adProblems = adCodeProblems(root, adsOn);
           if (adProblems.length > 0) throw new Error(`[build] ad code while ads.enabled is off for ${activeCity}: ${adProblems.join(', ')}`);
+          // Adzuna off in every town (owner 4 dec (1), point 3): no "Adzuna", no /jobs/ page and no link to one (src/lib/adzuna-check.mjs).
+          const azProblems = adzunaProblems(root);
+          if (azProblems.length > 0) throw new Error(`[build] Adzuna or /jobs/ in dist for ${activeCity}: ${azProblems.join(', ')}`);
           // /ads.txt exists only for a town with ads on (src/pages/ads.txt.ts). Everywhere else the route's placeholder body is
           // removed so the host answers a real 404, not a 200 "Not found".
           if (!adsOn) fs.rmSync(path.join(root, 'ads.txt'), { force: true });
