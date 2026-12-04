@@ -140,8 +140,11 @@ SIGNATURE_SECTIONS = {
     "moreno_valley_ca": {
         "path": "/workplace-watch/",
     },
+    # /vail-resorts/ answers 410 since A3 (3 dec); /traffic/ replaces it (owner
+    # 4 dec). Its marker sits on the hero, which renders only from a fresh read
+    # with rows -- a stalled traffic scraper fails this check, as it should.
     "broomfield_co": {
-        "path": "/vail-resorts/",
+        "path": "/traffic/",
     },
 }
 

@@ -856,6 +856,11 @@
       "severity": "hard",
       "born_from": "Battery 2026-12-04 (ctr order 4 dec), found by reading the after-build titles/metas: Moreno Valley /tonight/ said 'Tonight in Moreno Valley: live music at Yaamava Theater and Morongo Casino Resort and Spa' and Brookings 'live music at Denny Sanford PREMIER Center' (Highland/Cabazon and Sioux Falls). Fix: lib/evening-meta.ts inTownRows. Regression fixture: site/src/lib/evening-meta.test.ts 'inTownRows' (real Glasgow rows with one changed field).",
       "what": "an evening page's title or meta description names a venue outside the town as if it were in the town"
+    },
+    "deploy.signature-section-built": {
+      "severity": "hard",
+      "born_from": "broomfield-deploy red since 2026-12-03 (cd6e1c98): A3 made /vail-resorts/ answer 410 while scripts/check_deployed_content.py SIGNATURE_SECTIONS still fetched it for Broomfield. Owner 4 dec: Broomfield's signature section is /traffic/. Regression fixture: site/server/signature-sections.test.ts (fails on the pre-fix '/vail-resorts/' entry).",
+      "what": "a town's post-deploy signature section is a page that is gone (410) or not built in that town, so every deploy of the town goes red"
     }
   }
 }

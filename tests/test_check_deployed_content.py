@@ -104,7 +104,7 @@ def test_check_homepage_built_at_marks_a_stale_page_settled(monkeypatch):
 
 def _fake_site(monkeypatch, *, home: str, signature: str = '<div class="grid" data-signature-content><a>real content</a></div>', status: int = 200):
     def get(url, *a, **k):
-        if url.endswith("/vail-resorts/") or url.endswith("/university/") or url.endswith("/workplace-watch/"):
+        if any(url.endswith(s["path"]) for s in check_deployed_content.SIGNATURE_SECTIONS.values()):
             return _FakeResponse(200, signature)
         return _FakeResponse(status, home)
     monkeypatch.setattr(check_deployed_content.requests, "get", get)
