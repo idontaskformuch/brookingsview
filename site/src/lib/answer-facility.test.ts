@@ -73,14 +73,14 @@ describe('title', () => {
 });
 
 describe('meta description', () => {
-  it('the leaf page on 26 Nov 2026: 154 characters with "Next closed: Sat Nov 28"', () => {
+  it('the leaf page on 26 Nov 2026: 152 characters with "Next closed: Sat Nov 28" and what it takes (owner 4 dec 2026)', () => {
     const m = facilityMeta(LEAF, '2026-11-26');
-    expect(m).toBe('Free for Broomfield residents at 2990 W 124th Ave. Open Wed 1–5 PM & Sat 8 AM–5 PM. Next closed: Sat Nov 28. Accepted items, size limits, residency rules.');
-    expect(m.length).toBe(154);
+    expect(m).toBe('Free for Broomfield residents at 2990 W 124th Ave. Open Wed 1–5 PM & Sat 8 AM–5 PM. Next closed: Sat Nov 28. Takes branches, leaves, grass and pumpkins.');
+    expect(m.length).toBe(152);
   });
   it('after 28 Nov the next closed day is 23 Dec; with none left (3 Jan) the part is left out', () => {
-    expect(facilityMeta(LEAF, '2026-11-29')).toContain('Next closed: Wed Dec 23. Accepted');
-    expect(facilityMeta(LEAF, '2027-01-03')).toBe('Free for Broomfield residents at 2990 W 124th Ave. Open Wed 1–5 PM & Sat 8 AM–5 PM. Accepted items, size limits, residency rules.');
+    expect(facilityMeta(LEAF, '2026-11-29')).toContain('Next closed: Wed Dec 23. Takes');
+    expect(facilityMeta(LEAF, '2027-01-03')).toBe('Free for Broomfield residents at 2990 W 124th Ave. Open Wed 1–5 PM & Sat 8 AM–5 PM. Takes branches, leaves, grass and pumpkins.');
   });
   it('every day from 1 Nov 2026 to 1 Feb 2027: at most 155 characters, at least the sitewide 120, no past date', () => {
     for (let t = Date.parse('2026-11-01T00:00:00Z'); t <= Date.parse('2027-02-01T00:00:00Z'); t += 86_400_000) {
@@ -102,9 +102,9 @@ describe('meta description', () => {
   });
   it('fallbacks: no hours, no address, no who/cost, nothing but a name: that part is left out, no placeholder', () => {
     const base = { name: LEAF.name, place: LEAF.place, rules: false } as AnswerFacility;
-    expect(facilityMeta({ ...LEAF, hours: undefined }, '2027-01-03')).toBe('Free for Broomfield residents at 2990 W 124th Ave. Accepted items, size limits, residency rules.');
-    expect(facilityMeta({ ...LEAF, street: undefined }, '2027-01-03')).toBe('Free for Broomfield residents. Open Wed 1–5 PM & Sat 8 AM–5 PM. Accepted items, size limits, residency rules.');
-    expect(facilityMeta({ ...LEAF, who: undefined, cost: undefined }, '2027-01-03')).toBe('Leaf & Branch Drop-Off, 2990 W 124th Ave. Open Wed 1–5 PM & Sat 8 AM–5 PM. Accepted items, size limits, residency rules.');
+    expect(facilityMeta({ ...LEAF, hours: undefined }, '2027-01-03')).toBe('Free for Broomfield residents at 2990 W 124th Ave. Takes branches, leaves, grass and pumpkins.');
+    expect(facilityMeta({ ...LEAF, street: undefined }, '2027-01-03')).toBe('Free for Broomfield residents. Open Wed 1–5 PM & Sat 8 AM–5 PM. Takes branches, leaves, grass and pumpkins.');
+    expect(facilityMeta({ ...LEAF, who: undefined, cost: undefined }, '2027-01-03')).toBe('Leaf & Branch Drop-Off, 2990 W 124th Ave. Open Wed 1–5 PM & Sat 8 AM–5 PM. Takes branches, leaves, grass and pumpkins.');
     expect(facilityMeta(base, '2027-01-03')).toBe('Leaf & Branch Drop-Off.');
     for (const f of [LEAF, { ...LEAF, hours: undefined }, { ...LEAF, street: undefined }, base]) expect(facilityMeta(f, '2027-01-03')).not.toMatch(/unavailable|tbd|n\/a|undefined|null/i);
   });

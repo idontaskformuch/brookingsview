@@ -11,7 +11,11 @@ const SNOW_ROUTES = { name: 'City and County of Broomfield: Snow and Ice Priorit
 const SNOW_CONTROL = { name: 'City and County of Broomfield: Snow and Ice Control', url: `${B}/4069/Snow-and-Ice-Control` };
 const PAY = { name: 'City and County of Broomfield: Pay a Bill Online', url: `${B}/2348/Pay-Online` };
 const TREES = { name: 'City and County of Broomfield: Holiday Tree Recycling', url: 'https://broomfield.org/4401/Holiday-Tree-Recycling' };
+const HOW_TO_PAY = { name: 'City and County of Broomfield: How to pay my Utility bill?', url: 'https://broomfield.org/1873/How-to-pay-my-Utility-bill' };
 const checked = '2026-11-19';
+/** Re-read 2026-12-04 through PoliteFetcher (robots.txt first; /4401/ and /1873/ are not disallowed), evidence in
+ *  .claude/evidence/ctr-2026-12-04/ (owner 4 dec 2026, ctr point 6). */
+const CHECKED_DEC4 = '2026-12-04';
 
 /** The leaf and branch drop-off as data (owner order 2026-11-26 (11)): the page's fact rows, closed days, FAQ sentence, <title> and meta
  *  description are all made from this (lib/answer-facility.ts). Facts as read from the Tree Branch Recycling page on 2026-11-19. */
@@ -31,7 +35,8 @@ const LEAF: AnswerFacility = {
     { date: '2027-01-02', text: 'Saturday, January 2, 2027' },
   ],
   rules: true,
-  rulesLine: 'Accepted items, size limits, residency rules.',
+  // What it takes, in the meta (owner 4 dec 2026, ctr point 6: "vad som tas emot"); the page's own "Yes" list, shortened to fit.
+  rulesLine: 'Takes branches, leaves, grass and pumpkins.',
   faqLead: 'Broomfield residents can drop off leaves, branches and yard waste for free',
 };
 
@@ -142,37 +147,66 @@ export const BROOMFIELD_ANSWERS: AnswerPage[] = [
       },
     ],
   },
-  // B5 (owner: yes).
+  // B5 (owner: yes). Every way to pay (owner 4 dec 2026, ctr point 6: "/pay-water-bill/ med betalsätt"), from the city's How to pay my
+  // Utility bill page read 2026-12-04.
   {
     slug: 'pay-water-bill',
-    title: 'Pay Your Broomfield Water Bill Online',
-    h1: 'Pay your Broomfield water and sewer bill online',
-    description: "Pay Broomfield's water and sewer bill online through the city's payment portal, with no additional fees.",
-    about: "How to pay the water and sewer bill, from the City and County of Broomfield's Pay a Bill Online page.",
+    title: 'Pay Your Broomfield Water Bill: Online, Phone or In Person',
+    h1: 'Pay your Broomfield water and sewer bill',
+    description: 'Pay the Broomfield water and sewer bill online with no fee, by phone at 1-855-442-6900, by mail, at the drop box or in person. Questions: 303-438-6319.',
+    about: "How to pay the water and sewer bill, from the City and County of Broomfield's Pay a Bill Online and How to pay my Utility bill pages.",
     answers: [
       {
-        id: 'pay', question: 'How do I pay my water and sewer bill?', sources: [PAY], checked, checkAt: '2027-03-01',
-        blocks: [{ kind: 'p', text: 'Online, through the city\'s payment portal. Water/sewer bill payment is available online with **no additional fees**.' }],
-        actions: [{ label: 'Pay the water bill', href: 'https://ipn.paymentus.com/cp/brm' }],
-        faq: "Broomfield's water and sewer bill can be paid online through the city's payment portal with no additional fees.",
+        id: 'pay', question: 'How do I pay my water and sewer bill?', sources: [PAY, HOW_TO_PAY], checked: CHECKED_DEC4, checkAt: '2027-03-01',
+        blocks: [
+          { kind: 'p', text: 'Online, through the city\'s payment portal. Water/sewer bill payment is available online with **no additional fees**.' },
+          { kind: 'facts', rows: [
+            { label: 'Online', value: 'Paymentus Quick Pay, no account needed: you need a current statement for your customer account number and a credit or debit card (Visa, MasterCard, American Express or Discover) or bank account information.' },
+            { label: 'Automated phone payment', value: '**1-855-442-6900**, with a current statement for your utility account number and the same card or bank account information.' },
+            { label: 'Drop box', value: 'In the white utility box near the entrance to Motor Vehicle. Checks and money orders only.' },
+            { label: 'Mail', value: 'With the remittance stub in the pre-printed return envelope, or to Attn: Utility Billing, City and County of Broomfield, 1 DesCombes Dr, Broomfield, CO 80020.' },
+            { label: 'In person', value: 'At the Community Assistance Center in the main lobby of the George Di Ciero City and County Building. Cash is accepted in person there.' },
+            { label: 'Questions', value: 'Broomfield Utility Billing Division, **303-438-6319**.' },
+          ] },
+        ],
+        actions: [{ label: 'Pay the water bill', href: 'https://ipn.paymentus.com/cp/brm' }, { label: 'Pay by phone: 1-855-442-6900', href: 'tel:+18554426900' }],
+        faq: "Broomfield's water and sewer bill can be paid online through the city's payment portal with no additional fees, by automated phone payment at 1-855-442-6900, by mail, at the drop box near Motor Vehicle or in person at the Community Assistance Center.",
       },
     ],
   },
-  // B1 (owner: build, do not publish until the 1 Dec re-read confirms 2026-27 sites and dates; if still undated, report instead).
+  // B1 (owner: build, do not publish until the re-read confirms 2026-27 sites and dates). Re-read 2026-12-04 (owner 4 dec 2026, ctr point 6:
+  // indexable before 20 Dec with this year's dates and sites from the city's page): dated, eight sites. Published, no longer a draft.
   {
     slug: 'christmas-tree-recycling',
-    draft: true,
-    title: 'Broomfield Christmas Tree Recycling 2026–27',
+    title: 'Broomfield Christmas Tree Recycling 2026–27: Drop-Off Sites',
     h1: 'Broomfield Christmas tree recycling 2026–27: drop-off sites',
-    description: 'Where to recycle a real Christmas tree in Broomfield after the holidays: the city drop-off sites, as the city publishes them for 2026–27.',
+    description: 'Recycle a real Christmas tree in Broomfield Dec 18 to Jan 14, 2027 at eight city drop-off sites, from Bronco Park to the Tree Branch Recycling Facility.',
     about: "Broomfield's holiday tree drop-off, from the City and County of Broomfield's Holiday Tree Recycling page.",
     answers: [
       {
-        id: 'where', question: 'Where do I recycle my Christmas tree?', sources: [TREES, BRANCH], checked, checkAt: '2026-12-01', unconfirmed: true,
+        id: 'when', question: 'When can I drop off my tree?', sources: [TREES], checked: CHECKED_DEC4, checkAt: '2027-01-14',
         blocks: [
-          { kind: 'p', text: 'The city says drop-off sites and dates for 2026-27 will be announced. Holiday trees only; no wreaths, garland, yard waste, tree branches or other wood products. The trees become free mulch for residents and Broomfield parks.' },
+          { kind: 'p', text: 'Holiday tree recycling drop-off sites will be available at several locations **between Dec. 18 and Jan. 14, 2027**.' },
+          { kind: 'p', text: 'Live holiday trees only; please no wreaths, garland, yard waste, tree branches or other wood products. These trees will be recycled to provide free mulch to residents and used throughout CCOB parks.' },
         ],
-        actions: [{ label: "The city's holiday tree recycling page", href: TREES.url }],
+        faq: 'Broomfield takes live holiday trees for recycling at eight drop-off sites between Dec. 18 and Jan. 14, 2027. No wreaths, garland, yard waste, tree branches or other wood products.',
+      },
+      {
+        id: 'where', question: 'Where do I recycle my Christmas tree?', sources: [TREES], checked: CHECKED_DEC4, checkAt: '2027-01-14',
+        blocks: [
+          { kind: 'facts', rows: [
+            { label: 'Bronco Park', value: 'Westlake Drive and Grove Circle. The tree drop-off is north of the backstop.' },
+            { label: 'Broadlands Park West', value: 'Sheridan Boulevard and Meadow Mountain Drive. The tree drop-off is on the northwest side of the parking lot.' },
+            { label: 'Lac Amora Park', value: 'Miramonte Boulevard and Oak Circle North. The tree drop-off is north of the playground.' },
+            { label: 'Community Park Ball Fields', value: 'Community Park Drive and Spader Way. The tree drop-off is west of George Hall Field.' },
+            { label: 'Broomfield Recycle Center', value: 'Industrial Lane and Commerce Street. The tree drop-off is west of the recycle bins.' },
+            { label: 'Meridian Park', value: 'McKay Circle and Park Cove Way in McKay Landing. The tree drop-off is located north of the backstop.' },
+            { label: 'Anthem Community Park Parking Lot', value: 'Approximately 1/2 mile east of Lowell Boulevard on Sheridan Parkway (not the small parking lot designated for reservoir access). The tree drop-off is located on the east side of the parking lot.' },
+            { label: 'Tree Branch Recycling Facility', value: '2990 W. 124th Avenue. Tree drop-off is located east of the guard shack by the mulch pile.' },
+          ] },
+          { kind: 'p', text: 'Wreaths, live garland, yard waste and tree branches can also be dropped off at the [tree branch recycling facility](/leaf-branch-drop-off/).' },
+        ],
+        actions: [{ label: "The city's holiday tree recycling page and map", href: TREES.url }],
       },
     ],
   },

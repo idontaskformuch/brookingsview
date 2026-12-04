@@ -154,6 +154,16 @@ describe('the rules behind them', () => {
   it('Downtown Main Avenue has the handwritten meta (owner order 26 nov (15) 3)', () => {
     expect(run(byslug('downtown-main-avenue')).description).toBe(HANDWRITTEN_META.brookings_sd['downtown-main-avenue']);
     expect(HANDWRITTEN_META.brookings_sd['downtown-main-avenue'].length).toBeLessThanOrEqual(META_MAX);
+    // Broomfield Recycling Center (owner 4 dec 2026): every fact in it is in the row: street, is_free, all-week 00:00-23:59 hours, and the
+    // description's "open only to Broomfield residents" and "cardboard, newspaper, plastic containers and aluminum cans".
+    const rc = byslug('broomfield-recycling-center');
+    const hw = HANDWRITTEN_META.broomfield_co['broomfield-recycling-center'];
+    expect(run(rc).description).toBe(hw);
+    expect(hw.length).toBeLessThanOrEqual(META_MAX);
+    expect(rc.input.street_address).toBe('225 Commerce St');
+    expect(rc.input.description).toContain('open only to Broomfield residents');
+    expect(rc.input.description).toContain('cardboard, newspaper, plastic containers and aluminum cans');
+    expect(rc.input.hoursRows.every((r) => r.opens === '00:00:00' && r.closes === '23:59:00')).toBe(true);
   });
   it('a closed day within 30 days becomes "Next closed" (changed field: one closed exception, 2026-12-24, on the arena)', () => {
     const arena = byslug('glasgow-international-arena');

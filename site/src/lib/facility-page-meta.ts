@@ -131,6 +131,11 @@ export function groupHours(rows: FacilityMetaInput['hoursRows']): FacilityHours[
 /** A handwritten meta for a page whose structured data says too little (owner order 2026-11-26 (15) 3): factual, only what the page shows,
  *  at most META_MAX. Keyed by town id, then slug. */
 export const HANDWRITTEN_META: Record<string, Record<string, string>> = {
+  broomfield_co: {
+    // Owner 4 dec 2026 (ctr point 6: recycling with place, days and what it takes). Words from the row itself (places.description, street,
+    // hours 00:00-23:59 all week as of the 2026-11-26 fixture): who may use it, when, and what it takes. Re-check if the row changes.
+    'broomfield-recycling-center': 'Broomfield Recycling Center, 225 Commerce St. Free. Residents only, open 24 hours daily. Takes cardboard, newspaper, plastic containers and aluminum cans.',
+  },
   brookings_sd: {
     // The page's own first sentence (places.description), without its quotation marks so that it fits.
     'downtown-main-avenue': 'Brookings\' downtown commercial district along Main Avenue, home to the recurring Downtown at Sundown event series and other street-level community events.',
