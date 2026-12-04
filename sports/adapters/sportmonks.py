@@ -2,7 +2,9 @@
 
 params: url (https://api.sportmonks.com/v3/football/fixtures/between, preflighted by the runner), program (sport_programs id, the league),
         league_id (default 501), competition (shown name), sport (default "soccer"), level (default "pro"), gender (default "men"),
-        tz (default Europe/London), days_back (30), days_forward (60); the window may be at most MAX_WINDOW_DAYS (100, Sportmonks' limit for fixtures/between, else a 422).
+        tz (default Europe/London), days_back (30), days_forward (60); the window may be at most MAX_WINDOW_DAYS (100, Sportmonks' limit for fixtures/between, else a 422);
+        team_ids (Sportmonks team ids): when set, only fixtures where one of them plays are kept. Glasgow: [53, 62] = Celtic, Rangers (ids read
+        from the API answer 2026-12-04; owner 2026-12-04 S6: match on the API's id, never on the name).
 
 One request per page of `fixtures/between/{from}/{to}?include=participants;venue;scores;state&filters=fixtureLeagues:{league}`, 50 fixtures a page,
 at most MAX_PAGES pages per run. The free plan allows 180 requests an hour per entity (`rate_limit.remaining` in every answer); the run stops
@@ -147,9 +149,22 @@ def fetch(params: dict, today: date | None = None) -> Fetched:
             break
     if log:
         log(f"{page} API call(s) in total")
+    team_ids = set(params.get("team_ids") or ())
+    kept = 0
     for fx_id, fx in seen.items():
+        if team_ids and not _plays(fx, team_ids):
+            continue  # another club's game: left out on purpose, not "unread" (nothing to withdraw on its account)
+        kept += 1
         try:
             out.append(to_event(fx, params))
         except FixtureNotUsable as exc:
             unread.append({**scope, "slug": f"fixture {fx_id}", "reason": str(exc)})
+    if log and team_ids:
+        log(f"{kept} of {len(seen)} fixture(s) have team id {sorted(team_ids)}; the rest are left out")
     return out
+
+
+def _plays(fx: dict, team_ids: set[int]) -> bool:
+    """True when one of the fixture's participants has one of the ids (Sportmonks team ids, never names: "Celtic" and "Celtic FC" are the
+    same id 53, and no other club's name can slip in)."""
+    return any(isinstance(p, dict) and p.get("id") in team_ids for p in fx.get("participants") or [])

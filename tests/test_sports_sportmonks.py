@@ -15,7 +15,10 @@ FIX = Path(__file__).parent / "fixtures" / "sports"
 UPCOMING = json.loads((FIX / "sportmonks_upcoming.json").read_text(encoding="utf-8"))
 RECENT = json.loads((FIX / "sportmonks_recent.json").read_text(encoding="utf-8"))
 CFG = json.loads((ROOT / "configs" / "glasgow.json").read_text(encoding="utf-8"))
-SOURCE = next(s for s in CFG["sports"]["sources"] if s["adapter"] == "sportmonks")
+GLASGOW_SOURCE = next(s for s in CFG["sports"]["sources"] if s["adapter"] == "sportmonks")
+# The mapping tests below run on the October fixtures, which are mostly other clubs' games: they use the source WITHOUT the team filter.
+# The filter itself is tested on the 2026-12-04 answer with GLASGOW_SOURCE as configured (test_team_filter_*).
+SOURCE = {**GLASGOW_SOURCE, "params": {k: v for k, v in GLASGOW_SOURCE["params"].items() if k != "team_ids"}}
 # The town as the runner sees it with only the Sportmonks source (Glasgow also has other adapters, tested in their own files).
 SM_CFG = {**CFG, "sports": {**CFG["sports"], "sources": [SOURCE]}}
 ROBOTS_ALLOW_ALL = "User-agent: *\nDisallow:\n"
@@ -305,3 +308,57 @@ def test_a_real_run_prints_each_api_call_with_rate_limit_remaining_and_never_the
     out = capsys.readouterr().out
     assert "API call 1: 1 fixture(s), rate_limit.remaining=170" in out and "API call 2: 1 fixture(s), rate_limit.remaining=169" in out
     assert "2 API call(s) in total" in out and SECRET not in out and "Authorization" not in out
+
+
+# --- Team filter (owner 2026-12-04, S6): only games where Celtic or Rangers plays, matched on the API's team id, never on the name. ---
+# Fixture: the answer of 2026-12-04 (one production-shaped run, 2 calls), trimmed to the fields the adapter reads; all 26 Celtic/Rangers
+# fixtures of the window + 4 other games (St. Johnstone vs Dundee, Motherwell vs Kilmarnock, Hibernian vs St. Johnstone, Hearts vs St. Mirren).
+DEC04 = json.loads((FIX / "sportmonks_between_2026-12-04.json").read_text(encoding="utf-8"))
+CELTIC, RANGERS = 53, 62
+
+
+def glasgow_fetch(doc):
+    net = Net([doc])
+    p = adapters.merged_params(GLASGOW_SOURCE)
+    p["_http"] = net.http()
+    return sportmonks.fetch(p, today=date(2026, 12, 4))
+
+
+def dec04_fixture(fx_id):
+    return json.loads(json.dumps(next(f for f in DEC04["data"] if f["id"] == fx_id)))
+
+
+def test_glasgow_config_filters_on_celtic_and_rangers_ids():
+    assert GLASGOW_SOURCE["params"]["team_ids"] == [CELTIC, RANGERS]
+    names = {p["id"]: p["name"] for f in DEC04["data"] for p in f["participants"]}
+    assert names[CELTIC] == "Celtic" and names[RANGERS] == "Rangers"  # the ids as the API names them on 2026-12-04
+
+
+def test_team_filter_keeps_every_celtic_or_rangers_game_and_nothing_else():
+    got = glasgow_fetch(DEC04)
+    assert len(got) == 26 and not got.unread
+    assert all({e.home_name, e.away_name} & {"Celtic", "Rangers"} for e in got)
+    uids = {e.source_uid for e in got}
+    assert "sportmonks:19722693" in uids  # Rangers vs Celtic, 3 Jan 2027 at Ibrox: kept once
+    assert "sportmonks:19722724" in uids  # Hibernian vs Rangers (away game): Rangers plays, so it is kept
+    others = [f["id"] for f in DEC04["data"] if not {p["id"] for p in f["participants"]} & {CELTIC, RANGERS}]
+    assert len(others) == 4 and not uids & {f"sportmonks:{i}" for i in others}
+
+
+def test_team_filter_matches_the_id_not_the_name():
+    # Real row 19722726 "Celtic vs St. Johnstone" (5 Dec 2026, Celtic Park): ONLY Celtic's name changed to "Celtic FC" -> still kept (id 53).
+    renamed = dec04_fixture(19722726)
+    next(p for p in renamed["participants"] if p["id"] == CELTIC)["name"] = "Celtic FC"
+    # Real non-Celtic row (the first of the 4 others): ONLY its home side's name changed to "Celtic" -> left out (its id is not 53).
+    impostor = json.loads(json.dumps(next(f for f in DEC04["data"] if not {p["id"] for p in f["participants"]} & {CELTIC, RANGERS})))
+    home = next(p for p in impostor["participants"] if p["meta"]["location"] == "home")
+    home["name"] = "Celtic"
+    got = glasgow_fetch({"data": [renamed, impostor], "pagination": {"has_more": False}})
+    assert [e.source_uid for e in got] == ["sportmonks:19722726"]
+    assert got[0].home_name == "Celtic FC" and got[0].venue == "Celtic Park"
+
+
+def test_team_filter_leaves_other_games_out_without_reporting_them_unread():
+    # An unread scope stops withdrawal for the whole league; a filtered-out game is a choice, not a failed read.
+    got = glasgow_fetch(DEC04)
+    assert got.unread == []

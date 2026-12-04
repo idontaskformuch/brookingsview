@@ -1,0 +1,1058 @@
+{
+ "_note": "Sportmonks fixtures/between 2026-11-04..2027-02-02, league 501, read 2026-12-04 (2 calls, one production-shaped run). Trimmed to the fields sports/adapters/sportmonks.py reads; all 26 Celtic/Rangers fixtures + 4 others. Not for redistribution (sources/sportmonks.md).",
+ "data": [
+  {
+   "id": 19722748,
+   "league_id": 501,
+   "name": "St. Johnstone vs Dundee",
+   "starting_at": "2026-11-07 15:00:00",
+   "placeholder": false,
+   "participants": [
+    {
+     "id": 284,
+     "name": "Dundee",
+     "meta": {
+      "location": "away"
+     }
+    },
+    {
+     "id": 734,
+     "name": "St. Johnstone",
+     "meta": {
+      "location": "home"
+     }
+    }
+   ],
+   "venue": {
+    "name": "McDiarmid Park"
+   },
+   "scores": [
+    {
+     "description": "CURRENT",
+     "score": {
+      "participant": "away",
+      "goals": 1
+     }
+    },
+    {
+     "description": "CURRENT",
+     "score": {
+      "participant": "home",
+      "goals": 2
+     }
+    }
+   ],
+   "state": {
+    "developer_name": "FT"
+   }
+  },
+  {
+   "id": 19722747,
+   "league_id": 501,
+   "name": "St. Mirren vs Rangers",
+   "starting_at": "2026-11-07 20:00:00",
+   "placeholder": false,
+   "participants": [
+    {
+     "id": 62,
+     "name": "Rangers",
+     "meta": {
+      "location": "away"
+     }
+    },
+    {
+     "id": 496,
+     "name": "St. Mirren",
+     "meta": {
+      "location": "home"
+     }
+    }
+   ],
+   "venue": {
+    "name": "The Smisa Stadium"
+   },
+   "scores": [
+    {
+     "description": "CURRENT",
+     "score": {
+      "participant": "away",
+      "goals": 2
+     }
+    },
+    {
+     "description": "CURRENT",
+     "score": {
+      "participant": "home",
+      "goals": 0
+     }
+    }
+   ],
+   "state": {
+    "developer_name": "FT"
+   }
+  },
+  {
+   "id": 19722750,
+   "league_id": 501,
+   "name": "Celtic vs Kilmarnock",
+   "starting_at": "2026-11-08 16:00:00",
+   "placeholder": false,
+   "participants": [
+    {
+     "id": 180,
+     "name": "Kilmarnock",
+     "meta": {
+      "location": "away"
+     }
+    },
+    {
+     "id": 53,
+     "name": "Celtic",
+     "meta": {
+      "location": "home"
+     }
+    }
+   ],
+   "venue": {
+    "name": "Celtic Park"
+   },
+   "scores": [
+    {
+     "description": "CURRENT",
+     "score": {
+      "participant": "home",
+      "goals": 1
+     }
+    },
+    {
+     "description": "CURRENT",
+     "score": {
+      "participant": "away",
+      "goals": 0
+     }
+    }
+   ],
+   "state": {
+    "developer_name": "FT"
+   }
+  },
+  {
+   "id": 19722745,
+   "league_id": 501,
+   "name": "Celtic vs St. Mirren",
+   "starting_at": "2026-11-21 15:00:00",
+   "placeholder": false,
+   "participants": [
+    {
+     "id": 496,
+     "name": "St. Mirren",
+     "meta": {
+      "location": "away"
+     }
+    },
+    {
+     "id": 53,
+     "name": "Celtic",
+     "meta": {
+      "location": "home"
+     }
+    }
+   ],
+   "venue": {
+    "name": "Celtic Park"
+   },
+   "scores": [
+    {
+     "description": "CURRENT",
+     "score": {
+      "participant": "home",
+      "goals": 4
+     }
+    },
+    {
+     "description": "CURRENT",
+     "score": {
+      "participant": "away",
+      "goals": 1
+     }
+    }
+   ],
+   "state": {
+    "developer_name": "FT"
+   }
+  },
+  {
+   "id": 19722740,
+   "league_id": 501,
+   "name": "Motherwell vs Rangers",
+   "starting_at": "2026-11-21 20:00:00",
+   "placeholder": false,
+   "participants": [
+    {
+     "id": 62,
+     "name": "Rangers",
+     "meta": {
+      "location": "away"
+     }
+    },
+    {
+     "id": 309,
+     "name": "Motherwell",
+     "meta": {
+      "location": "home"
+     }
+    }
+   ],
+   "venue": {
+    "name": "Fir Park"
+   },
+   "scores": [
+    {
+     "description": "CURRENT",
+     "score": {
+      "participant": "away",
+      "goals": 2
+     }
+    },
+    {
+     "description": "CURRENT",
+     "score": {
+      "participant": "home",
+      "goals": 1
+     }
+    }
+   ],
+   "state": {
+    "developer_name": "FT"
+   }
+  },
+  {
+   "id": 19722752,
+   "league_id": 501,
+   "name": "Rangers vs Aberdeen",
+   "starting_at": "2026-11-24 20:00:00",
+   "placeholder": false,
+   "participants": [
+    {
+     "id": 273,
+     "name": "Aberdeen",
+     "meta": {
+      "location": "away"
+     }
+    },
+    {
+     "id": 62,
+     "name": "Rangers",
+     "meta": {
+      "location": "home"
+     }
+    }
+   ],
+   "venue": {
+    "name": "Ibrox Stadium"
+   },
+   "scores": [
+    {
+     "description": "CURRENT",
+     "score": {
+      "participant": "home",
+      "goals": 3
+     }
+    },
+    {
+     "description": "CURRENT",
+     "score": {
+      "participant": "away",
+      "goals": 2
+     }
+    }
+   ],
+   "state": {
+    "developer_name": "FT"
+   }
+  },
+  {
+   "id": 19722735,
+   "league_id": 501,
+   "name": "Rangers vs Falkirk",
+   "starting_at": "2026-11-28 15:00:00",
+   "placeholder": false,
+   "participants": [
+    {
+     "id": 770,
+     "name": "Falkirk",
+     "meta": {
+      "location": "away"
+     }
+    },
+    {
+     "id": 62,
+     "name": "Rangers",
+     "meta": {
+      "location": "home"
+     }
+    }
+   ],
+   "venue": {
+    "name": "Ibrox Stadium"
+   },
+   "scores": [
+    {
+     "description": "CURRENT",
+     "score": {
+      "participant": "home",
+      "goals": 2
+     }
+    },
+    {
+     "description": "CURRENT",
+     "score": {
+      "participant": "away",
+      "goals": 1
+     }
+    }
+   ],
+   "state": {
+    "developer_name": "FT"
+   }
+  },
+  {
+   "id": 19722737,
+   "league_id": 501,
+   "name": "Hearts vs Celtic",
+   "starting_at": "2026-11-29 15:00:00",
+   "placeholder": false,
+   "participants": [
+    {
+     "id": 53,
+     "name": "Celtic",
+     "meta": {
+      "location": "away"
+     }
+    },
+    {
+     "id": 314,
+     "name": "Hearts",
+     "meta": {
+      "location": "home"
+     }
+    }
+   ],
+   "venue": {
+    "name": "Tynecastle Park"
+   },
+   "scores": [
+    {
+     "description": "CURRENT",
+     "score": {
+      "participant": "away",
+      "goals": 1
+     }
+    },
+    {
+     "description": "CURRENT",
+     "score": {
+      "participant": "home",
+      "goals": 3
+     }
+    }
+   ],
+   "state": {
+    "developer_name": "FT"
+   }
+  },
+  {
+   "id": 19722729,
+   "league_id": 501,
+   "name": "Rangers vs Dundee United",
+   "starting_at": "2026-12-02 19:45:00",
+   "placeholder": false,
+   "participants": [
+    {
+     "id": 282,
+     "name": "Dundee United",
+     "meta": {
+      "location": "away"
+     }
+    },
+    {
+     "id": 62,
+     "name": "Rangers",
+     "meta": {
+      "location": "home"
+     }
+    }
+   ],
+   "venue": {
+    "name": "Ibrox Stadium"
+   },
+   "scores": [
+    {
+     "description": "CURRENT",
+     "score": {
+      "participant": "home",
+      "goals": 3
+     }
+    },
+    {
+     "description": "CURRENT",
+     "score": {
+      "participant": "away",
+      "goals": 0
+     }
+    }
+   ],
+   "state": {
+    "developer_name": "FT"
+   }
+  },
+  {
+   "id": 19722733,
+   "league_id": 501,
+   "name": "Dundee vs Celtic",
+   "starting_at": "2026-12-02 19:45:00",
+   "placeholder": false,
+   "participants": [
+    {
+     "id": 53,
+     "name": "Celtic",
+     "meta": {
+      "location": "away"
+     }
+    },
+    {
+     "id": 284,
+     "name": "Dundee",
+     "meta": {
+      "location": "home"
+     }
+    }
+   ],
+   "venue": {
+    "name": "Kilmac Stadium at Dens Park"
+   },
+   "scores": [
+    {
+     "description": "CURRENT",
+     "score": {
+      "participant": "away",
+      "goals": 3
+     }
+    },
+    {
+     "description": "CURRENT",
+     "score": {
+      "participant": "home",
+      "goals": 1
+     }
+    }
+   ],
+   "state": {
+    "developer_name": "FT"
+   }
+  },
+  {
+   "id": 19722726,
+   "league_id": 501,
+   "name": "Celtic vs St. Johnstone",
+   "starting_at": "2026-12-05 15:00:00",
+   "placeholder": false,
+   "participants": [
+    {
+     "id": 734,
+     "name": "St. Johnstone",
+     "meta": {
+      "location": "away"
+     }
+    },
+    {
+     "id": 53,
+     "name": "Celtic",
+     "meta": {
+      "location": "home"
+     }
+    }
+   ],
+   "venue": {
+    "name": "Celtic Park"
+   },
+   "scores": [],
+   "state": {
+    "developer_name": "NS"
+   }
+  },
+  {
+   "id": 19722723,
+   "league_id": 501,
+   "name": "Motherwell vs Kilmarnock",
+   "starting_at": "2026-12-05 15:00:00",
+   "placeholder": false,
+   "participants": [
+    {
+     "id": 180,
+     "name": "Kilmarnock",
+     "meta": {
+      "location": "away"
+     }
+    },
+    {
+     "id": 309,
+     "name": "Motherwell",
+     "meta": {
+      "location": "home"
+     }
+    }
+   ],
+   "venue": {
+    "name": "Fir Park"
+   },
+   "scores": [],
+   "state": {
+    "developer_name": "NS"
+   }
+  },
+  {
+   "id": 19722724,
+   "league_id": 501,
+   "name": "Hibernian vs Rangers",
+   "starting_at": "2026-12-07 20:00:00",
+   "placeholder": false,
+   "participants": [
+    {
+     "id": 62,
+     "name": "Rangers",
+     "meta": {
+      "location": "away"
+     }
+    },
+    {
+     "id": 66,
+     "name": "Hibernian",
+     "meta": {
+      "location": "home"
+     }
+    }
+   ],
+   "venue": {
+    "name": "Easter Road Stadium"
+   },
+   "scores": [],
+   "state": {
+    "developer_name": "NS"
+   }
+  },
+  {
+   "id": 19722713,
+   "league_id": 501,
+   "name": "Hibernian vs St. Johnstone",
+   "starting_at": "2026-12-19 15:00:00",
+   "placeholder": false,
+   "participants": [
+    {
+     "id": 734,
+     "name": "St. Johnstone",
+     "meta": {
+      "location": "away"
+     }
+    },
+    {
+     "id": 66,
+     "name": "Hibernian",
+     "meta": {
+      "location": "home"
+     }
+    }
+   ],
+   "venue": {
+    "name": "Easter Road Stadium"
+   },
+   "scores": [],
+   "state": {
+    "developer_name": "NS"
+   }
+  },
+  {
+   "id": 19722715,
+   "league_id": 501,
+   "name": "Aberdeen vs Celtic",
+   "starting_at": "2026-12-20 12:00:00",
+   "placeholder": false,
+   "participants": [
+    {
+     "id": 53,
+     "name": "Celtic",
+     "meta": {
+      "location": "away"
+     }
+    },
+    {
+     "id": 273,
+     "name": "Aberdeen",
+     "meta": {
+      "location": "home"
+     }
+    }
+   ],
+   "venue": {
+    "name": "Pittodrie Stadium"
+   },
+   "scores": [],
+   "state": {
+    "developer_name": "NS"
+   }
+  },
+  {
+   "id": 19722711,
+   "league_id": 501,
+   "name": "Rangers vs Hearts",
+   "starting_at": "2026-12-20 14:30:00",
+   "placeholder": false,
+   "participants": [
+    {
+     "id": 314,
+     "name": "Hearts",
+     "meta": {
+      "location": "away"
+     }
+    },
+    {
+     "id": 62,
+     "name": "Rangers",
+     "meta": {
+      "location": "home"
+     }
+    }
+   ],
+   "venue": {
+    "name": "Ibrox Stadium"
+   },
+   "scores": [],
+   "state": {
+    "developer_name": "NS"
+   }
+  },
+  {
+   "id": 19722709,
+   "league_id": 501,
+   "name": "Celtic vs Motherwell",
+   "starting_at": "2026-12-26 15:00:00",
+   "placeholder": false,
+   "participants": [
+    {
+     "id": 309,
+     "name": "Motherwell",
+     "meta": {
+      "location": "away"
+     }
+    },
+    {
+     "id": 53,
+     "name": "Celtic",
+     "meta": {
+      "location": "home"
+     }
+    }
+   ],
+   "venue": {
+    "name": "Celtic Park"
+   },
+   "scores": [],
+   "state": {
+    "developer_name": "NS"
+   }
+  },
+  {
+   "id": 19722705,
+   "league_id": 501,
+   "name": "Kilmarnock vs Rangers",
+   "starting_at": "2026-12-26 17:45:00",
+   "placeholder": false,
+   "participants": [
+    {
+     "id": 62,
+     "name": "Rangers",
+     "meta": {
+      "location": "away"
+     }
+    },
+    {
+     "id": 180,
+     "name": "Kilmarnock",
+     "meta": {
+      "location": "home"
+     }
+    }
+   ],
+   "venue": {
+    "name": "Rugby Park"
+   },
+   "scores": [],
+   "state": {
+    "developer_name": "NS"
+   }
+  },
+  {
+   "id": 19722699,
+   "league_id": 501,
+   "name": "Rangers vs Dundee",
+   "starting_at": "2026-12-30 19:45:00",
+   "placeholder": false,
+   "participants": [
+    {
+     "id": 284,
+     "name": "Dundee",
+     "meta": {
+      "location": "away"
+     }
+    },
+    {
+     "id": 62,
+     "name": "Rangers",
+     "meta": {
+      "location": "home"
+     }
+    }
+   ],
+   "venue": {
+    "name": "Ibrox Stadium"
+   },
+   "scores": [],
+   "state": {
+    "developer_name": "NS"
+   }
+  },
+  {
+   "id": 19722702,
+   "league_id": 501,
+   "name": "Dundee United vs Celtic",
+   "starting_at": "2026-12-30 19:45:00",
+   "placeholder": false,
+   "participants": [
+    {
+     "id": 53,
+     "name": "Celtic",
+     "meta": {
+      "location": "away"
+     }
+    },
+    {
+     "id": 282,
+     "name": "Dundee United",
+     "meta": {
+      "location": "home"
+     }
+    }
+   ],
+   "venue": {
+    "name": "Tannadice Park"
+   },
+   "scores": [],
+   "state": {
+    "developer_name": "NS"
+   }
+  },
+  {
+   "id": 19722693,
+   "league_id": 501,
+   "name": "Rangers vs Celtic",
+   "starting_at": "2027-01-03 12:00:00",
+   "placeholder": false,
+   "participants": [
+    {
+     "id": 53,
+     "name": "Celtic",
+     "meta": {
+      "location": "away"
+     }
+    },
+    {
+     "id": 62,
+     "name": "Rangers",
+     "meta": {
+      "location": "home"
+     }
+    }
+   ],
+   "venue": {
+    "name": "Ibrox Stadium"
+   },
+   "scores": [],
+   "state": {
+    "developer_name": "NS"
+   }
+  },
+  {
+   "id": 19722690,
+   "league_id": 501,
+   "name": "Celtic vs Dundee",
+   "starting_at": "2027-01-09 15:00:00",
+   "placeholder": false,
+   "participants": [
+    {
+     "id": 284,
+     "name": "Dundee",
+     "meta": {
+      "location": "away"
+     }
+    },
+    {
+     "id": 53,
+     "name": "Celtic",
+     "meta": {
+      "location": "home"
+     }
+    }
+   ],
+   "venue": {
+    "name": "Celtic Park"
+   },
+   "scores": [],
+   "state": {
+    "developer_name": "NS"
+   }
+  },
+  {
+   "id": 19722689,
+   "league_id": 501,
+   "name": "Dundee United vs Rangers",
+   "starting_at": "2027-01-09 17:30:00",
+   "placeholder": false,
+   "participants": [
+    {
+     "id": 62,
+     "name": "Rangers",
+     "meta": {
+      "location": "away"
+     }
+    },
+    {
+     "id": 282,
+     "name": "Dundee United",
+     "meta": {
+      "location": "home"
+     }
+    }
+   ],
+   "venue": {
+    "name": "Tannadice Park"
+   },
+   "scores": [],
+   "state": {
+    "developer_name": "NS"
+   }
+  },
+  {
+   "id": 19722721,
+   "league_id": 501,
+   "name": "Celtic vs Hibernian",
+   "starting_at": "2027-01-13 19:45:00",
+   "placeholder": false,
+   "participants": [
+    {
+     "id": 66,
+     "name": "Hibernian",
+     "meta": {
+      "location": "away"
+     }
+    },
+    {
+     "id": 53,
+     "name": "Celtic",
+     "meta": {
+      "location": "home"
+     }
+    }
+   ],
+   "venue": {
+    "name": "Celtic Park"
+   },
+   "scores": [],
+   "state": {
+    "developer_name": "NS"
+   }
+  },
+  {
+   "id": 19722716,
+   "league_id": 501,
+   "name": "St. Johnstone vs Rangers",
+   "starting_at": "2027-01-13 20:00:00",
+   "placeholder": false,
+   "participants": [
+    {
+     "id": 62,
+     "name": "Rangers",
+     "meta": {
+      "location": "away"
+     }
+    },
+    {
+     "id": 734,
+     "name": "St. Johnstone",
+     "meta": {
+      "location": "home"
+     }
+    }
+   ],
+   "venue": {
+    "name": "McDiarmid Park"
+   },
+   "scores": [],
+   "state": {
+    "developer_name": "NS"
+   }
+  },
+  {
+   "id": 19722681,
+   "league_id": 501,
+   "name": "Rangers vs St. Johnstone",
+   "starting_at": "2027-01-23 15:00:00",
+   "placeholder": false,
+   "participants": [
+    {
+     "id": 734,
+     "name": "St. Johnstone",
+     "meta": {
+      "location": "away"
+     }
+    },
+    {
+     "id": 62,
+     "name": "Rangers",
+     "meta": {
+      "location": "home"
+     }
+    }
+   ],
+   "venue": {
+    "name": "Ibrox Stadium"
+   },
+   "scores": [],
+   "state": {
+    "developer_name": "NS"
+   }
+  },
+  {
+   "id": 19722680,
+   "league_id": 501,
+   "name": "St. Mirren vs Celtic",
+   "starting_at": "2027-01-24 15:00:00",
+   "placeholder": false,
+   "participants": [
+    {
+     "id": 53,
+     "name": "Celtic",
+     "meta": {
+      "location": "away"
+     }
+    },
+    {
+     "id": 496,
+     "name": "St. Mirren",
+     "meta": {
+      "location": "home"
+     }
+    }
+   ],
+   "venue": {
+    "name": "The Smisa Stadium"
+   },
+   "scores": [],
+   "state": {
+    "developer_name": "NS"
+   }
+  },
+  {
+   "id": 19722679,
+   "league_id": 501,
+   "name": "Aberdeen vs Rangers",
+   "starting_at": "2027-01-29 20:00:00",
+   "placeholder": false,
+   "participants": [
+    {
+     "id": 62,
+     "name": "Rangers",
+     "meta": {
+      "location": "away"
+     }
+    },
+    {
+     "id": 273,
+     "name": "Aberdeen",
+     "meta": {
+      "location": "home"
+     }
+    }
+   ],
+   "venue": {
+    "name": "Pittodrie Stadium"
+   },
+   "scores": [],
+   "state": {
+    "developer_name": "NS"
+   }
+  },
+  {
+   "id": 19722676,
+   "league_id": 501,
+   "name": "Hearts vs St. Mirren",
+   "starting_at": "2027-01-30 17:45:00",
+   "placeholder": false,
+   "participants": [
+    {
+     "id": 496,
+     "name": "St. Mirren",
+     "meta": {
+      "location": "away"
+     }
+    },
+    {
+     "id": 314,
+     "name": "Hearts",
+     "meta": {
+      "location": "home"
+     }
+    }
+   ],
+   "venue": {
+    "name": "Tynecastle Park"
+   },
+   "scores": [],
+   "state": {
+    "developer_name": "NS"
+   }
+  },
+  {
+   "id": 19722678,
+   "league_id": 501,
+   "name": "Celtic vs Falkirk",
+   "starting_at": "2027-01-31 15:00:00",
+   "placeholder": false,
+   "participants": [
+    {
+     "id": 770,
+     "name": "Falkirk",
+     "meta": {
+      "location": "away"
+     }
+    },
+    {
+     "id": 53,
+     "name": "Celtic",
+     "meta": {
+      "location": "home"
+     }
+    }
+   ],
+   "venue": {
+    "name": "Celtic Park"
+   },
+   "scores": [],
+   "state": {
+    "developer_name": "NS"
+   }
+  }
+ ],
+ "pagination": {
+  "has_more": false
+ }
+}
