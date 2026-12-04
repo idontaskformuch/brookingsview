@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildArticleJsonLd, buildBreadcrumbJsonLd,
-  buildFaqJsonLd, buildSchoolClosureNewsArticleJsonLd, buildOrganizationJsonLd,
+  buildFaqJsonLd, buildSchoolClosureNewsArticleJsonLd, buildOrganizationJsonLd, buildWebSiteJsonLd,
 } from './article-jsonld';
 
 const SITE_NAME = 'Moreno Valley View';
@@ -172,6 +172,17 @@ describe('buildSchoolClosureNewsArticleJsonLd', () => {
       'Brookings View',
     );
     expect(result.headline).toBe('School closure notice');
+  });
+});
+
+describe('buildWebSiteJsonLd', () => {
+  // Glasgow's identity from site/src/lib/town-registry.mjs (siteName "Glasgow Loop", domain glasgowloop.co.uk).
+  it('names the site, points at its root and is published by the site', () => {
+    const result = buildWebSiteJsonLd({ siteName: 'Glasgow Loop', siteUrl: 'https://glasgowloop.co.uk' });
+    expect(result['@type']).toBe('WebSite');
+    expect(result.name).toBe('Glasgow Loop');
+    expect(result.url).toBe('https://glasgowloop.co.uk/');
+    expect(result.publisher).toEqual({ '@type': 'NewsMediaOrganization', name: 'Glasgow Loop', url: 'https://glasgowloop.co.uk' });
   });
 });
 

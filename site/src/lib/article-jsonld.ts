@@ -201,6 +201,20 @@ export function buildOrganizationJsonLd(
   };
 }
 
+/** WebSite with the site's own name (owner 4 dec 2026, ctr-from-impressions point 4): the name Google shows above a result ("Glasgow
+ *  Loop", not the domain). Emitted on the home page only, where Google reads it; `url` is the site root, `publisher` the same
+ *  NewsMediaOrganization the layout emits on every page. */
+export function buildWebSiteJsonLd(site: Pick<OrganizationSite, 'siteName' | 'siteUrl'>): Record<string, unknown> {
+  const url = new URL('/', site.siteUrl).href;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: site.siteName,
+    url,
+    publisher: { '@type': 'NewsMediaOrganization', name: site.siteName, url: site.siteUrl },
+  };
+}
+
 export function buildBreadcrumbJsonLd(trail: BreadcrumbEntry[], pageUrl: string): Record<string, unknown> {
   const origin = new URL(pageUrl).origin;
   return {
