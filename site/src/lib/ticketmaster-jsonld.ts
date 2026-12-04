@@ -104,7 +104,8 @@ export function buildTicketmasterListJsonLd(
   const events = items.flatMap((item) => {
     if (!item.occurs_at || new Date(item.occurs_at).getTime() > last) return [];
     const ld = buildTicketmasterEventJsonLd(item, pageUrl);
-    if (!ld) return [];
+    // An Event without a location is not eligible and reads as an error in Search Console: listed Events all have an address (owner 4 dec 2026).
+    if (!ld || !ld.location) return [];
     const { '@context': _context, ...event } = ld;
     return [event];
   });

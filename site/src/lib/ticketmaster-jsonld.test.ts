@@ -213,4 +213,12 @@ describe('buildTicketmasterListJsonLd (SPEC Fas 13a)', () => {
     const r = buildTicketmasterEventJsonLd({ ...shinedown, ticketmasterEvent: { ...shinedown.ticketmasterEvent, ticketUrl: '' } }, CANONICAL);
     expect(r?.url).toBe(CANONICAL);
   });
+
+  it('leaves out an Event without a location (owner 4 dec 2026: every listed Event has an address)', () => {
+    // The real Shimmy row with ONE field changed: no street address, so buildTicketmasterEventJsonLd gives no location.
+    const noAddress = { ...shimmy, ticketmasterEvent: { ...shimmy.ticketmasterEvent, venueAddress: null } };
+    const r = buildTicketmasterListJsonLd([shinedown, noAddress], CANONICAL, NOW) as any;
+    expect(r.itemListElement.map((x: any) => x.item.name)).toEqual(['Shinedown: Dance, Kid, Dance Act II']);
+    expect(buildTicketmasterListJsonLd([noAddress], CANONICAL, NOW)).toBeNull();
+  });
 });

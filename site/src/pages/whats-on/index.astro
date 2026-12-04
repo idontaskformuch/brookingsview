@@ -32,7 +32,6 @@ import { showDate } from '../../lib/whats-on-dates';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ShareButton from '../../components/ShareButton.astro';
 import { siteConfig } from '../../lib/site-config';
-import { placeLabel } from '../../lib/country-profile';
 import { getTicketmasterEventsForTown } from '../../lib/ticketmaster';
 import { rankTicketmasterEvents, splitMarquee, ticketmasterResolvableImage, dropEnded, collapseSeriesRows } from '../../lib/whats-on';
 import { getFacilities } from '../../lib/db';
@@ -43,6 +42,8 @@ import { buildClusterBreadcrumbTrail } from '../../lib/clusters';
 import { resolveImage } from '../../lib/images';
 import { categoryImagesFor } from '../../config/category-images';
 import { resolvePageMeta } from '../../lib/page-meta';
+import { whatsOnTitle, whatsOnDescription, topVenues } from '../../lib/evening-meta';
+import { localDayNumber } from '../../lib/local-day';
 
 if (!siteConfig.hasWhatsOn) {
   return Astro.redirect('/', 302);
@@ -127,6 +128,14 @@ const canonicalUrl = new URL('/whats-on/', Astro.site ?? siteConfig.siteUrl).hre
 const breadcrumbTrail: BreadcrumbEntry[] = buildClusterBreadcrumbTrail('whats-on', siteConfig, { label: "What's On", href: canonicalUrl });
 const radiusMiles = siteConfig.ticketmaster?.radiusMiles;
 const pageMeta = resolvePageMeta('whats-on', siteConfig);
+// "Events in <town>" + month and year, the most-listed venues of the shown rows, no count (lib/evening-meta.ts, owner 4 dec 2026).
+const shownItems = [...marqueeWithImages.map(({ entry }) => entry.primary), ...alsoOnRows.map((r) => r.primary)];
+const buildDay = localDayNumber(buildNow, siteConfig.timezone);
+const title = whatsOnTitle(siteConfig.cityName, buildDay, siteConfig.siteName);
+const description = whatsOnDescription(siteConfig.cityName, buildDay, siteConfig.country === 'gb' ? 'gb' : 'us',
+  // venues in the town itself only (the source's own venue city): a regional arena is never named as the town's
+  topVenues(shownItems.filter((i) => i.ticketmasterEvent.venueCity?.trim().toLowerCase() === siteConfig.cityName.toLowerCase())
+    .map((i) => ({ venue: i.ticketmasterEvent.venueName, group: null })), 3), radiusMiles ?? 75);
 // One Event per card the page shows in the next 14 days, in page order (a collapsed run is its next date, as the card says).
 const eventsJsonLd = buildTicketmasterListJsonLd(
   [...marqueeWithImages.map(({ entry }) => entry.primary), ...alsoOnRows.map((r) => r.primary)], canonicalUrl, buildNow);
@@ -147,8 +156,8 @@ const eventsJsonLd = buildTicketmasterListJsonLd(
 //           tell Events and What's On apart" -- only one goes in primary nav
 //           per town, this line points to whichever one doesn't.
 ---
-<BaseLayout title={pageMeta.title} ogSlug="section-whats-on"
-  description={`Concerts, theater and touring shows within ${radiusMiles ?? 75} miles of ${placeLabel(siteConfig)} — with real distance shown, never a hidden away-game.`}
+<BaseLayout title={title} ogSlug="section-whats-on"
+  description={description}
   accentColor={SECTION_THEME.events.accent}>
   <div slot="band" class="wo-band">
     <Breadcrumbs trail={breadcrumbTrail} />
