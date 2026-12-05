@@ -1,0 +1,272 @@
+{
+  "_note": "Written by scripts/refresh_school_calendar.py, never by hand. Deterministic parsing only (sdstate.edu is llm_excluded).",
+  "townId": "brookings_sd",
+  "checkedOn": "2026-12-05",
+  "district": {
+    "name": "Brookings School District 05-1",
+    "source": {
+      "name": "Brookings School District 05-1: District Calendar",
+      "url": "https://www.brookings.k12.sd.us/page/district-calendar"
+    },
+    "events": [
+      {
+        "id": 39356451,
+        "title": "Noon Dismissal - Hosting the Bell Debate",
+        "kind": "early_dismissal",
+        "start": "2026-12-18",
+        "end": "2026-12-18",
+        "allDay": false,
+        "startTime": "12:00",
+        "endTime": "16:00"
+      },
+      {
+        "id": 39356460,
+        "title": "End of 2nd Quarter - Noon Dismissal",
+        "kind": "early_dismissal",
+        "start": "2026-12-22",
+        "end": "2026-12-22",
+        "allDay": false,
+        "startTime": "12:00",
+        "endTime": "16:00"
+      },
+      {
+        "id": 39356468,
+        "title": "No School - Winter Break",
+        "kind": "no_school",
+        "start": "2026-12-23",
+        "end": "2027-01-04",
+        "allDay": true
+      },
+      {
+        "id": 39356469,
+        "title": "Teacher Work Day",
+        "kind": "date",
+        "start": "2027-01-04",
+        "end": "2027-01-04",
+        "allDay": true
+      },
+      {
+        "id": 39356474,
+        "title": "No School - Martin Luther King Jr. Day",
+        "kind": "no_school",
+        "start": "2027-01-18",
+        "end": "2027-01-18",
+        "allDay": true
+      },
+      {
+        "id": 39356496,
+        "title": "ECE-5th Grade Evening Parent/Teacher Conferences",
+        "kind": "date",
+        "start": "2027-02-09",
+        "end": "2027-02-09",
+        "allDay": false,
+        "startTime": "16:00",
+        "endTime": "19:30"
+      },
+      {
+        "id": 39356506,
+        "title": "ECE-5th Grade Evening Parent/Teacher Conferences",
+        "kind": "date",
+        "start": "2027-02-11",
+        "end": "2027-02-11",
+        "allDay": false,
+        "startTime": "16:00",
+        "endTime": "19:30"
+      },
+      {
+        "id": 39356515,
+        "title": "No School (ECE-5th Grade) - Comp. Day for Evening Conferences",
+        "kind": "no_school",
+        "start": "2027-02-12",
+        "end": "2027-02-12",
+        "allDay": true
+      },
+      {
+        "id": 39356519,
+        "title": "No School - Presidents' Day",
+        "kind": "no_school",
+        "start": "2027-02-15",
+        "end": "2027-02-15",
+        "allDay": true
+      },
+      {
+        "id": 39356531,
+        "title": "End of 3rd Quarter",
+        "kind": "date",
+        "start": "2027-03-12",
+        "end": "2027-03-12",
+        "allDay": true
+      },
+      {
+        "id": 39356542,
+        "title": "No School - March Spring Break",
+        "kind": "no_school",
+        "start": "2027-03-26",
+        "end": "2027-03-29",
+        "allDay": true
+      },
+      {
+        "id": 39356549,
+        "title": "No School - April Spring Break",
+        "kind": "no_school",
+        "start": "2027-04-15",
+        "end": "2027-04-16",
+        "allDay": true
+      },
+      {
+        "id": 39356554,
+        "title": "High School Graduation - 2:00 PM",
+        "kind": "date",
+        "start": "2027-05-16",
+        "end": "2027-05-16",
+        "allDay": true
+      },
+      {
+        "id": 39356558,
+        "title": "Last Day of School - Noon Dismissal",
+        "kind": "early_dismissal",
+        "start": "2027-05-19",
+        "end": "2027-05-19",
+        "allDay": false,
+        "startTime": "08:00",
+        "endTime": "12:00"
+      },
+      {
+        "id": 39356561,
+        "title": "Staff Development",
+        "kind": "date",
+        "start": "2027-05-20",
+        "end": "2027-05-21",
+        "allDay": true
+      }
+    ]
+  },
+  "university": {
+    "name": "South Dakota State University",
+    "source": {
+      "name": "South Dakota State University: Academic Calendar",
+      "url": "https://www.sdstate.edu/academics/academic-calendar"
+    },
+    "dates": [
+      {
+        "term": "2026 Fall Term",
+        "text": "Start date/instruction begins",
+        "kind": "start",
+        "start": "2026-08-24",
+        "end": "2026-08-24"
+      },
+      {
+        "term": "2026 Fall Term",
+        "text": "Labor Day holiday",
+        "kind": "no_classes",
+        "start": "2026-09-07",
+        "end": "2026-09-07"
+      },
+      {
+        "term": "2026 Fall Term",
+        "text": "Native American Day holiday",
+        "kind": "no_classes",
+        "start": "2026-10-12",
+        "end": "2026-10-12"
+      },
+      {
+        "term": "2026 Fall Term",
+        "text": "Veterans’ Day holiday",
+        "kind": "no_classes",
+        "start": "2026-11-11",
+        "end": "2026-11-11"
+      },
+      {
+        "term": "2026 Fall Term",
+        "text": "Thanksgiving recess",
+        "kind": "no_classes",
+        "start": "2026-11-25",
+        "end": "2026-11-29"
+      },
+      {
+        "term": "2026 Fall Term",
+        "text": "No classes; final exam preparation",
+        "kind": "no_classes",
+        "start": "2026-12-09",
+        "end": "2026-12-09"
+      },
+      {
+        "term": "2026 Fall Term",
+        "text": "Final exams",
+        "kind": "finals",
+        "start": "2026-12-10",
+        "end": "2026-12-16"
+      },
+      {
+        "term": "2027 Spring Term",
+        "text": "Start date/instruction begins",
+        "kind": "start",
+        "start": "2027-01-11",
+        "end": "2027-01-11"
+      },
+      {
+        "term": "2027 Spring Term",
+        "text": "Martin Luther King Day holiday",
+        "kind": "no_classes",
+        "start": "2027-01-18",
+        "end": "2027-01-18"
+      },
+      {
+        "term": "2027 Spring Term",
+        "text": "Presidents’ Day holiday",
+        "kind": "no_classes",
+        "start": "2027-02-15",
+        "end": "2027-02-15"
+      },
+      {
+        "term": "2027 Spring Term",
+        "text": "Spring break",
+        "kind": "no_classes",
+        "start": "2027-03-15",
+        "end": "2027-03-19"
+      },
+      {
+        "term": "2027 Spring Term",
+        "text": "Easter recess",
+        "kind": "no_classes",
+        "start": "2027-03-26",
+        "end": "2027-03-28"
+      },
+      {
+        "term": "2027 Spring Term",
+        "text": "Final exams",
+        "kind": "finals",
+        "start": "2027-05-03",
+        "end": "2027-05-07"
+      },
+      {
+        "term": "2027 Spring Term",
+        "text": "Commencement",
+        "kind": "commencement",
+        "start": "2027-05-08",
+        "end": "2027-05-08"
+      },
+      {
+        "term": "2027 Summer Term",
+        "text": "Memorial Day holiday",
+        "kind": "no_classes",
+        "start": "2027-05-31",
+        "end": "2027-05-31"
+      },
+      {
+        "term": "2027 Summer Term",
+        "text": "Juneteenth holiday",
+        "kind": "no_classes",
+        "start": "2027-06-18",
+        "end": "2027-06-18"
+      },
+      {
+        "term": "2027 Summer Term",
+        "text": "Independence Day holiday",
+        "kind": "no_classes",
+        "start": "2027-07-05",
+        "end": "2027-07-05"
+      }
+    ]
+  }
+}

@@ -13,7 +13,7 @@ const BROOKINGS_NAV: NavConfig = {
   groups: {
     Now: ['today', 'events', 'whatson', 'thisweek', 'weather', 'vote'],
     Campus: ['gameday', 'university', 'jacks'],
-    City: ['cityhall', 'closures', 'facilities', 'holidays'],
+    City: ['cityhall', 'closures', 'schoolcal', 'facilities', 'holidays'],
     More: ['play', 'farm'],
   },
 };
@@ -21,7 +21,7 @@ const BROOKINGS_NAV: NavConfig = {
 describe('registry == the old nav array plus Holidays (footer links must not change: the footer lists its hrefs by hand)', () => {
   const hrefs = (c: NavGate) => enabledSections(c).map((s) => s.href);
   it('Brookings', () => expect(hrefs(BROOKINGS)).toEqual(['/today/', '/this-week/', '/events/', '/whats-on/', '/game-day/', '/university/', '/jackrabbits/', '/play/',
-    '/city-hall/', '/closures/', '/facilities/', '/farm-report/', '/weather/', '/holidays/', '/vote/'])); // no traffic source, no /traffic/ (owner 2026-11-07)
+    '/city-hall/', '/closures/', '/facilities/', '/farm-report/', '/weather/', '/holidays/', '/school-calendar/', '/vote/'])); // no traffic source, no /traffic/ (owner 2026-11-07); /school-calendar/ owner 2026-12-05 p2b
   it('Moreno Valley', () => expect(hrefs(MORENO)).toEqual(['/today/', '/this-week/', '/events/', '/whats-on/', '/burro-bonanza/', '/city-hall/', '/closures/',
     '/facilities/', '/month/', '/sports/', '/workplace-watch/', '/traffic/', '/weather/', '/holidays/', '/vote/']));
   it('Broomfield', () => expect(hrefs(BROOMFIELD)).toEqual(['/today/', '/this-week/', '/events/', '/whats-on/', '/city-hall/', '/facilities/',

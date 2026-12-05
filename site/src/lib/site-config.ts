@@ -475,11 +475,11 @@ const CITIES: Record<string, SiteConfig> = {
     nav: {
       tabs: ['today', 'events', 'gameday'],
       // Desktop row after the tabs (Fas 2): SDSU sports high (owner 2026-11-19).
-      desktop: ['jacks', 'university', 'cityhall', 'whatson', 'weather', 'facilities', 'closures', 'thisweek', 'holidays', 'farm', 'play'],
+      desktop: ['jacks', 'university', 'cityhall', 'whatson', 'weather', 'facilities', 'closures', 'schoolcal', 'thisweek', 'holidays', 'farm', 'play'],
       groups: {
         Now: ['today', 'events', 'whatson', 'thisweek', 'weather'],
         Campus: ['gameday', 'university', 'jacks'],
-        City: ['cityhall', 'closures', 'facilities', 'holidays'],
+        City: ['cityhall', 'closures', 'schoolcal', 'facilities', 'holidays'],
         More: ['play', 'farm'],
       },
     },
