@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aroundGigRows, gigRows, gigsBuilt, GIGS_AROUND_MILES, GIGS_MIN, GIGS_MIN_IN_TOWN, GIGS_DAYS } from './gigs';
+import { aroundGigRows, gigRows, gigsBuilt, GIGS_TOWNS, GIGS_AROUND_MILES, GIGS_MIN, GIGS_MIN_IN_TOWN, GIGS_DAYS } from './gigs';
 import type { EveningEntry } from './evening-items';
 
 /** Real rows from Glasgow's /tonight/ build of 2026-12-04 (ids as the page's data-id). The ONE changed field per row is marked. */
@@ -59,8 +59,13 @@ describe('gigsBuilt (owner 4 dec p4: at least 10 in town + Around AND at least 5
     expect(gigsBuilt({ ...glasgow }, 0, 8)).toBe(false);
     expect(gigsBuilt({ ...glasgow }, 7, 0)).toBe(false);
   });
+  it('Broomfield on (owner 5 dec p3): the 4 dec build count 5 in town + 80 Around passes', () => {
+    expect(GIGS_TOWNS.has('broomfield_co')).toBe(true);
+    expect(gigsBuilt({ townId: 'broomfield_co', eveningLayer: { mode: 'threshold', maxMiles: 20, includeTicketmasterSports: true } }, 5, 80)).toBe(true);
+  });
   it('never for a town outside GIGS_TOWNS or without an evening layer, whatever the count', () => {
-    expect(gigsBuilt({ townId: 'broomfield_co', eveningLayer: { mode: 'threshold', maxMiles: 20, includeTicketmasterSports: true } }, 50, 50)).toBe(false);
+    expect(gigsBuilt({ townId: 'brookings_sd', eveningLayer: { mode: 'threshold', maxMiles: 20, includeTicketmasterSports: true } }, 50, 50)).toBe(false);
+    expect(gigsBuilt({ townId: 'moreno_valley_ca', eveningLayer: { mode: 'threshold', maxMiles: 20, includeTicketmasterSports: true } }, 50, 50)).toBe(false);
     expect(gigsBuilt({ townId: 'glasgow', eveningLayer: undefined }, 50, 50)).toBe(false);
   });
 });

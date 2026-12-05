@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   dayRange, monthYear, tonightTitle, tonightDescription, weekendTitle, weekendDescription, whatsOnTitle, whatsOnDescription, topVenues,
-  gigsTitle, gigsDescription, thisWeekTitle, eveningLinks, gigsLinkLabel, inTownRows, EVENING_TITLE_MAX,
+  gigsTitle, gigsHeading, gigsDescription, thisWeekTitle, eveningLinks, gigsLinkLabel, inTownRows, EVENING_TITLE_MAX,
 } from './evening-meta';
 import { DESCRIPTION_MAX } from './meta-description';
 import type { EveningGroup } from './evening-items';
@@ -127,13 +127,16 @@ describe('front-page links (ctr point 5)', () => {
     ]);
     expect(eveningLinks('Broomfield', 'us', { evening: true, gigs: false }).map((l) => l.href)).toEqual(['/tonight/', '/this-weekend/']);
     expect(eveningLinks('Brookings', 'us', { evening: false, gigs: false })).toEqual([]);
-    expect(gigsLinkLabel('Moreno Valley', 'us')).toBe('live music in Moreno Valley');
+    expect(gigsLinkLabel('Broomfield', 'us')).toBe('gigs in Broomfield & nearby');
   });
 });
 
 describe('/gigs/', () => {
   it('title and description within the limits, venues from the Live music rows only', () => {
     expect(gigsTitle('Glasgow', 'gb', 'Glasgow Loop').length).toBeLessThanOrEqual(EVENING_TITLE_MAX);
+    // owner 5 dec p3
+    expect(gigsTitle('Broomfield', 'us', 'Broomfield View')).toBe('Gigs in Broomfield & nearby | Broomfield View');
+    expect(gigsHeading('Broomfield', 'us')).toBe('Gigs in Broomfield & nearby');
     const d = gigsDescription('Glasgow', 'gb', ROWS);
     expect(d.length).toBeLessThanOrEqual(DESCRIPTION_MAX);
     expect(d).toContain('O2 Academy Glasgow');

@@ -170,8 +170,8 @@ export function whatsOnDescription(city: string, day: number, country: MetaCount
 }
 
 // ---- internal links in the words people search for (owner 4 dec 2026, ctr point 5)
-/** "gigs in Glasgow" / "live music in Broomfield": the /gigs/ link text on /tonight/, /this-weekend/ and the front page. */
-export const gigsLinkLabel = (city: string, country: MetaCountry): string => (country === 'gb' ? `gigs in ${city}` : `live music in ${city}`);
+/** "gigs in Glasgow" / "gigs in Broomfield & nearby": the /gigs/ link text on /tonight/, /this-weekend/ and the front page. */
+export const gigsLinkLabel = (city: string, country: MetaCountry): string => (country === 'gb' ? `gigs in ${city}` : `gigs in ${city} & nearby`);
 
 /** The front page's links under "Tonight & this weekend": /tonight/ and /this-weekend/ where the evening layer is live (mode 'threshold'),
  *  /gigs/ where it is built. */
@@ -187,7 +187,10 @@ export function eveningLinks(city: string, country: MetaCountry, o: { evening: b
 export const gigsTitle = (city: string, country: MetaCountry, siteName: string): string =>
   fitTitle(country === 'gb'
     ? [`Gigs in ${city}: live music tonight, this weekend & soon`, `Gigs in ${city}: live music this week`, `Gigs in ${city}`]
-    : [`Live music in ${city}: concerts tonight & this weekend`, `Live music in ${city}`], siteName);
+    : [gigsHeading(city, country)], siteName);
+
+/** The page's own name (h1, breadcrumb, link). US: "Gigs in Broomfield & nearby" (owner 5 dec p3; the page lists Around under "Nearby"). */
+export const gigsHeading = (city: string, country: MetaCountry): string => (country === 'gb' ? `Gigs in ${city}` : `Gigs in ${city} & nearby`);
 
 export function gigsDescription(city: string, country: MetaCountry, rows: Row[]): string {
   const venues = topVenues(rows, 4, ['Live music']);

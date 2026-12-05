@@ -15,7 +15,7 @@ import { siteConfig } from '../lib/site-config';
 import { countryProfile } from '../lib/country-profile';
 import { loadEveningData } from '../lib/evening-load';
 import { GIGS_AROUND_MILES, GIGS_DAYS } from '../lib/gigs';
-import { gigsTitle, gigsDescription, inTownRows } from '../lib/evening-meta';
+import { gigsTitle, gigsHeading, gigsDescription, inTownRows } from '../lib/evening-meta';
 import { eveningListJsonLd } from '../lib/evening-jsonld';
 import { weekendFriday } from '../lib/evening-weekend';
 import { localDayNumber } from '../lib/local-day';
@@ -54,7 +54,7 @@ const checked = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric'
 
 const title = gigsTitle(siteConfig.cityName, country, siteConfig.siteName);
 const description = gigsDescription(siteConfig.cityName, country, inTownRows(gigs, siteConfig.cityName));
-const h1 = country === 'gb' ? `Gigs in ${siteConfig.cityName}` : `Live music in ${siteConfig.cityName}`;
+const h1 = gigsHeading(siteConfig.cityName, country);
 const canonicalUrl = new URL('/gigs/', Astro.site ?? siteConfig.siteUrl).href;
 const breadcrumbTrail: BreadcrumbEntry[] = [{ label: 'Home', href: '/' }, { label: h1, href: canonicalUrl }];
 const eventList = eveningListJsonLd([...gigs, ...aroundGigs], {
