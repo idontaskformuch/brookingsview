@@ -175,12 +175,14 @@ describe('Glasgow /christmas/ data as approved 2026-11-04', () => {
     expect(green1Jan?.status === 'confirmed' && green1Jan.value).toBe('2pm–10pm');
   });
 
-  it("Glasgow Life's festive hours are a link only, never a time (still 2025/26 on 2026-11-14, owner)", () => {
-    for (const f of page.facts.filter((x) => x.source.url.includes('festive-opening-hours'))) {
-      expect(f.status).toBe('unconfirmed');
-      expect(f.status === 'unconfirmed' && f.lastYear).toBeUndefined();
-      expect(f.clarify).toBeUndefined();
-      expect('usual' in f && f.usual).toBeFalsy();
+  it("Glasgow Life's festive hours: 2026/27 times read 2026-12-05 (owner p2a), confirmed, never a 2025/26 value", () => {
+    // Until 2026-11-14 the pages still had 2025/26 and the rows were plain links; on 2026-12-05 they say "Friday 25 December".
+    const rows = page.facts.filter((x) => x.source.url.includes('festive-opening-hours'));
+    expect(rows.length).toBeGreaterThan(0);
+    for (const f of rows) {
+      expect(f.status).toBe('confirmed');
+      expect(f.checkedOn).toBe('2026-12-05');
+      expect('lastYear' in f).toBe(false);
     }
   });
 
@@ -216,7 +218,8 @@ describe('Glasgow meta', () => {
   });
   it('description merges the Winter Wonderland items, keeps the confirmed ScotRail row and names no pending row', () => {
     expect(meta.description).toBe(
-      'Winter Wonderland: St Enoch from 6 Nov, Glasgow Green from 20 Nov, closed 25 Dec · No ScotRail trains 25 Dec or 1 Jan. Checked 4 Nov – 14 Nov 2026.',
+      // Checked span ends 5 Dec since Glasgow Life's rows were read then (owner 2026-12-05 p2a).
+      'Winter Wonderland: St Enoch from 6 Nov, Glasgow Green from 20 Nov, closed 25 Dec · No ScotRail trains 25 Dec or 1 Jan. Checked 4 Nov – 5 Dec 2026.',
     );
     expect(meta.description.length).toBeLessThanOrEqual(DESCRIPTION_MAX);
     expect(meta.description.match(/Winter Wonderland/g)).toHaveLength(1);
