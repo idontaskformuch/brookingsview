@@ -53,12 +53,13 @@ def normalize_venue(raw: str | None) -> str | None:
     Owner 5 dec p4 (same as site/src/lib/db.ts normalizeVenue): "&" reads as
     "and", punctuation is dropped and a leading "The" too -- "The Oscar Larson
     Performing Arts Center" and "McCrory Gardens Education and Visitor
-    Center" (sdsu_events) match their places."""
+    Center" (sdsu_events) match their places. Owner 5 dec: a hyphen separates
+    words, so it becomes a space ("Valleys-The" -> "valleys the"), not nothing."""
     if not raw or not raw.strip():
         return None
     name_part = raw.split(",", 1)[0]
     name_part = _LABEL_PREFIX_RE.sub("", name_part)
-    normalized = name_part.lower().replace("&", " and ")
+    normalized = name_part.lower().replace("&", " and ").replace("-", " ")
     normalized = _PUNCT_RE.sub("", normalized)
     normalized = _WHITESPACE_RE.sub(" ", normalized).strip()
     normalized = normalized.removeprefix("the ")

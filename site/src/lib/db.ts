@@ -3186,13 +3186,16 @@ export function countdown(value: string | null, now: Date, timeZone: string): st
  *  tell two venue names apart -- sdsu_events writes "The Oscar Larson
  *  Performing Arts Center" (place: "Oscar Larson Performing Arts Center") and
  *  "McCrory Gardens Education and Visitor Center" (alias: "... Education &
- *  Visitor Center"). Both sides of every match go through this function. */
+ *  Visitor Center"). Both sides of every match go through this function.
+ *  Owner 5 dec: a hyphen separates words ("Valleys-The Inland Empire" ->
+ *  "valleys the inland empire"), so it becomes a space, not nothing. */
 export function normalizeVenue(raw: string | null | undefined): string | null {
   if (!raw || !raw.trim()) return null;
   const namePart = raw.split(',')[0].replace(/^[A-Z0-9 .'-]+:\s*/, '');
   const normalized = namePart
     .toLowerCase()
     .replace(/&/g, ' and ')
+    .replace(/-/g, ' ')
     .replace(/[^\p{L}\p{N}\s]/gu, '')
     .replace(/\s+/g, ' ')
     .trim()

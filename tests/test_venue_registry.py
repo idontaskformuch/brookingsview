@@ -54,12 +54,21 @@ def test_normalize_ignores_leading_the_ampersand_punctuation_and_case():
     assert normalize_venue("Holiday Market at the Ag Heritage Museum") == "holiday market at the ag heritage museum"
 
 
+def test_normalize_hyphen_becomes_space():
+    # Owner 5 dec. Real row: venue_review_queue id=439 (moreno_valley_ca), raw_examples
+    # "San Bernardino and Riverside County Valleys-The Inland Empire"; 735d61ad gave "...valleysthe inland empire".
+    assert (
+        normalize_venue("San Bernardino and Riverside County Valleys-The Inland Empire")
+        == "san bernardino and riverside county valleys the inland empire"
+    )
+
+
 def test_ts_twin_has_the_same_steps():
     # site/src/lib/db.ts normalizeVenue must stay the same algorithm (no cross-language module; see its docstring)
     from pathlib import Path
     ts = Path(__file__).resolve().parents[1].joinpath("site", "src", "lib", "db.ts").read_text(encoding="utf-8")
     body = ts.split("export function normalizeVenue", 1)[1].split("\n}", 1)[0]
-    for step in (".replace(/&/g, ' and ')", ".replace(/[^\\p{L}\\p{N}\\s]/gu, '')", ".replace(/^the /, '')"):
+    for step in (".replace(/&/g, ' and ')", ".replace(/-/g, ' ')", ".replace(/[^\\p{L}\\p{N}\\s]/gu, '')", ".replace(/^the /, '')"):
         assert step in body, step
 
 

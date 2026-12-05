@@ -871,6 +871,11 @@
       "severity": "soft",
       "born_from": "Owner 2026-12-05 p4: on Brookings' Christmas page sdsu_events' \"The Oscar Larson Performing Arts Center\" and \"McCrory Gardens Education and Visitor Center\" got no Event markup although places has \"Oscar Larson Performing Arts Center\" and the alias \"McCrory Gardens Education & Visitor Center\". Regression fixture: site/src/lib/christmas-us.test.ts (fails on the pre-fix normalizeVenue) + tests/test_venue_registry.py for the Python twin.",
       "what": "a venue name that differs from a place's name or alias only by a leading \"The\", \"&\" vs \"and\", punctuation or case does not resolve"
+    },
+    "venue.normalize-hyphen-space": {
+      "severity": "soft",
+      "born_from": "Owner 2026-12-05: the 735d61ad normalization glued hyphenated words together (venue_review_queue id=439 \"San Bernardino and Riverside County Valleys-The Inland Empire\" -> \"...valleysthe inland empire\"). Regression fixture: tests/test_venue_registry.py test_normalize_hyphen_becomes_space (fails on 735d61ad) + test_ts_twin_has_the_same_steps for site/src/lib/db.ts normalizeVenue.",
+      "what": "normalize_venue/normalizeVenue drops a hyphen instead of turning it into a space, so words on either side merge into one"
     }
   }
 }
