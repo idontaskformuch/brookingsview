@@ -35,6 +35,7 @@ import re
 # is a plausible shape from a different feed/town, so strip it defensively.
 _LABEL_PREFIX_RE = re.compile(r"^[A-Z0-9 .'\-]+:\s*")
 _WHITESPACE_RE = re.compile(r"\s+")
+_PUNCT_RE = re.compile(r"[^\w\s]|_")  # anything but a letter, digit or space (the TS twin: /[^\p{L}\p{N}\s]/gu)
 
 _VIRTUAL_KEYWORDS = (
     "virtual", "online event", "zoom", "webinar", "livestream", "webex",
@@ -47,12 +48,20 @@ def normalize_venue(raw: str | None) -> str | None:
     """The matchable identity of a raw venue string: lowercase, collapsed
     whitespace, any address tail after the first comma dropped (scraped
     LOCATION strings are "Name,Street, City, ST ZIP, USA" -- only the name
-    part is what a human-curated alias would ever list)."""
+    part is what a human-curated alias would ever list).
+
+    Owner 5 dec p4 (same as site/src/lib/db.ts normalizeVenue): "&" reads as
+    "and", punctuation is dropped and a leading "The" too -- "The Oscar Larson
+    Performing Arts Center" and "McCrory Gardens Education and Visitor
+    Center" (sdsu_events) match their places."""
     if not raw or not raw.strip():
         return None
     name_part = raw.split(",", 1)[0]
     name_part = _LABEL_PREFIX_RE.sub("", name_part)
-    normalized = _WHITESPACE_RE.sub(" ", name_part).strip().lower()
+    normalized = name_part.lower().replace("&", " and ")
+    normalized = _PUNCT_RE.sub("", normalized)
+    normalized = _WHITESPACE_RE.sub(" ", normalized).strip()
+    normalized = normalized.removeprefix("the ")
     return normalized or None
 
 

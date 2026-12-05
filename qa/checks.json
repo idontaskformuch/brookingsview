@@ -866,6 +866,11 @@
       "severity": "hard",
       "born_from": "Owner 2026-12-05 (2): the post-deploy signature check depended on data (data-signature-content, rendered only when the page's list had rows), so an empty traffic feed would turn a healthy Broomfield deploy red, and its alert bypassed alert_state. Now it reads the build marker <html data-town> on all four towns and alerts through alert_state. Regression fixture: tests/test_check_deployed_content.py::test_a_signature_page_without_data_rows_passes_on_the_build_marker (fails on the pre-fix check: no data-signature-content marker).",
       "what": "the post-deploy check goes red on a healthy deploy whose signature page has no data rows, or passes a page built for another town"
+    },
+    "venue.match-normalized-names": {
+      "severity": "soft",
+      "born_from": "Owner 2026-12-05 p4: on Brookings' Christmas page sdsu_events' \"The Oscar Larson Performing Arts Center\" and \"McCrory Gardens Education and Visitor Center\" got no Event markup although places has \"Oscar Larson Performing Arts Center\" and the alias \"McCrory Gardens Education & Visitor Center\". Regression fixture: site/src/lib/christmas-us.test.ts (fails on the pre-fix normalizeVenue) + tests/test_venue_registry.py for the Python twin.",
+      "what": "a venue name that differs from a place's name or alias only by a leading \"The\", \"&\" vs \"and\", punctuation or case does not resolve"
     }
   }
 }

@@ -3180,11 +3180,23 @@ export function countdown(value: string | null, now: Date, timeZone: string): st
  *  same tradeoff this codebase already makes for OUTLIER_PRICE_FLOOR (see
  *  ai_pipeline/home_sales_digest.py + home-sales.astro). Scraped LOCATION
  *  strings are "Name,Street, City, ST ZIP, USA" -- only the name part
- *  (before the first comma) is ever what a curated alias would list. */
+ *  (before the first comma) is ever what a curated alias would list.
+ *
+ *  Owner 5 dec p4: case, punctuation, "&" vs "and" and a leading "The" do not
+ *  tell two venue names apart -- sdsu_events writes "The Oscar Larson
+ *  Performing Arts Center" (place: "Oscar Larson Performing Arts Center") and
+ *  "McCrory Gardens Education and Visitor Center" (alias: "... Education &
+ *  Visitor Center"). Both sides of every match go through this function. */
 export function normalizeVenue(raw: string | null | undefined): string | null {
   if (!raw || !raw.trim()) return null;
   const namePart = raw.split(',')[0].replace(/^[A-Z0-9 .'-]+:\s*/, '');
-  const normalized = namePart.replace(/\s+/g, ' ').trim().toLowerCase();
+  const normalized = namePart
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^\p{L}\p{N}\s]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^the /, '');
   return normalized || null;
 }
 

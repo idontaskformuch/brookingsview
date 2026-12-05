@@ -42,6 +42,27 @@ def test_normalize_strips_label_prefix():
     assert normalize_venue("MAIN LIBRARY: Community Room, 25480 Alessandro Blvd") == "community room"
 
 
+def test_normalize_ignores_leading_the_ampersand_punctuation_and_case():
+    # Owner 5 dec p4. Real rows: sdsu_events location "The Oscar Larson Performing Arts Center" vs places
+    # oscar-larson-performing-arts-center "Oscar Larson Performing Arts Center"; sdsu_events "McCrory Gardens Education and
+    # Visitor Center" vs mccrory-gardens alias "McCrory Gardens Education & Visitor Center" (data/facilities/brookings_sd.json).
+    assert normalize_venue("The Oscar Larson Performing Arts Center") == normalize_venue("Oscar Larson Performing Arts Center")
+    assert normalize_venue("McCrory Gardens Education and Visitor Center") == normalize_venue("McCrory Gardens Education & Visitor Center")
+    # places briggs-library "Hilton M. Briggs Library": the dot is punctuation
+    assert normalize_venue("Hilton M. Briggs Library") == "hilton m briggs library"
+    # "the" inside a name stays
+    assert normalize_venue("Holiday Market at the Ag Heritage Museum") == "holiday market at the ag heritage museum"
+
+
+def test_ts_twin_has_the_same_steps():
+    # site/src/lib/db.ts normalizeVenue must stay the same algorithm (no cross-language module; see its docstring)
+    from pathlib import Path
+    ts = Path(__file__).resolve().parents[1].joinpath("site", "src", "lib", "db.ts").read_text(encoding="utf-8")
+    body = ts.split("export function normalizeVenue", 1)[1].split("\n}", 1)[0]
+    for step in (".replace(/&/g, ' and ')", ".replace(/[^\\p{L}\\p{N}\\s]/gu, '')", ".replace(/^the /, '')"):
+        assert step in body, step
+
+
 def test_resolve_matches_exact_alias():
     raw = "Main Library,25480 Alessandro Blvd, Moreno Valley, CA 92553, USA"
     assert resolve_venue(REGISTRY, raw) == MAIN_LIBRARY

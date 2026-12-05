@@ -162,8 +162,11 @@ describe('Event JSON-LD only for confirmed, timed events', () => {
     // public-library (alias "Brookings Public Library") and south-dakota-agricultural-heritage-museum (name) hit.
     expect(where).toContain('Merry & Bright Ornament Workshop | Brookings Public Library | 515 3rd St 57006');
     expect(where).toContain('Holiday Market at the Ag Heritage Museum | South Dakota Agricultural Heritage Museum | 977 11th Street 57007');
-    // "The Oscar Larson Performing Arts Center" and "McCrory Gardens Education and Visitor Center" are no exact name/alias: no markup.
-    expect(ld.some((x) => /Oscar Larson|McCrory/.test((x.location as { name: string }).name))).toBe(false);
+    // Owner 5 dec p4: the shared match ignores a leading "The", "&" vs "and", punctuation and case. sdsu_events' "The Oscar Larson
+    // Performing Arts Center" hits the place "Oscar Larson Performing Arts Center"; "McCrory Gardens Education and Visitor Center"
+    // hits the alias "McCrory Gardens Education & Visitor Center". Before the normalization: no markup for either.
+    expect(where.filter((w) => w.includes('| The Oscar Larson Performing Arts Center | 1601 University Blvd 57007')).length).toBeGreaterThan(0);
+    expect(where).toContain('Santa Visits McCrory Gardens | McCrory Gardens Education and Visitor Center | 631 22nd Ave 57007');
     // The organizer's own street is never replaced (parade, read from downtownbrookings.com).
     expect(where.find((w) => w.startsWith('Festival of Lights Parade |'))).toMatch(/\| 1321 6th Street 57006$/);
     // The same rows with the library's street_address removed (the one changed field): no verified address, no markup.
