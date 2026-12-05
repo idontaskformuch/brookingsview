@@ -76,7 +76,7 @@ from ai_pipeline import guardrails, meta_only, sport_event_overlap, structured_m
 from ai_pipeline.format_prompt import FormatResult, format_record, TEMPLATERS
 from scrapers.llm_gate import LlmGate
 from scrapers.alerts import send_alert
-from ai_pipeline.venue_registry import is_virtual, load_registry, normalize_venue, queue_for_review, resolve_venue
+from ai_pipeline.venue_registry import close_resolved_queue_rows, is_virtual, load_registry, normalize_venue, queue_for_review, resolve_venue
 from db.db import content_hash
 
 # A record discarded this many consecutive scheduled runs (both AI attempts
@@ -958,6 +958,8 @@ def publish_table(
     # of the grouping calls below (QA finding #3, 2026-10) so dedupe_cross_
     # source_events() can use it too, not just the JSON-LD step further down.
     venue_registry = load_registry(conn, town_id) if table == "events" else {}
+    for qid, key, slug in close_resolved_queue_rows(conn, town_id, venue_registry):
+        print(f"    VENUE-QUEUE closed id={qid} {key!r} -> {slug}")
 
     if table == "events":
         rows = group_event_slots(rows, tz)

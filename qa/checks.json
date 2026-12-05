@@ -876,6 +876,11 @@
       "severity": "soft",
       "born_from": "Owner 2026-12-05: the 735d61ad normalization glued hyphenated words together (venue_review_queue id=439 \"San Bernardino and Riverside County Valleys-The Inland Empire\" -> \"...valleysthe inland empire\"). Regression fixture: tests/test_venue_registry.py test_normalize_hyphen_becomes_space (fails on 735d61ad) + test_ts_twin_has_the_same_steps for site/src/lib/db.ts normalizeVenue.",
       "what": "normalize_venue/normalizeVenue drops a hyphen instead of turning it into a space, so words on either side merge into one"
+    },
+    "venue.queue-closes-resolving-rows": {
+      "severity": "soft",
+      "born_from": "Owner 2026-12-05: venue_review_queue kept 10 open rows that already matched a place (361, 479 after the normalization change; 359, 365, 369, 395, 410, 411, 414, 428 after aliases were added), closed by hand. Regression fixture: tests/test_venue_registry.py test_queue_rows_now_resolving_matches_old_and_new_keys, test_close_resolved_queue_rows_* and test_publish_table_closes_resolving_queue_rows (the function did not exist before).",
+      "what": "an open venue_review_queue row whose venue now matches a place (name or alias, under the current normalize_venue) is not closed by the next events publish run"
     }
   }
 }

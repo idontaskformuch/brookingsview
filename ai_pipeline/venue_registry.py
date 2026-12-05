@@ -128,6 +128,40 @@ def has_resolved_address(facility: dict | None) -> bool:
     return bool(facility and facility.get("street_address") and facility.get("postal_code"))
 
 
+def queue_rows_now_resolving(open_rows, registry: dict[str, dict]) -> list[tuple[int, str, str]]:
+    """(id, normalized_venue, place slug) for each open queue row whose key now
+    matches a place. The key is normalized again first: a row queued under an
+    older normalize_venue (e.g. "children’s museum of south dakota") still
+    matches. `open_rows` is an iterable of (id, normalized_venue)."""
+    hits = []
+    for qid, key in open_rows:
+        place = registry.get(normalize_venue(key) or "")
+        if place:
+            hits.append((qid, key, place["slug"]))
+    return hits
+
+
+def close_resolved_queue_rows(conn, town_id: str, registry: dict[str, dict]) -> list[tuple[int, str, str]]:
+    """Owner 5 dec: mark open venue_review_queue rows resolved once their venue
+    matches a place (an alias was added, or the normalization changed). Run
+    once per publish of the events table; returns the closed rows so the caller
+    can log them."""
+    if not registry:
+        return []
+    with conn.cursor() as cur:
+        cur.execute(
+            "SELECT id, normalized_venue FROM venue_review_queue WHERE town_id = %s AND NOT resolved ORDER BY id",
+            (town_id,),
+        )
+        hits = queue_rows_now_resolving(cur.fetchall(), registry)
+        if hits:
+            cur.execute(
+                "UPDATE venue_review_queue SET resolved = true WHERE id = ANY(%s) AND NOT resolved",
+                ([qid for qid, _, _ in hits],),
+            )
+    return hits
+
+
 def queue_for_review(conn, town_id: str, raw_venue: str) -> None:
     """Record an unresolved venue string for a human to triage, deduped by
     normalized form with a running occurrence count and up to 3 distinct raw

@@ -63,6 +63,84 @@ def test_normalize_hyphen_becomes_space():
     )
 
 
+# Owner 5 dec: the pipeline closes open queue rows that now match a place. Real rows: venue_review_queue id=361
+# (brookings_sd, key queued as "children’s museum of south dakota" before 735d61ad) vs places childrens-museum-of-south-dakota
+# "Children's Museum of South Dakota"; id=479 (glasgow) "mitchell library" vs places the-mitchell-library "The Mitchell
+# Library"; id=425 (brookings_sd) "mosaic wine bar and small plates" has no place and stays open.
+def _registry_from_places(*places):
+    reg = {}
+    for slug, name in places:
+        reg[normalize_venue(name)] = {"slug": slug, "name": name}
+    return reg
+
+
+def test_queue_rows_now_resolving_matches_old_and_new_keys():
+    from ai_pipeline.venue_registry import queue_rows_now_resolving
+    brookings = _registry_from_places(("childrens-museum-of-south-dakota", "Children's Museum of South Dakota"))
+    rows = [(361, "children’s museum of south dakota"), (425, "mosaic wine bar and small plates")]
+    assert queue_rows_now_resolving(rows, brookings) == [
+        (361, "children’s museum of south dakota", "childrens-museum-of-south-dakota")]
+    glasgow = _registry_from_places(("the-mitchell-library", "The Mitchell Library"))
+    assert queue_rows_now_resolving([(479, "mitchell library")], glasgow) == [
+        (479, "mitchell library", "the-mitchell-library")]
+
+
+class _FakeCursor:
+    def __init__(self, open_rows):
+        self.open_rows, self.executed = open_rows, []
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def execute(self, sql, params):
+        self.executed.append((" ".join(sql.split()), params))
+
+    def fetchall(self):
+        return self.open_rows
+
+
+class _FakeConn:
+    def __init__(self, open_rows):
+        self.cur = _FakeCursor(open_rows)
+
+    def cursor(self):
+        return self.cur
+
+
+def test_close_resolved_queue_rows_updates_only_matching_open_rows():
+    from ai_pipeline.venue_registry import close_resolved_queue_rows
+    conn = _FakeConn([(361, "children’s museum of south dakota"), (425, "mosaic wine bar and small plates")])
+    reg = _registry_from_places(("childrens-museum-of-south-dakota", "Children's Museum of South Dakota"))
+    closed = close_resolved_queue_rows(conn, "brookings_sd", reg)
+    assert closed == [(361, "children’s museum of south dakota", "childrens-museum-of-south-dakota")]
+    select, update = conn.cur.executed
+    assert "NOT resolved" in select[0] and select[1] == ("brookings_sd",)
+    assert update[0].startswith("UPDATE venue_review_queue SET resolved = true") and update[1] == ([361],)
+
+
+def test_close_resolved_queue_rows_writes_nothing_without_a_match_or_registry():
+    from ai_pipeline.venue_registry import close_resolved_queue_rows
+    conn = _FakeConn([(425, "mosaic wine bar and small plates")])
+    reg = _registry_from_places(("childrens-museum-of-south-dakota", "Children's Museum of South Dakota"))
+    assert close_resolved_queue_rows(conn, "brookings_sd", reg) == []
+    assert len(conn.cur.executed) == 1  # the SELECT only
+    empty = _FakeConn([(361, "children’s museum of south dakota")])
+    assert close_resolved_queue_rows(empty, "brookings_sd", {}) == []  # meetings: no registry, no query
+    assert empty.cur.executed == []
+
+
+def test_publish_table_closes_resolving_queue_rows():
+    # The call site: publish_table loads the events registry and closes resolving rows, logging each one.
+    from pathlib import Path
+    src = Path(__file__).resolve().parents[1].joinpath("ai_pipeline", "publish.py").read_text(encoding="utf-8")
+    body = src.split("def publish_table(", 1)[1]
+    assert "close_resolved_queue_rows(conn, town_id, venue_registry)" in body
+    assert "VENUE-QUEUE closed" in body
+
+
 def test_ts_twin_has_the_same_steps():
     # site/src/lib/db.ts normalizeVenue must stay the same algorithm (no cross-language module; see its docstring)
     from pathlib import Path
