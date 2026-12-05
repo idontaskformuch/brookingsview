@@ -347,6 +347,12 @@ const BF_HOLIDAYS: Source = { name: 'City and County of Broomfield: Holiday Cale
 const BF_RECYCLING: Source = { name: 'City and County of Broomfield: Recycling Center', url: 'https://www.broomfield.org/310/Recycling-Center' };
 const BF_TREE_BRANCH: Source = { name: 'City and County of Broomfield: Tree Branch Recycling Facility', url: 'https://www.broomfield.org/1031/Tree-Branch-Recycling-Facility' };
 const BF_RECYCLING_READ = '2026-12-05';
+// School districts (owner 2026-12-05 p2d), read 2026-12-05, evidence .claude/evidence/broomfield-school-calendars-2026-12-05/:
+// BVSD's own 2026-27 calendar on bvsd.org/calendar (robots ok, Crawl-delay 5); St. Vrain's 2026-27 calendar PDF as revised
+// March 2026 ("26-27-SVVSD-3.26-1.pdf", robots ok). Adams 12 (most of Broomfield) answers 403 / Cloudflare: link only.
+const BF_BVSD: Source = { name: 'Boulder Valley School District: 2026-27 Calendar', url: 'https://www.bvsd.org/calendar' };
+const BF_SVVSD: Source = { name: 'St. Vrain Valley Schools: 2026-27 calendar (PDF)', url: 'https://www.svvsd.org/wp-content/uploads/2026/03/26-27-SVVSD-3.26-1.pdf' };
+const BF_SCHOOLS_READ = '2026-12-05';
 
 const BROOMFIELD_FACTS: HolidayFact[] = [
   {
@@ -376,6 +382,20 @@ const BROOMFIELD_FACTS: HolidayFact[] = [
     days: { '2026-12-23': 'closed', '2026-12-26': 'closed', '2027-01-02': 'closed' },
     dayNote: 'Usually Wed 1–5 p.m. and Sat 8 a.m.–5 p.m. Live holiday trees taken Dec 18–Jan 14, residents only.',
     area: 'city', source: BF_TREE_BRANCH, checkedOn: BF_RECYCLING_READ,
+  },
+  {
+    // BVSD 2026-27 Calendar (bvsd.org/calendar): "December 21 - 31 Winter break - no school", "January 1 Winter break continued -
+    // no school, district office closed", "January 4 District professional development day - no school".
+    section: 'closures', status: 'confirmed', change: 'closed', label: 'Boulder Valley schools (BVSD)',
+    value: 'Winter break Mon Dec 21–Fri Jan 1; no school Mon Jan 4 (professional development day).',
+    source: BF_BVSD, checkedOn: BF_SCHOOLS_READ,
+  },
+  {
+    // St. Vrain 2026-27 PDF (revised March 2026): "Dec 21, 2026 - Jan 1, 2027: Winter Break", "Jan 4 , 2027: Non-Student Contact
+    // Day, Split Day".
+    section: 'closures', status: 'confirmed', change: 'closed', label: 'St. Vrain Valley schools',
+    value: 'Winter break Mon Dec 21–Fri Jan 1; Mon Jan 4 is a non-student day.',
+    source: BF_SVVSD, checkedOn: BF_SCHOOLS_READ,
   },
   {
     // "Open 24 hours a day, 7 days a week!", "225 Commerce Street", "available only to Broomfield residents"; from Jan. 11, 2027
@@ -422,7 +442,11 @@ export function buildUsChristmasPage(townId: string, broomfieldEvents: HolidayEv
   if (townId === 'broomfield_co') {
     return {
       ...base(townId), facts: BROOMFIELD_FACTS, events: [...broomfieldEvents, ...BROOMFIELD_MORE_EVENTS, ...nearbyEvents(townId)], related: related(townId),
-      linkOnly: [{ label: 'Library events', linkText: 'Broomfield Library calendar', url: 'https://compass.broomfield.org/events/week' }],
+      linkOnly: [
+        { label: 'Library events', linkText: 'Broomfield Library calendar', url: 'https://compass.broomfield.org/events/week' },
+        // Adams 12 (most of Broomfield): adams12.org answers 403 / Cloudflare challenge, never read (owner 2026-12-05 p2d: link only).
+        { label: 'Adams 12 Five Star Schools', linkText: 'Adams 12 calendars', url: 'https://www.adams12.org/' },
+      ],
     };
   }
   return null;
