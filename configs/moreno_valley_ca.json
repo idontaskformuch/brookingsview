@@ -390,7 +390,8 @@
     },
     "school_alerts": {
       "type": "school_alerts",
-      "enabled": true,
+      "enabled": false,
+      "paused": {"since": "2026-12-05", "reason": "owner 2026-12-05: mvusd.net/engage/news answers 403 to the scrape since 2026-12-01 23:01 UTC (10 runs in a row, last 200 on 2026-12-01 13:31 UTC). robots.txt read 2026-12-05 still allows /engage/news and /fs/pages/news (Crawl-delay 5), so the block is the server's, not robots. A 403 is a no (CLAUDE.md 13): no other UA, headers or proxy. enabled=false because runner.py only reads `enabled`; take up again only with a permitted route (.claude/specs/school-breaks-closures-mapping.md, del A)."},
       "source": "finalsite_news",
       "district": "Moreno Valley Unified School District",
       "url": "https://www.mvusd.net/engage/news",
