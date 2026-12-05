@@ -107,15 +107,13 @@ describe('groups', () => {
   it('an unconfirmed row keeps its pointer: where to check, and no 2025/26 times', () => {
     const rows = buildGroups(xmas, '2026-11-06').find((g) => g.id === 'unconfirmed')!.rows;
     expect(rows.length).toBeGreaterThan(FOLD_AFTER);
-    // Glasgow Life's festive hours and the council's office hours are still 2025/26: plain links, no times (owner 2026-11-14).
+    // The council's office hours are still 2025/26: plain links, no times (owner 2026-11-14).
     const reg = rows.find((r) => r.name === 'Registrars')!;
     expect(reg.lastYear).toBeUndefined();
     expect(reg.parts).toEqual([]);
     expect(reg.href).toBe('https://www.glasgow.gov.uk/article/11458');
-    const lib = rows.find((r) => r.name.startsWith('Libraries'))!;
-    expect(lib.lastYear).toBeUndefined();
-    expect(lib.parts).toEqual([]);
-    expect(lib.href).toBe('https://www.glasgowlife.org.uk/festive-opening-hours/libraries-and-community-venues-festive-opening-hours');
+    // Glasgow Life published its 2026/27 hours (read 2026-12-05, owner p2a): no longer an unconfirmed link row.
+    expect(rows.find((r) => r.name.startsWith('Libraries') || r.name.startsWith('Sport centres'))).toBeUndefined();
   });
 
   it('a long group folds after FOLD_AFTER rows (8), in the component, not by cutting data', () => {
@@ -461,9 +459,12 @@ describe('Glasgow Christmas closures grid and the compact phone card (owner 2026
   const gl = buildChristmasPage('glasgow')!;
   const g = seasonClosureGrid(gl)!;
   const rows = g.groups.flatMap((x) => x.rows);
-  it('one row per place, a column per day the rows name (8 days, month in the label)', () => {
-    expect(g.days.map((d) => d.label)).toEqual(['Thu 24 Dec', 'Fri 25 Dec', 'Sat 26 Dec', 'Sun 27 Dec', 'Mon 28 Dec', 'Thu 31 Dec', 'Fri 1 Jan', 'Sat 2 Jan']);
-    expect(rows.map((r) => r.name)).toEqual(['Winter Wonderland, St Enoch Square', 'Winter Wonderland, Glasgow Green', 'ScotRail']);
+  it('one row per place, a column per day the rows name (12 days with Glasgow Life 2026-12-05, month in the label)', () => {
+    expect(g.days.map((d) => d.label)).toEqual([
+      'Thu 24 Dec', 'Fri 25 Dec', 'Sat 26 Dec', 'Sun 27 Dec', 'Mon 28 Dec', 'Tue 29 Dec', 'Wed 30 Dec', 'Thu 31 Dec',
+      'Fri 1 Jan', 'Sat 2 Jan', 'Sun 3 Jan', 'Mon 4 Jan',
+    ]);
+    expect(rows.map((r) => r.name)).toEqual(['Winter Wonderland, St Enoch Square', 'Winter Wonderland, Glasgow Green', 'ScotRail', 'Libraries', 'Sport centres and pools']);
     expect(rows.every((r) => /^https:/.test(r.href ?? ''))).toBe(true);
     expect(g.compact).toBe(true);
   });
@@ -472,6 +473,8 @@ describe('Glasgow Christmas closures grid and the compact phone card (owner 2026
       'Closed 25 Dec · 24 Dec 10am–8pm · 26–27 Dec 12 noon–8pm',
       'Closed 25 Dec · 24 Dec closes at 8pm · 1 Jan 2pm–10pm',
       'No trains 25 Dec, 1 Jan · 24, 31 Dec last trains leave earlier than normal',
+      'Closed 25–26 Dec, 1–2 Jan · 24 Dec most to 4pm · 27–28 Dec, 3–4 Jan most closed · 31 Dec most to 1:30pm',
+      'Closed 25–26 Dec, 1–2 Jan · 24 Dec most to 3–4pm · 27–31 Dec some 9am–4pm',
     ]);
   });
   it('a date in the phone card never breaks over two lines (26–27 Dec wrapped after the dash at 390px)', () => {

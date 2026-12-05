@@ -4,8 +4,8 @@
  *
  *  2026-11-14 (owner): rows read again through scrapers/polite_fetch.py (evidence .claude/evidence/glasgow-christmas-2026-11/).
  *  A row about one place on several days is one row per distinct value, with `on` = its days. Rows whose answer is not out are
- *  plain links with no explanation; Glasgow Life's festive hours and the council's office hours are still the 2025/26 ones and are
- *  not shown as times at all, only linked; ScotRail shows what it confirms plus a link, SPT and First Bus are links only. Bank holidays come from GOV.UK. */
+ *  plain links with no explanation; the council's office hours are still the 2025/26 ones and are not shown as times at all, only
+ *  linked (Glasgow Life's 2026/27 festive hours were published and read on 2026-12-05, see the Libraries/Sport rows); ScotRail shows what it confirms plus a link, SPT and First Bus are links only. Bank holidays come from GOV.UK. */
 import type { HolidayEvent, HolidayFact, HolidayPageData, Source } from '../../../lib/holiday-page';
 import { seasonDays, lastSeasonBankHoliday, type NamedDay } from '../../../lib/holiday-season';
 import { dataUpdatedOn } from '../data-updated';
@@ -15,6 +15,7 @@ const CHRISTMAS_PAGE_YEAR = 2026;
 
 const CHECKED = '2026-11-04';
 const READ = '2026-11-14';
+const GL_READ = '2026-12-05';
 const WW = 'https://www.glasgowswinterwonderland.com';
 const WW_FAQ: Source = { name: "Glasgow's Winter Wonderland: FAQ", url: `${WW}/faq/` };
 const WW_ENOCH: Source = { name: "Glasgow's Winter Wonderland: St Enoch Square", url: `${WW}/st-enoch/` };
@@ -78,14 +79,6 @@ const GLASGOW_FACTS: HolidayFact[] = [
   { section: 'closures', status: 'confirmed', change: 'closed', label: GREEN, dayShort: 'Glasgow Green', value: 'Closed', on: ['2026-12-25'], closedOn: ['2026-12-25'], source: WW_FAQ, checkedOn: READ },
   { section: 'closures', status: 'confirmed', change: 'open', label: GREEN, value: '12 noon–10pm', on: ['2026-12-26', '2026-12-28', '2026-12-31', '2027-01-02'], source: WW_FAQ, checkedOn: READ },
   { section: 'closures', status: 'confirmed', change: 'changed', label: GREEN, value: '2pm–10pm', on: ['2027-01-01'], source: WW_FAQ, checkedOn: READ },
-  {
-    section: 'closures', status: 'unconfirmed', label: 'Libraries and community venues: festive opening hours',
-    checkAt: { label: 'Glasgow Life', url: GL_LIBRARIES.url }, source: GL_LIBRARIES, checkedOn: READ,
-  },
-  {
-    section: 'closures', status: 'unconfirmed', label: 'Sport centres and pools: festive opening hours',
-    checkAt: { label: 'Glasgow Life', url: GL_SPORT.url }, source: GL_SPORT, checkedOn: READ,
-  },
   ...councilOfficeRows(),
   {
     section: 'closures', status: 'unconfirmed', label: 'Recycling centres',
@@ -103,6 +96,40 @@ const GLASGOW_FACTS: HolidayFact[] = [
   {
     section: 'transit', status: 'confirmed', change: 'closed', label: 'ScotRail', value: 'No trains', on: ['2026-12-25', '2027-01-01'],
     meta: 'No ScotRail trains 25 Dec or 1 Jan', source: SCOTRAIL, checkedOn: READ,
+  },
+  /* Glasgow Life 2026/27 festive hours (owner 2026-12-05 p2a), read 2026-12-05 (evidence .claude/evidence/glasgow-life-festive-2026-12-05/):
+   * the pages now give "Friday 25 December" / "Monday 4 January", i.e. this season. Libraries: 31 library tables; all 31 "Closed" on
+   * 25-26 Dec and 1-2 Jan; 27 of 31 "10:00am to 4:00pm" on 24 Dec; 25 of 31 "10:00am to 1:30pm" (or "10:00 to 1:30pm") on 31 Dec;
+   * 28 of 31 closed 27 Dec and 3 Jan (Elder Park, GoMA, Hillhead open in the afternoon), 27 of 31 closed 28 Dec and 4 Jan (GoMA,
+   * Mitchell, Pollok, Springburn open). Sport: 35 venues, all closed 25-26 Dec and 1 Jan; 2 Jan closed at all but Scotstoun Stadium,
+   * whose line reads "Friday 1 and Sunday 3 January: Closed"; Bellahouston, Gorbals, Glasgow International Arena, Kelvin Hall (+ Clip
+   * 'n Climb), Maryhill, National Badminton Academy, Scotstoun Leisure Centre, Springburn, Tollcross and Toryglen "Sunday 27 to
+   * Thursday 31 December: 9am to 4pm" (Scotstoun Stadium 8am-3pm), the rest closed 25 Dec to 2 Jan; on 24 Dec 22 of 35 open until
+   * 3-4pm, the other 13 closed (tennis courts, football pitches, golf courses "Thursday 24 December to Saturday 2 January"; BMX and
+   * hockey "Monday 21 December to Sunday 3 January"; Palace of Art). */
+  { section: 'closures', status: 'confirmed', change: 'changed', label: 'Libraries', value: 'Most to 4pm', area: 'rec', on: ['2026-12-24'], source: GL_LIBRARIES, checkedOn: GL_READ },
+  {
+    section: 'closures', status: 'confirmed', change: 'closed', label: 'Libraries', dayShort: 'Libraries', value: 'Closed', area: 'rec',
+    on: ['2026-12-25', '2026-12-26', '2027-01-01', '2027-01-02'], closedOn: ['2026-12-25', '2026-12-26', '2027-01-01', '2027-01-02'],
+    source: GL_LIBRARIES, checkedOn: GL_READ,
+  },
+  {
+    section: 'closures', status: 'confirmed', change: 'changed', label: 'Libraries', value: 'Most closed', area: 'rec', on: ['2026-12-27', '2026-12-28', '2027-01-03', '2027-01-04'],
+    clarify: 'Open 27 Dec and 3 Jan in the afternoon: Elder Park, GoMA, Hillhead. Open 28 Dec and 4 Jan: GoMA, Mitchell, Pollok, Springburn. Cardonald and Langside libraries are closed.',
+    source: GL_LIBRARIES, checkedOn: GL_READ,
+  },
+  { section: 'closures', status: 'confirmed', change: 'changed', label: 'Libraries', value: 'Most to 1:30pm', area: 'rec', on: ['2026-12-31'], source: GL_LIBRARIES, checkedOn: GL_READ },
+  { section: 'closures', status: 'confirmed', change: 'changed', label: 'Sport centres and pools', value: 'Most to 3–4pm', area: 'rec', on: ['2026-12-24'], source: GL_SPORT, checkedOn: GL_READ },
+  {
+    section: 'closures', status: 'confirmed', change: 'closed', label: 'Sport centres and pools', dayShort: 'Sport centres', value: 'Closed', area: 'rec',
+    on: ['2026-12-25', '2026-12-26', '2027-01-01', '2027-01-02'], closedOn: ['2026-12-25', '2026-12-26', '2027-01-01', '2027-01-02'],
+    clarify: 'Outdoor tennis courts, football pitches and golf courses are closed 24 Dec to 2 Jan.',
+    source: GL_SPORT, checkedOn: GL_READ,
+  },
+  {
+    section: 'closures', status: 'confirmed', change: 'changed', label: 'Sport centres and pools', value: 'Some 9am–4pm', area: 'rec', on: ['2026-12-27', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31'],
+    clarify: "Bellahouston, Gorbals, Glasgow International Arena, Kelvin Hall (and Clip 'n Climb), Maryhill, National Badminton Academy, Scotstoun Leisure Centre, Springburn, Tollcross and Toryglen; Scotstoun Stadium 8am–3pm; the other venues are closed.",
+    source: GL_SPORT, checkedOn: GL_READ,
   },
   /* help */
   {

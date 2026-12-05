@@ -120,7 +120,8 @@ describe('day blocks', () => {
   it('Glasgow 25 Dec: the digest names what is shut in the words of the source, short names (owner 2026-11-21 rule, now the digest)', () => {
     const p = page('glasgow');
     const xmas = dayBlocks(p, confirmed(p), grid(p), TODAY).find((b) => b.iso === '2026-12-25')!;
-    expect(xmas.digest).toMatch(/St Enoch closed · Glasgow Green closed · No trains$/);
+    // Glasgow Life's rows (2026-12-05) come after ScotRail in the data, so "No trains" stays in the first three.
+    expect(xmas.digest).toMatch(/St Enoch closed · Glasgow Green closed · No trains · \+2 more closed$/);
   });
 
   it('Glasgow: the featured event is the one on the fewest days of the season, not the daily panto', () => {

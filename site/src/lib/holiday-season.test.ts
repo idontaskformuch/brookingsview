@@ -60,14 +60,20 @@ describe('days from GOV.UK (nothing hard-coded, owner 2026-11-14)', () => {
 });
 
 describe('cards per day', () => {
-  it('24 Dec: both Winter Wonderland sites and ScotRail, each with its source page', () => {
+  it('24 Dec: both Winter Wonderland sites, ScotRail and Glasgow Life (2026-12-05), each with its source page', () => {
+    const GL_LIB = 'https://www.glasgowlife.org.uk/festive-opening-hours/libraries-and-community-venues-festive-opening-hours';
+    const GL_SPORT = 'https://www.glasgowlife.org.uk/festive-opening-hours/sport-festive-opening-hours';
     expect(factsOn(page, '2026-12-24').map((f) => [f.label, f.value, f.source.url])).toEqual([
       ['Winter Wonderland, St Enoch Square', '10am–8pm', 'https://www.glasgowswinterwonderland.com/faq/'],
       ['Winter Wonderland, Glasgow Green', 'Closes at 8pm', 'https://www.glasgowswinterwonderland.com/faq/'],
       ['ScotRail', 'Last trains leave earlier than normal', 'https://www.scotrail.co.uk/plan-your-journey/timetables/christmas-and-new-year-train-times'],
+      ['Libraries', 'Most to 4pm', GL_LIB],
+      ['Sport centres and pools', 'Most to 3–4pm', GL_SPORT],
     ]);
-    expect(factsOn(page, '2027-01-01').map((f) => [f.label, f.value])).toEqual([['Winter Wonderland, Glasgow Green', '2pm–10pm'], ['ScotRail', 'No trains']]);
-    expect(factsOn(page, '2027-01-04')).toEqual([]);
+    expect(factsOn(page, '2027-01-01').map((f) => [f.label, f.value])).toEqual([
+      ['Winter Wonderland, Glasgow Green', '2pm–10pm'], ['ScotRail', 'No trains'], ['Libraries', 'Closed'], ['Sport centres and pools', 'Closed'],
+    ]);
+    expect(factsOn(page, '2027-01-04').map((f) => [f.label, f.value])).toEqual([['Libraries', 'Most closed']]);
   });
 
   it('one fact, one marking: a place with the same value has the same status on every day (owner 2026-11-14, ScotRail "No trains")', () => {
