@@ -49,12 +49,15 @@ describe('the strip and the key days', () => {
 });
 
 describe('the matrix', () => {
-  it('Broomfield: the FISH food bank closed 24, 25 Dec and 1 Jan, Normal on the other key days', () => {
+  it('Broomfield: the FISH food bank closed 24, 25 Dec and 1 Jan, Normal on the other key days; Tree Branch adds 23, 26 Dec and 2 Jan', () => {
     const p = page('broomfield_co');
     const m = holidayMatrix(p, grid(p))!;
-    expect(m.days.map((d) => d.iso)).toEqual(keyDays(2026));
+    // Tree Branch Recycling Facility (read 2026-12-05): "Dec. 23, Dec. 26, Jan. 2, 2027" closures -> 23 Dec and 2 Jan become columns.
+    expect(m.days.map((d) => d.iso)).toEqual([...keyDays(2026), '2026-12-23', '2027-01-02'].sort());
     const fish = m.rows.find((r) => /FISH/.test(r.name))!;
-    expect(fish.cells.map((c) => c.kind)).toEqual(['closed', 'closed', 'normal', 'normal', 'closed']);
+    expect(fish.cells.map((c) => c.kind)).toEqual(['normal', 'closed', 'closed', 'normal', 'normal', 'closed', 'normal']);
+    const tree = m.rows.find((r) => r.name === 'Tree Branch Recycling Facility')!;
+    expect(tree.cells.map((c) => c.kind)).toEqual(['closed', 'normal', 'normal', 'closed', 'normal', 'normal', 'closed']);
   });
 
   it('Glasgow: ScotRail says "No trains" on 25 Dec (its own word, marked); a day a place changes outside the keys is a column too', () => {
@@ -111,10 +114,13 @@ describe('day blocks', () => {
   it('Broomfield: Christmas Eve, Christmas Day and New Year\'s Day get a block from the closures alone, with their names', () => {
     const p = page('broomfield_co');
     const blocks = dayBlocks(p, confirmed(p), grid(p), TODAY);
-    expect(blocks.map((b) => [b.iso, b.name])).toEqual([
-      ['2026-12-24', 'Christmas Eve'], ['2026-12-25', 'Christmas Day'], ['2027-01-01', "New Year's Day"],
+    expect(blocks.filter((b) => b.name).map((b) => [b.iso, b.name])).toEqual([
+      ['2026-12-24', 'Christmas Eve'], ['2026-12-25', 'Christmas Day'], ['2026-12-26', 'Day after Christmas'], ['2027-01-01', "New Year's Day"],
     ]);
-    expect(blocks[0].digest).toMatch(/FISH food bank closed$/);
+    expect(blocks.find((b) => b.iso === '2026-12-24')!.digest).toMatch(/FISH food bank closed$/);
+    // Tree Branch Recycling Facility closures (read 2026-12-05) give 23 Dec, 26 Dec and 2 Jan a block of their own.
+    expect(blocks.filter((b) => !b.name).map((b) => b.iso)).toEqual(['2026-12-23', '2027-01-02']);
+    expect(blocks.find((b) => b.iso === '2026-12-26')!.digest).toMatch(/Tree Branch Recycling Facility closed$/);
   });
 
   it('Glasgow 25 Dec: the digest names what is shut in the words of the source, short names (owner 2026-11-21 rule, now the digest)', () => {

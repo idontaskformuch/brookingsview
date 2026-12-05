@@ -339,8 +339,14 @@ const MORENO_EVENTS: HolidayEvent[] = [
 /* ------------------------------------------------------------ Broomfield */
 const BF_FISH: Source = { name: 'Broomfield FISH', url: 'https://www.broomfieldfish.org/' };
 const BF_FISH_CHECKED = '2026-11-14';
-// The city's 2026 Holiday Calendar is linked from this page (owner 2026-11-18); the owner pastes it separately.
+// The city's 2026 Holiday Calendar is linked from this page (owner 2026-11-18); the owner pastes it separately. Read 2026-12-05
+// (owner p2c): the page links "2026 Holiday Calendar (List)" to a Google Doc whose export answers 401 (sign-in required), i.e. a
+// no; not read another way (CLAUDE.md 13). The row stays unconfirmed until the owner pastes the list.
 const BF_HOLIDAYS: Source = { name: 'City and County of Broomfield: Holiday Calendar', url: 'https://www.broomfield.org/3770' };
+// Read 2026-12-05 (owner p2c, evidence .claude/evidence/broomfield-holidays-2026-12-05/); robots ok, Crawl-delay 10.
+const BF_RECYCLING: Source = { name: 'City and County of Broomfield: Recycling Center', url: 'https://www.broomfield.org/310/Recycling-Center' };
+const BF_TREE_BRANCH: Source = { name: 'City and County of Broomfield: Tree Branch Recycling Facility', url: 'https://www.broomfield.org/1031/Tree-Branch-Recycling-Facility' };
+const BF_RECYCLING_READ = '2026-12-05';
 
 const BROOMFIELD_FACTS: HolidayFact[] = [
   {
@@ -360,6 +366,23 @@ const BROOMFIELD_FACTS: HolidayFact[] = [
     days: { '2026-12-24': 'closed', '2026-12-25': 'closed', '2027-01-01': 'closed' },
     clarify: 'Questions about access to food: 303-465-1600 or help@broomfieldfish.org.',
     source: BF_FISH, checkedOn: BF_FISH_CHECKED,
+  },
+  {
+    // "Tree Branch Recycling Facility Closures: July 4, Nov. 11, Nov. 28, Dec. 23, Dec. 26, Jan. 2, 2027"; "Wednesdays, 1-5 p.m.,
+    // Saturdays, 8 a.m. - 5 p.m."; "Holiday tree recycling is available between Dec. 18, 2026 and Jan. 14, 2027." (read 2026-12-05)
+    section: 'closures', status: 'confirmed', change: 'closed', label: 'Tree Branch Recycling Facility',
+    value: 'Closed Wed Dec 23, Sat Dec 26 and Sat Jan 2.',
+    closedOn: ['2026-12-23', '2026-12-26', '2027-01-02'],
+    days: { '2026-12-23': 'closed', '2026-12-26': 'closed', '2027-01-02': 'closed' },
+    dayNote: 'Usually Wed 1–5 p.m. and Sat 8 a.m.–5 p.m. Live holiday trees taken Dec 18–Jan 14, residents only.',
+    area: 'city', source: BF_TREE_BRANCH, checkedOn: BF_RECYCLING_READ,
+  },
+  {
+    // "Open 24 hours a day, 7 days a week!", "225 Commerce Street", "available only to Broomfield residents"; from Jan. 11, 2027
+    // "Monday-Thursday: 9 a.m.-4 p.m., Friday and Saturday: 9 a.m.-3 p.m., Sunday: closed" (read 2026-12-05). No holiday change listed.
+    section: 'hours', status: 'confirmed', label: 'Broomfield Recycling Center (regular hours)',
+    value: 'Open 24 hours, every day, for Broomfield residents; 225 Commerce Street. From Mon Jan 11: Mon–Thu 9 a.m.–4 p.m., Fri–Sat 9 a.m.–3 p.m., closed Sundays.',
+    source: BF_RECYCLING, checkedOn: BF_RECYCLING_READ,
   },
   {
     section: 'hours', status: 'confirmed', label: 'Broomfield FISH marketplace (regular hours)',

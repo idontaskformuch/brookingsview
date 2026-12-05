@@ -236,13 +236,18 @@ describe('closures grid (Tillägg B, owner 2026-11-20)', () => {
 });
 
 describe('Christmas closures grids (owner 2026-11-21)', () => {
-  it('Broomfield: FISH, the one confirmed closure, Dec 24, Dec 25 and Jan 1; the month is shown across the year end', () => {
+  it('Broomfield: FISH Dec 24, Dec 25 and Jan 1, Tree Branch Recycling Dec 23, Dec 26 and Jan 2; the month is shown across the year end', () => {
     // FISH page (read 2026-11-14): "Thursday, December 24th", "Friday, December 25th", "Friday, January 1st".
+    // Tree Branch Recycling Facility (read 2026-12-05): "Dec. 23", "Dec. 26", "Jan. 2, 2027".
     const g = closureGrid(buildChristmasPage('broomfield_co')!)!;
-    expect(g.days.map((d) => d.label)).toEqual(['Thu Dec 24', 'Fri Dec 25', 'Fri Jan 1']);
-    expect(g.groups).toEqual([{ heading: null, rows: [{ name: 'Broomfield FISH food bank', note: 'Questions about access to food: 303-465-1600 or help@broomfieldfish.org.', cells: [{ kind: 'closed', text: 'Closed' }, { kind: 'closed', text: 'Closed' }, { kind: 'closed', text: 'Closed' }], summary: 'Closed Dec\u00a024–\u206025, Jan\u00a01' }] }]);
-    expect(g.legend).toBeNull();
-    expect(g.compact).toBe(false);
+    expect(g.days.map((d) => d.label)).toEqual(['Wed Dec 23', 'Thu Dec 24', 'Fri Dec 25', 'Sat Dec 26', 'Fri Jan 1', 'Sat Jan 2']);
+    const rows = g.groups.flatMap((x) => x.rows);
+    expect(rows.map((r) => [r.name, r.summary.replace(/⁠/g, '').replace(/ /g, ' ')])).toEqual([
+      ['Broomfield FISH food bank', 'Closed Dec 24–25, Jan 1'],
+      ['Tree Branch Recycling Facility', 'Closed Dec 23, 26, Jan 2'],
+    ]);
+    expect(rows[0].note).toBe('Questions about access to food: 303-465-1600 or help@broomfieldfish.org.');
+    expect(g.compact).toBe(true);
   });
   it('Brookings: City offices and Landfill Dec 25 + Jan 1, McCrory also Dec 24; Christmas Eve is usual where the source is silent', () => {
     const g = closureGrid(buildChristmasPage('brookings_sd')!)!;
