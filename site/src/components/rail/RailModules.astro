@@ -90,8 +90,13 @@ const [traffic, games, regionalNext, sdsuNext, prices, regional, weather, number
   // Memoized per build (lib/ticketmaster.ts): What's On's own call already fetched it.
   wants.has('shows_weekend') && siteConfig.hasWhatsOn && siteConfig.ticketmaster ? getTicketmasterEventsForTown(siteConfig) : Promise.resolve([]),
 ]);
-const closureStatus = wants.has('closure_status') && siteConfig.hasClosureWatch && siteConfig.closureWatch ? closureStatusLine(await getClosureWatchStatus()) : null;
-const closureChecked = now.toLocaleTimeString(profile.locale, { hour: 'numeric', minute: '2-digit', timeZone: tz });
+const closureFull = wants.has('closure_status') && siteConfig.hasClosureWatch && siteConfig.closureWatch ? await getClosureWatchStatus() : null;
+const closureStatus = closureFull ? closureStatusLine(closureFull) : null;
+// Owner 2026-12-05 p2: the latest successful read of the district, never the build time; none on record = no "Checked" line.
+const closureLastGood = closureFull?.source.lastGoodReadAt ? new Date(closureFull.source.lastGoodReadAt) : null;
+const closureChecked = closureLastGood
+  ? closureLastGood.toLocaleString(profile.locale, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: tz })
+  : null;
 
 // Meetings
 const { next: nextMeeting, more: moreMeetings } = meetingsData ? railMeetings(meetingsData.meetings, meetingsData.todayYmd, excludeMeetingIds) : { next: null, more: [] };
@@ -188,7 +193,7 @@ const plan = planRail(cfg, {
         {m === 'numbers' && <RailNumbers rows={numbers} cityName={siteConfig.cityName} />}
         {m === 'weather' && <RailWeather days={wxDays} tz={tz} />}
         {m === 'weather_today' && <RailWeatherToday days={wxToday} tz={tz} />}
-        {m === 'closure_status' && closureStatus && <RailClosureStatus line={closureStatus.line} tone={closureStatus.tone} checked={closureChecked} />}
+        {m === 'closure_status' && closureStatus && <RailClosureStatus line={closureStatus.line} tone={closureStatus.tone} href={closureStatus.href} checked={closureChecked} />}
         {m === 'open_now' && <RailOpenNow rows={openNowRows} osmChecked={osmSnapshot ? osmSnapshot.fetchedAt.slice(0, 10) : ''} lateHref={openLatePageIndexable(osmPlaces) ? '/open-late/' : null} max={openNowMax} />}
         {m === 'shows_weekend' && <RailShowsWeekend days={weekendDays} />}
         {m === 'traffic' && <a class="rail-mod__link" href="/traffic/"><TrafficWidget incidents={traffic} /></a>}

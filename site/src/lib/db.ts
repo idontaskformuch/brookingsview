@@ -38,7 +38,8 @@ import { townSportsBlock } from './town-sports-config';
 const DATE_LOCALE = forCountry(siteConfig.country, 'en-US', 'en-GB');
 import { activeAlerts, isAlertActive } from './alerts';
 import { pickSignGame } from './sign-game';
-import { computeClosureWatchState, type ClosureWatchStatus, type WeatherAlert } from './closure-watch';
+import { computeClosureWatchState, schoolSourceHealth, type ClosureWatchStatus, type SchoolSourceRun, type WeatherAlert } from './closure-watch';
+import { schoolAlertsSourceFor } from './about-sources';
 import { SHARED_CONTENT_SOURCE_TYPES } from './cross-site-canonical';
 import { resolveCluster } from './clusters';
 import { ownPageHref, linkTarget, publicBody } from './ai-text';
@@ -1642,18 +1643,37 @@ export async function getClosureWatchStatus(): Promise<ClosureWatchStatus> {
   const feat = siteConfig.closureWatch;
   if (!feat) throw new Error('getClosureWatchStatus() called but siteConfig.closureWatch is not set');
 
-  const [closures, alerts] = await Promise.all([
+  const src = schoolAlertsSourceFor(TOWN_ID, feat.districtName);
+  const [closures, alerts, runs] = await Promise.all([
     getActiveSchoolAlerts(),
     getActiveWeatherAlerts(feat.relevantAlertEvents),
+    src ? getSchoolSourceRuns(src.key) : Promise.resolve({ latest: null, lastGood: null }),
   ]);
   const alert = alerts[0] ?? null;
   const historicalCount = alert ? await closureHistoryCount(alert.event) : 0;
   const minRequired = alert
     ? feat.minHistoricalClosuresForWatch[alert.event] ?? feat.minHistoricalClosuresForWatch.default ?? 0
     : 0;
-  const status = computeClosureWatchState(closures, alert, historicalCount, minRequired);
+  const source = schoolSourceHealth(src?.runs ?? false, runs.latest, runs.lastGood, { label: feat.noticesLabel, url: feat.districtUrl });
+  return computeClosureWatchState(closures, alert, historicalCount, minRequired, source);
+}
 
-  return status;
+/** The district source's latest finished read (ok/degraded/error; skipped, stub, manual and still-running rows are not reads) and
+ *  its latest successful one (owner 2026-12-05 p2: "Last checked" shows only that). */
+async function getSchoolSourceRuns(sourceKey: string): Promise<{ latest: SchoolSourceRun | null; lastGood: SchoolSourceRun | null }> {
+  const [latest, lastGood] = await Promise.all([
+    sql`SELECT status, finished_at FROM scrape_runs
+         WHERE town_id = ${TOWN_ID} AND source_key = ${sourceKey} AND status IN ('ok', 'degraded', 'error') AND finished_at IS NOT NULL
+         ORDER BY started_at DESC LIMIT 1`,
+    sql`SELECT status, finished_at FROM scrape_runs
+         WHERE town_id = ${TOWN_ID} AND source_key = ${sourceKey} AND status IN ('ok', 'degraded') AND finished_at IS NOT NULL
+         ORDER BY started_at DESC LIMIT 1`,
+  ]);
+  const norm = (rows: unknown[]): SchoolSourceRun | null => {
+    const r = (rows as { status: string; finished_at: string }[])[0];
+    return r ? { status: r.status, finished_at: new Date(r.finished_at).toISOString() } : null;
+  };
+  return { latest: norm(latest), lastGood: norm(lastGood) };
 }
 
 /** En rad ur local_businesses -- se db/migrations/031_local_businesses.sql

@@ -881,6 +881,11 @@
       "severity": "soft",
       "born_from": "Owner 2026-12-05: venue_review_queue kept 10 open rows that already matched a place (361, 479 after the normalization change; 359, 365, 369, 395, 410, 411, 414, 428 after aliases were added), closed by hand. Regression fixture: tests/test_venue_registry.py test_queue_rows_now_resolving_matches_old_and_new_keys, test_close_resolved_queue_rows_* and test_publish_table_closes_resolving_queue_rows (the function did not exist before).",
       "what": "an open venue_review_queue row whose venue now matches a place (name or alias, under the current normalize_venue) is not closed by the next events publish run"
+    },
+    "closures.unread-source-claims-none": {
+      "severity": "hard",
+      "born_from": "Owner 2026-12-05 p2: Moreno Valley's /closures/ said \"No closure has been announced\" and \"Last checked <build time>\" from 2026-12-01 23:01 UTC on, while every school_alerts run got 403 from mvusd.net (scrape_runs 16138 error, last ok 15900 on 1 Dec); the home status said \"Schools open, no closures reported\". Regression fixture: site/src/lib/closure-watch.test.ts 'district not read' block (today's real rows 16138/15900/16126; fails on the pre-fix code).",
+      "what": "a Closure Watch surface (/closures/, rail, home status, /today) says no closure has been announced when the district's source is paused/off or its latest run failed (instead of the district's own link), or shows a checked time other than the latest successful read"
     }
   }
 }

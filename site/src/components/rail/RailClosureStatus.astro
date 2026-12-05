@@ -1,14 +1,16 @@
 ---
 /** Rail module (Fas 4 Closure Watch, owner spec 2026-11-20: "Statusen visas också som modul i sidospalten"): the school-closure status
  *  in one line, with when it was checked, linking to /closures/. The same line as the page's own status (lib/closure-watch.ts
- *  closureStatusLine), so the two never disagree. Never a prediction: it only says what has (not) been announced. */
-interface Props { line: string; tone: 'alert' | 'notice' | 'quiet'; checked: string }
-const { line, tone, checked } = Astro.props;
+ *  closureStatusLine), so the two never disagree. Never a prediction: it only says what has (not) been announced.
+ *  Owner 2026-12-05 p2: when the district could not be read the line is a link to the district's own page (href), and "Checked" is the
+ *  latest successful read (null = none on record, no line). */
+interface Props { line: string; tone: 'alert' | 'notice' | 'quiet'; href?: string; checked: string | null }
+const { line, tone, href, checked } = Astro.props;
 ---
 <section class="rail-mod rail-cw" aria-label="School closures">
   <a class="rail-cw__head" href="/closures/">Schools</a>
-  <p class={`rail-cw__line rail-cw__line--${tone}`} data-closure-status>{line}</p>
-  <p class="rail-cw__checked">Checked {checked}</p>
+  <p class={`rail-cw__line rail-cw__line--${tone}`} data-closure-status>{href ? <a href={href} rel="noopener">{line}</a> : line}</p>
+  {checked && <p class="rail-cw__checked">Checked {checked}</p>}
 </section>
 <style>
   .rail-cw { border-top: 1px solid var(--rule); padding-top: 0.75rem; }

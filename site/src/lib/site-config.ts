@@ -334,6 +334,9 @@ export interface SiteConfig {
     minHistoricalClosuresForWatch: Record<string, number>;
     districtName: string;
     districtUrl: string;
+    /** The link text shown INSTEAD of any "no closure announced" line when the district's notices could not be read (owner
+     *  2026-12-05 p2: e.g. "MVUSD closures and notices" -> districtUrl, no explanation). */
+    noticesLabel: string;
     /** This page only reads districtName above -- when another district's
      *  real boundary overlaps the town (confirmed by the Fas 9 research:
      *  parts of Moreno Valley fall in Val Verde USD, not MVUSD) but isn't
@@ -519,6 +522,7 @@ const CITIES: Record<string, SiteConfig> = {
       minHistoricalClosuresForWatch: { default: 0 },
       districtName: 'Brookings School District 05-1',
       districtUrl: 'https://www.brookings.k12.sd.us/',
+      noticesLabel: 'Brookings School District closures and notices',
     },
     brandLead: 'Brookings',
     brandTail: 'View',
@@ -648,6 +652,7 @@ const CITIES: Record<string, SiteConfig> = {
       minHistoricalClosuresForWatch: { default: 0, 'Air Quality Alert': 1 },
       districtName: 'Moreno Valley Unified School District',
       districtUrl: 'https://www.mvusd.net/engage/news',
+      noticesLabel: 'MVUSD closures and notices',
       otherDistrictsNote: {
         districtName: 'Val Verde Unified School District',
         url: 'https://www.valverde.edu/',

@@ -63,7 +63,7 @@ import { areasFor } from '../lib/areas';
 import type { Story, TrafficIncident, Facility } from '../lib/db';
 import type { StoredHours } from '../lib/hours-spec';
 import type { TodayShow } from '../lib/today-shows';
-import type { ClosureWatchStatus } from '../lib/closure-watch';
+import { mayClaimNoClosure, type ClosureWatchStatus } from '../lib/closure-watch';
 import { ownPageHref } from '../lib/ai-text';
 import { formatAlertUntil } from '../lib/alerts';
 import { siteConfig } from '../lib/site-config';
@@ -226,11 +226,12 @@ const metWarningsLine = siteConfig.hasMetOfficeWarnings === true;
 // Owner 2026-11-07: no empty messages. A quiet alert / closure / incident state renders nothing (the old consolidated "No weather alerts
 // or traffic incidents" line is gone), and "Right now" is drawn only when something in it has content.
 const trafficHasIncidents = !!traffic && traffic.incidents.length > 0;
-const rightNowHasContent = activeAlerts.length > 0 || metWarningsLine || (closureStatus !== null && closureStatus.state !== 'clear')
+// Owner 2026-12-05 p2: "no closure announced yet" only when the district was read; otherwise only a real notice (confirmed) shows.
+const closureState = closureStatus && (closureStatus.state === 'confirmed' || mayClaimNoClosure(closureStatus)) ? closureStatus.state : undefined;
+const showClosureLine = closureState !== undefined && closureState !== 'clear';
+const rightNowHasContent = activeAlerts.length > 0 || metWarningsLine || showClosureLine
   || cityHallKnown || temperature !== null || trafficHasIncidents;
 
-const closureState = closureStatus?.state;
-const showClosureLine = closureState !== undefined && closureState !== 'clear';
 const activeClosureLabel = showClosureLine && closureState ? CLOSURE_LABEL[closureState] : null;
 const activeClosureClass = showClosureLine && closureState ? `today-block__closure--${closureState}` : null;
 // ---- Notes on the template below (moved here 2026-11-25: a JS comment inside an Astro template can drop all CSS from a

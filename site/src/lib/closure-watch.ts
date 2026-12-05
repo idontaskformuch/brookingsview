@@ -46,6 +46,30 @@ export interface ClosureWatchStatus {
    *  why min_historical_closures_for_watch defaults to 0 (inert) until a
    *  human judges there's enough history to trust the distinction. */
   historicalCount: number;
+  /** Whether the district's notices could be read (owner 2026-12-05 p2), see schoolSourceHealth(). */
+  source: SchoolSourceHealth;
+}
+
+/** One finished scrape_runs row of the district's school_alerts source. */
+export interface SchoolSourceRun { status: string; finished_at: string | null }
+
+/** Owner 2026-12-05 p2: when the district's source is paused/off in config, or its latest run failed, nothing may say "no closure
+ *  has been announced" -- we did not read the district. The line becomes a plain link to the district's own page instead (label
+ *  and url, no explanation). lastGoodReadAt is the latest SUCCESSFUL read only, never the build time; null = none on record. */
+export interface SchoolSourceHealth { readable: boolean; lastGoodReadAt: string | null; label: string; url: string }
+
+/** scrape_runs statuses that are a finished read: ok/degraded = the district page was read, error = it was not. skipped, stub,
+ *  manual and running are not reads and are filtered out before this (db.ts getSchoolSourceRuns). */
+const SUCCESSFUL_READ = new Set(['ok', 'degraded']);
+
+export function schoolSourceHealth(
+  runsInConfig: boolean,
+  latestRun: SchoolSourceRun | null,
+  lastGoodRun: SchoolSourceRun | null,
+  link: { label: string; url: string },
+): SchoolSourceHealth {
+  const readable = runsInConfig && latestRun !== null && SUCCESSFUL_READ.has(latestRun.status);
+  return { readable, lastGoodReadAt: lastGoodRun?.finished_at ?? null, label: link.label, url: link.url };
 }
 
 /**
@@ -60,25 +84,34 @@ export function computeClosureWatchState(
   activeAlert: WeatherAlert | null,
   historicalCount: number,
   minHistoricalClosuresForWatch: number,
+  source: SchoolSourceHealth,
 ): ClosureWatchStatus {
   if (closures.length > 0) {
-    return { state: 'confirmed', closures, alert: null, historicalCount: 0 };
+    return { state: 'confirmed', closures, alert: null, historicalCount: 0, source };
   }
   if (!activeAlert) {
-    return { state: 'clear', closures: [], alert: null, historicalCount: 0 };
+    return { state: 'clear', closures: [], alert: null, historicalCount: 0, source };
   }
   if (minHistoricalClosuresForWatch > 0 && historicalCount < minHistoricalClosuresForWatch) {
-    return { state: 'clear', closures: [], alert: activeAlert, historicalCount };
+    return { state: 'clear', closures: [], alert: activeAlert, historicalCount, source };
   }
-  return { state: 'watch', closures: [], alert: activeAlert, historicalCount };
+  return { state: 'watch', closures: [], alert: activeAlert, historicalCount, source };
+}
+
+/** True when a surface may say that no closure has been announced: the district's notices were read on the latest run. A notice
+ *  already on record (confirmed) is shown either way -- it is the district's own word. */
+export function mayClaimNoClosure(status: Pick<ClosureWatchStatus, 'source'>): boolean {
+  return status.source.readable;
 }
 
 /** The status in one line (Fas 4 Closure Watch, owner spec 2026-11-20: "Status på en rad + Last checked"), shared by /closures/ and the
- *  rail module so they never disagree. Says only what has (not) been announced, never what will happen. */
-export function closureStatusLine(status: Pick<ClosureWatchStatus, 'state' | 'closures' | 'alert'>): { line: string; tone: 'alert' | 'notice' | 'quiet' } {
+ *  rail module so they never disagree. Says only what has (not) been announced, never what will happen. When the district could not
+ *  be read (owner 2026-12-05 p2) the line is the district's own link (href set), with no claim and no explanation. */
+export function closureStatusLine(status: Pick<ClosureWatchStatus, 'state' | 'closures' | 'alert' | 'source'>): { line: string; tone: 'alert' | 'notice' | 'quiet'; href?: string } {
   if (status.state === 'confirmed' && status.closures.length > 0) {
     return { line: status.closures.length > 1 ? `${status.closures.length} school closure notices` : (status.closures[0].title || 'School closure notice'), tone: 'alert' };
   }
+  if (!mayClaimNoClosure(status)) return { line: status.source.label, tone: 'quiet', href: status.source.url };
   if (status.state === 'watch' && status.alert) return { line: `${status.alert.event} in effect · no closure announced`, tone: 'notice' };
   return { line: 'No school closures announced', tone: 'quiet' };
 }

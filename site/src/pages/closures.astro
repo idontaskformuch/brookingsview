@@ -22,7 +22,7 @@ import RelatedContent from '../components/RelatedContent.astro';
 import ShareButton from '../components/ShareButton.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { getClosureWatchStatus } from '../lib/db';
-import { closureStatusLine } from '../lib/closure-watch';
+import { closureStatusLine, mayClaimNoClosure } from '../lib/closure-watch';
 import { siteConfig } from '../lib/site-config';
 import { metaDescription } from '../lib/meta-description';
 import { resolvePageMeta } from '../lib/page-meta';
@@ -41,11 +41,19 @@ const canonicalUrl = new URL('/closures/', Astro.site ?? siteConfig.siteUrl).hre
 const breadcrumbTrail: BreadcrumbEntry[] = buildClusterBreadcrumbTrail('closures', siteConfig, { label: 'Closure Watch', href: canonicalUrl });
 
 const now = new Date();
-const lastChecked = now.toLocaleString('en-US', {
+// Owner 2026-12-05 p2: "Last checked" is the latest SUCCESSFUL read of the district's notices, never the build time; none on record
+// = no line. When the latest read failed or the source is paused, no surface says "no closure has been announced" (mayClaimNoClosure).
+const canClaimNone = mayClaimNoClosure(status);
+const lastGood = status.source.lastGoodReadAt ? new Date(status.source.lastGoodReadAt) : null;
+const lastChecked = lastGood?.toLocaleString('en-US', {
   hour: 'numeric', minute: '2-digit', hour12: true,
   timeZone: siteConfig.timezone,
 });
-const lastCheckedDate = now.toLocaleDateString('en-US', {
+const lastCheckedDate = lastGood?.toLocaleDateString('en-US', {
+  weekday: 'long', month: 'long', day: 'numeric', year: 'numeric',
+  timeZone: siteConfig.timezone,
+});
+const todayDate = now.toLocaleDateString('en-US', {
   weekday: 'long', month: 'long', day: 'numeric', year: 'numeric',
   timeZone: siteConfig.timezone,
 });
@@ -60,16 +68,18 @@ const lastCheckedDate = now.toLocaleDateString('en-US', {
 const pageMeta = resolvePageMeta('closures', siteConfig);
 const hubBacklink = resolveHubBacklink('closures', siteConfig);
 const pageTitle = status.state === 'confirmed'
-  ? `${lastCheckedDate.split(',')[0]}: School Closures | ${siteConfig.siteName}`
+  ? `${todayDate.split(',')[0]}: School Closures | ${siteConfig.siteName}`
   : pageMeta.title;
 
+const hasClosures = status.state === 'confirmed' && status.closures.length > 0;
 const faqJsonLd = buildFaqJsonLd([
-  {
+  // Not asked at all when we could not read the district and hold no notice: the answer would be a claim we did not check.
+  ...(hasClosures || (canClaimNone && lastGood) ? [{
     question: `Is school closed today in ${siteConfig.cityName}?`,
-    answer: status.state === 'confirmed' && status.closures.length > 0
+    answer: hasClosures
       ? status.closures.map((c) => c.message).join(' ')
       : `No closure has been announced as of ${lastChecked} on ${lastCheckedDate}. Check ${feat.districtName}'s own notification channel for the official word.`,
-  },
+  }] : []),
   {
     question: `How are school closures announced in ${siteConfig.cityName}?`,
     answer: `${feat.districtName} announces closures, delays and cancellations directly through its own notification channel (${feat.districtUrl}). This page reflects that source, not a prediction.`,
@@ -103,8 +113,10 @@ const newsArticleJsonLd = status.state === 'confirmed'
   <Breadcrumbs trail={breadcrumbTrail} />
   <header class="cw-hero">
     <h1>{pageMeta.h1}</h1>
-    <h2 class={`cw-status cw-status--${statusLine.tone}`} id="cw-state-heading" data-closure-status>{statusLine.line}</h2>
-    <p class="cw-checked">Last checked {lastChecked}, {lastCheckedDate}</p>
+    <h2 class={`cw-status cw-status--${statusLine.tone}`} id="cw-state-heading" data-closure-status>
+      {statusLine.href ? <a href={statusLine.href} rel="noopener" data-closure-source-link>{statusLine.line}</a> : statusLine.line}
+    </h2>
+    {lastGood && <p class="cw-checked" data-closure-last-checked>Last checked {lastChecked}, {lastCheckedDate}</p>}
     <ShareButton title={pageTitle} />
   </header>
 
@@ -137,10 +149,12 @@ const newsArticleJsonLd = status.state === 'confirmed'
         </p>
       )}
 
-      <p class="cw-no-announcement">
-        <strong>No closure has been announced.</strong> Check {feat.districtName}'s{' '}
-        <a href={feat.districtUrl} rel="noopener">own notification channel</a> for official notice.
-      </p>
+      {canClaimNone && (
+        <p class="cw-no-announcement">
+          <strong>No closure has been announced.</strong> Check {feat.districtName}'s{' '}
+          <a href={feat.districtUrl} rel="noopener">own notification channel</a> for official notice.
+        </p>
+      )}
     </section>
   )}
 

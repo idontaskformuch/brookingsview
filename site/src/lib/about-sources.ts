@@ -341,6 +341,16 @@ if (LOAD_PROBLEMS.length > 0) {
   throw new Error(`about-sources: source credits do not match config (owner 2026-12-02):\n  ${LOAD_PROBLEMS.join('\n  ')}`);
 }
 
+/** Closure Watch (owner 2026-12-05 p2): the data_sources key of the town's school_alerts block for `district`, and whether it runs
+ *  (enabled, not paused -- the same rule as /about). null when the town has no such block. */
+export function schoolAlertsSourceFor(townId: string, district: string): { key: string; runs: boolean } | null {
+  const config = CURATED_BY_TOWN[townId]?.config;
+  for (const [key, block] of Object.entries<any>(config?.data_sources ?? {})) {
+    if (block?.type === 'school_alerts' && block.district === district) return { key, runs: blockRuns(block, key) };
+  }
+  return null;
+}
+
 // A binary (townId === 'brookings_sd' ? A : B) ternary here would silently
 // hand a THIRD town whichever list happens to be the ":" branch -- exactly
 // the class of bug found during Broomfield's launch survey (would have

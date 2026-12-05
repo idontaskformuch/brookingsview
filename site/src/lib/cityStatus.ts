@@ -43,6 +43,7 @@ import {
 } from './db';
 import { buildEventFeed, itemEnd, todayUtcMidnight, selectBucketCandidates } from './events';
 import { computeHeatTier } from './heat-advisory';
+import { mayClaimNoClosure } from './closure-watch';
 import { statusWeatherText } from './weather-format';
 import { siteConfig, type SiteConfig } from './site-config';
 import { getTicketmasterEventsForTown, distanceLabel, type TicketmasterFeedItem } from './ticketmaster';
@@ -147,10 +148,18 @@ async function resolveAlerts(): Promise<CityStatusModule | null> {
 
 async function resolveClosures(): Promise<CityStatusModule | null> {
   const status = await getClosureWatchStatus();
+  // Owner 2026-12-05 p2: the district was not read -> no "Schools open" claim, the module is the district's own link.
+  if (status.state !== 'confirmed' && !mayClaimNoClosure(status)) {
+    return {
+      id: 'closures', icon: ICONS.closures, label: 'Schools', value: status.source.label, tone: 'quiet', href: status.source.url,
+      asOf: status.source.lastGoodReadAt ? new Date(status.source.lastGoodReadAt) : new Date(),
+    };
+  }
   const tone: StatusTone = status.state === 'confirmed' ? 'alert' : status.state === 'watch' ? 'notice' : 'quiet';
   return {
     id: 'closures', icon: ICONS.closures, label: 'Schools',
-    value: CLOSURE_LABEL[status.state], tone, href: '/closures/', asOf: new Date(),
+    value: CLOSURE_LABEL[status.state], tone, href: '/closures/',
+    asOf: status.state !== 'confirmed' && status.source.lastGoodReadAt ? new Date(status.source.lastGoodReadAt) : new Date(),
   };
 }
 
