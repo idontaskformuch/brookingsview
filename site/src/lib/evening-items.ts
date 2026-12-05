@@ -248,14 +248,15 @@ export interface EveningEntryOptions {
 /** Structural copy of lib/sports-hub.ts EveningSportGame (this module stays free of the hub's imports). */
 export interface EveningSportInput { id: number; title: string; startIso: string; venue: string; town: string; miles: number | null; href: string }
 
-/** A hub game as an evening row: group Sport, the club's/source's link, the venue's town always written (lib/evening-rows.ts), the
- *  distance from the hub's origin when both have coordinates. */
+/** A hub game as an evening row: group Sport, the club's/source's link. Outside the city the venue's town from sports.venues is written
+ *  ("the Arena at Playsport · East Kilbride"), with the distance when both ends have coordinates; in the city no town at all, only the
+ *  neighbourhood when one is known -- the same rule as the hub (owner 2026-12-06: never "· Glasgow"). */
 function sportEntry(g: EveningSportInput, o: EveningEntryOptions): EveningEntry {
   const outside = g.town.trim().toLowerCase() !== o.cityName.trim().toLowerCase();
   return {
     id: `sport:${g.id}`, title: g.title, start: g.startIso, end: null, group: 'Sport', labels: [], venue: g.venue, href: g.href,
     source: 'sport', distanceMiles: outside ? g.miles : null, driveMinutes: outside && g.miles != null ? driveMinutes(g.miles) : null,
-    checked: o.checked, venueCity: g.town,
+    checked: o.checked, venueCity: outside ? g.town : null,
   };
 }
 

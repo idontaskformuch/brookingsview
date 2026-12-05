@@ -12,6 +12,7 @@ import {
 import { sportLabel } from './sports-registry.generated';
 import { buildEveningEntries } from './evening-items';
 import { eveningRow } from './evening-rows';
+import { eveningPopDays } from './pop-days';
 
 const block = townSportsBlock('glasgow');
 const on = { ...block, enabled: true };
@@ -218,13 +219,13 @@ describe('/tonight/ and /this-weekend/ sport group (sports-deep S7, owner 2026-1
     expect([by(3979).town, by(3979).venue]).toEqual(['Renfrew', 'Braehead Arena']);
     expect([by(262).town, by(262).href]).toEqual(['Glasgow', 'https://www.celticfc.com/fixtures/']);
   });
-  it('as evening rows: group Sport, source link, town written out in the city too, drive time only outside it', () => {
+  it('as evening rows: group Sport, source link, the town only outside the city (owner 2026-12-06), drive time only outside it', () => {
     const entries = buildEveningEntries({
       feed: [], now: new Date('2026-12-04T12:00:00Z'), timezone: 'Europe/London', checked: '2026-12-04', cityName: 'Glasgow', sport: ev,
     });
     const celtic = entries.find((e) => e.id === 'sport:262')!;
-    expect([celtic.group, celtic.source, celtic.venueCity, celtic.driveMinutes]).toEqual(['Sport', 'sport', 'Glasgow', null]);
-    expect(eveningRow(celtic, 'Glasgow', 'Europe/London').place).toEqual(['Celtic Park', 'Glasgow']);
+    expect([celtic.group, celtic.source, celtic.venueCity, celtic.driveMinutes]).toEqual(['Sport', 'sport', null, null]);
+    expect(eveningRow(celtic, 'Glasgow', 'Europe/London').place).toEqual(['Celtic Park']);
     const clan = entries.find((e) => e.id === 'sport:3979')!;
     expect(clan.driveMinutes).not.toBeNull();
     expect(eveningRow(clan, 'Glasgow', 'Europe/London').place).toEqual(['Braehead Arena', 'Renfrew']);
@@ -270,5 +271,27 @@ describe('team page lede line: data only (hub-lede__meta allowed in content_firs
     const read = (f: string) => readFileSync(fileURLToPath(new URL(f, import.meta.url)), 'utf8');
     expect(read('./sports-hub-page.ts')).toMatch(/const meta = teamLedeLine\(\{ sport, competition: oneComp, ground, place: atGround\?\.place \?\? null, distance: atGround\?\.distance \?\? null \}, s\);/);
     expect(read('./sports-hub-html.ts').match(/class="hub-lede__meta"/g)).toHaveLength(1);
+  });
+});
+
+describe('the town on the /this-weekend/ and /tonight/ list rows (live 2026-12-05: only "the Arena at Playsport"; owner 2026-12-06)', () => {
+  const entries = buildEveningEntries({
+    feed: [], now: new Date('2026-12-04T12:00:00Z'), timezone: 'Europe/London', checked: '2026-12-04', cityName: 'Glasgow', sport: eveningSportGames(games, on),
+  });
+  const rowOf = (list: typeof entries, title: string, labels = false) =>
+    eveningPopDays(list, 'Europe/London', 'gb', undefined, labels ? () => null : undefined).flatMap((d) => d.rows).find((r) => r.title === title)!;
+  it('outside the city: the town from sports.venues, also without coordinates (4084 at the Arena at Playsport, East Kilbride)', () => {
+    const glad = rowOf(entries, 'Caledonia Gladiators Women v Manchester Basketball');
+    expect([glad.venue, glad.area]).toEqual(['the Arena at Playsport', 'East Kilbride']);
+    expect(rowOf(entries, 'Caledonia Gladiators Women v Manchester Basketball', true).area).toBe('East Kilbride');
+  });
+  it('in the city: never "· Glasgow"; the neighbourhood when one is known, else no place at all', () => {
+    const celtic = rowOf(entries, 'Celtic v St. Johnstone');
+    expect([celtic.venue, celtic.area]).toEqual(['Celtic Park', null]);
+    expect(rowOf(entries, 'Celtic v St. Johnstone', true).area).toBeNull();
+    // the same real row 262 with ONE changed field: a neighbourhood from the area lookup ("Parkhead" is the field changed here)
+    const withArea = entries.map((e) => (e.id === 'sport:262' ? { ...e, area: 'Parkhead' } : e));
+    expect(rowOf(withArea, 'Celtic v St. Johnstone').area).toBe('Parkhead');
+    for (const r of eveningPopDays(entries, 'Europe/London', 'gb').flatMap((d) => d.rows)) expect(r.area ?? '').not.toMatch(/Glasgow/);
   });
 });

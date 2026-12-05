@@ -32,8 +32,12 @@ export function eveningPopDays(entries: EveningEntry[], tz: string, country: str
   const days: PopDay[] = [];
   for (const e of [...entries].sort((a, b) => a.start.localeCompare(b.start))) {
     const dayKey = key.format(new Date(e.start));
+    // A sports-hub game outside the city names its town even without coordinates for a distance (the Arena at Playsport, East Kilbride:
+    // live /this-weekend/ 2026-12-05 showed only the venue). In the city venueCity is null (evening-items sportEntry): the neighbourhood
+    // when known, never "· Glasgow" (owner 2026-12-06, the hub's rule).
+    const place = e.source === 'sport' ? e.venueCity ?? e.area : e.area;
     const row: PopRow = {
-      dayKey, timeLabel: e.hours ?? '', title: e.title, venue: e.venue, area: (labelOf ? e.area : [e.area, distanceText(e.distanceMiles, country), driveLabel(e.driveMinutes)].filter(Boolean).join(' · ')) || null,
+      dayKey, timeLabel: e.hours ?? '', title: e.title, venue: e.venue, area: (labelOf ? place : [place, distanceText(e.distanceMiles, country), driveLabel(e.driveMinutes)].filter(Boolean).join(' · ')) || null,
       free: e.labels.includes('Free'), kids: false, teens: false, cat: eveningCategory(e.group), start: e.start, end: e.end, recurrence: 'one_off',
       href: e.href ?? undefined, rel: e.source === 'ticketmaster' ? TICKET_LINK_REL : undefined, tags: e.labels.filter((l) => l !== 'Free'),
       note: e.laterStarts?.length ? `Also ${e.laterStarts.map((t) => showTimeGb(t, tz)).join(', ')}` : undefined,

@@ -892,6 +892,11 @@
       "born_from": "Owner 2026-12-05 p3: Moreno Valley's school_alerts failed with 403 on every run from 2026-12-01 23:01 UTC (scrape_runs 16138 = 10th in a row) and runner._alert sent the same alert each run, outside alert_state, so pausing the source (0f31756a) could not close it. Regression fixture: tests/test_runner_alert_state.py (all 6 fail on the pre-change runner.py).",
       "what": "a scraper failing N runs in a row alerts on every run instead of once plus a daily reminder, or its alert is not resolved when the source runs cleanly again or is turned off/paused in config"
     },
+    "sports.evening-row-town": {
+      "severity": "soft",
+      "born_from": "Live check after the S7 deploy 2026-12-05: glasgowloop.co.uk/this-weekend/ listed sport_events 4084 \"Caledonia Gladiators Women v Manchester Basketball\" with only \"the Arena at Playsport\" -- the town (East Kilbride) the spec requires on every sport row was missing, because the list rows (lib/pop-days.ts) wrote the town only through the neighbourhood or a distance, and Playsport has no coordinates. Regression fixture: site/src/lib/sports-hub.test.ts 'the town is written on the /this-weekend/ and /tonight/ list rows too' (fails before the fix).",
+      "what": "a sports-hub game on /tonight/ or /this-weekend/ outside the city without its town (sports.venues) in the row, or a game in the city with the city's own name (\"· Glasgow\") instead of the neighbourhood or nothing (owner 2026-12-06, the hub's rule)"
+    },
     "ops.school-calendar-freshness": {
       "severity": "hard",
       "born_from": "Owner 2026-12-05: Brookings /school-calendar/ (80cef0bc) and Broomfield's BVSD/St. Vrain rows (e084f1cd) are snapshots read once (scripts/refresh_school_calendar.py, hand-read district calendars); nothing re-reads them, so the page would run out of dates without anyone noticing. Test: tests/test_freshness.py test_school_calendar_* (the check did not exist before).",
