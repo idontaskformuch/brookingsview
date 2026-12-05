@@ -221,7 +221,7 @@ const sections = (
   {sections.length > 0 ? sections.map(([label, list]) => (
     <>
       <SectionRule label={label} relDay={label === todayLabel ? todayYmd : undefined} />
-      <div class="grid" data-signature-content>
+      <div class="grid">
         {list.map((event) => (
           <a class="event-card" href={event.event_url} rel="noopener">
             <p class="event-card__meta data">

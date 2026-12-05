@@ -30,6 +30,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      # Python for the post-deploy check at the end (owner 5 dec (2): the signature check covers all four towns)
+      - uses: actions/setup-python@v6
+        with:
+          python-version-file: .python-version
+      - run: pip install -r requirements.txt
       - uses: actions/setup-node@v4
         with:
           node-version-file: site/.nvmrc  # 24.18.0; one pin for tests, deploy and scrape (Astro 7 needs node >=22.23.4)
@@ -62,3 +67,20 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: bash ../scripts/wrangler_deploy_retry.sh --env glasgow
+      - name: Purge Cloudflare cache
+        continue-on-error: true
+        env:
+          CLOUDFLARE_CACHE_PURGE_TOKEN: ${{ secrets.CLOUDFLARE_CACHE_PURGE_TOKEN }}
+          CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID_GLASGOW }}
+        run: python -m scripts.purge_cloudflare_cache --town glasgow
+      # Owner 5 dec (2): same post-deploy check as the US towns (build-sha, build time, <html data-town="glasgow"> on
+      # the signature page); alert through alert_state (key deployed-content|glasgow).
+      - name: Kontrollera att den deployade sajten är rätt stad och färsk
+        if: success()
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          ALERT_WEBHOOK: ${{ secrets.ALERT_WEBHOOK }}
+          DEPLOY_CHECK_SECRET: ${{ secrets.DEPLOY_CHECK_SECRET }}
+        run: |
+          sleep 10
+          python -m scripts.check_deployed_content --config configs/glasgow.json

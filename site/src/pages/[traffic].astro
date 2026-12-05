@@ -105,7 +105,7 @@ const whereLabel = (i: { zone: 'in_town' | 'approach'; distanceMiles: number | n
   </header>
 
   {hero && (
-    <section class="answer" data-traffic-hero data-signature-content>
+    <section class="answer" data-traffic-hero>
       <HeroStat value={hero.value} sub={hero.sub} meta={hero.meta} tone="accent" />
       {roadLine && <InsightLine attrs={{ 'data-traffic-insight': 'road' }}>{roadLine}</InsightLine>}
       {untilLine && <InsightLine attrs={{ 'data-traffic-insight': 'until' }}>{untilLine}</InsightLine>}

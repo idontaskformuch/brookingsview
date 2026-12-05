@@ -156,7 +156,9 @@ def _call_freshness():
 
 def _call_deployed():
     from scripts import check_deployed_content
-    check_deployed_content._alert("moreno_valley_ca", "HTTP 503")
+    def no_db():
+        raise RuntimeError("no database")  # alert_state unavailable: report() sends the red alert directly
+    check_deployed_content.report("moreno_valley_ca", ["HTTP 503"], conn_factory=no_db)
 
 
 @pytest.mark.parametrize("call,title,priority", [

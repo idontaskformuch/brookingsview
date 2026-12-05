@@ -1,6 +1,8 @@
 // Owner 4 dec (p2): every town's signature section in scripts/check_deployed_content.py (SIGNATURE_SECTIONS) must be a
 // page the build makes for that town and must not answer 410. Born from broomfield-deploy red since 3 dec: A3 made
 // /vail-resorts/ gone while the post-deploy check still fetched it. QA: qa/checks.json "deploy.signature-section-built".
+// Owner 5 dec (2): the check reads the build marker <html data-town> (BaseLayout), not a data-driven marker, for all four
+// towns. QA: qa/checks.json "deploy.signature-town-marker".
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -33,9 +35,14 @@ const SECTIONS = parseSignatureSections(readFileSync(join(ROOT, 'scripts', 'chec
 describe('signature sections (check_deployed_content.py)', () => {
   afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); });
 
-  it('lists every US town', () => {
-    expect(Object.keys(SECTIONS).sort()).toEqual(['brookings_sd', 'broomfield_co', 'moreno_valley_ca']);
+  it('lists all four towns', () => {
+    expect(Object.keys(SECTIONS).sort()).toEqual(['brookings_sd', 'broomfield_co', 'glasgow', 'moreno_valley_ca']);
     for (const town of Object.keys(SECTIONS)) expect(GONE_PREFIXES_BY_TOWN[town]).toBeDefined();
+  });
+
+  it('BaseLayout puts the town id on <html> (the build marker the check reads)', () => {
+    const layout = readFileSync(join(ROOT, 'site', 'src', 'layouts', 'BaseLayout.astro'), 'utf8');
+    expect(layout).toMatch(/<html\b[^>]*\sdata-town=\{siteConfig\.townId\}/);
   });
 
   for (const [town, path] of Object.entries(SECTIONS)) {
@@ -46,7 +53,7 @@ describe('signature sections (check_deployed_content.py)', () => {
     it(`${town}: ${path} is built in that town and renders the marker`, async () => {
       const src = pageSourceFor(path);
       expect(src, `no page source for ${path}`).not.toBeNull();
-      expect(src).toContain('data-signature-content');
+      expect(src).toMatch(/import BaseLayout from '[./]+layouts\/BaseLayout\.astro'/);
       vi.resetModules();
       vi.stubEnv('SITE_CITY', town);
       const { siteConfig } = await import('../src/lib/site-config');

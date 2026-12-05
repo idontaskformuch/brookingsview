@@ -93,3 +93,9 @@ jobs:
         run: |
           sleep 15
           python -m scripts.check_glasgow_live
+      # Owner 5 dec (2): the same post-deploy check as the US towns; alert through alert_state (deployed-content|glasgow).
+      - name: Kontrollera att den deployade sajten är rätt stad och färsk
+        if: success() && steps.changed.outputs.changed == 'true'
+        env:
+          DEPLOY_CHECK_SECRET: ${{ secrets.DEPLOY_CHECK_SECRET }}
+        run: python -m scripts.check_deployed_content --config configs/glasgow.json

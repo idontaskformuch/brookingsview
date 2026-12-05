@@ -28,20 +28,19 @@ not just a code bug):
      /this-week/ any more, and Broomfield has no local events, so that
      check failed on every healthy deploy. The signal now is the build
      itself, which exists on every town regardless of content.
-  3. The town's own signature section returns real, town-specific content
-     -- checked against a literal marker string, not a generic "page looks
-     non-empty" heuristic.
+  3. The town's own signature section answers 200 and carries the build
+     marker <html data-town="<town_id>"> for THIS town (owner 5 dec: no
+     dependence on data; see SIGNATURE_SECTIONS).
 
 DEFAULT_BUILT_AT_MAX_HOURS=14: the scrape cron runs twice a day (11:00 and
 23:00 UTC, 12 h apart) and every run rebuilds; 2 h of slack. A deploy
 check runs right after a build, so a stale value means the edge is serving
 an old page.
 
-Fails loud: non-zero exit (job failure) plus the same ALERT_WEBHOOK every
-scraper failure already posts to (see scrapers/runner.py's own _alert(),
-mirrored here rather than imported -- this runs as a standalone step
-after the scrape step's own DB connection has already closed, in a
-separate process).
+Fails loud: non-zero exit (job failure) plus ALERT_WEBHOOK through
+scrapers/alert_state (one alert, a daily reminder, "resolved" on the next
+green check; key deployed-content|<town>). Without the alert state the red
+alert is sent directly. A green check also runs, so it can resolve.
 
 Usage:
     python -m scripts.check_deployed_content --config configs/broomfield_co.json
@@ -60,6 +59,7 @@ import requests
 
 from scrapers.user_agent import user_agent_for_domain
 from scrapers.alerts import send_alert
+from scrapers.alert_state import reconcile
 
 DEFAULT_BUILT_AT_MAX_HOURS = 14
 
@@ -73,6 +73,7 @@ SITE_URLS = {
     "brookings_sd": "https://brookingsview.com",
     "moreno_valley_ca": "https://morenovalleyview.com",
     "broomfield_co": "https://broomfieldview.com",
+    "glasgow": "https://glasgowloop.co.uk",
 }
 
 
@@ -124,15 +125,14 @@ def _request_headers(site_url: str) -> dict[str, str]:
 # still show older, still-technically-true content (weather, jobs) even
 # when a town's OWN generation has stalled.
 #
-# Checked by PRESENCE of the page's own content marker (data-signature-content
-# on the list container, rendered only when the list has rows). Until
-# 2026-11-24 this looked for the page's empty-state text instead; the owner
-# then ruled that no page shows empty-state text (an empty section is left
-# out), so that text no longer exists and absence of it would always pass.
-# A "latest DB row" marker was tried first and false-failed on Brookings:
-# the page's own rendering window hides far-future rows, so the marker the
-# page itself renders is the only signal that does not reimplement it.
-SIGNATURE_MARKER = "data-signature-content"
+# Owner 5 dec (2): the check does not depend on data. It reads a BUILD marker
+# that every page has whatever the data says -- BaseLayout.astro's
+# <html data-town="<town_id>"> -- and checks it names THIS town (a deploy of
+# another town's build to this zone, or a page that is not ours, fails).
+# Before 5 dec it looked for data-signature-content, rendered only when the
+# page's list had rows: an empty traffic feed turned a healthy deploy red.
+# Stale data is the freshness checks' job (check_freshness.py), not this one.
+_TOWN_MARKER_RE = re.compile(r'<html\b[^>]*\sdata-town="([^"]+)"')
 SIGNATURE_SECTIONS = {
     "brookings_sd": {
         "path": "/university/",
@@ -140,19 +140,57 @@ SIGNATURE_SECTIONS = {
     "moreno_valley_ca": {
         "path": "/workplace-watch/",
     },
-    # /vail-resorts/ answers 410 since A3 (3 dec); /traffic/ replaces it (owner
-    # 4 dec). Its marker sits on the hero, which renders only from a fresh read
-    # with rows -- a stalled traffic scraper fails this check, as it should.
+    # /vail-resorts/ answers 410 since A3 (3 dec); /traffic/ replaces it (owner 4 dec).
     "broomfield_co": {
         "path": "/traffic/",
+    },
+    "glasgow": {
+        "path": "/events/",
     },
 }
 
 
-def _alert(town_id: str, msg: str) -> None:
-    full_msg = f"[{town_id}] post-deploy content check FAILED: {msg}"
-    print(f"ALERT: {full_msg}", file=sys.stderr)
-    send_alert(full_msg, title=f"[{town_id}] post-deploy check failed", priority="high")
+def town_marker(html: str) -> str | None:
+    """The town id in <html data-town="..."> (BaseLayout.astro), None when absent. Pure."""
+    match = _TOWN_MARKER_RE.search(html)
+    return match.group(1) if match else None
+
+
+def evaluate_town_marker(html: str, town_id: str) -> str | None:
+    """Error text when the page's build marker is missing or names another town, None when fine. Pure."""
+    found = town_marker(html)
+    if found is None:
+        return 'no <html data-town="..."> build marker'
+    if found != town_id:
+        return f'build marker says data-town="{found}", expected "{town_id}"'
+    return None
+
+
+def alert_key(town_id: str) -> str:
+    """One alert_state key per town: scrape and deploy check the same live site, so a green check from either closes it."""
+    return f"deployed-content|{town_id}"
+
+
+def report(town_id: str, failures: list[str], conn_factory=None, send=send_alert) -> str:
+    """Owner 5 dec (2): through scrapers/alert_state -- one alert when the check turns red, a daily reminder while it stays
+    red, one "resolved" on the first green check. Returns 'state', or 'direct' when the state is unavailable (the red alert
+    is then sent directly so it is never lost), or 'none'."""
+    active = {alert_key(town_id): f"[{town_id}] post-deploy content check FAILED: {'; '.join(failures)}"} if failures else {}
+    for line in active.values():
+        print(f"ALERT: {line}", file=sys.stderr)
+    title = f"[{town_id}] post-deploy check failed"
+    try:
+        if conn_factory is None:
+            from db.db import get_conn as conn_factory
+        with conn_factory() as conn:
+            if reconcile(conn, alert_key(town_id), active, title=title, priority="high", send=send) is not None:
+                return "state"
+    except Exception as exc:  # noqa: BLE001 -- no database: fall through to the direct alert
+        print(f"[check_deployed_content] alert state unavailable ({exc.__class__.__name__})", file=sys.stderr)
+    if active:
+        send(next(iter(active.values())), title=title, priority="high")
+        return "direct"
+    return "none"
 
 
 _BUILD_SHA_RE = re.compile(r'<meta\s+name="build-sha"\s+content="([0-9a-f]+)"')
@@ -232,11 +270,8 @@ def check_signature_section(town_id: str, site_url: str) -> str | None:
     if r.status_code != 200:
         return f"signature section ({url}) returned HTTP {r.status_code}, expected 200"
 
-    if SIGNATURE_MARKER not in r.text:
-        return (f"signature section ({url}) has no content rows "
-                f"(no {SIGNATURE_MARKER} marker) -- content generation for "
-                f"this section may have stalled")
-    return None
+    err = evaluate_town_marker(r.content.decode("utf-8", errors="replace"), town_id)
+    return f"signature section ({url}): {err}" if err else None
 
 
 # 2026-10-15 incident (see .claude/state.md): /closures/ on Moreno Valley
@@ -424,12 +459,10 @@ def main() -> int:
     failures = run_with_retry(
         lambda: _run_checks_once(town_id, site_url, max_hours, expected_sha), town_id,
     )
-    if failures:
-        for f in failures:
-            print(f"  [{town_id}] FAIL -- {f}", file=sys.stderr)
-        _alert(town_id, "; ".join(failures))
-        return 1
-    return 0
+    for f in failures:
+        print(f"  [{town_id}] FAIL -- {f}", file=sys.stderr)
+    print(f"  [{town_id}] alert: {report(town_id, failures)}")
+    return 1 if failures else 0
 
 
 if __name__ == "__main__":

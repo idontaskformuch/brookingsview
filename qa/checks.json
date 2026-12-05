@@ -861,6 +861,11 @@
       "severity": "hard",
       "born_from": "broomfield-deploy red since 2026-12-03 (cd6e1c98): A3 made /vail-resorts/ answer 410 while scripts/check_deployed_content.py SIGNATURE_SECTIONS still fetched it for Broomfield. Owner 4 dec: Broomfield's signature section is /traffic/. Regression fixture: site/server/signature-sections.test.ts (fails on the pre-fix '/vail-resorts/' entry).",
       "what": "a town's post-deploy signature section is a page that is gone (410) or not built in that town, so every deploy of the town goes red"
+    },
+    "deploy.signature-town-marker": {
+      "severity": "hard",
+      "born_from": "Owner 2026-12-05 (2): the post-deploy signature check depended on data (data-signature-content, rendered only when the page's list had rows), so an empty traffic feed would turn a healthy Broomfield deploy red, and its alert bypassed alert_state. Now it reads the build marker <html data-town> on all four towns and alerts through alert_state. Regression fixture: tests/test_check_deployed_content.py::test_a_signature_page_without_data_rows_passes_on_the_build_marker (fails on the pre-fix check: no data-signature-content marker).",
+      "what": "the post-deploy check goes red on a healthy deploy whose signature page has no data rows, or passes a page built for another town"
     }
   }
 }

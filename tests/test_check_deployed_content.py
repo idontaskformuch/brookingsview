@@ -13,9 +13,12 @@ from scripts.check_deployed_content import (
     _run_checks_once,
     check_homepage_built_at,
     evaluate_built_at,
+    evaluate_town_marker,
     extract_build_sha,
     extract_built_at,
+    report,
     run_with_retry,
+    town_marker,
 )
 
 
@@ -43,6 +46,7 @@ class _FakeResponse:
     def __init__(self, status_code: int, text: str, headers=None):
         self.status_code = status_code
         self.text = text
+        self.content = text.encode("utf-8")
         self.headers = headers or {}
 
 
@@ -102,7 +106,7 @@ def test_check_homepage_built_at_marks_a_stale_page_settled(monkeypatch):
     assert "older than" in message and transient is False
 
 
-def _fake_site(monkeypatch, *, home: str, signature: str = '<div class="grid" data-signature-content><a>real content</a></div>', status: int = 200):
+def _fake_site(monkeypatch, *, home: str, signature: str = '<html lang="en-US" data-timezone="America/Denver" data-town="broomfield_co"><h1>Traffic</h1></html>', status: int = 200):
     def get(url, *a, **k):
         if any(url.endswith(s["path"]) for s in check_deployed_content.SIGNATURE_SECTIONS.values()):
             return _FakeResponse(200, signature)
@@ -127,11 +131,58 @@ def test_matching_sha_with_a_stale_build_time_is_not_retried(monkeypatch):
     assert failures and retryable is False
 
 
-def test_matching_sha_with_an_empty_signature_section_is_not_retried(monkeypatch):
-    # an empty section renders no list and no empty-state text (owner 2026-11-24): just the page around it
-    _fake_site(monkeypatch, home=_fresh_page(), signature="<h1>Vail Resorts</h1><p>About this page</p>")
+def test_a_signature_page_without_data_rows_passes_on_the_build_marker(monkeypatch):
+    # Owner 5 dec (2): the check does not depend on data. /traffic/ with an empty feed renders no hero and no list,
+    # only the page around it -- before 5 dec that was red (no data-signature-content marker) on a healthy deploy.
+    _fake_site(monkeypatch, home=_fresh_page(),
+               signature='<html lang="en-US" data-timezone="America/Denver" data-town="broomfield_co"><h1>Traffic</h1></html>')
+    assert _run_checks_once("broomfield_co", "https://broomfieldview.com", 14, "6573dcc1") == ([], True)
+
+
+def test_a_signature_page_built_for_another_town_fails_and_is_not_retried(monkeypatch):
+    _fake_site(monkeypatch, home=_fresh_page(),
+               signature='<html lang="en-US" data-timezone="America/Chicago" data-town="brookings_sd"><h1>Traffic</h1></html>')
     failures, retryable = _run_checks_once("broomfield_co", "https://broomfieldview.com", 14, "6573dcc1")
     assert failures and retryable is False
+    assert 'data-town="brookings_sd", expected "broomfield_co"' in failures[0]
+
+
+def test_a_signature_page_without_the_build_marker_fails():
+    assert evaluate_town_marker("<html lang=\"en-US\"><h1>Traffic</h1></html>", "broomfield_co") == 'no <html data-town="..."> build marker'
+    assert evaluate_town_marker('<html lang="en-GB" data-town="glasgow">', "glasgow") is None
+
+
+def test_the_town_marker_is_read_from_the_html_tag_only():
+    # election-results.astro puts data-town on a <section>; only BaseLayout's <html> tag counts
+    assert town_marker('<html lang="en-US"><section data-town="brookings_sd">') is None
+
+
+class _Conn:
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+def test_report_goes_through_alert_state_red_and_green(monkeypatch):
+    calls = []
+    monkeypatch.setattr(check_deployed_content, "reconcile",
+                        lambda conn, scope, active, **k: calls.append((scope, active)) or {"new": list(active), "reminder": [], "resolved": []})
+    sent = []
+    assert report("glasgow", ["signature section: x"], conn_factory=_Conn, send=lambda *a, **k: sent.append(a)) == "state"
+    assert report("glasgow", [], conn_factory=_Conn, send=lambda *a, **k: sent.append(a)) == "state"
+    assert calls[0][0] == "deployed-content|glasgow" and list(calls[0][1]) == ["deployed-content|glasgow"]
+    assert calls[1] == ("deployed-content|glasgow", {})  # green: resolves an open alert
+    assert sent == []  # reconcile sends, not report
+
+
+def test_report_sends_directly_when_the_alert_state_is_unavailable(monkeypatch):
+    monkeypatch.setattr(check_deployed_content, "reconcile", lambda *a, **k: None)
+    sent = []
+    assert report("brookings_sd", ["build-sha: stale"], conn_factory=_Conn, send=lambda *a, **k: sent.append(a)) == "direct"
+    assert report("brookings_sd", [], conn_factory=_Conn, send=lambda *a, **k: sent.append(a)) == "none"
+    assert len(sent) == 1 and "build-sha: stale" in sent[0][0]
 
 
 def test_mismatching_sha_is_retried_even_when_the_build_time_is_stale(monkeypatch):
@@ -153,8 +204,8 @@ def test_without_an_expected_sha_a_stale_build_time_is_still_final(monkeypatch):
     assert failures and retryable is False
 
 
-def test_all_three_towns_have_a_site_url_and_signature_section():
-    for town_id in ("brookings_sd", "moreno_valley_ca", "broomfield_co"):
+def test_all_four_towns_have_a_site_url_and_signature_section():
+    for town_id in ("brookings_sd", "moreno_valley_ca", "broomfield_co", "glasgow"):
         assert town_id in SITE_URLS
         assert SITE_URLS[town_id].startswith("https://")
         assert town_id in SIGNATURE_SECTIONS

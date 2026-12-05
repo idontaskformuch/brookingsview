@@ -107,6 +107,7 @@ jobs:
         if: success()
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          ALERT_WEBHOOK: ${{ secrets.ALERT_WEBHOOK }}  # the alert (alert_state) had no webhook on this path before 5 dec
           DEPLOY_CHECK_SECRET: ${{ secrets.DEPLOY_CHECK_SECRET }}
         run: |
           sleep 10
