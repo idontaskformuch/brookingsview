@@ -5,10 +5,12 @@ import glasgow from '../../../configs/glasgow.json';
 const sm = (enabled?: boolean) => ({ x: { sports: { ...(enabled === undefined ? {} : { enabled }), sources: [{ adapter: 'sportmonks' }] } } });
 
 describe('footerCredits', () => {
-  it('shows nothing while sports.enabled is not true (Glasgow today: false), for every town', () => {
-    expect(glasgow.sports.enabled).toBe(false);
-    expect((glasgow.sports as { collect?: boolean }).collect).toBe(true); // collecting is on, showing is not
-    for (const town of ['glasgow', 'brookings_sd', 'moreno_valley_ca', 'broomfield_co']) expect(footerCredits(town)).toEqual([]);
+  it('Glasgow credits Sportmonks since S7 (sports.enabled true, owner 2026-12-05); the other towns show nothing', () => {
+    expect(glasgow.sports.enabled).toBe(true);
+    expect(footerCredits('glasgow')).toEqual(['Data provided by Sportmonks']);
+    for (const town of ['brookings_sd', 'moreno_valley_ca', 'broomfield_co']) expect(footerCredits(town)).toEqual([]);
+    // with the switch off again (rollback), no credit
+    expect(footerCredits('glasgow', { glasgow: { ...glasgow, sports: { ...glasgow.sports, enabled: false } } })).toEqual([]);
   });
   it('credits Sportmonks (text only) once sports.enabled is true and the town has a sportmonks source', () => {
     expect(footerCredits('x', sm(true))).toEqual(['Data provided by Sportmonks']);

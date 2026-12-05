@@ -146,4 +146,4 @@ def test_config_is_valid_and_each_calendar_is_its_own_source():
     ids = [runner.source_id(s) for s in CFG["sports"]["sources"]]
     assert "sportspress_calendar:queens-park" in ids and "sportspress_calendar:queens-park-women" in ids
     assert CFG["sports"]["source_priority"][:2] == ["sportmonks", "sportspress_calendar"]
-    assert CFG["sports"]["collect"] is True and CFG["sports"]["enabled"] is False
+    assert CFG["sports"]["collect"] is True and CFG["sports"]["enabled"] is True  # shown since S7 (owner 2026-12-05)

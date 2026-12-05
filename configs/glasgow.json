@@ -217,7 +217,7 @@
     "prefer_digests_over_single_item_pages": true
   },
   "sports": {
-    "enabled": false,
+    "enabled": true,
     "collect": true,
     "overlap_requires_opponent": true,
     "programs": [

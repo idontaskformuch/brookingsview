@@ -1,12 +1,17 @@
 // Real rows (CLAUDE.md #15): sports-hub.fixture.json = live sport_events for town glasgow, read 2026-12-04 (ids in the file). Kantfall on
 // a real row with one changed field are marked in the test. Sportmonks rows are display data only (not for redistribution).
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import fixture from './sports-hub.fixture.json';
 import { townSportsBlock } from './town-sports-config';
 import {
-  configHomeVenue, hubGames, hubProgramIds, hubTeams, isForbiddenDeepLink, isSportsHub, latestResults, nextGame, registerBySport,
-  teamForm, teamIndexable, weekDays, type HubRow,
+  configHomeVenue, distanceText, eveningSportGames, hubGames, hubProgramIds, hubStrings, hubTeams, isForbiddenDeepLink, isSportsHub, latestResults,
+  nextGame, registerBySport, teamForm, teamIndexable, teamLedeLine, weekDays, type HubRow,
 } from './sports-hub';
+import { sportLabel } from './sports-registry.generated';
+import { buildEveningEntries } from './evening-items';
+import { eveningRow } from './evening-rows';
 
 const block = townSportsBlock('glasgow');
 const on = { ...block, enabled: true };
@@ -21,9 +26,10 @@ const byId = (id: number) => games.find((g) => g.id === id)!;
 const team = (id: string) => hubTeams(on).find((t) => t.id === id)!;
 
 describe('sports hub gate', () => {
-  it('Glasgow is a hub only while sports.enabled is true; Brookings (enabled, no register) never', () => {
-    expect(block.enabled).toBe(false);
-    expect(isSportsHub(block)).toBe(false);
+  it('Glasgow is a hub only while sports.enabled is true (on since S7, owner 2026-12-05); Brookings (enabled, no register) never', () => {
+    expect(block.enabled).toBe(true);
+    expect(isSportsHub(block)).toBe(true);
+    expect(isSportsHub({ ...block, enabled: false })).toBe(false);
     expect(isSportsHub(on)).toBe(true);
     expect(isSportsHub(townSportsBlock('brookings_sd'))).toBe(false);
     expect(isSportsHub(townSportsBlock('moreno_valley_ca'))).toBe(false);
@@ -194,5 +200,75 @@ describe('the Worker sends /sports/ home in a town that does not build it', asyn
     for (const t of ['brookings_sd', 'moreno_valley_ca', 'broomfield_co', 'glasgow']) {
       expect(sportsHubTowns().includes(t), t).toBe(isSportsHub(townSportsBlock(t)));
     }
+  });
+});
+
+describe('/tonight/ and /this-weekend/ sport group (sports-deep S7, owner 2026-12-05)', () => {
+  // Same real rows (sports-hub.fixture.json, 2026-12-04). Only games at a venue in sports.venues: home games, both groups.
+  const ev = eveningSportGames(games, on);
+  it('home games of town and around teams, never away, played, or venue-to-be-confirmed games', () => {
+    expect(ev.map((g) => g.id)).toEqual([4016, 262, 1377, 4084, 1414, 3979, 3987, 292]);
+    for (const away of [265, 1378, 3977, 4085]) expect(ev.some((g) => g.id === away)).toBe(false); // Easter Road, Inverness, Nottingham, Leicester
+    expect(ev.some((g) => g.id === 3986)).toBe(false); // "Venue to be confirmed" (Clan, unconfirmed override)
+    expect(ev.some((g) => g.id === 255)).toBe(false); // final
+  });
+  it('the town is always known: around at East Kilbride, Clan at Braehead in Renfrew, Celtic Park in Glasgow', () => {
+    const by = (id: number) => ev.find((g) => g.id === id)!;
+    expect([by(4016).town, by(4016).group]).toEqual(['East Kilbride', 'around']);
+    expect([by(3979).town, by(3979).venue]).toEqual(['Renfrew', 'Braehead Arena']);
+    expect([by(262).town, by(262).href]).toEqual(['Glasgow', 'https://www.celticfc.com/fixtures/']);
+  });
+  it('as evening rows: group Sport, source link, town written out in the city too, drive time only outside it', () => {
+    const entries = buildEveningEntries({
+      feed: [], now: new Date('2026-12-04T12:00:00Z'), timezone: 'Europe/London', checked: '2026-12-04', cityName: 'Glasgow', sport: ev,
+    });
+    const celtic = entries.find((e) => e.id === 'sport:262')!;
+    expect([celtic.group, celtic.source, celtic.venueCity, celtic.driveMinutes]).toEqual(['Sport', 'sport', 'Glasgow', null]);
+    expect(eveningRow(celtic, 'Glasgow', 'Europe/London').place).toEqual(['Celtic Park', 'Glasgow']);
+    const clan = entries.find((e) => e.id === 'sport:3979')!;
+    expect(clan.driveMinutes).not.toBeNull();
+    expect(eveningRow(clan, 'Glasgow', 'Europe/London').place).toEqual(['Braehead Arena', 'Renfrew']);
+  });
+  it('the pages pass the hub games in; a town without a hub gets none', () => {
+    const read = (f: string) => readFileSync(fileURLToPath(new URL(f, import.meta.url)), 'utf8');
+    for (const p of ['../pages/tonight.astro', '../pages/this-weekend.astro']) expect(read(p)).toContain('sport: await eveningSportGamesForTown(),');
+    expect(read('./sports-hub-page.ts')).toMatch(/if \(!isSportsHub\(block\)\) return \[\];/);
+  });
+});
+
+describe('team page lede line: data only (hub-lede__meta allowed in content_first.mjs, owner yes 2026-12-05, S7)', () => {
+  const s = hubStrings('gb');
+  const places = (on.venues ?? {}) as Record<string, { lat: number | null; lon: number | null; town: string }>;
+  const origin = places[on.distance_origin as string];
+  it('the only template in the line is "Home: {venue}" (and the distance template); no other words', () => {
+    expect(s.team_home_ground).toBe('Home: {venue}');
+    expect(hubStrings('us').team_home_ground).toBe('Home: {venue}');
+  });
+  it('every segment of every team\'s line is one of the allowed fields: sport label, a competition of its games, Home: ground, town, distance', () => {
+    for (const t of hubTeams(on)) {
+      const mine = games.filter((g) => g.teamIds.includes(t.id));
+      const comps = new Set(mine.map((g) => g.competition));
+      const competition = comps.size === 1 ? [...comps][0] : null;
+      const ground = t.home_venue ?? mine.find((g) => g.home === t.name && g.venue && g.venue !== s.venue_tbc)?.venue ?? null;
+      const at = ground ? places[ground] : undefined;
+      const place = at && at.town !== 'Glasgow' ? at.town : null;
+      const distance = place ? distanceText(at, origin, s) : null;
+      const line = teamLedeLine({ sport: sportLabel(t.sport, 'gb'), competition, ground, place, distance }, s);
+      const allowed = new Set([sportLabel(t.sport, 'gb'), competition, ground && `Home: ${ground}`, place && (distance ? `${place}, ${distance}` : place)].filter(Boolean));
+      for (const seg of (line ?? '').split(' · ')) expect(allowed.has(seg), `${t.id}: "${seg}" in "${line}"`).toBe(true);
+    }
+  });
+  it('the real lines from the 5 Dec build: Rangers and Glasgow Clan', () => {
+    expect(teamLedeLine({ sport: 'Football', competition: 'Scottish Premiership', ground: 'Ibrox Stadium', place: null, distance: null }, s))
+      .toBe('Football · Scottish Premiership · Home: Ibrox Stadium');
+    const clan = hubTeams(on).find((t) => t.id === 'glasgow-clan')!;
+    const braehead = places[clan.home_venue!];
+    expect(teamLedeLine({ sport: sportLabel('hockey', 'gb'), competition: null, ground: clan.home_venue!, place: braehead.town, distance: distanceText(braehead, origin, s) }, s))
+      .toBe('Ice hockey · Home: Braehead Arena · Renfrew, about 5 miles from the city centre');
+  });
+  it('the page builds the line only through teamLedeLine, and only the lede writes the class', () => {
+    const read = (f: string) => readFileSync(fileURLToPath(new URL(f, import.meta.url)), 'utf8');
+    expect(read('./sports-hub-page.ts')).toMatch(/const meta = teamLedeLine\(\{ sport, competition: oneComp, ground, place: atGround\?\.place \?\? null, distance: atGround\?\.distance \?\? null \}, s\);/);
+    expect(read('./sports-hub-html.ts').match(/class="hub-lede__meta"/g)).toHaveLength(1);
   });
 });

@@ -184,6 +184,38 @@ export function hubGames(rows: HubRow[], block: HubConfig, ctx: HubContext): Hub
     .sort((a, b) => a.startMs - b.startMs || a.id - b.id);
 }
 
+/** The team page's lede line under the H1 (class hub-lede__meta, allowed by scripts/content_first.mjs since S7, owner 2026-12-05): ONLY
+ *  data -- the sport's label, the competition when all the team's games share one, and the home ground (config home_venue, else the
+ *  venue of most home games) with its town and distance from sports.venues. No free text; sports-hub.test.ts locks the fields. */
+export interface TeamLedeParts { sport: string; competition: string | null; ground: string | null; place: string | null; distance: string | null }
+
+export function teamLedeLine(p: TeamLedeParts, s: HubStrings): string | null {
+  const ground = p.ground ? (p.place ? `${p.ground} · ${p.distance ? `${p.place}, ${p.distance}` : p.place}` : p.ground) : null;
+  return [p.sport, p.competition, ground && fill(s.team_home_ground, { venue: ground })].filter(Boolean).join(' · ') || null;
+}
+
+/** A hub game as /tonight/ and /this-weekend/ list it (sports-deep S7, owner 2026-12-05): the Sport group, both the town and the around
+ *  group, only teams with a source. The town is always written out, so only games at a venue in sports.venues get here: a home game
+ *  (its own venue or the team's home_venue) -- never an away game in another city, which is no evening out in this town. */
+export interface EveningSportGame {
+  id: number; title: string; startIso: string; venue: string; town: string; miles: number | null; href: string; group: 'town' | 'around';
+}
+
+const EVENING_STATUSES = new Set(['scheduled']);
+
+export function eveningSportGames(games: HubGame[], block: HubConfig): EveningSportGame[] {
+  const places = block.venues ?? {};
+  const origin = block.distance_origin ? places[block.distance_origin] : undefined;
+  return games
+    .filter((g) => EVENING_STATUSES.has(g.status) && g.time !== 'TBA' && g.time !== '' && !g.venueUnknown && g.venue && places[g.venue])
+    .map((g) => {
+      const v = places[g.venue!];
+      const miles = origin && origin.lat != null && origin.lon != null && v.lat != null && v.lon != null
+        ? haversineMiles(origin.lat, origin.lon, v.lat, v.lon) : null;
+      return { id: g.id, title: g.title, startIso: new Date(g.startMs).toISOString(), venue: g.venue!, town: v.town, miles, href: g.href, group: g.group };
+    });
+}
+
 export interface HubDay { ymd: string; label: string; town: HubGame[]; around: HubGame[]; digest: string | null }
 
 /** Today and the next six days; a day without a game is left out. Town games first, the around group after. Digest only with >= 2 games. */

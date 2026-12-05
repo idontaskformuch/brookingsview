@@ -31,6 +31,10 @@ export const ALLOWED_CLASSES = new Set([
   // the weather hero's own conditions line under the temperature ("Chance Light Snow then Partly Sunny", Broomfield /weather/ built 2026-11-21 once
   // the build showed the day's conditions instead of the hour's): data in the hero, like ui-hero__meta, not an explanation (owner yes 2026-11-21)
   'ui-hero__sub',
+  // the sports hub team page's lede line under the H1 ("Football · Scottish Premiership · Home: Ibrox Stadium"): sport, competition
+  // and home ground from config, a data row like lede__meta, not an explanation (owner yes 2026-12-05, S7). Only those fields, no free
+  // text: lib/sports-hub.ts teamLedeLine, sports-hub.test.ts fails on anything else.
+  'hub-lede__meta',
 ]);
 
 /** Pages whose opening text is the content itself (exact paths). */

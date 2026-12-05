@@ -9,7 +9,8 @@ import { townSportsBlock } from './town-sports-config';
 import { sportLabel } from './sports-registry.generated';
 import {
   addDays, domainOf, safeHref, fill, hubGames, hubProgramIds, hubStrings, hubTeams, isSportsHub, latestResults, nextGame, registerBySport, teamForm,
-  teamIndexable, weekDays, INDEX_WINDOW_DAYS, MAX_ROWS, RESULT_DAYS, WEEK_DAYS, type HubGame, type HubStrings, type HubTeam,
+  teamIndexable, teamLedeLine, weekDays, eveningSportGames, INDEX_WINDOW_DAYS, MAX_ROWS, RESULT_DAYS, WEEK_DAYS, type EveningSportGame, type HubGame,
+  type HubStrings, type HubTeam,
 } from './sports-hub';
 import { gameRowHtml, hubBodyHtml, hubStyleHtml, ledeHtml, nextMatchHtml, sectionHtml } from './sports-hub-html';
 
@@ -66,6 +67,16 @@ export async function sportsHubPage(nowMs = Date.now()): Promise<HubPage> {
   };
 }
 
+/** The hub's games for /tonight/ and /this-weekend/ (S7): today and the next WEEK_DAYS days; [] for a town without a hub. */
+export async function eveningSportGamesForTown(): Promise<EveningSportGame[]> {
+  const block = townSportsBlock(siteConfig.townId);
+  if (!isSportsHub(block)) return [];
+  const today = todayIn(siteConfig.timezone);
+  const from = new Date(Date.parse(`${addDays(today, -1)}T00:00:00Z`));
+  const to = new Date(Date.parse(`${addDays(today, WEEK_DAYS + 1)}T00:00:00Z`));
+  return eveningSportGames(hubGames(await getHubSportEvents(hubProgramIds(block), from, to), block, ctxOf()), block);
+}
+
 export function hubTeamPaths(): { params: { team: string }; props: { team: HubTeam } }[] {
   const block = townSportsBlock(siteConfig.townId);
   return isSportsHub(block) ? hubTeams(block).map((team) => ({ params: { team: team.id }, props: { team } })) : [];
@@ -95,7 +106,6 @@ export async function teamPage(team: HubTeam, nowMs = Date.now()): Promise<HubPa
   const ground = team.home_venue ?? [...homeCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
   // Said once in the lede instead of on every row (principle 4): the ground's town and distance, and the competition when all rows share it.
   const atGround = mine.find((g) => g.venue === ground && g.place);
-  const groundText = ground && (atGround ? `${ground} · ${atGround.distance ? `${atGround.place}, ${atGround.distance}` : atGround.place}` : ground);
   const comps = new Set(mine.map((g) => g.competition));
   const oneComp = comps.size === 1 ? [...comps][0] : null;
   const rowOpts = { showDay: true, groundShown: ground, hideCompetition: oneComp !== null };
@@ -123,7 +133,7 @@ export async function teamPage(team: HubTeam, nowMs = Date.now()): Promise<HubPa
       + `</ol></section>`
     : '';
   const clubList = safeHref(team.fixtures_link) ?? safeHref(team.link);
-  const meta = [sport, oneComp, groundText && fill(s.team_home_ground, { venue: groundText })].filter(Boolean).join(' · ') || null;
+  const meta = teamLedeLine({ sport, competition: oneComp, ground, place: atGround?.place ?? null, distance: atGround?.distance ?? null }, s);
   const html = hubStyleHtml()
     + ledeHtml(team.name, meta)
     + (next ? nextMatchHtml(next, s.next_heading, sport) : '')

@@ -21,7 +21,8 @@ export function eveningRow(e: EveningEntry, homeCity: string, tz: string): Event
   return {
     start: e.start, end: e.end, time: e.hours ?? showTimeGb(e.start, tz), title: e.title, href: e.href ?? null,
     rel: e.source === 'ticketmaster' ? TICKET_LINK_REL : e.href && !e.href.startsWith('/') ? 'noopener' : null,
-    place: [e.venue, nearby ? city : e.area].filter((v): v is string => !!v),
+    // A sports-hub game always names its town (sports-deep S7: "ort alltid utskriven"), in the city too.
+    place: [e.venue, nearby || e.source === 'sport' ? city : e.area].filter((v): v is string => !!v),
     extra: [...e.labels.filter((l) => l !== 'Free'), ...(e.labels.includes('Free') ? ['Free'] : [])],
     category: eveningCategory(e.group),
     ...(e.recurring ? { recurring: true } : {}),

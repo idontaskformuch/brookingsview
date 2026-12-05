@@ -46,7 +46,8 @@ describe('Glasgow skeleton config', () => {
     const nav = resolveNav(glasgow.nav, glasgow);
     expect(nav.tabs.map((t) => t.id)).toEqual(['today', 'tonight', 'events']);
     const ids = enabledSections(glasgow).map((s) => s.id);
-    expect(ids).toEqual(['today', 'thisweek', 'events', 'tonight', 'whatson', 'cityhall', 'help', 'facilities', 'weather', 'holidays']);
+    // 'sports' since S7 (owner 2026-12-05: sports.enabled true)
+    expect(ids).toEqual(['today', 'thisweek', 'events', 'tonight', 'whatson', 'cityhall', 'help', 'facilities', 'sports', 'weather', 'holidays']);
     expect(enabledSections(glasgow).find((s) => s.id === 'cityhall')!.label).toBe('Council');
     expect(nav.groups.flatMap((g) => g.items).find((t) => t.id === 'cityhall')!.label).toBe('Council');
   });
@@ -64,7 +65,7 @@ describe('Glasgow skeleton config', () => {
   });
 
   // Adzuna jobs left the list when Glasgow's collection was switched off (owner 3 dec (11), point 3).
-  it('lists only the enabled sources on /about (meetings, Met Office forecast and warnings, Glasgow Life events, Ticketmaster)', () => {
+  it('lists only the enabled sources on /about (meetings, Met Office forecast and warnings, Glasgow Life events, Ticketmaster, the S7 sport sources)', () => {
     expect(aboutSourcesFor('glasgow')).toEqual([
       {
         name: 'Glasgow City Council committees and councillors',
@@ -74,6 +75,11 @@ describe('Glasgow skeleton config', () => {
       { name: 'Met Office weather warnings', url: 'https://www.metoffice.gov.uk/weather/warnings-and-advice/uk-warnings' },
       { name: "Glasgow Life what's on", url: 'https://www.glasgowlife.org.uk' },
       { name: 'Ticketmaster (concerts & tickets)', url: 'https://www.ticketmaster.co.uk' },
+      // pre-written sport credits, shown since S7 (owner 2026-12-05)
+      { name: 'Sportmonks football data (Celtic and Rangers)', url: 'https://www.sportmonks.com' },
+      { name: "Queen's Park FC fixtures", url: 'https://www.queensparkfc.co.uk/' },
+      { name: 'Glasgow Clan fixtures and results', url: 'https://clanihc.com/games/fixtures/' },
+      { name: 'Caledonia Gladiators fixtures', url: 'https://www.caledoniagladiators.com/' },
     ]);
   });
 

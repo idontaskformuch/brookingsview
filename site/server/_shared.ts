@@ -346,7 +346,7 @@ const STATIC_GATE_REDIRECTS: Record<string, Record<string, StaticGateRedirect>> 
     '/play/': { to: '/', status: 302 },
     '/safety/': { to: '/', status: 302 },
     '/sdsu-campus-open-to-public/': { to: '/', status: 302 },
-    '/sports/': { to: '/', status: 302 },
+    // '/sports/': served since S7 (owner 2026-12-05, sports.enabled; sports-hub.test.ts keeps this mirror of the hub gate).
     '/trash-recycling/': { to: '/', status: 302 },
     '/university/': { to: '/', status: 302 },
     '/university/weeks/': { to: '/', status: 302 },

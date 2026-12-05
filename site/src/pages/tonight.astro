@@ -6,6 +6,7 @@
  *  Indexing (lib/evening-verdict.ts): indexable only when the threshold verdict (lib/evening-threshold.ts) AND the owner's yes
  *  (siteConfig.eveningLayer.indexApproved) both hold. The one answer feeds the robots tag here and the sitemap filter (astro.config.mjs, via
  *  .evening-verdict.json), so tag and sitemap cannot disagree. Brookings (mode 'never') stays noindex for good. */
+import { eveningSportGamesForTown } from '../lib/sports-hub-page';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import ShareButton from '../components/ShareButton.astro';
@@ -69,6 +70,7 @@ const entries = await withSeasonEntries(withAreas(buildEveningEntries({
   venueCity: (i) => ownVenueCity(i, facilities),
   ticketmasterMaxMiles: layer.maxMiles,
   includeTicketmasterSports: layer.includeTicketmasterSports,
+  sport: await eveningSportGamesForTown(),
 }), areaData, siteConfig.cityName), now, tz);
 
 const osmSnapshot = layer.openLate ? await getOsmSnapshot() : null;

@@ -20,7 +20,7 @@ describe('isSectionBuilt: one rule for a section page and every link to it (F18 
   it('the sports page is each town’s own', () => {
     expect(sportsHref(town('brookings_sd'))).toBe('/jackrabbits/');
     expect(sportsHref(town('moreno_valley_ca'))).toBe('/sports/');
-    expect(sportsHref(town('glasgow'))).toBeNull();
+    expect(sportsHref(town('glasgow'))).toBe('/sports/'); // the hub, since S7 (owner 2026-12-05)
   });
   it('a link that is not a section page is never dropped', () => {
     expect(linksToBuiltSection('/city-hall/', town('glasgow'))).toBe(true);

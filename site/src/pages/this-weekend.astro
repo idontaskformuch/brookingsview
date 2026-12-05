@@ -4,6 +4,7 @@
  *  Markets & food, Family, Free (lib/evening-weekend.ts). No generated text: the summary line is counted from the data, so there is no
  *  AI introduction (the spec allowed a three-sentence one; the counted line says the same without a model).
  *  Indexing: the same verdict as /tonight (lib/evening-verdict.ts), so both pages are indexable or noindex together. */
+import { eveningSportGamesForTown } from '../lib/sports-hub-page';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import ShareButton from '../components/ShareButton.astro';
@@ -54,6 +55,7 @@ const entries = await withSeasonEntries(withAreas(buildEveningEntries({
   isFree: (i) => isFreeEvent(i, facilities),
   ticketmasterMaxMiles: layer.maxMiles,
   includeTicketmasterSports: layer.includeTicketmasterSports,
+  sport: await eveningSportGamesForTown(),
 }), areaData, siteConfig.cityName), now, tz);
 
 const osmSnapshot = layer.openLate ? await getOsmSnapshot() : null;

@@ -70,7 +70,7 @@ def page(*fixtures, has_more=False, remaining=170):
 def test_config_validates_and_the_adapter_is_registered():
     assert "sportmonks" in adapters.names()
     assert validate_sports_config(CFG) == []
-    assert CFG["sports"]["enabled"] is False
+    assert CFG["sports"]["enabled"] is True  # shown since S7 (owner 2026-12-05)
 
 
 def test_kickoff_is_converted_from_utc_to_europe_london_across_the_clock_change():
@@ -281,9 +281,9 @@ def test_dry_run_line_names_the_right_weekday_for_the_london_date():
     assert [r.split(" ")[0] + " " + r.split(" ")[1] for r in rows] == ["Sun 2026-10-25", "Sat 2026-10-31", "Sat 2026-11-21"]
 
 
-def test_glasgow_collects_but_does_not_show():
+def test_glasgow_collects_and_shows_since_s7():
     sports = CFG["sports"]
-    assert sports["collect"] is True and sports["enabled"] is False
+    assert sports["collect"] is True and sports["enabled"] is True  # owner 2026-12-05 (S7)
     assert validate_sports_config(CFG) == []
 
 
@@ -294,7 +294,8 @@ def test_collect_alone_runs_the_sources_enabled_false_without_collect_does_not()
     assert out == {"sportmonks:scottish-premiership": "ok"} and any(s.startswith("INSERT INTO sport_events") for s, _ in cur.sql)
     idle = Cur()
     assert runner.run_town(idle, {**CFG, "sports": {**CFG["sports"], "collect": False, "enabled": False}}) == {} and idle.sql == []
-    assert runner.run_town(idle, {**CFG, "sports": {k: v for k, v in CFG["sports"].items() if k != "collect"}}) == {} and idle.sql == []
+    # enabled=false without collect runs nothing (the real Glasgow block with the S7 switch turned back off)
+    assert runner.run_town(idle, {**CFG, "sports": {**{k: v for k, v in CFG["sports"].items() if k != "collect"}, "enabled": False}}) == {} and idle.sql == []
 
 
 def test_collect_must_be_a_boolean():

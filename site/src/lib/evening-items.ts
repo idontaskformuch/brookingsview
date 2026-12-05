@@ -23,7 +23,7 @@ import type { EveningItem } from './evening-threshold';
 
 export type EveningGroup = 'Live music' | 'Comedy & shows' | 'Quiz & pub nights' | 'Clubs & late' | 'Theatre' | 'Sport' | 'Family' | 'Festivals & fairs' | 'Film';
 export type EveningLabel = 'Free' | '18+' | 'All ages';
-export type EveningSource = 'ticketmaster' | 'own' | 'register' | 'season';
+export type EveningSource = 'ticketmaster' | 'own' | 'register' | 'season' | 'sport';
 
 export interface EveningEntry {
   id: string;
@@ -241,6 +241,22 @@ export interface EveningEntryOptions {
   register?: RegisterRow[];
   /** Ticketmaster sport counts (siteConfig.eveningLayer.includeTicketmasterSports). Default false: Brookings' SDSU feed already carries it. */
   includeTicketmasterSports?: boolean;
+  /** The sports hub's games (lib/sports-hub.ts eveningSportGames, sports-deep S7): the Sport group, town and around teams with a source. */
+  sport?: EveningSportInput[];
+}
+
+/** Structural copy of lib/sports-hub.ts EveningSportGame (this module stays free of the hub's imports). */
+export interface EveningSportInput { id: number; title: string; startIso: string; venue: string; town: string; miles: number | null; href: string }
+
+/** A hub game as an evening row: group Sport, the club's/source's link, the venue's town always written (lib/evening-rows.ts), the
+ *  distance from the hub's origin when both have coordinates. */
+function sportEntry(g: EveningSportInput, o: EveningEntryOptions): EveningEntry {
+  const outside = g.town.trim().toLowerCase() !== o.cityName.trim().toLowerCase();
+  return {
+    id: `sport:${g.id}`, title: g.title, start: g.startIso, end: null, group: 'Sport', labels: [], venue: g.venue, href: g.href,
+    source: 'sport', distanceMiles: outside ? g.miles : null, driveMinutes: outside && g.miles != null ? driveMinutes(g.miles) : null,
+    checked: o.checked, venueCity: g.town,
+  };
 }
 
 const venueOf = (name: string | null | undefined, o: EveningEntryOptions): string | null => (o.townId ? canonicalVenue(name, o.townId) : (name ?? null));
@@ -370,6 +386,7 @@ export function buildEveningEntries(o: EveningEntryOptions): EveningEntry[] {
     ...o.feed.map((i) => ownEntry(i, o)),
     ...(o.ticketmaster ?? []).map((i) => ticketmasterEntry(i, o)),
     ...registerEntries(o.register ?? [], o),
+    ...(o.sport ?? []).map((g) => sportEntry(g, o)),
   ];
   for (const c of candidates) {
     if (!c) continue;
