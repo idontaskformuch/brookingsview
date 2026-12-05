@@ -2,7 +2,8 @@
 /** /school-calendar/ (owner 2026-12-05 p2b). Resident question: "When is there no school in <town>, and when are the
  *  university's breaks?" Data: config/school-calendar/<town>.json, written by scripts/refresh_school_calendar.py from the district's
  *  own calendar (Thrillshare) and the university's academic calendar (deterministic parsing; sdstate.edu is llm_excluded). Built
- *  only for a town with that file (Brookings), so elsewhere it is a real 404. Title from the owner's order: how people search.
+ *  only for a town with that file (Brookings), so elsewhere it is a real 404 (a dynamic route, like [gigs].astro: Astro ignores
+ *  getStaticPaths on a static route, which built the page in every town, 2026-12-05 battery). Title from the owner's order: how people search.
  *  Notes on the template: no comments inside the template (standards.md); a section with no rows is not rendered at all. */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { siteConfig } from '../lib/site-config';
@@ -12,7 +13,7 @@ import {
 } from '../lib/school-calendar';
 
 export function getStaticPaths() {
-  return townHasSchoolCalendar(siteConfig.townId) ? [{ params: {} }] : [];
+  return townHasSchoolCalendar(siteConfig.townId) ? [{ params: { schoolcal: 'school-calendar' } }] : [];
 }
 
 const data = schoolCalendarFor(siteConfig.townId)!;
@@ -22,7 +23,7 @@ const y = Number(data.checkedOn.slice(0, 4));
 const schoolYear = Number(data.checkedOn.slice(5, 7)) >= 7 ? `${y}–${String(y + 1).slice(2)}` : `${y - 1}–${String(y).slice(2)}`;
 const checked = dayRange(data.checkedOn, data.checkedOn);
 const title = `${siteConfig.cityName} School District calendar ${schoolYear}: breaks and no-school days`;
-const description = `No-school days, breaks and early dismissals for ${data.district.name} in ${schoolYear}, and ${data.university.name}'s semester dates, from their own calendars.`;
+const description = `No-school days, breaks and early dismissals for ${data.district.name} in ${schoolYear}, plus ${data.university.name} semester dates.`;
 ---
 <BaseLayout title={title} description={description} modified={data.checkedOn}>
   <header class="sc-hero">

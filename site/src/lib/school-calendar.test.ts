@@ -50,8 +50,8 @@ describe('/school-calendar/ (owner 2026-12-05 p2b)', () => {
   });
 
   it('the page: built only with a snapshot, owner title, status line under the H1, no empty sections, no template comments', () => {
-    const page = readFileSync(fileURLToPath(new URL('../pages/school-calendar.astro', import.meta.url)), 'utf8');
-    expect(page).toMatch(/townHasSchoolCalendar\(siteConfig\.townId\) \? \[\{ params: \{\} \}\] : \[\]/);
+    const page = readFileSync(fileURLToPath(new URL('../pages/[schoolcal].astro', import.meta.url)), 'utf8');
+    expect(page).toMatch(/townHasSchoolCalendar\(siteConfig\.townId\) \? \[\{ params: \{ schoolcal: 'school-calendar' \} \}\] : \[\]/);
     expect(page).toContain('School District calendar ${schoolYear}: breaks and no-school days');
     expect(page).toMatch(/<h1>When is there no school in \{siteConfig\.cityName\}\?<\/h1>\s*\{statusLine && <h2 class="sc-status"/);
     for (const k of ['noSchool', 'earlyDismissal', 'otherDates', 'university']) expect(page).toContain(`{view.${k}.length > 0 && (`);
