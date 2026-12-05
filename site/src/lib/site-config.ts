@@ -731,7 +731,8 @@ const CITIES: Record<string, SiteConfig> = {
       tabs: ['today', 'tonight', 'whatson'],
       desktop: ['cityhall', 'traffic', 'facilities', 'weather', 'safety', 'thisweek', 'holidays'],
       groups: {
-        Now: ['today', 'tonight', 'whatson', 'thisweek', 'weather', 'safety'],
+        // 'gigs' only shows when /gigs/ is built (nav-sections.ts DATA_GATED; owner 5 dec p3).
+        Now: ['today', 'tonight', 'gigs', 'whatson', 'thisweek', 'weather', 'safety'],
         City: ['cityhall', 'traffic', 'facilities', 'holidays'],
       },
     },

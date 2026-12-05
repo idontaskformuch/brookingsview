@@ -87,6 +87,15 @@ describe('real town configs', () => {
     // a town that does not list it: built or not, the build would fail only if it were on and unlisted (GIGS_TOWNS keeps it off there)
     for (const c of ALL_CONFIGS.filter((x) => x.townId !== 'glasgow')) expect(() => resolveNav(c.nav, { ...c, gigsBuilt: false })).not.toThrow();
   });
+  it('every town in GIGS_TOWNS has /gigs/ in a nav group, so a built /gigs/ never fails the build (owner 5 dec p3: Broomfield)', async () => {
+    // Born from the 5 dec battery: GIGS_TOWNS got broomfield_co, its nav groups had no 'gigs', the build threw "not in any group".
+    const { GIGS_TOWNS } = await import('./gigs');
+    for (const town of GIGS_TOWNS) {
+      const c = ALL_CONFIGS.find((x) => x.townId === town)!;
+      const r = resolveNav(c.nav, { ...c, gigsBuilt: true });
+      expect(r.groups.some((g) => g.items.some((i) => i.href === '/gigs/')), town).toBe(true);
+    }
+  });
   it('no cross-town sections: University/Jackrabbits only Brookings, Worker Pulse never Brookings, Vail only Broomfield', () => {
     const hrefs = (id: string) => ALL_CONFIGS.filter((c) => resolveNav(c.nav, c).groups.some((g) => g.items.some((i) => i.id === id))).map((c) => c.townId);
     expect(hrefs('university')).toEqual(['brookings_sd']);
