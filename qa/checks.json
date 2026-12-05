@@ -891,6 +891,11 @@
       "severity": "soft",
       "born_from": "Owner 2026-12-05 p3: Moreno Valley's school_alerts failed with 403 on every run from 2026-12-01 23:01 UTC (scrape_runs 16138 = 10th in a row) and runner._alert sent the same alert each run, outside alert_state, so pausing the source (0f31756a) could not close it. Regression fixture: tests/test_runner_alert_state.py (all 6 fail on the pre-change runner.py).",
       "what": "a scraper failing N runs in a row alerts on every run instead of once plus a daily reminder, or its alert is not resolved when the source runs cleanly again or is turned off/paused in config"
+    },
+    "ops.school-calendar-freshness": {
+      "severity": "hard",
+      "born_from": "Owner 2026-12-05: Brookings /school-calendar/ (80cef0bc) and Broomfield's BVSD/St. Vrain rows (e084f1cd) are snapshots read once (scripts/refresh_school_calendar.py, hand-read district calendars); nothing re-reads them, so the page would run out of dates without anyone noticing. Test: tests/test_freshness.py test_school_calendar_* (the check did not exist before).",
+      "what": "a school-calendar snapshot whose latest known no-school day is less than 30 days away or past, or whose school year has ended, without an alert (\"kör scripts/refresh_school_calendar.py\")"
     }
   }
 }

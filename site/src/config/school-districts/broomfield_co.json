@@ -1,0 +1,35 @@
+{
+  "_note": "Broomfield's school districts, the dates behind the BVSD and St. Vrain rows on /christmas/ (config/holiday-pages/christmas-us.ts) and the freshness check (scripts/check_freshness.py, ops.school-calendar-freshness). Read 2026-12-05 through PoliteFetcher; quotes in each row. Breaks are the no-school breaks inside the school year only. Adams 12 is link only (403 / Cloudflare) and has no row.",
+  "townId": "broomfield_co",
+  "districts": [
+    {
+      "slug": "bvsd",
+      "name": "Boulder Valley School District",
+      "source": { "name": "Boulder Valley School District: 2026-27 Calendar", "url": "https://www.bvsd.org/calendar" },
+      "checkedOn": "2026-12-05",
+      "schoolYear": "2026-27",
+      "lastDayOfSchool": "2027-05-20",
+      "_lastDayQuote": "May 20 Last day for students, semester ends",
+      "breaks": [
+        { "name": "Fall break", "start": "2026-10-12", "end": "2026-10-13", "quote": "October 12 - 13 Fall break - no school" },
+        { "name": "Thanksgiving break", "start": "2026-11-25", "end": "2026-11-27", "quote": "November 25 - 27 Thanksgiving break - no school" },
+        { "name": "Winter break", "start": "2026-12-21", "end": "2027-01-01", "quote": "December 21 - 31 Winter break - no school; January 1 Winter break continued - no school, district office closed" },
+        { "name": "Spring break", "start": "2027-03-15", "end": "2027-03-19", "quote": "March 15 - 19 Spring break - no school" }
+      ]
+    },
+    {
+      "slug": "svvsd",
+      "name": "St. Vrain Valley Schools",
+      "source": { "name": "St. Vrain Valley Schools: 2026-27 calendar (PDF)", "url": "https://www.svvsd.org/wp-content/uploads/2026/03/26-27-SVVSD-3.26-1.pdf" },
+      "checkedOn": "2026-12-05",
+      "schoolYear": "2026-27",
+      "lastDayOfSchool": "2027-05-27",
+      "_lastDayQuote": "May 27, 2027: Last Day of School for Students",
+      "breaks": [
+        { "name": "Thanksgiving break", "start": "2026-11-23", "end": "2026-11-27", "quote": "Nov 23 - Nov 27, 2026: Thanksgiving Break" },
+        { "name": "Winter break", "start": "2026-12-21", "end": "2027-01-01", "quote": "Dec 21, 2026 - Jan 1, 2027: Winter Break" },
+        { "name": "Spring break", "start": "2027-03-15", "end": "2027-03-19", "quote": "Mar 15 - 19, 2027: Spring Break" }
+      ]
+    }
+  ]
+}

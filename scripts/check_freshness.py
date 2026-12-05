@@ -21,6 +21,8 @@ issues are independent (qa/report.py `scope_checks`: a run of this script only e
                          alerts itself and links to this issue; it also runs this check right after itself)
   ops.hours-verified     a place with opening hours whose verified_date is older than HOURS_WARN_DAYS (35), or missing: the site hides
                          hours older than 45 days (placeStaleness.hoursDays), so a missed monthly facility-hours run shows 10 days early
+  ops.school-calendar-freshness  a school-calendar snapshot (Brookings /school-calendar/, Broomfield's district rows) whose latest known
+                         no-school day is less than 30 days away or past, or whose school year has ended: "kör scripts/refresh_school_calendar.py"
   ops.hours-manual-expiring  a place whose hours were entered by hand (verification_method 'manual': no job re-reads it) that the site
                          hides within MANUAL_EXPIRY_DAYS (14), or already hides; one issue per town (owner 2026-12-01, issue #21)
 
@@ -61,7 +63,7 @@ ICAL_EMPTY_LOOKBACK_DAYS = 14  # runs read per town; a feed empty for the whole 
 CHECK_ID = {"sport": "ops.sport-freshness", "sportwarn": "ops.sport-warning", "icalempty": "ops.ical-empty", "weather": "ops.weather-freshness", "alerts": "ops.alerts-freshness",
             "safety": "ops.safety-freshness", "register": "ops.evening-register-freshness", "token": "ops.token-expiry",
             "hours": "ops.hours-verified", "registercut": "ops.evening-register-cutoff",
-            "manualexpiry": "ops.hours-manual-expiring"}
+            "manualexpiry": "ops.hours-manual-expiring", "schoolcal": "ops.school-calendar-freshness"}
 # Checks that only open/close an issue: the job that finds the problem already sends its own alert (scripts/refresh_evening_register.py
 # alert_cut_off), so notify() would be a second alert for the same problem.
 ISSUE_ONLY_CHECKS = {"ops.evening-register-cutoff"}
@@ -227,6 +229,57 @@ def token_findings(today: date) -> list[dict]:
              "message": f"The cron-dispatcher's GITHUB_TOKEN {when} ({TOKEN_EXPIRES.isoformat()}). Create a new fine-grained token (this repo only, "
                         "Actions: read and write), run `npx wrangler secret put GITHUB_TOKEN` in cron-dispatcher/, then update TOKEN_EXPIRES in "
                         "scripts/check_freshness.py."}]
+
+
+# School calendars (owner 2026-12-05): the site's school dates are snapshots -- Brookings' /school-calendar/ (written by
+# scripts/refresh_school_calendar.py) and Broomfield's district rows on /christmas/ (site/src/config/school-districts/). A finding per
+# district when its latest known no-school day is less than SCHOOL_BREAK_WARN_DAYS away (or past), or the school year in the data has ended.
+SCHOOL_CALENDAR_DIR = ROOT / "site" / "src" / "config" / "school-calendar"
+SCHOOL_DISTRICTS_DIR = ROOT / "site" / "src" / "config" / "school-districts"
+SCHOOL_BREAK_WARN_DAYS = 30
+SCHOOL_REFRESH_TEXT = "kör scripts/refresh_school_calendar.py"
+
+
+def school_calendars(cal_dir: Path = SCHOOL_CALENDAR_DIR, districts_dir: Path = SCHOOL_DISTRICTS_DIR) -> list[dict]:
+    """One entry per district in the snapshots: town, slug, name, latest known no-school day, end of the school year (ISO dates).
+    Brookings (refresh_school_calendar.py): breaks = the district's "No School ..." events, year end = the last event's end.
+    Broomfield (school-districts/<town>.json, hand-read): breaks and lastDayOfSchool as written there."""
+    out = []
+    for p in sorted(cal_dir.glob("*.json")):
+        d = json.loads(p.read_text(encoding="utf-8"))
+        events = d["district"]["events"]
+        off = [e["end"] for e in events if e["kind"] == "no_school"]
+        out.append({"town": d["townId"], "slug": "district", "name": d["district"]["name"],
+                    "last_break": max(off) if off else None, "year_end": max((e["end"] for e in events), default=None),
+                    "refresh": f"{SCHOOL_REFRESH_TEXT} --town {d['townId']}"})
+    for p in sorted(districts_dir.glob("*.json")):
+        d = json.loads(p.read_text(encoding="utf-8"))
+        for x in d["districts"]:
+            out.append({"town": d["townId"], "slug": x["slug"], "name": x["name"],
+                        "last_break": max((b["end"] for b in x["breaks"]), default=None), "year_end": x.get("lastDayOfSchool"),
+                        # the script does not read Broomfield's districts yet: the same text, plus where the dates live
+                        "refresh": f"{SCHOOL_REFRESH_TEXT} (Broomfield: läs om {x['source']['url']} och uppdatera "
+                                   f"site/src/config/school-districts/{d['townId']}.json + raden på /christmas/)"})
+    return out
+
+
+def school_calendar_findings(cals: list[dict], today: date) -> list[dict]:
+    found = []
+    for c in cals:
+        why = []
+        if c["last_break"] is None:
+            why.append("no no-school day in the data")
+        else:
+            left = (date.fromisoformat(c["last_break"]) - today).days
+            if left < SCHOOL_BREAK_WARN_DAYS:
+                why.append(f"latest known no-school day {c['last_break']} " + (f"is in {left} days" if left > 0 else "is today" if left == 0 else "has passed"))
+        if c["year_end"] and today > date.fromisoformat(c["year_end"]):
+            why.append(f"the school year in the data ended {c['year_end']}")
+        if why:
+            found.append({"check": CHECK_ID["schoolcal"], "town": c["town"], "pattern": f"school-calendar/{c['slug']}",
+                          "path": f"/{c['town']}/school-calendar/{c['slug']}",
+                          "message": f"{c['name']}: {'; '.join(why)}. {c['refresh']}."})
+    return found
 
 
 HOURS_SCOPE_TS = ROOT / "site" / "src" / "config" / "hours-scope.ts"
@@ -436,6 +489,12 @@ def collect(conn, now: datetime, only: set[str], today: date) -> tuple[list[dict
         lines.append(f"  [freshness] manualexpiry: {len(m)} hand-entered place(s) hidden on the site within {MANUAL_EXPIRY_DAYS} days or already"
                      + "".join(f"\n    {f['town']}: {f['path'].rsplit('/', 1)[-1]}" for f in m))
         findings += m
+    if "schoolcal" in only:
+        cals = school_calendars()
+        s = school_calendar_findings(cals, today)
+        lines.append(f"  [freshness] schoolcal: {len(s)} of {len(cals)} district snapshot(s) need a refresh"
+                     + "".join(f"\n    {c['town']}/{c['slug']}: latest no-school day {c['last_break']}, year ends {c['year_end']}" for c in cals))
+        findings += s
     if "token" in only:
         t = token_findings(today)
         lines.append(f"  [freshness] token: {'ISSUE' if t else 'ok'} -- expires {TOKEN_EXPIRES.isoformat()}")

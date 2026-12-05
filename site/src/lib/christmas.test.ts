@@ -284,3 +284,23 @@ describe('Glasgow Event JSON-LD', () => {
     expect(buildHolidayEventsJsonLd({ ...page, events: [noEnd, untimed] }, TZ, 'GB')).toEqual([]);
   });
 });
+
+describe('Broomfield school rows follow config/school-districts/broomfield_co.json (owner 2026-12-05, ops.school-calendar-freshness)', () => {
+  const page = buildChristmasPage('broomfield_co')!;
+  const districts = JSON.parse(readFileSync(new URL('../config/school-districts/broomfield_co.json', import.meta.url), 'utf8')).districts as {
+    slug: string; source: { url: string }; checkedOn: string; breaks: { name: string; start: string; end: string }[];
+  }[];
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const md = (iso: string) => `${MON[Number(iso.slice(5, 7)) - 1]} ${Number(iso.slice(8, 10))}`;
+  it('each district has one row with the file\'s source, read date and winter break dates', () => {
+    for (const d of districts) {
+      const rows = page.facts.filter((f) => f.source.url === d.source.url);
+      expect(rows, d.slug).toHaveLength(1);
+      expect(rows[0].checkedOn).toBe(d.checkedOn);
+      const winter = d.breaks.find((b) => b.name === 'Winter break')!;
+      const value = rows[0].status === 'confirmed' ? rows[0].value : '';
+      expect(value).toContain(`${md(winter.start)}–`);
+      expect(value).toContain(md(winter.end));
+    }
+  });
+});

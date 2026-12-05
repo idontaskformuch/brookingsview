@@ -12,6 +12,7 @@ import { upcomingHolidayShifts } from '../../lib/trash-schedule';
 import { TOWN_REGISTRY } from '../../lib/town-registry.mjs';
 import { haversineMiles } from '../../lib/town-boundary';
 import { dataUpdatedOn } from './data-updated';
+import BROOMFIELD_SCHOOL_DISTRICTS from '../school-districts/broomfield_co.json';
 
 const CHRISTMAS_US_YEAR = 2026;
 const LABEL = "Christmas and New Year's";
@@ -350,9 +351,12 @@ const BF_RECYCLING_READ = '2026-12-05';
 // School districts (owner 2026-12-05 p2d), read 2026-12-05, evidence .claude/evidence/broomfield-school-calendars-2026-12-05/:
 // BVSD's own 2026-27 calendar on bvsd.org/calendar (robots ok, Crawl-delay 5); St. Vrain's 2026-27 calendar PDF as revised
 // March 2026 ("26-27-SVVSD-3.26-1.pdf", robots ok). Adams 12 (most of Broomfield) answers 403 / Cloudflare: link only.
-const BF_BVSD: Source = { name: 'Boulder Valley School District: 2026-27 Calendar', url: 'https://www.bvsd.org/calendar' };
-const BF_SVVSD: Source = { name: 'St. Vrain Valley Schools: 2026-27 calendar (PDF)', url: 'https://www.svvsd.org/wp-content/uploads/2026/03/26-27-SVVSD-3.26-1.pdf' };
-const BF_SCHOOLS_READ = '2026-12-05';
+// Source and read date come from config/school-districts/broomfield_co.json, the file scripts/check_freshness.py watches
+// (ops.school-calendar-freshness, owner 2026-12-05); christmas.test.ts keeps the row text and the file's winter break in step.
+const BF_DISTRICT = (slug: string) => BROOMFIELD_SCHOOL_DISTRICTS.districts.find((d) => d.slug === slug)!;
+const BF_BVSD: Source = BF_DISTRICT('bvsd').source;
+const BF_SVVSD: Source = BF_DISTRICT('svvsd').source;
+const BF_SCHOOLS_READ = BF_DISTRICT('bvsd').checkedOn;
 
 const BROOMFIELD_FACTS: HolidayFact[] = [
   {
@@ -395,7 +399,7 @@ const BROOMFIELD_FACTS: HolidayFact[] = [
     // Day, Split Day".
     section: 'closures', status: 'confirmed', change: 'closed', label: 'St. Vrain Valley schools',
     value: 'Winter break Mon Dec 21–Fri Jan 1; Mon Jan 4 is a non-student day.',
-    source: BF_SVVSD, checkedOn: BF_SCHOOLS_READ,
+    source: BF_SVVSD, checkedOn: BF_DISTRICT('svvsd').checkedOn,
   },
   {
     // "Open 24 hours a day, 7 days a week!", "225 Commerce Street", "available only to Broomfield residents"; from Jan. 11, 2027

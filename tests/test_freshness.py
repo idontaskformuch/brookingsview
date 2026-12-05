@@ -469,3 +469,52 @@ def test_link_only_places_are_skipped_by_both_hours_checks():
     assert cf.manual_expiry_findings([LIBRARY], date(2026, 12, 1), cf.hours_skip()) != []  # the library is not link-only
     src = Path(cf.__file__).read_text(encoding="utf-8")
     assert "hours_findings(rows, today, hours_skip())" in src and "manual_expiry_findings(hour_rows, today, hours_skip())" in src
+
+
+# ---------------------------------------------------------------- school calendars (owner 2026-12-05)
+# The real snapshots in the repo: Brookings' latest "No School" event is 39356549 "No School - April Spring Break" (2027-04-15 ..
+# 2027-04-16) and its last event 39356561 "Staff Development" ends 2027-05-21; BVSD's latest break is spring break 2027-03-15 ..
+# 2027-03-19, last day of school 2027-05-20; St. Vrain's spring break 2027-03-15 .. 2027-03-19, last day 2027-05-27.
+
+def _by(cals):
+    return {(c["town"], c["slug"]): c for c in cals}
+
+
+def test_school_calendar_snapshots_are_read():
+    cals = _by(cf.school_calendars())
+    assert cals[("brookings_sd", "district")]["last_break"] == "2027-04-16" and cals[("brookings_sd", "district")]["year_end"] == "2027-05-21"
+    assert cals[("broomfield_co", "bvsd")]["last_break"] == "2027-03-19" and cals[("broomfield_co", "bvsd")]["year_end"] == "2027-05-20"
+    assert cals[("broomfield_co", "svvsd")]["last_break"] == "2027-03-19" and cals[("broomfield_co", "svvsd")]["year_end"] == "2027-05-27"
+
+
+def test_school_calendar_quiet_until_30_days_before_the_last_break():
+    cals = cf.school_calendars()
+    assert cf.school_calendar_findings(cals, date(2026, 12, 5)) == []
+    # 2027-02-17: BVSD/St. Vrain spring break ends 2027-03-19, 30 days away -> still quiet; one day later both warn
+    assert cf.school_calendar_findings(cals, date(2027, 2, 17)) == []
+    f = cf.school_calendar_findings(cals, date(2027, 2, 18))
+    assert sorted(x["pattern"] for x in f) == ["school-calendar/bvsd", "school-calendar/svvsd"]
+    assert all(x["check"] == "ops.school-calendar-freshness" == cf.CHECK_ID["schoolcal"] for x in f)
+    assert "latest known no-school day 2027-03-19 is in 29 days" in f[0]["message"]
+    assert all("kör scripts/refresh_school_calendar.py" in x["message"] for x in f)
+
+
+def test_school_calendar_brookings_warns_and_names_the_script_command():
+    f = [x for x in cf.school_calendar_findings(cf.school_calendars(), date(2027, 3, 18)) if x["town"] == "brookings_sd"]
+    assert len(f) == 1 and f[0]["path"] == "/brookings_sd/school-calendar/district"
+    assert "Brookings School District 05-1: latest known no-school day 2027-04-16 is in 29 days" in f[0]["message"]
+    assert f[0]["message"].endswith("kör scripts/refresh_school_calendar.py --town brookings_sd.")
+
+
+def test_school_calendar_year_ended_and_past_break_are_both_named():
+    f = [x for x in cf.school_calendar_findings(cf.school_calendars(), date(2027, 5, 22)) if x["town"] == "brookings_sd"][0]
+    assert "has passed" in f["message"] and "the school year in the data ended 2027-05-21" in f["message"]
+    synthetic = [{"town": "brookings_sd", "slug": "district", "name": "X", "last_break": None, "year_end": None, "refresh": "r"}]
+    assert "no no-school day in the data" in cf.school_calendar_findings(synthetic, date(2026, 12, 5))[0]["message"]
+
+
+def test_school_calendar_check_is_wired_into_collect_and_qa():
+    src = Path(cf.__file__).read_text(encoding="utf-8")
+    assert 'if "schoolcal" in only:' in src and "school_calendar_findings(cals, today)" in src
+    checks = json.loads((ROOT / "qa" / "checks.json").read_text(encoding="utf-8"))["checks"]
+    assert "ops.school-calendar-freshness" in checks
