@@ -10,6 +10,13 @@ export interface SportSource { townId: string; sourceId: string }
 export const SPORT_SOURCES: SportSource[] = [
   { townId: 'brookings_sd', sourceId: 'internal:sdsu' },
   { townId: 'brookings_sd', sourceId: 'internal:sdsu-club-hockey' },
+  // Glasgow since S7 (sports.enabled true, owner 2026-12-05). The glasgow-sports workflow runs once a day (17:00 UTC): inside STALE_HOURS.
+  { townId: 'glasgow', sourceId: 'sportmonks:scottish-premiership' },
+  { townId: 'glasgow', sourceId: 'sportspress_calendar:queens-park' },
+  { townId: 'glasgow', sourceId: 'sportspress_calendar:queens-park-women' },
+  { townId: 'glasgow', sourceId: 'clanihc_fixtures:glasgow-clan' },
+  { townId: 'glasgow', sourceId: 'gladiators_fixtures:gladiators-men' },
+  { townId: 'glasgow', sourceId: 'gladiators_fixtures:gladiators-women' },
 ];
 
 export const STALE_HOURS = 36;

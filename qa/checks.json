@@ -897,6 +897,11 @@
       "born_from": "Live check after the S7 deploy 2026-12-05: glasgowloop.co.uk/this-weekend/ listed sport_events 4084 \"Caledonia Gladiators Women v Manchester Basketball\" with only \"the Arena at Playsport\" -- the town (East Kilbride) the spec requires on every sport row was missing, because the list rows (lib/pop-days.ts) wrote the town only through the neighbourhood or a distance, and Playsport has no coordinates. Regression fixture: site/src/lib/sports-hub.test.ts 'the town is written on the /this-weekend/ and /tonight/ list rows too' (fails before the fix).",
       "what": "a sports-hub game on /tonight/ or /this-weekend/ outside the city without its town (sports.venues) in the row, or a game in the city with the city's own name (\"· Glasgow\") instead of the neighbourhood or nothing (owner 2026-12-06, the hub's rule)"
     },
+    "ci.battery-covers-cron-dispatcher": {
+      "severity": "hard",
+      "born_from": "2026-12-06: tests.yml job cron-dispatcher was red on main for 0ec60681 and 66ad6237 (run 47623471205): test/sports-health.test.ts 'SPORT_SOURCES mirrors the configs' failed because S7 turned sports.enabled on for Glasgow without adding its six sources to cron-dispatcher/src/sports/health.ts. scripts/battery.sh did not run the Worker's tests, so the battery was green. Fix: the mirror updated + a cron-dispatcher step in the battery. Fixture: the existing mirror test (fails on the pre-fix health.ts).",
+      "what": "scripts/battery.sh green while a tests.yml job (pytest, astro-check, cron-dispatcher) is red for the same tree"
+    },
     "ops.school-calendar-freshness": {
       "severity": "hard",
       "born_from": "Owner 2026-12-05: Brookings /school-calendar/ (80cef0bc) and Broomfield's BVSD/St. Vrain rows (e084f1cd) are snapshots read once (scripts/refresh_school_calendar.py, hand-read district calendars); nothing re-reads them, so the page would run out of dates without anyone noticing. Test: tests/test_freshness.py test_school_calendar_* (the check did not exist before).",

@@ -127,6 +127,12 @@ rm -f "$LOG"/build-*.try1.log
 step pytest $?
 tail -2 "$LOG/pytest.log"
 
+# The Worker's own tests (tests.yml job cron-dispatcher). 2026-12-06: S7 left its SPORT_SOURCES mirror behind the Glasgow config and CI
+# was red for two pushes while this battery was green (owner 2026-12-08).
+(cd "$ROOT/cron-dispatcher" && npx vitest run > "$LOG/cron-dispatcher.log" 2>&1)
+step cron-dispatcher $?
+tail -3 "$LOG/cron-dispatcher.log"
+
 cd "$ROOT/site" || exit 2
 npx vitest run --reporter=default --reporter=json --outputFile.json="$LOG/vitest.json" > "$LOG/vitest.log" 2>&1
 rc=$?
