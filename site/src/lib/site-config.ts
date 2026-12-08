@@ -14,6 +14,7 @@
 
 import { TOWN_REGISTRY } from './town-registry.mjs';
 import { isSportsHubBlock } from './sports-hub-gate.mjs';
+import { townHasSchoolHolidays } from './school-holidays';
 import glasgowTownConfig from '../../../configs/glasgow.json';
 import type { NavConfig } from './nav-sections';
 import type { TodayPageConfig } from './today-page';
@@ -855,7 +856,8 @@ const CITIES: Record<string, SiteConfig> = {
         // sports: in the sheet once the sports hub is built (sports.enabled; the same gate as lib/sections.ts), so turning it on needs
         // no nav change and a disabled section is never listed (resolveNav rejects that).
         Now: ['today', 'tonight', 'gigs', 'thisweek', 'events', 'whatson', ...(isSportsHubBlock(glasgowTownConfig.sports) ? ['sports'] : []), 'weather'],
-        City: ['cityhall', 'facilities', 'help', 'holidays'],
+        // schoolholidays: listed once config/school-holidays/glasgow.json has dates (the same gate as the page, owner 2026-12-08).
+        City: ['cityhall', 'facilities', 'help', 'holidays', ...(townHasSchoolHolidays('glasgow') ? ['schoolholidays'] : [])],
       },
     },
     disabledSections: ['traffic', 'advertising', 'reviews', 'recipes', 'editorials', 'columns'],

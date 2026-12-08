@@ -1,0 +1,69 @@
+---
+/** /school-holidays/ (owner 2026-12-08). Resident question: "When are the school holidays in <town>, and when does term start again?"
+ *  Data: config/school-holidays/<town>.json, the council's own term dates entered by hand (Glasgow: permission in sources/, the council's
+ *  site challenges our requests so nothing is fetched). A dynamic route so the page exists only for a town whose file has dates
+ *  (an empty `years` = no page; Astro ignores getStaticPaths on a static route). Title from the owner: how people search.
+ *  No comments inside the template (standards.md); a year with no entries left is not rendered. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../lib/site-config';
+import { todayIn } from '../lib/city-answers';
+import { schoolHolidaysFor, nextHoliday, nextHolidayLine, currentYears, titleYear, ukRange } from '../lib/school-holidays';
+
+export function getStaticPaths() {
+  return schoolHolidaysFor(siteConfig.townId) ? [{ params: { schoolholidays: 'school-holidays' } }] : [];
+}
+
+const data = schoolHolidaysFor(siteConfig.townId)!;
+const today = todayIn(siteConfig.timezone);
+const years = currentYears(data, today);
+const statusLine = nextHolidayLine(nextHoliday(data, today));
+const year = titleYear(data, today) ?? years[0]?.schoolYear ?? '';
+const title = `${siteConfig.cityName} school holidays ${year}: term dates`;
+const description = `${siteConfig.cityName} school term dates and holidays for ${years.map((y) => y.schoolYear).join(' and ')}, from ${data.authority}.`;
+const checked = data.checkedOn ? ukRange(data.checkedOn, data.checkedOn) : '';
+const KIND: Record<string, string> = { term: 'Term', holiday: 'Holiday', inservice: 'In-service day', public_holiday: 'Public holiday' };
+---
+<BaseLayout title={title} description={description} modified={data.checkedOn ?? undefined}>
+  <header class="sh-hero">
+    <h1>{siteConfig.cityName} school holidays</h1>
+    {statusLine && <h2 class="sh-status" data-school-next>{statusLine}</h2>}
+    <p class="sh-checked">From {data.authority}'s term dates, checked {checked}</p>
+  </header>
+
+  {years.map((y) => (
+    <section class="sh-block" aria-labelledby={`sh-${y.schoolYear.replace('/', '-')}`}>
+      <h2 id={`sh-${y.schoolYear.replace('/', '-')}`}>{y.schoolYear}</h2>
+      <ul class="sh-list">
+        {y.entries.map((e) => (
+          <li class={`sh-${e.kind}`}><span class="sh-when">{ukRange(e.start, e.end)}</span><span class="sh-what">{e.name}</span><span class="sh-kind">{KIND[e.kind]}</span></li>
+        ))}
+      </ul>
+    </section>
+  ))}
+
+  <details class="sh-about" slot="about">
+    <summary>About this page</summary>
+    <p>
+      Term dates and holidays as <a href={data.source.url} rel="noopener">{data.source.name}</a> publishes them, used with the council's
+      permission. Individual schools may add their own in-service days; check with your school. Closures for bad weather are announced
+      by the council separately.
+    </p>
+  </details>
+</BaseLayout>
+
+<style>
+  .sh-hero { margin: 0 0 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--rule); }
+  .sh-status { margin: 0.75rem 0 0.25rem; font-size: 1.375rem; }
+  .sh-checked { margin: 0.5rem 0 0; font-family: var(--font-ui); font-size: 0.8125rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .sh-block { margin: 0 0 1.75rem; }
+  .sh-block h2 { font-size: 1.125rem; margin: 0 0 0.5rem; }
+  .sh-list { list-style: none; padding: 0; margin: 0; }
+  .sh-list li { display: grid; grid-template-columns: minmax(10rem, 14rem) 1fr auto; gap: 0.25rem 1rem; padding: 0.5rem 0; border-top: 1px solid var(--rule); }
+  .sh-when { font-family: var(--font-ui); font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+  .sh-what { font-weight: 600; }
+  .sh-kind { font-family: var(--font-ui); font-size: 0.8125rem; color: var(--ink-soft); }
+  @media (max-width: 30rem) { .sh-list li { grid-template-columns: 1fr; } }
+  .sh-about { font-family: var(--font-ui); font-size: 0.875rem; color: var(--ink-soft); }
+  .sh-about summary { cursor: pointer; font-weight: 600; }
+  .sh-about a { color: inherit; }
+</style>

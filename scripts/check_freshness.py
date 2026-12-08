@@ -236,11 +236,14 @@ def token_findings(today: date) -> list[dict]:
 # district when its latest known no-school day is less than SCHOOL_BREAK_WARN_DAYS away (or past), or the school year in the data has ended.
 SCHOOL_CALENDAR_DIR = ROOT / "site" / "src" / "config" / "school-calendar"
 SCHOOL_DISTRICTS_DIR = ROOT / "site" / "src" / "config" / "school-districts"
+# Council term dates entered by hand (Glasgow /school-holidays/, owner 2026-12-08); a file without dates is not published and is skipped.
+SCHOOL_HOLIDAYS_DIR = ROOT / "site" / "src" / "config" / "school-holidays"
 SCHOOL_BREAK_WARN_DAYS = 30
 SCHOOL_REFRESH_TEXT = "kör scripts/refresh_school_calendar.py"
 
 
-def school_calendars(cal_dir: Path = SCHOOL_CALENDAR_DIR, districts_dir: Path = SCHOOL_DISTRICTS_DIR) -> list[dict]:
+def school_calendars(cal_dir: Path = SCHOOL_CALENDAR_DIR, districts_dir: Path = SCHOOL_DISTRICTS_DIR,
+                     holidays_dir: Path = SCHOOL_HOLIDAYS_DIR) -> list[dict]:
     """One entry per district in the snapshots: town, slug, name, latest known no-school day, end of the school year (ISO dates).
     Brookings (refresh_school_calendar.py): breaks = the district's "No School ..." events, year end = the last event's end.
     Broomfield (school-districts/<town>.json, hand-read): breaks and lastDayOfSchool as written there."""
@@ -260,6 +263,17 @@ def school_calendars(cal_dir: Path = SCHOOL_CALENDAR_DIR, districts_dir: Path = 
                         # the script does not read Broomfield's districts yet: the same text, plus where the dates live
                         "refresh": f"{SCHOOL_REFRESH_TEXT} (Broomfield: läs om {x['source']['url']} och uppdatera "
                                    f"site/src/config/school-districts/{d['townId']}.json + raden på /christmas/)"})
+    for p in sorted(holidays_dir.glob("*.json")) if holidays_dir.is_dir() else []:
+        d = json.loads(p.read_text(encoding="utf-8"))
+        entries = [e for y in d.get("years", []) for e in y.get("entries", [])]
+        if not d.get("checkedOn") or not entries:
+            continue  # no dates yet: the page is not built, nothing to go stale
+        out.append({"town": d["townId"], "slug": "council", "name": d["authority"],
+                    "last_break": max((e["end"] for e in entries if e["kind"] == "holiday"), default=None),
+                    "year_end": max((e["end"] for e in entries if e["kind"] == "term"), default=None),
+                    # the dates are pasted by the owner (the council's site challenges us): the same text, plus where they live
+                    "refresh": f"{SCHOOL_REFRESH_TEXT} ({d['townId']}: klistra in nya terminsdatum från {d['source']['url']} i "
+                               f"site/src/config/school-holidays/{d['townId']}.json)"})
     return out
 
 

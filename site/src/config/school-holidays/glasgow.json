@@ -1,0 +1,9 @@
+{
+  "_note": "Glasgow City Council's school term dates for /school-holidays/ (owner 2026-12-08). Entered by hand from what the owner pastes: www.glasgow.gov.uk answers our requests with a Cloudflare challenge, so nothing here is fetched. Permission to use the council's dates: sources/glasgow-city-council-2026-12-07.json. While `years` is empty the page is not built, has no nav entry and the freshness check (ops.school-calendar-freshness) skips the file. Each year: entries with kind term | holiday | inservice | public_holiday, name as the council writes it, start and end (YYYY-MM-DD, inclusive).",
+  "townId": "glasgow",
+  "authority": "Glasgow City Council",
+  "source": { "name": "Glasgow City Council: School Term Dates", "url": "https://www.glasgow.gov.uk/article/4276/School-Term-Dates" },
+  "permission": "sources/glasgow-city-council-2026-12-07.json",
+  "checkedOn": null,
+  "years": []
+}

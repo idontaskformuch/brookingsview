@@ -518,3 +518,25 @@ def test_school_calendar_check_is_wired_into_collect_and_qa():
     assert 'if "schoolcal" in only:' in src and "school_calendar_findings(cals, today)" in src
     checks = json.loads((ROOT / "qa" / "checks.json").read_text(encoding="utf-8"))["checks"]
     assert "ops.school-calendar-freshness" in checks
+
+
+def test_school_holidays_file_without_dates_is_skipped_and_with_dates_is_watched(tmp_path):
+    # Glasgow (owner 2026-12-08): the real file has no dates yet -> nothing to watch, no finding today.
+    assert not any(c["town"] == "glasgow" for c in cf.school_calendars())
+    # With dates: the real Brookings rows 39356468 (Winter Break 2026-12-23..2027-01-04) and 39356474 (MLK 2027-01-18) in this shape;
+    # changed fields: townId/authority, kind, and a term row whose end is the real "Last Day of School" 39356558 (2027-05-19).
+    real = json.loads((ROOT / "site" / "src" / "config" / "school-holidays" / "glasgow.json").read_text(encoding="utf-8"))
+    real.update(checkedOn="2026-12-05", years=[{"schoolYear": "2026/27", "entries": [
+        {"kind": "holiday", "name": "Winter Break", "start": "2026-12-23", "end": "2027-01-04"},
+        {"kind": "holiday", "name": "Martin Luther King Jr. Day", "start": "2027-01-18", "end": "2027-01-18"},
+        {"kind": "term", "name": "Term", "start": "2027-01-05", "end": "2027-05-19"}]}])
+    (tmp_path / "glasgow.json").write_text(json.dumps(real), encoding="utf-8")
+    empty = tmp_path / "none"
+    empty.mkdir()
+    cals = cf.school_calendars(cal_dir=empty, districts_dir=empty, holidays_dir=tmp_path)
+    assert cals == [{"town": "glasgow", "slug": "council", "name": "Glasgow City Council", "last_break": "2027-01-18", "year_end": "2027-05-19",
+                     "refresh": cals[0]["refresh"]}]
+    assert cf.school_calendar_findings(cals, date(2026, 12, 18)) == []  # 31 days to 18 Jan
+    f = cf.school_calendar_findings(cals, date(2026, 12, 20))
+    assert len(f) == 1 and f[0]["path"] == "/glasgow/school-calendar/council" and "kör scripts/refresh_school_calendar.py" in f[0]["message"]
+    assert "glasgow.gov.uk/article/4276" in f[0]["message"]
