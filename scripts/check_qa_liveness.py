@@ -22,6 +22,7 @@ from qa.report import report
 
 MAX_HOURS = 30
 WORKFLOW = "qa-daily.yml"
+RUNS_TO_READ = 20
 
 
 def latest_success(payload: dict) -> datetime | None:
@@ -47,9 +48,12 @@ def main() -> int:
     if not (token and repo):
         print("GITHUB_TOKEN/GITHUB_REPOSITORY missing", file=sys.stderr)
         return 2
+    # No status=success filter (owner 2026-12-08, issue #28): GitHub's filtered list left out run 47905521848 (qa-daily, conclusion
+    # success, finished 2026-12-07 20:00 UTC) while the unfiltered list had it, so the 23:11 check saw 31.3 h. latest_success()
+    # picks the green runs itself; RUNS_TO_READ covers a week of daily runs plus re-runs and manual ones.
     r = requests.get(
         f"https://api.github.com/repos/{repo}/actions/workflows/{WORKFLOW}/runs",
-        params={"status": "success", "per_page": 5},
+        params={"per_page": RUNS_TO_READ},
         headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"},
         timeout=30,
     )

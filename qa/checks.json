@@ -902,6 +902,11 @@
       "born_from": "2026-12-06: tests.yml job cron-dispatcher was red on main for 0ec60681 and 66ad6237 (run 47623471205): test/sports-health.test.ts 'SPORT_SOURCES mirrors the configs' failed because S7 turned sports.enabled on for Glasgow without adding its six sources to cron-dispatcher/src/sports/health.ts. scripts/battery.sh did not run the Worker's tests, so the battery was green. Fix: the mirror updated + a cron-dispatcher step in the battery. Fixture: the existing mirror test (fails on the pre-fix health.ts).",
       "what": "scripts/battery.sh green while a tests.yml job (pytest, astro-check, cron-dispatcher) is red for the same tree"
     },
+    "ops.qa-liveness-reads-all-runs": {
+      "severity": "hard",
+      "born_from": "Issue #28 (2026-12-07 23:11 UTC): scripts/check_qa_liveness.py asked GitHub for qa-daily runs with status=success; that list left out run 47905521848 (conclusion success, finished 2026-12-07 20:00 UTC), so the watchdog reported 31.3 h and opened the issue while qa-daily had been green every day. Fix: the unfiltered list, green runs picked by latest_success(). Fixture: tests/test_qa_liveness.py (the real rows; test_main_reads_the_runs_without_a_status_filter fails before the fix).",
+      "what": "the qa-daily watchdog reports a stale QA sweep while the newest qa-daily run finished green inside the limit"
+    },
     "ops.school-calendar-freshness": {
       "severity": "hard",
       "born_from": "Owner 2026-12-05: Brookings /school-calendar/ (80cef0bc) and Broomfield's BVSD/St. Vrain rows (e084f1cd) are snapshots read once (scripts/refresh_school_calendar.py, hand-read district calendars); nothing re-reads them, so the page would run out of dates without anyone noticing. Test: tests/test_freshness.py test_school_calendar_* (the check did not exist before).",
