@@ -11,6 +11,7 @@ late on this repo; Cloudflare cron fires on the minute. Background and numbers:
 | `30 4-13 * * *` | At 05:30 local (DST handled in `src/schedule.ts`): weekdays `closure-watch-morning.yml` (Chicago) and `moval-closure-watch-morning.yml` (Los Angeles); both build and deploy even when nothing changed; every day `broomfield-deploy.yml` (Denver) and `glasgow-deploy.yml` (London); Saturday and Sunday also `deploy.yml` (Brookings) and `moval-deploy.yml`. The deploy workflows build and deploy unconditionally on dispatch (forced morning build, owner 2026-11-24) |
 
 | `*/15 * * * *` | not a workflow (on the whole hour it also writes the forecasts: NWS `/points` + forecast + hourly for the US towns, Met Office Site Specific for Glasgow, into `weather_snapshots`; the pages read them through `/api/weather`):  `src/alerts/` fetches NWS alerts (Brookings, Moreno Valley, Broomfield) and Met Office warnings (Glasgow) and writes them to the `events` table. Costs no Actions minutes. The pages read them through `/api/alerts` and `/api/weather-warnings` in the browser |
+| first `*/15` tick of 06:00 UTC | `qa-daily.yml` (daily QA sweep of the live sites, owner 2026-12-08; GitHub's own 06:23 schedule stays as the reserve and its `guard` job skips when this run finished green the same UTC day) |
 
 Broomfield has no closure-watch run (its school_alerts sources are disabled), only the forced morning build.
 

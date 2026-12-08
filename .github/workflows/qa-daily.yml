@@ -12,6 +12,9 @@ name: qa-daily
 # Must stay off the Cloudflare cron-dispatcher's deploy path: this workflow never deploys.
 
 on:
+  # Started by the Cloudflare cron-dispatcher on the first 15-minute tick of 06:00 UTC (owner 2026-12-08: GitHub's schedule started this
+  # 9-13 h late). GitHub's own schedule stays as the reserve: job `guard` skips the sweep when a dispatched run already finished green
+  # the same UTC day, so the day is never swept twice (a failed or still running dispatched run lets the reserve sweep).
   schedule:
     - cron: "23 6 * * *"
   workflow_dispatch:
@@ -26,9 +29,27 @@ on:
 permissions:
   contents: read
   issues: write
+  actions: read
 
 jobs:
+  guard:
+    runs-on: ubuntu-latest
+    outputs:
+      skip: ${{ steps.g.outputs.skip }}
+    steps:
+      - id: g
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then echo "skip=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          today=$(date -u +%F)
+          green=$(gh api "repos/${{ github.repository }}/actions/workflows/qa-daily.yml/runs?event=workflow_dispatch&created=%3E%3D${today}&per_page=20"             --jq '[.workflow_runs[] | select(.conclusion == "success")] | length')
+          echo "dispatched runs green today (${today} UTC): ${green}"
+          if [ "${green:-0}" -gt 0 ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; else echo "skip=false" >> "$GITHUB_OUTPUT"; fi
+
   sweep:
+    needs: guard
+    if: needs.guard.outputs.skip != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
@@ -86,6 +107,8 @@ jobs:
   # so the next inventory can count index switches (scripts/snapshot_live_index.mjs). Glasgow: only the sitemap and the addresses its
   # Cloudflare challenge already lets through. Plain reads with the builds' user agent: no browser, no analytics, never deploys.
   index-snapshot:
+    needs: guard
+    if: needs.guard.outputs.skip != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     strategy:

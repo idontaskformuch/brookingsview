@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ALERTS_CRON } from '../src/alerts/towns';
-import { FACILITY_HOURS_WORKFLOW, GLASGOW_SPORTS_WORKFLOW, MORNING_BUILDS, MORNING_CRON, OSM_WORKFLOW, REGISTER_WORKFLOW, SCRAPE_CRON, SCRAPE_WORKFLOWS, SPORTS_UTC_HOUR, SPORTS_WORKFLOW, TRAFFIC_UTC_HOURS, TRAFFIC_WORKFLOW, dueWorkflows } from '../src/schedule';
+import { FACILITY_HOURS_WORKFLOW, GLASGOW_SPORTS_WORKFLOW, MORNING_BUILDS, MORNING_CRON, OSM_WORKFLOW, REGISTER_WORKFLOW, SCRAPE_CRON, SCRAPE_WORKFLOWS, SPORTS_UTC_HOUR, SPORTS_WORKFLOW, TRAFFIC_UTC_HOURS, TRAFFIC_WORKFLOW, QA_DAILY_WORKFLOW, QA_DAILY_UTC_HOUR, dueWorkflows } from '../src/schedule';
 
 const dueWorkflowsAll = dueWorkflows;
 
@@ -130,7 +130,7 @@ describe('Brookings sports fetch', () => {
   it('fires once a day, on the first alerts tick of 17:00 UTC', () => {
     const fired = [];
     for (let h = 0; h < 24; h++) for (const m of ['00', '15', '30', '45']) fired.push(...dueWorkflows(ALERTS_CRON, at(`2026-11-09T${String(h).padStart(2, '0')}:${m}:00Z`)));
-    expect(fired.filter((w) => w !== TRAFFIC_WORKFLOW)).toEqual([SPORTS_WORKFLOW, GLASGOW_SPORTS_WORKFLOW]);
+    expect(fired.filter((w) => w !== TRAFFIC_WORKFLOW && w !== QA_DAILY_WORKFLOW)).toEqual([SPORTS_WORKFLOW, GLASGOW_SPORTS_WORKFLOW]);
     expect(dueWorkflows(ALERTS_CRON, at('2026-11-09T17:00:00Z'))).toEqual([SPORTS_WORKFLOW, GLASGOW_SPORTS_WORKFLOW, TRAFFIC_WORKFLOW]);
   });
   it('never shares an hour with the scrape ticks (a sports run never overlaps a scrape)', () => {
@@ -175,5 +175,24 @@ describe('Traffic read (owner Beslut 10, 2026-11-19)', () => {
     expect(yml).toContain('town: broomfield_co');
     expect(yml).not.toMatch(/ai_pipeline|astro build|wrangler|npm ci/);
     expect(yml).not.toMatch(/run:[^\n]*\$\{\{\s*secrets/);
+  });
+});
+
+describe("qa-daily (owner 2026-12-08: GitHub's schedule started it 9-13 h late)", () => {
+  it('fires once a day, on the first alerts tick of 06:00 UTC, and nowhere else', () => {
+    const fired: string[] = [];
+    for (let h = 0; h < 24; h++) for (const m of ['00', '15', '30', '45']) {
+      if (dueWorkflows(ALERTS_CRON, at(`2026-12-09T${String(h).padStart(2, '0')}:${m}:00Z`)).includes(QA_DAILY_WORKFLOW)) fired.push(`${h}:${m}`);
+    }
+    expect(fired).toEqual(['6:00']);
+    expect(QA_DAILY_UTC_HOUR).toBe(6);
+  });
+  it("the workflow keeps GitHub's schedule as the reserve, guarded so a day is never swept twice; it never deploys", () => {
+    const yml = readFileSync(new URL(`../../.github/workflows/${QA_DAILY_WORKFLOW}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    expect(yml).toContain('workflow_dispatch');
+    expect(yml).toContain('cron: "23 6 * * *"');
+    expect(yml).toMatch(/guard:[\s\S]*event=workflow_dispatch&created=%3E%3D\$\{today\}[\s\S]*select\(\.conclusion == "success"\)/);
+    for (const job of ['sweep', 'index-snapshot']) expect(yml).toContain(`  ${job}:\n    needs: guard\n    if: needs.guard.outputs.skip != 'true'`);
+    expect(yml).not.toMatch(/wrangler|astro build/);
   });
 });

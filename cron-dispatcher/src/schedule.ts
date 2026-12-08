@@ -49,6 +49,12 @@ export const GLASGOW_SPORTS_WORKFLOW = 'glasgow-sports.yml';
 export const TRAFFIC_WORKFLOW = 'traffic.yml';
 export const TRAFFIC_UTC_HOURS = [5, 17];
 
+// The daily QA sweep of the live sites (owner 2026-12-08): GitHub's own schedule (06:23 UTC) started it 9-13 h late, close to the 30 h
+// watchdog (scripts/check_qa_liveness.py). Rides the first 15-minute tick of 06:00 UTC; qa-daily.yml keeps its schedule as the reserve and
+// its `guard` job skips that one when this run finished green the same UTC day.
+export const QA_DAILY_WORKFLOW = 'qa-daily.yml';
+export const QA_DAILY_UTC_HOUR = 6;
+
 // Broomfield is deliberately absent: its school_alerts sources are disabled
 // (zero runs/rows ever, Adams 12 bot-challenge, BVSD app-only), so a morning
 // run there would only rebuild with nothing to show. Revisit when a source
@@ -119,6 +125,7 @@ export function dueWorkflows(cron: string, scheduledTime: number): string[] {
     return [
       ...(hour === SPORTS_UTC_HOUR ? [SPORTS_WORKFLOW, GLASGOW_SPORTS_WORKFLOW] : []),
       ...(TRAFFIC_UTC_HOURS.includes(hour) ? [TRAFFIC_WORKFLOW] : []),
+      ...(hour === QA_DAILY_UTC_HOUR ? [QA_DAILY_WORKFLOW] : []),
     ];
   }
   return [];
