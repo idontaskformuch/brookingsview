@@ -1,0 +1,17 @@
+{
+  "_note": "Written permission from a source, kept with the code that uses it. scrapers/polite_fetch.py ROBOTS_PERMISSIONS reads this file: only the URLs in `scope` may be read although the host's robots.txt is unreadable, at most once per UTC day each. It is NOT an exception to the 403/bot-challenge rule (CLAUDE.md 13): if the host answers 403 or a challenge, the read stops like any other.",
+  "id": "glasgow-city-council-2026-12-07",
+  "town_id": "glasgow",
+  "granted_on": "2026-12-07",
+  "from": { "name": "Gary Hurr", "organisation": "Glasgow City Council" },
+  "channel": "email to the owner, 2026-12-07",
+  "quote": "Yes, no issues with that",
+  "asked_for": "Reading Glasgow City Council's school term dates and school closures pages to show term dates and closure notices on glasgowloop.co.uk, with credit and a link to the council's page (owner 2026-12-08).",
+  "recorded_on": "2026-12-08",
+  "scope": [
+    "https://www.glasgow.gov.uk/article/4276/School-Term-Dates",
+    "https://www.glasgow.gov.uk/article/3263/School-Closures"
+  ],
+  "max_reads_per_day": 1,
+  "robots_note": "www.glasgow.gov.uk/robots.txt answers a Cloudflare challenge (fetch ledger 2026-11-19, 2026-11-27, 2026-12-05), so robots.txt cannot be read; this permission stands in for it for the two pages above only."
+}

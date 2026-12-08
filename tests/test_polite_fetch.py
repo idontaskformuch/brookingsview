@@ -406,3 +406,64 @@ def test_post_waits_at_least_ten_seconds_between_requests_to_the_city():
     f.post(CATALOG_SEARCH, FORM)
     f.post(CATALOG_SEARCH, {**FORM, "pageNumber": "2"})
     assert slept and max(slept) > 9.0
+
+
+# ---- written permission instead of an unreadable robots.txt (owner 2026-12-08, sources/glasgow-city-council-2026-12-07.json) ----
+GCC_TERMS = "https://www.glasgow.gov.uk/article/4276/School-Term-Dates"
+GCC_CLOSURES = "https://www.glasgow.gov.uk/article/3263/School-Closures"
+GCC_ROBOTS = "https://www.glasgow.gov.uk/robots.txt"
+CHALLENGE = "<html><title>Just a moment...</title>challenge-platform</html>"
+
+
+def gcc_fetcher(routes, ledger=None):
+    sess = FakeSession(routes)
+    f = pf.PoliteFetcher("source", "glasgow", session=sess, ledger=ledger if ledger is not None else pf.MemoryLedger(),
+                         cache_dir=None, clock=lambda: NOON, sleep=lambda s: None)
+    return f, sess
+
+
+def test_the_permission_record_is_the_owners_email():
+    rec = pf.robots_permission(GCC_TERMS)
+    assert rec["granted_on"] == "2026-12-07" and rec["from"] == {"name": "Gary Hurr", "organisation": "Glasgow City Council"}
+    assert rec["quote"] == "Yes, no issues with that" and rec["max_reads_per_day"] == 1
+    assert rec["scope"] == [GCC_TERMS, GCC_CLOSURES]
+
+
+def test_a_permitted_page_is_read_without_robots_txt_and_logged_as_permission():
+    ledger = pf.MemoryLedger()
+    f, sess = gcc_fetcher({GCC_ROBOTS: (503, CHALLENGE), GCC_TERMS: (200, "<h1>School Term Dates</h1>")}, ledger)
+    got = f.get(GCC_TERMS)
+    assert isinstance(got, pf.Fetched) and got.status == 200
+    assert urls(sess) == [GCC_TERMS]  # robots.txt is not requested for a permitted URL
+    assert ledger.entries()[-1]["note"] == "permission, not robots.txt: sources/glasgow-city-council-2026-12-07.json"
+
+
+def test_every_other_glasgow_gov_uk_address_still_needs_robots_txt():
+    for other in ("https://www.glasgow.gov.uk/article/1524/Bin-Collection-Days", "https://www.glasgow.gov.uk/article/4276/School-Term-Dates?x=1",
+                  "https://www.glasgow.gov.uk/article/4276/School-Term-Dates/", "https://glasgow.gov.uk/article/4276/School-Term-Dates"):
+        f, sess = gcc_fetcher({GCC_ROBOTS: (503, CHALLENGE), "https://glasgow.gov.uk/robots.txt": (503, CHALLENGE), other: (200, "x")})
+        got = f.get(other)
+        assert isinstance(got, pf.Refused), other
+        assert other not in urls(sess), other
+
+
+def test_at_most_one_read_a_day():
+    ledger = pf.MemoryLedger()
+    f, _ = gcc_fetcher({GCC_CLOSURES: (200, "<h1>School Closures</h1>")}, ledger)
+    assert isinstance(f.get(GCC_CLOSURES), pf.Fetched)
+    again = f.get(GCC_CLOSURES)
+    assert isinstance(again, pf.Refused) and "once today under permission" in again.reason
+
+
+def test_the_permission_is_no_exception_to_the_403_challenge_rule():
+    # a challenge on the page itself: refused, link only
+    f, _ = gcc_fetcher({GCC_TERMS: (403, CHALLENGE)})
+    got = f.get(GCC_TERMS)
+    assert isinstance(got, pf.Refused) and got.link_only
+    # the host's real history (fetch ledger 2026-11-19, 2026-11-27: challenge on robots.txt): two hits = link only, the page is not asked
+    ledger = pf.MemoryLedger()
+    for day in ("2026-11-19T05:59:00+00:00", "2026-11-27T08:29:00+00:00"):
+        ledger.append({"utc": day, "url": GCC_ROBOTS, "domain": "glasgow.gov.uk", "purpose": "robots", "status": "challenge"})
+    f, sess = gcc_fetcher({GCC_TERMS: (200, "ok")}, ledger)
+    got = f.get(GCC_TERMS)
+    assert isinstance(got, pf.Refused) and got.link_only and urls(sess) == []

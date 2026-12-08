@@ -82,6 +82,23 @@ API_TERMS = (
 )
 
 
+SOURCES_DIR = _REPO_ROOT / "sources"
+# Written permission that stands in for an unreadable robots.txt (owner 2026-12-08): EXACT URLs from a record in sources/, each read at
+# most once per UTC day. Never a general exception: any other URL on the host still needs robots.txt, and the 403/challenge rule
+# (rule 13, _blocked/_request) applies to these URLs as to every other. One entry per record file.
+ROBOTS_PERMISSIONS = ("glasgow-city-council-2026-12-07",)
+PERMISSION_MIN_GAP_S = 10.0  # no Crawl-delay can be read without robots.txt: a conservative gap on the host
+
+
+def robots_permission(url: str, records: tuple[str, ...] = ROBOTS_PERMISSIONS, directory: Path | None = None) -> dict | None:
+    """The permission record whose `scope` lists exactly this URL, or None."""
+    for rid in records:
+        rec = json.loads(((directory or SOURCES_DIR) / f"{rid}.json").read_text(encoding="utf-8"))
+        if url in rec.get("scope", []):
+            return rec
+    return None
+
+
 def api_terms(url: str) -> ApiTerms | None:
     parts = urlparse(url)
     return next((t for t in API_TERMS if parts.netloc.lower() == t.host and (parts.path or "/").startswith(t.path)), None)
@@ -241,8 +258,15 @@ class PoliteFetcher:
         if blocked:
             return blocked if blocked.url == key else Refused(key, blocked.reason, True)
         terms = api_terms(url)
+        permit = robots_permission(url) if terms is None and data is None else None
         if terms is not None:
             self._delay[domain] = max(self._delay.get(domain, 0.0), terms.min_gap_s)
+        elif permit is not None:
+            # robots.txt is not read for a permitted URL (it is the reason the permission exists); once per UTC day, any purpose
+            today = self._clock().date().isoformat()
+            if any(e.get("url") == url and e.get("utc", "")[:10] == today and e.get("status") is not None for e in self.ledger.entries()):
+                return Refused(url, f"read once today under permission {permit['id']} (max {permit.get('max_reads_per_day', 1)} a day)")
+            self._delay[domain] = max(self._delay.get(domain, 0.0), PERMISSION_MIN_GAP_S)
         else:
             verdict = self._robots_verdict(url)
             if not verdict.ok:
@@ -381,7 +405,9 @@ class PoliteFetcher:
             self._log(url, domain, purpose, kind, b"")
             return Refused(url, f"{urlparse(url).netloc} answered {kind}: link only, not retried (rule 13)", True)
         terms = api_terms(url)
-        self._log(url, domain, purpose, res.status_code, body, f"API terms, not robots.txt: {terms.terms_url}" if terms else "")
+        permit = robots_permission(url) if terms is None and data is None else None
+        note = f"API terms, not robots.txt: {terms.terms_url}" if terms else f"permission, not robots.txt: sources/{permit['id']}.json" if permit else ""
+        self._log(url, domain, purpose, res.status_code, body, note)
         if same_domain and registrable(urlparse(final).netloc) != domain:
             return Refused(url, f"redirected to another domain ({urlparse(final).netloc})")
         got = Fetched(url, final, res.status_code, body, getattr(res, "encoding", None), cut=len(body) >= max_bytes)
