@@ -12,6 +12,8 @@ import { siteConfig } from '../lib/site-config';
 import { holidayListing, townHasHolidayPages } from '../config/holiday-pages/registry';
 import { formatDayLong } from '../lib/holiday-calendar';
 import { holidayOverviewLine } from '../lib/holiday-view';
+import { schoolHolidaysFor, nextHoliday, nextHolidayLine, ukRange } from '../lib/school-holidays';
+import { todayIn } from '../lib/city-answers';
 
 export function getStaticPaths() {
   return townHasHolidayPages(siteConfig.townId) ? [{ params: {} }] : [];
@@ -27,6 +29,11 @@ const rows = listing.map((e) => ({
   line: holidayOverviewLine(e.page, e.def, e.day),
 }));
 const modified = listing.map((e) => e.page.dataUpdatedOn).sort().pop();
+// The council's term dates (owner 2026-12-08): one more row, to /school-holidays/, while the town has them.
+const sh = schoolHolidaysFor(siteConfig.townId);
+const shToday = todayIn(siteConfig.timezone);
+const shNext = sh ? nextHoliday(sh, shToday) : null;
+const schoolRow = sh && shNext ? { label: 'School holidays', when: ukRange(shNext.start, shNext.end), line: nextHolidayLine(sh, shToday) } : null;
 ---
 <BaseLayout title={`Holidays in ${siteConfig.cityName}: closures and hours`} description={`${siteConfig.cityName} holiday pages: what is closed or changed, with the next date for each.`} modified={modified}>
   <h1>Holidays in {siteConfig.cityName}</h1>
@@ -40,6 +47,15 @@ const modified = listing.map((e) => e.page.dataUpdatedOn).sort().pop();
         {r.line && <p class="holiday-line">{r.line}</p>}
       </li>
     ))}
+    {schoolRow && (
+      <li data-school-holidays>
+        <a href="/school-holidays/">
+          <span class="holiday-name">{schoolRow.label}</span>
+          <span class="holiday-when">{schoolRow.when}</span>
+        </a>
+        {schoolRow.line && <p class="holiday-line">{schoolRow.line}</p>}
+      </li>
+    )}
   </ul>
 </BaseLayout>
 

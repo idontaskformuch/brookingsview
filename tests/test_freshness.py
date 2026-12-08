@@ -520,23 +520,22 @@ def test_school_calendar_check_is_wired_into_collect_and_qa():
     assert "ops.school-calendar-freshness" in checks
 
 
-def test_school_holidays_file_without_dates_is_skipped_and_with_dates_is_watched(tmp_path):
-    # Glasgow (owner 2026-12-08): the real file has no dates yet -> nothing to watch, no finding today.
-    assert not any(c["town"] == "glasgow" for c in cf.school_calendars())
-    # With dates: the real Brookings rows 39356468 (Winter Break 2026-12-23..2027-01-04) and 39356474 (MLK 2027-01-18) in this shape;
-    # changed fields: townId/authority, kind, and a term row whose end is the real "Last Day of School" 39356558 (2027-05-19).
+def test_glasgow_term_dates_warn_from_1_may_2028_when_2028_29_is_missing():
+    # The real file (owner 2026-12-08): 2026/27 and 2027/28 pasted from glasgow.gov.uk/article/4276.
+    g = [c for c in cf.school_calendars() if c["town"] == "glasgow"]
+    assert len(g) == 1 and g[0]["latest_year"] == "2027/28" and g[0]["next_year"] == "2028/29" and g[0]["next_year_due"] == "2028-05-01"
+    assert [f for f in cf.school_calendar_findings(g, date(2028, 4, 30))] == []
+    assert cf.school_calendar_findings(g, date(2026, 12, 8)) == []
+    f = cf.school_calendar_findings(g, date(2028, 5, 1))
+    assert len(f) == 1 and f[0]["check"] == "ops.school-calendar-freshness" and f[0]["path"] == "/glasgow/school-calendar/council"
+    assert f[0]["message"] == ("Glasgow City Council: läsåret 2028/29 saknas i datan (senaste 2027/28); "
+                               "be ägaren klistra in nästa läsår från glasgow.gov.uk/article/4276.")
+
+
+def test_a_school_holidays_file_without_dates_is_skipped(tmp_path):
     real = json.loads((ROOT / "site" / "src" / "config" / "school-holidays" / "glasgow.json").read_text(encoding="utf-8"))
-    real.update(checkedOn="2026-12-05", years=[{"schoolYear": "2026/27", "entries": [
-        {"kind": "holiday", "name": "Winter Break", "start": "2026-12-23", "end": "2027-01-04"},
-        {"kind": "holiday", "name": "Martin Luther King Jr. Day", "start": "2027-01-18", "end": "2027-01-18"},
-        {"kind": "term", "name": "Term", "start": "2027-01-05", "end": "2027-05-19"}]}])
+    real.update(checkedOn=None, years=[])  # changed fields: the state before the owner pasted the dates
     (tmp_path / "glasgow.json").write_text(json.dumps(real), encoding="utf-8")
     empty = tmp_path / "none"
     empty.mkdir()
-    cals = cf.school_calendars(cal_dir=empty, districts_dir=empty, holidays_dir=tmp_path)
-    assert cals == [{"town": "glasgow", "slug": "council", "name": "Glasgow City Council", "last_break": "2027-01-18", "year_end": "2027-05-19",
-                     "refresh": cals[0]["refresh"]}]
-    assert cf.school_calendar_findings(cals, date(2026, 12, 18)) == []  # 31 days to 18 Jan
-    f = cf.school_calendar_findings(cals, date(2026, 12, 20))
-    assert len(f) == 1 and f[0]["path"] == "/glasgow/school-calendar/council" and "kör scripts/refresh_school_calendar.py" in f[0]["message"]
-    assert "glasgow.gov.uk/article/4276" in f[0]["message"]
+    assert cf.school_calendars(cal_dir=empty, districts_dir=empty, holidays_dir=tmp_path) == []

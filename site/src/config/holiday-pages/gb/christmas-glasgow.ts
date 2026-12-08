@@ -10,6 +10,7 @@ import type { HolidayEvent, HolidayFact, HolidayPageData, Source } from '../../.
 import { seasonDays, lastSeasonBankHoliday, type NamedDay } from '../../../lib/holiday-season';
 import { dataUpdatedOn } from '../data-updated';
 import { SCOTLAND_BANK_HOLIDAYS } from './bank-holidays';
+import { townHasSchoolHolidays } from '../../../lib/school-holidays';
 
 const CHRISTMAS_PAGE_YEAR = 2026;
 
@@ -349,6 +350,10 @@ export function buildGlasgowChristmasPage(): HolidayPageData {
       { group: 'Trains, Subway and buses', label: 'Citylink', linkText: 'citylink.co.uk', url: 'https://www.citylink.co.uk/' },
       { label: 'SEIN Glasgow', linkText: 'festive activities and support', url: 'https://seinglasgow.org.uk/news/festive-activities-and-support' },
     ],
-    related: [{ label: 'All upcoming events in Glasgow', href: '/events/' }],
+    related: [
+      { label: 'All upcoming events in Glasgow', href: '/events/' },
+      // owner 2026-12-08: the council's term dates (Christmas holidays, early close, return) on their own page
+      ...(townHasSchoolHolidays('glasgow') ? [{ label: 'Glasgow school holidays and term dates', href: '/school-holidays/' }] : []),
+    ],
   };
 }

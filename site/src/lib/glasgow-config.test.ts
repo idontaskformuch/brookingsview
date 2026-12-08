@@ -46,8 +46,8 @@ describe('Glasgow skeleton config', () => {
     const nav = resolveNav(glasgow.nav, glasgow);
     expect(nav.tabs.map((t) => t.id)).toEqual(['today', 'tonight', 'events']);
     const ids = enabledSections(glasgow).map((s) => s.id);
-    // 'sports' since S7 (owner 2026-12-05: sports.enabled true)
-    expect(ids).toEqual(['today', 'thisweek', 'events', 'tonight', 'whatson', 'cityhall', 'help', 'facilities', 'sports', 'weather', 'holidays']);
+    // 'sports' since S7 (owner 2026-12-05: sports.enabled true); 'schoolholidays' since the term dates were pasted (owner 2026-12-08)
+    expect(ids).toEqual(['today', 'thisweek', 'events', 'tonight', 'whatson', 'cityhall', 'help', 'facilities', 'sports', 'weather', 'holidays', 'schoolholidays']);
     expect(enabledSections(glasgow).find((s) => s.id === 'cityhall')!.label).toBe('Council');
     expect(nav.groups.flatMap((g) => g.items).find((t) => t.id === 'cityhall')!.label).toBe('Council');
   });

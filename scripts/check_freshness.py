@@ -268,18 +268,25 @@ def school_calendars(cal_dir: Path = SCHOOL_CALENDAR_DIR, districts_dir: Path = 
         entries = [e for y in d.get("years", []) for e in y.get("entries", [])]
         if not d.get("checkedOn") or not entries:
             continue  # no dates yet: the page is not built, nothing to go stale
-        out.append({"town": d["townId"], "slug": "council", "name": d["authority"],
-                    "last_break": max((e["end"] for e in entries if e["kind"] == "holiday"), default=None),
-                    "year_end": max((e["end"] for e in entries if e["kind"] == "term"), default=None),
-                    # the dates are pasted by the owner (the council's site challenges us): the same text, plus where they live
-                    "refresh": f"{SCHOOL_REFRESH_TEXT} ({d['townId']}: klistra in nya terminsdatum från {d['source']['url']} i "
-                               f"site/src/config/school-holidays/{d['townId']}.json)"})
+        # Owner 2026-12-08: the council publishes the next school year well ahead; warn from 1 May of the latest year's second
+        # calendar year when the following year is not in the file (2027/28 latest -> from 2028-05-01 if 2028/29 is missing).
+        latest = max(y["schoolYear"] for y in d["years"] if y.get("entries"))
+        end_year = int(latest[:4]) + 1
+        out.append({"town": d["townId"], "slug": "council", "name": d["authority"], "latest_year": latest,
+                    "next_year": f"{end_year}/{str(end_year + 1)[2:]}", "next_year_due": f"{end_year}-05-01",
+                    "refresh": f"be ägaren klistra in nästa läsår från {d['source']['url'].split('://', 1)[1].removeprefix('www.').rsplit('/', 1)[0]}"})
     return out
 
 
 def school_calendar_findings(cals: list[dict], today: date) -> list[dict]:
     found = []
     for c in cals:
+        if "next_year_due" in c:  # council term dates pasted by the owner: the only rule is the missing next school year
+            if today >= date.fromisoformat(c["next_year_due"]):
+                found.append({"check": CHECK_ID["schoolcal"], "town": c["town"], "pattern": f"school-calendar/{c['slug']}",
+                              "path": f"/{c['town']}/school-calendar/{c['slug']}",
+                              "message": f"{c['name']}: läsåret {c['next_year']} saknas i datan (senaste {c['latest_year']}); {c['refresh']}."})
+            continue
         why = []
         if c["last_break"] is None:
             why.append("no no-school day in the data")
