@@ -87,3 +87,23 @@ jobs:
       - run: npx playwright-core install --with-deps chromium
       # github-actions reporter: failures become annotations (readable via the API).
       - run: npm run test -- --reporter=default --reporter=github-actions
+
+  # ntfy when this workflow is red on main, "resolved" on the next green run (owner 2026-12-08: tests was red 5-6 Dec and nothing
+  # alerted). scripts/ci_status_report.py via alert_state, key ci|tests.yml|; a cancelled job reports nothing. Never turns the run red.
+  report:
+    needs: [pytest, cron-dispatcher, astro-check]
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL:  ${{ secrets.DATABASE_URL }}
+      ALERT_WEBHOOK: ${{ secrets.ALERT_WEBHOOK }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version-file: .python-version
+      - run: pip install -r requirements.txt
+      - run: >-
+          python -m scripts.ci_status_report --workflow tests.yml
+          --results "pytest=${{ needs.pytest.result }},cron-dispatcher=${{ needs.cron-dispatcher.result }},astro-check=${{ needs.astro-check.result }}"
+          --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
