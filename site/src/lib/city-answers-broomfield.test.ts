@@ -100,3 +100,12 @@ describe('Broomfield answer pages', () => {
     expect(pay).toContain('Water/sewer bill payment is available online with no additional fees.');
   });
 });
+
+describe('the Worker never sends a built answer page home (live 2026-12-08: /trash-recycling/ in the Broomfield sitemap answered 302 -> /)', () => {
+  it('no answer page of any town has a static-gate redirect', async () => {
+    const { resolveStaticGateRedirect } = await import('../../server/_shared');
+    for (const town of ['brookings_sd', 'moreno_valley_ca', 'broomfield_co', 'glasgow']) {
+      for (const p of answerPagesFor(town)) expect(resolveStaticGateRedirect(`/${p.slug}/`, town), `${town} /${p.slug}/`).toBeNull();
+    }
+  });
+});

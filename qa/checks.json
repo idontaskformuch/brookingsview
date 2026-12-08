@@ -907,6 +907,11 @@
       "born_from": "Issue #28 (2026-12-07 23:11 UTC): scripts/check_qa_liveness.py asked GitHub for qa-daily runs with status=success; that list left out run 47905521848 (conclusion success, finished 2026-12-07 20:00 UTC), so the watchdog reported 31.3 h and opened the issue while qa-daily had been green every day. Fix: the unfiltered list, green runs picked by latest_success(). Fixture: tests/test_qa_liveness.py (the real rows; test_main_reads_the_runs_without_a_status_filter fails before the fix).",
       "what": "the qa-daily watchdog reports a stale QA sweep while the newest qa-daily run finished green inside the limit"
     },
+    "worker.no-redirect-on-built-page": {
+      "severity": "hard",
+      "born_from": "Owner 2026-12-08 p3 (Search Console 404s among sitemap URLs): every URL of the four live sitemaps read through PoliteFetcher; 199 of 200 answered 200, broomfieldview.com/trash-recycling/ answered 302 -> / because site/server/_shared.ts STATIC_GATE_REDIRECTS still had the Broomfield line from before Fas 3 B2 built the page (config/city-answers/broomfield_co.ts). Fixture: site/src/lib/city-answers-broomfield.test.ts 'no answer page of any town has a static-gate redirect' (fails before the fix).",
+      "what": "a page a town builds (and lists in its sitemap) that the Worker redirects to the home page"
+    },
     "ops.school-calendar-freshness": {
       "severity": "hard",
       "born_from": "Owner 2026-12-05: Brookings /school-calendar/ (80cef0bc) and Broomfield's BVSD/St. Vrain rows (e084f1cd) are snapshots read once (scripts/refresh_school_calendar.py, hand-read district calendars); nothing re-reads them, so the page would run out of dates without anyone noticing. Test: tests/test_freshness.py test_school_calendar_* (the check did not exist before).",

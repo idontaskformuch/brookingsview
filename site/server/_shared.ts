@@ -318,7 +318,8 @@ const STATIC_GATE_REDIRECTS: Record<string, Record<string, StaticGateRedirect>> 
     '/help/': { to: '/', status: 302 },
     '/month/': { to: '/', status: 302 },
     '/game-day/': { to: '/', status: 302 },
-    '/trash-recycling/': { to: '/', status: 302 },
+    // '/trash-recycling/': built here since Fas 3 B2 (config/city-answers/broomfield_co.ts); the line stayed and sent the page in
+    // the sitemap home (found 2026-12-08, owner p3). city-answers-broomfield.test.ts keeps answer pages free of redirects.
     '/winter-guide/': { to: '/', status: 302 },
     '/how-city-council-works/': { to: '/', status: 302 },
     '/sdsu-campus-open-to-public/': { to: '/', status: 302 },
