@@ -73,6 +73,8 @@ export interface FrontPageHoliday {
   deckDays?: { label: string; day: number }[];
   /** The page's own insight lines for this season (lib/holiday-view.ts holidayInsights: confirmed rows that change a plan). */
   insights?: string[];
+  /** /help/ lines around the day (lib/help-view.ts helpHolidayLines), each with the last local day number it speaks of. */
+  help?: { day: number; text: string }[];
 }
 export interface FrontPageGame { team: string; opponent: string; startsAt: string; home: boolean; url: string; /** sport key ('football', 'mbb' ...) */ sport?: string }
 /** A big in-town event the caller found (an in-town Ticketmaster marquee, a configured top event such as Hobo Day). */
@@ -95,6 +97,8 @@ export const WEEKEND_FROM_HOUR = 12;
 export const MAX_GUIDES = 2;
 /** Insight lines on the compact holiday card (Fas 1c). */
 export const MAX_CARD_INSIGHTS = 2;
+/** Deck lines the lead shows: two, a holiday three (its date, the closed count, a /help/ line). */
+export const leadDeckLines = (it: FrontPageItem): number => (it.type === 'holiday' ? 3 : 2);
 
 const DAY_MS = 86_400_000;
 
@@ -186,8 +190,11 @@ function holidayItem(i: FrontPageInput, today: number): FrontPageItem | null {
   const deck = [`${about.label} ${verb} ${weekdayName(about.day, i.locale)}, ${dateLong(about.day, i.locale)}.`];
   const closedLine = h.closed && h.closed > 0 ? `${plural(h.closed, 'place')} in ${i.cityName} ${h.closed === 1 ? 'is' : 'are'} closed.` : null;
   if (closedLine) deck.push(closedLine);
-  // Card lines (Fas 1c): the closed count, then the page's own insight rows; none once the day is past.
-  const insights = about.day < today ? [] : [...(closedLine ? [closedLine] : []), ...(h.insights ?? [])].slice(0, MAX_CARD_INSIGHTS);
+  // /help/ lines (help-resources Phase 3): only those about a day not yet past, none once the holiday is past.
+  const helpLines = about.day < today ? [] : (h.help ?? []).filter((l) => l.day >= today).map((l) => l.text);
+  deck.push(...helpLines);
+  // Card lines (Fas 1c): the closed count, then the page's own insight rows, then /help/; none once the day is past.
+  const insights = about.day < today ? [] : [...(closedLine ? [closedLine] : []), ...(h.insights ?? []), ...helpLines].slice(0, MAX_CARD_INSIGHTS);
   return {
     type: 'holiday', headline: h.label, deck, url: h.url, kicker: about.label, kickerDay: { ymd: ymdOfDayNumber(about.day), style: 'in' },
     pageSlug: h.url.replace(/^\/|\/.*$/g, ''), insights,

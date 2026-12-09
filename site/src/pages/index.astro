@@ -43,7 +43,8 @@ import { siteConfig } from '../lib/site-config';
 import { isSectionBuilt, linksToBuiltSection } from '../lib/sections';
 import { isWordCut, metaDescription } from '../lib/meta-description';
 import { placeAbbr, countryProfile } from '../lib/country-profile';
-import { resolveThisWeekImage } from '../lib/db';
+import { getHelpEntries, helpPageIsBuilt, resolveThisWeekImage } from '../lib/db';
+import { helpHolidayLines } from '../lib/help-view';
 import { weekInfoForInstant } from '../lib/this-week';
 import { seasonForMonth } from '../lib/this-week-images';
 import { thisWeekImagesFor } from '../config/this-week-images';
@@ -103,13 +104,18 @@ const bigEvents: FrontPageBigEvent[] = [
     .map((e) => ({ title: e.primary.ticketmasterEvent.title, startsAt: e.primary.occurs_at!, url: ticketmasterHref(e.primary.ticketmasterEvent) ?? '/whats-on/', venue: e.primary.ticketmasterEvent.venueName })),
 ];
 
+// /help/ lines in the holiday lead (help-resources Phase 3, owner 2026-12-09): only where /help/ is built (the page's own gate).
+const helpData = (await helpPageIsBuilt()) ? await getHelpEntries() : null;
+const todayIso = new Date(localDayNumber(now, tz) * 86_400_000).toISOString().slice(0, 10);
+const helpLines = helpData ? (holidayYmd: string) => helpHolidayLines(helpData, todayIso, holidayYmd, siteConfig.country) : undefined;
+
 const frontPage = selectFrontPage({
   cityName: siteConfig.cityName,
   timezone: tz,
   locale,
   config: FRONT_PAGE_BY_TOWN[siteConfig.townId],
   alerts: frontPageAlerts(alerts),
-  holidays: frontPageHolidays(siteConfig.townId, new Date(localDayNumber(now, tz) * 86_400_000).getUTCFullYear()),
+  holidays: frontPageHolidays(siteConfig.townId, new Date(localDayNumber(now, tz) * 86_400_000).getUTCFullYear(), helpLines),
   evening: await loadEveningForFrontPage(frontPageEvents, facilities, now),
   // Home games of the town's own program; the config decides which sport is "big" (Brookings: football).
   games: seasonGames.filter((g) => g.starts_at && g.home_away === 'home' && (g.phase === 'upcoming' || g.phase === 'inProgress')).map((g) => ({

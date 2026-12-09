@@ -409,3 +409,27 @@ describe('owner 2026-11-19: the lead on 18 Nov 2026, real rows', () => {
     expect(selectFrontPage(input(BF, { meetings: ms }, now), now).lead.headline).toBe('Thanksgiving');
   });
 });
+
+// help-resources Phase 3 (owner 2026-12-09): /help/ lines in the holiday lead. Lines as helpHolidayLines gives them for the live rows of
+// moreno_valley_ca places 317 and 318 (help-view.test.ts).
+describe('holiday lead: /help/ lines', () => {
+  const MV = TOWNS[2];
+  const LINES = [
+    { ymd: '2026-12-26', text: 'Crossword Christian Church: open Sat Dec 26 · 10–11 AM.' },
+    { ymd: '2026-12-27', text: 'Generations Church (Immanuel House): open Sun Dec 27 · 12:45–2 PM.' },
+  ];
+  const christmas = (at: Date) => all(selectFrontPage(input(MV, { holidays: frontPageHolidays(MV.id, 2026, (d) => (d === '2026-12-25' ? LINES : [])) }, at), at))
+    .find((x) => x.headline === 'Christmas');
+  it('the deck carries them after the date line, and the lead shows three deck lines for a holiday', () => {
+    const it = christmas(new Date('2026-12-22T18:00:00Z'))!;
+    expect(it.deck.slice(-2)).toEqual(LINES.map((l) => l.text));
+    // Card lines: the closed count and the page's own insights keep their places; /help/ only fills what is left (MAX_CARD_INSIGHTS).
+    const plain = all(selectFrontPage(input(MV, {}, new Date('2026-12-22T18:00:00Z')), new Date('2026-12-22T18:00:00Z'))).find((x) => x.headline === 'Christmas')!;
+    expect(it.insights).toEqual([...(plain.insights ?? []), ...LINES.map((l) => l.text)].slice(0, 2));
+  });
+  it('without the help callback nothing changes (towns where /help/ is not built)', () => {
+    const at = new Date('2026-12-22T18:00:00Z');
+    const it = all(selectFrontPage(input(MV, {}, at), at)).find((x) => x.headline === 'Christmas')!;
+    expect(it.deck.some((d) => LINES.some((l) => l.text === d))).toBe(false);
+  });
+});

@@ -5,7 +5,7 @@
  *  photo, the week's photo on an alert day, else a category photo from the town's pools, never one already shown). The town's photo of the
  *  week (lib/city-face.ts) is the lead's surface, with the kicker and headline on its scrim; on an alert day the lead has no photo
  *  (cityImageSlot). A holiday secondary keeps its insight lines (Fas 1c). Only the lead photo loads with priority; thumbnails are lazy. */
-import type { FrontPage, FrontPageItem, FrontPageType } from '../lib/front-page';
+import { leadDeckLines, type FrontPage, type FrontPageItem, type FrontPageType } from '../lib/front-page';
 import RelKicker from './RelKicker.astro';
 import { cityImageSlot, responsiveSrc, type CityImage } from '../lib/city-face';
 import type { BlockImage } from '../lib/home-blocks';
@@ -40,7 +40,7 @@ const hasInsights = (s: FrontPageItem) => s.type === 'holiday' && (s.insights?.l
       </>
     )}
     <div class="lead__body">
-      {page.lead.deck.slice(0, 2).map((d) => <p class="lead__deck">{d}</p>)}
+      {page.lead.deck.slice(0, leadDeckLines(page.lead)).map((d) => <p class="lead__deck">{d}</p>)}
       <a class="lead__more" href={page.lead.url}>{page.lead.type === 'alert' ? 'Details' : 'See the details'} &rarr;</a>
     </div>
   </article>

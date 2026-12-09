@@ -5,11 +5,13 @@ import { holidayPagesForTown } from '../config/holiday-pages/registry';
 import { occurrenceDay } from './holiday-calendar';
 import { closedPlaces, countHeld, holidayInsights } from './holiday-view';
 import type { FrontPageHoliday } from './front-page';
+import type { HelpHolidayLine } from './help-view';
 
 const DAY = 86_400_000;
 const dayNumber = (iso: string) => Date.parse(`${iso}T00:00:00Z`) / DAY;
 
-export function frontPageHolidays(townId: string, year: number): FrontPageHoliday[] {
+/** `helpLines`: the town's /help/ lines for a holiday on a given day (lib/help-view.ts helpHolidayLines), passed only where /help/ is built. */
+export function frontPageHolidays(townId: string, year: number, helpLines?: (holidayYmd: string) => HelpHolidayLine[]): FrontPageHoliday[] {
   return holidayPagesForTown(townId).flatMap(({ def, page }) => [
     ...[year - 1, year, year + 1].map((y) => ({
       slug: def.slug, label: def.label, day: occurrenceDay(def, y) / DAY, url: `/${def.slug}/`,
@@ -18,6 +20,7 @@ export function frontPageHolidays(townId: string, year: number): FrontPageHolida
       closed: page.year === y && !countHeld(page) ? closedPlaces(page, new Date(occurrenceDay(def, y)).toISOString().slice(0, 10)) : null,
       // Only the season the page's facts are for has insight lines (the selector drops them once the day is past).
       insights: page.year === y ? holidayInsights(page) : [],
+      help: (helpLines?.(new Date(occurrenceDay(def, y)).toISOString().slice(0, 10)) ?? []).map((l) => ({ day: dayNumber(l.ymd), text: l.text })),
     })),
     ...(page.frontPage ?? []).map((p) => ({
       slug: `${def.slug}#${p.anchor}`, label: p.label, day: dayNumber(p.deckDays[0]?.date ?? p.from), url: `/${def.slug}/#${p.anchor}`, closed: null,

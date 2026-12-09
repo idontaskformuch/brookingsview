@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { helpSections, postalDistrict, helpAreas, helpItemListJsonLd, sortByDistance, outcodeOrder, type HelpInput } from './help-view';
+import { helpSections, postalDistrict, helpAreas, helpItemListJsonLd, sortByDistance, outcodeOrder, helpHolidayLines, type HelpInput } from './help-view';
 import type { HelpEntryRow } from './db';
 
 // Rows verbatim from the live DB, read 2026-11-28 (read-only): glasgow places 308 social-bite-sauchiehall-street and 295
@@ -125,5 +125,36 @@ describe('coordinate sources in About (attribution where the cards use them)', (
     expect(coordinateSources(g).map((s) => s.name)).toEqual(['postcodes.io']);
     expect(coordinateSources(m).map((s) => s.name)).toEqual(['OpenStreetMap']);
     expect(coordinateSources(helpSections(moreno, '2026-11-28', 'us')[0].cards)).toEqual([]);
+  });
+});
+
+// Front-page holiday lead (help-resources Phase 3, owner 2026-12-09). Rows verbatim from the live DB, read 2026-12-09 (read-only):
+// moreno_valley_ca place 318 generations-church-immanuel-house (dated row 2026-12-27 12:45-14:00) and 317 crossword-christian-church
+// (dated 2026-12-26 10:00-11:00); broomfield_co 328 broomfield-fish (closed 2026-12-24, 2026-12-25, 2027-01-01).
+describe('helpHolidayLines', () => {
+  const GENERATIONS = row({ place_id: 318, slug: 'generations-church-immanuel-house', name: 'Generations Church (Immanuel House)', address: '12125 Day St Ste A203', postal_code: '92557', source_url: 'https://moval.gov/mymoval/food-pantries.html' });
+  const FISH = row({ place_id: 328, slug: 'broomfield-fish', name: 'Broomfield FISH', source_kind: 'operator', verified_date: '2026-12-08', address: '6 Garden Center', postal_code: '80020', source_url: 'https://www.broomfieldfish.org/' });
+  const mv: HelpInput = { entries: [CROSSWORD, GENERATIONS], closed: [],
+    hours: [...['2026-11-28', '2026-12-12', '2026-12-26', '2027-01-09'].map((d) => h(317, 6, '10:00:00', '11:00:00', d)), h(318, 0, '12:45:00', '14:00:00', '2026-12-27')] };
+  const bf: HelpInput = { entries: [FISH], hours: [], closed: ['2026-12-24', '2026-12-25', '2027-01-01'].map((date) => ({ place_id: 328, date })) };
+
+  it('dated sessions within 3 days of the holiday, with their times (Christmas, Moreno Valley)', () => {
+    expect(helpHolidayLines(mv, '2026-12-20', '2026-12-25', 'us')).toEqual([
+      { ymd: '2026-12-26', text: 'Crossword Christian Church: open Sat Dec 26 · 10–11 AM.' },
+      { ymd: '2026-12-27', text: 'Generations Church (Immanuel House): open Sun Dec 27 · 12:45–2 PM.' },
+    ]);
+  });
+  it('closed days in the span on one line; a passed day is left out (Christmas, Broomfield)', () => {
+    expect(helpHolidayLines(bf, '2026-12-20', '2026-12-25', 'us')).toEqual([{ ymd: '2026-12-25', text: 'Broomfield FISH: closed Thu Dec 24 and Fri Dec 25.' }]);
+    expect(helpHolidayLines(bf, '2026-12-25', '2026-12-25', 'us')).toEqual([{ ymd: '2026-12-25', text: 'Broomfield FISH: closed Fri Dec 25.' }]);
+    expect(helpHolidayLines(bf, '2026-12-28', '2027-01-01', 'us').map((l) => l.text)).toEqual(['Broomfield FISH: closed Fri Jan 1.']);
+  });
+  it('nothing outside the span, nothing from a place /help/ does not show (changed: verification_status queued)', () => {
+    expect(helpHolidayLines(mv, '2026-12-01', '2026-12-08', 'us')).toEqual([]);
+    expect(helpHolidayLines({ ...mv, entries: [{ ...GENERATIONS, verification_status: 'queued' }] }, '2026-12-20', '2026-12-25', 'us')).toEqual([]);
+  });
+  it('a session on a day the place is closed is not offered (changed: 317 closed 2026-12-26)', () => {
+    expect(helpHolidayLines({ ...mv, closed: [{ place_id: 317, date: '2026-12-26' }] }, '2026-12-20', '2026-12-25', 'us').map((l) => l.text))
+      .toEqual(['Crossword Christian Church: closed Sat Dec 26.', 'Generations Church (Immanuel House): open Sun Dec 27 · 12:45–2 PM.']);
   });
 });

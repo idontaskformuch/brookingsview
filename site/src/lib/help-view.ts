@@ -101,6 +101,35 @@ export function helpSections(input: HelpInput, today: string, country: 'us' | 'g
   })).filter((s) => s.cards.length > 0);
 }
 
+/** Days before and after a holiday whose /help/ changes the front-page holiday lead names (help-resources Phase 3, owner 2026-12-09). */
+export const HELP_HOLIDAY_DAYS = 3;
+/** A line for the front-page holiday lead, dated by the last day it speaks of (the selector drops it once that day is past). */
+export interface HelpHolidayLine { ymd: string; text: string }
+
+const addDays = (ymd: string, n: number) => new Date(Date.parse(`${ymd}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+const joinAnd = (xs: string[]) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
+
+/** What the shown /help/ places do differently around a holiday, from their own rows only (no model text): a place closed on a day
+ *  within HELP_HOLIDAY_DAYS of it (place_hours_exceptions), and a dated session in that span (place_hours with valid_from, from a
+ *  monthly rule). Only days from `today` on; a session on a day the place is closed is not offered. Roles (warm_space) have no dated
+ *  rows and give no line. */
+export function helpHolidayLines(input: HelpInput, today: string, holidayYmd: string, country: 'us' | 'gb'): HelpHolidayLine[] {
+  const from = [today, addDays(holidayYmd, -HELP_HOLIDAY_DAYS)].sort()[1];
+  const to = addDays(holidayYmd, HELP_HOLIDAY_DAYS);
+  if (from > to) return [];
+  const within = (d: string) => d >= from && d <= to;
+  const lines: HelpHolidayLine[] = [];
+  for (const e of input.entries.filter((x) => x.role == null && helpVisible(x, today))) {
+    const closedDays = [...new Set(input.closed.filter((c) => c.place_id === e.place_id && within(c.date)).map((c) => c.date))].sort();
+    if (closedDays.length > 0) lines.push({ ymd: closedDays.at(-1)!, text: `${e.name}: closed ${joinAnd(closedDays.map((d) => shortDate(d, country)))}.` });
+    for (const s of input.hours.filter((h) => h.place_id === e.place_id && h.valid_from !== null && within(h.valid_from) && !closedDays.includes(h.valid_from) && (h.opens || h.time_unknown))) {
+      const time = s.opens && s.closes ? ` · ${timesCompact(hhmm(s.opens), hhmm(s.closes), country)}` : '';
+      lines.push({ ymd: s.valid_from!, text: `${e.name}: open ${shortDate(s.valid_from!, country)}${time}.` });
+    }
+  }
+  return lines.sort((a, b) => a.ymd.localeCompare(b.ymd) || a.text.localeCompare(b.text));
+}
+
 /** Districts in postcode order: letters, then the number ("G2" < "G40" < "G51"); a ZIP sorts as a number. */
 export const districtCompare = (a: string, b: string): number => a.localeCompare(b, 'en', { numeric: true });
 
