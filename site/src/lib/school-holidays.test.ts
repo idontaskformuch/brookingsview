@@ -80,3 +80,22 @@ describe('/school-holidays/ (owner 2026-12-08)', () => {
     expect(read('../config/holiday-pages/gb/christmas-glasgow.ts')).toContain("href: '/school-holidays/'");
   });
 });
+
+describe('5a option B (owner 2026-12-09): "Glasgow school closures" as a plain link, no /closures/ for Glasgow', () => {
+  it('the link is data: the council\'s closures page, only where the town has school-holiday data', async () => {
+    const { schoolClosuresLink } = await import('./school-holidays');
+    expect(schoolClosuresLink('glasgow')).toEqual({ label: 'Glasgow school closures', url: 'https://www.glasgow.gov.uk/article/3263/School-Closures' });
+    for (const t of ['brookings_sd', 'moreno_valley_ca', 'broomfield_co']) expect(schoolClosuresLink(t)).toBeNull();
+  });
+  it('on /school-holidays/ right under the status line, and in /today/\'s Right now list for a town without Closure Watch', () => {
+    const page = read('../pages/[schoolholidays].astro');
+    expect(page).toMatch(/\{statusLine && <h2 class="sh-status"[^\n]*\n\s*\{closures && <p class="sh-closures"><a href=\{closures\.url\} rel="noopener" data-school-closures>\{closures\.label\}<\/a><\/p>\}/);
+    const today = read('../components/TodayBlock.astro');
+    expect(today).toContain('const schoolClosures = closureStatus === null ? schoolClosuresLink(siteConfig.townId) : null;');
+    expect(today).toContain('<a href={schoolClosures.url} rel="noopener" data-school-closures>{schoolClosures.label}</a>');
+  });
+  it('Glasgow still has no /closures/ (the Worker keeps sending it home)', async () => {
+    const { resolveStaticGateRedirect } = await import('../../server/_shared');
+    expect(resolveStaticGateRedirect('/closures/', 'glasgow')).toEqual({ to: '/', status: 302 });
+  });
+});

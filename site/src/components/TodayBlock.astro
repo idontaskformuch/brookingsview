@@ -64,6 +64,7 @@ import type { Story, TrafficIncident, Facility } from '../lib/db';
 import type { StoredHours } from '../lib/hours-spec';
 import type { TodayShow } from '../lib/today-shows';
 import { mayClaimNoClosure, type ClosureWatchStatus } from '../lib/closure-watch';
+import { schoolClosuresLink } from '../lib/school-holidays';
 import { ownPageHref } from '../lib/ai-text';
 import { formatAlertUntil } from '../lib/alerts';
 import { siteConfig } from '../lib/site-config';
@@ -229,7 +230,9 @@ const trafficHasIncidents = !!traffic && traffic.incidents.length > 0;
 // Owner 2026-12-05 p2: "no closure announced yet" only when the district was read; otherwise only a real notice (confirmed) shows.
 const closureState = closureStatus && (closureStatus.state === 'confirmed' || mayClaimNoClosure(closureStatus)) ? closureStatus.state : undefined;
 const showClosureLine = closureState !== undefined && closureState !== 'clear';
-const rightNowHasContent = activeAlerts.length > 0 || metWarningsLine || showClosureLine
+// A town without Closure Watch but with the council's term dates (Glasgow, owner 2026-12-09): the council's closures page as a plain link.
+const schoolClosures = closureStatus === null ? schoolClosuresLink(siteConfig.townId) : null;
+const rightNowHasContent = activeAlerts.length > 0 || metWarningsLine || showClosureLine || schoolClosures !== null
   || cityHallKnown || temperature !== null || trafficHasIncidents;
 
 const activeClosureLabel = showClosureLine && closureState ? CLOSURE_LABEL[closureState] : null;
@@ -300,6 +303,10 @@ const activeClosureClass = showClosureLine && closureState ? `today-block__closu
 
         {activeClosureLabel && (
           <li class:list={[activeClosureClass]}>{activeClosureLabel}</li>
+        )}
+
+        {schoolClosures && (
+          <li class="today-block__schools"><a href={schoolClosures.url} rel="noopener" data-school-closures>{schoolClosures.label}</a></li>
         )}
 
         {cityHallKnown && cityHallFacility && (

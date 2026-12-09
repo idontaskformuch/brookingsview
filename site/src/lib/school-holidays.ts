@@ -16,6 +16,8 @@ export interface HolidayEntry {
 export interface SchoolYear { schoolYear: string; read_on: string; source_text: string; entries: HolidayEntry[] }
 export interface SchoolHolidaysData {
   townId: string; authority: string; source: { name: string; url: string }; permission: string; checkedOn: string | null; years: SchoolYear[];
+  /** The council's own closures page as a plain link (owner 2026-12-09, Glasgow: never read, the site challenges us). */
+  closures?: { label: string; url: string };
 }
 
 const FILES = import.meta.glob<SchoolHolidaysData>('../config/school-holidays/*.json', { eager: true, import: 'default' });
@@ -73,3 +75,9 @@ export const yearsLabel = (years: SchoolYear[]): string => years.map((y) => y.sc
 
 /** The row's text after the name: the closing time of an early close, the council's own flag. */
 export const rowNote = (e: HolidayEntry): string | null => [e.kind === 'early_close' && e.time ? `closes ${e.time}` : null, e.flag ?? null].filter(Boolean).join(' · ') || null;
+
+/** The closures link for a town with school-holiday data (owner 2026-12-09): /school-holidays/ and /today/ show it as a plain link. */
+export const schoolClosuresLink = (townId: string): { label: string; url: string } | null => {
+  const c = schoolHolidaysFor(townId)?.closures;
+  return c && /^https:\/\//.test(c.url) ? { label: c.label, url: c.url } : null;
+};

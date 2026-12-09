@@ -7,6 +7,11 @@
     "url": "https://www.glasgow.gov.uk/article/4276/School-Term-Dates"
   },
   "permission": "sources/glasgow-city-council-2026-12-07.json",
+  "closures": {
+    "label": "Glasgow school closures",
+    "url": "https://www.glasgow.gov.uk/article/3263/School-Closures",
+    "_note": "owner 2026-12-09 (5a, option B): a plain link to the council's closures page on /school-holidays/ and /today/; the page itself is not read (challenge)."
+  },
   "checkedOn": "2026-12-08",
   "years": [
     {
