@@ -469,15 +469,19 @@ export function isLibraryEvent(item: FeedItem, facilities: Facility[]): boolean 
  *  event as free would be. Checked against a real sample of both towns'
  *  live event titles before shipping (see the facet-reliability report). */
 const KIDS_RE = /\b(kids?|children|childrens?|toddler|preschool|storytime|story time|famil(?:y|ies)|youth|teens?|tween)\b/i;
+/** Genealogy, not an event for families: "Conducting Family History Interviews" (brookings_sd story 4431, Brookings Public Library) was a
+ *  Kids & families match on "Family" (owner 2026-12-09, found building the /events/free/ family filter). Taken out before KIDS_RE runs. */
+const FAMILY_HISTORY_RE = /\bfamily\s+(?:history|histories|tree|trees)\b/gi;
+const kidsText = (s: string): boolean => KIDS_RE.test(s.replace(FAMILY_HISTORY_RE, ' '));
 
 export function isKidsEvent(item: FeedItem): boolean {
   // gb towns: the story's own "Kids & families" tag (set from the source's text when it addresses children or families),
   // never the keyword guess below -- "family" in a title is too often a family history talk.
   if (siteConfig.country === 'gb') return item.sourceKind === 'story' && !!item.story.meta?.tags?.includes('Kids & families');
   const title = itemTitle(item);
-  if (item.sourceKind === 'ticketmaster') return /\b(family|children|kids)\b/i.test(item.ticketmasterEvent.genre ?? '') || KIDS_RE.test(title);
+  if (item.sourceKind === 'ticketmaster') return /\b(family|children|kids)\b/i.test(item.ticketmasterEvent.genre ?? '') || kidsText(title);
   const body = item.sourceKind === 'story' ? item.story.body : (item.event.teaser ?? '');
-  return KIDS_RE.test(title) || KIDS_RE.test(body.slice(0, 200));
+  return kidsText(title) || kidsText(body.slice(0, 200));
 }
 
 /** Brookings' SDSU arts & culture events -- the one facet that's naturally

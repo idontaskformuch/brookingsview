@@ -916,6 +916,11 @@
       "severity": "hard",
       "born_from": "Owner 2026-12-05: Brookings /school-calendar/ (80cef0bc) and Broomfield's BVSD/St. Vrain rows (e084f1cd) are snapshots read once (scripts/refresh_school_calendar.py, hand-read district calendars); nothing re-reads them, so the page would run out of dates without anyone noticing. Test: tests/test_freshness.py test_school_calendar_* (the check did not exist before).",
       "what": "a school-calendar snapshot whose latest known no-school day is less than 30 days away or past, or whose school year has ended, without an alert (\"kör scripts/refresh_school_calendar.py\")"
+    },
+    "events.kids-not-family-history": {
+      "severity": "soft",
+      "born_from": "2026-12-09, found building the /events/free/ Kids & families filter (help-resources Phase 3): brookings_sd story 4431 \"Conducting Family History Interviews\" (Brookings Public Library) matched the US Kids & family keyword rule on \"Family\". Fix: lib/events.ts FAMILY_HISTORY_RE taken out before KIDS_RE. Fixture: site/src/lib/events.test.ts 'a family history talk is not a kids & family event' (fails before the fix).",
+      "what": "a genealogy event (\"family history\", \"family tree\") listed or filtered as a Kids & families event"
     }
   }
 }

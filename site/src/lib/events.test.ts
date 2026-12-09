@@ -940,6 +940,13 @@ describe('isKidsEvent', () => {
     expect(isKidsEvent(storyItem(story({ title: 'Family Movie Night' })))).toBe(true);
   });
 
+  it('a family history talk is not a kids & family event: brookings_sd story 4431, live row read 2026-12-09', () => {
+    expect(isKidsEvent(storyItem(story({ title: 'Conducting Family History Interviews', body: 'Conducting Family History Interviews.' })))).toBe(false);
+  });
+  it('the exclusion leaves a family event alone (changed: story 4431 title "Family Movie Night" kept, body unchanged)', () => {
+    expect(isKidsEvent(storyItem(story({ title: 'Family Movie Night', body: 'Conducting Family History Interviews.' })))).toBe(true);
+  });
+
   it('does not match an ordinary adult program', () => {
     expect(isKidsEvent(storyItem(story({ title: 'Book Club: Nonfiction Picks', body: 'Monthly discussion for adult readers.' })))).toBe(false);
   });
