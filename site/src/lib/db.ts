@@ -53,6 +53,7 @@ import { readLastValid } from '../../../election-results/src/read';
 import { toPublic, type PublicResults } from '../../../election-results/src/api';
 import { TOWNS as ELECTION_TOWNS } from '../../../election-results/src/towns';
 import { daysBetween, todayIn } from './election';
+import { countVisible, helpPageHasEnough } from './help-visibility';
 import { calendarDateParts } from './calendar-date';
 import type { Season } from './this-week-images';
 import { pickWeekImage, recordedWeekImage } from './city-face';
@@ -1085,7 +1086,7 @@ export async function getRelatedStories(
 export type RelatedPageType =
   | 'traffic' | 'events' | 'university' | 'workplace_watch'
   | 'city_hall' | 'closure_watch' | 'new_in_town'
-  | 'facilities';
+  | 'facilities' | 'free_things' | 'holiday';
 
 export interface RelatedItem {
   href: string;
@@ -1330,6 +1331,10 @@ export async function getRelatedContent(pageType: RelatedPageType): Promise<Rela
     items.push({ href: '/city-hall/archive/', title: 'Meeting archive', kicker: 'Archive', description: 'Every past meeting covered here, by month.' });
     items.push({ href: '/city-hall/projects/', title: 'Active city hall projects', kicker: 'City hall', description: 'Real developments and ordinances, tracked meeting by meeting.' });
     items.push({ href: '/events/', title: "What's on", kicker: 'Events', description: 'Community events this week.' });
+  } else if (pageType === 'free_things' || pageType === 'holiday') {
+    // /events/free/ and the holiday pages (help-resources Phase 3, owner 2026-12-09): only the town's /help/ page, and only where it is
+    // built; otherwise nothing, and the module is not drawn.
+    if (await helpPageIsBuilt()) items.push(HELP_RELATED_ITEM);
   } else if (pageType === 'facilities') {
     items.push({ href: '/events/free/', title: 'Free things to do', kicker: 'Free', description: 'Always-free facilities and free events, in one place.' });
     items.push({ href: '/facilities/', title: 'Venues & facilities', kicker: 'Facilities', description: 'Every park, library and civic building we track.' });
@@ -2689,6 +2694,21 @@ export async function getHelpEntries(): Promise<{ entries: (HelpEntryRow & { pla
      ORDER BY e.date
   `) as HelpClosedRow[];
   return { entries, hours, closed };
+}
+
+/** The related card for /help/ (lib/nav-sections.ts calls the page "Food & help"). */
+export const HELP_RELATED_ITEM: RelatedItem = { href: '/help/', title: 'Food & help', kicker: 'Help', description: 'Free food and free meals near you, with days, times and what to bring.' };
+
+let helpBuiltMemo: Promise<boolean> | null = null;
+/** Whether /help/ is built in this town: the gate help.astro redirects on (siteConfig.help.enabled AND at least HELP_MIN_ENTRIES visible
+ *  entries, lib/help-visibility.ts), so a link from another page never leads to the redirect stub. Once per build. */
+export function helpPageIsBuilt(): Promise<boolean> {
+  helpBuiltMemo ??= (async () => {
+    if (!siteConfig.help?.enabled) return false;
+    const { entries } = await getHelpEntries();
+    return helpPageHasEnough(countVisible(entries, todayIn(siteConfig.timezone)));
+  })();
+  return helpBuiltMemo;
 }
 
 export function isPublicPlace(f: { category: string }): boolean {

@@ -12,6 +12,7 @@ import HolidayRail from '../HolidayRail.astro';
 import CityPhoto from '../CityPhoto.astro';
 import Card from '../ui/Card.astro';
 import AboutThisPage from '../ui/AboutThisPage.astro';
+import RelatedContent from '../RelatedContent.astro';
 import AdventStrip from './AdventStrip.astro';
 import HolidayMatrix from './HolidayMatrix.astro';
 import FestiveDay from './FestiveDay.astro';
@@ -183,6 +184,7 @@ const jsonLd = buildHolidayEventsJsonLd(withFacilityAddresses(page, facilityAddr
         : <>Checked <time datetime={span.first}>{formatCheckedSpan(span, true, page.locale).split(' – ')[0]}</time> – <time datetime={span.last}>{formatIsoDate(span.last, true, page.locale)}</time></>}
     </p>
   </div>
+  <RelatedContent pageType="holiday" />
 
   <AboutThisPage slot="about" sources={sources} />
 </BaseLayout>

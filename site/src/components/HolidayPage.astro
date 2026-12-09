@@ -16,6 +16,7 @@ import RailModules from './rail/RailModules.astro';
 import InsightLine from './ui/InsightLine.astro';
 import SectionHeader from './ui/SectionHeader.astro';
 import AboutThisPage from './ui/AboutThisPage.astro';
+import RelatedContent from './RelatedContent.astro';
 import { siteConfig } from '../lib/site-config';
 import { countryProfile } from '../lib/country-profile';
 import {
@@ -158,6 +159,7 @@ const jsonLd = buildHolidayEventsJsonLd(withFacilityAddresses(page, facilityAddr
   <RailModules slot="rail" now={new Date()} page="holiday" excludeHolidaySlugs={new Set([def.slug])} frontImageId={frontPhoto?.id ?? null} />
   {(hours.length > 0 || (!timeless && foodHelp.length > 0)) && <HolidayRail slot="rail" hours={hours} foodHelp={timeless ? [] : foodHelp} />}
   </RailLayout>
+  <RelatedContent pageType="holiday" />
 
   <AboutThisPage slot="about" sources={sources} />
 </BaseLayout>

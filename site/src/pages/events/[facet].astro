@@ -20,6 +20,7 @@ import SectionRule from '../../components/SectionRule.astro';
 import StoryCard from '../../components/StoryCard.astro';
 import ShareButton from '../../components/ShareButton.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import RelatedContent from '../../components/RelatedContent.astro';
 import { FACILITY_CATEGORY_LABELS, type Facility } from '../../lib/db';
 import { artsEventAsStory, withAttribution, FREE_VENUE_CATEGORIES, ARTS_EVENT_KICKER, isOwnFeedItem, type FeedItem, type OwnFeedItem } from '../../lib/events';
 import { getFacetData, liveFacetSlugs, townFacets } from '../../lib/event-facets-live';
@@ -201,6 +202,8 @@ const hubBacklink = resolveHubBacklink('events/facet', siteConfig);
       ))}
     </section>
   )}
+
+  {facet.slug === 'free' && <RelatedContent pageType="free_things" />}
 
   {itemListJsonLd && (
     <script type="application/ld+json" is:inline set:html={JSON.stringify(itemListJsonLd)} />
