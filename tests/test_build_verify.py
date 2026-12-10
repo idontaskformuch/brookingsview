@@ -83,14 +83,19 @@ def test_a_red_verifier_that_names_nothing_is_unknown_not_empty(tmp_path):
     assert json.loads(out.read_text())["failed"] == "unknown"
 
 
-def test_broomfield_scrape_builds_through_build_verify_before_its_deploy():
-    """SPEC Fas 5 steg 2a (owner 3 dec (6)): red twice = the build step fails, so the deploy (implicit success()) never runs."""
-    text = (ROOT / ".github" / "workflows" / "broomfield-scrape.yml").read_text(encoding="utf-8")
-    i_build = text.index("run: bash ../scripts/build_verify.sh broomfield_co")
+# SPEC Fas 5 2a (Broomfield, owner 3 dec (6)) and 2e (the other towns, owner 10 dec): the scrape path builds through build_verify.sh.
+SCRAPES = {"broomfield-scrape.yml": "broomfield_co", "scrape.yml": "brookings_sd"}
+
+
+@pytest.mark.parametrize("wf,town", SCRAPES.items())
+def test_scrape_builds_through_build_verify_before_its_deploy(wf, town):
+    """Red twice = the build step fails, so the deploy (implicit success()) never runs."""
+    text = (ROOT / ".github" / "workflows" / wf).read_text(encoding="utf-8")
+    i_build = text.index(f"run: bash ../scripts/build_verify.sh {town}")
     i_deploy = text.index("run: bash ../scripts/wrangler_deploy_retry.sh")
     assert i_build < i_deploy
     assert "npx astro build" not in text
-    assert "VERIFY_OUTCOME_FILE:" in text and "name: verify-outcome-broomfield_co-${{ github.run_id }}" in text
+    assert "VERIFY_OUTCOME_FILE:" in text and f"name: verify-outcome-{town}-${{{{ github.run_id }}}}" in text
     deploy_step = text[text.rindex("- name:", 0, i_deploy):i_deploy]
     assert "always()" not in deploy_step and "continue-on-error" not in deploy_step
 

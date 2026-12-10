@@ -5,6 +5,8 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import pytest
+
 from scripts import verify_run_report as vr
 from tests.test_alert_state import FakeConn
 
@@ -100,16 +102,22 @@ def test_run_line_for_the_measurement_week(tmp_path, monkeypatch):
     assert vr.last_outcome(f, "broomfield_co")["outcome"] == "green-after-rebuild"
 
 
-def test_broomfield_deploy_alerts_too_under_its_own_key():
+# Broomfield since 2a-2d (owner 3 dec (6)-(7)); the other towns from 2e (owner 10 dec): town -> (scrape workflow, deploy workflow).
+TOWNS = {"broomfield_co": ("broomfield-scrape", "broomfield-deploy"), "brookings_sd": ("scrape", "deploy")}
+
+
+@pytest.mark.parametrize("town,scrape,deploy", [(t, s, d) for t, (s, d) in TOWNS.items()])
+def test_deploy_alerts_too_under_its_own_key(town, scrape, deploy):
     """Owner 3 dec (7) point 4: same alert on the deploy path, own alert_state key (a green scrape never closes a red deploy)."""
-    text = (ROOT / ".github" / "workflows" / "broomfield-deploy.yml").read_text(encoding="utf-8")
-    i_build = text.index("run: bash ../scripts/build_verify.sh broomfield_co")
-    i_report = text.index("python -m scripts.verify_run_report --town broomfield_co --workflow broomfield-deploy")
-    i_upload = text.index("name: verify-outcome-broomfield_co-${{ github.run_id }}")
+    text = (ROOT / ".github" / "workflows" / f"{deploy}.yml").read_text(encoding="utf-8")
+    assert text.index('RUN_T0=$(date +%s)') < text.index("uses: actions/checkout")
+    i_build = text.index(f"run: bash ../scripts/build_verify.sh {town}")
+    i_report = text.index(f"python -m scripts.verify_run_report --town {town} --workflow {deploy}\n")
+    i_upload = text.index(f"name: verify-outcome-{town}-${{{{ github.run_id }}}}")
     assert i_build < i_report < i_upload
     assert "if: always()" in text[text.rindex("- name:", 0, i_report):i_report]
     assert "ALERT_WEBHOOK: ${{ secrets.ALERT_WEBHOOK }}" in text
-    assert vr.alert_key("broomfield_co", "broomfield-deploy") != vr.alert_key("broomfield_co", "broomfield-scrape")
+    assert vr.alert_key(town, deploy) != vr.alert_key(town, scrape)
 
 
 def test_scrape_and_deploy_alerts_do_not_close_each_other(tmp_path):
@@ -127,12 +135,14 @@ def test_scrape_and_deploy_alerts_do_not_close_each_other(tmp_path):
     assert sent == [] and conn.rows[vr.alert_key("broomfield_co", "broomfield-scrape")]["resolved"] is None
 
 
-def test_broomfield_scrape_reports_and_uploads_after_everything_always():
-    text = (ROOT / ".github" / "workflows" / "broomfield-scrape.yml").read_text(encoding="utf-8")
+@pytest.mark.parametrize("town,scrape", [(t, s) for t, (s, _) in TOWNS.items()])
+def test_scrape_reports_and_uploads_after_everything_always(town, scrape):
+    text = (ROOT / ".github" / "workflows" / f"{scrape}.yml").read_text(encoding="utf-8")
     assert text.index('RUN_T0=$(date +%s)') < text.index("uses: actions/checkout")
-    i_report = text.index("python -m scripts.verify_run_report --town broomfield_co --workflow broomfield-scrape")
-    i_upload = text.index("name: verify-outcome-broomfield_co-${{ github.run_id }}")
-    assert text.index("scripts.check_deployed_content") < i_report < i_upload
+    i_report = text.index(f"python -m scripts.verify_run_report --town {town} --workflow {scrape}\n")
+    i_upload = text.index(f"name: verify-outcome-{town}-${{{{ github.run_id }}}}")
+    assert text.rindex("scripts.check_deployed_content") < i_report < i_upload
+    assert "ALERT_WEBHOOK:" in text
     for i in (i_report, i_upload):
         step = text[text.rindex("- name:", 0, i):i]
         assert "if: always()" in step
