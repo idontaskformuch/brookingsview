@@ -21,6 +21,8 @@ jobs:
       ALERT_WEBHOOK:      ${{ secrets.ALERT_WEBHOOK }}
       ALERT_AFTER_FAILURES: "3"
     steps:
+      - name: Start time (run time per run in the verify-outcome artifact; SPEC Fas 5 2d)
+        run: echo "RUN_T0=$(date +%s)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
@@ -71,10 +73,13 @@ jobs:
         if: steps.changed.outputs.changed == 'true'
         working-directory: site
         run: npm ci
-      - name: Build (Moreno Valley)
+      # SPEC Fas 5 2e (owner 10 dec; 2a in broomfield-scrape.yml): the same build + checks as the deploy workflow, with ONE rebuild on red.
+      # Red twice = this step fails, the deploy below is skipped and the previous version stays live.
+      - name: Build (Moreno Valley) + build checks (one rebuild on red; scripts/build_verify.sh)
         if: steps.changed.outputs.changed == 'true'
         working-directory: site
         env:
+          VERIFY_OUTCOME_FILE: ${{ runner.temp }}/verify-outcome.jsonl  # green / green-after-rebuild / red-twice, seconds, failed checks
           SITE_CITY: moreno_valley_ca
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           IMAGE_HISTORY_WRITE: '1'  # production build: may record this week's image (site/src/lib/db.ts)
@@ -88,9 +93,10 @@ jobs:
           # missing key -- see Part 4's new build-log warning for making
           # that failure mode visible).
           TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
-        run: npx astro build
+        run: bash ../scripts/build_verify.sh moreno_valley_ca
       - name: Deploy to Cloudflare Workers (Moreno Valley)
-        if: steps.changed.outputs.changed == 'true'
+        # deploy only ever from main: a dispatch on another branch builds and checks but never deploys (owner 3 dec (8))
+        if: steps.changed.outputs.changed == 'true' && github.ref == 'refs/heads/main'
         working-directory: site
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -119,3 +125,22 @@ jobs:
         run: |
           sleep 10
           python -m scripts.check_deployed_content --config configs/moreno_valley_ca.json
+      # SPEC Fas 5 2e (as broomfield-scrape.yml 2b + 2d): red twice -> ONE alert via ALERT_WEBHOOK (alert_state key
+      # build-verify|moreno_valley_ca|moval-scrape: new / daily reminder / resolved on the next green build), and one "kind":"run" line in the outcome
+      # file. Always exits 0.
+      - name: Build-check alert + run measurement
+        if: always()
+        env:
+          BUILT: ${{ steps.changed.outputs.changed }}
+          JOB_STATUS: ${{ job.status }}
+        run: >-
+          python -m scripts.verify_run_report --town moreno_valley_ca --workflow moval-scrape
+          --outcome-file "$RUNNER_TEMP/verify-outcome.jsonl" --built "${BUILT:-false}" --job-status "$JOB_STATUS"
+      - name: Keep the build-check outcome and the run line (green-after-rebuild counts as a flake)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-outcome-moreno_valley_ca-${{ github.run_id }}
+          path: ${{ runner.temp }}/verify-outcome.jsonl
+          if-no-files-found: ignore
+          retention-days: 90

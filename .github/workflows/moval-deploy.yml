@@ -33,7 +33,11 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      ALERT_WEBHOOK: ${{ secrets.ALERT_WEBHOOK }}
     steps:
+      - name: Start time (run time in the verify-outcome artifact)
+        run: echo "RUN_T0=$(date +%s)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
@@ -56,6 +60,15 @@ jobs:
         run: bash ../scripts/build_verify.sh moreno_valley_ca
       - name: Meta descriptions are whole sentences (indexable pages)
         run: node scripts/report_meta_descriptions.mjs site/dist "$RUNNER_TEMP/meta-descriptions.tsv"
+      # SPEC Fas 5 2e (as broomfield-deploy.yml): the same alert as the scrape path, own alert_state key
+      # build-verify|moreno_valley_ca|moval-deploy, so a green scrape never resolves a red deploy or the other way round.
+      - name: Build-check alert + run line
+        if: always()
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: >-
+          python -m scripts.verify_run_report --town moreno_valley_ca --workflow moval-deploy
+          --outcome-file "$RUNNER_TEMP/verify-outcome.jsonl" --built true --job-status "${{ job.status }}"
       - name: Keep the build-check outcome (green-after-rebuild counts as a flake)
         if: always()
         uses: actions/upload-artifact@v4
@@ -65,6 +78,8 @@ jobs:
           if-no-files-found: ignore
           retention-days: 90
       - name: Deploy to Cloudflare Workers (Moreno Valley)
+        # deploy only ever from main: a dispatch on another branch builds and checks but never deploys (owner 3 dec (8))
+        if: github.ref == 'refs/heads/main'
         working-directory: site
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

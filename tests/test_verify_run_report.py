@@ -103,7 +103,8 @@ def test_run_line_for_the_measurement_week(tmp_path, monkeypatch):
 
 
 # Broomfield since 2a-2d (owner 3 dec (6)-(7)); the other towns from 2e (owner 10 dec): town -> (scrape workflow, deploy workflow).
-TOWNS = {"broomfield_co": ("broomfield-scrape", "broomfield-deploy"), "brookings_sd": ("scrape", "deploy")}
+TOWNS = {"broomfield_co": ("broomfield-scrape", "broomfield-deploy"), "brookings_sd": ("scrape", "deploy"),
+         "moreno_valley_ca": ("moval-scrape", "moval-deploy")}
 
 
 @pytest.mark.parametrize("town,scrape,deploy", [(t, s, d) for t, (s, d) in TOWNS.items()])
