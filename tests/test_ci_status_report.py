@@ -67,6 +67,9 @@ def test_freshness_check_reports_its_one_job_last_on_main():
     assert "python -m scripts.ci_status_report --workflow freshness-check.yml" in steps[-1]
     assert "if: always() && github.ref == 'refs/heads/main'" in steps[-1]
     assert '--results "check=${{ job.status }}"' in steps[-1]
+    # alt 2 (owner 2026-12-10): the report step and the check step use the same end-of-run marker
+    assert '--done-file "${{ runner.temp }}/freshness-done"' in steps[-1]
+    assert "FRESHNESS_DONE_FILE: ${{ runner.temp }}/freshness-done" in yml
     # the real crash: the check step failed -> red, one alert; the next green run resolves it
     assert ci.decide(ci.parse_results("check=failure")) == ("red", ["check"])
     assert ci.decide(ci.parse_results("check=success")) == ("green", [])

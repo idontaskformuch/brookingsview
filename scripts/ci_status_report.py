@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+from pathlib import Path
 from typing import Callable
 
 from scrapers.alert_state import reconcile
@@ -35,6 +36,15 @@ def parse_results(text: str) -> dict[str, str]:
             job, res = part.split("=", 1)
             out[re.sub(r"[^A-Za-z0-9_.-]", "", job.strip())] = re.sub(r"[^a-z_]", "", res.strip().lower())
     return out
+
+
+def results_with_done_file(results: str, done_file: str) -> str:
+    """Owner 2026-12-10 (alt 2), freshness-check: the marker exists -> the script ran to its end (checks, issues, ntfy), so a red job is
+    its own verdict on the data (3 dec (3) A: red for a new finding), not a crash -> every job counts as success (no workflow alert; an
+    open crash alert resolves). No marker -> the jobs' real results. No --done-file (tests.yml) -> unchanged."""
+    if done_file and Path(done_file).is_file():
+        return ",".join(f"{job}=success" for job in parse_results(results))
+    return results
 
 
 def decide(results: dict[str, str]) -> tuple[str, list[str]]:
@@ -64,7 +74,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--workflow", required=True)
     ap.add_argument("--results", required=True)
     ap.add_argument("--run-url", default="")
+    ap.add_argument("--done-file", default="", help="freshness-check: the script's end-of-run marker (scripts/check_freshness.mark_done)")
     a = ap.parse_args(argv)
+    a.results = results_with_done_file(a.results, a.done_file)
     try:
         from db.db import get_conn
         with get_conn() as conn:

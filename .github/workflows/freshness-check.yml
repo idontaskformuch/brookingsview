@@ -1,8 +1,15 @@
 name: freshness-check
-# Watchdog for the jobs the Cloudflare cron-dispatcher Worker runs by itself (warnings, forecasts, safety notices) and for the sports run:
-# opens one GitHub issue per stale item (qa/report.py; GitHub mails it through the owner's notification settings, closes itself after 2 clean
-# runs) and fails this workflow. Limits: sport 26 h, weather 3 h, alerts 2 h, safety 3 h; plus the dispatcher token's expiry from 2027-09-21.
-# See scripts/check_freshness.py.
+# Watchdog for the jobs the Cloudflare cron-dispatcher Worker runs by itself (warnings, forecasts, safety notices) and for the sports run.
+# Limits: sport 26 h, weather 3 h, alerts 2 h, safety 3 h; plus the dispatcher token's expiry from 2027-09-21. See scripts/check_freshness.py.
+#
+# Two kinds of red, two alarms (owner 2026-12-10, alt 2):
+# - A finding: the script itself alerts -- one GitHub issue per stale item (qa/report.py; GitHub mails it, closes after 2 clean runs) and
+#   ntfy (alert_state: one alert, a daily reminder, one "resolved"). The run is red only for a NEW finding; one an open issue already
+#   tracks gives a green run with a pointer (owner 3 dec (3) A, still in force). If the issues cannot be read the run is red on any
+#   finding: the red X and GitHub's own mail are the fallback, as before. Either way the script writes its end-of-run marker
+#   ($FRESHNESS_DONE_FILE), so the report step sends NO workflow alert.
+# - A crash (2026-12-09: KeyError before any alert): no marker, so the report step passes the job's real status to
+#   scripts/ci_status_report.py -> ntfy "freshness-check.yml red on main"; "resolved" on the next run that writes its marker.
 #
 # DELIBERATELY on GitHub's own `schedule:` and NOT dispatched by the Worker: a dead Worker must not silence its own alarm. GitHub's schedule
 # runs late (hours), which only delays the alarm.
@@ -30,13 +37,16 @@ jobs:
           python-version-file: .python-version
       - run: pip install -r requirements.txt
       - name: Check that each job has run recently
+        env:
+          FRESHNESS_DONE_FILE: ${{ runner.temp }}/freshness-done
         run: python -m scripts.check_freshness
-      # ntfy when this workflow is red on main, "resolved" on the next green run (owner 2026-12-10: freshness-check crashed with a
-      # KeyError 9-10 Dec before its own alerts and issue step, and nothing alerted). Same as tests.yml's report job:
-      # scripts/ci_status_report.py via alert_state, key ci|freshness-check.yml|; cancelled reports nothing; never turns the run red.
-      - name: Report red/green on main (ntfy)
+      # ntfy only when the script crashed (no end-of-run marker), "resolved" on the next run with a marker. Same mechanism as tests.yml's
+      # report job: scripts/ci_status_report.py via alert_state, key ci|freshness-check.yml|; cancelled reports nothing; never turns the
+      # run red. A red run WITH the marker is a finding the script already alerted (see the header) and counts as success here.
+      - name: Report a crash on main (ntfy)
         if: always() && github.ref == 'refs/heads/main'
         run: >-
           python -m scripts.ci_status_report --workflow freshness-check.yml
           --results "check=${{ job.status }}"
+          --done-file "${{ runner.temp }}/freshness-done"
           --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"

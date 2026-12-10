@@ -553,7 +553,22 @@ def _run_url() -> str:
     return f"https://github.com/{repo}/actions/runs/{run}" if repo and run else ""
 
 
+DONE_FILE_ENV = "FRESHNESS_DONE_FILE"
+
+
+def mark_done() -> None:
+    """Owner 2026-12-10 (alt 2): the last act of a run that got through the checks, the issue step and ntfy, whatever its exit code. The
+    workflow's report step reads it: marker -> the run did its job (red for a new finding is 3 dec (3) A, not a crash) -> no workflow
+    alert; no marker -> the script crashed -> the job's real status goes to ci_status_report (ntfy). No env var (a local run): nothing."""
+    path = os.environ.get(DONE_FILE_ENV)
+    if path:
+        Path(path).write_text("done\n", encoding="utf-8")
+
+
 def main() -> int:
+    marker = os.environ.get(DONE_FILE_ENV)
+    if marker:
+        Path(marker).unlink(missing_ok=True)  # a marker from before this run never counts
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--only", nargs="+", choices=sorted(CHECK_ID), help="run just these checks (default: all)")
     args = ap.parse_args()
@@ -578,6 +593,7 @@ def main() -> int:
         if summary:
             with open(summary, "a", encoding="utf-8") as fh:
                 fh.write(f"- {line}\n")
+    mark_done()
     return code
 
 
