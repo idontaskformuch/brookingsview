@@ -31,3 +31,12 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Check that each job has run recently
         run: python -m scripts.check_freshness
+      # ntfy when this workflow is red on main, "resolved" on the next green run (owner 2026-12-10: freshness-check crashed with a
+      # KeyError 9-10 Dec before its own alerts and issue step, and nothing alerted). Same as tests.yml's report job:
+      # scripts/ci_status_report.py via alert_state, key ci|freshness-check.yml|; cancelled reports nothing; never turns the run red.
+      - name: Report red/green on main (ntfy)
+        if: always() && github.ref == 'refs/heads/main'
+        run: >-
+          python -m scripts.ci_status_report --workflow freshness-check.yml
+          --results "check=${{ job.status }}"
+          --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"

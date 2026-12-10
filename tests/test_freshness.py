@@ -543,6 +543,18 @@ def test_collect_schoolcal_summary_survives_a_council_entry_without_last_break()
     assert "brookings_sd/district: latest no-school day 2027-04-16, year ends 2027-05-21" in text
 
 
+def test_collect_schoolcal_summary_survives_an_inline_entry_without_last_break(monkeypatch):
+    # The same regression without the data file: if Glasgow's file changes, this still tests an entry with no last_break/year_end.
+    # Values as school_calendars() gave them for site/src/config/school-holidays/glasgow.json on 2026-12-10 (83e198ba).
+    council = {"town": "glasgow", "slug": "council", "name": "Glasgow City Council", "latest_year": "2027/28", "next_year": "2028/29",
+               "next_year_due": "2028-05-01", "refresh": "be ägaren klistra in nästa läsår från glasgow.gov.uk/article/4276"}
+    monkeypatch.setattr(cf, "school_calendars", lambda: [council])
+    findings, lines = cf.collect(None, datetime(2026, 12, 10, 12, tzinfo=timezone.utc), {"schoolcal"}, date(2026, 12, 10))
+    assert findings == []
+    assert "\n".join(lines) == ("  [freshness] schoolcal: 0 of 1 district snapshot(s) need a refresh\n"
+                                "    glasgow/council: latest school year 2027/28, next (2028/29) due by 2028-05-01")
+
+
 def test_a_school_holidays_file_without_dates_is_skipped(tmp_path):
     real = json.loads((ROOT / "site" / "src" / "config" / "school-holidays" / "glasgow.json").read_text(encoding="utf-8"))
     real.update(checkedOn=None, years=[])  # changed fields: the state before the owner pasted the dates

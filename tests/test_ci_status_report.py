@@ -58,3 +58,15 @@ def test_the_workflow_reports_only_pushes_to_main_after_all_jobs():
     assert "python -m scripts.ci_status_report --workflow tests.yml" in yml
     for job in ("pytest", "cron-dispatcher", "astro-check"):
         assert f"{job}=${{{{ needs.{job}.result }}}}" in yml
+
+
+def test_freshness_check_reports_its_one_job_last_on_main():
+    # Owner 2026-12-10: freshness-check crashed (KeyError, runs 48291490617 / 48461550555) before its own alerts; nothing alerted.
+    yml = (ROOT / ".github" / "workflows" / "freshness-check.yml").read_text(encoding="utf-8")
+    steps = yml.split("\n      - ")
+    assert "python -m scripts.ci_status_report --workflow freshness-check.yml" in steps[-1]
+    assert "if: always() && github.ref == 'refs/heads/main'" in steps[-1]
+    assert '--results "check=${{ job.status }}"' in steps[-1]
+    # the real crash: the check step failed -> red, one alert; the next green run resolves it
+    assert ci.decide(ci.parse_results("check=failure")) == ("red", ["check"])
+    assert ci.decide(ci.parse_results("check=success")) == ("green", [])
