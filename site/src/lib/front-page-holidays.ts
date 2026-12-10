@@ -23,7 +23,8 @@ export function frontPageHolidays(townId: string, year: number, helpLines?: (hol
       help: (helpLines?.(new Date(occurrenceDay(def, y)).toISOString().slice(0, 10)) ?? []).map((l) => ({ day: dayNumber(l.ymd), text: l.text })),
     })),
     ...(page.frontPage ?? []).map((p) => ({
-      slug: `${def.slug}#${p.anchor}`, label: p.label, day: dayNumber(p.deckDays[0]?.date ?? p.from), url: `/${def.slug}/#${p.anchor}`, closed: null,
+      slug: p.href ? p.href.replaceAll('/', '') : `${def.slug}#${p.anchor}`, label: p.label, day: dayNumber(p.deckDays[0]?.date ?? p.from),
+      url: p.href ?? `/${def.slug}/#${p.anchor}`, closed: null,
       window: { from: dayNumber(p.from), to: dayNumber(p.to) },
       deckDays: p.deckDays.map((d) => ({ label: d.label, day: dayNumber(d.date) })),
     })),

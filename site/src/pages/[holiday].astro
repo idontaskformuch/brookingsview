@@ -16,6 +16,7 @@ import { holidayPageFor } from '../config/holiday-pages/registry';
 import { evergreenLines, resolvePageState } from '../lib/holiday-calendar';
 import { isTimeless } from '../lib/holiday-view';
 import { holidayPageWithRows } from '../lib/holiday-page-build';
+import { newYearProfile } from '../lib/country-profile';
 
 export function getStaticPaths() {
   return HOLIDAY_PAGE_DEFS.flatMap((d) => (holidayPageFor(d.slug, siteConfig.townId) ? [{ params: { holiday: d.slug } }] : []));
@@ -31,8 +32,10 @@ const page = await holidayPageWithRows(entry, Date.now(), true);
 // whose facts are an earlier season's (timeless) keeps the standard template, where nothing reads as if it is about to happen.
 const evergreen = state.kind === 'evergreen';
 const festive = entry.def.layout === 'festive' && (state.kind === 'active' || (evergreen && !isTimeless(page, state.nextYear)));
+// /christmas/ links to /new-year/ (search-fixes Phase 2, owner 2026-12-10): one link at the top, nothing on the page moved or retitled.
+const seeAlso = entry.def.slug === 'christmas' ? { href: '/new-year/', label: `${newYearProfile(siteConfig.country, siteConfig.nation).label}: events, what’s open and closed` } : null;
 const festiveNote = festive && state.kind === 'evergreen' ? evergreenLines(entry.def, page.year, state, page.locale).note : null;
 ---
 {festive
-  ? <HolidayFestivePage page={page} def={entry.def} evergreen={evergreen} note={festiveNote} />
-  : <HolidayPage page={page} def={entry.def} state={state} hasClosures={!!siteConfig.hasClosureWatch} />}
+  ? <HolidayFestivePage page={page} def={entry.def} evergreen={evergreen} note={festiveNote} seeAlso={seeAlso} />
+  : <HolidayPage page={page} def={entry.def} state={state} hasClosures={!!siteConfig.hasClosureWatch} seeAlso={seeAlso} />}

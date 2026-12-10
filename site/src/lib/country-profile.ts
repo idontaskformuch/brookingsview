@@ -21,10 +21,14 @@ export interface PublicHolidayProfile {
   commonNames?: Record<string, string>;
 }
 
+/** /new-year/ (search-fixes Phase 2, owner 2026-12-10): the page's words. {city}, {y1} (Dec 31's year), {y2} (Jan 1's year). */
+export interface NewYearProfile { label: string; eve: string; title: string; h1: string }
+
 export interface NationProfile {
   label: string;
   holidays: string[];
   publicHolidays?: PublicHolidayProfile | null;
+  newYear?: NewYearProfile;
   sources: Record<string, string>;
 }
 
@@ -49,6 +53,7 @@ export interface CountryProfile {
   regionRequired: boolean;
   holidays: string[];
   publicHolidays: PublicHolidayProfile | null;
+  newYear: NewYearProfile;
   /** The weather page: who issues the forecast, and where the official warnings live (shown when none is active). */
   weather: { authority: { name: string; url: string }; officialLink: { note: string; label: string; url: string } };
   legal: { variant: 'us' | 'gb'; framework: string; consent: string };
@@ -78,6 +83,11 @@ export function holidayIdsFor(country: CountryId | undefined, nation?: string): 
 /** The town's official holiday list: the nation's when it has one, else the country's; null = no list (no /holidays/ table). */
 export function publicHolidayProfile(country: CountryId | undefined, nation?: string): PublicHolidayProfile | null {
   return nationProfile(country, nation)?.publicHolidays ?? countryProfile(country).publicHolidays ?? null;
+}
+
+/** The /new-year/ words: the nation's when it has its own (Hogmanay in Scotland), else the country's. */
+export function newYearProfile(country: CountryId | undefined, nation?: string): NewYearProfile {
+  return nationProfile(country, nation)?.newYear ?? countryProfile(country).newYear;
 }
 
 /** Pick the wording for a country: `forCountry(c, 'summarized', 'summarised')`. Shared templates use this

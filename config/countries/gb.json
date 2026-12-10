@@ -19,6 +19,7 @@
   "regionRequired": false,
   "holidays": ["new_year_day", "valentines", "easter", "bonfire_night", "halloween", "christmas"],
   "publicHolidays": null,
+  "newYear": { "label": "New Year", "eve": "New Year’s Eve", "title": "New Year’s Eve {y1} in {city}: events and closures", "h1": "New Year’s Eve {y1} & New Year’s Day {y2} in {city}" },
   "weather": {
     "authority": { "name": "Met Office", "url": "https://www.metoffice.gov.uk/weather/forecast" },
     "officialLink": { "note": "Flood warnings", "label": "SEPA Floodline", "url": "https://floodline.sepa.org.uk/live-flood-information/" }
@@ -33,6 +34,7 @@
       "label": "Scotland",
       "holidays": ["second_january", "burns_night", "st_andrews_day", "hogmanay"],
       "publicHolidays": { "dataset": "gb-scotland", "tableLabel": "Scottish bank holidays", "title": "{city} public holidays {y1} & {y2}: bank holidays and closures", "h1": "{city} public holidays {y1} & {y2}" },
+      "newYear": { "label": "Hogmanay and New Year", "eve": "Hogmanay", "title": "Hogmanay & New Year in {city} {y1}: events and closures", "h1": "Hogmanay & New Year in {city} {y1}" },
       "sources": { "police": "police-scotland", "planning": "scottish-planning-portal", "property": "registers-of-scotland", "foodHygiene": "fhis", "floodWarnings": "sepa", "traffic": "traffic-scotland" }
     },
     "england": {

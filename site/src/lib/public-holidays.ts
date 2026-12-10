@@ -9,6 +9,8 @@
  *  - School breaks come from the town's school data files (school-holidays, school-calendar, school-districts), as they are.
  *  - Local holidays (owner 2026-12-10, Glasgow): rules in the town's own config (configs/<town>.json `local_holidays`), credited to
  *    the council page. A rule landing on an official date marks that row instead of adding one. No in-lieu day is computed.
+ *  - A row from Dec 24 to Jan 4 links to /new-year/ (Phase 2, owner 2026-12-10), with the places its confirmed rows close that day
+ *    when no other link on the row already says what is closed (Glasgow and Broomfield, whose Christmas rows hold their count).
  *  - US rows show the common name first and the official one after it (country profile `commonNames`, owner 2026-12-10). */
 import usFederal from '../config/holiday-pages/us/federal-holidays.json';
 import { SCOTLAND_BANK_HOLIDAYS, BANK_HOLIDAYS_SOURCE, BANK_HOLIDAYS_CHECKED } from '../config/holiday-pages/gb/bank-holidays';
@@ -20,6 +22,7 @@ import { countHeld, holidayOverviewLine } from './holiday-view';
 import { formatDayLong, occurrenceDay, pageWindow } from './holiday-calendar';
 import type { SchoolHolidaysData } from './school-holidays';
 import type { SchoolCalendarData } from './school-calendar';
+import { closedNamesOnDay, NEW_YEAR_DAYS, seasonOf } from './new-year';
 
 const DAY = 86_400_000;
 const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -138,7 +141,7 @@ export function holidayPageChanges(entries: HolidayPageEntry[], dayIso: string):
 /** The official list for the two years plus the town's local holidays, by date, each row with what it changes in the town. */
 export function publicHolidayRows(
   dataset: HolidayDataset, years: [number, number], todayIso: string, townId: string, entries: HolidayPageEntry[],
-  opts: { local?: LocalHolidays | null; commonNames?: Record<string, string> } = {},
+  opts: { local?: LocalHolidays | null; commonNames?: Record<string, string>; newYearLabel?: string } = {},
 ): PublicHolidayRow[] {
   const rules = holidayEffectRules(townId);
   const inYears = (iso: string) => { const y = Number(iso.slice(0, 4)); return y >= years[0] && y <= years[1]; };
@@ -157,13 +160,26 @@ export function publicHolidayRows(
       }
     }
   }
-  return base.sort((a, b) => a.date.localeCompare(b.date)).map((r) => ({
-    ...r, past: r.date < todayIso,
-    changes: [
+  return base.sort((a, b) => a.date.localeCompare(b.date)).map((r) => {
+    const changes = [
       ...holidayPageChanges(entries, r.date),
       ...rules.filter((rule) => rule.matches(dayOf(r.date))).map((rule) => ({ label: rule.label, href: rule.href, line: null })),
-    ],
-  }));
+    ];
+    return { ...r, past: r.date < todayIso, changes: [...changes, ...newYearChanges(entries, r.date, opts.newYearLabel, changes)] };
+  });
+}
+
+/** A day from Dec 24 to Jan 4: the link to /new-year/, with "Closed: ..." from the Christmas page's confirmed rows for that day when
+ *  the data is for that season and no other link on the row already carries a line. No label (no /new-year/ words): nothing. */
+export function newYearChanges(entries: HolidayPageEntry[], dayIso: string, label: string | undefined, others: ChangeLink[]): ChangeLink[] {
+  const md = dayIso.slice(5);
+  const late = md >= NEW_YEAR_DAYS.closuresFrom;
+  if (!label || !(late || md <= NEW_YEAR_DAYS.closuresTo)) return [];
+  const season = seasonOf(Number(dayIso.slice(0, 4)) - (late ? 0 : 1));
+  const xmas = entries.find((e) => e.def.slug === 'christmas' && e.page.year === season.year);
+  const names = xmas ? closedNamesOnDay(xmas.page, dayIso) : [];
+  const line = names.length > 0 && !others.some((c) => c.line) ? `Closed: ${listWords(names)}.` : null;
+  return [{ label: `${label} page`, href: '/new-year/', line }];
 }
 
 /** The first holiday on or after today (the block at the top). */

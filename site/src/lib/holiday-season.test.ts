@@ -200,17 +200,17 @@ describe('venue register rows on the page (G7) and the Frankie Mack night merged
   });
 });
 
-describe('front page: "Hogmanay and New Year" from 27 Dec to the last bank holiday, gone the day after (owner 2026-11-14)', () => {
+describe('front page: "Hogmanay and New Year" from 26 Dec (owner 2026-12-10, was 27 Dec) to the last bank holiday, gone the day after (owner 2026-11-14)', () => {
   const DAY = 86_400_000;
   const dn = (iso: string) => Date.parse(`${iso}T00:00:00Z`) / DAY;
   const posts = frontPageHolidays('glasgow', 2026);
   const hog = posts.find((p) => p.label === 'Hogmanay and New Year')!;
   const w = frontPageConfigFor('glasgow').holiday;
 
-  it('links to the 31 Dec section and is visible 27 Dec - 4 Jan', () => {
-    expect(hog.url).toBe('/christmas/#dec-31');
-    expect(postVisible(dn('2026-12-26'), hog, w)).toBe(false);
-    expect(postVisible(dn('2026-12-27'), hog, w)).toBe(true);
+  it('links to /new-year/ (owner 2026-12-10) and is visible 26 Dec - 4 Jan', () => {
+    expect(hog.url).toBe('/new-year/');
+    expect(postVisible(dn('2026-12-25'), hog, w)).toBe(false);
+    expect(postVisible(dn('2026-12-26'), hog, w)).toBe(true);
     expect(postVisible(dn('2027-01-04'), hog, w)).toBe(true);
     expect(postVisible(dn('2027-01-05'), hog, w)).toBe(false);
   });
@@ -231,7 +231,8 @@ describe('front page: "Hogmanay and New Year" from 27 Dec to the last bank holid
       };
       return selectFrontPage(input, new Date(`${iso}T10:00:00Z`)).lead;
     };
-    expect(lead('2026-12-29')).toMatchObject({ type: 'holiday', headline: 'Hogmanay and New Year', url: '/christmas/#dec-31' });
+    expect(lead('2026-12-26')).toMatchObject({ type: 'holiday', headline: 'Hogmanay and New Year', url: '/new-year/' });
+    expect(lead('2026-12-29')).toMatchObject({ type: 'holiday', headline: 'Hogmanay and New Year', url: '/new-year/' });
     expect(lead('2026-12-29').deck[0]).toBe('Hogmanay is Thursday, 31 December.');
     expect(lead('2027-01-02').deck[0]).toBe('2 January bank holiday is Monday, 4 January.');
   });

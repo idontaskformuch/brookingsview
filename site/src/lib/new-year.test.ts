@@ -1,0 +1,146 @@
+/** lib/new-year.ts (/new-year/, search-fixes Phase 2, owner 2026-12-10) against the real Christmas data (config/holiday-pages) and the
+ *  official holiday lists. */
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import {
+  closedNamesOnDay, daysBetween, deckDays, fillNewYear, newYearMatrix, newYearSeason, newYearSources, officialLinks, seasonEntry, seasonOf, toCheck,
+} from './new-year';
+import { newYearHeading, newYearDateLabel } from './new-year-events';
+import { holidayPageFor, holidayPagesForTown } from '../config/holiday-pages/registry';
+import { closureGrid, seasonClosureGrid } from './holiday-view';
+import { holidayMatrix } from './holiday-festive';
+import { newYearProfile } from './country-profile';
+import { DATASETS, newYearChanges, publicHolidayRows } from './public-holidays';
+import { frontPageHolidays } from './front-page-holidays';
+import { postVisible } from './front-page';
+import { FRONT_PAGE_BY_TOWN } from '../config/front-page';
+
+const S = seasonOf(2026);
+const xmas = (town: string) => holidayPageFor('christmas', town)!;
+const matrixFor = (town: string) => {
+  const page = xmas(town).page;
+  return newYearMatrix(holidayMatrix(page, page.season ? seasonClosureGrid(page) : closureGrid(page)), S.closures);
+};
+
+describe('season and words', () => {
+  it('rolls the day after the last closures day (Jan 4)', () => {
+    expect(newYearSeason('2026-12-10').year).toBe(2026);
+    expect(newYearSeason('2027-01-04').year).toBe(2026);
+    expect(newYearSeason('2027-01-05').year).toBe(2027);
+    expect(S).toEqual({
+      year: 2026, events: { from: '2026-12-31', to: '2027-01-02' }, closures: { from: '2026-12-24', to: '2027-01-04' },
+      lead: { from: '2026-12-26', to: '2027-01-04' },
+    });
+    expect(daysBetween(S.events.from, S.events.to)).toEqual(['2026-12-31', '2027-01-01', '2027-01-02']);
+  });
+  it('Glasgow: Hogmanay H1 (spec), US towns: New Year’s Eve', () => {
+    expect(fillNewYear(newYearProfile('gb', 'scotland').h1, 'Glasgow', S)).toBe('Hogmanay & New Year in Glasgow 2026');
+    expect(fillNewYear(newYearProfile('us').h1, 'Broomfield', S)).toBe('New Year’s Eve 2026 & New Year’s Day 2027 in Broomfield');
+    for (const city of ['Brookings', 'Moreno Valley', 'Broomfield']) expect(fillNewYear(newYearProfile('us').title, city, S).length).toBeLessThanOrEqual(60);
+    expect(fillNewYear(newYearProfile('gb', 'scotland').title, 'Glasgow', S).length).toBeLessThanOrEqual(60);
+  });
+  it('day headings', () => {
+    expect(newYearHeading('2026-12-31', 'Hogmanay')).toBe('Hogmanay');
+    expect(newYearHeading('2027-01-01', 'Hogmanay')).toBe('New Year’s Day');
+    expect(newYearHeading('2027-01-02', 'Hogmanay')).toBe('Saturday');
+    expect(newYearDateLabel('2026-12-31', 'en-GB')).toBe('Thursday 31 December');
+    expect(newYearDateLabel('2026-12-31', 'en-US')).toBe('Thursday, December 31');
+    // Under a weekday heading the date drops its weekday (the build showed "Saturday Saturday 2 January").
+    expect(newYearDateLabel('2027-01-02', 'en-GB', false)).toBe('2 January');
+  });
+});
+
+describe('closures Dec 24 - Jan 4 are the Christmas page rows, cut to the window', () => {
+  it('every town has a Christmas page for this season', () => {
+    for (const t of ['glasgow', 'brookings_sd', 'moreno_valley_ca', 'broomfield_co']) expect(seasonEntry(holidayPageFor('christmas', t), S)).not.toBeNull();
+    expect(seasonEntry(holidayPageFor('christmas', 'glasgow'), seasonOf(2027))).toBeNull();
+  });
+  it('the matrix keeps only days inside the window and places that change on one of them', () => {
+    for (const t of ['glasgow', 'brookings_sd', 'moreno_valley_ca', 'broomfield_co']) {
+      const m = matrixFor(t)!;
+      expect(m.days.every((d) => d.iso >= S.closures.from && d.iso <= S.closures.to)).toBe(true);
+      expect(m.rows.every((r) => r.cells.some((c) => c.kind !== 'normal'))).toBe(true);
+    }
+    // Broomfield's Tree Branch Recycling Facility closes Wed Dec 23 (before the window) and Sat Dec 26 (inside it).
+    const bf = matrixFor('broomfield_co')!;
+    expect(bf.days.some((d) => d.iso === '2026-12-23')).toBe(false);
+    expect(bf.rows.some((r) => r.name === 'Tree Branch Recycling Facility')).toBe(true);
+  });
+  it('closed names per day, from the confirmed rows (Glasgow Life libraries and sport centres on 1 Jan; no ScotRail)', () => {
+    const gl = xmas('glasgow').page;
+    expect(closedNamesOnDay(gl, '2027-01-01')).toEqual(expect.arrayContaining(['Libraries', 'Sport centres and pools']));
+    expect(closedNamesOnDay(gl, '2027-01-01')).not.toContain('ScotRail');
+    expect(closedNamesOnDay(xmas('brookings_sd').page, '2026-12-25')).toEqual(['City offices', 'Landfill', 'McCrory Gardens']);
+    expect(closedNamesOnDay(xmas('broomfield_co').page, '2026-12-25')).toContain('Broomfield FISH food bank');
+  });
+  it('unconfirmed rows are listed with the page to check; official timetable links come along', () => {
+    expect(toCheck(xmas('glasgow').page).map((f) => f.label)).toEqual(expect.arrayContaining(['Recycling centres', 'Bin collection days']));
+    expect(toCheck(xmas('broomfield_co').page).map((f) => f.label)).toContain('City and County closed for the holiday (dates pending)');
+    expect(officialLinks(xmas('glasgow').page).map((l) => l.label)).toContain('ScotRail');
+  });
+});
+
+describe('sources: only what /new-year/ shows', () => {
+  it('Glasgow: Glasgow Life and the council pages, no food banks or event pages from /christmas/', () => {
+    const names = newYearSources(xmas('glasgow').page, S.closures).map((s) => s.name);
+    expect(names).toEqual(expect.arrayContaining(['Glasgow Life: libraries and community venues festive opening hours', 'Glasgow Life: sport festive opening hours']));
+    expect(names.some((n) => /Foodbank|Muppet|Snowman|Samaritans/.test(n))).toBe(false);
+  });
+});
+
+describe('/holidays/ rows Dec 24 - Jan 4 take their closures from /new-year/ (owner 2026-12-10, gap 2)', () => {
+  it('Glasgow Christmas Day: the Christmas link holds its count, the New Year link names what is closed', () => {
+    const rows = publicHolidayRows(DATASETS['gb-scotland'], [2026, 2027], '2026-12-10', 'glasgow', holidayPagesForTown('glasgow'), { newYearLabel: 'Hogmanay and New Year' });
+    const xm = rows.find((r) => r.date === '2026-12-25')!;
+    expect(xm.changes.find((c) => c.href === '/christmas/')?.line).toBeNull();
+    expect(xm.changes.find((c) => c.href === '/new-year/')).toMatchObject({ label: 'Hogmanay and New Year page' });
+    expect(xm.changes.find((c) => c.href === '/new-year/')?.line).toMatch(/^Closed: .*Libraries/);
+    // St Andrew's Day is outside the window: no link.
+    expect(rows.find((r) => r.date === '2026-11-30')!.changes.some((c) => c.href === '/new-year/')).toBe(false);
+  });
+  it('Brookings Christmas Day already says what is closed on the Christmas link: the New Year link adds no second line', () => {
+    const entries = holidayPagesForTown('brookings_sd');
+    const others = [{ label: 'Christmas page', href: '/christmas/', line: 'Closed: City offices, Landfill and McCrory Gardens.' }];
+    expect(newYearChanges(entries, '2026-12-25', 'New Year', others)).toEqual([{ label: 'New Year page', href: '/new-year/', line: null }]);
+    expect(newYearChanges(entries, '2027-01-01', 'New Year', [])[0].line).toBe('Closed: City offices, Landfill and McCrory Gardens.');
+  });
+  it('a later season without data: the link only', () => {
+    expect(newYearChanges(holidayPagesForTown('brookings_sd'), '2027-12-24', 'New Year', [])).toEqual([{ label: 'New Year page', href: '/new-year/', line: null }]);
+  });
+});
+
+describe('front page: /new-year/ leads from Dec 26 (owner 2026-12-10)', () => {
+  const DAY = 86_400_000;
+  const dn = (iso: string) => Date.parse(`${iso}T00:00:00Z`) / DAY;
+  it('US towns get the post, counting down to New Year’s Eve, then OPM’s New Year’s Day', () => {
+    for (const t of ['brookings_sd', 'moreno_valley_ca', 'broomfield_co']) {
+      const post = frontPageHolidays(t, 2026).find((p) => p.url === '/new-year/')!;
+      const w = FRONT_PAGE_BY_TOWN[t].holiday;
+      expect(post.label).toBe('New Year');
+      expect(post.deckDays).toEqual([{ label: 'New Year’s Eve', day: dn('2026-12-31') }, { label: 'New Year’s Day', day: dn('2027-01-01') }]);
+      expect(postVisible(dn('2026-12-25'), post, w)).toBe(false);
+      expect(postVisible(dn('2026-12-26'), post, w)).toBe(true);
+      expect(postVisible(dn('2027-01-04'), post, w)).toBe(true);
+      expect(postVisible(dn('2027-01-05'), post, w)).toBe(false);
+    }
+  });
+  it('Glasgow’s deck days from GOV.UK: 2nd January’s substitute day 4 Jan 2027', () => {
+    const official = DATASETS['gb-scotland'].rows;
+    expect(deckDays(S, 'Hogmanay', official)).toEqual([
+      { label: 'Hogmanay', date: '2026-12-31' }, { label: 'New Year’s Day', date: '2027-01-01' }, { label: '2nd January', date: '2027-01-04' },
+    ]);
+  });
+});
+
+describe('/christmas/ gets one link to /new-year/, nothing else changes there', () => {
+  it('the route passes one seeAlso to both templates', () => {
+    const route = readFileSync(new URL('../pages/[holiday].astro', import.meta.url), 'utf8');
+    expect(route.match(/href: '\/new-year\/'/g)).toHaveLength(1);
+    expect(route.match(/seeAlso=\{seeAlso\}/g)).toHaveLength(2);
+  });
+  it('the page is never noindex and has no town or country branch', () => {
+    const page = readFileSync(new URL('../pages/new-year.astro', import.meta.url), 'utf8');
+    expect(page).not.toMatch(/noindex\s*=/);
+    expect(page).not.toMatch(/\b(townId|country)\s*(===|!==)/);
+  });
+});

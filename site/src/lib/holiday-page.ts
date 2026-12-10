@@ -247,7 +247,8 @@ export interface HolidayPageData {
   season?: { days: SeasonDay[] };
   /** Extra front-page posts with their own visible days (local, inclusive) and the days the deck counts down to, e.g.
    *  "Hogmanay and New Year" 27 Dec to the last bank holiday (owner 2026-11-14). */
-  frontPage?: { label: string; from: string; to: string; anchor: string; deckDays: { label: string; date: string }[] }[];
+  /** `href`: the post links to another page instead of an anchor on this one (/new-year/ from Dec 26, owner 2026-12-10). */
+  frontPage?: { label: string; from: string; to: string; anchor?: string; href?: string; deckDays: { label: string; date: string }[] }[];
 }
 
 /** Hosts whose robots.txt blocks us: they may appear in `linkOnly`, never as a fact source or check pointer. */

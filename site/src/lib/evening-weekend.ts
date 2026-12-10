@@ -48,28 +48,29 @@ export interface WeekendSection {
 export function buildWeekendSections(entries: EveningEntry[], now: Date, tz: string, perGroup = WEEKEND_ROWS_PER_GROUP, nearMiles?: number): WeekendSection[] {
   const friday = weekendFriday(now, tz);
   const kinds: WeekendKind[] = ['friday', 'saturday', 'sunday'];
-  return kinds.map((kind, i) => {
-    const day = friday + i;
-    const from = kind === 'friday' ? TONIGHT_FROM_HOUR : 0;
-    const dayEntries = entries.filter((e) => localDayNumber(new Date(e.start), tz) === day && onEveningFrom({ start: e.start, end: e.end, open: !!e.hours }, tz, from));
-    const near = dayEntries.filter((e) => isNearEntry(e, nearMiles));
-    // With a near/far split the highlights are in-town rows only: a regional show never headlines an "in {Town}" page.
-    const highlights = pickHighlights(nearMiles != null ? near : dayEntries);
-    // holiday groups (lib/evening-season.ts) after the fixed ones and before Free, each linking to its holiday page
-    const seasons = seasonGroups(dayEntries);
-    const order = [...WEEKEND_GROUP_ORDER.slice(0, -2), ...seasons.map((s) => s.name), ...WEEKEND_GROUP_ORDER.slice(-2)];
-    const groupsOf = (list: EveningEntry[]) => {
-      const byName = new Map<string, EveningEntry[]>();
-      for (const e of list) byName.set(weekendGroupOf(e), [...(byName.get(weekendGroupOf(e)) ?? []), e]);
-      return order.filter((n) => byName.has(n)).map((name) => {
-        const all = byName.get(name)!.sort((a, b) => a.start.localeCompare(b.start));
-        const href = seasons.find((s) => s.name === name)?.href;
-        return { name, entries: all.slice(0, perGroup), more: Math.max(0, all.length - perGroup), ...(href ? { href } : {}) };
-      });
-    };
-    const rest = dayEntries.filter((e) => !highlights.includes(e));
-    return { day, kind, highlights, groups: groupsOf(rest.filter((e) => isNearEntry(e, nearMiles))), farGroups: groupsOf(rest.filter((e) => !isNearEntry(e, nearMiles))), count: dayEntries.length, nearCount: near.length };
-  });
+  return kinds.map((kind, i) => ({ ...daySection(entries, friday + i, tz, kind === 'friday' ? TONIGHT_FROM_HOUR : 0, perGroup, nearMiles), kind }));
+}
+
+/** One local day's rows in the weekend groups (also /new-year/'s days, lib/new-year-events.ts): rows on `day` from `from` o'clock. */
+export function daySection(entries: EveningEntry[], day: number, tz: string, from = 0, perGroup = WEEKEND_ROWS_PER_GROUP, nearMiles?: number): Omit<WeekendSection, 'kind'> {
+  const dayEntries = entries.filter((e) => localDayNumber(new Date(e.start), tz) === day && onEveningFrom({ start: e.start, end: e.end, open: !!e.hours }, tz, from));
+  const near = dayEntries.filter((e) => isNearEntry(e, nearMiles));
+  // With a near/far split the highlights are in-town rows only: a regional show never headlines an "in {Town}" page.
+  const highlights = pickHighlights(nearMiles != null ? near : dayEntries);
+  // holiday groups (lib/evening-season.ts) after the fixed ones and before Free, each linking to its holiday page
+  const seasons = seasonGroups(dayEntries);
+  const order = [...WEEKEND_GROUP_ORDER.slice(0, -2), ...seasons.map((s) => s.name), ...WEEKEND_GROUP_ORDER.slice(-2)];
+  const groupsOf = (list: EveningEntry[]) => {
+    const byName = new Map<string, EveningEntry[]>();
+    for (const e of list) byName.set(weekendGroupOf(e), [...(byName.get(weekendGroupOf(e)) ?? []), e]);
+    return order.filter((n) => byName.has(n)).map((name) => {
+      const all = byName.get(name)!.sort((a, b) => a.start.localeCompare(b.start));
+      const href = seasons.find((s) => s.name === name)?.href;
+      return { name, entries: all.slice(0, perGroup), more: Math.max(0, all.length - perGroup), ...(href ? { href } : {}) };
+    });
+  };
+  const rest = dayEntries.filter((e) => !highlights.includes(e));
+  return { day, highlights, groups: groupsOf(rest.filter((e) => isNearEntry(e, nearMiles))), farGroups: groupsOf(rest.filter((e) => !isNearEntry(e, nearMiles))), count: dayEntries.length, nearCount: near.length };
 }
 
 /** A day that is over is hidden by the browser (the build can be a day old). */

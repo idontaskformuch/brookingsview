@@ -1,0 +1,78 @@
+---
+/** /new-year/ (search-fixes spec Phase 2, owner 2026-12-10), every town: events from Dec 31 to Jan 2 from the event data, and what is
+ *  open and closed from Dec 24 to Jan 4 (the town's Christmas page rows, cut to those days), with the official pages to check. A
+ *  permanent URL: never deleted, redirected or noindexed out of season; the year is only in the title and rolls on Jan 5. Sections
+ *  render only with rows (no empty-state text). Data and rules: lib/new-year.ts.
+ *
+ *  Resident question it answers: what is on over New Year (Hogmanay) here, and what is closed between Christmas Eve and Jan 4? */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AboutThisPage from '../components/ui/AboutThisPage.astro';
+import EveningDay from '../components/evening/EveningDay.astro';
+import HolidayMatrix from '../components/holiday/HolidayMatrix.astro';
+import { siteConfig } from '../lib/site-config';
+import { holidayPageFor } from '../config/holiday-pages/registry';
+import { closureGrid, seasonClosureGrid } from '../lib/holiday-view';
+import { holidayMatrix } from '../lib/holiday-festive';
+import { countryProfile, newYearProfile } from '../lib/country-profile';
+import { todayIn } from '../lib/city-answers';
+import { rangeLabel, type Locale } from '../lib/public-holidays';
+import { daysBetween, fillNewYear, newYearMatrix, newYearSeason, newYearSources, officialLinks, seasonEntry, toCheck } from '../lib/new-year';
+import { newYearEveningDays } from '../lib/new-year-events';
+
+const city = siteConfig.cityName;
+const tz = siteConfig.timezone;
+const locale: Locale = countryProfile(siteConfig.country).locale === 'en-GB' ? 'en-GB' : 'en-US';
+const today = todayIn(tz);
+const season = newYearSeason(today);
+const words = newYearProfile(siteConfig.country, siteConfig.nation);
+const title = fillNewYear(words.title, city, season);
+const h1 = fillNewYear(words.h1, city, season);
+
+const entry = seasonEntry(holidayPageFor('christmas', siteConfig.townId), season);
+const page = entry?.page ?? null;
+const matrix = page ? newYearMatrix(holidayMatrix(page, page.season ? seasonClosureGrid(page) : closureGrid(page)), season.closures) : null;
+const check = page ? toCheck(page) : [];
+const links = page ? officialLinks(page) : [];
+const linkGroups = [...new Set(links.map((l) => l.group!))];
+
+const days = await newYearEveningDays(daysBetween(season.events.from, season.events.to), words.eve);
+const anyEvents = days.some((d) => d.count > 0);
+
+const description = `${h1}: ${anyEvents ? 'events from 31 Dec to 2 Jan, ' : ''}what is open and closed from ${rangeLabel(season.closures.from, season.closures.to, locale)}.`;
+const sources = page ? newYearSources(page, season.closures) : [];
+---
+<BaseLayout title={title} description={description} modified={page?.dataUpdatedOn}>
+  <h1>{h1}</h1>
+  <p class="ny-dates">{rangeLabel(season.events.from, season.events.to, locale)} · <a href="/christmas/">Christmas in {city}</a> · <a href="/holidays/">Public holidays</a></p>
+
+  {anyEvents && days.filter((d) => d.count > 0).map((d) => (
+    <EveningDay id={`ny-${d.iso}`} heading={d.heading} dateLabel={d.dateLabel} highlights={d.highlights} groups={d.groups}
+      farGroups={d.farGroups} count={d.count} tz={tz} moreHref="/events/" moreLabel="on the full events list" />
+  ))}
+
+  {matrix && <HolidayMatrix matrix={matrix} heading={`Open and closed, ${rangeLabel(season.closures.from, season.closures.to, locale)}`} />}
+
+  {check.length > 0 && (
+    <section class="ny-sec" aria-labelledby="ny-check">
+      <h2 id="ny-check">Check before you go</h2>
+      <ul>{check.map((f) => <li>{f.label}: <a href={f.checkAt?.url ?? f.source.url} rel="noopener">{f.checkAt?.label ?? f.source.name}</a></li>)}</ul>
+    </section>
+  )}
+
+  {linkGroups.map((g, i) => (
+    <section class="ny-sec" aria-labelledby={`ny-links-${i}`}>
+      <h2 id={`ny-links-${i}`}>{g}</h2>
+      <ul>{links.filter((l) => l.group === g).map((l) => <li>{l.label}: <a href={l.url} rel="noopener">{l.linkText}</a></li>)}</ul>
+    </section>
+  ))}
+
+  <AboutThisPage slot="about" sources={sources} />
+  {anyEvents && <p class="ny-note" slot="about">Events: {siteConfig.hasWhatsOn ? 'local event calendars and Ticketmaster listings' : 'local event calendars'}. <a href="/how-we-gather-this/">How we gather this</a>.</p>}
+</BaseLayout>
+
+<style>
+  .ny-dates { margin: 0 0 1.25rem; font-family: var(--font-ui); color: var(--ink-soft); }
+  .ny-sec { margin: 1.5rem 0; }
+  .ny-note { color: var(--ink-soft); font-size: 0.9375rem; }
+  .ny-sec ul { padding-left: 1.125rem; }
+</style>

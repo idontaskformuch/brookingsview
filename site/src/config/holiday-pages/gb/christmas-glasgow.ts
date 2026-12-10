@@ -11,6 +11,7 @@ import { seasonDays, lastSeasonBankHoliday, type NamedDay } from '../../../lib/h
 import { dataUpdatedOn } from '../data-updated';
 import { SCOTLAND_BANK_HOLIDAYS } from './bank-holidays';
 import { townHasSchoolHolidays } from '../../../lib/school-holidays';
+import { seasonOf } from '../../../lib/new-year';
 
 const CHRISTMAS_PAGE_YEAR = 2026;
 
@@ -44,8 +45,6 @@ const NAMED_DAYS: NamedDay[] = [
   { mmdd: '12-24', name: 'Christmas Eve' },
   { mmdd: '12-31', name: 'Hogmanay', hero: true },
 ];
-/** The second front-page post starts here (owner 2026-11-14) and runs to the season's last bank holiday. */
-const HOGMANAY_POST_FROM = '12-27';
 
 /** Council office rows: the owner read glasgow.gov.uk on 2026-11-04 and found only the 2025/26 festive period. Plain link rows
  *  with no times (owner 2026-11-14: no 2025/26 values on the page), like Glasgow Life's festive hours. */
@@ -336,7 +335,8 @@ export function buildGlasgowChristmasPage(): HolidayPageData {
     ],
     season: { days },
     frontPage: last ? [{
-      label: 'Hogmanay and New Year', from: `${CHRISTMAS_PAGE_YEAR}-${HOGMANAY_POST_FROM}`, to: last, anchor: 'dec-31',
+      // Runs to the season's last bank holiday (owner 2026-11-14); from 26 Dec and linking to /new-year/ (owner 2026-12-10).
+      label: 'Hogmanay and New Year', from: seasonOf(CHRISTMAS_PAGE_YEAR).lead.from, to: last, anchor: 'dec-31', href: '/new-year/',
       deckDays: newYear.map((d) => ({ label: d.name, date: d.date })),
     }] : [],
     facts: GLASGOW_FACTS,

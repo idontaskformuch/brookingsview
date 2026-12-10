@@ -35,8 +35,12 @@ import { holidayBandImage, responsiveSrc, CITY_PHOTO_SIZES } from '../../lib/cit
 import { TICKET_LINK_REL } from '../../lib/whats-on';
 import { driveLabel, driveMinutes } from '../../lib/evening-items';
 
-interface Props { page: HolidayPageData; def: HolidayPageDef; evergreen?: boolean; note?: string | null }
-const { page, def, evergreen = false, note = null } = Astro.props;
+interface Props {
+  page: HolidayPageData; def: HolidayPageDef; evergreen?: boolean; note?: string | null;
+  /** One link at the top (owner 2026-12-10: /christmas/ links to /new-year/; nothing else on the page moves). */
+  seeAlso?: { href: string; label: string } | null;
+}
+const { page, def, evergreen = false, note = null, seeAlso = null } = Astro.props;
 const tz = siteConfig.timezone;
 const today = localToday(Date.now(), tz);
 const meta = buildHolidayMeta(page, def.label, siteConfig.cityName, evergreen);
@@ -87,6 +91,7 @@ const jsonLd = buildHolidayEventsJsonLd(withFacilityAddresses(page, facilityAddr
     <header class="hol__title">
       {band ? <CityPhoto image={band} variant="band" priority><h1 class="hol__h1--photo">{meta.h1}</h1></CityPhoto> : <h1>{meta.h1}</h1>}
       {note && <p class="hol__note">{note}</p>}
+      {seeAlso && <p class="hol__see"><a href={seeAlso.href}>{seeAlso.label}</a></p>}
     </header>
 
     <div class="hol__wide">
@@ -202,6 +207,7 @@ const jsonLd = buildHolidayEventsJsonLd(withFacilityAddresses(page, facilityAddr
   .hol__title :global(.city-photo--band) { margin-bottom: var(--ui-2); border-bottom: 3px solid var(--hol-ink, var(--accent)); }
   .hol__title h1 { margin-bottom: 0.25rem; }
   .hol__h1--photo { margin: 0; color: #fff; font-size: clamp(1.5rem, 4vw, 2.5rem); line-height: 1.1; }
+  .hol__see { margin: 0.25rem 0 0; font-family: var(--font-ui); }
   .hol__note { margin: 0; font-family: var(--font-ui); font-size: var(--ui-meta); color: var(--ink-soft); }
   .hol :global(.hol-h) { margin: 0 0 var(--ui-3); font-size: 1.375rem; display: flex; align-items: center; gap: 0.55rem; }
   .hol :global(.hol-h)::before { content: ''; flex: none; width: 0.5rem; height: 0.5rem; transform: rotate(45deg); background: var(--hol-warm, var(--accent)); }

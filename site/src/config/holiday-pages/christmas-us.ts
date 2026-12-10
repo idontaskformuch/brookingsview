@@ -13,6 +13,9 @@ import { TOWN_REGISTRY } from '../../lib/town-registry.mjs';
 import { haversineMiles } from '../../lib/town-boundary';
 import { dataUpdatedOn } from './data-updated';
 import BROOMFIELD_SCHOOL_DISTRICTS from '../school-districts/broomfield_co.json';
+import usFederal from './us/federal-holidays.json';
+import { deckDays as newYearDeckDays, seasonOf } from '../../lib/new-year';
+import { newYearProfile } from '../../lib/country-profile';
 
 const CHRISTMAS_US_YEAR = 2026;
 const LABEL = "Christmas and New Year's";
@@ -34,7 +37,17 @@ const base = (townId: string) => ({
   holiday: 'christmas', year: CHRISTMAS_US_YEAR, locale: 'en-US' as const, townId, nearbySection: true as const,
   label: LABEL, h1: `${LABEL} in ${TOWN_REGISTRY[townId].cityName}`, titleLabel: 'Christmas', titleTopics: TITLE_TOPICS[townId],
   dataUpdatedOn: dataUpdatedOn('christmas', townId),
+  frontPage: [newYearPost()],
 });
+
+/** The front page leads with /new-year/ from Dec 26 to Jan 4 (search-fixes Phase 2, owner 2026-12-10); the deck counts down to New
+ *  Year's Eve, then OPM's New Year's Day. */
+function newYearPost() {
+  const season = seasonOf(CHRISTMAS_US_YEAR);
+  const words = newYearProfile('us');
+  const official = usFederal.events.map((e) => ({ date: e.date, name: e.title, note: e.notes }));
+  return { label: words.label, from: season.lead.from, to: season.lead.to, href: '/new-year/', deckDays: newYearDeckDays(season, words.eve, official) };
+}
 
 const related = (townId: string) => [
   ...(townId === 'brookings_sd' ? [{ label: 'Trash, recycling and yard waste guide', href: '/trash-recycling/' }] : []),
