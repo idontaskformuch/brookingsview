@@ -278,6 +278,14 @@ def school_calendars(cal_dir: Path = SCHOOL_CALENDAR_DIR, districts_dir: Path = 
     return out
 
 
+def school_calendar_summary(c: dict) -> str:
+    """The log line for one entry. Two shapes (school_calendars): district snapshots carry last_break/year_end, council term-date files
+    (school-holidays/<town>.json) carry latest_year/next_year/next_year_due and neither of the first two (2026-12-09 KeyError)."""
+    if "next_year_due" in c:
+        return f"latest school year {c['latest_year']}, next ({c['next_year']}) due by {c['next_year_due']}"
+    return f"latest no-school day {c.get('last_break')}, year ends {c.get('year_end')}"
+
+
 def school_calendar_findings(cals: list[dict], today: date) -> list[dict]:
     found = []
     for c in cals:
@@ -514,7 +522,7 @@ def collect(conn, now: datetime, only: set[str], today: date) -> tuple[list[dict
         cals = school_calendars()
         s = school_calendar_findings(cals, today)
         lines.append(f"  [freshness] schoolcal: {len(s)} of {len(cals)} district snapshot(s) need a refresh"
-                     + "".join(f"\n    {c['town']}/{c['slug']}: latest no-school day {c['last_break']}, year ends {c['year_end']}" for c in cals))
+                     + "".join(f"\n    {c['town']}/{c['slug']}: {school_calendar_summary(c)}" for c in cals))
         findings += s
     if "token" in only:
         t = token_findings(today)

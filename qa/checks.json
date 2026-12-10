@@ -917,6 +917,11 @@
       "born_from": "Owner 2026-12-05: Brookings /school-calendar/ (80cef0bc) and Broomfield's BVSD/St. Vrain rows (e084f1cd) are snapshots read once (scripts/refresh_school_calendar.py, hand-read district calendars); nothing re-reads them, so the page would run out of dates without anyone noticing. Test: tests/test_freshness.py test_school_calendar_* (the check did not exist before).",
       "what": "a school-calendar snapshot whose latest known no-school day is less than 30 days away or past, or whose school year has ended, without an alert (\"kör scripts/refresh_school_calendar.py\")"
     },
+    "ops.freshness-run-completes": {
+      "severity": "hard",
+      "born_from": "2026-12-10, found counting Fas 5 2d: freshness-check red since 2026-12-09 11:27 UTC (runs 48291490617, 48461550555). collect()'s schoolcal summary line read c['last_break'] for every entry; Glasgow's council term-date entry (83e198ba, school-holidays/glasgow.json) has latest_year/next_year_due instead, so the run crashed with KeyError before notify() and the issue step -- no check ran and nothing alerted. Fix: check_freshness.school_calendar_summary. Fixture: tests/test_freshness.py test_collect_schoolcal_summary_survives_a_council_entry_without_last_break (fails before the fix, real Glasgow file).",
+      "what": "scripts/check_freshness.py crashing on a data shape it already knows (a school calendar entry without last_break) instead of reporting, which silences every freshness alert"
+    },
     "events.kids-not-family-history": {
       "severity": "soft",
       "born_from": "2026-12-09, found building the /events/free/ Kids & families filter (help-resources Phase 3): brookings_sd story 4431 \"Conducting Family History Interviews\" (Brookings Public Library) matched the US Kids & family keyword rule on \"Family\". Fix: lib/events.ts FAMILY_HISTORY_RE taken out before KIDS_RE. Fixture: site/src/lib/events.test.ts 'a family history talk is not a kids & family event' (fails before the fix).",
