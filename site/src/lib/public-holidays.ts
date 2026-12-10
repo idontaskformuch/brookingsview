@@ -6,7 +6,10 @@
  *  - "What changes" on a day comes from (a) the town's holiday pages: their confirmed closure rows for that exact day, or for a
  *    later season the line /holidays/ always showed ("Closed in 2026: ..."), and (b) config/public-holidays/effects.ts rules,
  *    each from a service's own source. A day with neither has an empty cell; a table where no day has one has no such column.
- *  - School breaks come from the town's school data files (school-holidays, school-calendar, school-districts), as they are. */
+ *  - School breaks come from the town's school data files (school-holidays, school-calendar, school-districts), as they are.
+ *  - Local holidays (owner 2026-12-10, Glasgow): rules in the town's own config (configs/<town>.json `local_holidays`), credited to
+ *    the council page. A rule landing on an official date marks that row instead of adding one. No in-lieu day is computed.
+ *  - US rows show the common name first and the official one after it (country profile `commonNames`, owner 2026-12-10). */
 import usFederal from '../config/holiday-pages/us/federal-holidays.json';
 import { SCOTLAND_BANK_HOLIDAYS, BANK_HOLIDAYS_SOURCE, BANK_HOLIDAYS_CHECKED } from '../config/holiday-pages/gb/bank-holidays';
 import { holidayEffectRules } from '../config/public-holidays/effects';
@@ -49,7 +52,55 @@ export function yearsShown(todayIso: string): [number, number] {
 }
 
 export interface ChangeLink { label: string; href: string; line: string | null }
-export interface PublicHolidayRow { date: string; name: string; note: string; past: boolean; changes: ChangeLink[] }
+export interface PublicHolidayRow {
+  date: string;
+  /** The name shown first: the common name where the profile has one, else the official name. */
+  name: string;
+  /** The official name when it differs from `name` (shown after it, smaller), else null. */
+  official: string | null;
+  note: string;
+  /** "Glasgow local holiday" on a local-only row; "Also a Glasgow local holiday (Spring holiday)" on an official row it lands on. */
+  local: string | null;
+  past: boolean;
+  changes: ChangeLink[];
+}
+
+/** A local holiday rule from the town's config. weekday 0 = Sunday; n 1-5 or -1 = last; offsetDays moves the result. */
+export type LocalHolidayRule =
+  | { name: string; kind: 'easter'; offsetDays?: number }
+  | { name: string; kind: 'nth_weekday'; month: number; weekday: number; n: number; offsetDays?: number };
+export interface LocalHolidays { label: string; tableLabel: string; source: Source; rules: LocalHolidayRule[] }
+
+const TOWN_CONFIGS = import.meta.glob<{ town_id: string; local_holidays?: LocalHolidays }>('../../../configs/*.json', { eager: true, import: 'default' });
+
+/** The town's local holiday rules (configs/<town>.json `local_holidays`), or null. */
+export function localHolidaysFor(townId: string): LocalHolidays | null {
+  return Object.values(TOWN_CONFIGS).find((c) => c.town_id === townId)?.local_holidays ?? null;
+}
+
+/** Easter Sunday (Gregorian, anonymous algorithm), as a day number. */
+export function easterSunday(year: number): number {
+  const a = year % 19, b = Math.floor(year / 100), c = year % 100, d = Math.floor(b / 4), e = b % 4;
+  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31), dayOfMonth = ((h + l - 7 * m + 114) % 31) + 1;
+  return Date.UTC(year, month - 1, dayOfMonth);
+}
+
+/** The date a rule gives in a year (ISO). */
+export function localRuleDate(rule: LocalHolidayRule, year: number): string {
+  let day: number;
+  if (rule.kind === 'easter') {
+    day = easterSunday(year);
+  } else if (rule.n > 0) {
+    const first = Date.UTC(year, rule.month - 1, 1);
+    day = first + (((rule.weekday - new Date(first).getUTCDay() + 7) % 7) + (rule.n - 1) * 7) * DAY;
+  } else {
+    const last = Date.UTC(year, rule.month, 0);
+    day = last - ((new Date(last).getUTCDay() - rule.weekday + 7) % 7) * DAY;
+  }
+  return isoOf(day + (rule.offsetDays ?? 0) * DAY);
+}
 
 /** A holiday page's confirmed closure rows that name this exact day; on the holiday's own day also a row with no day list
  *  (it speaks of the holiday itself). Stricter than holiday-view closedPlaceRows, which counts an undated row on every day. */
@@ -84,20 +135,35 @@ export function holidayPageChanges(entries: HolidayPageEntry[], dayIso: string):
   return out;
 }
 
-/** The official list for the two years, each row with what it changes in the town. */
+/** The official list for the two years plus the town's local holidays, by date, each row with what it changes in the town. */
 export function publicHolidayRows(
   dataset: HolidayDataset, years: [number, number], todayIso: string, townId: string, entries: HolidayPageEntry[],
+  opts: { local?: LocalHolidays | null; commonNames?: Record<string, string> } = {},
 ): PublicHolidayRow[] {
   const rules = holidayEffectRules(townId);
-  return dataset.rows
-    .filter((r) => { const y = Number(r.date.slice(0, 4)); return y >= years[0] && y <= years[1]; })
-    .map((r) => ({
-      date: r.date, name: r.name, note: r.note, past: r.date < todayIso,
-      changes: [
-        ...holidayPageChanges(entries, r.date),
-        ...rules.filter((rule) => rule.matches(dayOf(r.date))).map((rule) => ({ label: rule.label, href: rule.href, line: null })),
-      ],
-    }));
+  const inYears = (iso: string) => { const y = Number(iso.slice(0, 4)); return y >= years[0] && y <= years[1]; };
+  const base: Omit<PublicHolidayRow, 'past' | 'changes'>[] = dataset.rows.filter((r) => inYears(r.date)).map((r) => {
+    const common = opts.commonNames?.[r.name];
+    return { date: r.date, name: common ?? r.name, official: common && common !== r.name ? r.name : null, note: r.note, local: null };
+  });
+  const local = opts.local;
+  if (local) {
+    for (const y of years) {
+      for (const rule of local.rules) {
+        const date = localRuleDate(rule, y);
+        const same = base.find((r) => r.date === date);
+        if (same) same.local = `Also a ${local.label}${rule.name === same.name ? '' : ` (${rule.name})`}`;
+        else base.push({ date, name: rule.name, official: null, note: '', local: local.label });
+      }
+    }
+  }
+  return base.sort((a, b) => a.date.localeCompare(b.date)).map((r) => ({
+    ...r, past: r.date < todayIso,
+    changes: [
+      ...holidayPageChanges(entries, r.date),
+      ...rules.filter((rule) => rule.matches(dayOf(r.date))).map((rule) => ({ label: rule.label, href: rule.href, line: null })),
+    ],
+  }));
 }
 
 /** The first holiday on or after today (the block at the top). */

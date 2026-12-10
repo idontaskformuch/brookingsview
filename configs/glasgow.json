@@ -400,5 +400,17 @@
     "comments": { "enabled": false },
     "games": { "enabled": false }
   },
-  "local_theaters": []
+  "local_theaters": [],
+  "local_holidays": {
+    "_notes": "Owner 2026-12-10: Glasgow's local holidays as rules, from the council page (link-only: www.glasgow.gov.uk is behind a Cloudflare challenge and is never fetched). Read by site/src/lib/public-holidays.ts for /holidays/. New Year, 2 January, Christmas and Boxing Day (incl. substitute days) come from GOV.UK only; no in-lieu day is computed here. The Friday before the September weekend is school-only and comes from the school term file. A rule landing on a GOV.UK date shows one row marked as both. weekday: 0 = Sunday ... 6 = Saturday; n: 1-5, or -1 = last; offsetDays moves the result (Glasgow Fair = Saturday before the 3rd Monday).",
+    "label": "Glasgow local holiday",
+    "tableLabel": "Glasgow local holidays",
+    "source": { "name": "Glasgow City Council: Public holidays", "url": "https://glasgow.gov.uk/article/20989/Public-Holidays" },
+    "rules": [
+      { "name": "Easter Monday", "kind": "easter", "offsetDays": 1 },
+      { "name": "Spring holiday", "kind": "nth_weekday", "month": 5, "weekday": 1, "n": -1 },
+      { "name": "Glasgow Fair", "kind": "nth_weekday", "month": 7, "weekday": 1, "n": 3, "offsetDays": -2 },
+      { "name": "Autumn holiday (September weekend)", "kind": "nth_weekday", "month": 9, "weekday": 1, "n": -1 }
+    ]
+  }
 }

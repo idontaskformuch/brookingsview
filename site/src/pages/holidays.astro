@@ -17,7 +17,7 @@ import { schoolHolidaysFor, townHasSchoolHolidays } from '../lib/school-holidays
 import { schoolCalendarFor, townHasSchoolCalendar } from '../lib/school-calendar';
 import { todayIn } from '../lib/city-answers';
 import {
-  DATASETS, dayOf, nextPublicHoliday, publicHolidayRows, publicHolidaysMeta, rangeLabel, rowDate, schoolBreaks, schoolDistrictsFor,
+  DATASETS, dayOf, localHolidaysFor, nextPublicHoliday, publicHolidayRows, publicHolidaysMeta, rangeLabel, rowDate, schoolBreaks, schoolDistrictsFor,
   yearsShown, type Locale,
 } from '../lib/public-holidays';
 
@@ -34,7 +34,9 @@ const years = yearsShown(today);
 const profile = publicHolidayProfile(siteConfig.country, siteConfig.nation);
 const dataset = profile ? DATASETS[profile.dataset] ?? null : null;
 const entries = holidayPagesForTown(townId);
-const rows = dataset ? publicHolidayRows(dataset, years, today, townId, entries) : [];
+const local = dataset ? localHolidaysFor(townId) : null;
+const rows = dataset ? publicHolidayRows(dataset, years, today, townId, entries, { local, commonNames: profile?.commonNames }) : [];
+const tableLabel = profile ? (local ? `${profile.tableLabel} and ${local.tableLabel}` : profile.tableLabel) : '';
 const byYear = years.map((y) => ({ y, rows: rows.filter((r) => r.date.startsWith(`${y}-`)) })).filter((g) => g.rows.length > 0);
 const next = nextPublicHoliday(rows, today);
 const showChanges = rows.some((r) => r.changes.length > 0);
@@ -52,6 +54,7 @@ const meta = profile
 const ruleSources = holidayEffectRules(townId).map((r) => r.source);
 const sources = [
   ...(dataset ? [dataset.source] : []),
+  ...(local ? [local.source] : []),
   ...ruleSources,
   ...school.map((s) => s.source),
 ].filter((s, i, all) => all.findIndex((o) => o.url === s.url) === i).map((s) => ({ name: s.name, href: s.url }));
@@ -62,7 +65,8 @@ const modified = [dataset?.checkedOn, ...entries.map((e) => e.page.dataUpdatedOn
   {next && (
     <section class="ph-next" aria-labelledby="ph-next-h">
       <h2 class="ph-kicker" id="ph-next-h">Next holiday</h2>
-      <p class="ph-next__name">{next.name}</p>
+      <p class="ph-next__name">{next.name}{next.official && <span class="ph-official"> · {next.official}</span>}</p>
+      {next.local && <p class="ph-note">{next.local}</p>}
       <p class="ph-next__when">{formatDayLong(dayOf(next.date), locale)}<span data-rel-day={next.date} data-rel-style="away" data-rel-prefix=" · " hidden></span></p>
       {next.note && <p class="ph-note">{next.note}</p>}
       {next.changes.length > 0 && (
@@ -74,7 +78,7 @@ const modified = [dataset?.checkedOn, ...entries.map((e) => e.page.dataUpdatedOn
   )}
   {profile && byYear.map((g) => (
     <section class="ph-year" aria-labelledby={`ph-${g.y}`}>
-      <h2 id={`ph-${g.y}`}>{profile.tableLabel} {g.y}</h2>
+      <h2 id={`ph-${g.y}`}>{tableLabel} {g.y}</h2>
       <div class="ph-scroll">
         <table class="ph-table">
           <thead>
@@ -84,7 +88,7 @@ const modified = [dataset?.checkedOn, ...entries.map((e) => e.page.dataUpdatedOn
             {g.rows.map((r) => (
               <tr class:list={[{ 'is-past': r.past }]}>
                 <td class="ph-date">{rowDate(r.date, locale)}</td>
-                <td>{r.name}{r.note && <span class="ph-note">{r.note}</span>}</td>
+                <td>{r.name}{r.official && <span class="ph-official"> · {r.official}</span>}{r.note && <span class="ph-note">{r.note}</span>}{r.local && <span class="ph-note">{r.local}</span>}</td>
                 {showChanges && (
                   <td>{r.changes.map((c) => <span class="ph-change">{c.line && <>{c.line} </>}<a href={c.href}>{c.label}</a></span>)}</td>
                 )}
@@ -93,6 +97,7 @@ const modified = [dataset?.checkedOn, ...entries.map((e) => e.page.dataUpdatedOn
           </tbody>
         </table>
       </div>
+      {local && <p class="ph-credit">{local.tableLabel}: <a href={local.source.url}>{local.source.name}</a></p>}
     </section>
   ))}
   {otherPages.length > 0 && (
@@ -128,6 +133,8 @@ const modified = [dataset?.checkedOn, ...entries.map((e) => e.page.dataUpdatedOn
   .ph-table th { text-align: left; font-weight: 600; color: var(--ink-soft); font-size: var(--ui-meta); }
   .ph-table th, .ph-table td { padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: var(--ui-hairline); vertical-align: top; }
   .ph-date { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ph-official { font-size: var(--ui-meta); color: var(--ink-soft); }
+  .ph-credit { margin: 0.5rem 0 0; font-family: var(--font-ui); font-size: var(--ui-meta); color: var(--ink-soft); }
   .ph-note { display: block; font-size: var(--ui-meta); color: var(--ink-soft); }
   .ph-change { display: block; }
   .is-past { color: var(--ink-soft); }

@@ -18,7 +18,7 @@
   "regionKind": "state",
   "regionRequired": true,
   "holidays": ["halloween", "thanksgiving", "christmas", "new_years", "valentines", "easter", "memorial_day", "july_4", "labor_day", "veterans_day"],
-  "publicHolidays": { "dataset": "us-federal", "tableLabel": "Federal holidays", "title": "{city} public holidays & closures {y1} and {y2}", "h1": "{city} public holidays & closures {y1} and {y2}" },
+  "publicHolidays": { "dataset": "us-federal", "tableLabel": "Federal holidays", "title": "{city} public holidays & closures {y1} and {y2}", "h1": "{city} public holidays & closures {y1} and {y2}", "commonNames": { "Birthday of Martin Luther King, Jr.": "Martin Luther King Jr. Day", "Washington’s Birthday": "Presidents’ Day", "Juneteenth National Independence Day": "Juneteenth", "Independence Day": "Fourth of July" } },
   "weather": {
     "authority": { "name": "National Weather Service", "url": "https://www.weather.gov" },
     "officialLink": { "note": "Official alerts", "label": "weather.gov/alerts", "url": "https://www.weather.gov/alerts" }

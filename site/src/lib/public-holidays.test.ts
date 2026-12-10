@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
-  DATASETS, holidayPageChanges, nextPublicHoliday, publicHolidayRows, publicHolidaysMeta, rangeLabel, rowDate, schoolBreaks,
+  DATASETS, easterSunday, holidayPageChanges, localHolidaysFor, localRuleDate, nextPublicHoliday, publicHolidayRows, publicHolidaysMeta, rangeLabel, rowDate, schoolBreaks,
   schoolDistrictsFor, yearsShown,
 } from './public-holidays';
 import { holidayPagesForTown } from '../config/holiday-pages/registry';
@@ -130,5 +130,56 @@ describe('formatting and meta', () => {
     const page = readFileSync(new URL('../pages/holidays.astro', import.meta.url), 'utf8');
     expect(page).not.toMatch(/\b(townId|country)\s*(===|!==)/);
     expect(page).not.toMatch(/noindex\s*=/);
+  });
+});
+
+describe('Glasgow local holidays (configs/glasgow.json rules, owner 2026-12-10)', () => {
+  const local = localHolidaysFor('glasgow')!;
+  const rows = publicHolidayRows(DATASETS['gb-scotland'], YEARS, TODAY, 'glasgow', holidayPagesForTown('glasgow'), { local });
+  const rule = (name: string) => local.rules.find((r) => r.name === name)!;
+  it('rules live in the town config, credited to the council page; other towns have none', () => {
+    expect(local.source.url).toBe('https://glasgow.gov.uk/article/20989/Public-Holidays');
+    expect(localHolidaysFor('brookings_sd')).toBeNull();
+    expect(localHolidaysFor('moreno_valley_ca')).toBeNull();
+  });
+  it('Easter Monday from Easter: 29 March 2027, as the Glasgow school term file lists it ("Monday, 29 March 2027 (Easter Monday)")', () => {
+    expect(new Date(easterSunday(2027)).toISOString().slice(0, 10)).toBe('2027-03-28');
+    expect(rows.find((r) => r.date === '2027-03-29')).toMatchObject({ name: 'Easter Monday', local: 'Glasgow local holiday' });
+    expect(rows.find((r) => r.date === '2026-04-06')?.name).toBe('Easter Monday');
+  });
+  it('September weekend = last Monday in September: 28 Sep 2026 and 27 Sep 2027, as the school term file lists them', () => {
+    expect(localRuleDate(rule('Autumn holiday (September weekend)'), 2026)).toBe('2026-09-28');
+    expect(localRuleDate(rule('Autumn holiday (September weekend)'), 2027)).toBe('2027-09-27');
+    // The Friday before (school file "Friday, 25 September ... 2026") is school-only: not a row here.
+    expect(rows.some((r) => r.date === '2026-09-25')).toBe(false);
+  });
+  it('Glasgow Fair = Saturday before the 3rd Monday in July', () => {
+    expect(localRuleDate(rule('Glasgow Fair'), 2026)).toBe('2026-07-18');
+    expect(localRuleDate(rule('Glasgow Fair'), 2027)).toBe('2027-07-17');
+  });
+  it('spring holiday on GOV.UK’s "Spring bank holiday" (2026-05-25, 2027-05-31): one row, marked as both', () => {
+    for (const date of ['2026-05-25', '2027-05-31']) {
+      const same = rows.filter((r) => r.date === date);
+      expect(same).toHaveLength(1);
+      expect(same[0]).toMatchObject({ name: 'Spring bank holiday', local: 'Also a Glasgow local holiday (Spring holiday)' });
+    }
+  });
+  it('rows stay in date order; Christmas, Boxing Day, New Year and 2 January only as GOV.UK lists them (no own in-lieu days)', () => {
+    expect(rows.map((r) => r.date)).toEqual([...rows.map((r) => r.date)].sort());
+    const gov = DATASETS['gb-scotland'].rows.filter((r) => /Christmas|Boxing|New Year|2nd January/.test(r.name) && r.date >= '2026' && r.date < '2028');
+    expect(rows.filter((r) => /Christmas|Boxing|New Year|2nd January/.test(r.name)).map((r) => r.date)).toEqual(gov.map((r) => r.date));
+    expect(rows.every((r) => r.official === null)).toBe(true);
+  });
+});
+
+describe('US common names (country profile commonNames, owner 2026-12-10)', () => {
+  const profile = publicHolidayProfile('us')!;
+  const rows = publicHolidayRows(DATASETS['us-federal'], YEARS, TODAY, 'broomfield_co', holidayPagesForTown('broomfield_co'), { commonNames: profile.commonNames });
+  it('common name first, OPM name kept as official', () => {
+    expect(rows.find((r) => r.date === '2027-01-18')).toMatchObject({ name: 'Martin Luther King Jr. Day', official: 'Birthday of Martin Luther King, Jr.' });
+    expect(rows.find((r) => r.date === '2027-02-15')).toMatchObject({ name: 'Presidents’ Day', official: 'Washington’s Birthday' });
+  });
+  it('a name with no common form has no official line', () => {
+    expect(rows.find((r) => r.date === '2026-12-25')).toMatchObject({ name: 'Christmas Day', official: null, local: null });
   });
 });

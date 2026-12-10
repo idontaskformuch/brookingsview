@@ -15,7 +15,11 @@ export type NationId = 'scotland' | 'england';
 
 /** /holidays/ (search-fixes Phase 1, owner 2026-12-10): which official holiday list a town shows and the words around it.
  *  `dataset` names a file in config/holiday-pages (lib/public-holidays.ts DATASETS); {city}, {y1}, {y2} are filled in. */
-export interface PublicHolidayProfile { dataset: string; tableLabel: string; title: string; h1: string }
+export interface PublicHolidayProfile {
+  dataset: string; tableLabel: string; title: string; h1: string;
+  /** Owner 2026-12-10: official name -> the name people use; the row shows the common name first and the official one after it. */
+  commonNames?: Record<string, string>;
+}
 
 export interface NationProfile {
   label: string;
