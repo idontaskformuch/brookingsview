@@ -76,7 +76,8 @@ describe('/school-holidays/ (owner 2026-12-08)', () => {
     expect(page).toContain("`${next ? `Next: ${next.name}. ` : ''}");
     expect(page).toContain('<a href={data.source.url} rel="noopener">{data.source.name}</a>');
     expect(page.split('---')[2]).not.toMatch(/\{\/\*|<!--/);
-    expect(read('../pages/holidays.astro')).toContain('<a href="/school-holidays/">');
+    // /holidays/ (search-fixes Phase 1, 2026-12-10): the school-breaks table links here in a town that has the page.
+    expect(read('../pages/holidays.astro')).toContain("townHasSchoolHolidays(townId) ? '/school-holidays/' : null");
     expect(read('../config/holiday-pages/gb/christmas-glasgow.ts')).toContain("href: '/school-holidays/'");
   });
 });

@@ -13,9 +13,14 @@ import gb from '../../../config/countries/gb.json';
 export type CountryId = 'us' | 'gb';
 export type NationId = 'scotland' | 'england';
 
+/** /holidays/ (search-fixes Phase 1, owner 2026-12-10): which official holiday list a town shows and the words around it.
+ *  `dataset` names a file in config/holiday-pages (lib/public-holidays.ts DATASETS); {city}, {y1}, {y2} are filled in. */
+export interface PublicHolidayProfile { dataset: string; tableLabel: string; title: string; h1: string }
+
 export interface NationProfile {
   label: string;
   holidays: string[];
+  publicHolidays?: PublicHolidayProfile | null;
   sources: Record<string, string>;
 }
 
@@ -39,6 +44,7 @@ export interface CountryProfile {
   regionKind: 'state' | 'nation';
   regionRequired: boolean;
   holidays: string[];
+  publicHolidays: PublicHolidayProfile | null;
   /** The weather page: who issues the forecast, and where the official warnings live (shown when none is active). */
   weather: { authority: { name: string; url: string }; officialLink: { note: string; label: string; url: string } };
   legal: { variant: 'us' | 'gb'; framework: string; consent: string };
@@ -63,6 +69,11 @@ export function nationProfile(country: CountryId | undefined, nation: string | u
 /** Holiday ids for a town: the country's shared set plus its nation's own. */
 export function holidayIdsFor(country: CountryId | undefined, nation?: string): string[] {
   return [...countryProfile(country).holidays, ...(nationProfile(country, nation)?.holidays ?? [])];
+}
+
+/** The town's official holiday list: the nation's when it has one, else the country's; null = no list (no /holidays/ table). */
+export function publicHolidayProfile(country: CountryId | undefined, nation?: string): PublicHolidayProfile | null {
+  return nationProfile(country, nation)?.publicHolidays ?? countryProfile(country).publicHolidays ?? null;
 }
 
 /** Pick the wording for a country: `forCountry(c, 'summarized', 'summarised')`. Shared templates use this

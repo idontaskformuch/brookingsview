@@ -1,0 +1,183 @@
+/** /holidays/ (search-fixes spec Phase 1, owner 2026-12-10): the town's official public holidays for this year and next, what
+ *  each one changes in the town, the next one first, and the school breaks. Pure functions; the page is pages/holidays.astro.
+ *
+ *  - Which days are holidays comes only from the official list the country profile names (config/countries/*.json
+ *    `publicHolidays.dataset`): OPM's federal schedule (US) or GOV.UK's Scotland division. Nothing is computed or hard-coded.
+ *  - "What changes" on a day comes from (a) the town's holiday pages: their confirmed closure rows for that exact day, or for a
+ *    later season the line /holidays/ always showed ("Closed in 2026: ..."), and (b) config/public-holidays/effects.ts rules,
+ *    each from a service's own source. A day with neither has an empty cell; a table where no day has one has no such column.
+ *  - School breaks come from the town's school data files (school-holidays, school-calendar, school-districts), as they are. */
+import usFederal from '../config/holiday-pages/us/federal-holidays.json';
+import { SCOTLAND_BANK_HOLIDAYS, BANK_HOLIDAYS_SOURCE, BANK_HOLIDAYS_CHECKED } from '../config/holiday-pages/gb/bank-holidays';
+import { holidayEffectRules } from '../config/public-holidays/effects';
+import type { HolidayPageEntry } from '../config/holiday-pages/registry';
+import type { PublicHolidayProfile } from './country-profile';
+import { listWords, type ConfirmedFact, type Source } from './holiday-page';
+import { countHeld, holidayOverviewLine } from './holiday-view';
+import { formatDayLong, occurrenceDay, pageWindow } from './holiday-calendar';
+import type { SchoolHolidaysData } from './school-holidays';
+import type { SchoolCalendarData } from './school-calendar';
+
+const DAY = 86_400_000;
+const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const WEEKDAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+export type Locale = 'en-US' | 'en-GB';
+
+export interface OfficialHoliday { date: string; name: string; note: string }
+export interface HolidayDataset { rows: OfficialHoliday[]; source: Source; checkedOn: string }
+
+export const DATASETS: Record<string, HolidayDataset> = {
+  'us-federal': {
+    rows: usFederal.events.map((e) => ({ date: e.date, name: e.title, note: e.notes })),
+    source: usFederal.source,
+    checkedOn: usFederal.checkedOn,
+  },
+  'gb-scotland': {
+    rows: SCOTLAND_BANK_HOLIDAYS.map((e) => ({ date: e.date, name: e.title, note: e.notes })),
+    source: BANK_HOLIDAYS_SOURCE,
+    checkedOn: BANK_HOLIDAYS_CHECKED,
+  },
+};
+
+export const dayOf = (iso: string): number => Date.parse(`${iso}T00:00:00Z`);
+const isoOf = (day: number): string => new Date(day).toISOString().slice(0, 10);
+
+/** The two calendar years the page covers: the town's current year and the next (the title's {y1} and {y2}). */
+export function yearsShown(todayIso: string): [number, number] {
+  const y = Number(todayIso.slice(0, 4));
+  return [y, y + 1];
+}
+
+export interface ChangeLink { label: string; href: string; line: string | null }
+export interface PublicHolidayRow { date: string; name: string; note: string; past: boolean; changes: ChangeLink[] }
+
+/** A holiday page's confirmed closure rows that name this exact day; on the holiday's own day also a row with no day list
+ *  (it speaks of the holiday itself). Stricter than holiday-view closedPlaceRows, which counts an undated row on every day. */
+function closedOnDay(entry: HolidayPageEntry, dayIso: string): ConfirmedFact[] {
+  const own = isoOf(occurrenceDay(entry.def, entry.page.year)) === dayIso;
+  return entry.page.facts.filter((f): f is ConfirmedFact => f.status === 'confirmed' && f.change === 'closed'
+    && (f.section === 'closures' || f.section === 'help') && (f.closedOn ? f.closedOn.includes(dayIso) : own));
+}
+
+/** What the town's holiday pages say about one day: a link to every page whose window holds the day (from the day before the
+ *  holiday on). In the season the page's
+ *  facts are for, the line lists what its confirmed rows close that day; in a later season only the holiday's own day (or the
+ *  day next to it, an observed day) carries the page's "Closed in <year>: ..." line, the same line /holidays/ showed before. */
+export function holidayPageChanges(entries: HolidayPageEntry[], dayIso: string): ChangeLink[] {
+  const day = dayOf(dayIso);
+  const y = new Date(day).getUTCFullYear();
+  const out: ChangeLink[] = [];
+  for (const e of entries) {
+    const season = [y - 1, y].find((s) => { const w = pageWindow(e.def, s); return day >= w.start && day < w.endExclusive; });
+    // Only from the day before the holiday (an observed Friday) to the end of the window: a window that opens weeks early for
+    // the season's events (Glasgow's Christmas from early November) must not tie St Andrew's Day to the Christmas page.
+    if (season === undefined || day < occurrenceDay(e.def, season) - DAY) continue;
+    const href = `/${e.def.slug}/`;
+    if (season === e.page.year) {
+      const names = countHeld(e.page) ? [] : closedOnDay(e, dayIso).map((f) => f.label);
+      out.push({ label: `${e.def.label} page`, href, line: names.length ? `Closed: ${listWords(names)}.` : null });
+    } else if (season > e.page.year) {
+      const near = Math.abs(day - occurrenceDay(e.def, season)) <= DAY;
+      out.push({ label: `${e.def.label} page`, href, line: near ? holidayOverviewLine(e.page, e.def, day) : null });
+    }
+  }
+  return out;
+}
+
+/** The official list for the two years, each row with what it changes in the town. */
+export function publicHolidayRows(
+  dataset: HolidayDataset, years: [number, number], todayIso: string, townId: string, entries: HolidayPageEntry[],
+): PublicHolidayRow[] {
+  const rules = holidayEffectRules(townId);
+  return dataset.rows
+    .filter((r) => { const y = Number(r.date.slice(0, 4)); return y >= years[0] && y <= years[1]; })
+    .map((r) => ({
+      date: r.date, name: r.name, note: r.note, past: r.date < todayIso,
+      changes: [
+        ...holidayPageChanges(entries, r.date),
+        ...rules.filter((rule) => rule.matches(dayOf(r.date))).map((rule) => ({ label: rule.label, href: rule.href, line: null })),
+      ],
+    }));
+}
+
+/** The first holiday on or after today (the block at the top). */
+export function nextPublicHoliday(rows: PublicHolidayRow[], todayIso: string): PublicHolidayRow | null {
+  return rows.find((r) => r.date >= todayIso) ?? null;
+}
+
+/** "Fri, Dec 25" (en-GB: "Fri 25 Dec"): a row in a table headed by its year. */
+export function rowDate(iso: string, locale: Locale): string {
+  const d = new Date(dayOf(iso));
+  const wd = WEEKDAYS_SHORT[d.getUTCDay()];
+  const mon = MONTHS_SHORT[d.getUTCMonth()];
+  return locale === 'en-GB' ? `${wd} ${d.getUTCDate()} ${mon}` : `${wd}, ${mon} ${d.getUTCDate()}`;
+}
+
+/** "Dec 21 – Jan 4, 2027" (en-GB "21 Dec – 4 Jan 2027"); one day: "Jan 18, 2027". */
+export function rangeLabel(start: string, end: string, locale: Locale): string {
+  const fmt = (iso: string, withYear: boolean) => {
+    const d = new Date(dayOf(iso));
+    const md = locale === 'en-GB' ? `${d.getUTCDate()} ${MONTHS_SHORT[d.getUTCMonth()]}` : `${MONTHS_SHORT[d.getUTCMonth()]} ${d.getUTCDate()}`;
+    return withYear ? (locale === 'en-GB' ? `${md} ${d.getUTCFullYear()}` : `${md}, ${d.getUTCFullYear()}`) : md;
+  };
+  return start === end ? fmt(end, true) : `${fmt(start, false)} – ${fmt(end, true)}`;
+}
+
+export interface SchoolBreak { name: string; start: string; end: string }
+export interface SchoolBreaks { authority: string; source: Source; href: string | null; rows: SchoolBreak[] }
+
+/** Broomfield's file (config/school-districts/*.json): breaks inside the school year, per district. */
+export interface SchoolDistrictsData {
+  townId: string;
+  districts: { name: string; source: Source; breaks: { name: string; start: string; end: string }[] }[];
+}
+
+const DISTRICT_FILES = import.meta.glob<SchoolDistrictsData>('../config/school-districts/*.json', { eager: true, import: 'default' });
+
+/** The town's school-districts file, or null. */
+export function schoolDistrictsFor(townId: string): SchoolDistrictsData | null {
+  return Object.values(DISTRICT_FILES).find((d) => d.townId === townId) ?? null;
+}
+
+const NO_SCHOOL = /^No School - /;
+
+/** The school breaks that end today or later and start within the two years, from whichever school files the town has. A
+ *  Brookings district row counts when the district titles it "No School - <name>" (a whole-district day off; "No School
+ *  (ECE-5th Grade) - ..." is for some grades only and is left out). */
+export function schoolBreaks(
+  files: { holidays: SchoolHolidaysData | null; calendar: SchoolCalendarData | null; districts: SchoolDistrictsData | null },
+  todayIso: string, lastIso: string, hrefs: { holidays: string | null; calendar: string | null },
+): SchoolBreaks[] {
+  const keep = (b: SchoolBreak) => b.end >= todayIso && b.start <= lastIso;
+  const out: SchoolBreaks[] = [];
+  if (files.holidays) {
+    const rows = files.holidays.years.flatMap((y) => y.entries.filter((e) => e.kind === 'holiday'))
+      .map((e) => ({ name: e.name, start: e.start, end: e.end })).filter(keep);
+    out.push({ authority: files.holidays.authority, source: files.holidays.source, href: hrefs.holidays, rows });
+  }
+  if (files.calendar) {
+    const d = files.calendar.district;
+    const rows = d.events.filter((e) => e.kind === 'no_school' && NO_SCHOOL.test(e.title))
+      .map((e) => ({ name: e.title.replace(NO_SCHOOL, ''), start: e.start, end: e.end })).filter(keep);
+    out.push({ authority: d.name, source: d.source, href: hrefs.calendar, rows });
+  }
+  for (const d of files.districts?.districts ?? []) {
+    out.push({ authority: d.name, source: d.source, href: null, rows: d.breaks.map((b) => ({ name: b.name, start: b.start, end: b.end })).filter(keep) });
+  }
+  return out.filter((s) => s.rows.length > 0).map((s) => ({ ...s, rows: [...s.rows].sort((a, b) => a.start.localeCompare(b.start)) }));
+}
+
+export interface PublicHolidaysMeta { title: string; h1: string; description: string }
+
+const fill = (t: string, city: string, years: [number, number]) =>
+  t.replaceAll('{city}', city).replaceAll('{y1}', String(years[0])).replaceAll('{y2}', String(years[1]));
+
+/** Title and H1 from the country profile; the description names the list, the years and the next holiday. */
+export function publicHolidaysMeta(profile: PublicHolidayProfile, city: string, years: [number, number], next: PublicHolidayRow | null, locale: Locale): PublicHolidaysMeta {
+  const nextPart = next ? ` Next: ${next.name}, ${formatDayLong(dayOf(next.date), locale)}.` : '';
+  return {
+    title: fill(profile.title, city, years),
+    h1: fill(profile.h1, city, years),
+    description: `${profile.tableLabel} ${years[0]} and ${years[1]}, with what closes or changes in ${city}.${nextPart}`,
+  };
+}

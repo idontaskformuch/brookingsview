@@ -1,69 +1,135 @@
 ---
-/** /holidays/: the town's holiday pages in calendar order, the next one first. Per row: the name, the next date, one
- *  sentence of what is shut on the day (holidayOverviewLine, from the page's confirmed rows) and the link. It is the one
- *  way in (the "Holidays" entry of the All sheet); holiday pages never get a tab. Built only for a town that has at least
- *  one holiday page, so elsewhere it is a real 404. Always indexable (owner 2026-11-04, evergreen-holidays.md; confirmed
- *  2026-11-11 over the plan's "noindex with a single holiday page").
+/** /holidays/ (search-fixes spec Phase 1, owner 2026-12-10): the town's public holidays for this year and next, from the official
+ *  list its country profile names (OPM federal schedule; GOV.UK Scotland), what each one closes or changes in the town, the next
+ *  one first, and the school breaks. The URL and the seasonal holiday pages it links to are permanent (owner 2026-12-10): never
+ *  deleted, redirected or noindexed out of season. Data and rules: lib/public-holidays.ts. Tables and the "Next holiday" block
+ *  render only with rows (no empty-state text). The year range rolls on the build day.
  *
- *  Resident question it answers: which holidays does this town have local closures and hours for, when is the next one,
- *  and what is closed on it? */
+ *  Resident question it answers: when are the public holidays this year and next, and what is closed on them here? */
 import BaseLayout from '../layouts/BaseLayout.astro';
+import AboutThisPage from '../components/ui/AboutThisPage.astro';
 import { siteConfig } from '../lib/site-config';
-import { holidayListing, townHasHolidayPages } from '../config/holiday-pages/registry';
+import { holidayPagesForTown, townHasHolidayPages } from '../config/holiday-pages/registry';
+import { holidayEffectRules } from '../config/public-holidays/effects';
 import { formatDayLong } from '../lib/holiday-calendar';
-import { holidayOverviewLine } from '../lib/holiday-view';
-import { schoolHolidaysFor, nextHoliday, nextHolidayLine, ukRange } from '../lib/school-holidays';
+import { countryProfile, publicHolidayProfile } from '../lib/country-profile';
+import { schoolHolidaysFor, townHasSchoolHolidays } from '../lib/school-holidays';
+import { schoolCalendarFor, townHasSchoolCalendar } from '../lib/school-calendar';
 import { todayIn } from '../lib/city-answers';
+import {
+  DATASETS, dayOf, nextPublicHoliday, publicHolidayRows, publicHolidaysMeta, rangeLabel, rowDate, schoolBreaks, schoolDistrictsFor,
+  yearsShown, type Locale,
+} from '../lib/public-holidays';
 
 export function getStaticPaths() {
-  return townHasHolidayPages(siteConfig.townId) ? [{ params: {} }] : [];
+  const profile = publicHolidayProfile(siteConfig.country, siteConfig.nation);
+  return profile || townHasHolidayPages(siteConfig.townId) ? [{ params: {} }] : [];
 }
 
-const now = Date.now();
-const locale = siteConfig.country === 'gb' ? 'en-GB' : 'en-US';
-const listing = holidayListing(siteConfig.townId, now, siteConfig.timezone);
-const rows = listing.map((e) => ({
-  slug: e.def.slug,
-  label: e.def.label,
-  when: formatDayLong(e.day, locale),
-  line: holidayOverviewLine(e.page, e.def, e.day),
-}));
-const modified = listing.map((e) => e.page.dataUpdatedOn).sort().pop();
-// The council's term dates (owner 2026-12-08): one more row, to /school-holidays/, while the town has them.
-const sh = schoolHolidaysFor(siteConfig.townId);
-const shToday = todayIn(siteConfig.timezone);
-const shNext = sh ? nextHoliday(sh, shToday) : null;
-const schoolRow = sh && shNext ? { label: 'School holidays', when: ukRange(shNext.start, shNext.end), line: nextHolidayLine(sh, shToday) } : null;
+const townId = siteConfig.townId;
+const city = siteConfig.cityName;
+const locale: Locale = countryProfile(siteConfig.country).locale === 'en-GB' ? 'en-GB' : 'en-US';
+const today = todayIn(siteConfig.timezone);
+const years = yearsShown(today);
+const profile = publicHolidayProfile(siteConfig.country, siteConfig.nation);
+const dataset = profile ? DATASETS[profile.dataset] ?? null : null;
+const entries = holidayPagesForTown(townId);
+const rows = dataset ? publicHolidayRows(dataset, years, today, townId, entries) : [];
+const byYear = years.map((y) => ({ y, rows: rows.filter((r) => r.date.startsWith(`${y}-`)) })).filter((g) => g.rows.length > 0);
+const next = nextPublicHoliday(rows, today);
+const showChanges = rows.some((r) => r.changes.length > 0);
+// A holiday page no row links to still gets its link (a town page whose day is not on the official list).
+const linked = new Set(rows.flatMap((r) => r.changes.map((c) => c.href)));
+const otherPages = entries.filter((e) => !linked.has(`/${e.def.slug}/`));
+const school = schoolBreaks(
+  { holidays: schoolHolidaysFor(townId), calendar: schoolCalendarFor(townId), districts: schoolDistrictsFor(townId) },
+  today, `${years[1]}-12-31`,
+  { holidays: townHasSchoolHolidays(townId) ? '/school-holidays/' : null, calendar: townHasSchoolCalendar(townId) ? '/school-calendar/' : null },
+);
+const meta = profile
+  ? publicHolidaysMeta(profile, city, years, next, locale)
+  : { title: `Holidays in ${city}: closures and hours`, h1: `Holidays in ${city}`, description: `${city} holiday pages: what is closed or changed, with the next date for each.` };
+const ruleSources = holidayEffectRules(townId).map((r) => r.source);
+const sources = [
+  ...(dataset ? [dataset.source] : []),
+  ...ruleSources,
+  ...school.map((s) => s.source),
+].filter((s, i, all) => all.findIndex((o) => o.url === s.url) === i).map((s) => ({ name: s.name, href: s.url }));
+const modified = [dataset?.checkedOn, ...entries.map((e) => e.page.dataUpdatedOn)].filter((d): d is string => !!d).sort().pop();
 ---
-<BaseLayout title={`Holidays in ${siteConfig.cityName}: closures and hours`} description={`${siteConfig.cityName} holiday pages: what is closed or changed, with the next date for each.`} modified={modified}>
-  <h1>Holidays in {siteConfig.cityName}</h1>
-  <ul class="holiday-list">
-    {rows.map((r) => (
-      <li>
-        <a href={`/${r.slug}/`}>
-          <span class="holiday-name">{r.label}</span>
-          <span class="holiday-when">{r.when}</span>
-        </a>
-        {r.line && <p class="holiday-line">{r.line}</p>}
-      </li>
-    ))}
-    {schoolRow && (
-      <li data-school-holidays>
-        <a href="/school-holidays/">
-          <span class="holiday-name">{schoolRow.label}</span>
-          <span class="holiday-when">{schoolRow.when}</span>
-        </a>
-        {schoolRow.line && <p class="holiday-line">{schoolRow.line}</p>}
-      </li>
-    )}
-  </ul>
+<BaseLayout title={meta.title} description={meta.description} modified={modified}>
+  <h1>{meta.h1}</h1>
+  {next && (
+    <section class="ph-next" aria-labelledby="ph-next-h">
+      <h2 class="ph-kicker" id="ph-next-h">Next holiday</h2>
+      <p class="ph-next__name">{next.name}</p>
+      <p class="ph-next__when">{formatDayLong(dayOf(next.date), locale)}<span data-rel-day={next.date} data-rel-style="away" data-rel-prefix=" · " hidden></span></p>
+      {next.note && <p class="ph-note">{next.note}</p>}
+      {next.changes.length > 0 && (
+        <ul class="ph-changes">
+          {next.changes.map((c) => <li>{c.line && <span>{c.line} </span>}<a href={c.href}>{c.label}</a></li>)}
+        </ul>
+      )}
+    </section>
+  )}
+  {profile && byYear.map((g) => (
+    <section class="ph-year" aria-labelledby={`ph-${g.y}`}>
+      <h2 id={`ph-${g.y}`}>{profile.tableLabel} {g.y}</h2>
+      <div class="ph-scroll">
+        <table class="ph-table">
+          <thead>
+            <tr><th scope="col">Date</th><th scope="col">Holiday</th>{showChanges && <th scope="col">What changes in {city}</th>}</tr>
+          </thead>
+          <tbody>
+            {g.rows.map((r) => (
+              <tr class:list={[{ 'is-past': r.past }]}>
+                <td class="ph-date">{rowDate(r.date, locale)}</td>
+                <td>{r.name}{r.note && <span class="ph-note">{r.note}</span>}</td>
+                {showChanges && (
+                  <td>{r.changes.map((c) => <span class="ph-change">{c.line && <>{c.line} </>}<a href={c.href}>{c.label}</a></span>)}</td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  ))}
+  {otherPages.length > 0 && (
+    <section class="ph-year" aria-labelledby="ph-pages">
+      <h2 id="ph-pages">Holiday pages</h2>
+      <ul class="ph-changes">{otherPages.map((e) => <li><a href={`/${e.def.slug}/`}>{e.def.label}</a></li>)}</ul>
+    </section>
+  )}
+  {school.map((s, i) => (
+    <section class="ph-year" aria-labelledby={`ph-school-${i}`}>
+      <h2 id={`ph-school-${i}`}>School holidays: {s.authority}</h2>
+      <div class="ph-scroll">
+        <table class="ph-table">
+          <thead><tr><th scope="col">Break</th><th scope="col">Dates</th></tr></thead>
+          <tbody>{s.rows.map((b) => <tr><td>{b.name}</td><td class="ph-date">{rangeLabel(b.start, b.end, locale)}</td></tr>)}</tbody>
+        </table>
+      </div>
+      {s.href && <p class="ph-more"><a href={s.href}>Full school calendar</a></p>}
+    </section>
+  ))}
+  <AboutThisPage slot="about" sources={sources} />
 </BaseLayout>
 
 <style>
-  .holiday-list { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 0.5rem; }
-  .holiday-list li { border: 1px solid var(--rule, #ccc); border-radius: 8px; }
-  .holiday-list a { display: flex; justify-content: space-between; gap: 1rem; padding: 0.75rem 1rem; text-decoration: none; }
-  .holiday-name { font-weight: 600; }
-  .holiday-when { color: var(--ink-soft); }
-  .holiday-line { margin: -0.25rem 1rem 0.75rem; color: var(--ink-soft); font-size: 0.9375rem; }
+  .ph-next { margin: 1rem 0 1.5rem; padding: 1rem; background: var(--surface-raised); border-radius: var(--ui-radius); }
+  .ph-kicker { margin: 0; font-family: var(--font-ui); font-size: var(--ui-meta); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-soft); }
+  .ph-next__name { margin: 0.25rem 0 0; font-family: var(--font-head); font-size: 1.5rem; font-weight: 600; }
+  .ph-next__when { margin: 0.125rem 0 0; font-family: var(--font-ui); font-variant-numeric: tabular-nums; }
+  .ph-changes { margin: 0.5rem 0 0; padding-left: 1.125rem; }
+  .ph-year { margin: 1.5rem 0; }
+  .ph-scroll { overflow-x: auto; }
+  .ph-table { width: 100%; border-collapse: collapse; font-family: var(--font-ui); font-size: 0.9375rem; }
+  .ph-table th { text-align: left; font-weight: 600; color: var(--ink-soft); font-size: var(--ui-meta); }
+  .ph-table th, .ph-table td { padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: var(--ui-hairline); vertical-align: top; }
+  .ph-date { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ph-note { display: block; font-size: var(--ui-meta); color: var(--ink-soft); }
+  .ph-change { display: block; }
+  .is-past { color: var(--ink-soft); }
+  .ph-more { margin: 0.5rem 0 0; font-family: var(--font-ui); }
 </style>

@@ -64,7 +64,7 @@ export function holidaysFor(y: number): Holiday[] {
 }
 
 /** Monday (as a day number) of the Monday-to-Sunday pickup week a holiday affects. */
-function affectedWeekStart(holiday: number): number {
+export function affectedWeekStart(holiday: number): number {
   const w = weekday(holiday);
   if (w === 0) return holiday + DAY; // Sunday holiday -> the Monday after
   return holiday - (w - 1) * DAY;
@@ -81,6 +81,16 @@ function shiftMap(holidayWeekday: number): Record<number, number> {
     case 6: return { 5: 4, 4: 3 };
     default: return {}; // Wednesday: no collection that day, no rule
   }
+}
+
+/** The city's collection holiday whose rule moves pickup in the Monday-to-Sunday week of `day`, or null (/holidays/, owner
+ *  2026-12-10). A federal holiday observed on another day than the date (Friday July 3, 2026) lands in the same pickup week as
+ *  the city's own date, so the week decides; a Wednesday holiday moves nothing (shiftMap). */
+export function collectionHolidayMovingPickup(day: number): Holiday | null {
+  const y = new Date(day).getUTCFullYear();
+  const monday = day - ((weekday(day) + 6) % 7) * DAY;
+  return [...holidaysFor(y - 1), ...holidaysFor(y), ...holidaysFor(y + 1)]
+    .find((h) => affectedWeekStart(h.date) === monday && Object.keys(shiftMap(weekday(h.date))).length > 0) ?? null;
 }
 
 /** The actual pickup date for one normal pickup weekday in the week starting `weekStart` (a Monday). */

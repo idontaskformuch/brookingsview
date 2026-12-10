@@ -1,0 +1,134 @@
+/** lib/public-holidays.ts against the real data files: OPM's federal schedule (config/holiday-pages/us/federal-holidays.json,
+ *  read 2026-12-10), GOV.UK Scotland (gb/bank-holidays-scotland.json), the towns' holiday pages (registry.ts) and school files. */
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import {
+  DATASETS, holidayPageChanges, nextPublicHoliday, publicHolidayRows, publicHolidaysMeta, rangeLabel, rowDate, schoolBreaks,
+  schoolDistrictsFor, yearsShown,
+} from './public-holidays';
+import { holidayPagesForTown } from '../config/holiday-pages/registry';
+import { publicHolidayProfile } from './country-profile';
+import { schoolHolidaysFor } from './school-holidays';
+import { schoolCalendarFor } from './school-calendar';
+import { collectionHolidayMovingPickup } from './trash-schedule';
+
+const TODAY = '2026-12-10';
+const YEARS = yearsShown(TODAY);
+const day = (iso: string) => Date.parse(`${iso}T00:00:00Z`);
+const rowsFor = (townId: string, dataset: string) => publicHolidayRows(DATASETS[dataset], YEARS, TODAY, townId, holidayPagesForTown(townId));
+
+describe('datasets and years', () => {
+  it('covers this year and next', () => {
+    expect(YEARS).toEqual([2026, 2027]);
+  });
+  it('US towns get OPM, Glasgow gets GOV.UK Scotland, from the country profile', () => {
+    expect(publicHolidayProfile('us')?.dataset).toBe('us-federal');
+    expect(publicHolidayProfile('gb', 'scotland')?.dataset).toBe('gb-scotland');
+    expect(publicHolidayProfile('gb', 'england')).toBeNull();
+  });
+  it('federal rows are the observed days OPM lists', () => {
+    const us = rowsFor('moreno_valley_ca', 'us-federal');
+    expect(us.filter((r) => r.date.startsWith('2026-'))).toHaveLength(11);
+    expect(us.find((r) => r.date === '2026-07-03')).toMatchObject({ name: 'Independence Day', note: 'Observed day (the holiday falls on a weekend)' });
+    // New Year's Day 2028 (a Saturday) is observed Friday December 31, 2027: a 2027 row.
+    expect(us.find((r) => r.date === '2027-12-31')?.name).toBe('New Year’s Day');
+  });
+  it('Scotland rows carry GOV.UK substitute days', () => {
+    const gb = rowsFor('glasgow', 'gb-scotland');
+    expect(gb.find((r) => r.date === '2026-12-28')).toMatchObject({ name: 'Boxing Day', note: 'Substitute day' });
+    expect(gb.find((r) => r.date === '2027-01-04')).toMatchObject({ name: '2nd January', note: 'Substitute day' });
+    expect(gb.some((r) => r.name === 'St Andrew’s Day' && r.date === '2027-11-30')).toBe(true);
+  });
+  it('past rows are marked, the next one is the first on or after today', () => {
+    const gb = rowsFor('glasgow', 'gb-scotland');
+    expect(gb.find((r) => r.date === '2026-11-30')?.past).toBe(true);
+    expect(nextPublicHoliday(gb, TODAY)).toMatchObject({ date: '2026-12-25', name: 'Christmas Day' });
+    expect(nextPublicHoliday(gb, '2026-12-25')?.date).toBe('2026-12-25');
+  });
+});
+
+describe('what changes', () => {
+  it('Brookings Christmas Day: the Christmas page closures for that day, and the trash rule (a Friday holiday)', () => {
+    const r = rowsFor('brookings_sd', 'us-federal').find((x) => x.date === '2026-12-25')!;
+    expect(r.changes).toEqual([
+      { label: 'Christmas page', href: '/christmas/', line: 'Closed: City offices, Landfill and McCrory Gardens.' },
+      { label: 'Trash pickup moves', href: '/trash-recycling/#holidays', line: null },
+    ]);
+  });
+  it('a Wednesday holiday moves no Brookings pickup (Veterans Day 2026)', () => {
+    expect(collectionHolidayMovingPickup(day('2026-11-11'))).toBeNull();
+    const r = rowsFor('brookings_sd', 'us-federal').find((x) => x.date === '2026-11-11')!;
+    expect(r.changes.some((c) => c.label === 'Trash pickup moves')).toBe(false);
+  });
+  it('an observed federal day finds the city holiday in the same pickup week (Juneteenth: Fri June 18, 2027 / Sat June 19)', () => {
+    expect(collectionHolidayMovingPickup(day('2027-06-18'))?.name).toBe('Juneteenth');
+    expect(collectionHolidayMovingPickup(day('2027-07-05'))?.name).toBe('Independence Day'); // Sunday July 4 -> Monday
+  });
+  it('a later season shows the page with its "Closed in <year>" line only on the holiday or the day next to it', () => {
+    const entries = holidayPagesForTown('brookings_sd');
+    // Christmas 2027 is a Saturday: OPM observes Friday Dec 24.
+    expect(holidayPageChanges(entries, '2027-12-24')).toEqual([
+      { label: 'Christmas page', href: '/christmas/', line: 'Closed in 2026: City offices, Landfill and McCrory Gardens.' },
+    ]);
+    // New Year's Day observed Dec 31, 2027 sits in the 2027 window but is not Christmas: link only.
+    expect(holidayPageChanges(entries, '2027-12-31')).toEqual([{ label: 'Christmas page', href: '/christmas/', line: null }]);
+  });
+  it('a day inside a window but before the holiday has no page link (Glasgow St Andrew’s Day 2026, Christmas window open)', () => {
+    expect(rowsFor('glasgow', 'gb-scotland').find((x) => x.date === '2026-11-30')).toMatchObject({ name: 'St Andrew’s Day', changes: [] });
+    expect(rowsFor('glasgow', 'gb-scotland').find((x) => x.date === '2027-01-04')?.changes.map((c) => c.href)).toEqual(['/christmas/']);
+  });
+  it('a town with no rule and no page that day has nothing (Moreno Valley, Labor Day 2027)', () => {
+    expect(rowsFor('moreno_valley_ca', 'us-federal').find((x) => x.date === '2027-09-06')?.changes).toEqual([]);
+  });
+  it('every holiday page of every town is linked from some row', () => {
+    for (const [town, ds] of [['brookings_sd', 'us-federal'], ['moreno_valley_ca', 'us-federal'], ['broomfield_co', 'us-federal'], ['glasgow', 'gb-scotland']] as const) {
+      const hrefs = new Set(rowsFor(town, ds).flatMap((r) => r.changes.map((c) => c.href)));
+      for (const e of holidayPagesForTown(town)) expect(hrefs.has(`/${e.def.slug}/`), `${town} ${e.def.slug}`).toBe(true);
+    }
+  });
+});
+
+describe('school breaks', () => {
+  const lastIso = `${YEARS[1]}-12-31`;
+  it('Glasgow: the council term dates, holidays only', () => {
+    const [s] = schoolBreaks({ holidays: schoolHolidaysFor('glasgow'), calendar: null, districts: null }, TODAY, lastIso, { holidays: '/school-holidays/', calendar: null });
+    expect(s.authority).toBe('Glasgow City Council');
+    expect(s.rows[0]).toEqual({ name: 'Christmas holidays', start: '2026-12-21', end: '2027-01-04' });
+    expect(s.rows.some((r) => r.name === 'September weekend holiday' && r.start === '2026-09-25')).toBe(false); // over
+  });
+  it('Brookings: whole-district "No School - " days, not some-grades ones', () => {
+    const [s] = schoolBreaks({ holidays: null, calendar: schoolCalendarFor('brookings_sd'), districts: null }, TODAY, lastIso, { holidays: null, calendar: '/school-calendar/' });
+    expect(s.rows[0]).toEqual({ name: 'Winter Break', start: '2026-12-23', end: '2027-01-04' });
+    expect(s.rows.some((r) => r.name.includes('Comp. Day'))).toBe(false);
+  });
+  it('Broomfield: each district\'s breaks', () => {
+    const out = schoolBreaks({ holidays: null, calendar: null, districts: schoolDistrictsFor('broomfield_co') }, TODAY, lastIso, { holidays: null, calendar: null });
+    expect(out[0].rows[0]).toEqual({ name: 'Winter break', start: '2026-12-21', end: '2027-01-01' });
+  });
+  it('Moreno Valley has no school file: no section', () => {
+    expect(schoolBreaks({ holidays: schoolHolidaysFor('moreno_valley_ca'), calendar: schoolCalendarFor('moreno_valley_ca'), districts: schoolDistrictsFor('moreno_valley_ca') }, TODAY, lastIso, { holidays: null, calendar: null })).toEqual([]);
+  });
+});
+
+describe('formatting and meta', () => {
+  it('row dates and ranges per locale', () => {
+    expect(rowDate('2026-12-25', 'en-US')).toBe('Fri, Dec 25');
+    expect(rowDate('2026-12-25', 'en-GB')).toBe('Fri 25 Dec');
+    expect(rangeLabel('2026-12-21', '2027-01-04', 'en-GB')).toBe('21 Dec – 4 Jan 2027');
+    expect(rangeLabel('2027-01-18', '2027-01-18', 'en-US')).toBe('Jan 18, 2027');
+  });
+  it('title and H1 from the country profile, years rolling', () => {
+    const gb = rowsFor('glasgow', 'gb-scotland');
+    const m = publicHolidaysMeta(publicHolidayProfile('gb', 'scotland')!, 'Glasgow', YEARS, nextPublicHoliday(gb, TODAY), 'en-GB');
+    expect(m.title).toBe('Glasgow public holidays 2026 & 2027: bank holidays and closures');
+    expect(m.h1).toBe('Glasgow public holidays 2026 & 2027');
+    expect(m.description).toBe('Scottish bank holidays 2026 and 2027, with what closes or changes in Glasgow. Next: Christmas Day, Friday 25 Dec 2026.');
+    const us = publicHolidaysMeta(publicHolidayProfile('us')!, 'Broomfield', yearsShown('2027-01-02'), null, 'en-US');
+    expect(us.title).toBe('Broomfield public holidays & closures 2027 and 2028');
+  });
+  it('the page has no town or country branch and keeps holiday pages indexable', () => {
+    const page = readFileSync(new URL('../pages/holidays.astro', import.meta.url), 'utf8');
+    expect(page).not.toMatch(/\b(townId|country)\s*(===|!==)/);
+    expect(page).not.toMatch(/noindex\s*=/);
+  });
+});

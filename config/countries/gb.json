@@ -18,6 +18,7 @@
   "regionKind": "nation",
   "regionRequired": false,
   "holidays": ["new_year_day", "valentines", "easter", "bonfire_night", "halloween", "christmas"],
+  "publicHolidays": null,
   "weather": {
     "authority": { "name": "Met Office", "url": "https://www.metoffice.gov.uk/weather/forecast" },
     "officialLink": { "note": "Flood warnings", "label": "SEPA Floodline", "url": "https://floodline.sepa.org.uk/live-flood-information/" }
@@ -31,6 +32,7 @@
     "scotland": {
       "label": "Scotland",
       "holidays": ["second_january", "burns_night", "st_andrews_day", "hogmanay"],
+      "publicHolidays": { "dataset": "gb-scotland", "tableLabel": "Scottish bank holidays", "title": "{city} public holidays {y1} & {y2}: bank holidays and closures", "h1": "{city} public holidays {y1} & {y2}" },
       "sources": { "police": "police-scotland", "planning": "scottish-planning-portal", "property": "registers-of-scotland", "foodHygiene": "fhis", "floodWarnings": "sepa", "traffic": "traffic-scotland" }
     },
     "england": {
