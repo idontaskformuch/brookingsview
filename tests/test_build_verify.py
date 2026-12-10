@@ -84,7 +84,8 @@ def test_a_red_verifier_that_names_nothing_is_unknown_not_empty(tmp_path):
 
 
 # SPEC Fas 5 2a (Broomfield, owner 3 dec (6)) and 2e (the other towns, owner 10 dec): the scrape path builds through build_verify.sh.
-SCRAPES = {"broomfield-scrape.yml": "broomfield_co", "scrape.yml": "brookings_sd", "moval-scrape.yml": "moreno_valley_ca"}
+SCRAPES = {"broomfield-scrape.yml": "broomfield_co", "scrape.yml": "brookings_sd", "moval-scrape.yml": "moreno_valley_ca",
+           "glasgow-scrape.yml": "glasgow"}
 
 
 @pytest.mark.parametrize("wf,town", SCRAPES.items())

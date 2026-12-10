@@ -7,7 +7,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-WORKFLOWS = ["broomfield-scrape.yml", "broomfield-deploy.yml", "scrape.yml", "deploy.yml", "moval-scrape.yml", "moval-deploy.yml"]
+WORKFLOWS = ["broomfield-scrape.yml", "broomfield-deploy.yml", "scrape.yml", "deploy.yml", "moval-scrape.yml", "moval-deploy.yml",
+             "glasgow-scrape.yml", "glasgow-deploy.yml"]
 MAIN_ONLY = "github.ref == 'refs/heads/main'"
 
 
