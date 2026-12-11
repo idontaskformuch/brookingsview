@@ -5,7 +5,7 @@
  *  Question it answers for a resident: what is closed, what changed, what runs as usual on <holiday>, and what is not
  *  confirmed yet. Layout: .claude/standards.md "Helgsidor". */
 import {
-  eventWhenWhere, formatIsoDate, isEventPast, lastChecked, listWords, regularHours,
+  DAY_NOT_CONFIRMED, eventWhenWhere, formatIsoDate, isEventPast, lastChecked, listWords, regularHours,
   type CheckAt, type ConfirmedFact, type GridArea, type HolidayChange, type HolidayEvent, type HolidayFact, type HolidayLocale, type HolidayPageData, type LastYear, type Source,
 } from './holiday-page';
 import { formatDayLong, formatDayShort, occurrenceDay, weekdayLong } from './holiday-calendar';
@@ -196,7 +196,9 @@ export function timelessGroups(page: HolidayPageData): GroupView[] {
  *  More than GRID_GROUP_AFTER places -> grouped City services / Recreation / Food & help. One "Checked" date for the
  *  grid: the newest row check, not a span. Null when no row has `days`. */
 export const GRID_GROUP_AFTER = 6;
-export type GridCellKind = 'closed' | 'hours' | 'usual';
+/** 'unconfirmed': a day the row's source does not cover (`days` value DAY_NOT_CONFIRMED), never shown as usual hours (owner
+ *  2026-12-11: the library's Jan 1, outside the owner's December paste). */
+export type GridCellKind = 'closed' | 'hours' | 'usual' | 'unconfirmed';
 /** `short`: the phone label (<40rem), where four day columns leave no room for "Usual hours" on one line (owner 2026-11-20).
  *  A transit row (section 'transit', set in the data, never read from the name) says "Regular schedule" / "Regular" instead. */
 export interface GridCell { kind: GridCellKind; text: string; short?: string }
@@ -216,6 +218,7 @@ export interface ClosureGridView {
 export const GRID_COMPACT_AFTER = 4;
 export const GRID_LEGEND = 'Usual = no change announced by the source.';
 const USUAL_CELL: GridCell = { kind: 'usual', text: 'Usual hours', short: 'Usual' };
+const NOT_CONFIRMED_CELL: GridCell = { kind: 'unconfirmed', text: 'Not confirmed' };
 const REGULAR_CELL: GridCell = { kind: 'usual', text: 'Regular schedule', short: 'Regular' };
 export const GRID_AREA_HEADING: Record<GridArea, string> = { city: 'City services', rec: 'Recreation', help: 'Food & help' };
 const GRID_AREA_ORDER: GridArea[] = ['city', 'rec', 'help'];
@@ -323,7 +326,7 @@ export function closureGrid(page: HolidayPageData): ClosureGridView | null {
   const facts = page.facts.filter((f): f is ConfirmedFact & { days: Record<string, string> } => f.status === 'confirmed' && !!f.days);
   return gridFromRows(page, facts.map((f) => ({
     fact: f,
-    cells: Object.fromEntries(Object.entries(f.days).map(([iso, v]): [string, GridCell] => [iso, v === 'closed' ? { kind: 'closed', text: 'Closed' } : hoursCell(v)])),
+    cells: Object.fromEntries(Object.entries(f.days).map(([iso, v]): [string, GridCell] => [iso, v === 'closed' ? { kind: 'closed', text: 'Closed' } : v === DAY_NOT_CONFIRMED ? { ...NOT_CONFIRMED_CELL } : hoursCell(v)])),
   })));
 }
 

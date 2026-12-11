@@ -46,7 +46,11 @@ export function sectionMetaWord(section: HolidaySection, locale: HolidayLocale):
   return LOCALE_META_WORD[locale]?.[section] ?? SECTION_META_WORD[section];
 }
 
-export interface Source { name: string; url: string }
+/** A row built on the owner's own paste of a page we may not fetch (owner 2026-12-11): the day it was pasted and the file under
+ *  .claude/evidence/ that holds it verbatim. Only such a row may name an OWNER_PASTE_HOSTS host as its source (isAllowedSource). */
+export interface OwnerPaste { pastedOn: string; evidence: string }
+
+export interface Source { name: string; url: string; ownerPaste?: OwnerPaste }
 
 /** Where a reader can find the answer once it is published: a link, a phone number, or both. */
 export type CheckAt =
@@ -115,6 +119,10 @@ export interface ConfirmedFact extends FactBase {
 }
 
 export type GridArea = 'city' | 'rec' | 'help';
+
+/** The `days` value for a day the row's source does not cover: the grid and the matrix say "Not confirmed", never "Usual hours"
+ *  or "Normal" (owner 2026-12-11: the library's Jan 1, outside the owner's December paste). */
+export const DAY_NOT_CONFIRMED = 'not confirmed';
 
 /** Not confirmed for this year. `source` is the page that was read (and said nothing, or not enough). */
 export type UnconfirmedFact = FactBase & {
@@ -266,6 +274,19 @@ export function isBlockedHost(url: string): boolean {
   } catch {
     return false;
   }
+}
+
+/** Blocked hosts a row may still name as its source when the row is built on the owner's own paste (owner 2026-12-11: the
+ *  Broomfield library calendar). Never fetched: scrapers, fetchers and configs pointing at them still fail their guards. */
+export const OWNER_PASTE_HOSTS = ['compass.broomfield.org'];
+
+/** A row's source: any host that is not blocked, or an OWNER_PASTE_HOSTS host on a row with an `ownerPaste` (ISO date, evidence
+ *  file under .claude/evidence/). A check pointer (`checkAt`) is never covered: it stays isBlockedHost-free. */
+export function isAllowedSource(source: Source): boolean {
+  if (!isBlockedHost(source.url)) return true;
+  const p = source.ownerPaste;
+  if (!p || !OWNER_PASTE_HOSTS.includes(new URL(source.url).hostname)) return false;
+  return /^\d{4}-\d{2}-\d{2}$/.test(p.pastedOn) && /^\.claude\/evidence\/[^.][^\s]*\.\w+$/.test(p.evidence);
 }
 
 /** A page exists for a town only with at least one confirmed row (a fact or an event) from an official source. */

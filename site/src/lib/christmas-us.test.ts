@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { buildHolidayEventsJsonLd, buildHolidayMeta, isBlockedHost, withFacilityAddresses, type HolidayPageData } from './holiday-page';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { buildHolidayEventsJsonLd, buildHolidayMeta, DAY_NOT_CONFIRMED, isAllowedSource, isBlockedHost, withFacilityAddresses, type HolidayPageData } from './holiday-page';
 import { facilityAddressResolver, type Facility } from './db';
 import brookingsFacilities from '../../../data/facilities/brookings_sd.json';
 import { pageWindow, resolvePageState } from './holiday-calendar';
@@ -114,18 +116,56 @@ describe('Brookings Festival of Lights (downtownbrookings.com read 2026-11-18, o
 });
 
 describe('Broomfield', () => {
-  it('the city closing stays unconfirmed (compass is blocked) and holds the count; no blocked host as source or pointer', () => {
+  it('the city closing stays unconfirmed and holds the count; a blocked host only as source of an owner-paste row, never a pointer', () => {
     const p = page('broomfield_co');
     const city = fact(p, 'City and County closed for the holiday (dates pending)');
     expect(city.status).toBe('unconfirmed');
     expect(city.holdsCount).toBe(true);
     for (const f of p.facts) {
-      expect(isBlockedHost(f.source.url), f.label).toBe(false);
+      expect(isAllowedSource(f.source), f.label).toBe(true);
+      if (isBlockedHost(f.source.url)) expect(f.source.ownerPaste, f.label).toBeDefined();
       if (f.status === 'unconfirmed' && f.checkAt?.url) expect(isBlockedHost(f.checkAt.url), f.label).toBe(false);
+      if (f.status === 'unconfirmed' && f.lastYear) expect(isBlockedHost(f.lastYear.source.url), f.label).toBe(false);
     }
+    for (const e of p.events) expect(isBlockedHost(e.source.url), e.name).toBe(false);
     expect(p.events.filter((e) => !(e.status === 'confirmed' && e.nearby)).map((e) => e.name)).toEqual(['Holiday Tree Lighting Ceremony', 'Le Ugly Sweater Run à LaBelle French Bakery', '1940s Winter Ball with the Glenn Miller Orchestra']);
     // compass.broomfield.org entries (symphony, community players) are not rows: robots.txt disallows us.
     expect(p.events.some((e) => /symphony|players/i.test(e.name))).toBe(false);
+  });
+
+  it('library: confirmed Dec 24/25 closed and 5 p.m. Dec 31 from the owner paste, Compass as source; Jan 1 unconfirmed (owner 11 dec p1)', () => {
+    const p = page('broomfield_co');
+    const lib = fact(p, 'Broomfield Library');
+    expect(lib.status).toBe('confirmed');
+    if (lib.status !== 'confirmed') return;
+    expect(lib.checkedOn).toBe('2026-12-11');
+    expect(lib.closedOn).toEqual(['2026-12-24', '2026-12-25']);
+    expect(lib.days).toEqual({ '2026-12-24': 'closed', '2026-12-25': 'closed', '2026-12-31': 'closes 5 p.m.', '2027-01-01': DAY_NOT_CONFIRMED });
+    expect(new URL(lib.source.url).hostname).toBe('compass.broomfield.org');
+    expect(lib.source.name).toMatch(/Library/);
+    expect(lib.source.ownerPaste?.pastedOn).toBe('2026-12-11');
+    // The evidence file lives in the notes repo (.claude/, not checked out in CI): checked where it is present.
+    const repo = resolve(__dirname, '../../..');
+    if (existsSync(resolve(repo, '.claude/evidence'))) {
+      const paste = readFileSync(resolve(repo, lib.source.ownerPaste!.evidence), 'utf-8');
+      for (const line of ['Thursday, December 24, 2026', 'Friday, December 25, 2026', 'Thursday, December 31, 2026', '5 p.m. Closure']) {
+        expect(paste).toContain(line);
+      }
+    }
+    const jan1 = fact(p, "Broomfield Library on New Year's Day");
+    expect(jan1.status).toBe('unconfirmed');
+    expect(isBlockedHost(jan1.source.url)).toBe(false);
+  });
+
+  it('a Compass source without the owner paste (or a paste on another blocked host) is refused', () => {
+    // The real library row; only the field named in each case is changed.
+    const lib = fact(page('broomfield_co'), 'Broomfield Library');
+    const { ownerPaste, ...noPaste } = lib.source;
+    expect(isAllowedSource(lib.source)).toBe(true);
+    expect(isAllowedSource(noPaste)).toBe(false);
+    expect(isAllowedSource({ ...lib.source, url: 'https://seinglasgow.org.uk/events' })).toBe(false);
+    expect(isAllowedSource({ ...lib.source, ownerPaste: { ...ownerPaste!, evidence: 'scratch_tmp/paste.md' } })).toBe(false);
+    expect(isAllowedSource({ ...lib.source, ownerPaste: { ...ownerPaste!, pastedOn: '11 dec' } })).toBe(false);
   });
 });
 

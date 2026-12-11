@@ -5,9 +5,10 @@
  *  Sources: the owner's hand reads 2026-11-18 (cityofbrookings-sd.gov /89 and /265; both refuse us in strict robots mode),
  *  rows already in the database (sdsu_events, the Brookings library and Moreno Valley library calendars), and pages read
  *  2026-11-14 (riversidetransit.com, moreno-valley.ca.us, broomfieldfish.org). compass.broomfield.org disallows us in
- *  robots.txt (checked again 2026-11-18), so its "Closing" entries stay unconfirmed. Rereads ~Dec 1 (owner B5):
+ *  robots.txt (checked again 2026-11-18) and is never fetched; its library closings come from the owner's paste of
+ *  2026-12-11 (OWNER_PASTE_HOSTS). Rereads ~Dec 1 (owner B5):
  *  brookingslibrary.org/calendar.php, moval.gov/mv-library, rtd-denver.com. */
-import type { HolidayEvent, HolidayFact, HolidayPageData, Source } from '../../lib/holiday-page';
+import { DAY_NOT_CONFIRMED, type HolidayEvent, type HolidayFact, type HolidayPageData, type Source } from '../../lib/holiday-page';
 import { upcomingHolidayShifts } from '../../lib/trash-schedule';
 import { TOWN_REGISTRY } from '../../lib/town-registry.mjs';
 import { haversineMiles } from '../../lib/town-boundary';
@@ -368,8 +369,14 @@ const BF_TREES: Source = { name: 'City and County of Broomfield: Holiday Tree Re
 const BF_WASTE: Source = { name: 'City and County of Broomfield: Residential Waste Services', url: 'https://www.broomfield.org/3980/Residential-Waste-Services-in-Broomfield' };
 const BF_READ_1211 = '2026-12-11';
 // The library calendar (compass.broomfield.org) disallows us in robots.txt and is a blocked source host; never fetched. The owner
-// pasted its December 2026 listing on 2026-12-11 (owner-paste-library-calendar-dec-2026.md); not used until the owner decides.
+// pasted its December 2026 listing on 2026-12-11; owner 2026-12-11 (p1): rows built on that paste may name Compass as source
+// (OWNER_PASTE_HOSTS, isAllowedSource). The paste covers Dec 1-31 only, so Jan 1 stays unconfirmed.
 const BF_LIBRARY: Source = { name: 'City and County of Broomfield: Library', url: 'https://www.broomfield.org/276/Library-Home' };
+const BF_LIBRARY_CALENDAR: Source = {
+  name: 'Mamie Doud Eisenhower Public Library: library calendar',
+  url: 'https://compass.broomfield.org/events',
+  ownerPaste: { pastedOn: '2026-12-11', evidence: '.claude/evidence/broomfield-closures-2026-12-11/owner-paste-library-calendar-dec-2026.md' },
+};
 const BF_LIBRARY_PHONE = '720-887-2300';
 // School districts (owner 2026-12-05 p2d), read 2026-12-05, evidence .claude/evidence/broomfield-school-calendars-2026-12-05/:
 // BVSD's own 2026-27 calendar on bvsd.org/calendar (robots ok, Crawl-delay 5); St. Vrain's 2026-27 calendar PDF as revised
@@ -412,10 +419,21 @@ const BROOMFIELD_FACTS: HolidayFact[] = [
     area: 'rec', source: BF_REC_HOURS, checkedOn: BF_READ_1211,
   },
   {
-    // Unconfirmed although the owner pasted the calendar: compass.broomfield.org is in BLOCKED_SOURCE_HOSTS (never a source or
-    // pointer), and /276 lists only standing hours. Waiting for the owner's decision (11 dec). /276 read 2026-12-11: "Monday -
+    // Owner paste of the library calendar 2026-12-11 (BF_LIBRARY_CALENDAR), library rows verbatim: "Thursday, December 24, 2026
+    // CLOSING Christmas Eve All Day", "Friday, December 25, 2026 CLOSING Christmas Day All Day", "Thursday, December 31, 2026
+    // CLOSING 5 p.m. Closure 5:00pm–9:00pm". Confirmed by the owner (11 dec p1).
+    section: 'closures', status: 'confirmed', change: 'closed', label: 'Broomfield Library',
+    value: 'Closed Thu Dec 24 and Fri Dec 25; closes at 5 p.m. Thu Dec 31; Fri Jan 1 not confirmed',
+    closedOn: ['2026-12-24', '2026-12-25'],
+    // Jan 1 is outside the paste: DAY_NOT_CONFIRMED, so neither the grid nor the matrix says usual hours that day.
+    days: { '2026-12-24': 'closed', '2026-12-25': 'closed', '2026-12-31': 'closes 5 p.m.', '2027-01-01': DAY_NOT_CONFIRMED },
+    dayNote: `Mamie Doud Eisenhower Public Library. ${BF_LIBRARY_PHONE}.`,
+    area: 'city', source: BF_LIBRARY_CALENDAR, checkedOn: BF_READ_1211,
+  },
+  {
+    // Jan 1 is outside the owner's paste (Dec 1-31) and /276 lists only standing hours. /276 read 2026-12-11: "Monday -
     // Thursday 9 a.m.-9 p.m.", "Friday and Saturday 9 a.m.-5 p.m.", "Sunday 1-5 p.m.".
-    section: 'closures', status: 'unconfirmed', label: 'Broomfield Library over the holidays', meta: 'Library',
+    section: 'closures', status: 'unconfirmed', label: "Broomfield Library on New Year's Day", meta: 'Library',
     usual: 'Mon–Thu 9 a.m.–9 p.m., Fri–Sat 9 a.m.–5 p.m., Sun 1–5 p.m.',
     source: BF_LIBRARY, checkedOn: BF_READ_1211,
     checkAt: { label: 'Mamie Doud Eisenhower Public Library', url: BF_LIBRARY.url, phone: BF_LIBRARY_PHONE },

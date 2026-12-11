@@ -103,7 +103,7 @@ export function adventStrip(page: HolidayPageData, events: ConfirmedEvent[], gri
   return tiles.filter((t) => t.events > 0).length < MIN_STRIP_EVENT_DAYS ? null : tiles;
 }
 
-export type MatrixKind = 'closed' | 'hours' | 'normal';
+export type MatrixKind = 'closed' | 'hours' | 'normal' | 'unconfirmed';
 /** `note`: the number of the footnote under the matrix that holds the source's full text (a cell longer than MAX_CELL). */
 export interface MatrixCell { kind: MatrixKind; text: string; note?: number }
 export interface MatrixView {
@@ -118,7 +118,7 @@ export interface MatrixView {
  *  goes to a numbered footnote under the matrix (owner 2026-11-26 (6); ScotRail's "Last trains leave earlier than normal"). */
 export const MAX_CELL = 15;
 /** The cell word in place of a too-long text: no wording of our own beyond the kind of change. */
-const CELL_FALLBACK: Record<Exclude<MatrixKind, 'normal'>, string> = { closed: 'Closed', hours: 'Changed' };
+const CELL_FALLBACK: Record<Exclude<MatrixKind, 'normal'>, string> = { closed: 'Closed', hours: 'Changed', unconfirmed: 'Not confirmed' };
 /** Changed hours whose text says outright that something ends or closes earlier (owner 2026-11-26 (7)): "Early finish". "Changed"
  *  stays the word when the direction is not stated. */
 const EARLY = /\b(earlier|early)\b/i;
@@ -154,6 +154,7 @@ export function holidayMatrix(page: HolidayPageData, grid: ClosureGridView | nul
         const i = grid.days.findIndex((d) => d.iso === iso);
         const c = i < 0 ? null : r.cells[i];
         if (!c || c.kind === 'usual') return { kind: 'normal', text: 'Normal' };
+        if (c.kind === 'unconfirmed') return { kind: 'unconfirmed', text: c.text };
         return c.kind === 'closed' ? { kind: 'closed', text: c.text } : { kind: 'hours', text: c.short ?? c.text };
       }),
   })));
