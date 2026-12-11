@@ -33,10 +33,11 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const MIN_WINDOW_MS = 6 * 60 * 60 * 1000;
 /** Leaf windows per query, a backstop against a runaway split: 32 windows x 5 pages = 160 calls at most. */
 const MAX_WINDOWS = 32;
-/** HTTP 429 (owner 2026-12-11, after A2): up to 4 retries, 1 s, 2 s, 4 s, 8 s, each +-30 % random jitter, or the response's own
- *  Retry-After when it has one (capped at RETRY_AFTER_MAX_MS). A request still at 429 after that fails the build (TicketmasterRateLimited),
- *  so a partial event list is never deployed and the previous deploy stays live. */
-export const RETRY_429_MAX = 4;
+/** HTTP 429, 5xx and network errors (owner 2026-12-11, after A2): up to 4 retries, 1 s, 2 s, 4 s, 8 s, each +-30 % random jitter, or
+ *  the response's own Retry-After when it has one (capped at RETRY_AFTER_MAX_MS). After the last retry: a 429 fails the build
+ *  (TicketmasterRateLimited: a partial list is never deployed, the previous deploy stays live); a 5xx or network error logs an ::error::
+ *  with the window's date range and the build goes on as before (a visible gap). 401/403 and the daily limit are never retried. */
+export const RETRY_MAX = 4;
 const RETRY_429_BASE_MS = 1000;
 const RETRY_429_JITTER = 0.3;
 const RETRY_AFTER_MAX_MS = 60_000;
@@ -53,7 +54,7 @@ export function retryDelayMs(attempt: number, retryAfter: string | null | undefi
   return Math.round(nominal * (1 + RETRY_429_JITTER * (2 * rand - 1)));
 }
 
-/** Thrown out of fetchTicketmasterEvents() (and so out of `astro build`) when a request is still rate-limited after RETRY_429_MAX retries. */
+/** Thrown out of fetchTicketmasterEvents() (and so out of `astro build`) when a request is still rate-limited after RETRY_MAX retries. */
 export class TicketmasterRateLimited extends Error {}
 
 /** One query's reach (multi-authority A1; windows, horizon and calls A2): unique raw events received, the API's own total (the sum of
@@ -517,7 +518,7 @@ export function normalizeTicketmasterEvent(raw: RawTicketmasterEvent): Ticketmas
  * there. The original What's On spec's own intent was a regional radius,
  * not a city-limits match.
  *
- * Throws only TicketmasterRateLimited (a 429 that outlasts RETRY_429_MAX
+ * Throws only TicketmasterRateLimited (a 429 that outlasts RETRY_MAX
  * retries, owner 2026-12-11: fail the build, keep the previous deploy).
  * Every other failure mode (missing/invalid key, 5xx,
  * network error) logs and resolves to `[]`, per this phase's own
@@ -581,19 +582,40 @@ export async function fetchTicketmasterEvents(
     url.searchParams.set('endDateTime', discoveryDateTime(to));
     const where = `${geoLabel}, window ${from ? discoveryDateTime(from) : 'now'}..${discoveryDateTime(to)}, page ${page}`;
 
-    let res = await discoveryFetch(url.toString());
+    // What is missing if this request finally fails: this window's remaining pages and every later window (they are not asked).
+    const gap = `events from ${from ? discoveryDateTime(from) : 'now'} to ${discoveryDateTime(horizonEnd)} may be missing`;
 
-    // 429 (rate limit) only: a collision with ANOTHER town's overlapping build can burst past Discovery API's 2 req/sec ceiling (the
-    // 2026-09-08 incident). Up to RETRY_429_MAX retries with exponential backoff + jitter or Retry-After (owner 2026-12-11; one fixed
-    // retry before). Each wait and each retry is its own ::warning:: line, so the failure mode is never silent. Still 429 after the
-    // last retry: the build fails (below), it never deploys what the earlier windows returned.
-    for (let attempt = 1; res.status === 429 && attempt <= RETRY_429_MAX; attempt++) {
-      const retryAfter = res.headers?.get?.('retry-after') ?? null;
-      const wait = retryDelayMs(attempt, retryAfter, Math.random(), Date.now(), retryBaseMs);
-      console.warn(`::warning::[ticketmaster] Discovery API rate-limited (HTTP 429) for ${where} -- retry ${attempt} of ${RETRY_429_MAX} in ${wait} ms${retryAfter ? ` (Retry-After: ${retryAfter})` : ''}.`);
+    // 429 (a collision with ANOTHER town's overlapping build can burst past the 2 req/sec ceiling, the 2026-09-08 incident), 5xx and
+    // network errors: up to RETRY_MAX retries with exponential backoff + jitter or Retry-After (owner 2026-12-11; one fixed retry for 429
+    // only before, none for the others). Each retry is its own ::warning:: line, so the failure mode is never silent. The daily limit
+    // (TicketmasterQuotaStop) is thrown straight through: it made no request, a retry would not help.
+    let res: Response | null = null;
+    let networkError: unknown = null;
+    for (let attempt = 0; ; attempt++) {
+      try {
+        res = await discoveryFetch(url.toString());
+        networkError = null;
+      } catch (err) {
+        if (err instanceof TicketmasterQuotaStop) throw err;
+        res = null;
+        networkError = err;
+      }
+      const failure = networkError !== null
+        ? `network error (${networkError instanceof Error ? networkError.message : String(networkError)})`
+        : res!.status === 429 ? 'rate-limited (HTTP 429)' : res!.status >= 500 ? `server error (HTTP ${res!.status})` : null;
+      if (failure === null || attempt >= RETRY_MAX) break;
+      const retryAfter = res?.headers?.get?.('retry-after') ?? null;
+      const wait = retryDelayMs(attempt + 1, retryAfter, Math.random(), Date.now(), retryBaseMs);
+      console.warn(`::warning::[ticketmaster] Discovery API ${failure} for ${where} -- retry ${attempt + 1} of ${RETRY_MAX} in ${wait} ms${retryAfter ? ` (Retry-After: ${retryAfter})` : ''}.`);
       await sleep(wait);
-      res = await discoveryFetch(url.toString());
     }
+
+    if (networkError !== null) {
+      // As before the retries: the whole query returns no events (outer catch), the build goes on. Now an ::error:: with the range.
+      console.error(`::error::[ticketmaster] Discovery API network error for ${where} after ${RETRY_MAX} retries -- ${gap}; this query returns no events, the build continues. ${networkError instanceof Error ? networkError.message : String(networkError)}`);
+      throw networkError;
+    }
+    res = res!;
 
     if (!res.ok) {
       // A real try/catch, not `.catch()` chained onto the call -- if
@@ -616,9 +638,12 @@ export async function fetchTicketmasterEvents(
         // arrived at all.
         console.warn(`::warning::[ticketmaster] Discovery API auth error (HTTP ${res.status}) for ${where} -- the key was sent but rejected. Check that TICKETMASTER_API_KEY is set correctly and hasn't been revoked or rotated. ${bodySnippet}`);
       } else if (res.status === 429) {
-        const msg = `[ticketmaster] Discovery API still rate-limited (HTTP 429) for ${where} after ${RETRY_429_MAX} retries -- failing the build so a partial event list (${byId.size} event(s) from earlier pages) is not deployed; the previous deploy stays live. ${bodySnippet}`;
+        const msg = `[ticketmaster] Discovery API still rate-limited (HTTP 429) for ${where} after ${RETRY_MAX} retries -- failing the build so a partial event list (${byId.size} event(s) from earlier pages) is not deployed; the previous deploy stays live. ${bodySnippet}`;
         console.error(`::error::${msg}`);
         throw new TicketmasterRateLimited(msg);
+      } else if (res.status >= 500) {
+        // As before the retries: stop, keep what earlier pages returned, the build goes on. Now an ::error:: with the range.
+        console.error(`::error::[ticketmaster] Discovery API server error (HTTP ${res.status}) for ${where} after ${RETRY_MAX} retries -- ${gap}; keeping ${byId.size} event(s) from earlier pages, the build continues. ${bodySnippet}`);
       } else {
         console.warn(`::warning::[ticketmaster] Discovery API returned HTTP ${res.status} for ${where} -- stopping, returning what was fetched so far (${byId.size} event(s) from earlier pages). ${bodySnippet}`);
       }
