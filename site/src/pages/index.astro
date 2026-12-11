@@ -41,7 +41,6 @@ import { homeBlocks, type DayRow } from '../lib/event-day-view';
 import { loadUpcomingMeetings } from '../lib/meetings-data';
 import { siteConfig } from '../lib/site-config';
 import { isSectionBuilt, linksToBuiltSection } from '../lib/sections';
-import { isWordCut, metaDescription } from '../lib/meta-description';
 import { placeAbbr, countryProfile } from '../lib/country-profile';
 import { getHelpEntries, helpPageIsBuilt, resolveThisWeekImage } from '../lib/db';
 import { helpHolidayLines } from '../lib/help-view';
@@ -272,7 +271,7 @@ const statusItems: { label: string; text: string; href: string }[] = [
 //         has no internal search.
 ---
 
-<BaseLayout title={`${siteConfig.siteName} — what's happening in ${placeAbbr(siteConfig)}`} wide description={isWordCut(frontPage.meta_description) ? metaDescription('home', siteConfig) : frontPage.meta_description}>
+<BaseLayout title={`${siteConfig.siteName} — what's happening in ${placeAbbr(siteConfig)}`} wide description={siteConfig.description}>
   {leadPhoto && (
     <link slot="head" rel="preload" as="image" href={leadPhoto.src} imagesrcset={leadPhoto.srcset} imagesizes={leadPhoto.srcset ? CITY_PHOTO_SIZES.lead : undefined} fetchpriority="high" />
   )}

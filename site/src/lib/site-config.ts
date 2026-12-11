@@ -140,7 +140,8 @@ export interface SiteConfig {
    *  available from the city's published records yet" (a structural gap),
    *  not "not published yet" (which implies it's merely a matter of time). */
   meetingDecisionsTracked: boolean;
-  /** Meta description-standard */
+  /** Meta description-standard, and the front page's fixed meta and og:description: one plain sentence on what the site offers
+   *  (owner 11 dec; before that the front page used the day's lead item). */
   description: string;
   removalEmail: string;
   /** Verified local movie theaters, for Reviews' "showing locally" anchor
@@ -533,7 +534,7 @@ const CITIES: Record<string, SiteConfig> = {
     meetingsHaveTime: false,
     meetingDecisionsTracked: true,
     description:
-      'Meetings, events, Jackrabbits games, weather and market prices in Brookings, South Dakota. Updated twice a day.',
+      'Meetings, events, Jackrabbits games, weather and market prices in Brookings, South Dakota, updated twice a day.',
     removalEmail: 'hello@brookingsview.com',
     noTrafficSourceNote:
       "checked SD511.org and South Dakota DOT's GIS server directly -- neither exposes an open incident API at this time",
@@ -670,7 +671,7 @@ const CITIES: Record<string, SiteConfig> = {
     // field's own doc comment.
     meetingDecisionsTracked: false,
     description:
-      'City council decisions, events, weather and local happenings in Moreno Valley, California. Updated twice a day.',
+      'City council decisions, events, weather and local happenings in Moreno Valley, California, updated twice a day.',
     removalEmail: 'hello@morenovalleyview.com',
     trafficSource: {
       name: 'Caltrans QuickMap',
@@ -806,7 +807,7 @@ const CITIES: Record<string, SiteConfig> = {
     meetingsHaveTime: true,
     meetingDecisionsTracked: true,
     description:
-      'City Council decisions, events, weather and local happenings in Broomfield, Colorado. Updated twice a day.',
+      'City Council decisions, events, weather and local happenings in Broomfield, Colorado, updated twice a day.',
     removalEmail: 'hello@broomfieldview.com',
     trafficSource: {
       name: 'CDOT / COtrip',
@@ -887,7 +888,7 @@ const CITIES: Record<string, SiteConfig> = {
     brandTail: 'Loop',
     meetingsHaveTime: true,
     meetingDecisionsTracked: false,
-    description: 'Council decisions, events and local happenings in Glasgow, Scotland.',
+    description: 'Council decisions, events and local happenings in Glasgow, Scotland, updated twice a day.',
     removalEmail: 'hello@glasgowloop.co.uk',
   },
 };
