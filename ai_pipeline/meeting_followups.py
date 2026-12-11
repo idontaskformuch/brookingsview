@@ -46,6 +46,7 @@ from psycopg.rows import dict_row
 
 from ai_pipeline import api_usage, guardrails
 from ai_pipeline.generator_switch import generator_enabled
+from scrapers.meeting_sources import meetings_have_time
 from validation import pre_publish_check
 from ai_pipeline.format_prompt import (
     GenerationUnavailable, build_system_prompt, _spent_this_month, _record_spend,
@@ -213,7 +214,7 @@ def main() -> int:
             # for the full explanation). Convert first when this town's
             # source has a real time.
             dt = m["meeting_date"]
-            if dt is not None and cfg.get("data_sources", {}).get("city_meetings", {}).get("meetings_have_time", False):
+            if dt is not None and meetings_have_time(cfg):
                 dt = dt.astimezone(ZoneInfo(cfg["timezone"]))
             label = f"{month_name[dt.month]} {dt.day}, {dt.year}" if dt else "recently"
             minutes_text = m["raw_data"]["minutes_text"]

@@ -76,6 +76,7 @@ from ai_pipeline import guardrails, meta_only, sport_event_overlap, structured_m
 from ai_pipeline.format_prompt import FormatResult, format_record, TEMPLATERS
 from scrapers.llm_gate import LlmGate
 from scrapers.alerts import send_alert
+from scrapers.meeting_sources import meetings_have_time
 from ai_pipeline.venue_registry import close_resolved_queue_rows, is_virtual, load_registry, normalize_venue, queue_for_review, resolve_venue
 from db.db import content_hash
 
@@ -315,8 +316,8 @@ def slug_date(value, cfg: dict | None = None) -> str | None:
             return None
     if not isinstance(dt, datetime):
         return None
-    meetings_have_time = (cfg or {}).get("data_sources", {}).get("city_meetings", {}).get("meetings_have_time", False)
-    if meetings_have_time:
+    have_time = meetings_have_time(cfg)
+    if have_time:
         tzname = (cfg or {}).get("timezone")
         if tzname:
             dt = dt.astimezone(ZoneInfo(tzname))
@@ -348,8 +349,8 @@ def _meeting_date_title_part(value, cfg: dict | None) -> str | None:
             return dt
     if not isinstance(dt, datetime):
         return str(dt)
-    meetings_have_time = (cfg or {}).get("data_sources", {}).get("city_meetings", {}).get("meetings_have_time", False)
-    if meetings_have_time:
+    have_time = meetings_have_time(cfg)
+    if have_time:
         tzname = (cfg or {}).get("timezone")
         if tzname:
             dt = dt.astimezone(ZoneInfo(tzname))

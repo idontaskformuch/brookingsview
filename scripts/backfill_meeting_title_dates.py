@@ -40,6 +40,7 @@ from zoneinfo import ZoneInfo
 
 from ai_pipeline.publish import _meeting_date_title_part
 from db.db import get_conn
+from scrapers.meeting_sources import meetings_have_time
 
 TOWNS = ("brookings_sd", "moreno_valley_ca", "broomfield_co")
 BACKUP_DIR = Path(__file__).resolve().parent.parent / "backups"
@@ -47,7 +48,7 @@ BACKUP_DIR = Path(__file__).resolve().parent.parent / "backups"
 
 def _followup_label(occurs_at: datetime, cfg: dict) -> str:
     dt = occurs_at
-    if cfg.get("data_sources", {}).get("city_meetings", {}).get("meetings_have_time", False):
+    if meetings_have_time(cfg):
         dt = dt.astimezone(ZoneInfo(cfg["timezone"]))
     return f"{month_name[dt.month]} {dt.day}, {dt.year}"
 

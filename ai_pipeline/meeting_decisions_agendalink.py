@@ -93,6 +93,7 @@ import psycopg
 from db.db import connect as db_connect
 import requests
 from scrapers.user_agent import user_agent
+from scrapers.meeting_sources import council_meetings_cfg
 
 # See module docstring's "Scope" section. 90 days, not 60 -- gives margin
 # over the observed 3-6-week (21-42 day) lag to publishStatus=='minutes'
@@ -274,7 +275,7 @@ def main() -> int:
 
     cfg = json.loads(Path(args.config).read_text(encoding="utf-8"))
     town_id = cfg["town_id"]
-    source_cfg = cfg["data_sources"]["city_meetings"]
+    source_cfg = council_meetings_cfg(cfg)
     base_url = source_cfg.get("base_url", "https://api.agendalink.app").rstrip("/")
 
     database_url = os.environ.get("DATABASE_URL")

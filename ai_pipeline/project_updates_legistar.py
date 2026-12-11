@@ -46,6 +46,7 @@ import requests
 
 from ai_pipeline.project_registry import status_for_outcome
 from scrapers.user_agent import user_agent
+from scrapers.meeting_sources import council_meetings_cfg
 
 WEBAPI = "https://webapi.legistar.com/v1"
 FETCH_DELAY_SECONDS = 0.25
@@ -206,7 +207,7 @@ def main() -> int:
 
     cfg = json.loads(Path(args.config).read_text(encoding="utf-8"))
     town_id = cfg["town_id"]
-    client = cfg["data_sources"]["city_meetings"]["client_id"]
+    client = council_meetings_cfg(cfg)["client_id"]
 
     database_url = os.environ.get("DATABASE_URL")
     if not database_url:

@@ -31,6 +31,7 @@ import json
 
 from ai_pipeline import guardrails
 from ai_pipeline.project_registry import agenda_item_text, text_matches_case_numbers
+from scrapers.meeting_sources import council_meetings_cfg
 
 
 def _source_text_case_numbers(conn, town_id: str, case_numbers: list[str]) -> str:
@@ -58,7 +59,7 @@ def _source_text_legistar(cfg: dict, matter_ids: list[int]) -> str:
         return ""
     from ai_pipeline.project_updates_legistar import fetch_matter  # live network call -- only imported if actually needed
 
-    client = cfg["data_sources"]["city_meetings"]["client_id"]
+    client = council_meetings_cfg(cfg)["client_id"]
     texts = []
     for matter_id in matter_ids:
         matter = fetch_matter(client, matter_id)
