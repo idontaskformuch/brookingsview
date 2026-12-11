@@ -927,6 +927,11 @@
       "born_from": "2026-12-09, found building the /events/free/ Kids & families filter (help-resources Phase 3): brookings_sd story 4431 \"Conducting Family History Interviews\" (Brookings Public Library) matched the US Kids & family keyword rule on \"Family\". Fix: lib/events.ts FAMILY_HISTORY_RE taken out before KIDS_RE. Fixture: site/src/lib/events.test.ts 'a family history talk is not a kids & family event' (fails before the fix).",
       "what": "a genealogy event (\"family history\", \"family tree\") listed or filtered as a Kids & families event"
     },
+    "build.battery-result": {
+      "severity": "soft",
+      "born_from": "2026-12-10: Fas 2 (bc9751be) was reported green from `battery.sh > /dev/null 2>&1; echo \"battery exit $?\"`, whose background-job exit code 0 was the echo's; the battery was red on content-first in all four towns (found 2026-12-11). Fix (owner 2026-12-11): battery.sh removes scratch_tmp/battery/result.txt at start and writes it only when the run ends by itself (status, failed steps, steps run of total, HEAD, time); CLAUDE.md rule 3. Fixture: tests/test_battery_result.py (all 5 fail before the fix; an aborted battery leaves no result.txt).",
+      "what": "a battery reported green without a result.txt saying GRÖNT for the current HEAD, or a result.txt left by an aborted battery"
+    },
     "events.tm-placeholder-and-owner-excludes": {
       "severity": "soft",
       "born_from": "2026-12-10, found building Glasgow /new-year/ (Fas 2): a Ticketmaster listing titled exactly \"Test\" (OVO Hydro, 31 Dec 2026, ticketmaster.co.uk event 360064448B94348A) on /whats-on/ and /new-year/, and King Tut's Golden Ticket (tm:LvZ18QmN5TaNuM3aFzl_h, excluded only on /christmas/) on /new-year/ via the evening layer. Owner 2026-12-11: drop both everywhere. Fix: lib/ticketmaster.ts isPlaceholderTitle + EXCLUDED_TICKETMASTER_IDS in isNonEventListing (fetch layer; the /christmas/ key moved there). Fixture: site/src/lib/ticketmaster.test.ts 'excluded on every page: placeholder \"Test\" listings and King Tut's Golden Ticket' (fails before the fix; 'Test Match' stays).",

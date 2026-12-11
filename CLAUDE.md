@@ -18,6 +18,10 @@
    kör astro check med SITE_CITY satt, kör om ett bygge EN gång vid
    nätverksfel mot databasen (loggas), och skriver ut section-nav-ui-flaken
    (afterAll-timeout, alla tester gröna) som känd flake utan rött.
+   Batteriets resultat läses bara från result.txt eller BATTERI-raden, aldrig från
+   bakgrundsjobbets exitkod. Kontrollera att HEAD i result.txt är aktuell commit innan
+   du rapporterar grönt. Skicka aldrig batteriets utdata till /dev/null.
+   (result.txt ligger i scratch_tmp/battery/; skrivs bara av ett batteri som körts klart.)
 4. Sökning: riktade sökningar (rg med filändelse/mapp). Visa diff eller
    ändrad funktion, aldrig hela filer.
 5. Avslut av delmål (tester gröna): "Uppgift klar. Status sparad i

@@ -111,9 +111,45 @@ TOWNS="brookings_sd moreno_valley_ca broomfield_co glasgow"
 NET_ERR='fetch failed|ECONNRESET|ETIMEDOUT|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|socket hang up|Connection terminated unexpectedly'
 failed=()
 
+# ---- Resultatfilen (ägaren 2026-12-11) ----
+# $LOG/result.txt är det enda beviset på ett körbatteri: status (GRÖNT/RÖTT), fallerade steg, körda steg av totalt, HEAD och
+# tidsstämpel. Övervakaren tar bort den (och stegfilen) innan kroppen startar och skriver den först när kroppen har avslutats av
+# sig själv; ett avbrutet batteri (signal, försvunnen startare) lämnar ingen result.txt. GRÖNT kräver kroppens exit 0, inga
+# fallerade steg OCH alla steg körda. Född ur 10 dec: bc9751be rapporterades grönt från ett bakgrundsjobbs exitkod (ett avslutande
+# echo) medan batteriet var rött. Stegantalen nedan hålls i takt med stegen av tests/test_battery_result.py.
+RESULT="$LOG/result.txt"
+STEPS="$LOG/steps.tsv"
+FIXED_STEPS=5    # pytest, cron-dispatcher, vitest, template-comments, check
+TOWN_STEPS=20    # build + 19 kontroller per stad (snapshot räknas för sig)
+set -- $TOWNS; TOTAL_STEPS=$((FIXED_STEPS + TOWN_STEPS * $#)); [ -n "$DIST_SNAPSHOT" ] && TOTAL_STEPS=$((TOTAL_STEPS + $#)); set --
+TOTAL_STEPS="${BATTERY_TOTAL_STEPS:-$TOTAL_STEPS}"  # bara för testerna (BATTERY_BODY)
+HEAD_AT_START="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || echo okänd)"
+TREE_AT_START="$([ -z "$(git -C "$ROOT" status --porcelain 2>/dev/null)" ] && echo rent || echo smutsigt)"
+
 step() {  # step <namn> <exit>
   echo "$1 $2"
+  printf '%s\t%s\n' "$1" "$2" >> "$STEPS"
   [ "$2" -eq 0 ] || failed+=("$1")
+}
+
+write_result() {  # write_result <kroppens exit>; bara när kroppen avslutats av sig själv
+  local rc="$1" ran=0 bad=() name code status tmp="$RESULT.tmp"
+  if [ -f "$STEPS" ]; then
+    while IFS=$'\t' read -r name code; do
+      ran=$((ran + 1)); [ "$code" = "0" ] || bad+=("$name")
+    done < "$STEPS"
+  fi
+  status=RÖTT
+  [ "$rc" -eq 0 ] && [ ${#bad[@]} -eq 0 ] && [ "$ran" -eq "$TOTAL_STEPS" ] && status=GRÖNT
+  {
+    echo "status: $status"
+    echo "fallerade: ${bad[*]:-inga}"
+    echo "steg: $ran av $TOTAL_STEPS"
+    echo "exit: $rc"
+    echo "head: $HEAD_AT_START"
+    echo "träd vid start: $TREE_AT_START"
+    echo "klar: $(date '+%F %T %z')"
+  } > "$tmp" && mv -f "$tmp" "$RESULT"
 }
 
 # Kroppen: alla steg. Körs i bakgrunden; övervakaren längst ner väntar på den (se "Lås och processträd" ovan).
@@ -198,15 +234,18 @@ for t in $TOWNS; do
 done
 
 echo "battery slut $(date '+%F %T')"
-if [ ${#failed[@]} -eq 0 ]; then echo "BATTERI GRÖNT"; exit 0; fi
-echo "BATTERI RÖTT: ${failed[*]}"
+ran=$(wc -l < "$STEPS" 2>/dev/null || echo 0); ran=$((ran + 0))
+if [ ${#failed[@]} -eq 0 ] && [ "$ran" -eq "$TOTAL_STEPS" ]; then echo "BATTERI GRÖNT ($ran av $TOTAL_STEPS steg)"; exit 0; fi
+[ ${#failed[@]} -eq 0 ] && { echo "BATTERI RÖTT: bara $ran av $TOTAL_STEPS steg kördes"; exit 1; }
+echo "BATTERI RÖTT: ${failed[*]} ($ran av $TOTAL_STEPS steg kördes)"
 exit 1
 }
 
 # Övervakaren: startar kroppen, skriver båda PID:erna i låset och väntar i korta steg så att en signal eller en försvunnen
 # startare hanteras inom en sekund.
+rm -f "$RESULT" "$RESULT.tmp" "$STEPS"
 if [ -n "$BATTERY_BODY" ]; then
-  bash -c "$BATTERY_BODY" &
+  BATTERY_STEPS="$STEPS" bash -c "$BATTERY_BODY" &
 else
   battery_body &
 fi
@@ -219,4 +258,7 @@ while [ -n "$(jobs -rp)" ]; do
   sleep 1
 done
 wait "$BODY_PID"
-exit $?
+BODY_RC=$?
+write_result "$BODY_RC"
+echo "resultat: $RESULT"
+exit "$BODY_RC"
