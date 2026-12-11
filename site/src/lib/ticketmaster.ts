@@ -33,6 +33,28 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const MIN_WINDOW_MS = 6 * 60 * 60 * 1000;
 /** Leaf windows per query, a backstop against a runaway split: 32 windows x 5 pages = 160 calls at most. */
 const MAX_WINDOWS = 32;
+/** HTTP 429 (owner 2026-12-11, after A2): up to 4 retries, 1 s, 2 s, 4 s, 8 s, each +-30 % random jitter, or the response's own
+ *  Retry-After when it has one (capped at RETRY_AFTER_MAX_MS). A request still at 429 after that fails the build (TicketmasterRateLimited),
+ *  so a partial event list is never deployed and the previous deploy stays live. */
+export const RETRY_429_MAX = 4;
+const RETRY_429_BASE_MS = 1000;
+const RETRY_429_JITTER = 0.3;
+const RETRY_AFTER_MAX_MS = 60_000;
+
+/** The wait before 429 retry number `attempt` (1-based): Retry-After (seconds or an HTTP date) when present and parseable, else
+ *  base x 2^(attempt-1) with +-30 % jitter. `rand` is Math.random's range [0, 1). */
+export function retryDelayMs(attempt: number, retryAfter: string | null | undefined, rand: number, nowMs: number, baseMs = RETRY_429_BASE_MS): number {
+  if (retryAfter != null && retryAfter.trim() !== '') {
+    const v = retryAfter.trim();
+    const ms = /^\d+(\.\d+)?$/.test(v) ? Number(v) * 1000 : Date.parse(v) - nowMs;
+    if (Number.isFinite(ms)) return Math.min(Math.max(ms, 0), RETRY_AFTER_MAX_MS);
+  }
+  const nominal = baseMs * 2 ** (attempt - 1);
+  return Math.round(nominal * (1 + RETRY_429_JITTER * (2 * rand - 1)));
+}
+
+/** Thrown out of fetchTicketmasterEvents() (and so out of `astro build`) when a request is still rate-limited after RETRY_429_MAX retries. */
+export class TicketmasterRateLimited extends Error {}
 
 /** One query's reach (multi-authority A1; windows, horizon and calls A2): unique raw events received, the API's own total (the sum of
  *  page.totalElements over the leaf windows; null when no page arrived), the last start date among the raw events, and whether the query
@@ -88,6 +110,7 @@ class TicketmasterQuotaStop extends Error {}
 // `Rate-Limit-Available` response headers (verified live 2026-11-08: 5000 / 4687) count every call made with the key today, by every build and
 // town, so that is the number the daily limit is judged against; processCalls is the backstop when the headers are missing.
 let paceMs = PACING_DELAY_MS;
+let retryBaseMs = RETRY_429_BASE_MS;
 let nextSlotAt = 0;
 let processCalls = 0;
 let accountCallsToday: number | null = null;
@@ -124,9 +147,10 @@ async function discoveryFetch(url: string): Promise<Response> {
   return res;
 }
 
-/** Test-only -- resets the limiter and the counters; `paceMs` 0 keeps the tests fast. */
-export function _resetTicketmasterLimiterForTests(o: { paceMs?: number; processCalls?: number; accountCallsToday?: number | null } = {}): void {
+/** Test-only -- resets the limiter and the counters; `paceMs` 0 and `retryBaseMs` 0 keep the tests fast. */
+export function _resetTicketmasterLimiterForTests(o: { paceMs?: number; retryBaseMs?: number; processCalls?: number; accountCallsToday?: number | null } = {}): void {
   paceMs = o.paceMs ?? PACING_DELAY_MS;
+  retryBaseMs = o.retryBaseMs ?? RETRY_429_BASE_MS;
   nextSlotAt = 0;
   processCalls = o.processCalls ?? 0;
   accountCallsToday = o.accountCallsToday ?? null;
@@ -493,7 +517,9 @@ export function normalizeTicketmasterEvent(raw: RawTicketmasterEvent): Ticketmas
  * there. The original What's On spec's own intent was a regional radius,
  * not a city-limits match.
  *
- * Never throws -- every failure mode (missing/invalid key, rate limit, 5xx,
+ * Throws only TicketmasterRateLimited (a 429 that outlasts RETRY_429_MAX
+ * retries, owner 2026-12-11: fail the build, keep the previous deploy).
+ * Every other failure mode (missing/invalid key, 5xx,
  * network error) logs and resolves to `[]`, per this phase's own
  * requirement that a build must succeed identically whether or not the key
  * is valid. Every outcome -- not just failures -- gets exactly one clearly
@@ -520,7 +546,7 @@ export async function fetchTicketmasterEvents(
   latitude: number,
   longitude: number,
   radiusMiles: number,
-  opts: { includeSports?: boolean; horizonDays?: number; now?: Date } = {},
+  opts: { includeSports?: boolean; horizonDays?: number; now?: Date; countWithinMiles?: number } = {},
 ): Promise<TicketmasterFeedItem[]> {
   const geoLabel = `${latitude},${longitude} (${radiusMiles}mi)`;
   const apiKey = import.meta.env.TICKETMASTER_API_KEY;
@@ -557,15 +583,15 @@ export async function fetchTicketmasterEvents(
 
     let res = await discoveryFetch(url.toString());
 
-    // One retry, 429 (rate limit) only -- see this function's own module
-    // comment on the 2026-09-08 incident: a transient collision with ANOTHER
-    // town's overlapping build is still possible and can burst past Discovery
-    // API's 2 req/sec ceiling. A single retry after a real pause is enough to
-    // ride out a momentary collision without turning a genuine outage into a
-    // long hang -- never looped or exponential, on purpose.
-    if (res.status === 429) {
-      console.warn(`::warning::[ticketmaster] Discovery API rate-limited (HTTP 429) for ${where} -- retrying once after a pause.`);
-      await sleep(PACING_DELAY_MS * 4);
+    // 429 (rate limit) only: a collision with ANOTHER town's overlapping build can burst past Discovery API's 2 req/sec ceiling (the
+    // 2026-09-08 incident). Up to RETRY_429_MAX retries with exponential backoff + jitter or Retry-After (owner 2026-12-11; one fixed
+    // retry before). Each wait and each retry is its own ::warning:: line, so the failure mode is never silent. Still 429 after the
+    // last retry: the build fails (below), it never deploys what the earlier windows returned.
+    for (let attempt = 1; res.status === 429 && attempt <= RETRY_429_MAX; attempt++) {
+      const retryAfter = res.headers?.get?.('retry-after') ?? null;
+      const wait = retryDelayMs(attempt, retryAfter, Math.random(), Date.now(), retryBaseMs);
+      console.warn(`::warning::[ticketmaster] Discovery API rate-limited (HTTP 429) for ${where} -- retry ${attempt} of ${RETRY_429_MAX} in ${wait} ms${retryAfter ? ` (Retry-After: ${retryAfter})` : ''}.`);
+      await sleep(wait);
       res = await discoveryFetch(url.toString());
     }
 
@@ -590,7 +616,9 @@ export async function fetchTicketmasterEvents(
         // arrived at all.
         console.warn(`::warning::[ticketmaster] Discovery API auth error (HTTP ${res.status}) for ${where} -- the key was sent but rejected. Check that TICKETMASTER_API_KEY is set correctly and hasn't been revoked or rotated. ${bodySnippet}`);
       } else if (res.status === 429) {
-        console.warn(`::warning::[ticketmaster] Discovery API still rate-limited (HTTP 429) for ${where} after one retry -- stopping, returning what was fetched so far (${byId.size} event(s) from earlier pages). ${bodySnippet}`);
+        const msg = `[ticketmaster] Discovery API still rate-limited (HTTP 429) for ${where} after ${RETRY_429_MAX} retries -- failing the build so a partial event list (${byId.size} event(s) from earlier pages) is not deployed; the previous deploy stays live. ${bodySnippet}`;
+        console.error(`::error::${msg}`);
+        throw new TicketmasterRateLimited(msg);
       } else {
         console.warn(`::warning::[ticketmaster] Discovery API returned HTTP ${res.status} for ${where} -- stopping, returning what was fetched so far (${byId.size} event(s) from earlier pages). ${bodySnippet}`);
       }
@@ -638,7 +666,11 @@ export async function fetchTicketmasterEvents(
     await fetchWindow(null, horizonEnd);
   } catch (err) {
     complete = false;
-    if (err instanceof WindowStop) {
+    if (err instanceof TicketmasterRateLimited) {
+      // The one failure that fails the build (owner 2026-12-11): the horizon line still records the incomplete query first.
+      reportHorizon(ticketmasterHorizon(geoLabel, [...byId.values()], null, { windows: stats.windows, cappedWindows: stats.cappedWindows, calls: processCalls - callsBefore, horizonDays, horizonEnd, complete }));
+      throw err;
+    } else if (err instanceof WindowStop) {
       // already reported by fetchPage()
     } else if (err instanceof TicketmasterQuotaStop) {
       // The daily limit: no request was made. Like an HTTP error mid-way, keep what earlier pages already returned.
@@ -663,6 +695,7 @@ export async function fetchTicketmasterEvents(
   // in the API response" (a fact worth knowing) being indistinguishable
   // from "the fetch never really happened" (a bug).
   console.log(`[ticketmaster] fetched ${normalized.length} event(s) for ${geoLabel} (${unique.length} raw, ${stats.raw - unique.length} duplicate(s) across windows dropped, before Sports/Upsell filtering)`);
+  if (opts.countWithinMiles != null) console.log(innerRadiusLine(geoLabel, unique, opts.countWithinMiles));
   reportHorizon(ticketmasterHorizon(geoLabel, unique, complete || stats.windows > 0 ? stats.total : null, { windows: stats.windows, cappedWindows: stats.cappedWindows, calls: processCalls - callsBefore, horizonDays, horizonEnd, complete }));
   return normalized;
 }
@@ -670,6 +703,20 @@ export async function fetchTicketmasterEvents(
 /** Discovery API's date-time format: ISO 8601 UTC without milliseconds (`2026-12-11T20:00:00Z`). */
 export function discoveryDateTime(d: Date): string {
   return d.toISOString().replace(/\.\d{3}Z$/, 'Z');
+}
+
+/** How many of one query's unique raw events lie within a smaller radius by the API's own venue distance (owner 2026-12-11: Broomfield's
+ *  25 mi query vs the pre-A2 20 mi query's 1,566 raw). No extra call: counted from the events already fetched. Events without a distance
+ *  are counted separately, never guessed. */
+export function innerRadiusLine(geoLabel: string, unique: RawTicketmasterEvent[], miles: number): string {
+  let within = 0;
+  let noDistance = 0;
+  for (const e of unique) {
+    const d = e._embedded?.venues?.[0]?.distance;
+    if (typeof d !== 'number') noDistance++;
+    else if (d <= miles) within++;
+  }
+  return `[ticketmaster] within ${miles} mi for ${geoLabel}: ${within} of ${unique.length} raw by the API's venue distance (${noDistance} without a distance)`;
 }
 
 /** Thrown inside fetchTicketmasterEvents() after an HTTP error has been reported, to stop asking further windows. */
@@ -736,7 +783,9 @@ export async function getTicketmasterEventsForTown(
   let cached = _eventsCache.get(cacheKey);
   if (!cached) {
     // One real fetch per build, sport included; callers that do not want sport (What's On, /today) filter it out of the shared result.
-    cached = fetchTicketmasterEvents(latitude, longitude, fetchRadius, { includeSports: true, horizonDays });
+    // The town's What's On radius, when the query is wider: logged for comparison with the old separate 20 mi query (no extra call).
+    const inner = siteConfig.ticketmaster.radiusMiles < fetchRadius ? siteConfig.ticketmaster.radiusMiles : undefined;
+    cached = fetchTicketmasterEvents(latitude, longitude, fetchRadius, { includeSports: true, horizonDays, countWithinMiles: inner });
     _eventsCache.set(cacheKey, cached);
   }
   const all = await cached;

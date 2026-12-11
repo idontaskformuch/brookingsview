@@ -6,13 +6,13 @@ import {
   normalizeTicketmasterEvent, cleanTicketmasterTitle, fetchTicketmasterEvents, getTicketmasterEventsForTown, isSportsEvent,
   isNonEventListing, isUpgradeProductTitle, distanceLabel, _resetTicketmasterCacheForTests, _resetTicketmasterLimiterForTests,
   MAX_REQUESTS_PER_SECOND, DAILY_CALL_LIMIT, DEEP_PAGING_CAP, ticketmasterHorizon, TICKETMASTER_HORIZON_DAYS, discoveryDateTime,
-  townFetchRadiusMiles,
+  townFetchRadiusMiles, retryDelayMs, RETRY_429_MAX, TicketmasterRateLimited,
   type RawTicketmasterEvent,
 } from './ticketmaster';
 import { siteConfig } from './site-config';
 
 // The limiter spaces real requests 556 ms apart; every test but the limiter's own runs with no spacing so the suite stays fast.
-beforeEach(() => _resetTicketmasterLimiterForTests({ paceMs: 0 }));
+beforeEach(() => _resetTicketmasterLimiterForTests({ paceMs: 0, retryBaseMs: 0 }));
 
 /** Trimmed from a real Discovery API response, fetched live for a
  *  75-mile-radius Brookings search on 2026-09-07 (SDSU football vs. Murray
@@ -221,10 +221,11 @@ describe('normalizeTicketmasterEvent', () => {
   });
 });
 
-describe('fetchTicketmasterEvents error handling -- every path returns [], never throws', () => {
+describe('fetchTicketmasterEvents error handling -- every path but a persistent 429 returns [], never throws', () => {
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it('returns [] when TICKETMASTER_API_KEY is missing, without attempting a fetch', async () => {
@@ -246,23 +247,73 @@ describe('fetchTicketmasterEvents error handling -- every path returns [], never
     warnSpy.mockRestore();
   });
 
-  it('returns [] on a simulated rate-limit (429) response that persists through the retry', async () => {
+  it('a 429 that persists through every retry FAILS the build (rejects), never returns a partial list (owner 2026-12-11)', async () => {
     vi.stubEnv('TICKETMASTER_API_KEY', 'fake-key-for-test');
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 429, text: async () => '' }));
-    const result = await fetchTicketmasterEvents(44.3114, -96.7984, 75);
-    expect(result).toEqual([]);
+    const fetchSpy = vi.fn().mockResolvedValue({ ok: false, status: 429, text: async () => '' });
+    vi.stubGlobal('fetch', fetchSpy);
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await expect(fetchTicketmasterEvents(44.3114, -96.7984, 75)).rejects.toBeInstanceOf(TicketmasterRateLimited);
+    expect(fetchSpy).toHaveBeenCalledTimes(1 + RETRY_429_MAX);
   });
 
-  it('a persistent 429 logs TWO distinct ::warning:: lines -- the 2026-09-08 production incident (What\'s On production fix) was specifically that this failure mode was silent, indistinguishable from "no events in the area"', async () => {
+  it('a persistent 429 logs one ::warning:: per retry and one ::error:: -- the 2026-09-08 production incident (What\'s On production fix) was specifically that this failure mode was silent, indistinguishable from "no events in the area"', async () => {
     vi.stubEnv('TICKETMASTER_API_KEY', 'fake-key-for-test');
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 429, text: async () => '' }));
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    await fetchTicketmasterEvents(44.3114, -96.7984, 75);
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await fetchTicketmasterEvents(44.3114, -96.7984, 75).catch(() => {});
     const warningCalls = warnSpy.mock.calls.filter((c) => String(c[0]).includes('::warning::'));
-    expect(warningCalls).toHaveLength(2); // "retrying once" + "still rate-limited after one retry"
-    expect(warningCalls[0][0]).toContain('rate-limited');
-    expect(warningCalls[1][0]).toContain('still rate-limited');
-    warnSpy.mockRestore();
+    expect(warningCalls.map((c) => String(c[0]).match(/retry (\d) of 4/)?.[1])).toEqual(['1', '2', '3', '4']);
+    const errorCalls = errSpy.mock.calls.filter((c) => String(c[0]).startsWith('::error::'));
+    expect(errorCalls).toHaveLength(1);
+    expect(errorCalls[0][0]).toContain('still rate-limited (HTTP 429)');
+    expect(errorCalls[0][0]).toContain('failing the build');
+    // build_retry.sh retries only transient DB/network errors: this message must not match its markers (no second build hammering the API)
+    expect(errorCalls[0][0]).not.toMatch(/fetch failed|ECONNRESET|ETIMEDOUT|socket hang up|\b(502|503|504)\b/i);
+  });
+
+  it('a 429 after earlier pages returned events still fails: the earlier events are not deployed on their own', async () => {
+    vi.stubEnv('TICKETMASTER_API_KEY', 'fake-key-for-test');
+    const musicEvent = realFixture({ id: 'concert-1', classifications: [{ primary: true, segment: { name: 'Music' } }] });
+    vi.stubGlobal('fetch', vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ _embedded: { events: [musicEvent] }, page: { totalPages: 2, number: 0, totalElements: 201 } }) })
+      .mockResolvedValue({ ok: false, status: 429, text: async () => '' }));
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await expect(fetchTicketmasterEvents(44.3114, -96.7984, 75)).rejects.toBeInstanceOf(TicketmasterRateLimited);
+  });
+
+  it('a 429 that clears on the third retry returns the events', async () => {
+    vi.stubEnv('TICKETMASTER_API_KEY', 'fake-key-for-test');
+    const musicEvent = realFixture({ id: 'concert-1', classifications: [{ primary: true, segment: { name: 'Music' } }] });
+    const r429 = { ok: false, status: 429, text: async () => '' };
+    const fetchSpy = vi.fn().mockResolvedValueOnce(r429).mockResolvedValueOnce(r429).mockResolvedValueOnce(r429)
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ _embedded: { events: [musicEvent] }, page: { totalPages: 1, number: 0 } }) });
+    vi.stubGlobal('fetch', fetchSpy);
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const result = await fetchTicketmasterEvents(44.3114, -96.7984, 75);
+    expect(result).toHaveLength(1);
+    expect(fetchSpy).toHaveBeenCalledTimes(4);
+  });
+
+  describe('retryDelayMs (429 backoff, owner 2026-12-11)', () => {
+    const now = Date.parse('2026-12-11T22:00:00Z');
+    it('1 s, 2 s, 4 s, 8 s nominal, +-30 % jitter at the ends of the random range', () => {
+      expect([1, 2, 3, 4].map((a) => retryDelayMs(a, null, 0.5, now))).toEqual([1000, 2000, 4000, 8000]);
+      expect([1, 2, 3, 4].map((a) => retryDelayMs(a, null, 0, now))).toEqual([700, 1400, 2800, 5600]);
+      expect(retryDelayMs(4, null, 0.999999, now)).toBe(10400);
+    });
+    it('honours Retry-After in seconds or as an HTTP date, capped at 60 s', () => {
+      expect(retryDelayMs(1, '3', 0.5, now)).toBe(3000);
+      expect(retryDelayMs(1, 'Fri, 11 Dec 2026 22:00:05 GMT', 0.5, now)).toBe(5000);
+      expect(retryDelayMs(1, 'Fri, 11 Dec 2026 21:59:00 GMT', 0.5, now)).toBe(0);
+      expect(retryDelayMs(1, '3600', 0.5, now)).toBe(60_000);
+    });
+    it('an unreadable Retry-After falls back to the backoff', () => {
+      expect(retryDelayMs(2, 'soon', 0.5, now)).toBe(2000);
+      expect(retryDelayMs(2, '', 0.5, now)).toBe(2000);
+    });
   });
 
   it('a 429 that succeeds on retry returns real events and logs only the retry warning, not a failure', async () => {
@@ -279,7 +330,7 @@ describe('fetchTicketmasterEvents error handling -- every path returns [], never
     const result = await fetchTicketmasterEvents(44.3114, -96.7984, 75);
     expect(result).toHaveLength(1);
     const warningCalls = warnSpy.mock.calls.filter((c) => String(c[0]).includes('::warning::'));
-    expect(warningCalls).toHaveLength(1); // only the "retrying once" line -- no failure line, since it recovered
+    expect(warningCalls).toHaveLength(1); // only the "retry 1 of 4" line -- no failure line, since it recovered
     warnSpy.mockRestore();
   });
 
@@ -1010,6 +1061,17 @@ describe('Ticketmaster A2: adaptive windows, horizon, dedupe, one query per town
       expect(urls[0].searchParams.get('radius')).toBe('25');
       expect(whatsOn.map((i) => i.ticketmasterEvent.id)).toEqual(['e0', 'e1']);
       expect(big.map((i) => i.ticketmasterEvent.id)).toEqual(['e0', 'e1', 'e2']);
+    });
+
+    // Distances: the real Dykhouse Stadium venue (3.57) with only `distance` changed to 20 and 22.4, as in the test above.
+    it('logs how many of the 25 mi result lie within 20 mi by the API distance, with no extra call', async () => {
+      vi.stubEnv('TICKETMASTER_API_KEY', 'fake-key-for-test');
+      const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+      const venue = (miles: number) => ({ _embedded: { venues: [{ ...realFixture()._embedded!.venues![0], distance: miles }] } });
+      const { urls } = fakeApi(stream(3, 24, (i) => venue([3.57, 20, 22.4][i])));
+      await getTicketmasterEventsForTown(broomfield, { includeSports: true });
+      expect(urls).toHaveLength(1);
+      expect(logSpy.mock.calls.some((c) => /within 20 mi for .*: 2 of 3 raw by the API's venue distance \(0 without a distance\)/.test(String(c[0])))).toBe(true);
     });
   });
 });
