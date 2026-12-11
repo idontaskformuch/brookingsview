@@ -35,6 +35,10 @@ export const ALLOWED_CLASSES = new Set([
   // and home ground from config, a data row like lede__meta, not an explanation (owner yes 2026-12-05, S7). Only those fields, no free
   // text: lib/sports-hub.ts teamLedeLine, sports-hub.test.ts fails on anything else.
   'hub-lede__meta',
+  // /new-year/'s line under the H1 ("31 Dec – 2 Jan 2027 · Christmas in Glasgow · Public holidays") and /christmas/'s one link to
+  // /new-year/ (hol__see festive template, hp-see US template): the event dates and navigation, not an explanation (search-fixes
+  // Phase 2; battery red 2026-12-11, owner yes 2026-12-11, alternative A).
+  'ny-dates', 'hol__see', 'hp-see',
 ]);
 
 /** Pages whose opening text is the content itself (exact paths). */

@@ -53,6 +53,18 @@ describe('findIntroText', () => {
     expect(findIntroText(page(`<h1>T</h1><p>Chance Light Snow then Partly Sunny</p><ul><li>a</li></ul>`), '/weather/')).toHaveLength(1);
   });
 
+  it("/new-year/'s date line and /christmas/'s link to /new-year/ are data and navigation (battery red 2026-12-11, owner yes)", () => {
+    // Real Glasgow markup from the 2026-12-11 battery build (dist/new-year/ and dist/christmas/).
+    const ny = page(`<h1>Hogmanay &amp; New Year in Glasgow 2026</h1> <p class="ny-dates">31 Dec – 2 Jan 2027 · <a href="/christmas/">Christmas in Glasgow</a> · <a href="/holidays/">Public holidays</a></p> <section><h2>Wednesday 31 December</h2></section>`);
+    expect(findIntroText(ny, '/new-year/')).toEqual([]);
+    const see = (cls: string, label: string) => page(`<header><h1>Christmas in Glasgow 2026</h1> <p class="${cls}"><a href="/new-year/">${label}</a></p> </header><section class="hm"><h2>Open and closed</h2></section>`);
+    expect(findIntroText(see('hol__see', 'Hogmanay and New Year: events, what’s open and closed'), '/christmas/')).toEqual([]);
+    // US template: the same line with config/countries/us.json newYear.label (changed fields: class and label).
+    expect(findIntroText(see('hp-see', 'New Year: events, what’s open and closed'), '/christmas/')).toEqual([]);
+    // The same text without the class is still flagged.
+    expect(findIntroText(see('', 'Hogmanay and New Year: events, what’s open and closed'), '/christmas/')).toHaveLength(1);
+  });
+
   it('flags a "Looking for X? See Y" link line too', () => {
     const html = page(`<h1>Past events</h1><p>Looking for what's coming up? See <a href="/events/">What's on</a>, updated every day.</p><h2>May</h2>`);
     expect(findIntroText(html, '/events/past/')).toHaveLength(1);
