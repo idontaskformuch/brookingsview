@@ -46,7 +46,8 @@ export const CHRISTMAS_CALENDAR_EXCLUDES: Record<string, Record<string, string>>
     // Ticketmaster rows (owner 2026-11-15).
     'tm:LvZ18Qng1UQXTa27BbRcF': 'RED, the universe.com duplicate of tm:1AUZkfgGkdqKIxW (owner 2026-11-15)',
     'tm:1kuOv0x_GAuOV5u': 'Muppet: the Glasgow Life row by hand is already on the page (owner 2026-11-15)',
-    'tm:LvZ18QmN5TaNuM3aFzl_h': "King Tut's Golden Ticket: a festival pass, not an event (owner 2026-11-15)",
+    // King Tut's Golden Ticket (tm:LvZ18QmN5TaNuM3aFzl_h) is excluded on every page since 2026-12-11: lib/ticketmaster.ts
+    // EXCLUDED_TICKETMASTER_IDS.
   },
   // US towns (owner 2026-11-18). Brookings takes no part (its SDSU and library rows are on the page by hand).
   moreno_valley_ca: {

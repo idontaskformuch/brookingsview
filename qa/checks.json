@@ -926,6 +926,11 @@
       "severity": "soft",
       "born_from": "2026-12-09, found building the /events/free/ Kids & families filter (help-resources Phase 3): brookings_sd story 4431 \"Conducting Family History Interviews\" (Brookings Public Library) matched the US Kids & family keyword rule on \"Family\". Fix: lib/events.ts FAMILY_HISTORY_RE taken out before KIDS_RE. Fixture: site/src/lib/events.test.ts 'a family history talk is not a kids & family event' (fails before the fix).",
       "what": "a genealogy event (\"family history\", \"family tree\") listed or filtered as a Kids & families event"
+    },
+    "events.tm-placeholder-and-owner-excludes": {
+      "severity": "soft",
+      "born_from": "2026-12-10, found building Glasgow /new-year/ (Fas 2): a Ticketmaster listing titled exactly \"Test\" (OVO Hydro, 31 Dec 2026, ticketmaster.co.uk event 360064448B94348A) on /whats-on/ and /new-year/, and King Tut's Golden Ticket (tm:LvZ18QmN5TaNuM3aFzl_h, excluded only on /christmas/) on /new-year/ via the evening layer. Owner 2026-12-11: drop both everywhere. Fix: lib/ticketmaster.ts isPlaceholderTitle + EXCLUDED_TICKETMASTER_IDS in isNonEventListing (fetch layer; the /christmas/ key moved there). Fixture: site/src/lib/ticketmaster.test.ts 'excluded on every page: placeholder \"Test\" listings and King Tut's Golden Ticket' (fails before the fix; 'Test Match' stays).",
+      "what": "a Ticketmaster listing titled exactly \"Test\" (case-insensitive, trimmed), or an id in EXCLUDED_TICKETMASTER_IDS, shown on any page"
     }
   }
 }

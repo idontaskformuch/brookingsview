@@ -515,6 +515,26 @@ describe('isNonEventListing (What\'s On Phase 5 follow-up, "Ticket-Type Filterin
   });
 });
 
+// Owner 2026-12-11. Real fixture row with the one changed field named: name (the OVO Hydro 31 Dec 2026 row, ticketmaster.co.uk event
+// 360064448B94348A, is titled exactly "Test") or id (King Tut's Golden Ticket, tm:LvZ18QmN5TaNuM3aFzl_h).
+describe('excluded on every page: placeholder "Test" listings and King Tut\'s Golden Ticket', () => {
+  it('drops a listing titled exactly "Test", case-insensitive after trim (changed field: name)', () => {
+    for (const name of ['Test', ' test ', 'TEST']) expect(isNonEventListing(realFixture({ name })), name).toBe(true);
+  });
+
+  it('keeps a real event whose title only contains the word (changed field: name)', () => {
+    for (const name of ['Test Match', 'Testament', 'The Test']) expect(isNonEventListing(realFixture({ name })), name).toBe(false);
+  });
+
+  it("drops King Tut's Golden Ticket by its id (changed field: id)", () => {
+    expect(isNonEventListing(realFixture({ id: 'LvZ18QmN5TaNuM3aFzl_h', name: "King Tut's New Years Revolution - Golden Ticket" }))).toBe(true);
+  });
+
+  it('keeps the unchanged real fixture row', () => {
+    expect(isNonEventListing(realFixture({}))).toBe(false);
+  });
+});
+
 describe('getTicketmasterEventsForTown', () => {
   afterEach(() => {
     vi.unstubAllGlobals();

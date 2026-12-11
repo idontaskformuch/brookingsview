@@ -329,7 +329,21 @@ export function isSportsEvent(raw: RawTicketmasterEvent): boolean {
  *  data. */
 export function isNonEventListing(raw: RawTicketmasterEvent): boolean {
   const classification = raw.classifications?.find((c) => c.primary) ?? raw.classifications?.[0];
-  return classification?.type?.name === 'Upsell' || isUpgradeProductTitle(raw.name) || isVenueTourTitle(raw.name);
+  return classification?.type?.name === 'Upsell' || isUpgradeProductTitle(raw.name) || isVenueTourTitle(raw.name)
+    || isPlaceholderTitle(raw.name) || Object.hasOwn(EXCLUDED_TICKETMASTER_IDS, raw.id);
+}
+
+/** Ticketmaster listings the owner excluded by id, with the reason. Applied here at the fetch layer, so every page that shows
+ *  Ticketmaster rows (/whats-on/, /this-weekend/, /new-year/, /christmas/ ...) drops them; no page keeps its own copy (owner
+ *  2026-12-11: moved here from the /christmas/ excludes). */
+export const EXCLUDED_TICKETMASTER_IDS: Record<string, string> = {
+  LvZ18QmN5TaNuM3aFzl_h: "King Tut's New Years Revolution - Golden Ticket: a festival pass, not an event (owner 2026-11-15, everywhere 2026-12-11)",
+};
+
+/** A placeholder listing titled exactly "Test" (OVO Hydro, 31 Dec 2026, ticketmaster.co.uk event 360064448B94348A, seen on /whats-on/
+ *  and /new-year/ 2026-12-10). Whole title only, case-insensitive after trim: "Test Match" is a real event and stays (owner 2026-12-11). */
+export function isPlaceholderTitle(title: string | null | undefined): boolean {
+  return !!title && title.trim().toLowerCase() === 'test';
 }
 
 /** Guided building tours listed as if they were shows ("KSE Venue Ball Arena Tours" at Ball Arena, seen live 2026-10-29): a venue word
