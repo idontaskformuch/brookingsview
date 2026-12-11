@@ -12,6 +12,12 @@ check() {  # name, command...
   local name="$1"; shift
   if "$@"; then echo "[verify] ok: $name"; else echo "[verify] RED: $name"; failed+=("$name"); fi
 }
+warn() {  # name, command...: like check, but a failure is reported and does not make the run red (no rebuild, the deploy goes ahead)
+  local name="$1"; shift
+  if "$@"; then echo "[verify] ok: $name"; return; fi
+  echo "[verify] WARN (not blocking): $name"
+  if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then echo "- verify warning town=$town: $name" >> "$GITHUB_STEP_SUMMARY"; fi
+}
 check empty-messages node "$here/verify_no_empty_messages.mjs" "$dist"
 if [ "$town" = "glasgow" ]; then check holiday-season node "$here/verify_holiday_season.mjs" "$dist"; fi
 check content-first node "$here/verify_content_first.mjs" "$dist"
@@ -33,6 +39,9 @@ check description-venue node "$here/verify_description_venue.mjs" "$dist"
 check no-schedule-time node "$here/verify_no_schedule_time.mjs"
 # Sitemap and noindex never disagree (SPEC Fas 5): the sitemap now follows each built page's own decision (site/src/lib/index-decision.mjs).
 check sitemap-noindex-disjoint node "$here/verify_sitemap_noindex_disjoint.mjs" "$dist"
+# A query at Ticketmaster's 1000-event cap (QA build.ticketmaster-capped). A warning until A2 splits the queries: Broomfield and Glasgow are
+# capped today, and a red check would stop their deploys (multi-authority A1, 2026-12-11). Becomes `check` when A2 is live.
+warn ticketmaster-capped node "$here/verify_ticketmaster_horizon.mjs" "${TM_HORIZON_FILE:-}"
 if [ "${#failed[@]}" -gt 0 ]; then
   echo "[verify] ${#failed[@]} red: ${failed[*]}"
   # build_verify.sh names the failed checks in its outcome line and the alert (owner 3 dec (6), 2b)

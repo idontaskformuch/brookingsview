@@ -17,6 +17,9 @@ verify="${VERIFY_CMD:-bash ../scripts/verify_dist.sh $town dist}"
 t0=$(date +%s)
 failed_file="$(mktemp)"
 export VERIFY_FAILED_FILE="$failed_file"  # verify_dist.sh writes the names of its red checks here
+# Ticketmaster's per-query reach (site/src/lib/ticketmaster.ts writes one JSON line per query; verify_dist.sh reads it). Outside dist/,
+# emptied before every build so a rebuild does not count the first build's queries (multi-authority A1, 2026-12-11).
+export TM_HORIZON_FILE="$(mktemp)"
 failed=""
 first_red=""  # the checks red on the first round when a rebuild followed (which check flaked, for the 2d count)
 
@@ -28,7 +31,7 @@ log_outcome() {
     printf '{"town":"%s","outcome":"%s","utc":"%s","run_id":"%s","seconds":%d,"failed":"%s","first_red":"%s"}\n' "$town" "$1" \
       "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${GITHUB_RUN_ID:-local}" "$(( $(date +%s) - t0 ))" "$failed" "$first_red" >> "$VERIFY_OUTCOME_FILE"
   fi
-  rm -f "$failed_file"
+  rm -f "$failed_file" "$TM_HORIZON_FILE"
 }
 
 run_verify() {  # sets $failed to the red checks of this round ("" when green; "unknown" if the verifier named none)
@@ -41,13 +44,13 @@ run_verify() {  # sets $failed to the red checks of this round ("" when green; "
 }
 
 # shellcheck disable=SC2086
-if ! $build; then log_outcome build-failed; exit 1; fi
+if ! { : > "$TM_HORIZON_FILE"; $build; }; then log_outcome build-failed; exit 1; fi
 if run_verify; then log_outcome green; exit 0; fi
 
 first_red="$failed"
 echo "::warning title=verify red, rebuilding once::$town: a build check was red ($failed); building again and re-running the checks once"
 # shellcheck disable=SC2086
-if ! $build; then log_outcome build-failed-on-rebuild; exit 1; fi
+if ! { : > "$TM_HORIZON_FILE"; $build; }; then log_outcome build-failed-on-rebuild; exit 1; fi
 if run_verify; then
   echo "::warning title=verify green after rebuild::$town: red on the first build, green on the second (counted as a flake)"
   log_outcome green-after-rebuild

@@ -1,10 +1,11 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   normalizeTicketmasterEvent, cleanTicketmasterTitle, fetchTicketmasterEvents, getTicketmasterEventsForTown, isSportsEvent,
   isNonEventListing, isUpgradeProductTitle, distanceLabel, _resetTicketmasterCacheForTests, _resetTicketmasterLimiterForTests,
-  MAX_REQUESTS_PER_SECOND, DAILY_CALL_LIMIT,
+  MAX_REQUESTS_PER_SECOND, DAILY_CALL_LIMIT, DEEP_PAGING_CAP, ticketmasterHorizon,
   type RawTicketmasterEvent,
 } from './ticketmaster';
 import { siteConfig } from './site-config';
@@ -831,5 +832,43 @@ describe('Discovery API pacing and daily call limit (owner 2026-11-08: max 1.8 r
     vi.stubGlobal('fetch', fetchSpy);
     await fetchTicketmasterEvents(55.8, -4.2, 15);
     expect(fetchSpy).toHaveBeenCalledTimes(2);
+  });
+});
+
+// Multi-authority A1 (2026-12-11): every query reports its reach. The A0 audit found Broomfield (20/25 mi) and Glasgow (15 mi) at exactly
+// 1000 raw (deploy runs 48850626465 and 48850626723); the build only said "1000 raw", not how far ahead the events reached.
+describe('Ticketmaster horizon per query (QA build.ticketmaster-capped)', () => {
+  afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); _resetTicketmasterCacheForTests(); });
+
+  it('the cap is the deep-paging limit, 1000', () => {
+    expect(DEEP_PAGING_CAP).toBe(1000);
+  });
+
+  it('takes the latest start date among the raw events and is capped only at 1000', () => {
+    const early = realFixture();
+    const late = realFixture({ id: 'late', dates: { start: { localDate: '2027-03-01' } } });
+    const h = ticketmasterHorizon('44.3114,-96.7984 (75mi)', [late, early], 147);
+    expect(h).toEqual({ query: '44.3114,-96.7984 (75mi)', raw: 2, total: 147, lastStart: '2027-03-01', capped: false });
+    const full = Array.from({ length: 1000 }, () => early);
+    expect(ticketmasterHorizon('55.8642,-4.2518 (15mi)', full, 1483).capped).toBe(true);
+    expect(ticketmasterHorizon('q', Array.from({ length: 999 }, () => early), 999).capped).toBe(false);
+  });
+
+  it('logs the horizon line with the API total and writes one JSON line to TM_HORIZON_FILE', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'tm-horizon-'));
+    const file = join(dir, 'horizon.jsonl');
+    vi.stubEnv('TICKETMASTER_API_KEY', 'fake-key-for-test');
+    vi.stubEnv('TM_HORIZON_FILE', file);
+    const musicEvent = realFixture({ id: 'concert-1', classifications: [{ primary: true, segment: { name: 'Music' } }] });
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true, json: async () => ({ _embedded: { events: [musicEvent] }, page: { totalPages: 1, number: 0, totalElements: 1 } }),
+    }));
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    await fetchTicketmasterEvents(44.3114, -96.7984, 75);
+    expect(logSpy).toHaveBeenCalledWith('[ticketmaster] horizon for 44.3114,-96.7984 (75mi): 1 raw of 1 at the API, last start 2026-10-24, capped=no');
+    const lines = readFileSync(file, 'utf8').trim().split('\n');
+    expect(lines.map((l) => JSON.parse(l))).toEqual([{ query: '44.3114,-96.7984 (75mi)', raw: 1, total: 1, lastStart: '2026-10-24', capped: false }]);
+    logSpy.mockRestore();
+    rmSync(dir, { recursive: true, force: true });
   });
 });

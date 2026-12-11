@@ -6,6 +6,7 @@
  *  siteConfig.ticketmaster.enabled, both true for all three towns as of
  *  Phase 7 and its venue-curation follow-up.
  */
+import { appendFileSync } from 'node:fs';
 import { formatPriceRange } from './text-hygiene';
 import { displayTitle } from './evening-names';
 
@@ -21,6 +22,36 @@ const MAX_PAGES = 5;
 export const MAX_REQUESTS_PER_SECOND = 1.8; // owner 2026-11-08, under the 2/sec quota
 export const DAILY_CALL_LIMIT = 4500; // owner 2026-11-08, under the 5000/day quota
 const PACING_DELAY_MS = Math.ceil(1000 / MAX_REQUESTS_PER_SECOND); // 556 ms
+/** The Discovery API's deep-paging limit (size x page < 1000), which PAGE_SIZE x MAX_PAGES reaches exactly. A query that returns this many
+ *  raw events was cut off: with sort=date,asc the missing events are the furthest ahead (multi-authority A0, 2026-12-11: Broomfield 20/25 mi
+ *  and Glasgow 15 mi at 1000). */
+export const DEEP_PAGING_CAP = PAGE_SIZE * MAX_PAGES;
+
+/** One query's reach (multi-authority A1): raw events received, the API's own total for the query (page.totalElements of the first page;
+ *  null when no page arrived), the last start date among the raw events, and whether the query hit the cap. */
+export interface TicketmasterHorizon { query: string; raw: number; total: number | null; lastStart: string | null; capped: boolean }
+
+export function ticketmasterHorizon(query: string, raw: RawTicketmasterEvent[], total: number | null): TicketmasterHorizon {
+  let lastStart: string | null = null;
+  for (const e of raw) {
+    const d = e.dates?.start?.localDate ?? e.dates?.start?.dateTime?.slice(0, 10) ?? null;
+    if (d && (!lastStart || d > lastStart)) lastStart = d;
+  }
+  return { query, raw: raw.length, total, lastStart, capped: raw.length >= DEEP_PAGING_CAP };
+}
+
+/** The build log line, and (when TM_HORIZON_FILE is set: scripts/build_verify.sh sets it) one JSON line in that file for
+ *  scripts/verify_ticketmaster_horizon.mjs. The file is outside dist/, never deployed. */
+function reportHorizon(h: TicketmasterHorizon): void {
+  console.log(`[ticketmaster] horizon for ${h.query}: ${h.raw} raw of ${h.total ?? 'unknown'} at the API, last start ${h.lastStart ?? 'none'}, capped=${h.capped ? 'yes' : 'no'}`);
+  const file = process.env.TM_HORIZON_FILE;
+  if (!file) return;
+  try {
+    appendFileSync(file, JSON.stringify(h) + '\n');
+  } catch (err) {
+    console.warn(`::warning::[ticketmaster] could not write the horizon line to TM_HORIZON_FILE: ${err instanceof Error ? err.message : String(err)}`);
+  }
+}
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -143,7 +174,7 @@ export interface RawTicketmasterEvent {
 
 interface DiscoveryApiResponse {
   _embedded?: { events?: RawTicketmasterEvent[] };
-  page?: { totalPages?: number; number?: number };
+  page?: { totalPages?: number; number?: number; totalElements?: number };
 }
 
 /** What's On Phase 3's own FeedItem-shaped envelope for a normalized
@@ -473,6 +504,7 @@ export async function fetchTicketmasterEvents(
   }
 
   const results: RawTicketmasterEvent[] = [];
+  let totalAtApi: number | null = null;
   try {
     for (let page = 0; page < MAX_PAGES; page++) {
       const url = new URL(DISCOVERY_API_BASE);
@@ -534,6 +566,7 @@ export async function fetchTicketmasterEvents(
       const body = (await res.json()) as DiscoveryApiResponse;
       const events = body._embedded?.events ?? [];
       results.push(...events);
+      if (page === 0 && typeof body.page?.totalElements === 'number') totalAtApi = body.page.totalElements;
 
       const totalPages = body.page?.totalPages ?? 1;
       if (page + 1 >= totalPages) break;
@@ -541,6 +574,7 @@ export async function fetchTicketmasterEvents(
   } catch (err) {
     if (!(err instanceof TicketmasterQuotaStop)) {
       console.warn(`::warning::[ticketmaster] fetch failed (network error) for ${geoLabel}: ${err instanceof Error ? err.message : String(err)} -- returning no events.`);
+      reportHorizon(ticketmasterHorizon(geoLabel, [], totalAtApi));
       return [];
     }
     // The daily limit: no request was made. Like an HTTP error mid-way, keep what earlier pages already returned.
@@ -559,6 +593,7 @@ export async function fetchTicketmasterEvents(
   // in the API response" (a fact worth knowing) being indistinguishable
   // from "the fetch never really happened" (a bug).
   console.log(`[ticketmaster] fetched ${normalized.length} event(s) for ${geoLabel} (${results.length} raw, before Sports/Upsell filtering)`);
+  reportHorizon(ticketmasterHorizon(geoLabel, results, totalAtApi));
   return normalized;
 }
 
