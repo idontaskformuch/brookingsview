@@ -196,8 +196,9 @@ export function timelessGroups(page: HolidayPageData): GroupView[] {
  *  More than GRID_GROUP_AFTER places -> grouped City services / Recreation / Food & help. One "Checked" date for the
  *  grid: the newest row check, not a span. Null when no row has `days`. */
 export const GRID_GROUP_AFTER = 6;
-/** 'unconfirmed': a day the row's source does not cover (`days` value DAY_NOT_CONFIRMED), never shown as usual hours (owner
- *  2026-12-11: the library's Jan 1, outside the owner's December paste). */
+/** 'unconfirmed': a day the row's source does not cover (`days` value DAY_NOT_CONFIRMED): a dash ("Not listed" to a screen reader,
+ *  as in the facilities WeekMatrix), never usual hours and never a "Not confirmed" status (F9 2026-11-11, verify_no_empty_messages).
+ *  Left out of the phone card; the row's unconfirmed sibling links to the place (owner 2026-12-11: the library's Jan 1). */
 export type GridCellKind = 'closed' | 'hours' | 'usual' | 'unconfirmed';
 /** `short`: the phone label (<40rem), where four day columns leave no room for "Usual hours" on one line (owner 2026-11-20).
  *  A transit row (section 'transit', set in the data, never read from the name) says "Regular schedule" / "Regular" instead. */
@@ -218,7 +219,8 @@ export interface ClosureGridView {
 export const GRID_COMPACT_AFTER = 4;
 export const GRID_LEGEND = 'Usual = no change announced by the source.';
 const USUAL_CELL: GridCell = { kind: 'usual', text: 'Usual hours', short: 'Usual' };
-const NOT_CONFIRMED_CELL: GridCell = { kind: 'unconfirmed', text: 'Not confirmed' };
+export const NOT_LISTED_TEXT = '–';
+const NOT_CONFIRMED_CELL: GridCell = { kind: 'unconfirmed', text: NOT_LISTED_TEXT };
 const REGULAR_CELL: GridCell = { kind: 'usual', text: 'Regular schedule', short: 'Regular' };
 export const GRID_AREA_HEADING: Record<GridArea, string> = { city: 'City services', rec: 'Recreation', help: 'Food & help' };
 const GRID_AREA_ORDER: GridArea[] = ['city', 'rec', 'help'];
@@ -275,7 +277,7 @@ export function dayList(isos: string[], locale: HolidayLocale): string {
 export function gridSummary(cells: GridCell[], isos: string[], locale: HolidayLocale): string {
   const by = new Map<string, { kind: GridCellKind; text: string; days: string[] }>();
   cells.forEach((c, i) => {
-    if (c.kind === 'usual') return;
+    if (c.kind === 'usual' || c.kind === 'unconfirmed') return;
     const key = `${c.kind}|${c.text}`;
     by.set(key, { kind: c.kind, text: c.text, days: [...(by.get(key)?.days ?? []), isos[i]] });
   });

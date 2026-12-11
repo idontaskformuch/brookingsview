@@ -120,8 +120,8 @@ export interface ConfirmedFact extends FactBase {
 
 export type GridArea = 'city' | 'rec' | 'help';
 
-/** The `days` value for a day the row's source does not cover: the grid and the matrix say "Not confirmed", never "Usual hours"
- *  or "Normal" (owner 2026-12-11: the library's Jan 1, outside the owner's December paste). */
+/** The `days` value for a day the row's source does not cover: the grid and the matrix show a dash ("Not listed"), never "Usual
+ *  hours" or "Normal", and never a "Not confirmed" status (F9) (owner 2026-12-11: the library's Jan 1, outside the December paste). */
 export const DAY_NOT_CONFIRMED = 'not confirmed';
 
 /** Not confirmed for this year. `source` is the page that was read (and said nothing, or not enough). */

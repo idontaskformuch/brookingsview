@@ -250,17 +250,17 @@ describe('Christmas closures grids (owner 2026-11-21)', () => {
       ['Paul Derda Recreation Center', 'Closed Dec 24–25 · Dec 26 8–8 · Dec 31–Jan 1 11–4'],
       ['Broomfield Community Center', 'Closed Dec 25 · Dec 24 8–2 · Dec 31 7am–noon · Jan 1 8–1'],
       // Owner paste of the library calendar (2026-12-11): Dec 24, Dec 25 "All Day", Dec 31 "5 p.m. Closure"; Jan 1 outside the paste.
-      ['Broomfield Library', 'Closed Dec 24–25 · Dec 31 closes 5pm · Jan 1 not confirmed'],
+      ['Broomfield Library', 'Closed Dec 24–25 · Dec 31 closes 5pm'],
       ['Broomfield FISH food bank', 'Closed Dec 24–25, Jan 1'],
       ['Tree Branch Recycling Facility', 'Closed Dec 23, 26, Jan 2'],
     ]);
     expect(rows.find((r) => r.name === 'Broomfield FISH food bank')!.note).toBe('Questions about access to food: 303-465-1600 or help@broomfieldfish.org.');
-    // A day the source does not cover is never "Usual hours" in the grid nor "Normal" in the matrix.
+    // A day the source does not cover is never "Usual hours" in the grid nor "Normal" in the matrix, and never "Not confirmed" (F9).
     const lib = rows.find((r) => r.name === 'Broomfield Library')!;
-    expect(lib.cells[g.days.findIndex((d) => d.iso === '2027-01-01')]).toEqual({ kind: 'unconfirmed', text: 'Not confirmed' });
+    expect(lib.cells[g.days.findIndex((d) => d.iso === '2027-01-01')]).toEqual({ kind: 'unconfirmed', text: '–' });
     const m = holidayMatrix(buildChristmasPage('broomfield_co')!, g)!;
     const mLib = m.rows.find((r) => r.name === 'Broomfield Library')!;
-    expect(mLib.cells[m.days.findIndex((d) => d.iso === '2027-01-01')]).toEqual({ kind: 'unconfirmed', text: 'Not confirmed' });
+    expect(mLib.cells[m.days.findIndex((d) => d.iso === '2027-01-01')]).toEqual({ kind: 'unconfirmed', text: '–' });
     expect(g.compact).toBe(true);
   });
   it('Brookings: City offices and Landfill Dec 25 + Jan 1, McCrory also Dec 24; Christmas Eve is usual where the source is silent', () => {

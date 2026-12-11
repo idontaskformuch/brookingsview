@@ -118,7 +118,7 @@ export interface MatrixView {
  *  goes to a numbered footnote under the matrix (owner 2026-11-26 (6); ScotRail's "Last trains leave earlier than normal"). */
 export const MAX_CELL = 15;
 /** The cell word in place of a too-long text: no wording of our own beyond the kind of change. */
-const CELL_FALLBACK: Record<Exclude<MatrixKind, 'normal'>, string> = { closed: 'Closed', hours: 'Changed', unconfirmed: 'Not confirmed' };
+const CELL_FALLBACK: Record<Exclude<MatrixKind, 'normal'>, string> = { closed: 'Closed', hours: 'Changed', unconfirmed: '–' };
 /** Changed hours whose text says outright that something ends or closes earlier (owner 2026-11-26 (7)): "Early finish". "Changed"
  *  stays the word when the direction is not stated. */
 const EARLY = /\b(earlier|early)\b/i;

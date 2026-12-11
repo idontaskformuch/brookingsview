@@ -423,7 +423,7 @@ const BROOMFIELD_FACTS: HolidayFact[] = [
     // CLOSING Christmas Eve All Day", "Friday, December 25, 2026 CLOSING Christmas Day All Day", "Thursday, December 31, 2026
     // CLOSING 5 p.m. Closure 5:00pm–9:00pm". Confirmed by the owner (11 dec p1).
     section: 'closures', status: 'confirmed', change: 'closed', label: 'Broomfield Library',
-    value: 'Closed Thu Dec 24 and Fri Dec 25; closes at 5 p.m. Thu Dec 31; Fri Jan 1 not confirmed',
+    value: 'Closed Thu Dec 24 and Fri Dec 25; closes at 5 p.m. Thu Dec 31',
     closedOn: ['2026-12-24', '2026-12-25'],
     // Jan 1 is outside the paste: DAY_NOT_CONFIRMED, so neither the grid nor the matrix says usual hours that day.
     days: { '2026-12-24': 'closed', '2026-12-25': 'closed', '2026-12-31': 'closes 5 p.m.', '2027-01-01': DAY_NOT_CONFIRMED },
