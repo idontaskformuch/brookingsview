@@ -35,8 +35,10 @@ const MIN_WINDOW_MS = 6 * 60 * 60 * 1000;
 const MAX_WINDOWS = 32;
 /** HTTP 429, 5xx and network errors (owner 2026-12-11, after A2): up to 4 retries, 1 s, 2 s, 4 s, 8 s, each +-30 % random jitter, or
  *  the response's own Retry-After when it has one (capped at RETRY_AFTER_MAX_MS). After the last retry: a 429 fails the build
- *  (TicketmasterRateLimited: a partial list is never deployed, the previous deploy stays live); a 5xx or network error logs an ::error::
- *  with the window's date range and the build goes on as before (a visible gap). 401/403 and the daily limit are never retried. */
+ *  (TicketmasterRateLimited: a partial list is never deployed, the previous deploy stays live). A 5xx or network error before ANY event
+ *  arrived fails the build too (TicketmasterFetchFailed, owner 2026-12-12: empty event pages are worse than yesterday's build); after
+ *  earlier pages/windows returned events it logs an ::error:: with the missing date range, keeps those events and the build goes on.
+ *  401/403 and the daily limit are never retried. */
 export const RETRY_MAX = 4;
 const RETRY_429_BASE_MS = 1000;
 const RETRY_429_JITTER = 0.3;
@@ -56,6 +58,10 @@ export function retryDelayMs(attempt: number, retryAfter: string | null | undefi
 
 /** Thrown out of fetchTicketmasterEvents() (and so out of `astro build`) when a request is still rate-limited after RETRY_MAX retries. */
 export class TicketmasterRateLimited extends Error {}
+
+/** Thrown out of fetchTicketmasterEvents() (and so out of `astro build`) when a 5xx or network error outlasts RETRY_MAX retries before
+ *  the query received a single event (owner 2026-12-12): the query would otherwise end with zero events because of an error. */
+export class TicketmasterFetchFailed extends Error {}
 
 /** One query's reach (multi-authority A1; windows, horizon and calls A2): unique raw events received, the API's own total (the sum of
  *  page.totalElements over the leaf windows; null when no page arrived), the last start date among the raw events, and whether the query
@@ -518,10 +524,12 @@ export function normalizeTicketmasterEvent(raw: RawTicketmasterEvent): Ticketmas
  * there. The original What's On spec's own intent was a regional radius,
  * not a city-limits match.
  *
- * Throws only TicketmasterRateLimited (a 429 that outlasts RETRY_MAX
- * retries, owner 2026-12-11: fail the build, keep the previous deploy).
- * Every other failure mode (missing/invalid key, 5xx,
- * network error) logs and resolves to `[]`, per this phase's own
+ * Throws TicketmasterRateLimited (a 429 that outlasts RETRY_MAX
+ * retries, owner 2026-12-11) and TicketmasterFetchFailed (a 5xx or network
+ * error that outlasts them before any event arrived, owner 2026-12-12): fail
+ * the build, keep the previous deploy. Every other failure mode
+ * (missing/invalid key, partial 5xx/network loss) logs and resolves to what
+ * was fetched (possibly `[]`), per this phase's own
  * requirement that a build must succeed identically whether or not the key
  * is valid. Every outcome -- not just failures -- gets exactly one clearly
  * worded, distinct log line (see the end of this function and each
@@ -563,6 +571,14 @@ export async function fetchTicketmasterEvents(
   const byId = new Map<string, RawTicketmasterEvent>();
   const stats = { raw: 0, total: 0, windows: 0, cappedWindows: 0 };
   let complete = true;
+
+  /** A 5xx/network error before any event arrived (owner 2026-12-12): the query would end with zero events because of an error, and
+   *  publishing empty event pages is worse than serving yesterday's build -- fail the build, the previous deploy stays live. */
+  const failNoEvents = (what: string, detail: string): never => {
+    const msg = `[ticketmaster] Discovery API ${what} and no events received for ${geoLabel} -- failing the build so empty event pages are not deployed; the previous deploy stays live. ${detail}`;
+    console.error(`::error::${msg}`);
+    throw new TicketmasterFetchFailed(msg);
+  };
 
   /** One page of one window. Throws WindowStop on an HTTP error (after its own warning line), so no further window is asked. */
   const fetchPage = async (from: Date | null, to: Date, page: number): Promise<DiscoveryApiResponse> => {
@@ -611,9 +627,11 @@ export async function fetchTicketmasterEvents(
     }
 
     if (networkError !== null) {
-      // As before the retries: the whole query returns no events (outer catch), the build goes on. Now an ::error:: with the range.
-      console.error(`::error::[ticketmaster] Discovery API network error for ${where} after ${RETRY_MAX} retries -- ${gap}; this query returns no events, the build continues. ${networkError instanceof Error ? networkError.message : String(networkError)}`);
-      throw networkError;
+      const detail = networkError instanceof Error ? networkError.message : String(networkError);
+      if (byId.size === 0) failNoEvents(`network error for ${where} after ${RETRY_MAX} retries`, detail);
+      // Partial loss (owner 2026-12-12): keep what earlier pages/windows returned, the build goes on, ::error:: with the range.
+      console.error(`::error::[ticketmaster] Discovery API network error for ${where} after ${RETRY_MAX} retries -- ${gap}; keeping ${byId.size} event(s) from earlier pages, the build continues. ${detail}`);
+      throw new WindowStop();
     }
     res = res!;
 
@@ -642,7 +660,8 @@ export async function fetchTicketmasterEvents(
         console.error(`::error::${msg}`);
         throw new TicketmasterRateLimited(msg);
       } else if (res.status >= 500) {
-        // As before the retries: stop, keep what earlier pages returned, the build goes on. Now an ::error:: with the range.
+        if (byId.size === 0) failNoEvents(`server error (HTTP ${res.status}) for ${where} after ${RETRY_MAX} retries`, bodySnippet);
+        // Partial loss: stop, keep what earlier pages returned, the build goes on, ::error:: with the range.
         console.error(`::error::[ticketmaster] Discovery API server error (HTTP ${res.status}) for ${where} after ${RETRY_MAX} retries -- ${gap}; keeping ${byId.size} event(s) from earlier pages, the build continues. ${bodySnippet}`);
       } else {
         console.warn(`::warning::[ticketmaster] Discovery API returned HTTP ${res.status} for ${where} -- stopping, returning what was fetched so far (${byId.size} event(s) from earlier pages). ${bodySnippet}`);
@@ -691,8 +710,8 @@ export async function fetchTicketmasterEvents(
     await fetchWindow(null, horizonEnd);
   } catch (err) {
     complete = false;
-    if (err instanceof TicketmasterRateLimited) {
-      // The one failure that fails the build (owner 2026-12-11): the horizon line still records the incomplete query first.
+    if (err instanceof TicketmasterRateLimited || err instanceof TicketmasterFetchFailed) {
+      // The failures that fail the build (owner 2026-12-11/12): the horizon line still records the incomplete query first.
       reportHorizon(ticketmasterHorizon(geoLabel, [...byId.values()], null, { windows: stats.windows, cappedWindows: stats.cappedWindows, calls: processCalls - callsBefore, horizonDays, horizonEnd, complete }));
       throw err;
     } else if (err instanceof WindowStop) {
@@ -701,9 +720,15 @@ export async function fetchTicketmasterEvents(
       // The daily limit: no request was made. Like an HTTP error mid-way, keep what earlier pages already returned.
       console.warn(`::warning::[ticketmaster] daily call limit (${DAILY_CALL_LIMIT}) reached for ${geoLabel}: ${err.message} -- not calling the Discovery API, returning ${byId.size} event(s) from earlier pages.`);
     } else {
-      console.warn(`::warning::[ticketmaster] fetch failed (network error) for ${geoLabel}: ${err instanceof Error ? err.message : String(err)} -- returning no events.`);
-      reportHorizon(ticketmasterHorizon(geoLabel, [], null, { windows: stats.windows, cappedWindows: stats.cappedWindows, calls: processCalls - callsBefore, horizonDays, horizonEnd, complete }));
-      return [];
+      // Anything else (e.g. a response body cut off mid-read): the same rule as a network error (owner 2026-12-12).
+      const detail = err instanceof Error ? err.message : String(err);
+      if (byId.size === 0) {
+        const msg = `[ticketmaster] fetch failed for ${geoLabel} and no events received -- failing the build so empty event pages are not deployed; the previous deploy stays live. ${detail}`;
+        console.error(`::error::${msg}`);
+        reportHorizon(ticketmasterHorizon(geoLabel, [], null, { windows: stats.windows, cappedWindows: stats.cappedWindows, calls: processCalls - callsBefore, horizonDays, horizonEnd, complete }));
+        throw new TicketmasterFetchFailed(msg);
+      }
+      console.error(`::error::[ticketmaster] fetch failed for ${geoLabel} -- later events may be missing; keeping ${byId.size} event(s) from earlier pages, the build continues. ${detail}`);
     }
   }
 

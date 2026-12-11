@@ -6,7 +6,7 @@ import {
   normalizeTicketmasterEvent, cleanTicketmasterTitle, fetchTicketmasterEvents, getTicketmasterEventsForTown, isSportsEvent,
   isNonEventListing, isUpgradeProductTitle, distanceLabel, _resetTicketmasterCacheForTests, _resetTicketmasterLimiterForTests,
   MAX_REQUESTS_PER_SECOND, DAILY_CALL_LIMIT, DEEP_PAGING_CAP, ticketmasterHorizon, TICKETMASTER_HORIZON_DAYS, discoveryDateTime,
-  townFetchRadiusMiles, retryDelayMs, RETRY_MAX, TicketmasterRateLimited,
+  townFetchRadiusMiles, retryDelayMs, RETRY_MAX, TicketmasterRateLimited, TicketmasterFetchFailed,
   type RawTicketmasterEvent,
 } from './ticketmaster';
 import { siteConfig } from './site-config';
@@ -221,7 +221,7 @@ describe('normalizeTicketmasterEvent', () => {
   });
 });
 
-describe('fetchTicketmasterEvents error handling -- every path but a persistent 429 returns [], never throws', () => {
+describe('fetchTicketmasterEvents error handling -- a persistent 429, or a 5xx/network error before any event, fails the build; every other path returns what was fetched', () => {
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
@@ -334,22 +334,23 @@ describe('fetchTicketmasterEvents error handling -- every path but a persistent 
     warnSpy.mockRestore();
   });
 
-  it('a persistent 5xx is retried 4 times, then logs one ::error:: with the window range and returns [] (the build continues)', async () => {
+  it('a persistent 5xx on the first page is retried 4 times, then fails the build with one ::error:: (owner 2026-12-12: no empty event pages)', async () => {
     vi.stubEnv('TICKETMASTER_API_KEY', 'fake-key-for-test');
     const fetchSpy = vi.fn().mockResolvedValue({ ok: false, status: 503, text: async () => 'Service Unavailable' });
     vi.stubGlobal('fetch', fetchSpy);
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const result = await fetchTicketmasterEvents(44.3114, -96.7984, 75, { now: new Date('2026-12-11T22:00:00Z') });
-    expect(result).toEqual([]);
+    await expect(fetchTicketmasterEvents(44.3114, -96.7984, 75, { now: new Date('2026-12-11T22:00:00Z') }))
+      .rejects.toBeInstanceOf(TicketmasterFetchFailed);
     expect(fetchSpy).toHaveBeenCalledTimes(1 + RETRY_MAX);
     expect(warnSpy.mock.calls.filter((c) => /server error \(HTTP 503\).*retry \d of 4/.test(String(c[0])))).toHaveLength(4);
     const errors = errSpy.mock.calls.map((c) => String(c[0])).filter((m) => m.startsWith('::error::'));
     expect(errors).toHaveLength(1);
     expect(errors[0]).toContain('HTTP 503');
     expect(errors[0]).toContain('window now..2027-12-11T22:00:00Z');
-    expect(errors[0]).toContain('events from now to 2027-12-11T22:00:00Z may be missing');
-    expect(errors[0]).toContain('the build continues');
+    expect(errors[0]).toContain('no events received');
+    expect(errors[0]).toContain('failing the build');
+    expect(errors[0]).not.toContain('the build continues');
   });
 
   it('a 5xx that clears on a retry returns the events, with no ::error::', async () => {
@@ -390,7 +391,7 @@ describe('fetchTicketmasterEvents error handling -- every path but a persistent 
     }));
     const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-    await fetchTicketmasterEvents(44.3114, -96.7984, 75);
+    await fetchTicketmasterEvents(44.3114, -96.7984, 75).catch(() => {});
     expect(errSpy).toHaveBeenCalledWith(expect.stringContaining('real Discovery API error body'));
   });
 
@@ -403,11 +404,13 @@ describe('fetchTicketmasterEvents error handling -- every path but a persistent 
     expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('never throws even when the error response has no .text() method at all (a non-standard Response-like object)', async () => {
+  it('an error response with no .text() method at all (a non-standard Response-like object) is still reported as the 5xx it is', async () => {
     vi.stubEnv('TICKETMASTER_API_KEY', 'fake-key-for-test');
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500 })); // no .text at all
-    const result = await fetchTicketmasterEvents(44.3114, -96.7984, 75);
-    expect(result).toEqual([]);
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await expect(fetchTicketmasterEvents(44.3114, -96.7984, 75)).rejects.toBeInstanceOf(TicketmasterFetchFailed);
+    expect(errSpy).toHaveBeenCalledWith(expect.stringContaining('server error (HTTP 500)'));
   });
 
   it.each([401, 403])('an HTTP %i (auth error) logs a ::warning:: -- the key was sent but Discovery API rejected it, a different silent failure mode than a missing key', async (status) => {
@@ -421,18 +424,33 @@ describe('fetchTicketmasterEvents error handling -- every path but a persistent 
     warnSpy.mockRestore();
   });
 
-  it('a persistent network failure is retried 4 times, logs one ::error:: with the range and returns [] (the build continues)', async () => {
+  it('a persistent network failure before any event is retried 4 times, then fails the build with one ::error:: (owner 2026-12-12)', async () => {
     vi.stubEnv('TICKETMASTER_API_KEY', 'fake-key-for-test');
     const fetchSpy = vi.fn().mockRejectedValue(new Error('network down'));
     vi.stubGlobal('fetch', fetchSpy);
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const result = await fetchTicketmasterEvents(44.3114, -96.7984, 75);
-    expect(result).toEqual([]);
+    await expect(fetchTicketmasterEvents(44.3114, -96.7984, 75)).rejects.toBeInstanceOf(TicketmasterFetchFailed);
     expect(fetchSpy).toHaveBeenCalledTimes(1 + RETRY_MAX);
     const errors = errSpy.mock.calls.map((c) => String(c[0])).filter((m) => m.startsWith('::error::'));
     expect(errors).toHaveLength(1);
-    expect(errors[0]).toMatch(/network error for .*window now\.\..*may be missing; this query returns no events, the build continues\. network down/);
+    expect(errors[0]).toMatch(/network error for .*window now\.\..*after 4 retries and no events received .*failing the build.*network down/);
+  });
+
+  it('a persistent network failure after earlier pages keeps their events, logs one ::error:: with the range, the build continues', async () => {
+    vi.stubEnv('TICKETMASTER_API_KEY', 'fake-key-for-test');
+    const musicEvent = realFixture({ id: 'concert-1', classifications: [{ primary: true, segment: { name: 'Music' } }] });
+    vi.stubGlobal('fetch', vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ _embedded: { events: [musicEvent] }, page: { totalPages: 2, number: 0, totalElements: 201 } }) })
+      .mockRejectedValue(new Error('network down')));
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const result = await fetchTicketmasterEvents(44.3114, -96.7984, 75, { now: new Date('2026-12-11T22:00:00Z') });
+    expect(result.map((i) => i.ticketmasterEvent.id)).toEqual(['concert-1']);
+    const errors = errSpy.mock.calls.map((c) => String(c[0])).filter((m) => m.startsWith('::error::'));
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain('events from now to 2027-12-11T22:00:00Z may be missing');
+    expect(errors[0]).toContain('keeping 1 event(s) from earlier pages, the build continues');
   });
 
   it('a network failure that clears on a retry returns the events', async () => {
