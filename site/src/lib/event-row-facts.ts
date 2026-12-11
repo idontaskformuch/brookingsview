@@ -7,13 +7,13 @@ import { buildNameAliasIndex, splitEventTitleAndVenue } from './images';
 import { buildVenueIndex, resolveVenue, type Facility } from './db';
 import { categorize, categoryOfEvent } from './event-category';
 import { displayTitle as recase } from './evening-names';
-import { nearestArea, normVenue, type AreaData } from './areas';
+import { nearestNeighbourhood, normVenue, type NeighbourhoodData } from './neighbourhoods';
 import { otherTownOf } from './place-locality';
 
 export interface FactsContext {
   cityName: string;
   facilities: Facility[];
-  areas: AreaData | null;
+  areas: NeighbourhoodData | null;
 }
 
 export function makeRowFacts(ctx: FactsContext): (item: FeedItem) => RowFacts {
@@ -37,7 +37,7 @@ export function makeRowFacts(ctx: FactsContext): (item: FeedItem) => RowFacts {
     const { displayTitle, venue: titleVenue } = splitEventTitleAndVenue(story.title, ctx.cityName, aliasIndex);
     const facility = resolveVenue(venueIndex, story.venue_raw);
     const venue = titleVenue ?? story.meta?.venue ?? facility?.name ?? null;
-    const byCoords = ctx.areas && facility?.lat != null && facility?.lon != null ? nearestArea(facility.lat, facility.lon, ctx.areas.areas) : null;
+    const byCoords = ctx.areas && facility?.lat != null && facility?.lon != null ? nearestNeighbourhood(facility.lat, facility.lon, ctx.areas.areas) : null;
     // A venue whose own address names another town is labelled as such, never given one of this town's areas (owner 2026-11-26:
     // Farm House Collective, Riverside, on the Moreno Valley site -> "Nearby · Riverside"; lib/place-locality.ts).
     const elsewhere = facility ? otherTownOf(facility, ctx.cityName) : null;

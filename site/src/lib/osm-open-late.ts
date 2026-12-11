@@ -8,7 +8,7 @@
 import { parseOpeningHoursLoose, lateRange, closingLabel, type WeekHours } from './osm-hours';
 import { localMidnightIso } from './local-day';
 import { canonicalVenue } from './evening-names';
-import { normVenue, type AreaData } from './areas';
+import { normVenue, type NeighbourhoodData } from './neighbourhoods';
 
 /** Cafe is in the snapshot for the daytime "open now" list on /today (lib/open-tonight.ts); it never joins Open late or Open tonight. */
 export type OpenLateKind = 'Pub' | 'Bar' | 'Nightclub' | 'Restaurant' | 'Cafe';
@@ -39,7 +39,7 @@ export interface OpenLateRow {
   website: string | null;
   lat?: number | null;
   lon?: number | null;
-  /** Neighbourhood from the static area file (lib/areas.ts), null when the place has none. */
+  /** Neighbourhood from the static area file (lib/neighbourhoods.ts), null when the place has none. */
   area?: string | null;
   /** ISO instants the browser sweep hides the row by: opening time and closing time of the late range. */
   start?: string;
@@ -113,7 +113,7 @@ export function openLateRows(places: OsmPlace[], day: number, tz: string, max = 
 }
 
 /** Canonical venue spelling (lib/evening-names.ts) and neighbourhood for each row. `areas.places` is keyed by the normalised OSM name. */
-export function decorateOpenLate(rows: OpenLateRow[], townId: string, areaData: AreaData | null | undefined): OpenLateRow[] {
+export function decorateOpenLate(rows: OpenLateRow[], townId: string, areaData: NeighbourhoodData | null | undefined): OpenLateRow[] {
   return rows.map((r) => ({ ...r, name: canonicalVenue(r.name, townId) ?? r.name, area: areaData?.places?.[normVenue(r.name)] ?? null }));
 }
 

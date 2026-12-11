@@ -9,7 +9,7 @@ import { siteConfig } from '../lib/site-config';
 import { getOsmSnapshot } from '../lib/db';
 import { placesFromSnapshot, decorateOpenLate } from '../lib/osm-open-late';
 import { openLatePlaces, openLatePageIndexable, lateNights } from '../lib/open-tonight';
-import { areasFor } from '../lib/areas';
+import { neighbourhoodsFor } from '../lib/neighbourhoods';
 import { writeOpenLateVerdict } from '../lib/open-late-verdict';
 
 // FRONT_PAGE_NOW (an ISO instant) is only for checking the layout on a chosen day in a local build; CI never sets it.
@@ -21,7 +21,7 @@ if (places.length === 0) return Astro.redirect('/', 302);
 
 const indexable = openLatePageIndexable(all);
 writeOpenLateVerdict(siteConfig.townId, indexable);
-const areaData = areasFor(siteConfig.townId);
+const areaData = neighbourhoodsFor(siteConfig.townId);
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const hhmm = (end: number) => `${String(Math.floor((end % 1440) / 60)).padStart(2, '0')}:${String(end % 60).padStart(2, '0')}`;
 /** "Fri, Sat until 01:00 · Thu until 00:00": nights that close alike are named together. */

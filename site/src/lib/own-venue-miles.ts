@@ -4,7 +4,7 @@
  *  moreno_valley_ca / Farm House Collective (owner 4 dec p4): one OpenStreetMap geocoder read 2026-12-04 via PoliteFetcher (never from the site; tests/test_sports_venues.py) of the address in
  *  data/facilities/moreno_valley_ca.json ("1393 University Ave, Riverside, CA 92507") -> house-level hit 33.9757710, -117.3419681
  *  (OSM way 650708094) -> 11.0 km = 6.8 mi from 33.9425, -117.2297. © OpenStreetMap contributors (ODbL). */
-import { normVenue } from './areas';
+import { normVenue } from './neighbourhoods';
 
 export const OWN_VENUE_MILES: Record<string, Record<string, number>> = {
   moreno_valley_ca: { 'farm house collective': 6.8 },

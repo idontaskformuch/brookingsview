@@ -46,15 +46,15 @@ describe('event venue strings and the week page', () => {
 
 describe('evening rows (/tonight, /this-weekend, front page)', () => {
   it('an evening entry at a venue in another town is marked "Nearby · <town>", a home-town one keeps its area', async () => {
-    const { withAreas } = await import('./areas');
+    const { withNeighbourhoods } = await import('./neighbourhoods');
     // Real events.venue rows: farm_house_collective (events 332486) and the Moreno Valley animal shelter's address (places).
     const rows = [
       { venue: 'Farm House Collective, 1393 University Ave, Riverside, CA, 92507, United States', area: null },
       { venue: '14041 Elsworth St, Moreno Valley, CA 92553', area: 'Sunnymead' },
-    ] as unknown as Parameters<typeof withAreas>[0];
-    const out = withAreas(rows, null, 'Moreno Valley');
+    ] as unknown as Parameters<typeof withNeighbourhoods>[0];
+    const out = withNeighbourhoods(rows, null, 'Moreno Valley');
     expect(out.map((e) => e.area)).toEqual(['Nearby · Riverside', 'Sunnymead']);
-    expect(withAreas(rows, null).map((e) => e.area)).toEqual([null, 'Sunnymead']);
+    expect(withNeighbourhoods(rows, null).map((e) => e.area)).toEqual([null, 'Sunnymead']);
   });
 });
 

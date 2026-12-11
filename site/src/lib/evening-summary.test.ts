@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildSummary, lastSubwayTime, openAfterOneCount, plural } from './evening-summary';
-import { nearestArea, normVenue, withAreas, type AreaData } from './areas';
+import { nearestNeighbourhood, normVenue, withNeighbourhoods, type NeighbourhoodData } from './neighbourhoods';
 import { GETTING_HOME } from './getting-home';
 import type { OpenLateRow } from './osm-open-late';
 import type { EveningEntry } from './evening-items';
@@ -31,7 +31,7 @@ describe('summary line', () => {
 });
 
 describe('areas', () => {
-  const data: AreaData = {
+  const data: NeighbourhoodData = {
     attribution: 'Neighbourhoods: OSM',
     areas: [{ name: 'Merchant City', lat: 55.8587, lon: -4.2458 }, { name: 'West End', lat: 55.8750, lon: -4.2900 }],
     venues: { [normVenue('Cottiers')]: 'West End' },
@@ -39,12 +39,12 @@ describe('areas', () => {
   const entry = (over: Partial<EveningEntry>): EveningEntry => ({ id: 'a', title: 'T', start: '2026-11-06T19:00:00Z', end: null, group: null, labels: [], venue: 'Somewhere',
     href: null, source: 'own', distanceMiles: null, driveMinutes: null, checked: '2026-11-05', ...over });
   it('nearest area within 1.2 km, none beyond', () => {
-    expect(nearestArea(55.859, -4.246, data.areas)).toBe('Merchant City');
-    expect(nearestArea(55.95, -4.0, data.areas)).toBeNull();
+    expect(nearestNeighbourhood(55.859, -4.246, data.areas)).toBe('Merchant City');
+    expect(nearestNeighbourhood(55.95, -4.0, data.areas)).toBeNull();
   });
   it('coordinates first, then the venue-name map, otherwise no area', () => {
-    const out = withAreas([entry({ lat: 55.8588, lon: -4.2459 }), entry({ id: 'b', venue: "Cottiers" }), entry({ id: 'c', venue: 'Unknown Hall' })], data);
+    const out = withNeighbourhoods([entry({ lat: 55.8588, lon: -4.2459 }), entry({ id: 'b', venue: "Cottiers" }), entry({ id: 'c', venue: 'Unknown Hall' })], data);
     expect(out.map((e) => e.area ?? null)).toEqual(['Merchant City', 'West End', null]);
-    expect(withAreas([entry({})], null)[0].area).toBeUndefined();
+    expect(withNeighbourhoods([entry({})], null)[0].area).toBeUndefined();
   });
 });

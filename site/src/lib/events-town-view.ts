@@ -5,7 +5,7 @@ import { withoutEnded, countEventsToday } from './local-day';
 import { buildEntries, countable, type EventEntry } from './event-entries';
 import { buildEventsView, DAY_WINDOW, isOwnEvent, type DayRow, type EventsView } from './event-day-view';
 import { makeRowFacts } from './event-row-facts';
-import { areasFor } from './areas';
+import { neighbourhoodsFor } from './neighbourhoods';
 import { siteConfig } from './site-config';
 import type { Story, SdsuEvent, Facility } from './db';
 import type { TicketmasterFeedItem } from './ticketmaster';
@@ -74,7 +74,7 @@ export function buildTownEventsView(stories: Story[], arts: SdsuEvent[], facilit
   const t = buildTownEntries(stories, arts, facilities, now, ticketmaster);
   const opts = {
     now, timezone: siteConfig.timezone, gb: siteConfig.country === 'gb',
-    facts: makeRowFacts({ cityName: siteConfig.cityName, facilities, areas: areasFor(siteConfig.townId) }),
+    facts: makeRowFacts({ cityName: siteConfig.cityName, facilities, areas: neighbourhoodsFor(siteConfig.townId) }),
   };
   // A Ticketmaster listing is shown for the page's own days only (DAY_WINDOW): further out, the full list is What's On. Broomfield's
   // /events/ was 56,000 px tall with 60 days of Denver shows (2026-11-26).

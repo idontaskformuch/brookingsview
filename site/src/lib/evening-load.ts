@@ -5,7 +5,7 @@ import { getUpcomingStories, getUpcomingArtsEvents, getFacilities, getEveningReg
 import { buildEventFeed, isFreeEvent, ownVenueCity } from './events';
 import { getTicketmasterEventsForTown, type TicketmasterFeedItem } from './ticketmaster';
 import { buildEveningEntries, type EveningEntry } from './evening-items';
-import { areasFor, withAreas } from './areas';
+import { neighbourhoodsFor, withNeighbourhoods } from './neighbourhoods';
 import { withSeasonEntries } from './holiday-page-build';
 import { siteConfig } from './site-config';
 import { aroundGigRows, gigRows, gigsBuilt, nearMilesFor, GIGS_AROUND_MILES, GIGS_DAYS } from './gigs';
@@ -34,8 +34,8 @@ async function load(): Promise<EveningData> {
   const ticketmaster = siteConfig.hasWhatsOn ? await getTicketmasterEventsForTown(siteConfig, { includeSports: layer.includeTicketmasterSports }) : [];
   const register = layer.register ? await getEveningRegister() : [];
   const checked = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
-  const areaData = areasFor(siteConfig.townId);
-  const entries = await withSeasonEntries(withAreas(buildEveningEntries({
+  const areaData = neighbourhoodsFor(siteConfig.townId);
+  const entries = await withSeasonEntries(withNeighbourhoods(buildEveningEntries({
     feed: items, ticketmaster, register, now, timezone: tz, checked, cityName: siteConfig.cityName, townId: siteConfig.townId, venueMiles: areaData?.venueMiles,
     isFree: (i) => isFreeEvent(i, facilities),
     venueCity: (i) => ownVenueCity(i, facilities),

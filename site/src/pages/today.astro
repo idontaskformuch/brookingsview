@@ -45,7 +45,7 @@ import { PAGE_RAIL } from '../config/home-rail';
 import { placesFromSnapshot, decorateOpenLate } from '../lib/osm-open-late';
 import { openTonightRows, openTonightSection, isHolidayDay, openLatePageIndexable } from '../lib/open-tonight';
 import { localDayNumber } from '../lib/local-day';
-import { areasFor } from '../lib/areas';
+import { neighbourhoodsFor } from '../lib/neighbourhoods';
 
 const [periods, alerts, upcomingEvents, artsEvents, trafficIncidents, closureStatus, facilities] = await Promise.all([
   getWeather(),
@@ -89,7 +89,7 @@ const osmSnapshot = await getOsmSnapshot();
 const osm = placesFromSnapshot(osmSnapshot, now) ?? [];
 const osmDay = localDayNumber(now, siteConfig.timezone);
 const osmOpts = { day: osmDay, tz: siteConfig.timezone, now, holiday: isHolidayDay(siteConfig.country, osmDay) };
-const areaData = areasFor(siteConfig.townId);
+const areaData = neighbourhoodsFor(siteConfig.townId);
 const openTonight = openTonightSection(decorateOpenLate(openTonightRows(osm, osmOpts), siteConfig.townId, areaData), now, siteConfig.timezone);
 // Cafes open now are the rail's list (owner 2026-11-20: one list, up to 8 there), not a second one here.
 const osmChecked = osmSnapshot ? osmSnapshot.fetchedAt.slice(0, 10) : '';
