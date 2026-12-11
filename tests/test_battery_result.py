@@ -90,11 +90,25 @@ def _kill_pid(pid: int) -> None:
     assert not alive(pid), f"process {pid} started by the test still runs"
 
 
-def _kill_tree(proc: subprocess.Popen) -> None:
+def _kill_tree(proc: subprocess.Popen, lock: Path) -> None:
+    """Stop the battery the way a caller does: TERM to its supervisor (first PID in the lock, an msys PID), whose trap kills the
+    body's whole tree. taskkill /T on bash's Windows PID does not reach msys children, which keep the pipes open (2026-12-11, in
+    the battery: communicate() hung 30 s). Then the Windows tree and the process itself; the pipes are closed, never waited on."""
+    if proc.poll() is None and lock.exists() and lock.read_text().split():
+        bash(f"kill -TERM {lock.read_text().split()[0]} 2>/dev/null")
+        try:
+            proc.wait(timeout=20)
+        except subprocess.TimeoutExpired:
+            pass
     if proc.poll() is None:
         _kill_pid(proc.pid)
         proc.kill()
-        proc.communicate(timeout=30)
+    try:
+        proc.communicate(timeout=20)
+    except (subprocess.TimeoutExpired, ValueError):
+        for pipe in (proc.stdout, proc.stderr):
+            if pipe:
+                pipe.close()
 
 
 def test_an_aborted_battery_leaves_no_result_txt(tmp_path):
@@ -126,7 +140,7 @@ def test_an_aborted_battery_leaves_no_result_txt(tmp_path):
             if pidfile.exists() and pidfile.read_text().strip():
                 _kill_pid(int(pidfile.read_text()))
         finally:
-            _kill_tree(proc)
+            _kill_tree(proc, lock)
 
 
 def test_a_failing_aborted_battery_test_still_kills_the_node_it_started(tmp_path, monkeypatch):
@@ -144,7 +158,7 @@ def test_a_failing_aborted_battery_test_still_kills_the_node_it_started(tmp_path
         me.test_an_aborted_battery_leaves_no_result_txt(tmp_path)
     node_pid = int((tmp_path / "node.pid").read_text())
     assert not alive(node_pid), f"node {node_pid} started by the failed test still runs"
-    assert not (tmp_path / "b.lock").exists() or not alive(int((tmp_path / "b.lock").read_text().split()[0]))
+    assert wait_for(lambda: not (tmp_path / "b.lock").exists(), 10), "the battery's lock is still held: its supervisor lives"
 
 
 def test_step_counts_match_the_steps_in_the_script():
