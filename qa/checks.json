@@ -402,6 +402,11 @@
         "born_from": "Broomfield AdSense audit 2026-11-11 (F6): 24 facility meta descriptions in all four towns were cut mid-sentence and given a period (\"...named for former City and County Manager George Di.\"); owner: rule it out for every meta description. Fixed in meta-description.ts (wholeSentences, template fallback, a word cut ends in an ellipsis). Regression: site/src/lib/meta-description.test.ts (every facility in data/facilities; it failed on 23 before the fix).",
         "what": "an indexable page whose meta description is missing, ends in a word cut, has no sentence end, or contains ' -- ' (scripts/report_meta_descriptions.mjs, which also writes every description to a TSV for reading)"
     },
+    "logic.holiday-day-heading": {
+        "severity": "hard",
+        "born_from": "Owner 11 dec 2026 (screenshot, Broomfield /christmas/ on a phone): days with a name showed it as a serif heading with the closures as a grey line; 23 Dec and 2 Jan showed \"Tree Branch Recycling Facility closed\" as a bold sans heading. 26 Dec was headed \"Day after Christmas\", our own words in lib/holiday-festive.ts, no US holiday. Now every block is headed by its name or else its date, the closures always the grey line; no US name for 26 Dec (Glasgow keeps Boxing Day). Regression fixture: site/src/lib/holiday-festive.test.ts 'owner 11 dec' and 'one heading style' (real Broomfield and Glasgow Christmas pages; fail before).",
+        "what": "a festive day block headed by its closures line, a second heading style in FestiveDay.astro, or a US Christmas page naming 26 Dec (vitest holiday-festive.test.ts)"
+    },
     "build.home-description-fixed": {
         "severity": "hard",
         "born_from": "Owner 11 dec 2026: the front page's meta and og:description were the day's lead item in all four towns (Glasgow build 11 dec: \"Dylan John Thomas at OVO Hydro, Friday at 18:30.\"; Brookings 12 nov: \"Jackrabbits play North Dakota at home at 7:00 PM.\"). Now one fixed sentence per town, SiteConfig.description. Regression fixture: site/src/lib/home-description.test.ts (fails before: index.astro passed frontPage.meta_description, and three town descriptions were two sentences).",

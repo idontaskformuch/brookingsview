@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { holidayPageFor } from '../config/holiday-pages/registry';
 import { HOLIDAY_THEMES } from '../config/holiday-themes';
 import { closureGrid, seasonClosureGrid } from './holiday-view';
-import { adventStrip, clock, dayBlocks, digestLine, featuredOf, earlyFinish, footnoteCells, holidayMatrix, keyDays, MAX_CELL, MIN_STRIP_EVENT_DAYS, seasonRuns, stripRange, weekGroups } from './holiday-festive';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { adventStrip, clock, dateHeading, dayBlocks, dayName, digestLine, featuredOf, earlyFinish, footnoteCells, holidayMatrix, keyDays, MAX_CELL, MIN_STRIP_EVENT_DAYS, seasonRuns, stripRange, weekGroups } from './holiday-festive';
 import type { ConfirmedEvent, HolidayPageData } from './holiday-page';
 
 // Real data: the towns' own Christmas pages (config/holiday-pages/christmas*.ts), as the build reads them.
@@ -115,12 +117,33 @@ describe('day blocks', () => {
     const p = page('broomfield_co');
     const blocks = dayBlocks(p, confirmed(p), grid(p), TODAY);
     expect(blocks.filter((b) => b.name).map((b) => [b.iso, b.name])).toEqual([
-      ['2026-12-24', 'Christmas Eve'], ['2026-12-25', 'Christmas Day'], ['2026-12-26', 'Day after Christmas'], ['2027-01-01', "New Year's Day"],
+      ['2026-12-24', 'Christmas Eve'], ['2026-12-25', 'Christmas Day'], ['2027-01-01', "New Year's Day"],
     ]);
     expect(blocks.find((b) => b.iso === '2026-12-24')!.digest).toMatch(/FISH food bank closed$/);
     // Tree Branch Recycling Facility closures (read 2026-12-05) give 23 Dec, 26 Dec and 2 Jan a block of their own.
-    expect(blocks.filter((b) => !b.name).map((b) => b.iso)).toEqual(['2026-12-23', '2027-01-02']);
+    expect(blocks.filter((b) => !b.name).map((b) => b.iso)).toEqual(['2026-12-23', '2026-12-26', '2027-01-02']);
     expect(blocks.find((b) => b.iso === '2026-12-26')!.digest).toMatch(/Tree Branch Recycling Facility closed$/);
+  });
+
+  it('owner 11 dec: every block is headed by its name or else its date, never by its closures; no US name for 26 Dec', () => {
+    // Broomfield /christmas/ on a phone: 23 Dec and 2 Jan showed "Tree Branch Recycling Facility closed" as a sans heading, the named
+    // days showed it as the grey line; 26 Dec was "Day after Christmas", our own words, no US holiday.
+    const blocks = dayBlocks(page('broomfield_co'), confirmed(page('broomfield_co')), grid(page('broomfield_co')), TODAY);
+    const by = (iso: string) => blocks.find((b) => b.iso === iso)!;
+    expect(by('2026-12-23').heading).toBe('Wednesday, December 23');
+    expect(by('2026-12-26').heading).toBe('Saturday, December 26');
+    expect(by('2027-01-02').heading).toBe('Saturday, January 2');
+    expect(by('2026-12-25').heading).toBe('Christmas Day');
+    for (const b of blocks) expect(b.heading).not.toBe(b.digest);
+    expect(dayName(page('glasgow'), '2026-12-26')).toMatch(/^Boxing Day/);
+    for (const town of ['brookings_sd', 'moreno_valley_ca', 'broomfield_co']) expect(dayName(page(town), '2026-12-26')).toBeNull();
+    expect(dateHeading('2026-12-23', 'en-GB')).toBe('Wednesday 23 December');
+  });
+
+  it('the day block renders one heading style: no digest-as-heading variant in FestiveDay.astro', () => {
+    const src = readFileSync(fileURLToPath(new URL('../components/holiday/FestiveDay.astro', import.meta.url)), 'utf-8');
+    expect(src).not.toContain('fd__h--digest');
+    expect(src).toContain('{day.heading}');
   });
 
   it('Glasgow 25 Dec: the digest names what is shut in the words of the source, short names (owner 2026-11-21 rule, now the digest)', () => {

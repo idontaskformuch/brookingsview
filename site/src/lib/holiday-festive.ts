@@ -7,6 +7,8 @@ import type { ClosureGridView, GridRow } from './holiday-view';
 import { seriesKey } from './holiday-season';
 
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WEEKDAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MON_ANCHOR = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
@@ -20,11 +22,12 @@ export function keyDays(year: number): string[] {
   return [`${year}-12-24`, `${year}-12-25`, `${year}-12-26`, `${year}-12-31`, `${year + 1}-01-01`];
 }
 
-/** Names of the key days where the page has no season label of its own (the US pages; Glasgow's come from GOV.UK). */
-const DAY_NAMES: Record<string, Record<HolidayLocale, string>> = {
+/** Names of the key days where the page has no season label of its own (the US pages; Glasgow's come from GOV.UK).
+ *  26 Dec has no US name (owner 11 dec: "Day after Christmas" is no US holiday; it was our own words): the day gets its date. */
+const DAY_NAMES: Record<string, Partial<Record<HolidayLocale, string>>> = {
   '12-24': { 'en-US': 'Christmas Eve', 'en-GB': 'Christmas Eve' },
   '12-25': { 'en-US': 'Christmas Day', 'en-GB': 'Christmas Day' },
-  '12-26': { 'en-US': 'Day after Christmas', 'en-GB': 'Boxing Day' },
+  '12-26': { 'en-GB': 'Boxing Day' },
   '12-31': { 'en-US': "New Year's Eve", 'en-GB': 'Hogmanay' },
   '01-01': { 'en-US': "New Year's Day", 'en-GB': "New Year's Day" },
 };
@@ -169,6 +172,9 @@ export interface DayBlock {
   day: number;
   month: string;
   name: string | null;
+  /** The block's heading: the day's name, else its date ("Wednesday, December 23" / "Wednesday 23 December"). Owner 11 dec: every
+   *  block has the same heading and the same grey digest line under it; the digest is never the heading. */
+  heading: string;
   /** "3 events · St Enoch closed · No trains" */
   digest: string;
   featured: ConfirmedEvent | null;
@@ -177,6 +183,12 @@ export interface DayBlock {
 
 /** MAX_CLOSED in a digest line, then "+N more". */
 export const MAX_CLOSED = 3;
+
+/** A day's date as a heading: "Wednesday, December 23" (en-US) / "Wednesday 23 December" (en-GB). */
+export function dateHeading(iso: string, locale: HolidayLocale): string {
+  const wd = WEEKDAY[dow(iso)], d = Number(iso.slice(8, 10)), m = MONTH[Number(iso.slice(5, 7)) - 1];
+  return locale === 'en-GB' ? `${wd} ${d} ${m}` : `${wd}, ${m} ${d}`;
+}
 
 /** "3 events · St Enoch closed · No trains"; the parts that have data, nothing else. */
 export function digestLine(eventCount: number, closed: string[]): string {
@@ -216,9 +228,10 @@ export function dayBlocks(page: HolidayPageData, events: ConfirmedEvent[], grid:
   return [...dates].sort().map((iso) => {
     const dayEvents = perSeries(events.filter((e) => e.date === iso && oneDay(e)));
     const featured = featuredOf(dayEvents, events);
+    const name = dayName(page, iso);
     return {
       iso, anchor: anchorOf(iso), weekday: WD[dow(iso)], day: Number(iso.slice(8, 10)), month: MON[Number(iso.slice(5, 7)) - 1],
-      name: dayName(page, iso),
+      name, heading: name ?? dateHeading(iso, page.locale),
       digest: digestLine(dayEvents.length, closedWords(grid, iso).words),
       featured,
       rows: dayEvents.filter((e) => e !== featured),

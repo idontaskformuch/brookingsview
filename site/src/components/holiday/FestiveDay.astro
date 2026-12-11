@@ -20,9 +20,8 @@ const attrs = (e: ConfirmedEvent) => ({ 'data-hp-item': '', 'data-source': e.sou
   <header class="fd__head">
     <span class="fd__tile" aria-hidden="true"><span class="fd__tile-wd">{day.weekday}</span><span class="fd__tile-d">{day.day}</span><span class="fd__tile-m">{day.month}</span></span>
     <div class="fd__titles">
-      {day.name
-        ? <><h2 class="fd__h" id={`${day.anchor}-h`}>{day.name}<span class="sr-only">, {day.weekday} {day.day} {day.month}</span></h2>{day.digest && <p class="fd__digest">{day.digest}</p>}</>
-        : <h2 class="fd__h fd__h--digest" id={`${day.anchor}-h`}><span class="sr-only">{day.weekday} {day.day} {day.month}: </span>{day.digest}</h2>}
+      <h2 class="fd__h" id={`${day.anchor}-h`}>{day.heading}{day.name && <span class="sr-only">, {day.weekday} {day.day} {day.month}</span>}</h2>
+      {day.digest && <p class="fd__digest">{day.digest}</p>}
     </div>
   </header>
   {(day.featured || shown.length > 0) && (
@@ -75,7 +74,6 @@ const attrs = (e: ConfirmedEvent) => ({ 'data-hp-item': '', 'data-source': e.sou
   .fd__tile-d { font-size: 1.5rem; font-weight: 700; }
   .fd__h { margin: 0; font-size: 1.25rem; line-height: 1.25; }
   .fd__h::before { content: ''; display: inline-block; width: 0.45rem; height: 0.45rem; margin: 0 0.5rem 0.15rem 0; transform: rotate(45deg); background: var(--hol-warm, var(--accent)); }
-  .fd__h--digest { font-family: var(--font-ui); font-size: 1.0625rem; }
   .fd__digest { margin: 0.2rem 0 0; font-family: var(--font-ui); font-size: 0.9375rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
   .fd__body { margin: var(--ui-3) 0 0; display: grid; gap: var(--ui-3); }
   .fd__feat {
