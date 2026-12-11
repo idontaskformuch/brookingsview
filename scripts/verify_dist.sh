@@ -39,9 +39,9 @@ check description-venue node "$here/verify_description_venue.mjs" "$dist"
 check no-schedule-time node "$here/verify_no_schedule_time.mjs"
 # Sitemap and noindex never disagree (SPEC Fas 5): the sitemap now follows each built page's own decision (site/src/lib/index-decision.mjs).
 check sitemap-noindex-disjoint node "$here/verify_sitemap_noindex_disjoint.mjs" "$dist"
-# A query at Ticketmaster's 1000-event cap (QA build.ticketmaster-capped). A warning until A2 splits the queries: Broomfield and Glasgow are
-# capped today, and a red check would stop their deploys (multi-authority A1, 2026-12-11). Becomes `check` when A2 is live.
-warn ticketmaster-capped node "$here/verify_ticketmaster_horizon.mjs" "${TM_HORIZON_FILE:-}"
+# A Ticketmaster window still at the 1000-event cap after A2's adaptive split (QA build.ticketmaster-capped). A warning during A1; blocking
+# since A2 (owner 2026-12-11: "When A2 is green, switch build.ticketmaster-capped to blocking").
+check ticketmaster-capped node "$here/verify_ticketmaster_horizon.mjs" "${TM_HORIZON_FILE:-}"
 if [ "${#failed[@]}" -gt 0 ]; then
   echo "[verify] ${#failed[@]} red: ${failed[*]}"
   # build_verify.sh names the failed checks in its outcome line and the alert (owner 3 dec (6), 2b)

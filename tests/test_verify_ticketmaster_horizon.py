@@ -37,9 +37,11 @@ def test_no_file_means_no_query():
     assert run(str(FIX / "does-not-exist.jsonl")).returncode == 0
 
 
-def test_verify_dist_runs_it_as_a_warning_until_a2():
-    # Broomfield and Glasgow are capped today: a red check would stop their deploys until A2 (owner 2026-12-11: A2 after review).
+def test_verify_dist_runs_it_as_a_blocking_check_since_a2():
+    # A1 ran it as a warning (Broomfield and Glasgow were capped); A2 splits the windows, so a capped window now stops the deploy
+    # (owner 2026-12-11: "When A2 is green, switch build.ticketmaster-capped to blocking").
     text = (ROOT / "scripts" / "verify_dist.sh").read_text(encoding="utf-8")
-    assert 'warn ticketmaster-capped node "$here/verify_ticketmaster_horizon.mjs" "${TM_HORIZON_FILE:-}"' in text
+    assert 'check ticketmaster-capped node "$here/verify_ticketmaster_horizon.mjs" "${TM_HORIZON_FILE:-}"' in text
+    assert 'warn ticketmaster-capped' not in text
     build = (ROOT / "scripts" / "build_verify.sh").read_text(encoding="utf-8")
     assert build.count(': > "$TM_HORIZON_FILE"; $build;') == 2  # emptied before the build and before the rebuild

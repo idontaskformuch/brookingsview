@@ -951,10 +951,11 @@
       "severity": "soft",
       "born_from": "2026-12-10, found building Glasgow /new-year/ (Fas 2): a Ticketmaster listing titled exactly \"Test\" (OVO Hydro, 31 Dec 2026, ticketmaster.co.uk event 360064448B94348A) on /whats-on/ and /new-year/, and King Tut's Golden Ticket (tm:LvZ18QmN5TaNuM3aFzl_h, excluded only on /christmas/) on /new-year/ via the evening layer. Owner 2026-12-11: drop both everywhere. Fix: lib/ticketmaster.ts isPlaceholderTitle + EXCLUDED_TICKETMASTER_IDS in isNonEventListing (fetch layer; the /christmas/ key moved there). Fixture: site/src/lib/ticketmaster.test.ts 'excluded on every page: placeholder \"Test\" listings and King Tut's Golden Ticket' (fails before the fix; 'Test Match' stays).",
       "what": "a Ticketmaster listing titled exactly \"Test\" (case-insensitive, trimmed), or an id in EXCLUDED_TICKETMASTER_IDS, shown on any page"
-    },
+    }
+,
     "build.ticketmaster-capped": {
       "severity": "hard",
-      "born_from": "Multi-authority A0 audit 2026-12-11 (.claude/specs/multi-authority-a0-report.md item 4): the deploy runs of 11 Dec 18:45 UTC logged 1000 raw Ticketmaster events for Broomfield 20 mi and 25 mi (run 48850626465) and Glasgow 15 mi (run 48850626723), the Discovery API deep-paging cap; with sort=date,asc the dropped events are the furthest ahead, and nothing said so. Regression fixture: tests/fixtures/qa_ticketmaster_capped_2026-12-11 (tests/test_verify_ticketmaster_horizon.py; fails before A1: no check existed). Runs in scripts/verify_dist.sh as a warning (not blocking) until A2 splits the queries, then as a check.",
+      "born_from": "Multi-authority A0 audit 2026-12-11 (.claude/specs/multi-authority-a0-report.md item 4): the deploy runs of 11 Dec 18:45 UTC logged 1000 raw Ticketmaster events for Broomfield 20 mi and 25 mi (run 48850626465) and Glasgow 15 mi (run 48850626723), the Discovery API deep-paging cap; with sort=date,asc the dropped events are the furthest ahead, and nothing said so. Regression fixture: tests/fixtures/qa_ticketmaster_capped_2026-12-11 (tests/test_verify_ticketmaster_horizon.py; fails before A1: no check existed). Ran in scripts/verify_dist.sh as a warning during A1 (first deploy log: broomfield-deploy 48865984410, glasgow-deploy 48865984304, 11 Dec 20:10 UTC); a blocking check since A2 (adaptive date windows; capped = a window under 6 h or past 32 windows still at the cap).",
       "what": "a Ticketmaster Discovery query in the build returned DEEP_PAGING_CAP (1000) raw events (scripts/verify_ticketmaster_horizon.mjs over TM_HORIZON_FILE)"
     }
   }

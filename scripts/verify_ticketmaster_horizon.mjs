@@ -7,7 +7,8 @@
  *
  * Reads the JSON lines site/src/lib/ticketmaster.ts writes to TM_HORIZON_FILE during the build (one per distinct query). No file or an
  * empty file = no Ticketmaster query in this build (disabled or no key): ok. Exit 1 when any query is capped.
- * Until A2 splits the queries, scripts/verify_dist.sh runs this as a warning that does not stop the deploy (owner 2026-12-11: A2 after review).
+ * A1 ran this as a warning; since A2 (adaptive date windows) scripts/verify_dist.sh runs it as a blocking check, and `capped` means a window
+ * that could not be split under the cap (owner 2026-12-11).
  *
  * Usage: node scripts/verify_ticketmaster_horizon.mjs <horizon-file>
  */
