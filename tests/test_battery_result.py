@@ -10,6 +10,7 @@ Same guard as tests/test_battery_lock.py: BATTERY_BODY and BATTERY_LOCK must be 
 import os
 import re
 import subprocess
+import time
 from pathlib import Path
 
 import pytest
@@ -72,6 +73,30 @@ def test_steps_not_run_is_rott_even_with_exit_0(tmp_path):
     assert res["status"] == "RÖTT" and res["steg"] == "1 av 85"
 
 
+def _kill_pid(pid: int) -> None:
+    """Kill one process and its children, quietly if it is already gone (the Windows PID on Windows)."""
+    if not alive(pid):
+        return
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)], capture_output=True)
+    else:
+        try:
+            os.kill(pid, 9)
+        except OSError:
+            pass
+    end = time.time() + 10       # own loop, not wait_for: cleanup must not depend on a helper a test may replace
+    while alive(pid) and time.time() < end:
+        time.sleep(0.25)
+    assert not alive(pid), f"process {pid} started by the test still runs"
+
+
+def _kill_tree(proc: subprocess.Popen) -> None:
+    if proc.poll() is None:
+        _kill_pid(proc.pid)
+        proc.kill()
+        proc.communicate(timeout=30)
+
+
 def test_an_aborted_battery_leaves_no_result_txt(tmp_path):
     """A result.txt from an earlier green run is removed at start; a battery stopped mid-run writes none."""
     log = tmp_path / "log"
@@ -94,8 +119,32 @@ def test_an_aborted_battery_leaves_no_result_txt(tmp_path):
         assert wait_for(lambda: not alive(node_pid), 10)
         assert not (log / "result.txt").exists() and not (log / "result.txt.tmp").exists()
     finally:
-        if proc.poll() is None:
-            proc.kill()
+        # Everything this test started dies here, also when an assertion above failed (2026-12-11: a run that failed under load
+        # left the body's node running; proc.kill() alone ends bash, not its children on Windows).
+        # The node first, then the battery's tree; the second runs even if the first raises.
+        try:
+            if pidfile.exists() and pidfile.read_text().strip():
+                _kill_pid(int(pidfile.read_text()))
+        finally:
+            _kill_tree(proc)
+
+
+def test_a_failing_aborted_battery_test_still_kills_the_node_it_started(tmp_path, monkeypatch):
+    """2026-12-11: the aborted-battery test, failing under load after its body's node had started, left that node running (the
+    finally only killed bash). Here the lock check fails on purpose; the test must fail AND leave no process it started."""
+    import tests.test_battery_result as me
+    real, calls = me.wait_for, []
+
+    def lock_check_fails(cond, seconds=20):
+        calls.append(1)
+        return False if len(calls) == 2 else real(cond, seconds)
+
+    monkeypatch.setattr(me, "wait_for", lock_check_fails)
+    with pytest.raises(AssertionError, match="the lock never got the body's PID"):
+        me.test_an_aborted_battery_leaves_no_result_txt(tmp_path)
+    node_pid = int((tmp_path / "node.pid").read_text())
+    assert not alive(node_pid), f"node {node_pid} started by the failed test still runs"
+    assert not (tmp_path / "b.lock").exists() or not alive(int((tmp_path / "b.lock").read_text().split()[0]))
 
 
 def test_step_counts_match_the_steps_in_the_script():

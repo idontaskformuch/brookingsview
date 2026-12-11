@@ -942,6 +942,11 @@
       "born_from": "2026-12-10: Fas 2 (bc9751be) was reported green from `battery.sh > /dev/null 2>&1; echo \"battery exit $?\"`, whose background-job exit code 0 was the echo's; the battery was red on content-first in all four towns (found 2026-12-11). Fix (owner 2026-12-11): battery.sh removes scratch_tmp/battery/result.txt at start and writes it only when the run ends by itself (status, failed steps, steps run of total, HEAD, time); CLAUDE.md rule 3. Fixture: tests/test_battery_result.py (all 5 fail before the fix; an aborted battery leaves no result.txt).",
       "what": "a battery reported green without a result.txt saying GRÖNT for the current HEAD, or a result.txt left by an aborted battery"
     },
+    "build.battery-test-cleanup": {
+      "severity": "soft",
+      "born_from": "2026-12-11: after a battery run a node process from tests/test_battery_result.py test_an_aborted_battery_leaves_no_result_txt was still running (found by hand, owner 11 dec p3). The test, failing under load after its body's node had started, only killed bash in its finally; on Windows that leaves the children. Fix: the finally kills the node by its PID file and the battery's tree (taskkill /T), each step even if the other raises. Regression: test_a_failing_aborted_battery_test_still_kills_the_node_it_started (forces the lock check to fail; fails on the old finally with the node alive, node count 0 -> 1).",
+      "what": "a battery test that leaves a process it started running after it ends, failed or passed (pytest in battery.sh and tests.yml)"
+    },
     "events.tm-placeholder-and-owner-excludes": {
       "severity": "soft",
       "born_from": "2026-12-10, found building Glasgow /new-year/ (Fas 2): a Ticketmaster listing titled exactly \"Test\" (OVO Hydro, 31 Dec 2026, ticketmaster.co.uk event 360064448B94348A) on /whats-on/ and /new-year/, and King Tut's Golden Ticket (tm:LvZ18QmN5TaNuM3aFzl_h, excluded only on /christmas/) on /new-year/ via the evening layer. Owner 2026-12-11: drop both everywhere. Fix: lib/ticketmaster.ts isPlaceholderTitle + EXCLUDED_TICKETMASTER_IDS in isNonEventListing (fetch layer; the /christmas/ key moved there). Fixture: site/src/lib/ticketmaster.test.ts 'excluded on every page: placeholder \"Test\" listings and King Tut's Golden Ticket' (fails before the fix; 'Test Match' stays).",
