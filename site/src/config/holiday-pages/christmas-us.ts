@@ -361,6 +361,16 @@ const BF_HOLIDAYS: Source = { name: 'City and County of Broomfield: Holiday Cale
 const BF_RECYCLING: Source = { name: 'City and County of Broomfield: Recycling Center', url: 'https://www.broomfield.org/310/Recycling-Center' };
 const BF_TREE_BRANCH: Source = { name: 'City and County of Broomfield: Tree Branch Recycling Facility', url: 'https://www.broomfield.org/1031/Tree-Branch-Recycling-Facility' };
 const BF_RECYCLING_READ = '2026-12-05';
+// Read 2026-12-11 (owner 11 dec p2), evidence .claude/evidence/broomfield-closures-2026-12-11/: /1452 "Upcoming Closures and
+// Holiday Hours" (hours1452.txt), /4401 Holiday Tree Recycling (tree4401.txt), /3980 Residential Waste Services (waste3980.txt).
+const BF_REC_HOURS: Source = { name: 'City and County of Broomfield: Recreation Facilities Hours', url: 'https://www.broomfield.org/1452/Recreation-Facilities-Hours' };
+const BF_TREES: Source = { name: 'City and County of Broomfield: Holiday Tree Recycling', url: 'https://www.broomfield.org/4401/Holiday-Tree-Recycling' };
+const BF_WASTE: Source = { name: 'City and County of Broomfield: Residential Waste Services', url: 'https://www.broomfield.org/3980/Residential-Waste-Services-in-Broomfield' };
+const BF_READ_1211 = '2026-12-11';
+// The library calendar (compass.broomfield.org) disallows us in robots.txt and is a blocked source host; never fetched. The owner
+// pasted its December 2026 listing on 2026-12-11 (owner-paste-library-calendar-dec-2026.md); not used until the owner decides.
+const BF_LIBRARY: Source = { name: 'City and County of Broomfield: Library', url: 'https://www.broomfield.org/276/Library-Home' };
+const BF_LIBRARY_PHONE = '720-887-2300';
 // School districts (owner 2026-12-05 p2d), read 2026-12-05, evidence .claude/evidence/broomfield-school-calendars-2026-12-05/:
 // BVSD's own 2026-27 calendar on bvsd.org/calendar (robots ok, Crawl-delay 5); St. Vrain's 2026-27 calendar PDF as revised
 // March 2026 ("26-27-SVVSD-3.26-1.pdf", robots ok). Adams 12 (most of Broomfield) answers 403 / Cloudflare: link only.
@@ -378,7 +388,53 @@ const BROOMFIELD_FACTS: HolidayFact[] = [
     section: 'closures', status: 'unconfirmed', label: 'City and County closed for the holiday (dates pending)', meta: 'City offices',
     holdsCount: true,
     source: BF_HOLIDAYS, checkedOn: OWNER_READ,
-    checkAt: { label: 'City and County of Broomfield: Holiday Calendar', url: BF_HOLIDAYS.url },
+    // Phone: the George Di Ciero City and County Building (data/facilities/broomfield_co.json, broomfield.org/409/Contact).
+    checkAt: { label: 'City and County of Broomfield: Holiday Calendar', url: BF_HOLIDAYS.url, phone: '303-469-3301' },
+  },
+  {
+    // /1452 (read 2026-12-11): "Paul Derda Recreation Center: 12/24: CLOSED; 12/25: CLOSED; 12/26: 8 a.m. - 8 p.m. 12/31: 11 a.m.
+    // - 4 p.m.; 1/1: 11 a.m. - 4 p.m." and "Please note: All open hours are subject to change".
+    section: 'closures', status: 'confirmed', change: 'closed', label: 'Paul Derda Recreation Center',
+    value: 'Closed Thu Dec 24 and Fri Dec 25; Sat Dec 26 8 a.m.–8 p.m.; Thu Dec 31 and Fri Jan 1 11 a.m.–4 p.m.',
+    closedOn: ['2026-12-24', '2026-12-25'],
+    days: { '2026-12-24': 'closed', '2026-12-25': 'closed', '2026-12-26': '8 a.m.–8 p.m.', '2026-12-31': '11 a.m.–4 p.m.', '2027-01-01': '11 a.m.–4 p.m.' },
+    dayNote: 'All open hours are subject to change, the city says. 303-460-6900.',
+    area: 'rec', source: BF_REC_HOURS, checkedOn: BF_READ_1211,
+  },
+  {
+    // /1452 (read 2026-12-11): "Broomfield Community Center: 12/24: 8 a.m. - 2 p.m.; 12/25: CLOSED; 12/31: 7 a.m. - 12 p.m.;
+    // 1/1: 8 a.m. - 1 p.m."
+    section: 'closures', status: 'confirmed', change: 'closed', label: 'Broomfield Community Center',
+    value: 'Thu Dec 24 8 a.m.–2 p.m.; closed Fri Dec 25; Thu Dec 31 7 a.m.–noon; Fri Jan 1 8 a.m.–1 p.m.',
+    closedOn: ['2026-12-25'],
+    days: { '2026-12-24': '8 a.m.–2 p.m.', '2026-12-25': 'closed', '2026-12-31': '7 a.m.–noon', '2027-01-01': '8 a.m.–1 p.m.' },
+    dayNote: 'All open hours are subject to change, the city says.',
+    area: 'rec', source: BF_REC_HOURS, checkedOn: BF_READ_1211,
+  },
+  {
+    // Unconfirmed although the owner pasted the calendar: compass.broomfield.org is in BLOCKED_SOURCE_HOSTS (never a source or
+    // pointer), and /276 lists only standing hours. Waiting for the owner's decision (11 dec). /276 read 2026-12-11: "Monday -
+    // Thursday 9 a.m.-9 p.m.", "Friday and Saturday 9 a.m.-5 p.m.", "Sunday 1-5 p.m.".
+    section: 'closures', status: 'unconfirmed', label: 'Broomfield Library over the holidays', meta: 'Library',
+    usual: 'Mon–Thu 9 a.m.–9 p.m., Fri–Sat 9 a.m.–5 p.m., Sun 1–5 p.m.',
+    source: BF_LIBRARY, checkedOn: BF_READ_1211,
+    checkAt: { label: 'Mamie Doud Eisenhower Public Library', url: BF_LIBRARY.url, phone: BF_LIBRARY_PHONE },
+  },
+  {
+    // /3980 (read 2026-12-11): the city "has contracted with Waste Connections of Colorado for curbside collection of trash and
+    // recycling" for homes "that are not part of an HOA with a waste and recycling contract"; holiday delays via the WasteConnect
+    // app and wasteconnections.com. Their holiday lookup is a keyed API (muleapi.wcnx.org): never called (owner 11 dec).
+    section: 'trash', status: 'unconfirmed', label: 'Trash and recycling pickup (Waste Connections)', meta: 'Trash',
+    clarify: 'For homes on the city contract; an HOA with its own hauler has its own schedule.',
+    source: BF_WASTE, checkedOn: BF_READ_1211,
+    checkAt: { label: 'Waste Connections holiday schedule', url: 'https://www.wasteconnections.com/pickup-schedule/', phone: '303-288-2100' },
+  },
+  {
+    // /4401 (read 2026-12-11): "Holiday tree recycling drop-off sites will be available at several locations between Dec. 18 and
+    // Jan. 14, 2027." "Live Holiday trees only; please no wreaths, garland, yard waste, tree branches or other wood products."
+    section: 'trash', status: 'confirmed', label: 'Holiday tree recycling',
+    value: 'Drop-off sites for live trees Fri Dec 18–Thu Jan 14 (Bronco Park, Lac Amora Park, Community Park ball fields and others); no wreaths, garland, yard waste or branches.',
+    source: BF_TREES, checkedOn: BF_READ_1211,
   },
   {
     // FISH's page lists "Thursday, December 24th", "Friday, December 25th" and "Friday, January 1st" (read 2026-11-14).
