@@ -34,7 +34,7 @@ import { buildTicketmasterEventJsonLd } from '../lib/ticketmaster-jsonld';
 import { groupRowsByDay } from '../lib/pop-days';
 import { rowEnvFor, rowFromDayRow, labelOfDay, mixedCategories, type DayGroupData, type EventRowData } from '../lib/event-row';
 import { makeRowFacts } from '../lib/event-row-facts';
-import { neighbourhoodsFor } from '../lib/neighbourhoods';
+import { neighborhoodsFor } from '../lib/neighborhoods';
 import type { DayRow } from '../lib/event-day-view';
 import { aboutSourcesFor } from '../lib/about-sources';
 
@@ -109,7 +109,7 @@ const calendarLinks = [siteConfig.eventCalendars?.city, siteConfig.eventCalendar
 // Designsystem Fas 4 (owner 2026-11-21): one DayGroup per day with EventRows under it; the date is the heading, never on a row, and no
 // "Today" on each card. The rows are the same DayRows as before (one pipeline with the front page), only printed as EventRows.
 const rowEnv = rowEnvFor(siteConfig, new Date());
-const rowFacts = makeRowFacts({ cityName: siteConfig.cityName, facilities, areas: neighbourhoodsFor(siteConfig.townId) });
+const rowFacts = makeRowFacts({ cityName: siteConfig.cityName, facilities, areas: neighborhoodsFor(siteConfig.townId) });
 const asGroups = (days: { dayKey: string; rows: DayRow[] }[], placeOf?: (r: DayRow) => string | null): DayGroupData<EventRowData>[] =>
   days.map((d) => ({ key: d.dayKey, label: labelOfDay(d.dayKey, rowEnv.now, rowEnv.country, rowEnv.tz), rows: d.rows.map((r) => rowFromDayRow(r, rowEnv, rowFacts, placeOf?.(r))) }));
 const nearbyPlace = (r: DayRow) => { const m = distanceOf.get(r.item); return m != null ? `${Math.round(m)} mi away` : null; };

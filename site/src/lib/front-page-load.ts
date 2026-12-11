@@ -5,7 +5,7 @@ import { siteConfig } from './site-config';
 import { isFreeEvent, ownVenueCity, type FeedItem } from './events';
 import { getTicketmasterEventsForTown } from './ticketmaster';
 import { buildEveningEntries, type EveningEntry } from './evening-items';
-import { neighbourhoodsFor, withNeighbourhoods } from './neighbourhoods';
+import { neighborhoodsFor, withNeighborhoods } from './neighborhoods';
 
 export async function loadEveningForFrontPage(feed: FeedItem[], facilities: Facility[], now: Date): Promise<EveningEntry[]> {
   const layer = siteConfig.eveningLayer;
@@ -14,8 +14,8 @@ export async function loadEveningForFrontPage(feed: FeedItem[], facilities: Faci
   const tm = siteConfig.hasWhatsOn ? await getTicketmasterEventsForTown(siteConfig, { includeSports: layer.includeTicketmasterSports }) : [];
   const register = layer.register ? await getEveningRegister() : [];
   const checked = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
-  const areaData = neighbourhoodsFor(siteConfig.townId);
-  return withNeighbourhoods(buildEveningEntries({
+  const areaData = neighborhoodsFor(siteConfig.townId);
+  return withNeighborhoods(buildEveningEntries({
     feed, ticketmaster: tm, register, now, timezone: tz, checked, cityName: siteConfig.cityName, townId: siteConfig.townId, venueMiles: areaData?.venueMiles,
     isFree: (i) => isFreeEvent(i, facilities),
     venueCity: (i) => ownVenueCity(i, facilities),

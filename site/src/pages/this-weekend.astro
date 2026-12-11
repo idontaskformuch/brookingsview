@@ -25,7 +25,7 @@ import { buildEveningEntries } from '../lib/evening-items';
 import { buildWeekendSections, weekendDayHidden } from '../lib/evening-weekend';
 import { placesFromSnapshot, openLateRows, decorateOpenLate } from '../lib/osm-open-late';
 import { isHolidayDay } from '../lib/open-tonight';
-import { neighbourhoodsFor, withNeighbourhoods } from '../lib/neighbourhoods';
+import { neighborhoodsFor, withNeighborhoods } from '../lib/neighborhoods';
 import { indexingForTown } from '../lib/evening-verdict';
 import { withSeasonEntries } from '../lib/holiday-page-build';
 import { gettingHomeFor } from '../lib/getting-home';
@@ -48,9 +48,9 @@ const { items } = buildEventFeed(stories, arts, tz);
 const tm = siteConfig.hasWhatsOn ? await getTicketmasterEventsForTown(siteConfig, { includeSports: layer.includeTicketmasterSports }) : [];
 const register = layer.register ? await getEveningRegister() : [];
 const checked = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
-const areaData = neighbourhoodsFor(siteConfig.townId);
+const areaData = neighborhoodsFor(siteConfig.townId);
 // plus the holiday group while a holiday page's window is open (lib/evening-season.ts)
-const entries = await withSeasonEntries(withNeighbourhoods(buildEveningEntries({
+const entries = await withSeasonEntries(withNeighborhoods(buildEveningEntries({
   feed: items, ticketmaster: tm, register, now, timezone: tz, checked, cityName: siteConfig.cityName, townId: siteConfig.townId, venueMiles: areaData?.venueMiles,
   isFree: (i) => isFreeEvent(i, facilities),
   ticketmasterMaxMiles: layer.maxMiles,

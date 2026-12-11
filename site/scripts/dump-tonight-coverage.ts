@@ -7,7 +7,7 @@ import { buildEventFeed, isFreeEvent } from '../src/lib/events';
 import { siteConfig } from '../src/lib/site-config';
 import { getTicketmasterEventsForTown } from '../src/lib/ticketmaster';
 import { buildEveningEntries } from '../src/lib/evening-items';
-import { neighbourhoodsFor, withNeighbourhoods } from '../src/lib/neighbourhoods';
+import { neighborhoodsFor, withNeighborhoods } from '../src/lib/neighborhoods';
 
 const layer = siteConfig.eveningLayer!;
 const now = new Date();
@@ -16,9 +16,9 @@ const [stories, arts, facilities] = await Promise.all([getUpcomingStories(['even
 const { items } = buildEventFeed(stories, arts, tz);
 const tm = siteConfig.hasWhatsOn ? await getTicketmasterEventsForTown(siteConfig, { includeSports: layer.includeTicketmasterSports }) : [];
 const register = layer.register ? await getEveningRegister() : [];
-const areaData = neighbourhoodsFor(siteConfig.townId);
+const areaData = neighborhoodsFor(siteConfig.townId);
 const checked = new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(now);
-const entries = withNeighbourhoods(buildEveningEntries({
+const entries = withNeighborhoods(buildEveningEntries({
   feed: items, ticketmaster: tm, register, now, timezone: tz, checked, cityName: siteConfig.cityName, townId: siteConfig.townId, venueMiles: areaData?.venueMiles,
   isFree: (i) => isFreeEvent(i, facilities), ticketmasterMaxMiles: layer.maxMiles, includeTicketmasterSports: layer.includeTicketmasterSports,
 }), areaData);

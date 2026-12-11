@@ -46,7 +46,7 @@ import { formatCalendarDate } from '../../lib/db';
 import type { MeetingView } from '../../lib/meetings-view';
 import { placesFromSnapshot, decorateOpenLate } from '../../lib/osm-open-late';
 import { cafeRows, isHolidayDay, openLatePageIndexable, OPEN_TONIGHT_MIN_PLACES } from '../../lib/open-tonight';
-import { neighbourhoodsFor } from '../../lib/neighbourhoods';
+import { neighborhoodsFor } from '../../lib/neighborhoods';
 
 interface Props {
   now: Date;
@@ -136,7 +136,7 @@ const wxToday = wxAll.slice(0, 2);
 // ones open at that moment.
 const osmPlaces = placesFromSnapshot(osmSnapshot ?? null, now) ?? [];
 const osmOpts = { day: today, tz, now, holiday: isHolidayDay(siteConfig.country, today) };
-const openNowRows = osmPlaces.length > 0 ? decorateOpenLate(cafeRows(osmPlaces, osmOpts), siteConfig.townId, neighbourhoodsFor(siteConfig.townId)) : [];
+const openNowRows = osmPlaces.length > 0 ? decorateOpenLate(cafeRows(osmPlaces, osmOpts), siteConfig.townId, neighborhoodsFor(siteConfig.townId)) : [];
 const openNowMax = (Astro.props.page ? PAGE_RAIL[Astro.props.page].openNowMax : undefined) ?? 5;
 
 // This weekend: Ticketmaster shows by the venue's own date, one DayGroup per day.

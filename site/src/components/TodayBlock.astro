@@ -59,7 +59,7 @@ import EventRow from './ui/EventRow.astro';
 import DayGroup from './ui/DayGroup.astro';
 import { rowFromFeedItem, rowFromTodayShow, rowEnvFor, mixedCategories, dayKey, dayLabel, type EventRowData } from '../lib/event-row';
 import { makeRowFacts } from '../lib/event-row-facts';
-import { neighbourhoodsFor } from '../lib/neighbourhoods';
+import { neighborhoodsFor } from '../lib/neighborhoods';
 import type { Story, TrafficIncident, Facility } from '../lib/db';
 import type { StoredHours } from '../lib/hours-spec';
 import type { TodayShow } from '../lib/today-shows';
@@ -166,7 +166,7 @@ type AlertItem = Pick<Story, 'slug' | 'title' | 'ends_at' | 'generated_by'>;
 // Designsystem Fas 1 (owner 2026-11-20): every event is one EventRow (time, title, place) under its bucket's DayGroup; the bucket says the
 // day, so a row never does. A row carries its town day (data-day / data-day-label) for the "Coming up" list, which spans several days.
 const rowEnv = rowEnvFor({ timezone, cityName, country: siteConfig.country }, asOf);
-const facts = makeRowFacts({ cityName, facilities, areas: neighbourhoodsFor(siteConfig.townId) });
+const facts = makeRowFacts({ cityName, facilities, areas: neighborhoodsFor(siteConfig.townId) });
 // An entry's row is placed by its first unfinished time; several times that day read "3 PM & 7 PM", a series adds its dates ("Nov 20–21").
 const rowNow = serverNow ?? asOf;
 const rowOf = (e: EventEntry): EventRowData => {

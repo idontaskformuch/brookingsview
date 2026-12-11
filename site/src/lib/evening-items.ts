@@ -10,7 +10,7 @@
  *  Pure functions: no I/O, no globals; `isFree` is injected so the caller decides how free-ness is known (venue registry).
  *  Later steps add OSM "Open late" (5) and the curated register (6) as further sources of EveningEntry. */
 import { displayTitle, canonicalVenue } from './evening-names';
-import { normVenue } from './neighbourhoods';
+import { normVenue } from './neighborhoods';
 import { ownVenueMiles } from './own-venue-miles';
 import type { FeedItem } from './events';
 import { itemTitle, itemUrl, itemVenue } from './events';
@@ -48,7 +48,7 @@ export interface EveningEntry {
   laterStarts?: string[];
   /** The source says it repeats (a weekly register rule, an own recurring series): never an evening's featured card. */
   recurring?: boolean;
-  /** Neighbourhood ("Merchant City") from OpenStreetMap place data, see lib/neighbourhoods.ts; null/absent when unknown. */
+  /** Neighbourhood ("Merchant City") from OpenStreetMap place data, see lib/neighborhoods.ts; null/absent when unknown. */
   area?: string | null;
   lat?: number | null;
   lon?: number | null;
