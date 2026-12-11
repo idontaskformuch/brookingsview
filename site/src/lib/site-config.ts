@@ -411,8 +411,11 @@ export interface SiteConfig {
    *  whose `ticketmaster` block exists but omits `marquee_size` in its own
    *  JSON is a build-time TypeScript error here, not a silently-guessed
    *  value (same "fails loud" principle as assertAccentContrast()/
-   *  validateStatusModules() elsewhere in this file's neighborhood). */
-  ticketmaster?: { enabled: boolean; latitude: number; longitude: number; radiusMiles: number; marqueeSize: number };
+   *  validateStatusModules() elsewhere in this file's neighborhood).
+   *
+   *  horizonDays (multi-authority A2, owner 2026-12-11): how far ahead the Discovery query reaches; default
+   *  TICKETMASTER_HORIZON_DAYS (365) in lib/ticketmaster.ts. Moreno Valley's unbounded query reached May 2028. */
+  ticketmaster?: { enabled: boolean; latitude: number; longitude: number; radiusMiles: number; marqueeSize: number; horizonDays?: number };
   /** "Big shows nearby" (owner 2026-11-06): a separate Ticketmaster module on /events/, never mixed into the town's own events, and on /tonight the
    *  Ticketmaster rows are kept out of the "N things on tonight" count (a "+ N big shows nearby" line instead). Requires `ticketmaster.enabled`.
    *  maxMiles = straight-line miles from townCenter; horizonDays defaults to 60. See lib/big-shows.ts. */

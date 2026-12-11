@@ -102,12 +102,13 @@ export function buildBigShows(
   return out;
 }
 
-/** Loads Ticketmaster at the module's own radius (a second request per build: the town's `ticketmaster.radiusMiles` serves What's On and /tonight). */
+/** Loads Ticketmaster at the module's own radius. Since A2 (owner 2026-12-11) that is no second query: the town's one query runs at its
+ *  largest radius (this module's maxMiles when larger) and What's On / /tonight get it filtered to `ticketmaster.radiusMiles`. */
 export async function getBigShows(
-  site: { bigShows?: BigShowsConfig; ticketmaster?: { enabled: boolean; latitude: number; longitude: number; radiusMiles: number }; townCenter: { lat: number; lon: number }; timezone: string; country?: 'us' | 'gb' },
+  site: { bigShows?: BigShowsConfig; ticketmaster?: { enabled: boolean; latitude: number; longitude: number; radiusMiles: number; horizonDays?: number }; townCenter: { lat: number; lon: number }; timezone: string; country?: 'us' | 'gb' },
   now = new Date(),
 ): Promise<BigShow[]> {
   if (!site.bigShows?.enabled || !site.ticketmaster?.enabled) return [];
-  const items = await getTicketmasterEventsForTown({ ticketmaster: { ...site.ticketmaster, radiusMiles: site.bigShows.maxMiles } }, { includeSports: true });
+  const items = await getTicketmasterEventsForTown(site, { includeSports: true, radiusMiles: site.bigShows.maxMiles });
   return buildBigShows(items, { center: site.townCenter, maxMiles: site.bigShows.maxMiles, now, timezone: site.timezone, country: site.country, horizonDays: site.bigShows.horizonDays });
 }

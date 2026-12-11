@@ -5,7 +5,8 @@ import { join } from 'node:path';
 import {
   normalizeTicketmasterEvent, cleanTicketmasterTitle, fetchTicketmasterEvents, getTicketmasterEventsForTown, isSportsEvent,
   isNonEventListing, isUpgradeProductTitle, distanceLabel, _resetTicketmasterCacheForTests, _resetTicketmasterLimiterForTests,
-  MAX_REQUESTS_PER_SECOND, DAILY_CALL_LIMIT, DEEP_PAGING_CAP, ticketmasterHorizon,
+  MAX_REQUESTS_PER_SECOND, DAILY_CALL_LIMIT, DEEP_PAGING_CAP, ticketmasterHorizon, TICKETMASTER_HORIZON_DAYS, discoveryDateTime,
+  townFetchRadiusMiles,
   type RawTicketmasterEvent,
 } from './ticketmaster';
 import { siteConfig } from './site-config';
@@ -864,11 +865,151 @@ describe('Ticketmaster horizon per query (QA build.ticketmaster-capped)', () => 
       ok: true, json: async () => ({ _embedded: { events: [musicEvent] }, page: { totalPages: 1, number: 0, totalElements: 1 } }),
     }));
     const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
-    await fetchTicketmasterEvents(44.3114, -96.7984, 75);
-    expect(logSpy).toHaveBeenCalledWith('[ticketmaster] horizon for 44.3114,-96.7984 (75mi): 1 raw of 1 at the API, last start 2026-10-24, capped=no');
+    await fetchTicketmasterEvents(44.3114, -96.7984, 75, { now: new Date('2026-10-01T00:00:00Z') });
+    // A2: windows, horizon and the call count in the same line as A1's reach (owner 2026-12-11)
+    expect(logSpy).toHaveBeenCalledWith('[ticketmaster] horizon for 44.3114,-96.7984 (75mi): 1 raw of 1 at the API in 1 window(s) through '
+      + '2027-10-01 (365 d), last start 2026-10-24, capped=no, calls=1 (build 1; key today unknown of unknown, our limit 4500, pace 1.8/s)');
     const lines = readFileSync(file, 'utf8').trim().split('\n');
-    expect(lines.map((l) => JSON.parse(l))).toEqual([{ query: '44.3114,-96.7984 (75mi)', raw: 1, total: 1, lastStart: '2026-10-24', capped: false }]);
+    expect(lines.map((l) => JSON.parse(l))).toEqual([{
+      query: '44.3114,-96.7984 (75mi)', raw: 1, total: 1, lastStart: '2026-10-24', capped: false, windows: 1, calls: 1, buildCalls: 1,
+      horizonDays: 365, horizonEnd: '2027-10-01', complete: true, keyCallsToday: null, keyLimit: null, dailyCallLimit: 4500,
+    }]);
     logSpy.mockRestore();
     rmSync(dir, { recursive: true, force: true });
+  });
+});
+
+// Multi-authority A2 (owner 2026-12-11): adaptive date windows, a horizon per city, dedupe by id, one query per town, the call count.
+// The fake Discovery API below filters by startDateTime/endDateTime and pages like the real one (size x page, totalElements per query).
+// Every event is the real Dykhouse Stadium row (realFixture) with only id and dates changed.
+describe('Ticketmaster A2: adaptive windows, horizon, dedupe, one query per town', () => {
+  afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); _resetTicketmasterCacheForTests(); vi.restoreAllMocks(); });
+  const NOW = new Date('2026-12-11T20:00:00Z');
+
+  /** n events, one every `everyHours` hours from NOW, ids e0..e(n-1); optional per-event overrides. */
+  function stream(n: number, everyHours: number, extra: (i: number) => Partial<RawTicketmasterEvent> = () => ({})): RawTicketmasterEvent[] {
+    return Array.from({ length: n }, (_, i) => {
+      const at = new Date(NOW.getTime() + (i + 1) * everyHours * 3600_000);
+      return realFixture({ id: `e${i}`, dates: { start: { localDate: at.toISOString().slice(0, 10), dateTime: discoveryDateTime(at) } }, ...extra(i) });
+    });
+  }
+
+  function fakeApi(events: RawTicketmasterEvent[]) {
+    const urls: URL[] = [];
+    const spy = vi.fn(async (raw: string) => {
+      const u = new URL(raw);
+      urls.push(u);
+      const from = u.searchParams.get('startDateTime');
+      const to = u.searchParams.get('endDateTime');
+      const size = Number(u.searchParams.get('size'));
+      const page = Number(u.searchParams.get('page'));
+      const inWindow = events.filter((e) => {
+        const t = e.dates!.start!.dateTime!;
+        return (!from || t >= from) && (!to || t <= to); // both ends inclusive: an event on a boundary is in both windows
+      });
+      if (size * page >= 1000) return { ok: false, status: 400, text: async () => 'deep paging' };
+      return {
+        ok: true, status: 200,
+        json: async () => ({
+          _embedded: { events: inWindow.slice(size * page, size * (page + 1)) },
+          page: { totalElements: inWindow.length, totalPages: Math.ceil(inWindow.length / size), number: page },
+        }),
+      };
+    });
+    vi.stubGlobal('fetch', spy);
+    return { spy, urls };
+  }
+
+  it('a window at the cap is split in half and asked again until every window is under it; nothing is lost or doubled', async () => {
+    vi.stubEnv('TICKETMASTER_API_KEY', 'fake-key-for-test');
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    // 1708 events in the year (Broomfield 25 mi's API total, A1 log 11 Dec) -- one every 5 hours reaches ~356 days ahead
+    const all = stream(1708, 5);
+    const { urls } = fakeApi(all);
+    const got = await fetchTicketmasterEvents(39.9205, -105.0866, 25, { includeSports: true, now: NOW });
+    expect(got.map((g) => g.ticketmasterEvent.id).sort()).toEqual(all.map((e) => e.id).sort());
+    // the first window has no lower bound (as before A2) and ends at the horizon
+    expect(urls[0].searchParams.has('startDateTime')).toBe(false);
+    expect(urls[0].searchParams.get('endDateTime')).toBe('2027-12-11T20:00:00Z');
+    // split: page 0 of the whole year (1708 >= 1000), then two halves, each paged through
+    const halves = urls.slice(1).filter((u) => u.searchParams.get('page') === '0');
+    expect(halves.map((u) => [u.searchParams.get('startDateTime'), u.searchParams.get('endDateTime')])).toEqual([
+      [null, '2027-06-12T08:00:00Z'], ['2027-06-12T08:00:00Z', '2027-12-11T20:00:00Z'],
+    ]);
+  });
+
+  it('a boundary event returned by both halves is kept once (dedupe by Ticketmaster id)', async () => {
+    vi.stubEnv('TICKETMASTER_API_KEY', 'fake-key-for-test');
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const all = stream(1100, 5);
+    all.push(realFixture({ id: 'on-the-boundary', dates: { start: { localDate: '2027-06-12', dateTime: '2027-06-12T08:00:00Z' } } }));
+    fakeApi(all);
+    const got = await fetchTicketmasterEvents(39.9205, -105.0866, 25, { includeSports: true, now: NOW });
+    expect(got.filter((g) => g.ticketmasterEvent.id === 'on-the-boundary')).toHaveLength(1);
+    expect(got).toHaveLength(1101);
+    expect(logSpy.mock.calls.map((c) => String(c[0])).join('\n')).toContain('1101 raw, 2 duplicate(s) across windows dropped'); // e875 starts on the midpoint too (876 x 5 h)
+  });
+
+  it('nothing past the horizon is asked for; horizonDays comes from the town config', async () => {
+    vi.stubEnv('TICKETMASTER_API_KEY', 'fake-key-for-test');
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const { urls } = fakeApi(stream(10, 24 * 100)); // one event every 100 days: 2 inside 200 days
+    const got = await fetchTicketmasterEvents(33.9425, -117.2297, 35, { includeSports: true, now: NOW, horizonDays: 200 });
+    expect(urls[0].searchParams.get('endDateTime')).toBe('2027-06-29T20:00:00Z');
+    expect(got.map((g) => g.ticketmasterEvent.id)).toEqual(['e0', 'e1']);
+    expect(TICKETMASTER_HORIZON_DAYS).toBe(365);
+  });
+
+  it('a window too short to split that still has 1000 events is reported capped (the QA check then fails the build)', async () => {
+    vi.stubEnv('TICKETMASTER_API_KEY', 'fake-key-for-test');
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const dir = mkdtempSync(join(tmpdir(), 'tm-horizon-'));
+    const file = join(dir, 'horizon.jsonl');
+    vi.stubEnv('TM_HORIZON_FILE', file);
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    // 1200 events inside one hour: no window can get under the cap
+    const crowd = Array.from({ length: 1200 }, (_, i) => realFixture({ id: `c${i}`, dates: { start: { localDate: '2026-12-12', dateTime: '2026-12-12T03:00:00Z' } } }));
+    fakeApi(crowd);
+    const got = await fetchTicketmasterEvents(55.8642, -4.2518, 15, { includeSports: true, now: NOW });
+    expect(got).toHaveLength(1000);
+    const h = JSON.parse(readFileSync(file, 'utf8').trim().split('\n').pop()!);
+    expect(h.capped).toBe(true);
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('the call count: each window = 1 + its further pages; the split costs one page-0 call per level', async () => {
+    vi.stubEnv('TICKETMASTER_API_KEY', 'fake-key-for-test');
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const { spy } = fakeApi(stream(1708, 5));
+    await fetchTicketmasterEvents(39.9205, -105.0866, 25, { includeSports: true, now: NOW });
+    // whole year page 0 (1) + two halves of ~854 events, 5 pages each (10) = 11
+    expect(spy).toHaveBeenCalledTimes(11);
+    expect(logSpy.mock.calls.some((c) => /in 2 window\(s\).*capped=no, calls=11 \(build 11;/.test(String(c[0])))).toBe(true);
+  });
+
+  describe('one query per town (Broomfield: What\'s On 20 mi + Big shows 25 mi before A2)', () => {
+    const broomfield = {
+      ticketmaster: { enabled: true, latitude: 39.9205, longitude: -105.0866, radiusMiles: 20, marqueeSize: 6 },
+      bigShows: { enabled: true, maxMiles: 25 },
+    };
+
+    it('the fetch radius is the larger of the two', () => {
+      expect(townFetchRadiusMiles(broomfield)).toBe(25);
+      expect(townFetchRadiusMiles({ ticketmaster: broomfield.ticketmaster })).toBe(20);
+      expect(townFetchRadiusMiles({ ...broomfield, bigShows: { enabled: false, maxMiles: 25 } })).toBe(20);
+    });
+
+    it('both callers share one fetch at 25 mi; the 20 mi caller gets only venues within 20 mi by the API distance', async () => {
+      vi.stubEnv('TICKETMASTER_API_KEY', 'fake-key-for-test');
+      vi.spyOn(console, 'log').mockImplementation(() => {});
+      const venue = (miles: number) => ({ _embedded: { venues: [{ ...realFixture()._embedded!.venues![0], distance: miles }] } });
+      const { urls } = fakeApi(stream(3, 24, (i) => venue([3.57, 20, 22.4][i])));
+      const whatsOn = await getTicketmasterEventsForTown(broomfield, { includeSports: true });
+      const big = await getTicketmasterEventsForTown(broomfield, { includeSports: true, radiusMiles: 25 });
+      expect(urls).toHaveLength(1);
+      expect(urls[0].searchParams.get('radius')).toBe('25');
+      expect(whatsOn.map((i) => i.ticketmasterEvent.id)).toEqual(['e0', 'e1']);
+      expect(big.map((i) => i.ticketmasterEvent.id)).toEqual(['e0', 'e1', 'e2']);
+    });
   });
 });

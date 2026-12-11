@@ -26,24 +26,48 @@ const PACING_DELAY_MS = Math.ceil(1000 / MAX_REQUESTS_PER_SECOND); // 556 ms
  *  raw events was cut off: with sort=date,asc the missing events are the furthest ahead (multi-authority A0, 2026-12-11: Broomfield 20/25 mi
  *  and Glasgow 15 mi at 1000). */
 export const DEEP_PAGING_CAP = PAGE_SIZE * MAX_PAGES;
+/** How far ahead a town's query reaches unless its config sets `ticketmaster.horizonDays` (multi-authority A2, owner 2026-12-11). */
+export const TICKETMASTER_HORIZON_DAYS = 365;
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** A window shorter than this that still reaches the cap is not split again (it is reported as capped instead). */
+const MIN_WINDOW_MS = 6 * 60 * 60 * 1000;
+/** Leaf windows per query, a backstop against a runaway split: 32 windows x 5 pages = 160 calls at most. */
+const MAX_WINDOWS = 32;
 
-/** One query's reach (multi-authority A1): raw events received, the API's own total for the query (page.totalElements of the first page;
- *  null when no page arrived), the last start date among the raw events, and whether the query hit the cap. */
-export interface TicketmasterHorizon { query: string; raw: number; total: number | null; lastStart: string | null; capped: boolean }
+/** One query's reach (multi-authority A1; windows, horizon and calls A2): unique raw events received, the API's own total (the sum of
+ *  page.totalElements over the leaf windows; null when no page arrived), the last start date among the raw events, and whether the query
+ *  is capped: before A2 a query at DEEP_PAGING_CAP raw events, since A2 a leaf window that still reached the cap and could not be split.
+ *  `calls` = Discovery requests this query made; `buildCalls` = this build's running total; `keyCallsToday`/`keyLimit` = the key's own
+ *  day count from the Rate-Limit headers (null when the API sent none). */
+export interface TicketmasterHorizon {
+  query: string; raw: number; total: number | null; lastStart: string | null; capped: boolean;
+  windows?: number; calls?: number; buildCalls?: number; horizonDays?: number; horizonEnd?: string; complete?: boolean;
+  keyCallsToday?: number | null; keyLimit?: number | null; dailyCallLimit?: number;
+}
 
-export function ticketmasterHorizon(query: string, raw: RawTicketmasterEvent[], total: number | null): TicketmasterHorizon {
+export interface HorizonWindows { windows: number; cappedWindows: number; calls: number; horizonDays: number; horizonEnd: Date; complete: boolean }
+
+export function ticketmasterHorizon(query: string, raw: RawTicketmasterEvent[], total: number | null, w?: HorizonWindows): TicketmasterHorizon {
   let lastStart: string | null = null;
   for (const e of raw) {
     const d = e.dates?.start?.localDate ?? e.dates?.start?.dateTime?.slice(0, 10) ?? null;
     if (d && (!lastStart || d > lastStart)) lastStart = d;
   }
-  return { query, raw: raw.length, total, lastStart, capped: raw.length >= DEEP_PAGING_CAP };
+  if (!w) return { query, raw: raw.length, total, lastStart, capped: raw.length >= DEEP_PAGING_CAP };
+  return {
+    query, raw: raw.length, total, lastStart, capped: w.cappedWindows > 0,
+    windows: w.windows, calls: w.calls, buildCalls: processCalls, horizonDays: w.horizonDays, horizonEnd: w.horizonEnd.toISOString().slice(0, 10),
+    complete: w.complete, keyCallsToday: accountCallsToday, keyLimit: accountLimit, dailyCallLimit: DAILY_CALL_LIMIT,
+  };
 }
 
 /** The build log line, and (when TM_HORIZON_FILE is set: scripts/build_verify.sh sets it) one JSON line in that file for
  *  scripts/verify_ticketmaster_horizon.mjs. The file is outside dist/, never deployed. */
 function reportHorizon(h: TicketmasterHorizon): void {
-  console.log(`[ticketmaster] horizon for ${h.query}: ${h.raw} raw of ${h.total ?? 'unknown'} at the API, last start ${h.lastStart ?? 'none'}, capped=${h.capped ? 'yes' : 'no'}`);
+  // A2: the call count in the same line (owner 2026-12-11), against the key's day count and our own limit.
+  const reach = h.windows == null ? '' : ` in ${h.windows} window(s) through ${h.horizonEnd} (${h.horizonDays} d)${h.complete === false ? ', INCOMPLETE' : ''}`;
+  const calls = h.calls == null ? '' : `, calls=${h.calls} (build ${h.buildCalls}; key today ${h.keyCallsToday ?? 'unknown'} of ${h.keyLimit ?? 'unknown'}, our limit ${h.dailyCallLimit}, pace ${MAX_REQUESTS_PER_SECOND}/s)`;
+  console.log(`[ticketmaster] horizon for ${h.query}: ${h.raw} raw of ${h.total ?? 'unknown'} at the API${reach}, last start ${h.lastStart ?? 'none'}, capped=${h.capped ? 'yes' : 'no'}${calls}`);
   const file = process.env.TM_HORIZON_FILE;
   if (!file) return;
   try {
@@ -67,6 +91,7 @@ let paceMs = PACING_DELAY_MS;
 let nextSlotAt = 0;
 let processCalls = 0;
 let accountCallsToday: number | null = null;
+let accountLimit: number | null = null;
 
 function quotaBlock(): string | null {
   if (processCalls >= DAILY_CALL_LIMIT) return `${processCalls} calls made by this build`;
@@ -81,7 +106,7 @@ function noteQuota(res: Response): void {
   };
   const limit = header('rate-limit');
   const available = header('rate-limit-available');
-  if (Number.isFinite(limit) && Number.isFinite(available)) accountCallsToday = limit - available;
+  if (Number.isFinite(limit) && Number.isFinite(available)) { accountCallsToday = limit - available; accountLimit = limit; }
 }
 
 /** The only place this module calls the Discovery API: refuses past the daily limit, otherwise waits for its slot (slots are reserved
@@ -105,6 +130,7 @@ export function _resetTicketmasterLimiterForTests(o: { paceMs?: number; processC
   nextSlotAt = 0;
   processCalls = o.processCalls ?? 0;
   accountCallsToday = o.accountCallsToday ?? null;
+  accountLimit = null;
 }
 
 /** Minimal shape of what this adapter reads from a Discovery API event --
@@ -494,7 +520,7 @@ export async function fetchTicketmasterEvents(
   latitude: number,
   longitude: number,
   radiusMiles: number,
-  opts: { includeSports?: boolean } = {},
+  opts: { includeSports?: boolean; horizonDays?: number; now?: Date } = {},
 ): Promise<TicketmasterFeedItem[]> {
   const geoLabel = `${latitude},${longitude} (${radiusMiles}mi)`;
   const apiKey = import.meta.env.TICKETMASTER_API_KEY;
@@ -503,85 +529,129 @@ export async function fetchTicketmasterEvents(
     return [];
   }
 
-  const results: RawTicketmasterEvent[] = [];
-  let totalAtApi: number | null = null;
-  try {
-    for (let page = 0; page < MAX_PAGES; page++) {
-      const url = new URL(DISCOVERY_API_BASE);
-      url.searchParams.set('apikey', apiKey);
-      url.searchParams.set('latlong', `${latitude},${longitude}`);
-      url.searchParams.set('radius', String(radiusMiles));
-      url.searchParams.set('unit', 'miles');
-      url.searchParams.set('size', String(PAGE_SIZE));
-      url.searchParams.set('page', String(page));
-      // Soonest first (owner 2026-10-29): without a sort the API returns "relevance" order and the MAX_PAGES x PAGE_SIZE cap cut off
-      // near-term shows (Glasgow: 159 events in the next 14 days at the API, ~85 reached the site, 1483 in all).
-      url.searchParams.set('sort', 'date,asc');
+  const horizonDays = opts.horizonDays ?? TICKETMASTER_HORIZON_DAYS;
+  const now = opts.now ?? new Date();
+  const horizonEnd = new Date(now.getTime() + horizonDays * DAY_MS);
+  const callsBefore = processCalls;
+  const byId = new Map<string, RawTicketmasterEvent>();
+  const stats = { raw: 0, total: 0, windows: 0, cappedWindows: 0 };
+  let complete = true;
 
-      let res = await discoveryFetch(url.toString());
+  /** One page of one window. Throws WindowStop on an HTTP error (after its own warning line), so no further window is asked. */
+  const fetchPage = async (from: Date | null, to: Date, page: number): Promise<DiscoveryApiResponse> => {
+    const url = new URL(DISCOVERY_API_BASE);
+    url.searchParams.set('apikey', apiKey);
+    url.searchParams.set('latlong', `${latitude},${longitude}`);
+    url.searchParams.set('radius', String(radiusMiles));
+    url.searchParams.set('unit', 'miles');
+    url.searchParams.set('size', String(PAGE_SIZE));
+    url.searchParams.set('page', String(page));
+    // Soonest first (owner 2026-10-29): without a sort the API returns "relevance" order and the MAX_PAGES x PAGE_SIZE cap cut off
+    // near-term shows (Glasgow: 159 events in the next 14 days at the API, ~85 reached the site, 1483 in all).
+    url.searchParams.set('sort', 'date,asc');
+    // The first window has no lower bound, exactly like the unwindowed query before A2 (the API's own "not yet over" rule decides what
+    // today still includes); every later window starts where the one before it ended (an event on the boundary is deduped by id).
+    if (from) url.searchParams.set('startDateTime', discoveryDateTime(from));
+    url.searchParams.set('endDateTime', discoveryDateTime(to));
+    const where = `${geoLabel}, window ${from ? discoveryDateTime(from) : 'now'}..${discoveryDateTime(to)}, page ${page}`;
 
-      // One retry, 429 (rate limit) only -- see this function's own module
-      // comment on the 2026-09-08 incident: three independent call sites
-      // per build (getTicketmasterEventsForTown() below now memoizes
-      // against that, but a transient collision with ANOTHER town's
-      // overlapping build, or a future new call site, is still possible)
-      // can burst past Discovery API's 2 req/sec ceiling. A single retry
-      // after a real pause is enough to ride out a momentary collision
-      // without turning a genuine outage into a long hang -- never looped
-      // or exponential, on purpose.
-      if (res.status === 429) {
-        console.warn(`::warning::[ticketmaster] Discovery API rate-limited (HTTP 429) for ${geoLabel}, page ${page} -- retrying once after a pause.`);
-        await sleep(PACING_DELAY_MS * 4);
-        res = await discoveryFetch(url.toString());
-      }
+    let res = await discoveryFetch(url.toString());
 
-      if (!res.ok) {
-        // A real try/catch, not `.catch()` chained onto the call -- if
-        // `res.text` isn't a function at all (a non-standard Response-like
-        // object), calling it throws SYNCHRONOUSLY, before there's a
-        // promise for `.catch()` to attach to, and that would otherwise
-        // propagate out to the outer try/catch and get misreported as a
-        // network error instead of the real HTTP status.
-        let bodySnippet = '';
-        try {
-          bodySnippet = (await res.text()).slice(0, 300);
-        } catch {
-          // no readable body -- omit it, don't fail the whole outcome
-          // report over a body-reading problem.
-        }
-        if (res.status === 401 || res.status === 403) {
-          // 401/403 specifically means the key WAS sent but Discovery API
-          // rejected it (wrong, revoked, or rotated) -- a different and,
-          // before this, equally silent failure mode from a key that never
-          // arrived at all.
-          console.warn(`::warning::[ticketmaster] Discovery API auth error (HTTP ${res.status}) for ${geoLabel} -- the key was sent but rejected. Check that TICKETMASTER_API_KEY is set correctly and hasn't been revoked or rotated. ${bodySnippet}`);
-        } else if (res.status === 429) {
-          console.warn(`::warning::[ticketmaster] Discovery API still rate-limited (HTTP 429) for ${geoLabel} after one retry -- stopping, returning what was fetched so far (${results.length} event(s) from earlier pages). ${bodySnippet}`);
-        } else {
-          console.warn(`::warning::[ticketmaster] Discovery API returned HTTP ${res.status} for ${geoLabel} -- stopping, returning what was fetched so far (${results.length} event(s) from earlier pages). ${bodySnippet}`);
-        }
-        break;
-      }
-
-      const body = (await res.json()) as DiscoveryApiResponse;
-      const events = body._embedded?.events ?? [];
-      results.push(...events);
-      if (page === 0 && typeof body.page?.totalElements === 'number') totalAtApi = body.page.totalElements;
-
-      const totalPages = body.page?.totalPages ?? 1;
-      if (page + 1 >= totalPages) break;
+    // One retry, 429 (rate limit) only -- see this function's own module
+    // comment on the 2026-09-08 incident: a transient collision with ANOTHER
+    // town's overlapping build is still possible and can burst past Discovery
+    // API's 2 req/sec ceiling. A single retry after a real pause is enough to
+    // ride out a momentary collision without turning a genuine outage into a
+    // long hang -- never looped or exponential, on purpose.
+    if (res.status === 429) {
+      console.warn(`::warning::[ticketmaster] Discovery API rate-limited (HTTP 429) for ${where} -- retrying once after a pause.`);
+      await sleep(PACING_DELAY_MS * 4);
+      res = await discoveryFetch(url.toString());
     }
+
+    if (!res.ok) {
+      // A real try/catch, not `.catch()` chained onto the call -- if
+      // `res.text` isn't a function at all (a non-standard Response-like
+      // object), calling it throws SYNCHRONOUSLY, before there's a
+      // promise for `.catch()` to attach to, and that would otherwise
+      // propagate out to the outer try/catch and get misreported as a
+      // network error instead of the real HTTP status.
+      let bodySnippet = '';
+      try {
+        bodySnippet = (await res.text()).slice(0, 300);
+      } catch {
+        // no readable body -- omit it, don't fail the whole outcome
+        // report over a body-reading problem.
+      }
+      if (res.status === 401 || res.status === 403) {
+        // 401/403 specifically means the key WAS sent but Discovery API
+        // rejected it (wrong, revoked, or rotated) -- a different and,
+        // before this, equally silent failure mode from a key that never
+        // arrived at all.
+        console.warn(`::warning::[ticketmaster] Discovery API auth error (HTTP ${res.status}) for ${where} -- the key was sent but rejected. Check that TICKETMASTER_API_KEY is set correctly and hasn't been revoked or rotated. ${bodySnippet}`);
+      } else if (res.status === 429) {
+        console.warn(`::warning::[ticketmaster] Discovery API still rate-limited (HTTP 429) for ${where} after one retry -- stopping, returning what was fetched so far (${byId.size} event(s) from earlier pages). ${bodySnippet}`);
+      } else {
+        console.warn(`::warning::[ticketmaster] Discovery API returned HTTP ${res.status} for ${where} -- stopping, returning what was fetched so far (${byId.size} event(s) from earlier pages). ${bodySnippet}`);
+      }
+      throw new WindowStop();
+    }
+    return (await res.json()) as DiscoveryApiResponse;
+  };
+
+  const keep = (events: RawTicketmasterEvent[]) => {
+    stats.raw += events.length;
+    for (const e of events) if (e?.id && !byId.has(e.id)) byId.set(e.id, e);
+  };
+
+  /** Multi-authority A2 (owner 2026-12-11): a window whose total reaches the deep-paging cap is split in half and both halves are asked
+   *  again, recursively, so no fixed window size per city. Only a window shorter than MIN_WINDOW_MS (or past MAX_WINDOWS) that still
+   *  reaches the cap is kept as it is and counted as capped. */
+  const fetchWindow = async (from: Date | null, to: Date): Promise<void> => {
+    const first = await fetchPage(from, to, 0);
+    const total = typeof first.page?.totalElements === 'number' ? first.page.totalElements : null;
+    const fromMs = (from ?? now).getTime();
+    const span = to.getTime() - fromMs;
+    if (total !== null && total >= DEEP_PAGING_CAP && span > MIN_WINDOW_MS && stats.windows + 2 <= MAX_WINDOWS) {
+      const mid = new Date(Math.floor((fromMs + span / 2) / 1000) * 1000);
+      await fetchWindow(from, mid);
+      await fetchWindow(mid, to);
+      return;
+    }
+    stats.windows++;
+    stats.total += total ?? 0;
+    keep(first._embedded?.events ?? []);
+    let got = first._embedded?.events?.length ?? 0;
+    const totalPages = first.page?.totalPages ?? 1;
+    for (let page = 1; page < Math.min(totalPages, MAX_PAGES); page++) {
+      const body = await fetchPage(from, to, page);
+      keep(body._embedded?.events ?? []);
+      got += body._embedded?.events?.length ?? 0;
+    }
+    if (total !== null && total >= DEEP_PAGING_CAP) {
+      stats.cappedWindows++;
+      console.warn(`::warning::[ticketmaster] ${geoLabel}: window ${from ? discoveryDateTime(from) : 'now'}..${discoveryDateTime(to)} still has ${total} events at the API and cannot be split further (${got} received)`);
+    }
+  };
+
+  try {
+    await fetchWindow(null, horizonEnd);
   } catch (err) {
-    if (!(err instanceof TicketmasterQuotaStop)) {
+    complete = false;
+    if (err instanceof WindowStop) {
+      // already reported by fetchPage()
+    } else if (err instanceof TicketmasterQuotaStop) {
+      // The daily limit: no request was made. Like an HTTP error mid-way, keep what earlier pages already returned.
+      console.warn(`::warning::[ticketmaster] daily call limit (${DAILY_CALL_LIMIT}) reached for ${geoLabel}: ${err.message} -- not calling the Discovery API, returning ${byId.size} event(s) from earlier pages.`);
+    } else {
       console.warn(`::warning::[ticketmaster] fetch failed (network error) for ${geoLabel}: ${err instanceof Error ? err.message : String(err)} -- returning no events.`);
-      reportHorizon(ticketmasterHorizon(geoLabel, [], totalAtApi));
+      reportHorizon(ticketmasterHorizon(geoLabel, [], null, { windows: stats.windows, cappedWindows: stats.cappedWindows, calls: processCalls - callsBefore, horizonDays, horizonEnd, complete }));
       return [];
     }
-    // The daily limit: no request was made. Like an HTTP error mid-way, keep what earlier pages already returned.
-    console.warn(`::warning::[ticketmaster] daily call limit (${DAILY_CALL_LIMIT}) reached for ${geoLabel}: ${err.message} -- not calling the Discovery API, returning ${results.length} event(s) from earlier pages.`);
   }
 
-  const normalized = results
+  const unique = [...byId.values()];
+  const normalized = unique
     .filter((raw) => (opts.includeSports || !isSportsEvent(raw)) && !isNonEventListing(raw))
     .map(normalizeTicketmasterEvent);
 
@@ -592,31 +662,41 @@ export async function fetchTicketmasterEvents(
   // to point at either way, instead of silence standing in for "0 events
   // in the API response" (a fact worth knowing) being indistinguishable
   // from "the fetch never really happened" (a bug).
-  console.log(`[ticketmaster] fetched ${normalized.length} event(s) for ${geoLabel} (${results.length} raw, before Sports/Upsell filtering)`);
-  reportHorizon(ticketmasterHorizon(geoLabel, results, totalAtApi));
+  console.log(`[ticketmaster] fetched ${normalized.length} event(s) for ${geoLabel} (${unique.length} raw, ${stats.raw - unique.length} duplicate(s) across windows dropped, before Sports/Upsell filtering)`);
+  reportHorizon(ticketmasterHorizon(geoLabel, unique, complete || stats.windows > 0 ? stats.total : null, { windows: stats.windows, cappedWindows: stats.cappedWindows, calls: processCalls - callsBefore, horizonDays, horizonEnd, complete }));
   return normalized;
 }
 
-/** Memoizes fetchTicketmasterEvents() by (lat,lon,radius) for the lifetime
- *  of one build process -- see fetchTicketmasterEvents()'s own module
- *  comment on the 2026-09-08 production incident. Three independent call
- *  sites (pages/whats-on/index.astro, the since-removed (SPEC Fas 13a) detail
- *  page's getStaticPaths(), lib/cityStatus.ts's resolveWhatsOn()) each called
- *  getTicketmasterEventsForTown() fresh, TRIPLING real Discovery API
- *  traffic per build with zero coordination between them -- confirmed as a
- *  real, concrete contributor to the momentary rate-limit collisions that
- *  caused pages to go empty even after the missing-key bug was fixed
- *  (Broomfield/Moreno Valley's metro-scale datasets need up to
- *  MAX_PAGES=5 paginated requests EACH, so a single build could fire up to
- *  15 requests across the three call sites with no shared pacing at all).
- *  `astro build` runs as one Node process per town per build (confirmed:
- *  this is the same reasoning astro.config.mjs's own buildLastmodMap()
- *  cache relies on), so a module-level cache safely persists across all
- *  three call sites for that one build and needs no explicit invalidation
- *  for the real caller -- it's simply discarded when the process exits.
- *  Caches the in-flight PROMISE, not just the resolved value, so two calls
- *  arriving before the first one resolves still share one real fetch
- *  rather than both starting their own. */
+/** Discovery API's date-time format: ISO 8601 UTC without milliseconds (`2026-12-11T20:00:00Z`). */
+export function discoveryDateTime(d: Date): string {
+  return d.toISOString().replace(/\.\d{3}Z$/, 'Z');
+}
+
+/** Thrown inside fetchTicketmasterEvents() after an HTTP error has been reported, to stop asking further windows. */
+class WindowStop extends Error {}
+
+/** Miles from the query centre for the radius filter: the API's own `distance` (in the request's unit, from the same latlong), else the
+ *  venue's coordinates, else null (kept: the API matched it to the radius search). */
+function milesFromCentre(e: TicketmasterEvent, lat: number, lon: number): number | null {
+  if (e.venueDistanceMiles != null) return e.venueDistanceMiles;
+  if (e.venueLatitude != null && e.venueLongitude != null) {
+    const rad = Math.PI / 180;
+    const a = Math.sin(((e.venueLatitude - lat) * rad) / 2) ** 2
+      + Math.cos(lat * rad) * Math.cos(e.venueLatitude * rad) * Math.sin(((e.venueLongitude - lon) * rad) / 2) ** 2;
+    return 2 * 3958.8 * Math.asin(Math.sqrt(a));
+  }
+  return null;
+}
+
+/** Memoizes fetchTicketmasterEvents() for the lifetime of one build process -- see fetchTicketmasterEvents()'s own module comment on the
+ *  2026-09-08 production incident (several call sites each fetching fresh multiplied real Discovery API traffic per build). `astro build`
+ *  runs as one Node process per town per build, so a module-level cache persists across every call site of that build and is discarded
+ *  when the process exits. Caches the in-flight PROMISE, so two calls arriving before the first one resolves share one real fetch.
+ *
+ *  One query per town (multi-authority A2, owner 2026-12-11): the key is the town's centre, horizon and its LARGEST radius (What's On's
+ *  `ticketmaster.radiusMiles` or "Big shows nearby"'s `bigShows.maxMiles`), and each caller gets that result filtered to its own radius.
+ *  Before A2 Broomfield ran a 20 mi query for What's On and a separate 25 mi one for Big shows (added 2026-11-06, 9e7b83d4, cached by
+ *  radius): every 20 mi event is also a 25 mi event, so the second query added nothing but calls once the windows split. */
 const _eventsCache = new Map<string, Promise<TicketmasterFeedItem[]>>();
 
 /** Test-only -- clears the memoization cache so each test starts fresh
@@ -626,34 +706,43 @@ export function _resetTicketmasterCacheForTests(): void {
   _eventsCache.clear();
 }
 
+type TownTicketmasterConfig = {
+  ticketmaster?: { enabled: boolean; latitude: number; longitude: number; radiusMiles: number; horizonDays?: number };
+  bigShows?: { enabled: boolean; maxMiles: number };
+};
+
+/** The radius the town's one query uses: the largest any caller of this town asks for. */
+export function townFetchRadiusMiles(siteConfig: TownTicketmasterConfig, wanted?: number): number {
+  const tm = siteConfig.ticketmaster!;
+  return Math.max(tm.radiusMiles, siteConfig.bigShows?.enabled ? siteConfig.bigShows.maxMiles : 0, wanted ?? 0);
+}
+
 /** The actual "is this reachable from a real page" gate: checks
  *  `siteConfig.ticketmaster?.enabled` BEFORE doing anything else -- no
  *  network call, no API key read, just an immediate `[]` when disabled.
- *  This is the function pages/whats-on/index.astro and lib/cityStatus.ts's
- *  resolveWhatsOn() actually call. */
+ *  `radiusMiles` defaults to the town's What's On radius; "Big shows nearby" passes its own. */
 export async function getTicketmasterEventsForTown(
-  siteConfig: { ticketmaster?: { enabled: boolean; latitude: number; longitude: number; radiusMiles: number } },
-  opts: { includeSports?: boolean } = {},
+  siteConfig: TownTicketmasterConfig,
+  opts: { includeSports?: boolean; radiusMiles?: number } = {},
 ): Promise<TicketmasterFeedItem[]> {
-  // TEMPORARY diagnostic (2026-09-08, "zero Ticketmaster log lines in
-  // production" investigation) -- unconditional, before any gate/logic
-  // below, specifically to answer one question: is this function reached
-  // at all during a real build? fetchTicketmasterEvents() already logs
-  // every outcome (63eb79a), so if THIS line is also absent from the next
-  // build's annotations, the problem is upstream of this file entirely
-  // (a page-level hasWhatsOn gate, or the build not running this code at
-  // all) -- not the enabled-check or the fetch. Remove once the real cause
-  // is confirmed.
+  // TEMPORARY diagnostic (2026-09-08, "zero Ticketmaster log lines in production" investigation): is this function reached at all during a
+  // real build? Remove once the real cause is confirmed.
   console.log(`::notice::[ticketmaster] getTicketmasterEventsForTown() entered -- ticketmaster.enabled=${siteConfig.ticketmaster?.enabled ?? 'undefined (no ticketmaster config on this siteConfig)'}`);
   if (!siteConfig.ticketmaster?.enabled) return [];
-  const { latitude, longitude, radiusMiles } = siteConfig.ticketmaster;
-  const cacheKey = `${latitude},${longitude},${radiusMiles}`;
+  const { latitude, longitude, horizonDays } = siteConfig.ticketmaster;
+  const wanted = opts.radiusMiles ?? siteConfig.ticketmaster.radiusMiles;
+  const fetchRadius = townFetchRadiusMiles(siteConfig, wanted);
+  const cacheKey = `${latitude},${longitude},${fetchRadius},${horizonDays ?? TICKETMASTER_HORIZON_DAYS}`;
   let cached = _eventsCache.get(cacheKey);
   if (!cached) {
     // One real fetch per build, sport included; callers that do not want sport (What's On, /today) filter it out of the shared result.
-    cached = fetchTicketmasterEvents(latitude, longitude, radiusMiles, { includeSports: true });
+    cached = fetchTicketmasterEvents(latitude, longitude, fetchRadius, { includeSports: true, horizonDays });
     _eventsCache.set(cacheKey, cached);
   }
   const all = await cached;
-  return opts.includeSports ? all : all.filter((i) => i.ticketmasterEvent.segment !== 'Sports');
+  const inRadius = wanted >= fetchRadius ? all : all.filter((i) => {
+    const miles = milesFromCentre(i.ticketmasterEvent, latitude, longitude);
+    return miles == null || miles <= wanted;
+  });
+  return opts.includeSports ? inRadius : inRadius.filter((i) => i.ticketmasterEvent.segment !== 'Sports');
 }
