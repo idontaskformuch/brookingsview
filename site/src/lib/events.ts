@@ -33,7 +33,7 @@ import { linkTarget } from './ai-text';
 import { tidyCost } from './text-hygiene';
 import { buildVenueIndex, resolveVenue, isVirtualVenue } from './db';
 import { classifyLocalityByCoords, classifyLocalityByText, haversineMiles, NEARBY_RADIUS_MILES, type LocalityResult, type LocalityMethod } from './town-boundary';
-import { addressCity } from './place-locality';
+import { inTownVerdict, townGeo, type InTownVerdict } from './place-locality';
 import type { TicketmasterFeedItem } from './ticketmaster';
 import { ticketmasterHref } from './whats-on';
 
@@ -534,23 +534,29 @@ export function classifyEventLocality(
   if (isVirtualVenue(venueText)) return { zone: 'in_town', distanceMiles: null, method: 'default' };
 
   const facility = resolveVenue(buildVenueIndex(facilities), venueText);
-  // ONE rule for the town (owner 2026-11-26): the place's own address decides. It names this town -> in town, even when the
-  // coordinates fall just outside the city limits (March Field Park, Prairie Park, the landfill office); it names another town ->
-  // nearby, never in town (Farm House Collective, Riverside), with the distance from the coordinates and the same radius cap as
-  // before (beyond it, or without coordinates: unknown, never an unbounded "nearby"). Only an address without a town falls back to
-  // the coordinates (lib/place-locality.ts).
-  const city = facility ? addressCity(facility.address) : null;
-  if (facility && city) {
-    if (city.toLowerCase() === cityName.trim().toLowerCase()) return { zone: 'in_town', distanceMiles: null, method: 'address' };
-    if (facility.lat == null || facility.lon == null) return { zone: 'unknown', distanceMiles: null, method: 'address' };
-    const miles = haversineMiles(facility.lat, facility.lon, townCenter.lat, townCenter.lon);
-    return { zone: miles <= NEARBY_RADIUS_MILES ? 'nearby' : 'unknown', distanceMiles: miles, method: 'address' };
+  // ONE rule for the town (lib/place-locality.ts; owner 2026-11-26, widened 2026-12-12 in A4): in town when the place's own address
+  // names this town (or one of its postal towns) OR geography says so (UK postcode -> local authority of the site; US coordinates
+  // inside the Census polygon). Out of town (Farm House Collective, Riverside) -> nearby, with the distance from the coordinates and
+  // the same radius cap as before (beyond it, or without coordinates: unknown, never an unbounded "nearby"). Neither signal: the
+  // coordinates' distance decides, as before.
+  if (facility) {
+    const v = inTownVerdict(facility, townGeo({ townId, cityName }));
+    if (v.address !== 'none' || v.geography !== 'none') {
+      if (v.inTown) return { zone: 'in_town', distanceMiles: null, method: verdictMethod(v) };
+      if (facility.lat == null || facility.lon == null) return { zone: 'unknown', distanceMiles: null, method: verdictMethod(v) };
+      const miles = haversineMiles(facility.lat, facility.lon, townCenter.lat, townCenter.lon);
+      return { zone: miles <= NEARBY_RADIUS_MILES ? 'nearby' : 'unknown', distanceMiles: miles, method: verdictMethod(v) };
+    }
   }
   if (facility?.lat != null && facility?.lon != null) {
     return classifyLocalityByCoords(townId, facility.lat, facility.lon, townCenter);
   }
   if (!venueText) return { zone: 'in_town', distanceMiles: null, method: 'default' };
   return classifyLocalityByText(venueText, cityName);
+}
+
+function verdictMethod(v: InTownVerdict): LocalityMethod {
+  return v.reason === 'postcode' ? 'postcode' : v.reason === 'polygon' ? 'coords' : 'address';
 }
 
 /** The same rule for a Ticketmaster venue (owner 2026-11-26): its own city decides. This town -> in town; another town -> nearby within
@@ -560,13 +566,16 @@ export function ticketmasterLocality(
   item: TicketmasterFeedItem, cityName: string, townId: string, townCenter: { lat: number; lon: number },
 ): LocalityResult {
   const e = item.ticketmasterEvent;
-  const city = (e.venueCity ?? '').trim().replace(/\s+[A-Z]{2}$/, '');
   const miles = e.venueLatitude != null && e.venueLongitude != null
     ? haversineMiles(e.venueLatitude, e.venueLongitude, townCenter.lat, townCenter.lon)
     : e.venueDistanceMiles;
-  if (city) {
-    if (city.toLowerCase() === cityName.trim().toLowerCase()) return { zone: 'in_town', distanceMiles: null, method: 'address' };
-    return { zone: miles != null && miles <= NEARBY_RADIUS_MILES ? 'nearby' : 'outside', distanceMiles: miles ?? null, method: 'address' };
+  // The same in-town rule as an own venue (lib/place-locality.ts, A4): venue city OR postcode/polygon.
+  const v = inTownVerdict(
+    { town: e.venueCity, postal_code: e.venuePostalCode, lat: e.venueLatitude, lon: e.venueLongitude }, townGeo({ townId, cityName }),
+  );
+  if (v.address !== 'none' || v.geography !== 'none') {
+    if (v.inTown) return { zone: 'in_town', distanceMiles: null, method: verdictMethod(v) };
+    return { zone: miles != null && miles <= NEARBY_RADIUS_MILES ? 'nearby' : 'outside', distanceMiles: miles ?? null, method: verdictMethod(v) };
   }
   if (e.venueLatitude != null && e.venueLongitude != null) {
     const byCoords = classifyLocalityByCoords(townId, e.venueLatitude, e.venueLongitude, townCenter);

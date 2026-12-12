@@ -1,0 +1,370 @@
+{
+ "_source": "postcodes.io bulk lookup (codes.admin_district). Contains OS data (c) Crown copyright and database right; Royal Mail data (c) Royal Mail copyright and database right; source: Office for National Statistics. Written by scripts/refresh_postcode_authorities.py; edit by re-running it, not by hand.",
+ "postcodes": {
+  "G1 1DA": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G1 1NL": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G1 1NQ": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G1 1PA": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G1 1UL": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G1 1UZ": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G1 2AF": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G1 3AH": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G1 3RB": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G1 4PL": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G1 4PP": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G1 4QD": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G11 5PU": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G11 5RD": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G11 6JY": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G12 8QN": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G12 8QX": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G14 0EP": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G14 9HD": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G2 2AE": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G2 3AB": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G2 3AX": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G2 3GF": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G2 3LG": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G2 3LW": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G2 3NY": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G2 3QA": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G2 4JN": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G2 5RL": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G2 6PH": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G20 7EL": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G22 6RU": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G3 6BY": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G3 6PE": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G3 7DN": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G3 8AG": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G3 8AW": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G3 8QG": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G3 8RS": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G3 8YW": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G31 4NA": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G32 7QR": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G32 7XP": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G33 2QW": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G34 9JL": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G4 0RB": {
+   "gss": null,
+   "name": null,
+   "checked": "2026-12-12"
+  },
+  "G4 0RH": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G4 0TT": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G4 0UT": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G4 9HZ": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G40 1AT": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G40 1HB": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G40 1QH": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G40 2JZ": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G40 2SB": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G40 3BB": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G40 3HG": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G40 3RE": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G41 2AB": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G41 2HG": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G41 5BW": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G43 1AT": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G44 4QG": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G5 9DS": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G5 9NT": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G5 9XD": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G51 1QH": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G51 4RB": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G52 2QE": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G52 2UD": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "G53 6QL": {
+   "gss": "S12000049",
+   "name": "Glasgow City",
+   "checked": "2026-12-12"
+  },
+  "PA1 1JF": {
+   "gss": "S12000038",
+   "name": "Renfrewshire",
+   "checked": "2026-12-12"
+  },
+  "SL7 2AE": {
+   "gss": "E06000060",
+   "name": "Buckinghamshire",
+   "checked": "2026-12-12"
+  }
+ }
+}

@@ -53,7 +53,10 @@ TIMEOUT_S = 25
 BLOCKED_STATUSES = ("403", "challenge")
 # POST is allowed only to these exact addresses, each with its minimum gap in seconds (owner 2026-11-25, order D 4: the Brookings
 # facility catalog pages its list with a POST). Same robots.txt, UA, log and 403 rule as a GET; any other address is Refused.
-POST_ALLOWLIST = {"https://www.cityofbrookings-sd.gov/Facilities/Facility/Search": 10.0}
+# postcodes.io bulk lookup (owner 2026-12-12, A4): up to 100 postcodes per request, the body is JSON ({"postcodes": [...]}), listed
+# in POST_JSON. Used by scripts/refresh_postcode_authorities.py for the in-town rule's postcode -> local authority step.
+POST_ALLOWLIST = {"https://www.cityofbrookings-sd.gov/Facilities/Facility/Search": 10.0, "https://api.postcodes.io/postcodes": 1.0}
+POST_JSON = {"https://api.postcodes.io/postcodes"}
 
 
 @dataclass(frozen=True)
@@ -387,8 +390,9 @@ class PoliteFetcher:
         self._last[domain] = time.monotonic()
         try:
             if data is not None:  # only ever reached through post(), i.e. an address in POST_ALLOWLIST
-                res = self.session.post(send_url, data=data, headers={"User-Agent": self.ua}, timeout=TIMEOUT_S, allow_redirects=True,
-                                        stream=True)
+                body_kw = {"json": data} if url.split("#", 1)[0] in POST_JSON else {"data": data}
+                res = self.session.post(send_url, headers={"User-Agent": self.ua}, timeout=TIMEOUT_S, allow_redirects=True,
+                                        stream=True, **body_kw)
             else:
                 res = self.session.get(send_url or url, headers={"User-Agent": self.ua}, timeout=TIMEOUT_S, allow_redirects=True,
                                        stream=True)

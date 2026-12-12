@@ -104,6 +104,20 @@ const pages = pageExplainers(siteConfig);
     the source's own category or from keywords in the title. Where a source gives
     no value, we show nothing rather than guess.</p>
 
+    <h2>In {siteConfig.cityName} or nearby</h2>
+    {siteConfig.country === 'gb' ? (
+      <p>A place counts as in {siteConfig.cityName} when its address names
+      the town, or when its postcode lies in the council area. Anything else is
+      shown as "Nearby". Postcode data comes from <a href="https://postcodes.io/" rel="nofollow noopener" target="_blank">postcodes.io</a>.
+      Contains OS data © Crown copyright and database right. Contains Royal Mail
+      data © Royal Mail copyright and database right. Source: Office for National
+      Statistics, licensed under the Open Government Licence v3.0.</p>
+    ) : (
+      <p>A place counts as in {siteConfig.cityName} when its address names
+      the town, or when it lies inside the city limits. Anything else is shown
+      as "Nearby". City limits come from the U.S. Census Bureau's TIGER
+      boundary files (public domain).</p>
+    )}
     <h2>What we choose not to name</h2>
     <p>Meeting agendas sometimes include the names of private individuals —
     someone applying for a variance, say, or a permit. {forCountry(siteConfig.country, 'We show agenda item titles exactly as the agenda gives them, so such a name can appear.', 'An agenda title that appears to name a private individual or a court proceeding is left out; the meeting itself stays.')}

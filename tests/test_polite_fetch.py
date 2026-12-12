@@ -31,8 +31,9 @@ class FakeSession:
         R.url = final or url
         return R()
 
-    def post(self, url, data, headers, timeout, allow_redirects, stream):
-        self.posts = getattr(self, "posts", []) + [(url, dict(data))]
+    def post(self, url, headers, timeout, allow_redirects, stream, data=None, json=None):
+        self.posts = getattr(self, "posts", []) + [(url, dict(data))] if data is not None else getattr(self, "posts", [])
+        self.json_posts = getattr(self, "json_posts", []) + [(url, json)] if json is not None else getattr(self, "json_posts", [])
         return self.get(url, headers, timeout, allow_redirects, stream)
 
 
@@ -406,6 +407,21 @@ def test_post_waits_at_least_ten_seconds_between_requests_to_the_city():
     f.post(CATALOG_SEARCH, FORM)
     f.post(CATALOG_SEARCH, {**FORM, "pageNumber": "2"})
     assert slept and max(slept) > 9.0
+
+
+PC_BULK = "https://api.postcodes.io/postcodes"
+PC_ROBOTS = "https://api.postcodes.io/robots.txt"
+
+
+def test_postcodes_io_bulk_is_sent_as_json_and_the_form_address_stays_form(tmp_path):
+    """owner 2026-12-12 (A4): the bulk lookup takes {"postcodes": [...]} as JSON; the Brookings catalog search stays a form."""
+    f, sess = fetcher({PC_ROBOTS: (404, ""), PC_BULK: (200, '{"status":200,"result":[]}'), CITY_ROBOTS: (404, ""),
+                       CATALOG_SEARCH: (200, "x")}, "register", pf.MemoryLedger(), tmp_path)
+    payload = {"postcodes": ["G1 3AH", "G40 1HB"]}
+    assert f.post(PC_BULK, payload).status == 200
+    f.post(CATALOG_SEARCH, FORM)
+    assert sess.json_posts == [(PC_BULK, payload)]
+    assert sess.posts == [(CATALOG_SEARCH, FORM)]
 
 
 # ---- written permission instead of an unreadable robots.txt (owner 2026-12-08, sources/glasgow-city-council-2026-12-07.json) ----

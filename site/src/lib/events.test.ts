@@ -719,6 +719,16 @@ describe('classifyEventLocality', () => {
     expect(result.distanceMiles).toBeGreaterThan(25);
   });
 
+  // Multi-authority A4 (owner 2026-12-12). Real row glasgow/glasgow-sw-foodbank-ibrox: no town in its address, coordinates, and Glasgow
+  // has no polygon -- before A4 the coordinates' distance made it "nearby"; its postcode's council (Glasgow City) now says in town.
+  it('Glasgow: a venue whose postcode lies in Glasgow City is in_town, not nearby by distance', () => {
+    const ibrox = facility({ slug: 'glasgow-sw-foodbank-ibrox', name: 'Glasgow SW Foodbank Ibrox', category: 'food_pantry',
+      aliases: ['glasgow sw foodbank ibrox'], address: '67 Clifford Street', postal_code: 'G51 1QH', lat: 55.849929, lon: -4.300626 });
+    const item = storyItem(story({ venue_raw: 'Glasgow SW Foodbank Ibrox' }));
+    expect(classifyEventLocality(item, [ibrox], 'glasgow', 'Glasgow', { lat: 55.8642, lon: -4.2518 }))
+      .toEqual({ zone: 'in_town', distanceMiles: null, method: 'postcode' });
+  });
+
   it('always treats an arts-kind (SDSU campus) item as in_town, no lookup needed', () => {
     const arts: FeedItem = { sourceKind: 'arts', occurs_at: null, event: artsEvent({}) };
     expect(classifyEventLocality(arts, facilities, townId, cityName, townCenter)).toEqual({ zone: 'in_town', distanceMiles: null, method: 'default' });
@@ -780,10 +790,12 @@ describe('classifyEventLocality: a place in another town', () => {
     expect(Math.round(r.distanceMiles!)).toBe(7);
   });
 
-  it('stays nearby even when its coordinates fall inside the town boundary: the address decides', () => {
+  // A4 (owner 2026-12-12) replaces the 26 Nov "the address decides" for this case: in town when EITHER signal says so, so coordinates
+  // inside the polygon win over a Riverside address. No real row does this today (A4 diff report); this is the changed-coordinates row.
+  it('is in town when its coordinates fall inside the town boundary, whatever the address says (A4: address OR geography)', () => {
     const inside = { ...farmHouse, lat: 33.9156124976037, lon: -117.271213425864 };
     const r = classifyEventLocality(item, [inside], 'moreno_valley_ca', 'Moreno Valley', townCenter);
-    expect(r.zone).toBe('nearby');
+    expect(r).toEqual({ zone: 'in_town', distanceMiles: null, method: 'coords' });
   });
 });
 

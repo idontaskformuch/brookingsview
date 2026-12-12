@@ -420,6 +420,11 @@ export interface SiteConfig {
    *  Ticketmaster rows are kept out of the "N things on tonight" count (a "+ N big shows nearby" line instead). Requires `ticketmaster.enabled`.
    *  maxMiles = straight-line miles from townCenter; horizonDays defaults to 60. See lib/big-shows.ts. */
   bigShows?: { enabled: boolean; maxMiles: number; horizonDays?: number };
+  /** The in-town rule (multi-authority A4, owner 2026-12-12; lib/in-town.ts): a place is in town when its address names one of
+   *  `postalTowns` (cityName is always one) OR geography says so -- a UK postcode whose local authority (GSS code, postcodes.io via
+   *  scripts/refresh_postcode_authorities.py) is in `authorities`, or US coordinates inside the town's Census polygon
+   *  (lib/town-boundary.ts). Out of town only when both say out. */
+  inTown: { postalTowns: string[]; authorities?: string[] };
   /** Phase 2 (2026-10-08), "In <Town> vs Nearby": the town's own centroid,
    *  for lib/town-boundary.ts's distance-from-center fallback when a venue
    *  resolves OUTSIDE the town's Census boundary polygon. Same real
@@ -468,6 +473,7 @@ const NO_RENDER_WINDOW: RenderWindow = { homeSales: null, meetings: null, events
 const CITIES: Record<string, SiteConfig> = {
   brookings_sd: {
     ...TOWN_REGISTRY.brookings_sd,
+    inTown: { postalTowns: ['Brookings'] },
     help: { enabled: false, foodTerm: 'Food pantries', postcodeSearch: false },
     // Owner 2026-11-05: the AI content track (essays, recipes, reviews, columns) is retired here too: no /s/ pages (404), sections redirect to /.
     contentTrackRetired: true,
@@ -581,6 +587,7 @@ const CITIES: Record<string, SiteConfig> = {
 
   moreno_valley_ca: {
     ...TOWN_REGISTRY.moreno_valley_ca,
+    inTown: { postalTowns: ['Moreno Valley'] },
     // Owner 2026-11-28: /help/ on (14 visible entries, over min_entries 6).
     help: { enabled: true, foodTerm: 'Food pantries', postcodeSearch: false },
     // Owner 2026-11-05: the AI content track (essays, recipes, reviews, columns) is retired here too: no /s/ pages (404), sections redirect to /.
@@ -728,6 +735,7 @@ const CITIES: Record<string, SiteConfig> = {
 
   broomfield_co: {
     ...TOWN_REGISTRY.broomfield_co,
+    inTown: { postalTowns: ['Broomfield'] },
     help: { enabled: false, foodTerm: 'Food pantries', postcodeSearch: false },
     safetyNotices: true,
     // Owner 2026-11-04 (Broomfield AdSense audit #2, #4, #5): AI essays/recipes/reviews retired; only the current week page stays
@@ -840,6 +848,7 @@ const CITIES: Record<string, SiteConfig> = {
   // yet listed in the US towns' network disclosure. Phase 3 enables sources one by one.
   glasgow: {
     ...TOWN_REGISTRY.glasgow,
+    inTown: { postalTowns: ['Glasgow'], authorities: ['S12000049'] },  // Glasgow City council area
     // Owner 2026-11-28: /help/ on (14 visible entries, over min_entries 6).
     help: { enabled: true, foodTerm: 'Food banks', postcodeSearch: true },
     // /today/ written into the HTML like Broomfield's (owner 2026-11-25), same rule; no indexFrom: the blocks were watched on Broomfield.
