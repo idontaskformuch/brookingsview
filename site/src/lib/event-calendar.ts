@@ -7,10 +7,9 @@ import type { Story } from './db';
 import { hasEnded } from './local-day';
 import { siteConfig } from './site-config';
 import { buildNow } from './build-clock.mjs';
+import { EVENT_ICS_LIMIT } from './constants';
+export { EVENT_ICS_LIMIT };
 
-/** Upcoming dated events read for .ics files. No town is near it (2026-11-13: 28 at most); one past it loses the link, not a file,
- *  and the build warns when the read fills it. */
-export const EVENT_ICS_LIMIT = 500;
 
 /** The build warning when the read hit the cap (owner 2026-11-13: the cap must never cut events silently), else null. */
 export function icsLimitWarning(read: number, townId: string): string | null {

@@ -28,6 +28,7 @@ export interface BrandTokens {
 }
 
 import { PAGE } from './status-tokens.mjs';
+import { MIN_ACCENT_INK_TEXT, MIN_ACCENT_NON_TEXT, MIN_TEXT_ON_FILLED_ACCENT } from './constants';
 
 const PAGE_BACKGROUND = '#ffffff';
 const WHITE_TEXT = '#ffffff';
@@ -36,9 +37,6 @@ const WHITE_TEXT = '#ffffff';
 const DARK_PAGE_BACKGROUND = PAGE.dark.surface;
 const DARK_TEXT_ON_FILL = PAGE.dark.paper;
 
-const MIN_ACCENT_INK_TEXT = 4.5;
-const MIN_ACCENT_NON_TEXT = 3;
-const MIN_TEXT_ON_FILLED_ACCENT = 4.5;
 
 function hexToRgb(hex: string): [number, number, number] {
   const clean = hex.replace('#', '');

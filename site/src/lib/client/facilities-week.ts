@@ -5,6 +5,8 @@
  *  `hidden`); the week itself is plain HTML. */
 import { computePlaceOpenStatus } from '../place-hours';
 import type { PlaceHoursRow } from '../db';
+import { FACILITIES_DIGEST_MAX_CLOSED as DIGEST_MAX_CLOSED } from '../constants';
+export { DIGEST_MAX_CLOSED };
 
 /** The town's weekday now, 0 = Sunday (place_hours.day_of_week). */
 export function townWeekday(now: Date, tz: string): number {
@@ -30,8 +32,6 @@ export function rowState(rows: PlaceHoursRow[], now: Date, tz: string, coords: {
 }
 
 export interface DigestRow { label: string; count: number; open: boolean | null; closedToday: boolean }
-/** Closed-all-day names in the digest before "+N more" (the digest-line pattern, standards.md). */
-export const DIGEST_MAX_CLOSED = 3;
 
 /** "4 open now · Gorbals Library closed today", "6 open now · Closed today: A, B, C · +2 more". Counts places (a merged row counts
  *  every place in it). '' when fewer than two places have a known status: a group of one says it on its own row. */

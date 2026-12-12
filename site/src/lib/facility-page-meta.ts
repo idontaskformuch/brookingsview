@@ -5,11 +5,10 @@
 import type { AnswerFacility, FacilityHours } from '../config/city-answers/types';
 import { admissionRelevant } from '../config/facility-admission';
 import { facilityMeta, facilityTitle } from './answer-facility';
+import { FACILITY_CALENDAR_WEEKS as CALENDAR_WEEKS } from './constants';
+export { CALENDAR_WEEKS };
 
 const DAY_KEYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'] as const;
-/** How many days ahead a day calendar must cover, all with the same pattern, before its regular week is told as "Open" (owner order
- *  2026-11-26 (16) 1: four weeks). */
-export const CALENDAR_WEEKS = 4;
 
 export interface FacilityRow {
   name: string;

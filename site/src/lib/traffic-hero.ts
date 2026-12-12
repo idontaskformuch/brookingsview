@@ -9,11 +9,11 @@
  *  floored to the minute. */
 import type { TrafficIncident } from './db';
 import { extractRouteNumber, trafficKind } from './traffic';
+import { LISTED_UNTIL_MIN_HOURS } from './constants';
+export { LISTED_UNTIL_MIN_HOURS };
 
 /** "Most affected road" needs at least this many rows on one road, and strictly more than any other road. */
 export const ROAD_MIN_ROWS = 2;
-/** "Listed until" only for a closure whose source end is at least this far ahead. */
-export const LISTED_UNTIL_MIN_HOURS = 48;
 
 type Row = Pick<TrafficIncident, 'title' | 'road' | 'lat' | 'lon' | 'ends_at'> & { starts_at?: string | null };
 const ms = (v: string | Date) => new Date(v).getTime();

@@ -11,12 +11,12 @@ import type { PlaceHoursRow } from './db';
 import { clockWord } from './facility-lede';
 import { weeklyHoursLine } from './facilities-hub';
 import { isRoundTheClock } from './facility-hours';
+import { FACILITIES_MERGE_MIN as MERGE_MIN, FACILITIES_MEMBER_NAMES_SHOWN as MEMBER_NAMES_SHOWN } from './constants';
+export { MERGE_MIN, MEMBER_NAMES_SHOWN };
 
 /** Weekday numbers (0 = Sunday, place_hours.day_of_week) in column order: Monday first, like the weekly hours line. */
 export const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0] as const;
 export const WEEKDAY_ABBR = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
-/** This many places with the same week become one row. Two stay apart: one row saved is not worth hiding a name. */
-export const MERGE_MIN = 3;
 
 export type WeekCell =
   | { kind: 'hours'; lines: string[] }
@@ -97,8 +97,6 @@ export function dailyWindow(rows: PlaceHoursRow[]): string | null {
   return texts[0] !== null && texts.every((t) => t === texts[0]) ? texts[0] : null;
 }
 
-/** Names shown on a merged row before "+N" (owner 3 Dec: "Pioneer, Hillcrest, Larson +16"). */
-export const MEMBER_NAMES_SHOWN = 3;
 
 const JOINING_WORDS = new Set(['and', '&', 'of', 'the', 'at', '-']);
 

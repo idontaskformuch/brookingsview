@@ -9,9 +9,9 @@ import { buildEntries, shownOccurrence, entryDays, joinTimes, seriesLabel, count
 import type { Story } from './db';
 import type { Category } from './ui/ui-helpers';
 import { shortDateOfDay, shortWeekdayOfDay } from './calendar-strings';
+import { EVENT_DAY_WINDOW as DAY_WINDOW } from './constants';
+export { DAY_WINDOW };
 
-/** Days listed one by one on the page; later items go to `furtherOut`. */
-export const DAY_WINDOW = 7;
 /** The day strip is a navigation aid; with fewer events in the window it is noise (standard layout: fewer than 5 hides it). */
 export const DAYSTRIP_MIN_EVENTS = 5;
 // Dedup and series merging are lib/event-entries.ts (Designsystem Fas 2, owner 2026-11-20); the old ±60 min same-title pass is gone.

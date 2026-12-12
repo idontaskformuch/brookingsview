@@ -5,11 +5,11 @@
 import { CATEGORY_LABEL } from './category-label';
 import type { EventRowData } from './event-row';
 import type { Category } from './ui/ui-helpers';
+import { DIGEST_MAX_CATEGORIES as MAX_DIGEST_CATEGORIES } from './constants';
+export { MAX_DIGEST_CATEGORIES };
 
 /** Compact rows under the featured card before the rest folds behind "N more" (principle 4: about five alike in a row). */
 export const MAX_COMPACT = 5;
-/** Categories named in a digest line, most first. */
-export const MAX_DIGEST_CATEGORIES = 2;
 
 type DigestRow = Pick<EventRowData, 'category' | 'extra'>;
 

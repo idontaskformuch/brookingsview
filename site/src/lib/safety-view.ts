@@ -1,5 +1,7 @@
 /** What the browser shows from GET /api/safety (server/safety.ts): plain strings built from the source's own fields, nothing reworded and no
  *  advice of our own. Pure functions so they are tested; components/SafetyNotices.astro sets the text with textContent. */
+import { SAFETY_PAYLOAD_MAX_AGE_MS as PAYLOAD_MAX_AGE_MS, SAFETY_AIR_MAX_AGE_MS as AIR_MAX_AGE_MS } from './constants';
+export { PAYLOAD_MAX_AGE_MS, AIR_MAX_AGE_MS };
 export interface PublicFire { id: string; name: string; acres: number | null; percentContained: number | null; county: string | null; distanceMiles: number | null; updated: string | null; sourceName: string; sourceUrl: string }
 export interface PublicAir { aqi: number; category: string; categoryNumber: number; color: string; parameter: string; reportingArea: string; station: string; observed: string; observedLocal: string; preliminary: true; sourceName: string; sourceUrl: string }
 export interface SafetyPayload {
@@ -11,10 +13,6 @@ export interface SafetyPayload {
   evacuation?: { links: Array<{ label: string; url: string }>; note: string };
 }
 
-/** The browser drops a payload this old (the endpoint is cached for a minute; a tab left open for hours must not keep showing a fire). */
-export const PAYLOAD_MAX_AGE_MS = 15 * 60_000;
-/** An air reading older than this is not shown (same as the Worker). */
-export const AIR_MAX_AGE_MS = 3 * 60 * 60_000;
 
 export function isFresh(p: SafetyPayload | null, nowMs: number): p is SafetyPayload {
   if (!p || !p.available || !p.checkedAt) return false;

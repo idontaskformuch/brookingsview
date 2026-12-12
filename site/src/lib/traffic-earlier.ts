@@ -8,8 +8,9 @@
  *  An incident counts only when the page's own classification keeps it (in town or on a corridor in range), same as the current list. */
 import { classifyTrafficIncident, type TrafficClassification } from './traffic';
 import type { TrafficIncident } from './db';
+import { TRAFFIC_EARLIER_DAYS } from './constants';
+export { TRAFFIC_EARLIER_DAYS };
 
-export const TRAFFIC_EARLIER_DAYS = 7;
 
 export type EarlierTrafficIncident = TrafficIncident & TrafficClassification & { at: string };
 

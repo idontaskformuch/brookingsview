@@ -15,10 +15,10 @@ import {
   holidayWindow, resolveActiveHoliday, selectHolidayImage, type DateYMD, type ActiveHolidayMatch,
 } from './holidays';
 import { selectThisWeekImage, seasonForMonth, stableHash, type Season, type ThisWeekUsageRecord } from './this-week-images';
+import { DAY_MS } from './units';
 
 export type CityImage = ThisWeekImage | HolidayImage;
 
-const DAY_MS = 86_400_000;
 const dayNum = (d: DateYMD) => Date.UTC(d.y, d.m - 1, d.d) / DAY_MS;
 /** ISO weekday 1 (Mon) .. 7 (Sun) of a day number (1970-01-01 was a Thursday). */
 const isoWeekday = (n: number) => ((((n + 3) % 7) + 7) % 7) + 1;

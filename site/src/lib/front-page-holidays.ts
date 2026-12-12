@@ -6,8 +6,8 @@ import { occurrenceDay } from './holiday-calendar';
 import { closedPlaces, countHeld, holidayInsights } from './holiday-view';
 import type { FrontPageHoliday } from './front-page';
 import type { HelpHolidayLine } from './help-view';
+import { DAY_MS as DAY } from './units';
 
-const DAY = 86_400_000;
 const dayNumber = (iso: string) => Date.parse(`${iso}T00:00:00Z`) / DAY;
 
 /** `helpLines`: the town's /help/ lines for a holiday on a given day (lib/help-view.ts helpHolidayLines), passed only where /help/ is built. */

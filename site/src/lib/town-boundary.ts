@@ -22,6 +22,7 @@
 import brookingsGeometry from '../data/town-boundaries/brookings_sd.json';
 import morenoValleyGeometry from '../data/town-boundaries/moreno_valley_ca.json';
 import broomfieldGeometry from '../data/town-boundaries/broomfield_co.json';
+import { EARTH_RADIUS_MILES } from './units';
 
 export interface BoundaryGeometry {
   type: 'Polygon' | 'MultiPolygon';
@@ -71,7 +72,6 @@ export function pointInBoundary(lat: number, lon: number, geometry: BoundaryGeom
   return polygons.some((rings) => pointInPolygon(lon, lat, rings));
 }
 
-const EARTH_RADIUS_MILES = 3958.8;
 
 /** Straight-line (great-circle) distance, not real road/drive distance --
  *  a deliberate choice (owner decision, 2026-10-08): the site's own

@@ -9,6 +9,9 @@ import { parseOpeningHoursLoose, lateRange, closingLabel, type WeekHours } from 
 import { localMidnightIso } from './local-day';
 import { canonicalVenue } from './evening-names';
 import { normVenue, type NeighborhoodData } from './neighborhoods';
+import { SNAPSHOT_MAX_AGE_DAYS, CHECK_DATE_MAX_MONTHS, LAST_EDIT_MAX_MONTHS } from './constants';
+import { DAY_MS } from './units';
+export { SNAPSHOT_MAX_AGE_DAYS, CHECK_DATE_MAX_MONTHS, LAST_EDIT_MAX_MONTHS };
 
 /** Cafe is in the snapshot for the daytime "open now" list on /today (lib/open-tonight.ts); it never joins Open late or Open tonight. */
 export type OpenLateKind = 'Pub' | 'Bar' | 'Nightclub' | 'Restaurant' | 'Cafe';
@@ -50,8 +53,6 @@ export const OPEN_LATE_MAX_ROWS = 24;
 /** A neighbourhood gets its own heading only with at least this many places open late; the rest go under "Elsewhere". */
 export const OPEN_LATE_MIN_PER_AREA = 2;
 export const OPEN_LATE_MAX_PER_AREA = 4;
-/** A snapshot older than this gives no Open late block (owner 2026-10-29). */
-export const SNAPSHOT_MAX_AGE_DAYS = 14;
 const KINDS: Record<string, OpenLateKind> = { pub: 'Pub', bar: 'Bar', nightclub: 'Nightclub', restaurant: 'Restaurant', cafe: 'Cafe' };
 
 interface OverpassElement { type: string; id: number; timestamp?: string; tags?: Record<string, string>; lat?: number; lon?: number; center?: { lat: number; lon: number } }
@@ -142,9 +143,6 @@ export function groupOpenLateByArea(rows: OpenLateRow[], maxRows = OPEN_LATE_MAX
   return elsewhere.length ? [...groups, { area: null, rows: elsewhere }] : groups;
 }
 
-const DAY_MS = 86_400_000;
-export const CHECK_DATE_MAX_MONTHS = 12;
-export const LAST_EDIT_MAX_MONTHS = 24;
 
 function monthsBefore(now: Date, months: number): number {
   const d = new Date(now);

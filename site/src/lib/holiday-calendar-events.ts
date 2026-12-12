@@ -12,8 +12,8 @@ import { occurrenceDay } from './holiday-calendar';
 import type { HolidayPageDef } from '../config/holiday-pages/calendar';
 import { REGISTER_MAX_AGE_DAYS, showTitleKey, type RegisterRow } from './evening-items';
 import type { TicketmasterFeedItem } from './ticketmaster';
+import { DAY_MS as DAY } from './units';
 
-const DAY = 86_400_000;
 
 export interface CalendarCandidate {
   item: FeedItem;

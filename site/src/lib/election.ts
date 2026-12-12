@@ -1,4 +1,6 @@
 import { buildNow } from './build-clock.mjs';
+import { ELECTION_NOINDEX_AFTER_DAYS as NOINDEX_AFTER_DAYS, ELECTION_RESULTS_INDEX_DAYS as RESULTS_INDEX_DAYS, ELECTION_RESULTS_WINDOW_DAYS as RESULTS_WINDOW_DAYS } from './constants';
+export { NOINDEX_AFTER_DAYS, RESULTS_INDEX_DAYS, RESULTS_WINDOW_DAYS };
 /** Election 2026, phase 1 (/vote): types, build-time validation and the pure date helpers.
  *  Spec: .claude/specs/election-2026.md. Dependency-free on purpose -- the same helpers run in
  *  the build and in the page's browser <script> (days left / passed dates are recomputed in the
@@ -188,8 +190,6 @@ export function leadSentence(today: string, electionDate: string, cityName: stri
   return `The ${electionDate.slice(0, 4)} election in ${cityName} was held ${when}. It is over.`;
 }
 
-/** Days after the election when a page becomes noindex (spec: 30). */
-export const NOINDEX_AFTER_DAYS = 30;
 export function isPastNoindexWindow(today: string, electionDate: string): boolean {
   return daysBetween(electionDate, today) > NOINDEX_AFTER_DAYS;
 }
@@ -200,9 +200,6 @@ export function isVoteOver(today: string, electionDate: string): boolean {
   return daysBetween(today, electionDate) < 0;
 }
 
-/** /election-results stays indexable with the frozen unofficial numbers until 1 December (Election Day + 28), then
- *  noindex (owner B4, 2026-11-11). astro.config.mjs mirrors this for the sitemap. */
-export const RESULTS_INDEX_DAYS = 28;
 export function isPastResultsIndexWindow(today: string, electionDate: string): boolean {
   return daysBetween(electionDate, today) >= RESULTS_INDEX_DAYS;
 }
@@ -220,9 +217,6 @@ export function zonedInstant(ymd: string, hhmm: string, timezone: string): Date 
   return new Date(guess - (asLocal - guess));
 }
 
-/** Days after Election Day during which the CityStatus row points at /election-results (certification
- *  is not source-verified; matches the Worker's fetchUntil of 2026-11-30). */
-export const RESULTS_WINDOW_DAYS = 27;
 /** The row turns into the results link when that town's polls close (ElectionConfig.polls_close_local):
  *  owner decision 2026-10-28, Brookings and Broomfield 19:00, Moreno Valley 20:00 local. */
 

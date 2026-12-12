@@ -11,18 +11,12 @@ import { formatPriceRange } from './text-hygiene';
 import { displayTitle } from './evening-names';
 import { cachedPostcode, normalizePostcode, type PostcodeAuthority } from './place-locality';
 import { buildNow } from './build-clock.mjs';
+import { TM_PAGE_SIZE as PAGE_SIZE, TM_MAX_PAGES as MAX_PAGES, TM_MAX_REQUESTS_PER_SECOND as MAX_REQUESTS_PER_SECOND, TM_DAILY_CALL_LIMIT as DAILY_CALL_LIMIT, TM_MIN_WINDOW_MS as MIN_WINDOW_MS, TM_MAX_WINDOWS as MAX_WINDOWS, TM_RETRY_MAX as RETRY_MAX, TM_RETRY_429_BASE_MS as RETRY_429_BASE_MS, TM_RETRY_429_JITTER as RETRY_429_JITTER, TM_RETRY_AFTER_MAX_MS as RETRY_AFTER_MAX_MS, TM_VENUE_POSTCODE_MAX_RADIUS_FACTOR as VENUE_POSTCODE_MAX_RADIUS_FACTOR } from './constants';
+import { DAY_MS } from './units';
+export { MAX_REQUESTS_PER_SECOND, DAILY_CALL_LIMIT, RETRY_MAX, VENUE_POSTCODE_MAX_RADIUS_FACTOR };
 
 const DISCOVERY_API_BASE = 'https://app.ticketmaster.com/discovery/v2/events.json';
 
-/** Discovery API's default quota for a Public API key is 2 requests/sec and 5000 calls/day (developer.ticketmaster.com/support/faq/, checked
- *  2026-11-08; an older version of this comment named a higher per-second figure that no longer applies). A single town fetch realistically needs 1-2 pages (size=200 per
- *  page), but every request goes through discoveryFetch() below: one shared limiter spaces ALL requests of the process at most
- *  MAX_REQUESTS_PER_SECOND apart (also when two towns' fetches run concurrently), the page count is hard-capped, and a daily counter stops
- *  fetching at DAILY_CALL_LIMIT so a runaway build can't use up the key for every other build that day. */
-const PAGE_SIZE = 200;
-const MAX_PAGES = 5;
-export const MAX_REQUESTS_PER_SECOND = 1.8; // owner 2026-11-08, under the 2/sec quota
-export const DAILY_CALL_LIMIT = 4500; // owner 2026-11-08, under the 5000/day quota
 const PACING_DELAY_MS = Math.ceil(1000 / MAX_REQUESTS_PER_SECOND); // 556 ms
 /** The Discovery API's deep-paging limit (size x page < 1000), which PAGE_SIZE x MAX_PAGES reaches exactly. A query that returns this many
  *  raw events was cut off: with sort=date,asc the missing events are the furthest ahead (multi-authority A0, 2026-12-11: Broomfield 20/25 mi
@@ -30,21 +24,6 @@ const PACING_DELAY_MS = Math.ceil(1000 / MAX_REQUESTS_PER_SECOND); // 556 ms
 export const DEEP_PAGING_CAP = PAGE_SIZE * MAX_PAGES;
 /** How far ahead a town's query reaches unless its config sets `ticketmaster.horizonDays` (multi-authority A2, owner 2026-12-11). */
 export const TICKETMASTER_HORIZON_DAYS = 365;
-const DAY_MS = 24 * 60 * 60 * 1000;
-/** A window shorter than this that still reaches the cap is not split again (it is reported as capped instead). */
-const MIN_WINDOW_MS = 6 * 60 * 60 * 1000;
-/** Leaf windows per query, a backstop against a runaway split: 32 windows x 5 pages = 160 calls at most. */
-const MAX_WINDOWS = 32;
-/** HTTP 429, 5xx and network errors (owner 2026-12-11, after A2): up to 4 retries, 1 s, 2 s, 4 s, 8 s, each +-30 % random jitter, or
- *  the response's own Retry-After when it has one (capped at RETRY_AFTER_MAX_MS). After the last retry: a 429 fails the build
- *  (TicketmasterRateLimited: a partial list is never deployed, the previous deploy stays live). A 5xx or network error before ANY event
- *  arrived fails the build too (TicketmasterFetchFailed, owner 2026-12-12: empty event pages are worse than yesterday's build); after
- *  earlier pages/windows returned events it logs an ::error:: with the missing date range, keeps those events and the build goes on.
- *  401/403 and the daily limit are never retried. */
-export const RETRY_MAX = 4;
-const RETRY_429_BASE_MS = 1000;
-const RETRY_429_JITTER = 0.3;
-const RETRY_AFTER_MAX_MS = 60_000;
 
 /** The wait before 429 retry number `attempt` (1-based): Retry-After (seconds or an HTTP date) when present and parseable, else
  *  base x 2^(attempt-1) with +-30 % jitter. `rand` is Math.random's range [0, 1). */
@@ -800,8 +779,6 @@ export function reportUncachedVenuePostcodes(
   return out;
 }
 
-/** A venue is dropped when its postcode's centroid lies more than this many times the query radius from the query centre. */
-export const VENUE_POSTCODE_MAX_RADIUS_FACTOR = 1.5;
 
 /** Sanity filter on Ticketmaster's own venue geo (owner 2026-12-12): Glasgow's query returned Higginson Park (Pound Lane, Marlow,
  *  SL7 2AE, ~330 mi away) because Ticketmaster places it inside the radius. When a UK venue's postcode resolves through the postcode

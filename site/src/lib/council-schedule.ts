@@ -6,8 +6,8 @@
  *  These are EXPECTED dates only: meetings move (the council has met on a Thursday, off-site, and for
  *  special events), so the page shows them as "expected" and prefers the confirmed rows from the
  *  meetings table (Legistar). Pure functions on UTC day numbers; no dates are stored anywhere. */
+import { DAY_MS as DAY } from './units';
 
-const DAY = 86_400_000;
 const utc = (y: number, m: number, d: number) => Date.UTC(y, m - 1, d);
 
 export type MeetingKind = 'regular' | 'study';

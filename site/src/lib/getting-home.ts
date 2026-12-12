@@ -1,12 +1,6 @@
-/** "Getting home" for /tonight (Glasgow): the last Subway trains and a pointer to ScotRail's planner, from official sources only.
- *  Owner 2026-10-28 (steg 3). Every block carries its source link and a "checked <date>"; a block not re-checked within
- *  GETTING_HOME_MAX_AGE_DAYS is dropped from the page rather than shown with an old date (same rule as the T5 rows).
- *
- *  Subway times: SPT's own timetable page (spt.co.uk/subway/subway-timetables/), read 2026-10-29. The page has no effective date, so
- *  the block says "check SPT before you travel" and event nights/holidays are named as exceptions.
- *  Rail: ScotRail publishes last trains per route and day, not one network-wide time, so no time is invented here; the block links
- *  the official planner. Per-route last trains need a source decision (owner). */
-export const GETTING_HOME_MAX_AGE_DAYS = 30;
+import { GETTING_HOME_MAX_AGE_DAYS } from './constants';
+import { DAY_MS } from './units';
+export { GETTING_HOME_MAX_AGE_DAYS };
 
 export interface LastTrainRow { circle: string; from: string; monSat: string; sunday: string }
 
@@ -38,7 +32,6 @@ export const GETTING_HOME: GettingHome[] = [
   },
 ];
 
-const DAY_MS = 86_400_000;
 
 /** The block for a town, or null when there is none or it has not been checked within GETTING_HOME_MAX_AGE_DAYS of `now`. */
 export function gettingHomeFor(townId: string, now: Date, data: GettingHome[] = GETTING_HOME): GettingHome | null {

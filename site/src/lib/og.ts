@@ -25,13 +25,12 @@ import sharp from 'sharp';
 import { LORA_BOLD_BASE64, INSTRUMENT_SANS_BOLD_BASE64 } from './fonts-embedded';
 import { siteConfig } from './site-config';
 import { placeLabel } from './country-profile';
+import { OG_WIDTH as WIDTH, OG_HEIGHT as HEIGHT } from './constants';
 
 const serif = Buffer.from(LORA_BOLD_BASE64, 'base64');
 const sans = Buffer.from(INSTRUMENT_SANS_BOLD_BASE64, 'base64');
 
 // Måtten Facebook, LinkedIn och X alla hanterar utan att beskära.
-const WIDTH = 1200;
-const HEIGHT = 630;
 
 const NAVY = '#0b2e55';
 const PAPER = '#f4f6f7';

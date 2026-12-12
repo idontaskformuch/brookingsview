@@ -8,6 +8,8 @@ import { toZonedISOString } from './db';
 import type { SeasonDay } from './holiday-season';
 import { TITLE_OK_MAX, TITLE_SECTION_PRIORITY, TITLE_WARN_MAX } from '../config/holiday-pages/title-rules';
 import { placeDescription } from './event-jsonld-fields';
+import { HOLIDAY_DESCRIPTION_MAX as DESCRIPTION_MAX } from './constants';
+export { DESCRIPTION_MAX };
 
 export type HolidaySection = 'closures' | 'trash' | 'transit' | 'events' | 'help';
 /** Render order of the sections. A section without rows is not rendered. */
@@ -360,8 +362,6 @@ function joinWords(words: string[]): string {
 
 export interface HolidayMeta { title: string; h1: string; description: string }
 
-/** Meta descriptions stay under this many characters (search results cut near 155-160). */
-export const DESCRIPTION_MAX = 155;
 
 /** Priority for naming confirmed items in the description: events, closures, help, then the rest. */
 const DESCRIPTION_ORDER: HolidaySection[] = ['events', 'closures', 'help', 'trash', 'transit'];

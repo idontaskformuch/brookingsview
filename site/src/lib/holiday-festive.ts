@@ -5,6 +5,8 @@
 import { formatClock, type ConfirmedEvent, type HolidayLocale, type HolidayPageData } from './holiday-page';
 import type { ClosureGridView, GridRow } from './holiday-view';
 import { seriesKey } from './holiday-season';
+import { MIN_STRIP_EVENT_DAYS, FESTIVE_MAX_CELL as MAX_CELL, FESTIVE_MAX_CLOSED as MAX_CLOSED } from './constants';
+export { MIN_STRIP_EVENT_DAYS, MAX_CELL, MAX_CLOSED };
 
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const WEEKDAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -83,8 +85,6 @@ export interface StripDay {
   name: string | null;
 }
 
-/** The empty-state rule (owner 2026-11-26 (6)): the strip is left out when fewer than this many of its days have events. */
-export const MIN_STRIP_EVENT_DAYS = 3;
 
 /** The strip's tiles, or null when fewer than MIN_STRIP_EVENT_DAYS days in the range have a one-day event (Broomfield, Nov 2026). */
 export function adventStrip(page: HolidayPageData, events: ConfirmedEvent[], grid: ClosureGridView | null, blockDays: Set<string>): StripDay[] | null {
@@ -114,9 +114,6 @@ export interface MatrixView {
   checked: string;
 }
 
-/** A matrix cell holds at most about this many characters ("Closed", "No trains", "Last 21:00", "10:00–20:00"); longer source text
- *  goes to a numbered footnote under the matrix (owner 2026-11-26 (6); ScotRail's "Last trains leave earlier than normal"). */
-export const MAX_CELL = 15;
 /** The cell word in place of a too-long text: no wording of our own beyond the kind of change. */
 const CELL_FALLBACK: Record<Exclude<MatrixKind, 'normal'>, string> = { closed: 'Closed', hours: 'Changed', unconfirmed: '–' };
 /** Changed hours whose text says outright that something ends or closes earlier (owner 2026-11-26 (7)): "Early finish". "Changed"
@@ -182,8 +179,6 @@ export interface DayBlock {
   rows: ConfirmedEvent[];
 }
 
-/** MAX_CLOSED in a digest line, then "+N more". */
-export const MAX_CLOSED = 3;
 
 /** A day's date as a heading: "Wednesday, December 23" (en-US) / "Wednesday 23 December" (en-GB). */
 export function dateHeading(iso: string, locale: HolidayLocale): string {

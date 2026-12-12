@@ -9,8 +9,9 @@
  *     postcode only; the cards carry their own lat/lon (data-lat/data-lon, scrapers/help_geocode.py). Nearest first, with the distance. When the lookup fails: the
  *     visitor's outcode first, then the same postcode area (help-view outcodeOrder). */
 import { distanceKm, outcodeOrder, sortByDistance } from '../help-geo';
+import { HELP_COLLAPSE_AT as COLLAPSE_AT } from '../constants';
+export { COLLAPSE_AT };
 
-export const COLLAPSE_AT = 6;
 const API = 'https://api.postcodes.io/postcodes';
 
 export function townWeekday(now: Date, tz: string): number {

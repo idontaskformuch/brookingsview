@@ -13,6 +13,7 @@ import { EVENING_NIGHTS } from './evening-threshold';
 import { HOLIDAY_PAGE_DEFS } from '../config/holiday-pages/calendar';
 import { holidayPageFor, type HolidayPageEntry } from '../config/holiday-pages/registry';
 import { resolvePageState } from './holiday-calendar';
+import { DAY_MS } from './units';
 
 /** An open holiday page as the evening layer reads it: the group's name and link, and the page with its rows. */
 export interface SeasonSource { label: string; href: string; page: HolidayPageData }
@@ -25,7 +26,6 @@ export function openHolidayPages(townId: string, nowMs: number, timezone: string
   });
 }
 
-const DAY_MS = 86_400_000;
 const addDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
 const isoWeekday = (iso: string) => new Date(`${iso}T00:00:00Z`).getUTCDay() || 7;
 

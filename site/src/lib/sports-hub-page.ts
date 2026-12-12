@@ -14,6 +14,7 @@ import {
 } from './sports-hub';
 import { gameRowHtml, hubBodyHtml, hubStyleHtml, ledeHtml, nextMatchHtml, sectionHtml } from './sports-hub-html';
 import { buildNowMs } from './build-clock.mjs';
+import { SPORTS_FORM_MIN as FORM_MIN } from './constants';
 
 export interface HubPage {
   title: string; description: string; h1: string; meta: string | null; html: string; aboutHtml: string;
@@ -83,7 +84,6 @@ export function hubTeamPaths(): { params: { team: string }; props: { team: HubTe
   return isSportsHub(block) ? hubTeams(block).map((team) => ({ params: { team: team.id }, props: { team } })) : [];
 }
 
-const FORM_MIN = 3;
 
 /** /sports/<team>/: next match -> form (>= FORM_MIN finals) -> fixtures by month -> results -> the club's own list. noindex unless the
  *  index rule holds (lib/sports-hub.ts teamIndexable). */

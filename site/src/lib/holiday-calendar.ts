@@ -4,8 +4,8 @@
  *  not UTC's (2026-11-12: Veterans Day's window closed at 5pm MST on the day itself). */
 import { computeHolidayDate } from './holidays';
 import { dateRuleOf, type HolidayPageDef } from '../config/holiday-pages/calendar';
+import { DAY_MS as DAY } from './units';
 
-const DAY = 86_400_000;
 
 /** The holiday itself in a given year, UTC midnight. */
 export function occurrenceDay(def: HolidayPageDef, year: number): number {

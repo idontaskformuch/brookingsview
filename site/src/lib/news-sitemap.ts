@@ -22,8 +22,9 @@
 import { toZonedISOString, type Story } from './db';
 import { storyHref } from './content-slugs';
 import { buildNow } from './build-clock.mjs';
+import { NEWS_SITEMAP_WINDOW_HOURS } from './constants';
+export { NEWS_SITEMAP_WINDOW_HOURS };
 
-export const NEWS_SITEMAP_WINDOW_HOURS = 48;
 
 export interface NewsSitemapSite {
   siteUrl: string;

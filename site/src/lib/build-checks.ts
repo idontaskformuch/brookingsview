@@ -58,6 +58,7 @@ import { holidayPoolSizesDueSoon, holidayPoolSizeForWeek as _holidayPoolSizeForW
 import { townHolidays, HOLIDAY_IMAGES } from '../config/holidays';
 import { sectionsFor } from './section-hero';
 import { buildNow, buildNowMs } from './build-clock.mjs';
+import { BUILD_CHECK_TITLE_MAX_LENGTH as TITLE_MAX_LENGTH, BUILD_CHECK_MIN_H1_WORDS as MIN_H1_WORDS, BUILD_CHECK_MAX_TITLE_H1_SIMILARITY as MAX_TITLE_H1_SIMILARITY, THIS_WEEK_IMAGE_COVERAGE_HORIZON_WEEKS, THIS_WEEK_IMAGE_COVERAGE_WARN_THRESHOLD, THIS_WEEK_IMAGE_COVERAGE_FAIL_THRESHOLD, SEASON_POOL_SHIFT_WARNING_DAYS, HOLIDAY_WINDOW_WARNING_DAYS, HOLIDAY_MIN_POOL_SIZE } from './constants';
 
 let checked = false;
 
@@ -182,9 +183,6 @@ async function assertContentTrackImagesComplete(): Promise<void> {
   }
 }
 
-const TITLE_MAX_LENGTH = 65;
-const MIN_H1_WORDS = 4;
-const MAX_TITLE_H1_SIMILARITY = 0.8;
 
 /** Route keys resolvePageMeta() can't resolve without extraVars -- handled
  *  by their own dedicated, real-instance-driven checks below instead of
@@ -439,9 +437,6 @@ async function assertNoSandboxSourceUrls(): Promise<void> {
   );
 }
 
-const THIS_WEEK_IMAGE_COVERAGE_HORIZON_WEEKS = 8;
-const THIS_WEEK_IMAGE_COVERAGE_WARN_THRESHOLD = 4;
-const THIS_WEEK_IMAGE_COVERAGE_FAIL_THRESHOLD = 1;
 
 function describeCoverage(coverage: WeekCoverage[]): string {
   return coverage.map((w) => `${w.isoYearWeek} (${w.season}): ${w.poolSize} image(s)`).join(', ');
@@ -528,7 +523,6 @@ function assertThisWeekImageCoverage(): void {
   assertHolidayPoolSizes(now);
 }
 
-const SEASON_POOL_SHIFT_WARNING_DAYS = 30;
 
 /** Pre-launch towns (noindexSite) skip the photo-pool checks above. A pre-launch town that already HAS some "This
  *  week" images but not every season gets a loud warning, and an error once the first missing season begins
@@ -614,8 +608,6 @@ function assertThisWeekSeasonPoolSizes(now: Date): void {
   }
 }
 
-const HOLIDAY_WINDOW_WARNING_DAYS = 30;
-const HOLIDAY_MIN_POOL_SIZE = 3;
 
 /** Holiday equivalent of assertThisWeekSeasonPoolSizes() above -- WARN only
  *  (2026-10-06 review instruction: "byggvarning", not a build-failing

@@ -11,6 +11,7 @@
 import type { HolidayDefinition, HolidayId, HolidayImage } from '../config/holidays';
 import type { Town } from '../config/category-images';
 import { stableHash, type ThisWeekUsageRecord } from './this-week-images';
+import { SIXTY_DAYS_MS } from './units';
 
 export interface DateYMD { y: number; m: number; d: number; }
 
@@ -157,7 +158,6 @@ export function holidayPoolSizeForWeek(
   ).length;
 }
 
-const SIXTY_DAYS_MS = 60 * 24 * 60 * 60 * 1000;
 
 /** Same algorithm as this-week-images.ts's selectThisWeekImage(), adapted
  *  to a holiday pool (one holiday per image, not an array of seasons) --

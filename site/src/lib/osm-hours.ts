@@ -2,6 +2,7 @@
  *  past 23:00 on a given weekday? Anything outside the subset (public holidays, months, week numbers, sunrise/sunset,
  *  "+" open ends, comments) returns null and the place is left out: a guessed time on a page about tonight is worse than
  *  a missing row. Pure functions, no I/O. Used by lib/osm-open-late.ts (evening layer, step 5). */
+import { MAX_OVERNIGHT_END_MIN, OSM_MAX_HOUR as MAX_HOUR } from './constants';
 
 /** Minutes after local midnight of the day the range starts; `end` can pass 1440 for a range that runs into the next day. */
 export interface HoursRange { start: number; end: number }
@@ -13,8 +14,6 @@ const TIME = String.raw`\d{1,2}:\d{2}`;
 const RANGE_RE = new RegExp(`^(${TIME})-(${TIME})$`);
 const DAY_TOKEN_RE = /^(Mo|Tu|We|Th|Fr|Sa|Su)(?:-(Mo|Tu|We|Th|Fr|Sa|Su))?$/;
 
-/** A range that runs past midnight is believed only if it ends by 06:00. */
-const MAX_OVERNIGHT_END_MIN = 6 * 60;
 
 /** Past this many minutes after midnight a place counts as "open late" (past 11 pm). */
 export const OPEN_LATE_AFTER_MIN = 23 * 60;
@@ -35,8 +34,6 @@ function daysOf(spec: string): number[] | null {
   return out;
 }
 
-/** Hours beyond 24:00 on the same line mean "after midnight" ("11:00-25:00" closes at 01:00), believed only up to 06:00 like an overnight range. */
-const MAX_HOUR = 30;
 
 function minutes(t: string): number | null {
   const [h, m] = t.split(':').map(Number);

@@ -17,17 +17,14 @@
  *  D5: an insight line needs the same coverage as the line, at most one per number, no percentages or trend words, and "since <Month>"
  *      only when an earlier covered week really was higher (lower); a record for all the data we have gives no line. */
 import { localDayNumber } from './local-day';
+import { TOWN_NUMBERS_WEEKS as NUMBERS_WEEKS, TOWN_NUMBERS_MAX as NUMBERS_MAX, TOWN_NUMBERS_MIN as NUMBERS_MIN, TOWN_NUMBERS_READS_MAX_DEVIATION as READS_MAX_DEVIATION } from './constants';
+import { DAY_MS } from './units';
+export { NUMBERS_WEEKS, NUMBERS_MAX, NUMBERS_MIN, READS_MAX_DEVIATION };
 
-export const NUMBERS_WEEKS = 12;
-/** Spec: "3-4 tal". At most this many rows, in NUMBER_ORDER. */
-export const NUMBERS_MAX = 4;
-/** Fewer rows than this and the module is not shown (a single number is not "the town in numbers"). */
-export const NUMBERS_MIN = 2;
 // D4 (the jobs number) is removed: owner 4 dec (1), point 3, no aggregate built on Adzuna data.
 export type NumberId = 'events' | 'closures' | 'meetings' | 'decisions';
 export const NUMBER_ORDER: NumberId[] = ['events', 'closures', 'meetings', 'decisions'];
 
-const DAY_MS = 86_400_000;
 
 /** Monday-first week index of a local day number (day 0 = Thu 1 Jan 1970, so Monday 29 Dec 1969 = day -3 starts week 0). */
 export const weekOfDay = (day: number): number => Math.floor((day + 3) / 7);
@@ -65,8 +62,6 @@ export function coveredSeries(counts: number[], weeks: number[], cov: Coverage):
   });
 }
 
-/** Max distance of a week's successful reads from the window's median, as a share of the median (Beslut 7 tillägg). */
-export const READS_MAX_DEVIATION = 0.25;
 
 const median = (xs: number[]) => {
   const s = [...xs].sort((a, b) => a - b);

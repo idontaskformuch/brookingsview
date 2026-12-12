@@ -19,9 +19,8 @@
 import type { FeedItem, EventFeedResult } from './events';
 import { itemTitle, itemVenue } from './events';
 import { venueTierFor, venueTierRank, type VenueTier } from './venue-tiers';
+import { VENUE_TIER_WEIGHT, CROSS_MATCH_WEIGHT } from './constants';
 
-const VENUE_TIER_WEIGHT = 10;
-const CROSS_MATCH_WEIGHT = 5;
 
 export interface RankedEvent {
   item: FeedItem;

@@ -12,8 +12,8 @@ import type { HolidayPageEntry } from '../config/holiday-pages/registry';
 import type { ConfirmedFact, HolidayPageData, LinkOnly, UnconfirmedFact } from './holiday-page';
 import type { MatrixView } from './holiday-festive';
 import type { OfficialHoliday } from './public-holidays';
+import { DAY_MS as DAY } from './units';
 
-const DAY = 86_400_000;
 
 /** Month-days of the season, owner 2026-12-10: events Dec 31-Jan 2, closures Dec 24-Jan 4, front-page lead from Dec 26. */
 export const NEW_YEAR_DAYS = { eventsFrom: '12-31', eventsTo: '01-02', closuresFrom: '12-24', closuresTo: '01-04', leadFrom: '12-26' } as const;

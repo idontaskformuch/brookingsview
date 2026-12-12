@@ -10,6 +10,8 @@
 import type { IconName } from './ui/icons';
 import { sunTimes } from './sun-times';
 import { currentPeriods, daysBetween, localYMD, upcomingHours, type YMD } from './weather-format';
+import { WEATHER_WET_POP as WET_POP, WEATHER_NEAR_HOURS as NEAR_HOURS, WEATHER_MIN_DRY_CLAIM_HOURS as MIN_DRY_CLAIM_HOURS, WEATHER_FEELS_DIFF as FEELS_DIFF, WEATHER_POP_SHOWN as POP_SHOWN, WEATHER_RUN_DAYS as RUN_DAYS, WEATHER_ALL_WEEK_DAYS as ALL_WEEK_DAYS, WEATHER_SMALL_CHANCE_POP as SMALL_CHANCE_POP } from './constants';
+export { WET_POP, NEAR_HOURS, MIN_DRY_CLAIM_HOURS, FEELS_DIFF, POP_SHOWN, RUN_DAYS, ALL_WEEK_DAYS, SMALL_CHANCE_POP };
 
 export interface WxPoint {
   name?: string | null;
@@ -52,22 +54,8 @@ export interface WeatherEnv {
 }
 
 // ---- thresholds (each one is tested at its edge) ----
-/** An hour counts as wet at this chance of precipitation (%) or above. */
-export const WET_POP = 50;
-/** A dry spell shorter than this many hours is "Dry until 3pm"; a wet spell further away than this is "Rain from 6pm". */
-export const NEAR_HOURS = 6;
-/** "Dry for the next N hours" is only said when the forecast covers at least this many hours. */
-export const MIN_DRY_CLAIM_HOURS = 12;
 /** Warmer/colder when the highs differ by at least this much, in the city's unit (2 °C is about 3.6 °F; 4 °F is the nearest whole step). */
 export const TEMP_DIFF: Record<'F' | 'C', number> = { C: 2, F: 4 };
-/** The feels-like temperature is only shown when it differs from the temperature by at least this many degrees. */
-export const FEELS_DIFF = 2;
-/** A chance of precipitation under this is not printed in the day rows. */
-export const POP_SHOWN = 10;
-/** The "same weather" line needs a run this long. */
-export const RUN_DAYS = 3;
-/** "all week" is only said when the run covers at least this many days. */
-export const ALL_WEEK_DAYS = 5;
 
 // ---- conditions ----
 export type Cond = 'clear' | 'partly' | 'cloudy' | 'fog' | 'rain' | 'snow' | 'sleet' | 'thunder';
@@ -187,11 +175,6 @@ export function rainInsight(hours: (Pick<WxPoint, 'pop' | 'short'> & { start: st
   return flip === -1 ? `${noun} for the next ${hours.length} hours` : `${noun} until ${when(hours[flip])}`;
 }
 
-/** The summary never contradicts the hero (owner 2026-11-21, Brookings: "Slight Chance Light Rain" over "Dry for the next 24 hours").
- *  "Dry for the next N hours" stands only when no hour has a chance of precipitation of SMALL_CHANCE_POP or more AND the hero's
- *  conditions name no precipitation. Otherwise "Small chance of rain, up to 22%": the highest hour's chance, the word from the
- *  hero's conditions (else from that hour's), rain/snow/showers/sleet. With no chance given at all the line is left out. */
-export const SMALL_CHANCE_POP = 15;
 const PRECIP = /rain|shower|drizzle|snow|sleet|flurr|thunder|storm/i;
 export function precipWord(text: string | null | undefined): string | null {
   if (!text || !PRECIP.test(text)) return null;

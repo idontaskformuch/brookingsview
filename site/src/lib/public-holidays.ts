@@ -23,8 +23,8 @@ import { formatDayLong, occurrenceDay, pageWindow } from './holiday-calendar';
 import type { SchoolHolidaysData } from './school-holidays';
 import type { SchoolCalendarData } from './school-calendar';
 import { closedNamesOnDay, NEW_YEAR_DAYS, seasonOf } from './new-year';
+import { DAY_MS as DAY } from './units';
 
-const DAY = 86_400_000;
 const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WEEKDAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export type Locale = 'en-US' | 'en-GB';

@@ -10,6 +10,8 @@ import { isSandboxUrl } from './sandbox-url';
 import { ukTitleHeld } from './uk-title-guard.gb';
 import { MEETINGS_TOWNS } from '../config/meetings';
 import { buildNow } from './build-clock.mjs';
+import { MEETING_MAX_ITEM_TITLE as MAX_ITEM_TITLE, MEETING_ARCHIVE_PAGE_SIZE as ARCHIVE_PAGE_SIZE } from './constants';
+export { MAX_ITEM_TITLE, ARCHIVE_PAGE_SIZE };
 
 export { MEETINGS_TOWNS };
 
@@ -189,7 +191,6 @@ const PROCEDURAL = new RegExp(
   'the city of brookings is committed|record of .{0,60}attendance|break\\b|announcements?|motions? to excuse|executive session$|other business$|documents:?$)', 'i',
 );
 
-export const MAX_ITEM_TITLE = 200;
 
 /** A line that opens with a known organ name and a colon is a roster ("Brookings City Council: <member names>",
  *  "Brookings City Council Staff: ..."), not a thing to be decided. Built from the town's bodies (names and labels, with or without
@@ -665,5 +666,3 @@ export function nextMeetingDescription(m: MeetingView, cityName: string): string
   return text.length <= 155 ? text : null;
 }
 
-/** Meetings per archive page (towns on the structured layout only). */
-export const ARCHIVE_PAGE_SIZE = 25;

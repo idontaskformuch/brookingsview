@@ -20,17 +20,17 @@ import { keepSportmonksTeams } from './sportmonks-teams';
 import { isSportsHubBlock } from './sports-hub-gate.mjs';
 import gbStrings from '../../../strings/gb/sports.json';
 import usStrings from '../../../strings/us/sports.json';
+import { SPORTS_RESULT_DAYS as RESULT_DAYS } from './constants';
+import { DAY_MS, WEEK_DAYS } from './units';
+export { RESULT_DAYS, WEEK_DAYS };
 
 export type HubStrings = typeof gbStrings.hub;
 export const hubStrings = (country: string): HubStrings => forCountry(country as CountryId, usStrings.hub, gbStrings.hub);
 
-export const WEEK_DAYS = 7;
-export const RESULT_DAYS = 7;
 export const MAX_RESULTS = 6;
 export const MAX_ROWS = 7;
 export const INDEX_WINDOW_DAYS = 60;
 export const INDEX_MIN_GAMES = 5;
-const DAY_MS = 86_400_000;
 
 export interface HubTeam {
   id: string; name: string; group: 'town' | 'around'; sport: string; gender?: string;

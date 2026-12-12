@@ -3,9 +3,9 @@
  *  - only the latest weekly recap, with its age; the older ones are folded away;
  *  - each team's table: every game still to come, plus the last 10 finished ones; the rest is folded away. */
 import { daysBetween } from './election';
+import { SPORTS_OFF_SEASON_DAYS as OFF_SEASON_DAYS, SPORTS_KEEP_FINALS as KEEP_FINALS } from './constants';
+export { OFF_SEASON_DAYS, KEEP_FINALS };
 
-export const OFF_SEASON_DAYS = 14;
-export const KEEP_FINALS = 10;
 
 export interface SeasonGame {
   /** The driver gives a YYYY-MM-DD string or a Date built from local y/m/d (see db.ts formatCalendarDate). */

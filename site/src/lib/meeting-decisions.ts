@@ -4,6 +4,8 @@
  *  module docstring for how these rows are built and verified.
  */
 import { calendarDayDiff } from './time';
+import { STALE_PENDING_DAYS } from './constants';
+export { STALE_PENDING_DAYS };
 
 export interface MeetingVote {
   person: string;
@@ -96,7 +98,6 @@ export function outcomeLabel(decision: MeetingDecision): string | null {
   return OUTCOME_LABELS[decision.outcome];
 }
 
-export const STALE_PENDING_DAYS = 60;
 
 /** Per ärende: once a meeting is more than STALE_PENDING_DAYS old, a
  *  still-'pending' item almost certainly never got a real outcome posted in

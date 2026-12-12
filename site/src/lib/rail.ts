@@ -9,13 +9,13 @@ import type { MeetingView } from './meetings-view';
 import { daysBetween } from './meetings-view';
 import type { FrontPageHoliday } from './front-page';
 import { OFF_SEASON_DAYS, ymd } from './sports-season';
+import { RAIL_FIRST_SCREEN_REM, RAIL_MORE_MEETINGS, RAIL_WEATHER_DAYS } from './constants';
+export { RAIL_FIRST_SCREEN_REM, RAIL_MORE_MEETINGS, RAIL_WEATHER_DAYS };
 
 export const RAIL_HEIGHT_REM: Record<RailModuleKind | 'status', number> = {
   status: 16, meeting: 8, holiday: 10, sport: 9, numbers: 14, weather: 9, traffic: 9, markets: 10, play: 5, burro_bonanza: 5,
   meetings_more: 12, weather_today: 5, open_now: 10, shows_weekend: 14, closure_status: 5,
 };
-/** The main column's first screen at 1440x900 below the masthead, in rem (900 px minus the ~13rem masthead and section nav, rounded down). */
-export const RAIL_FIRST_SCREEN_REM = 42;
 
 export interface RailPlan { modules: RailModuleKind[]; adAfter: number | null }
 
@@ -39,7 +39,6 @@ export function planRail(cfg: RailConfig, available: Partial<Record<RailModuleKi
 const attendable = (m: MeetingView) => !m.quorumNotice && !m.cancelled && !m.postponed && !m.closed && !m.collapsedGroup;
 /** How far ahead the rail looks for a meeting. */
 export const RAIL_MEETING_DAYS = 45;
-export const RAIL_MORE_MEETINGS = 3;
 
 /** The next meeting (the `meeting` module) and the ones after it (the `meetings_more` reserve). Meetings already featured elsewhere on
  *  the page (`exclude`) are skipped. */
@@ -80,5 +79,3 @@ export function scoreLine(ours: number, theirs: number, drawLetter: 'D' | 'T'): 
   return `${ours > theirs ? 'W' : ours < theirs ? 'L' : drawLetter} ${ours}-${theirs}`;
 }
 
-/** Days shown by the weather module. One more than shown ships, so the browser can drop a day that has passed since the build. */
-export const RAIL_WEATHER_DAYS = 3;

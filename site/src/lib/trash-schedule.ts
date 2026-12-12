@@ -17,11 +17,11 @@
  *      Monday after it).
  *
  *  Dates are plain UTC-midnight "day numbers" built from y/m/d, never local times. */
+import { DAY_MS as DAY } from './units';
 
 export type Side = 'south' | 'north';
 export type Stream = 'garbage' | 'recycling' | 'yard';
 
-const DAY = 86_400_000;
 
 /** Weekday numbers (0 = Sunday) of the normal pickup days. */
 export const BASE_DAYS: Record<Side, Record<Stream, number[]>> = {

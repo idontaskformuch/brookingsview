@@ -4,6 +4,8 @@
  *  `ui-` prefixed). Every dynamic value goes through esc(); icons come only from lib/ui/icons.ts. */
 import { ICONS, type IconName } from './icons';
 import { pointPercent, spanPercent, tempStop, type TempUnit } from './ui-helpers';
+import { CHART_HOUR_COL as HOUR_COL, CHART_PLOT_H as PLOT_H, CHART_RAIN_H as RAIN_H, CHART_WET_POP as WET, SPARK_W, SPARK_H, SPARK_PAD } from '../constants';
+export { HOUR_COL, SPARK_W, SPARK_H };
 
 export const esc = (v: unknown): string => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -61,10 +63,6 @@ export function rangeBarHtml(p: RangeProps): string {
 
 // ---- hour strip: time, icon, temperature, a thin temperature curve through the card, rain bars ----
 export interface HourCell { time: string; temp: number; icon?: IconName | null; short?: string; pop?: number | null; current?: boolean }
-export const HOUR_COL = 56;
-const PLOT_H = 44;
-const RAIN_H = 26;
-const WET = 50;
 const round = (n: number) => Math.round(n * 10) / 10;
 
 /** Smooth path through the points (midpoint quadratic segments). */
@@ -155,9 +153,6 @@ export interface SparklineProps {
   span?: string;
   attrs?: Record<string, unknown>;
 }
-export const SPARK_W = 120;
-export const SPARK_H = 28;
-const SPARK_PAD = 3;
 /** Points of the line on a 0-based scale (counts: the axis starts at zero so a small change does not look like a big one). */
 export function sparkPoints(values: number[]): { x: number; y: number }[] {
   const max = Math.max(...values);

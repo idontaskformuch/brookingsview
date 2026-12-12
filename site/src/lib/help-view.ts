@@ -6,6 +6,8 @@ import { helpVisible } from './help-visibility';
 import { daysCompact, shortDate, timesCompact } from './answer-facility';
 import { facilityMapLink } from './facility-lede';
 import { postalDistrict } from './help-geo';
+import { HELP_NEXT_DATES as NEXT_DATES, HELP_HOLIDAY_DAYS } from './constants';
+export { NEXT_DATES, HELP_HOLIDAY_DAYS };
 
 export { distanceKm, outcodeOrder, postalDistrict, sortByDistance } from './help-geo';
 
@@ -43,7 +45,6 @@ export interface HelpCard {
 }
 export interface HelpSection { id: HelpSectionId; title: string; cards: HelpCard[] }
 
-export const NEXT_DATES = 3;
 const SECTION_OF: Record<string, HelpSectionId> = { food_pantry: 'food', meal_program: 'food', warm_space: 'winter', assistance_program: 'bills' };
 const SECTIONS: { id: HelpSectionId; title: string }[] = [
   { id: 'food', title: 'Food' },
@@ -101,8 +102,6 @@ export function helpSections(input: HelpInput, today: string, country: 'us' | 'g
   })).filter((s) => s.cards.length > 0);
 }
 
-/** Days before and after a holiday whose /help/ changes the front-page holiday lead names (help-resources Phase 3, owner 2026-12-09). */
-export const HELP_HOLIDAY_DAYS = 3;
 /** A line for the front-page holiday lead, dated by the last day it speaks of (the selector drops it once that day is past). */
 export interface HelpHolidayLine { ymd: string; text: string }
 

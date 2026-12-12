@@ -12,6 +12,7 @@
 import type { PlaceHoursRow, StructuredHours } from './db';
 import type { ParkHoursRule } from '../config/park-hours';
 import { calendarDateIso } from './calendar-date';
+import { HOURS_CLIENT_DAYS_BEFORE as CLIENT_DAYS_BEFORE, HOURS_CLIENT_DAYS_AFTER as CLIENT_DAYS_AFTER } from './constants';
 
 export interface Season { from: string; to: string; label?: string; week: StructuredHours }
 export interface SeasonalHours { seasons: Season[] }
@@ -19,10 +20,6 @@ export type StoredHours = StructuredHours | SeasonalHours;
 
 const DAY_KEYS: (keyof StructuredHours)[] = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 const MONTH_ABBR = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-/** Days of pill rows built around the build date: yesterday (a window past midnight) plus two weeks, so a page that misses a
- *  daily build or two still has a full week ahead to scan. */
-const CLIENT_DAYS_BEFORE = 1;
-const CLIENT_DAYS_AFTER = 14;
 
 export function isSeasonal(h: StoredHours | null | undefined): h is SeasonalHours {
   return !!h && Array.isArray((h as SeasonalHours).seasons);

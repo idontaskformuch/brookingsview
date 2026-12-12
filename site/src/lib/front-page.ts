@@ -21,6 +21,9 @@ import { dateLong, eventsDeck, meetingDeck, plural, weekdayName, type ShowRef } 
 import type { FrontPageConfig } from '../config/front-page';
 import { IN_TOWN_THRESHOLD_MILES } from './ticketmaster';
 import { fitDescription } from './meta-description';
+import { FRONT_MAX_CARD_INSIGHTS as MAX_CARD_INSIGHTS } from './constants';
+import { DAY_MS } from './units';
+export { MAX_CARD_INSIGHTS };
 
 export type FrontPageType = 'alert' | 'holiday' | 'game_day' | 'big_event' | 'tonight' | 'meeting' | 'weekend' | 'guide';
 
@@ -95,12 +98,9 @@ export interface FrontPageInput {
 
 export const WEEKEND_FROM_HOUR = 12;
 export const MAX_GUIDES = 2;
-/** Insight lines on the compact holiday card (Fas 1c). */
-export const MAX_CARD_INSIGHTS = 2;
 /** Deck lines the lead shows: two, a holiday three (its date, the closed count, a /help/ line). */
 export const leadDeckLines = (it: FrontPageItem): number => (it.type === 'holiday' ? 3 : 2);
 
-const DAY_MS = 86_400_000;
 
 const isoWeekday = (day: number) => ((((day + 3) % 7) + 7) % 7) + 1; // 1 = Monday
 const timeLabel = (iso: string, tz: string, locale: string) =>

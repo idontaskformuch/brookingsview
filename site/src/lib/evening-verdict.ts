@@ -18,12 +18,12 @@ import { evaluateEveningThreshold, EVENING_LAST_START_HOUR, type EveningItem, ty
 import { toThresholdItems, type EveningEntry } from './evening-items';
 import { openLateCounts, type OsmPlace } from './osm-open-late';
 import { localDayNumber, localHourOf } from './local-day';
+import { EVENING_GRACE_HOURS, EVENING_GRACE_BUILDS, LIVE_READ_RETRY_MS } from './constants';
+export { EVENING_GRACE_HOURS, EVENING_GRACE_BUILDS, LIVE_READ_RETRY_MS };
 
 export const EVENING_VERDICT_FILE = '.evening-verdict.json';
 /** Published at the site root; the next build reads it from the live site. */
 export const EVENING_STATE_PATH = 'evening-state.json';
-export const EVENING_GRACE_HOURS = 72;
-export const EVENING_GRACE_BUILDS = 3;
 
 /** Since when, and for how many builds in a row, an indexed page has been below the exit bar (null / 0 = not below); `indexed` = whether
  *  the build that wrote it made the pages indexable (absent in files written before 2026-11-15). */
@@ -31,8 +31,6 @@ export interface EveningState { townId: string; belowSince: string | null; below
 
 /** One read of the live site: its value, or why it failed. */
 export type LiveRead<T> = { ok: true; value: T } | { ok: false; error: string };
-/** Pause before the one retry of a failed live read. */
-export const LIVE_READ_RETRY_MS = 5000;
 
 export interface EveningInertia {
   indexable: boolean;

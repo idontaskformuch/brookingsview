@@ -6,6 +6,8 @@
 import { localDayNumber, hasEnded, type TimedEvent } from './local-day';
 import { shortMonth, shortWeekday } from './calendar-strings';
 import { showTimeGb } from './whats-on-dates';
+import { EVENT_POP_RELATIVE_MAX_DAYS as RELATIVE_MAX_DAYS } from './constants';
+export { RELATIVE_MAX_DAYS };
 
 type Country = 'us' | 'gb' | undefined;
 
@@ -64,7 +66,6 @@ export function timeTile(start: Date | string, tz: string): TimeTileModel | null
   return m ? { main: m[1], kicker: m[2].toUpperCase(), label } : null;
 }
 
-export const RELATIVE_MAX_DAYS = 6;
 
 /** "Today" / "Tomorrow" / "In N days" (N up to 6) for a start that has not passed its local day; null for everything else
  *  (further out, an ongoing multi-day item, a day already gone). Calendar days in `tz`, not 24-hour blocks. */

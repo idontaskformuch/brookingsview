@@ -6,9 +6,9 @@
  *  filler that still fits. QA: web.description (qa/web/checks.mjs) flags a missing, <70 or >160 character description and a repeat
  *  within a town; meta-description.test.ts runs every template for all four towns. */
 import { forCountry, placeAbbr, placeLabel, type PlaceFields } from './country-profile';
+import { META_DESCRIPTION_MIN as DESCRIPTION_MIN, META_DESCRIPTION_MAX as DESCRIPTION_MAX } from './constants';
+export { DESCRIPTION_MIN, DESCRIPTION_MAX };
 
-export const DESCRIPTION_MIN = 120;
-export const DESCRIPTION_MAX = 160;
 
 export interface DescFields extends PlaceFields {
   siteName: string;

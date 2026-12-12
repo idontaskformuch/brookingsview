@@ -19,6 +19,8 @@ import { otherTownOf } from './place-locality';
 import type { DayGroupData, EventRowData } from './event-row';
 import type { Category } from './ui/ui-helpers';
 import { categorize } from './event-category';
+import { WEEK_GROUPS_ALL_WEEK_DAYS as ALL_WEEK_DAYS } from './constants';
+export { ALL_WEEK_DAYS };
 
 export type ThemeId =
   | 'big' | 'city' | 'campus' | 'music' | 'arts' | 'library' | 'family' | 'outdoors' | 'food' | 'sports' | 'community';
@@ -230,9 +232,6 @@ function mergeAcrossDays(rows: FlatRow[]): Merged[] {
   return out;
 }
 
-/** A row on several days at the same time counts as "all week" from this many days: it leaves the day blocks for the week's carousel
- *  (owner 2026-11-26 (7), principle 4: break the rhythm; a daily class is not news on each of its days). */
-export const ALL_WEEK_DAYS = 3;
 
 
 export interface WeekDayBlocks {

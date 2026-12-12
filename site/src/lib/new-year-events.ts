@@ -11,11 +11,9 @@ import { withSeasonEntries } from './holiday-page-build';
 import { eveningSportGamesForTown } from './sports-hub-page';
 import { daySection, type WeekendSection } from './evening-weekend';
 import { buildNow } from './build-clock.mjs';
+import { NEW_YEAR_STORY_LIMIT as STORY_LIMIT, NEW_YEAR_ARTS_LIMIT as ARTS_LIMIT } from './constants';
+import { DAY_MS as DAY } from './units';
 
-const DAY = 86_400_000;
-/** Upcoming rows read: enough to reach Jan 2 from early December (the weekend page reads 200 for three days). */
-const STORY_LIMIT = 3000;
-const ARTS_LIMIT = 1000;
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 

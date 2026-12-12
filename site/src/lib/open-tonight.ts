@@ -10,13 +10,13 @@ import { occurrenceDay } from './holiday-calendar';
 import { localMidnightIso, hasEnded } from './local-day';
 import { OPEN_LATE_MAX_ROWS, KIND_RANK, weekdayOf, hoursFresh, type OsmPlace, type OpenLateRow } from './osm-open-late';
 import type { HoursRange } from './osm-hours';
+import { DAY_MS as DAY } from './units';
 
 export const OPEN_TONIGHT_AFTER_MIN = 18 * 60;
 export const OPEN_TONIGHT_MIN_PLACES = 3;
 /** The evergreen "Open late in {Town}" page is indexed only with at least this many places that stay open past 11 pm. */
 export const OPEN_LATE_PAGE_MIN_PLACES = 5;
 
-const DAY = 86_400_000;
 
 export { hoursFresh } from './osm-open-late';
 

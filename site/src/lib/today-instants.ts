@@ -4,8 +4,8 @@
 import { getUpcomingStories, getUpcomingArtsEvents, getFacilities } from './db';
 import { buildTownEntries, countableEntries } from './events-town-view';
 import type { CountableEntry } from './local-day';
+import { TODAY_SOON_MS as SOON_MS } from './constants';
 
-const SOON_MS = 3 * 86_400_000;
 let cached: Promise<CountableEntry[]> | null = null;
 
 export function getTodayEntries(): Promise<CountableEntry[]> {

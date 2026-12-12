@@ -13,8 +13,9 @@
 import { itemTitle, itemVenue, localDateParts, roomsDiffer, venueKey } from './event-dedup.mjs';
 import { itemEnd, type FeedItem } from './events';
 import { hasEnded, type TimedEvent } from './local-day';
+import { SAME_EVENT_MINUTES } from './constants';
+export { SAME_EVENT_MINUTES };
 
-export const SAME_EVENT_MINUTES = 15;
 
 export interface EventEntry {
   /** The listing that represents the entry (the longer title on a same-time merge; the earliest occurrence's listing in a series). */

@@ -12,8 +12,9 @@ import type { TrafficIncident, TrafficReadRun } from './db';
 import { TRAFFIC_READ_MAX_AGE_HOURS } from './traffic-verdict';
 import { trafficReadClock } from './traffic-hero';
 import { trafficKind } from './traffic';
+import { TRAFFIC_LAST_LISTED_MAX_DAYS } from './constants';
+export { TRAFFIC_LAST_LISTED_MAX_DAYS };
 
-export const TRAFFIC_LAST_LISTED_MAX_DAYS = 7;
 
 export type TrafficReadState =
   | { kind: 'none' }

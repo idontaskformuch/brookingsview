@@ -12,6 +12,9 @@ import { formatDayLong, formatDayShort, occurrenceDay, weekdayLong } from './hol
 import { relWords } from './client/time-status';
 import { driveLabel, driveMinutes } from './evening-items';
 import type { HolidayPageDef } from '../config/holiday-pages/calendar';
+import { HOLIDAY_FOLD_AFTER as FOLD_AFTER, HOLIDAY_MAX_INSIGHTS as MAX_INSIGHTS, HOLIDAY_GRID_GROUP_AFTER as GRID_GROUP_AFTER, HOLIDAY_GRID_COMPACT_AFTER as GRID_COMPACT_AFTER } from './constants';
+import { DAY_MS as DAY } from './units';
+export { FOLD_AFTER, MAX_INSIGHTS, GRID_GROUP_AFTER, GRID_COMPACT_AFTER };
 
 export type PillTone = 'alert' | 'warn' | 'ok' | 'neutral';
 export interface PillView { tone: PillTone; text: string }
@@ -45,8 +48,6 @@ export const GROUP_HEADING: Record<GroupId, string> = {
   nearby: 'Nearby',
   unconfirmed: 'Check before you go',
 };
-/** A group longer than this shows the first FOLD_AFTER rows and the rest behind a "Show N more" toggle. */
-export const FOLD_AFTER = 8;
 
 const PILL: Record<HolidayChange, PillView> = {
   closed: { tone: 'alert', text: 'Closed' },
@@ -156,7 +157,6 @@ export function countHeld(page: HolidayPageData): boolean {
   return !!page.noClosedCount || page.facts.some((f) => f.holdsCount && f.status === 'unconfirmed');
 }
 
-export const MAX_INSIGHTS = 2;
 /** Lines under the hero, written in the data on the rows that change what people plan around (a moved pickup).
  *  They speak of the day, so none once it is over (`over`). */
 export function holidayInsights(page: HolidayPageData, over = false): string[] {
@@ -190,12 +190,6 @@ export function timelessGroups(page: HolidayPageData): GroupView[] {
   return order.filter((c) => rows[c].length > 0).map((c) => ({ id: c, heading: TIMELESS_HEADING[c], rows: rows[c] }));
 }
 
-/** Closures grid (Tillägg B, owner 2026-11-20): one row per place with `days`, one column per affected day (the union of the
- *  rows' days, in order). A cell is 'closed' (muted), 'hours' (bold: differs from usual) or 'usual' (a day the source does
- *  not list for that place: its usual hours, which for some places means closed that weekday, so it never says "Open").
- *  More than GRID_GROUP_AFTER places -> grouped City services / Recreation / Food & help. One "Checked" date for the
- *  grid: the newest row check, not a span. Null when no row has `days`. */
-export const GRID_GROUP_AFTER = 6;
 /** 'unconfirmed': a day the row's source does not cover (`days` value DAY_NOT_CONFIRMED): a dash ("Not listed" to a screen reader,
  *  as in the facilities WeekMatrix), never usual hours and never a "Not confirmed" status (F9 2026-11-11, verify_no_empty_messages).
  *  Left out of the phone card; the row's unconfirmed sibling links to the place (owner 2026-12-11: the library's Jan 1). */
@@ -216,7 +210,6 @@ export interface ClosureGridView {
    *  the legend is hidden there (usual days are not shown on the phone). Owner 2026-11-21, all towns. */
   compact: boolean;
 }
-export const GRID_COMPACT_AFTER = 4;
 export const GRID_LEGEND = 'Usual = no change announced by the source.';
 const USUAL_CELL: GridCell = { kind: 'usual', text: 'Usual hours', short: 'Usual' };
 export const NOT_LISTED_TEXT = '–';
@@ -251,7 +244,6 @@ export function phoneHours(v: string): string {
 /** "25–26 Dec, 1–2 Jan" (en-GB) / "Dec 25–26, Jan 1–2" (en-US): days in order, a run of calendar days as a range, the month
  *  once per month. A run over the month end keeps both months ("31 Dec–1 Jan"). */
 export function dayList(isos: string[], locale: HolidayLocale): string {
-  const DAY = 86_400_000;
   const ms = [...isos].sort().map((iso) => Date.parse(`${iso}T00:00:00Z`));
   const runs: [number, number][] = [];
   for (const t of ms) { const last = runs[runs.length - 1]; if (last && t - last[1] === DAY) last[1] = t; else runs.push([t, t]); }

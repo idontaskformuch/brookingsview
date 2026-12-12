@@ -24,6 +24,8 @@
 import { venueTierFor, venueTierRank } from './venue-tiers';
 import type { TicketmasterFeedItem, TicketmasterEvent } from './ticketmaster';
 import type { ResolvableStory } from './images';
+import { WHATS_ON_ENDED_AFTER_MS as ENDED_AFTER_MS } from './constants';
+export { ENDED_AFTER_MS };
 
 /** Title alone collides -- confirmed live: "Goosebumps: The Musical" is a
  *  real touring show with 5 separate Sioux Falls dates in Brookings' own
@@ -212,8 +214,6 @@ export function splitMarquee(ranked: RankedTicketmasterEvent[], marqueeSize: num
   return { marquee, alsoOn };
 }
 
-/** A listing that started more than this long ago is over (no end time in the Discovery API for most listings). */
-export const ENDED_AFTER_MS = 3 * 3_600_000;
 
 /** Drops listings that have already happened (owner 2026-10-28, Q3: a run's first date from August was still listed on 28 October).
  *  A listing with no start time is kept: nothing says it is over. */

@@ -9,6 +9,9 @@
  */
 import type { ThisWeekImage } from '../config/this-week-images';
 import type { Town } from '../config/category-images';
+import { MIN_POOL_SIZE_FOR_60_DAY_RULE, RECOMMENDED_MIN_POOL_SIZE } from './constants';
+import { SIXTY_DAYS_MS, DAYS_IN_REFERENCE_YEAR } from './units';
+export { MIN_POOL_SIZE_FOR_60_DAY_RULE, RECOMMENDED_MIN_POOL_SIZE };
 
 export type Season = 'winter' | 'spring' | 'summer' | 'autumn';
 
@@ -52,7 +55,6 @@ function ordinalDayOfYear(month: number, day: number): number {
   return Math.round((Date.UTC(2001, month - 1, day) - Date.UTC(2001, 0, 1)) / 86_400_000);
 }
 
-const DAYS_IN_REFERENCE_YEAR = 365;
 
 /** Days from today (`month`/`day`, the town's own local calendar) forward
  *  to `season`'s next start date -- always wraps FORWARD, never backward:
@@ -67,19 +69,7 @@ export function daysUntilSeasonStart(month: number, day: number, season: Season)
   return (target - today + DAYS_IN_REFERENCE_YEAR) % DAYS_IN_REFERENCE_YEAR;
 }
 
-/** Minimum pool size (per town+season) for the 60-day no-repeat rule to be
- *  sustainable FOREVER under a weekly rotation, not just lucky for a while:
- *  with N images shown once a week each, the same image repeats every N
- *  weeks. N=9 -> 63 days (>= 60, holds). N=8 -> 56 days (< 60, WILL
- *  eventually violate the rule no matter how usage history plays out) --
- *  this is a structural fact about the rotation, not a heuristic. */
-export const MIN_POOL_SIZE_FOR_60_DAY_RULE = 9;
 
-/** The brief's own stated minimum (see config/this-week-images.ts's module
- *  comment) -- a pool at or above MIN_POOL_SIZE_FOR_60_DAY_RULE but below
- *  this is mechanically safe but thinner than intended (less real variety
- *  week to week), worth a build warning, not a failure. */
-export const RECOMMENDED_MIN_POOL_SIZE = 13;
 
 export interface SeasonPoolSize {
   season: Season;
@@ -194,7 +184,6 @@ export function forwardCoverageWeeks(coverage: WeekCoverage[]): number {
   return n;
 }
 
-const SIXTY_DAYS_MS = 60 * 24 * 60 * 60 * 1000;
 
 /** Same plain string hash lib/images.ts's pickFromPool() already uses for
  *  its own deterministic pick -- reused rather than a second hash scheme,

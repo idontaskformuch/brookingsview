@@ -8,6 +8,8 @@
  *  Pure functions of (events, now, timezone) so vitest can pin the clock,
  *  including under TZ=UTC and TZ=Europe/Stockholm.
  */
+import { DEFAULT_EVENT_MS } from './constants';
+export { DEFAULT_EVENT_MS };
 
 export interface TimedEvent {
   /** ISO instant the event starts. */
@@ -21,9 +23,6 @@ export const TONIGHT_FROM_HOUR = 17;
  *  TONIGHT_FROM_HOUR. Mirrors scrapers/evening_register.py HAPPY_HOUR_FROM_HOUR. */
 export const HAPPY_HOUR_FROM_HOUR = 15;
 export const HAPPY_HOUR_RE = /\bhappy hours?\b/i;
-/** An event with a known start but no end is treated as over this long after it
- *  starts (owner rule: a passed event must never sit under Today/Tonight). */
-export const DEFAULT_EVENT_MS = 3 * 3_600_000;
 
 function parts(d: Date, timezone: string) {
   const p = new Intl.DateTimeFormat('en-US', {

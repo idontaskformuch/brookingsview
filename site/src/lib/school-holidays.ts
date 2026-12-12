@@ -2,6 +2,7 @@
  *  council's own term dates, pasted by the owner into config/school-holidays/<town>.json (Glasgow: the council's site challenges our
  *  requests; permission in sources/). Each school year keeps the pasted text verbatim (`source_text`) and the rows structured from it.
  *  Pure functions; the page renders what they return. A town without a file, or with no dates, has no page and no nav entry. */
+import { DAY_MS as DAY } from './units';
 
 export type HolidayKind = 'holiday' | 'inservice' | 'return' | 'early_close' | 'teachers_return';
 export interface HolidayEntry {
@@ -32,7 +33,6 @@ export const townHasSchoolHolidays = (townId: string): boolean => schoolHolidays
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const DAY = 86_400_000;
 const ms = (iso: string) => Date.parse(`${iso}T00:00:00Z`);
 const p = (iso: string) => { const d = new Date(ms(iso)); return `${WD[d.getUTCDay()]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]}`; };
 

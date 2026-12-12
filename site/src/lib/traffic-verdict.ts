@@ -20,15 +20,13 @@
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { liveEveningIndexable, readTwice, type LiveRead } from './evening-verdict';
+import { TRAFFIC_GRACE_HOURS, TRAFFIC_GRACE_READS, TRAFFIC_READ_MAX_AGE_HOURS } from './constants';
+export { TRAFFIC_GRACE_HOURS, TRAFFIC_GRACE_READS, TRAFFIC_READ_MAX_AGE_HOURS };
 
 export const TRAFFIC_VERDICT_FILE = '.traffic-verdict.json';
 /** Published at the site root by an 'inertia' town; the next build reads it from the live site. */
 export const TRAFFIC_STATE_PATH = 'traffic-state.json';
-export const TRAFFIC_GRACE_HOURS = 72;
-export const TRAFFIC_GRACE_READS = 3;
 
-/** A read that started longer ago than this is out of date: no current list, not counted (lib/traffic-read.ts). */
-export const TRAFFIC_READ_MAX_AGE_HOURS = 26;
 
 export type TrafficIndexingRule = 'standing' | 'inertia';
 

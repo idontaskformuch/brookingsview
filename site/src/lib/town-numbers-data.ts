@@ -25,8 +25,8 @@ import {
   NUMBERS_WEEKS, fullWeeks, weekOf, weekStartDay, countByWeek, coveredSeries, weeklyRow, closureWeekSpans,
   lastFullMonth, pickRows, readsSteady, readEveryWeek, sourcesConstant, type Coverage, type NumberRow, type SourceSpan,
 } from './town-numbers';
+import { DAY_MS } from './units';
 
-const DAY_MS = 86_400_000;
 
 function readsByWeek(read: { starts: string[] }, tz: string): Map<number, number> {
   const n = new Map<number, number>();

@@ -17,6 +17,8 @@
 
 import { shortDate, localMonthDay } from './calendar-strings';
 import { formatClockCompact } from './country-profile';
+import { ALERT_NO_END_TTL_MS } from './constants';
+export { ALERT_NO_END_TTL_MS };
 export interface AlertRow {
   /** events.ends_at (ISO) -- authoritative when present. */
   ends_at: string | null;
@@ -47,7 +49,6 @@ export function isStaleCountyNotice(row: AlertRow, now: Date): boolean {
   return now.getTime() - new Date(row.starts_at).getTime() > ALERT_NO_END_TTL_MS;
 }
 
-export const ALERT_NO_END_TTL_MS = 24 * 3_600_000;
 
 /** Fixed UTC offsets (hours) for the US zone abbreviations NWS text uses. */
 const TZ_OFFSET: Record<string, number> = {

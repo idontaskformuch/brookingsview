@@ -7,6 +7,9 @@ import { hasEnded } from './local-day';
 import { formatPrice } from './text-hygiene';
 import { showTimeGb } from './whats-on-dates';
 import { CHIP_MIN_ITEMS, CHIP_MIN_CHIPS as UI_CHIP_MIN_CHIPS, type Category } from './ui/ui-helpers';
+import { TONIGHT_SOON_MINUTES as SOON_MINUTES, TONIGHT_IMMINENT_MINUTES as IMMINENT_MINUTES, TONIGHT_SURPRISE_WINDOW_MS as SURPRISE_WINDOW_MS, TONIGHT_WALK_MAX_MINUTES as WALK_MAX_MINUTES, TONIGHT_WALK_MIN_MINUTES as WALK_MIN_MINUTES } from './constants';
+import { METERS_PER_MILE, EARTH_RADIUS_M as EARTH_M } from './units';
+export { SOON_MINUTES, IMMINENT_MINUTES, SURPRISE_WINDOW_MS, WALK_MAX_MINUTES, WALK_MIN_MINUTES };
 
 /** Card colour buckets. The three event categories and Open late each have an accent; everything else is neutral "Also on". */
 export type Bucket = 'music' | 'comedy' | 'theatre' | 'late' | 'other';
@@ -25,13 +28,7 @@ export function bucketOf(group: EveningGroup | null): Bucket {
   return 'other';
 }
 
-export const SOON_MINUTES = 90;
-export const IMMINENT_MINUTES = 60;
 export const SOON_MAX_CARDS = 6;
-export const SURPRISE_WINDOW_MS = 3 * 3_600_000;
-export const WALK_MAX_MINUTES = 10;
-/** Closer than this the "walk" is the same building or the same street corner: not a night out to suggest. */
-export const WALK_MIN_MINUTES = 2;
 export const NIGHT_MAX_PAIRS = 3;
 
 export interface TimeState { kind: 'now' | 'soon' | 'clock'; text: string }
@@ -63,7 +60,6 @@ export function badgesFor(e: Pick<EveningEntry, 'labels' | 'priceMin' | 'priceCu
   return out;
 }
 
-const EARTH_M = 6_371_000;
 export function distanceMetres(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
   const rad = Math.PI / 180;
   const dLat = (b.lat - a.lat) * rad, dLon = (b.lon - a.lon) * rad;
@@ -79,7 +75,6 @@ export function walkMinutes(a: { lat: number; lon: number }, b: { lat: number; l
 /** Town facts the card needs: country (spelling), and for the US towns the home city and center behind "Denver · 15 mi". */
 export interface CardTown { country: string; homeCity: string; center: { lat: number; lon: number }; hidePrice?: boolean; cityLabels?: boolean; /** siteConfig.bigShows.enabled: Ticketmaster rows are "big shows" (see isBigShow). */ bigShows?: boolean }
 
-const METERS_PER_MILE = 1609.344;
 export type CityScope = 'home' | 'near' | 'unknown';
 const sameCity = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 

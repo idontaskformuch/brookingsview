@@ -63,6 +63,8 @@ import type { HolidayImage } from '../config/holidays';
 import type { MeetingDecision } from './meeting-decisions';
 import { FROZEN_EVENT_SOURCES, hiddenFrozenSlugs } from './frozen-sources.mjs';
 import { buildNow, buildNowMs, pinnedNowIso } from './build-clock.mjs';
+import { STALLED_AFTER_DAYS } from './constants';
+export { STALLED_AFTER_DAYS };
 
 const sql = neon(import.meta.env.DATABASE_URL);
 
@@ -3390,7 +3392,6 @@ export interface ProjectUpdate {
 // Mirrors ai_pipeline/project_threads.py's STALLED_AFTER_DAYS /
 // thread_activity_state() exactly -- same duplicate-across-layers tradeoff
 // this codebase already makes for OUTLIER_PRICE_FLOOR / normalize_venue().
-export const STALLED_AFTER_DAYS = 90;
 
 export function projectActivityState(project: Pick<Project, 'updated_at' | 'resolved_at'>): 'active' | 'stalled' | 'resolved' {
   if (project.resolved_at) return 'resolved';

@@ -12,6 +12,7 @@ import type { Category } from './ui/ui-helpers';
 import { categorize } from './event-category';
 import type { PopDay } from './pop-days';
 import { buildNow } from './build-clock.mjs';
+import { METERS_PER_MILE } from './units';
 
 export interface BigShowsConfig { enabled: boolean; maxMiles: number; horizonDays?: number }
 
@@ -32,7 +33,6 @@ export interface BigShow {
   moreDates: number;
 }
 
-const METERS_PER_MILE = 1609.344;
 export const BIG_SHOWS_HORIZON_DAYS = 60;
 
 /** Library category of a Ticketmaster show: lib/event-category.ts categorize (segment, then genre, then the title); null = drawn neutral. */

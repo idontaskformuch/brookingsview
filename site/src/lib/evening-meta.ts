@@ -9,12 +9,11 @@
  *  Never "open today"/"closed today". */
 import type { EveningEntry, EveningGroup } from './evening-items';
 import { DESCRIPTION_MAX } from './meta-description';
+import { EVENING_TITLE_MAX, VENUE_MAX } from './constants';
+export { EVENING_TITLE_MAX };
 
-export const EVENING_TITLE_MAX = 60;
 const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MONTH_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-/** A venue name longer than this is left out of a description (it would push the others out). */
-const VENUE_MAX = 32;
 
 export type MetaCountry = 'us' | 'gb';
 type Row = Pick<EveningEntry, 'venue' | 'group'>;

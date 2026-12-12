@@ -1,6 +1,7 @@
 /** Deck sentences of the front-page lead and secondaries: deterministic templates over data fields, never model text. A sentence is built only
  *  from fields that exist; a missing field drops the whole sentence. Phase 1 holds the minimal one-sentence form of each type; the full
  *  variants (plurals in every sentence, locale words, procedural-keyword config) are Phase 2. */
+import { KM_PER_MILE } from './units';
 
 export const plural = (n: number, one: string, many: string = `${one}s`): string => `${n} ${n === 1 ? one : many}`;
 
@@ -32,7 +33,6 @@ export function dateLong(day: number, locale: 'en-US' | 'en-GB'): string {
 
 export interface ShowRef { title: string; venue: string | null; /** Straight-line miles from the town center; only a regional show is described with it. */ miles?: number | null }
 
-const KM_PER_MILE = 1.609344;
 const awayText = (miles: number, unit: 'miles' | 'km'): string => (unit === 'km' ? `~${Math.round(miles * KM_PER_MILE)} km away` : `~${Math.round(miles)} miles away`);
 
 /** In town:  "{n} events in {City} {when}, including {top1} at {venue1} and {top2} at {venue2}."

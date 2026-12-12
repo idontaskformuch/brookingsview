@@ -2,9 +2,9 @@
 import type { Answer, AnswerBlock, AnswerPage, Inline } from '../config/city-answers/types';
 import { facilityMeta, facilityTitle } from './answer-facility';
 import { buildNow } from './build-clock.mjs';
+import { UNCONFIRMED_AFTER_DAYS } from './constants';
+export { UNCONFIRMED_AFTER_DAYS };
 
-/** An answer whose sources were read more than this many days ago is shown as unconfirmed (owner 2026-11-19). */
-export const UNCONFIRMED_AFTER_DAYS = 120;
 
 const dayNum = (ymd: string) => Date.parse(`${ymd}T00:00:00Z`) / 86_400_000;
 

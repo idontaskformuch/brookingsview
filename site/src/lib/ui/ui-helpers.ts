@@ -1,4 +1,6 @@
 /** Pure helpers behind the ui/ components, so the rules in .claude/standards.md are tested, not eyeballed. */
+import { CHIP_MIN_ITEMS, CHIP_MIN_CHIPS } from '../constants';
+export { CHIP_MIN_ITEMS, CHIP_MIN_CHIPS };
 
 export const CATEGORIES = ['civic', 'music', 'family', 'sports', 'food', 'arts', 'nightlife'] as const;
 export type Category = (typeof CATEGORIES)[number];
@@ -11,10 +13,6 @@ export const CATEGORY_SETS = {
   events: ['music', 'family', 'sports', 'food', 'arts', 'civic'],
 } as const satisfies Record<string, readonly Category[]>;
 
-/** Chips rule (standards: Chips): a chip needs >= 3 items, at least 2 chips must qualify, and the label never carries a number
- *  (a count would disagree with whatever header counts something else). Fewer than 2 qualifying chips -> no chip row at all. */
-export const CHIP_MIN_ITEMS = 3;
-export const CHIP_MIN_CHIPS = 2;
 export function planChips(counts: Record<string, number>): string[] {
   const out = Object.entries(counts)
     .filter(([label, n]) => n >= CHIP_MIN_ITEMS && label.trim() !== '' && !/\d/.test(label))

@@ -13,8 +13,9 @@ import { meetingDayParts } from './meeting-day.mjs';
 import { formatWeekdayDate } from './country-profile';
 import { seriesPattern, type SeriesPattern } from './time';
 import type { CountryId } from './country-profile';
+import { STORY_DESCRIPTION_CAP as DESCRIPTION_CAP } from './constants';
+export { DESCRIPTION_CAP };
 
-export const DESCRIPTION_CAP = 155;
 
 const MONTH = '(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?';
 /** "Nov 17", "November 17", "17 Nov", "17th November" -- the title already says which day. */
