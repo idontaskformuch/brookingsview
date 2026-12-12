@@ -94,7 +94,7 @@ from __future__ import annotations
 
 import os
 import re
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from bs4 import BeautifulSoup
@@ -245,9 +245,10 @@ class SdsuEventsParser(BaseParser):
 
         rows: list[dict] = []
         seen_ids: set[str] = set()
+        today = datetime.now(_SD_TZ).date()
         for html in pages_html:
             for block in _extract_event_blocks(html):
-                row = _parse_event_block(block)
+                row = _parse_event_block(block, today)
                 if row and row["external_event_id"] not in seen_ids:
                     seen_ids.add(row["external_event_id"])
                     rows.append(row)
@@ -299,24 +300,52 @@ def _extract_event_blocks(html: str) -> list:
     return soup.select("div.event-calendar-event")
 
 
-def _parse_event_block(block) -> dict | None:
+YEARLESS_GRACE_DAYS = 30  # owner 12 Dec 2026: a year-less date more than ~30 days past is next year's
+
+
+def resolve_year(month: int, day: int, today: date, not_before: tuple[int, int] | None = None) -> int:
+    """The year of a date given without one: its first occurrence on or after today - YEARLESS_GRACE_DAYS, and not more than
+    YEARLESS_GRACE_DAYS before `not_before` (year, month), the month the event's URL starts in. The URL floor gets the same grace:
+    the URL month can be a day late (rows 79 "Dr. Anna DeGraff Faculty Recital" 31 Aug under /events/2026/09/, 19945 "Elijah Hoey
+    Senior Recital" 30 Nov under /events/2026/12/). ValueError for a day that does not exist (e.g. Feb 30)."""
+    floor = today - timedelta(days=YEARLESS_GRACE_DAYS)
+    if not_before:
+        floor = max(floor, date(not_before[0], not_before[1], 1) - timedelta(days=YEARLESS_GRACE_DAYS))
+    for year in (floor.year, floor.year + 1, floor.year + 2):  # +2: 29 Feb
+        try:
+            if date(year, month, day) >= floor:
+                return year
+        except ValueError:
+            continue
+    raise ValueError(f"no year for {month}/{day}")
+
+
+def _parse_event_block(block, today: date | None = None) -> dict | None:
     link_el = block.select_one(".sds-ec__date-item--title a")
     if not link_el or not link_el.get("href"):
         return None
     href = link_el["href"]
     title = link_el.get_text(" ", strip=True)
 
-    # "/events/2026/08/home-soccer" -- året finns bara i URL:en, inte i
-    # datumblocket (som bara visar "Aug" + "10", ingen årtal-siffra).
+    # "/events/2026/08/home-soccer": the date block has no year ("Aug" + "10"). The URL's year/month is when the event (or a
+    # series) STARTS, not the occurrence's year: Garden Glow /events/2026/12/ lists "Jan 2" for 2 Jan 2027, stored as 2 Jan 2026
+    # until 12 Dec 2026 (rows 29612-29613, 29775-29777). The year is resolve_year()'s: the next occurrence, never before the URL month.
     m = re.match(r"^/events/(\d{4})/(\d{2})/", href)
     if not m:
         return None
-    year = int(m.group(1))
+    url_ym = (int(m.group(1)), int(m.group(2)))
 
     month_el = block.select_one(".sds-ec__date-item--month")
     day_el = block.select_one(".sds-ec__date-item--day")
     month_txt = month_el.get_text(strip=True) if month_el else None
     day_txt = day_el.get_text(strip=True) if day_el else None
+    year = url_ym[0]
+    if month_txt and day_txt and _MONTH_DAY_RE.match(month_txt) and day_txt.isdigit():
+        try:
+            month_no = datetime.strptime(month_txt[:3], "%b").month
+            year = resolve_year(month_no, int(day_txt), today or datetime.now(_SD_TZ).date(), not_before=url_ym)
+        except ValueError:
+            pass  # _combine() rejects the same bad month/day and leaves starts_at None
 
     time_el = block.select_one(".sds-ec__date-item--time")
     time_txt = re.sub(r"\s+", " ", time_el.get_text(" ", strip=True)) if time_el else ""

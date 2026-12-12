@@ -84,3 +84,50 @@ def test_no_committee_events_means_no_change():
     rows = [_row("Dirty Lil's Disco", 23, 19)]
     apply_hobo_week(rows)
     assert rows[0]["bucket"] == "arts_culture"
+
+
+# --- year inference (owner 12 Dec 2026): a date block without a year is its next occurrence ----------------------------------------
+# Real row sdsu_events 29612 (created 2026-12-06 11:01 UTC): href "/events/2026/12/garden-glow", date block "Jan" + "2", time text
+# "5:00 p.m. - 9:00 p.m., McCrory Gardens Education and Visitor Center". The year was taken from the URL (the series' start month,
+# December 2026), so the row was stored as 2 Jan 2026, already past. It is 2 Jan 2027. Row 21524 (same URL, "Dec" + "5", scraped
+# 2026-10-23) is the in-year case that must keep 2026.
+from datetime import date
+
+from bs4 import BeautifulSoup
+
+from scrapers.parsers.sdsu_events_v1 import _parse_event_block, resolve_year
+
+_GG_TIME = "5:00 p.m. - 9:00 p.m., McCrory Gardens Education and Visitor Center"
+
+
+def _block(href: str, mon: str, day: str, time_txt: str = _GG_TIME):
+    html = (f'<div class="event-calendar-event"><div class="sds-ec__date-item--month">{mon}</div>'
+            f'<div class="sds-ec__date-item--day">{day}</div>'
+            f'<div class="sds-ec__date-item--title"><a href="{href}">Garden Glow</a></div>'
+            f'<div class="sds-ec__date-item--time">{time_txt}</div></div>')
+    return BeautifulSoup(html, "html.parser").select_one("div.event-calendar-event")
+
+
+def test_garden_glow_january_scraped_in_december_is_next_year():
+    row = _parse_event_block(_block("/events/2026/12/garden-glow", "Jan", "2"), today=date(2026, 12, 6))
+    assert row["starts_at"] == datetime(2027, 1, 2, 17, 0, tzinfo=ZoneInfo("America/Chicago"))
+    assert row["ends_at"] == datetime(2027, 1, 2, 21, 0, tzinfo=ZoneInfo("America/Chicago"))
+    assert row["external_event_id"] == "/events/2026/12/garden-glow#2027-01-02T17:00:00-06:00"
+
+
+def test_garden_glow_december_date_keeps_its_year():
+    row = _parse_event_block(_block("/events/2026/12/garden-glow", "Dec", "5"), today=date(2026, 10, 23))
+    assert row["starts_at"] == datetime(2026, 12, 5, 17, 0, tzinfo=ZoneInfo("America/Chicago"))
+
+
+@pytest.mark.parametrize("month,day,today,url_ym,want", [
+    (1, 2, date(2026, 12, 6), (2026, 12), 2027),     # Garden Glow, row 29612
+    (12, 5, date(2026, 10, 23), (2026, 12), 2026),   # Garden Glow, row 21524
+    (11, 20, date(2026, 12, 12), None, 2026),        # 22 days past: within the 30-day grace, stays
+    (11, 1, date(2026, 12, 12), None, 2027),         # 41 days past: rolls to next year
+    (12, 20, date(2026, 12, 12), (2027, 12), 2027),  # never long before the month the event's URL starts in
+    (8, 31, date(2026, 8, 10), (2026, 9), 2026),     # row 79: URL month one day late, keeps 2026
+    (11, 30, date(2026, 10, 17), (2026, 12), 2026),  # row 19945: same
+])
+def test_resolve_year(month, day, today, url_ym, want):
+    assert resolve_year(month, day, today, not_before=url_ym) == want
