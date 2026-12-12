@@ -66,8 +66,15 @@ def test_run_dates_gate(capsys):
 
 
 def test_nearby_radius_equals_the_site_rule():
+    # The site rule is the threshold radius.nearbyMiles (site/src/lib/thresholds.mjs, multi-authority A5c), unless a town overrides it.
     ts = Path("site/src/lib/town-boundary.ts").read_text(encoding="utf-8")
-    assert float(re.search(r"NEARBY_RADIUS_MILES = (\d+)", ts).group(1)) == CFG["admission"]["nearby_radius_miles"]
+    assert "NEARBY_RADIUS_MILES = siteThresholds().radius.nearbyMiles" in ts
+    mjs = Path("site/src/lib/thresholds.mjs").read_text(encoding="utf-8")
+    radius_line = re.search(r"radius: \{[^}]*\}", mjs).group(0)
+    assert float(re.search(r"nearbyMiles: (\d+(?:\.\d+)?)", radius_line).group(1)) == CFG["admission"]["nearby_radius_miles"]
+    for town in Path("configs").glob("*.json"):
+        override = json.loads(town.read_text(encoding="utf-8")).get("site_thresholds", {}).get("radius", {}).get("nearbyMiles")
+        assert override is None, f"{town.name} overrides radius.nearbyMiles; the pilot's admission radius must follow it"
 
 
 # --- radius rule ------------------------------------------------------------------------------------------------------------------
