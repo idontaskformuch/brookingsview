@@ -10,8 +10,8 @@
 import type { IconName } from './ui/icons';
 import { sunTimes } from './sun-times';
 import { currentPeriods, daysBetween, localYMD, upcomingHours, type YMD } from './weather-format';
-import { WEATHER_WET_POP as WET_POP, WEATHER_NEAR_HOURS as NEAR_HOURS, WEATHER_MIN_DRY_CLAIM_HOURS as MIN_DRY_CLAIM_HOURS, WEATHER_FEELS_DIFF as FEELS_DIFF, WEATHER_POP_SHOWN as POP_SHOWN, WEATHER_RUN_DAYS as RUN_DAYS, WEATHER_ALL_WEEK_DAYS as ALL_WEEK_DAYS, WEATHER_SMALL_CHANCE_POP as SMALL_CHANCE_POP } from './constants';
-export { WET_POP, NEAR_HOURS, MIN_DRY_CLAIM_HOURS, FEELS_DIFF, POP_SHOWN, RUN_DAYS, ALL_WEEK_DAYS, SMALL_CHANCE_POP };
+import { WEATHER_WET_POP as WET_POP, WEATHER_NEAR_HOURS as NEAR_HOURS, WEATHER_MIN_DRY_CLAIM_HOURS as MIN_DRY_CLAIM_HOURS, WEATHER_FEELS_DIFF as FEELS_DIFF, WEATHER_POP_SHOWN as POP_SHOWN, WEATHER_RUN_DAYS as RUN_DAYS, WEATHER_ALL_WEEK_MIN_RUN_DAYS as ALL_WEEK_MIN_RUN_DAYS, WEATHER_SMALL_CHANCE_POP as SMALL_CHANCE_POP } from './constants';
+export { WET_POP, NEAR_HOURS, MIN_DRY_CLAIM_HOURS, FEELS_DIFF, POP_SHOWN, RUN_DAYS, ALL_WEEK_MIN_RUN_DAYS, SMALL_CHANCE_POP };
 
 export interface WxPoint {
   name?: string | null;
@@ -293,7 +293,7 @@ export function weekInsight(days: Pick<DayView, 'cond' | 'label' | 'today'>[]): 
   }
   if (!best) return null;
   const covers = best.from === 0 && best.to === days.length - 1;
-  if (covers && days.length >= ALL_WEEK_DAYS) return `${ADJECTIVE[best.cond]} all week`;
+  if (covers && days.length >= ALL_WEEK_MIN_RUN_DAYS) return `${ADJECTIVE[best.cond]} all week`;
   return days[best.from].today ? `${ADJECTIVE[best.cond]} until ${days[best.to].label}` : `${ADJECTIVE[best.cond]} ${days[best.from].label} to ${days[best.to].label}`;
 }
 

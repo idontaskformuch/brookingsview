@@ -19,8 +19,8 @@ import { otherTownOf } from './place-locality';
 import type { DayGroupData, EventRowData } from './event-row';
 import type { Category } from './ui/ui-helpers';
 import { categorize } from './event-category';
-import { WEEK_GROUPS_ALL_WEEK_DAYS as ALL_WEEK_DAYS } from './constants';
-export { ALL_WEEK_DAYS };
+import { WEEK_CAROUSEL_MIN_DAYS as CAROUSEL_MIN_DAYS } from './constants';
+export { CAROUSEL_MIN_DAYS };
 
 export type ThemeId =
   | 'big' | 'city' | 'campus' | 'music' | 'arts' | 'library' | 'family' | 'outdoors' | 'food' | 'sports' | 'community';
@@ -235,14 +235,14 @@ function mergeAcrossDays(rows: FlatRow[]): Merged[] {
 
 
 export interface WeekDayBlocks {
-  /** Items on ALL_WEEK_DAYS or more days, one row each ("Mon–Fri 9am"): the carousel above the days. */
+  /** Items on CAROUSEL_MIN_DAYS or more days, one row each ("Mon–Fri 9am"): the carousel above the days. */
   allWeek: WeekRow[];
   /** One group per day that has rows, in day order: the same row data as /events/ (components/events/EventDays.astro). */
   days: DayGroupData<EventRowData>[];
 }
 
 /** The week as day blocks (owner 2026-11-26 (7), rollout a): the same cleaning as groupWeekItems (quorum notices out, sport titles,
- *  same-day duplicates merged), then items on ALL_WEEK_DAYS+ days to `allWeek`, everything else under its own day. `label` turns a
+ *  same-day duplicates merged), then items on CAROUSEL_MIN_DAYS+ days to `allWeek`, everything else under its own day. `label` turns a
  *  day's "YYYY-MM-DD" into its heading (lib/event-row.ts labelOfDay). */
 export function weekDayBlocks(
   days: DayBucket[], allDays: DayBucket[], timezone: string, label: (ymd: string) => string, homeCity?: string,
@@ -267,7 +267,7 @@ export function weekDayBlocks(
     // In another town (owner 2026-11-26 (9)): a Ticketmaster venue nearby, or an own event whose address names another town.
     const elsewhere = first.item.nearby ?? (() => { const c = homeCity ? otherTownOf({ address: first.item.venue ?? null }, homeCity) : null; return c ? { city: c, ticket: false } : undefined; })();
     // The carousel is the town's own: a nearby run stays in each day's Nearby block.
-    if (merged.days.length >= ALL_WEEK_DAYS && !elsewhere) {
+    if (merged.days.length >= CAROUSEL_MIN_DAYS && !elsewhere) {
       const last = merged.rows[merged.rows.length - 1];
       allWeek.push({
         when: first.timeLabel ? `${formatDays(merged.days)} ${first.timeLabel}` : formatDays(merged.days),

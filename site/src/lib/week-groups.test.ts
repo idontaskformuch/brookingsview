@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ALL_WEEK_DAYS, formatDays, formatWhen, groupWeekItems, weekDayBlocks, isQuorumNotice, isSportItem, normalizeSportTitle, shortVenue, themeOf, titleIncludes,
+  CAROUSEL_MIN_DAYS, formatDays, formatWhen, groupWeekItems, weekDayBlocks, isQuorumNotice, isSportItem, normalizeSportTitle, shortVenue, themeOf, titleIncludes,
 } from './week-groups';
 import type { DayBucket, DayItem } from './this-week';
 
@@ -244,7 +244,7 @@ describe('weekDayBlocks (design lift rollout a, owner 2026-11-26 (7))', () => {
     expect(b.days[0].rows[1]).toMatchObject({ href: `${GL}/1/soft-play-music-mornings`, rel: 'noopener', place: ['Kelvin Hall'], day: '2026-11-26' });
   });
 
-  it(`on ${ALL_WEEK_DAYS}+ days: one card in "All week", gone from the days (Soft Play, changed field: also on Fri 27 and Sat 28)`, () => {
+  it(`on ${CAROUSEL_MIN_DAYS}+ days: one card in "All week", gone from the days (Soft Play, changed field: also on Fri 27 and Sat 28)`, () => {
     const fri = { ...softPlay, startsAt: '2026-11-27T09:30:00Z' };
     const sat = { ...softPlay, startsAt: '2026-11-28T09:30:00Z' };
     const days = NAMES.map((_, i) => gday(i === 3 ? [softPlay, knitting] : i === 4 ? [fri] : i === 5 ? [sat, artClub] : [], i));

@@ -343,7 +343,7 @@ export const WEATHER_POP_SHOWN = 10;
 /** The "same weather" line needs a run this long. */
 export const WEATHER_RUN_DAYS = 3;
 /** "all week" is only said when the run covers at least this many days. */
-export const WEATHER_ALL_WEEK_DAYS = 5;
+export const WEATHER_ALL_WEEK_MIN_RUN_DAYS = 5;
 /** The summary never contradicts the hero (owner 2026-11-21, Brookings: "Slight Chance Light Rain" over "Dry for the next 24 hours").
  *  "Dry for the next N hours" stands only when no hour has a chance of precipitation of SMALL_CHANCE_POP or more AND the hero's
  *  conditions name no precipitation. Otherwise "Small chance of rain, up to 22%": the highest hour's chance, the word from the
@@ -353,7 +353,7 @@ export const WEATHER_SMALL_CHANCE_POP = 15;
 // ---- lib/week-groups.ts ----
 /** A row on several days at the same time counts as "all week" from this many days: it leaves the day blocks for the week's carousel
  *  (owner 2026-11-26 (7), principle 4: break the rhythm; a daily class is not news on each of its days). */
-export const WEEK_GROUPS_ALL_WEEK_DAYS = 3;
+export const WEEK_CAROUSEL_MIN_DAYS = 3;
 
 // ---- lib/whats-on.ts ----
 /** A listing that started more than this long ago is over (no end time in the Discovery API for most listings). */
