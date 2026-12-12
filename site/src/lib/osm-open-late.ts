@@ -11,6 +11,7 @@ import { canonicalVenue } from './evening-names';
 import { normVenue, type NeighborhoodData } from './neighborhoods';
 import { SNAPSHOT_MAX_AGE_DAYS, CHECK_DATE_MAX_MONTHS, LAST_EDIT_MAX_MONTHS } from './constants';
 import { DAY_MS } from './units';
+import { siteThresholds } from './thresholds.mjs';
 export { SNAPSHOT_MAX_AGE_DAYS, CHECK_DATE_MAX_MONTHS, LAST_EDIT_MAX_MONTHS };
 
 /** Cafe is in the snapshot for the daytime "open now" list on /today (lib/open-tonight.ts); it never joins Open late or Open tonight. */
@@ -49,10 +50,10 @@ export interface OpenLateRow {
   end?: string;
 }
 
-export const OPEN_LATE_MAX_ROWS = 24;
+export const OPEN_LATE_MAX_ROWS = siteThresholds().openLate.maxRows;
 /** A neighbourhood gets its own heading only with at least this many places open late; the rest go under "Elsewhere". */
-export const OPEN_LATE_MIN_PER_AREA = 2;
-export const OPEN_LATE_MAX_PER_AREA = 4;
+export const OPEN_LATE_MIN_PER_AREA = siteThresholds().openLate.minPerArea;
+export const OPEN_LATE_MAX_PER_AREA = siteThresholds().openLate.maxPerArea;
 const KINDS: Record<string, OpenLateKind> = { pub: 'Pub', bar: 'Bar', nightclub: 'Nightclub', restaurant: 'Restaurant', cafe: 'Cafe' };
 
 interface OverpassElement { type: string; id: number; timestamp?: string; tags?: Record<string, string>; lat?: number; lon?: number; center?: { lat: number; lon: number } }

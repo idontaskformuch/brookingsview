@@ -5,11 +5,12 @@ import type { EveningEntry } from './evening-items';
 import { localDayNumber, TONIGHT_FROM_HOUR } from './local-day';
 import { pickHighlights, isNearEntry, seasonGroups, type EveningListGroup } from './evening-page';
 import { onEveningFrom } from './evening-threshold';
+import { siteThresholds } from './thresholds.mjs';
 
 export type WeekendKind = 'friday' | 'saturday' | 'sunday';
 export const WEEKEND_GROUP_ORDER = ['Nights out & live music', 'Sport', 'Markets & food', 'Family', 'Free', 'Also on'] as const;
 /** Rows shown per group and day; the rest are counted and pointed to the full lists. */
-export const WEEKEND_ROWS_PER_GROUP = 8;
+export const WEEKEND_ROWS_PER_GROUP = siteThresholds().evening.weekendRowsPerGroup;
 
 export function weekendGroupOf(e: EveningEntry): string {
   if (e.season) return e.season.label;

@@ -4,11 +4,12 @@
 import type { EveningEntry, EveningGroup } from './evening-items';
 import { localDayNumber, localHourOf, TONIGHT_FROM_HOUR, HAPPY_HOUR_FROM_HOUR, HAPPY_HOUR_RE } from './local-day';
 import { EVENING_LAST_START_HOUR, onEveningFrom } from './evening-threshold';
+import { siteThresholds } from './thresholds.mjs';
 
 export const GROUP_ORDER: EveningGroup[] = ['Live music', 'Comedy & shows', 'Theatre', 'Quiz & pub nights', 'Clubs & late', 'Sport', 'Family', 'Festivals & fairs', 'Film'];
 export const FREE_GROUP = 'Free tonight';
 export const OTHER_GROUP = 'Also on';
-export const MAX_HIGHLIGHTS = 3;
+export const MAX_HIGHLIGHTS = siteThresholds().evening.highlights;
 
 /** `href`: a holiday group links to its holiday page. */
 export interface EveningListGroup { name: string; entries: EveningEntry[]; href?: string }

@@ -10,6 +10,7 @@ import { daysBetween } from './meetings-view';
 import type { FrontPageHoliday } from './front-page';
 import { OFF_SEASON_DAYS, ymd } from './sports-season';
 import { RAIL_FIRST_SCREEN_REM, RAIL_MORE_MEETINGS, RAIL_WEATHER_DAYS } from './constants';
+import { siteThresholds } from './thresholds.mjs';
 export { RAIL_FIRST_SCREEN_REM, RAIL_MORE_MEETINGS, RAIL_WEATHER_DAYS };
 
 export const RAIL_HEIGHT_REM: Record<RailModuleKind | 'status', number> = {
@@ -38,7 +39,7 @@ export function planRail(cfg: RailConfig, available: Partial<Record<RailModuleKi
 /** The meeting a resident can attend: not cancelled, postponed, closed, a quorum notice or folded into a group. */
 const attendable = (m: MeetingView) => !m.quorumNotice && !m.cancelled && !m.postponed && !m.closed && !m.collapsedGroup;
 /** How far ahead the rail looks for a meeting. */
-export const RAIL_MEETING_DAYS = 45;
+export const RAIL_MEETING_DAYS = siteThresholds().rail.meetingDays;
 
 /** The next meeting (the `meeting` module) and the ones after it (the `meetings_more` reserve). Meetings already featured elsewhere on
  *  the page (`exclude`) are skipped. */
@@ -48,7 +49,7 @@ export function railMeetings(ms: MeetingView[], todayYmd: string, exclude: Set<s
 }
 
 /** How far ahead the rail shows a holiday page. */
-export const RAIL_HOLIDAY_DAYS = 60;
+export const RAIL_HOLIDAY_DAYS = siteThresholds().rail.holidayDays;
 /** The next holiday page from today (local day number), within RAIL_HOLIDAY_DAYS, that the page does not already show (`excludeSlugs`:
  *  the front page's holiday lead/secondary, or the holiday page itself). Only the pages themselves, not their extra front-page posts. */
 export function nextRailHoliday(holidays: FrontPageHoliday[], today: number, excludeSlugs: Set<string> = new Set()): (FrontPageHoliday & { daysAway: number }) | null {

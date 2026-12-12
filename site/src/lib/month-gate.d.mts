@@ -3,7 +3,6 @@ export type ModuleStatus = 'full' | 'partial' | 'none';
 type DateValue = string | Date | null | undefined;
 
 export const MONTH_IN_REVIEW_START: Record<string, { year: number; month: number }>;
-export const MIN_MODULES_FOR_INDEX: number;
 export const MONTH_GATE_MINIMUMS: Record<MonthModuleKind, number>;
 export const MONTH_MODULE_KINDS: MonthModuleKind[];
 export const MONTH_ROW_DATE_FIELD: Record<MonthModuleKind, string>;

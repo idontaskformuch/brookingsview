@@ -50,15 +50,9 @@ if (!siteConfig.hasWhatsOn) {
   return Astro.redirect('/', 302);
 }
 
-// Marquee deck sentences follow-up: hasWhatsOn=true has always implied a
-// real `ticketmaster` config exists (this page's own Ticketmaster fetch
-// below would be meaningless otherwise) -- made an explicit, loud check
-// here now that marqueeSize is a REQUIRED field on that config (see
-// site-config.ts's own comment): a town with hasWhatsOn on but no
-// ticketmaster block would previously have just silently fetched zero
-// events; now it fails the build immediately with a clear reason, rather
-// than defaulting marqueeSize to some guessed number for a config shape
-// that was never valid to begin with.
+// hasWhatsOn=true implies a real `ticketmaster` config (this page's own Ticketmaster fetch below would be meaningless otherwise): a town
+// with hasWhatsOn on but no ticketmaster block fails the build with a clear reason instead of silently fetching zero events. The marquee
+// size is the site threshold ticketmaster.marqueeSize (lib/thresholds.mjs, multi-authority A5c).
 if (!siteConfig.ticketmaster) {
   throw new Error(`whats-on: hasWhatsOn is true for ${siteConfig.townId} but no ticketmaster config is set`);
 }
@@ -70,7 +64,7 @@ const [items, facilities] = await Promise.all([
 // Listings that already happened are dropped (a run's first date can be months old); see lib/whats-on.ts dropEnded().
 const buildNow = clockNow();
 const ranked = rankTicketmasterEvents(dropEnded(items, buildNow), siteConfig.townId);
-const { marquee, alsoOn } = splitMarquee(ranked, siteConfig.ticketmaster.marqueeSize);
+const { marquee, alsoOn } = splitMarquee(ranked);
 
 // Sitewide presentation-layer pass: Marquee cards need a real resolved
 // image (the marquee never renders a placeholder) -- an entry

@@ -6,6 +6,9 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import TonightRows from '../components/tonight/TonightRows.astro';
 import type { EveningEntry } from './evening-items';
 import type { CardTown } from './tonight-cards';
+import { siteThresholds } from './thresholds.mjs';
+// The browser bundle gets the town's thresholds from Vite's define (astro.config.mjs); this esbuild bundle needs the same.
+const BROWSER_DEFINE = { __SITE_THRESHOLDS__: JSON.stringify(siteThresholds()) };
 
 // Live time on /tonight (owner 2026-11-09): the event rows are PopEventList rows, and the browser script (lib/tonight-cards-client.ts, step 3) writes "On now" /
 // "in N min" into each row's [data-tc-time] label and sets .is-now / .is-soon. It silently stopped when the rows moved to the date-tile list (no [data-tc-time] left);
@@ -48,7 +51,7 @@ const browser = await launch();
 if (!browser && process.env.CI) throw new Error('CI: no Chromium available for tonight-live-time.test.ts');
 
 describe.skipIf(!browser)('the shipped script fills the label in a real browser', { timeout: 60_000 }, () => {
-  const bundle = buildSync({
+  const bundle = buildSync({ define: BROWSER_DEFINE,
     entryPoints: [new URL('./tonight-cards-client.ts', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')],
     bundle: true, format: 'iife', globalName: 'TC', write: false,
   }).outputFiles[0].text;

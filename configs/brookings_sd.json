@@ -499,7 +499,6 @@
       "ticketmaster": {
         "enabled": true,
         "radius_miles": 75,
-        "marquee_size": 6,
         "_notes": "Mirrors site-config.ts's ticketmaster block (same coordinates, reused from this file's own top-level `coordinates` rather than duplicated again -- see ai_pipeline/whats_on_intro.py). Phase 7 re-confirmed 75mi against live data rather than assumed -- see site-config.ts's own comment for the real numbers. marquee_size (marquee deck sentences follow-up): read by ai_pipeline/event_deck_digest.py, mirrors site-config.ts's own SiteConfig.ticketmaster.marqueeSize -- keep both in sync by hand, same cross-layer duplication tradeoff as this block's other fields. whats_on_intro.py's own weekly-paragraph feature is still Brookings-only (a separate, pre-existing gap -- see whats-on-intro.yml, not extended to the other two towns yet); event_deck_digest.py is NOT scoped that way and runs for all three towns via their own scrape workflows."
       }
     }

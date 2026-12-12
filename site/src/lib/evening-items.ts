@@ -20,6 +20,7 @@ import { ticketmasterHref } from './whats-on';
 import { categorize } from './event-category';
 import { hasEnded, DEFAULT_EVENT_MS, localDayNumber, localHourOf, localInstantIso } from './local-day';
 import type { EveningItem } from './evening-threshold';
+import { siteThresholds } from './thresholds.mjs';
 
 export type EveningGroup = 'Live music' | 'Comedy & shows' | 'Quiz & pub nights' | 'Clubs & late' | 'Theatre' | 'Sport' | 'Family' | 'Festivals & fairs' | 'Film';
 export type EveningLabel = 'Free' | '18+' | 'All ages';
@@ -98,11 +99,11 @@ export function inWeeksOfMonth(day: number, weeks: number[] | undefined): boolea
 
 /** Owner 2026-10-29: a dated event is dropped unless the venue's page still showed it within 7 days, a recurring rule within 35. */
 export const REGISTER_MAX_AGE_DAYS = { dated: 7, recurring: 35 } as const;
-export const REGISTER_HORIZON_DAYS = 14;
+export const REGISTER_HORIZON_DAYS = siteThresholds().evening.registerHorizonDays;
 
 /** "Clubs & late" is for late starts and club words only (owner 2026-10-29: Essy Sparrow, a singer at SWG3, was a "club night").
  *  A venue or source that says "club" for an early evening show falls back to Live music. */
-export const CLUB_FROM_HOUR = 22;
+export const CLUB_FROM_HOUR = siteThresholds().tonight.clubFromHour;
 export function settleGroup(group: EveningGroup | null, title: string, startIso: string, timezone: string): EveningGroup | null {
   if (group !== 'Clubs & late') return group;
   const hour = localHourOf(new Date(startIso), timezone);

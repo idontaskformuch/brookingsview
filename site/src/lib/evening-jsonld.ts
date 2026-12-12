@@ -9,6 +9,7 @@ import type { TicketmasterFeedItem } from './ticketmaster';
 import { buildTicketmasterEventJsonLd } from './ticketmaster-jsonld';
 import { buildVenueIndex, resolveVenue, hasResolvedAddress, toZonedISOString, type Facility } from './db';
 import { otherTownOf } from './place-locality';
+import { siteThresholds } from './thresholds.mjs';
 
 export interface EveningJsonLdSite {
   cityName: string;
@@ -20,7 +21,7 @@ export interface EveningJsonLdSite {
 }
 
 /** Events in one page's list at most (the 100 kB page budget, lib/ticketmaster-jsonld.ts LIST_JSON_LD_DAYS). */
-export const EVENING_JSON_LD_MAX = 60;
+export const EVENING_JSON_LD_MAX = siteThresholds().evening.jsonLdMax;
 
 export function eveningEventJsonLd(
   e: EveningEntry, o: { tmById: Map<string, TicketmasterFeedItem>; venues: Map<string, Facility>; site: EveningJsonLdSite; pageUrl: string },

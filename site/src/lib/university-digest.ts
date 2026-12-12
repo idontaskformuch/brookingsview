@@ -12,9 +12,10 @@ import type { AcademicDate, Game, SdsuEvent } from './db';
 import { teamLabel } from './jackrabbits-view';
 import { isComing } from './sport-games';
 import { formatClockCompact } from './country-profile';
+import { siteThresholds } from './thresholds.mjs';
 
 /** Academic dates starting up to this many days after the digest week still get a line ("Thanksgiving recess starts Wed Nov 25"). */
-export const ACADEMIC_LOOKAHEAD_DAYS = 7;
+export const ACADEMIC_LOOKAHEAD_DAYS = siteThresholds().university.lookaheadDays;
 export const ATHLETICS = 'Athletics';
 
 export type DigestEvent = SdsuEvent & { bucket?: string | null };

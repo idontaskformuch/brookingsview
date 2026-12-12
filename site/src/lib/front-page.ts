@@ -23,6 +23,7 @@ import { IN_TOWN_THRESHOLD_MILES } from './ticketmaster';
 import { fitDescription } from './meta-description';
 import { FRONT_MAX_CARD_INSIGHTS as MAX_CARD_INSIGHTS } from './constants';
 import { DAY_MS } from './units';
+import { siteThresholds } from './thresholds.mjs';
 export { MAX_CARD_INSIGHTS };
 
 export type FrontPageType = 'alert' | 'holiday' | 'game_day' | 'big_event' | 'tonight' | 'meeting' | 'weekend' | 'guide';
@@ -30,7 +31,7 @@ export type FrontPageType = 'alert' | 'holiday' | 'game_day' | 'big_event' | 'to
 /** Highest priority first. */
 export const FRONT_PAGE_PRIORITY: FrontPageType[] = ['alert', 'holiday', 'game_day', 'big_event', 'tonight', 'meeting', 'weekend', 'guide'];
 /** Lead + 3-4 secondaries (Fas 2). */
-export const MAX_SECONDARIES = 4;
+export const MAX_SECONDARIES = siteThresholds().frontPage.secondaries;
 
 export interface FrontPageItem {
   type: FrontPageType;
@@ -96,8 +97,8 @@ export interface FrontPageInput {
   bigEvents?: FrontPageBigEvent[];
 }
 
-export const WEEKEND_FROM_HOUR = 12;
-export const MAX_GUIDES = 2;
+export const WEEKEND_FROM_HOUR = siteThresholds().frontPage.weekendFromHour;
+export const MAX_GUIDES = siteThresholds().frontPage.guides;
 /** Deck lines the lead shows: two, a holiday three (its date, the closed count, a /help/ line). */
 export const leadDeckLines = (it: FrontPageItem): number => (it.type === 'holiday' ? 3 : 2);
 

@@ -1,4 +1,3 @@
-export const THIS_WEEK_MIN_ITEMS: number;
 export function isoWeekSlug(parts: { y: number; m: number; d: number }): string;
 export function countWeekItems(
   data: {

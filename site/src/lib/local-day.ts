@@ -9,6 +9,7 @@
  *  including under TZ=UTC and TZ=Europe/Stockholm.
  */
 import { DEFAULT_EVENT_MS } from './constants';
+import { siteThresholds } from './thresholds.mjs';
 export { DEFAULT_EVENT_MS };
 
 export interface TimedEvent {
@@ -18,10 +19,10 @@ export interface TimedEvent {
   end?: string | null;
 }
 
-export const TONIGHT_FROM_HOUR = 17;
+export const TONIGHT_FROM_HOUR = siteThresholds().tonight.fromHour;
 /** Owner 2026-11-13: a happy hour may start at 15:00 (the register job accepts it from then, /tonight shows it); every other entry keeps
  *  TONIGHT_FROM_HOUR. Mirrors scrapers/evening_register.py HAPPY_HOUR_FROM_HOUR. */
-export const HAPPY_HOUR_FROM_HOUR = 15;
+export const HAPPY_HOUR_FROM_HOUR = siteThresholds().tonight.happyHourFromHour;
 export const HAPPY_HOUR_RE = /\bhappy hours?\b/i;
 
 function parts(d: Date, timezone: string) {

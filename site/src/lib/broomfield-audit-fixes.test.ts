@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { thresholdsForTown } from './thresholds.mjs';
 import { describe, expect, it } from 'vitest';
 import { ALL_CONFIGS } from './site-config';
 import { sourceBlurbFor } from './about-sources';
@@ -16,7 +17,8 @@ describe('Broomfield audit fixes', () => {
     for (const s of ['reviews', 'recipes', 'editorials', 'columns']) expect(broomfield.disabledSections).toContain(s);
   });
   it('only the current week page stays indexable (the 25-own-words facility rule is every town\'s: thin-facility-mirror.test.ts)', () => {
-    expect(broomfield.recentWeeksIndexed).toBe(1);
+    // Broomfield's own override (1) equalled the global default since owner 4 dec and was removed in A5c; the resolved value is still 1.
+    expect(thresholdsForTown('broomfield_co').thisWeek.recentWeeksIndexed).toBe(1);
   });
   it('every story read-back in db.ts that can return the content track filters on RETIRED_TYPES', () => {
     const db = read('./db.ts');

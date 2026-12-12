@@ -1,6 +1,7 @@
 /** What the browser shows from GET /api/safety (server/safety.ts): plain strings built from the source's own fields, nothing reworded and no
  *  advice of our own. Pure functions so they are tested; components/SafetyNotices.astro sets the text with textContent. */
 import { SAFETY_PAYLOAD_MAX_AGE_MS as PAYLOAD_MAX_AGE_MS, SAFETY_AIR_MAX_AGE_MS as AIR_MAX_AGE_MS } from './constants';
+import { siteThresholds } from './thresholds.mjs';
 export { PAYLOAD_MAX_AGE_MS, AIR_MAX_AGE_MS };
 export interface PublicFire { id: string; name: string; acres: number | null; percentContained: number | null; county: string | null; distanceMiles: number | null; updated: string | null; sourceName: string; sourceUrl: string }
 export interface PublicAir { aqi: number; category: string; categoryNumber: number; color: string; parameter: string; reportingArea: string; station: string; observed: string; observedLocal: string; preliminary: true; sourceName: string; sourceUrl: string }
@@ -51,7 +52,7 @@ export function reportingAreaName(name: string): string {
 
 /** True when the front page should show the safety box: a wildfire inside the radius, or an air-quality index of 101 or more ("Unhealthy for
  *  Sensitive Groups" and worse, EPA). Otherwise the box stays away. Fail closed like everything else here. */
-export const AQI_SHOW_FROM = 101;
+export const AQI_SHOW_FROM = siteThresholds().airQuality.showFrom;
 export function needsAttention(p: SafetyPayload | null, nowMs: number): boolean {
   if (!isFresh(p, nowMs)) return false;
   if (p.fires.length > 0) return true;

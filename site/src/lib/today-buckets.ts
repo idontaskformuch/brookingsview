@@ -5,6 +5,7 @@
 import { bucketOf, hasEnded, liveOccurrence, type TimedEvent } from './local-day';
 import { eventDigest, splitNearby } from './day-digest';
 import type { Category } from './ui/ui-helpers';
+import { siteThresholds } from './thresholds.mjs';
 
 /** One event in a /today bucket, as planBucket reads it (from the server's rows, or a template <li>'s data-* in the browser). `rank`: how
  *  the row may be the bucket's featured card (0 a top event, 1 a one-off, 2 a run; null never: repeating, no link, or nearby). */
@@ -47,7 +48,7 @@ export function templateItems(tpl: { content: { children: ArrayLike<Element> } }
  *  buckets that have events. When all three are empty, #today-later lists the nearest upcoming
  *  events from the rest of the template's week instead (owner 2026-11-07: no "nothing scheduled"
  *  message). Returns the number of events shown in the three day buckets. */
-const LATER_LIMIT = 5;
+const LATER_LIMIT = siteThresholds().today.later;
 export function fillTodayBuckets(doc: Document, now: Date = new Date()): number {
   const tpl = doc.getElementById('today-event-items') as HTMLTemplateElement | null;
   if (!tpl) return 0;

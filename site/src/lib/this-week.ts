@@ -43,6 +43,7 @@ import { displayTitle } from './evening-names';
 import { selectWorthKnowing } from './homepage-curation';
 import { linkTarget, ownPageHref, publicBody } from './ai-text';
 import { buildNow } from './build-clock.mjs';
+import { siteThresholds } from './thresholds.mjs';
 
 export interface DateParts { y: number; m: number; d: number; } // m is 1-12, unlike calendarDateParts()
 
@@ -434,14 +435,14 @@ export function buildDisplayRows(days: DayBucket[], timezone: string, dropPastDa
 
 /** Broomfield handoff (2026-09-30), Issue 3: a week with fewer than THIS_WEEK_MIN_ITEMS real items isn't worth its own indexed page.
  *  The count itself (superseded rows out, cross-source dedup in) is lib/week-count.mjs, shared with the sitemap filter in astro.config.mjs. */
-export { THIS_WEEK_MIN_ITEMS } from './week-count.mjs';
+export const THIS_WEEK_MIN_ITEMS = siteThresholds().thisWeek.minItems;
 
 /** Only the newest N weeks stay indexable (owner, 2026-10-22, Brookings AdSense review): older
  *  /this-week/<week>/ pages and their /s/weekly-* stories are noindex,follow. Slugs are
  *  zero-padded ISO weeks ("2026-w05"), so a plain string sort is chronological.
  *  Owner 4 dec 2026 (ctr point 2): every town keeps only the current week (was 8; Broomfield already 1), so one page answers
  *  "this week" and /this-weekend/ owns the weekend searches. Mirrored in astro.config.mjs (sitemap filter). */
-export const RECENT_WEEKS_INDEXED = 1;
+export const RECENT_WEEKS_INDEXED = siteThresholds().thisWeek.recentWeeksIndexed;
 
 /** The newest `n` distinct week slugs, never one after `current` (a weekly story dated next week must not push the current week out). */
 export function recentWeekSlugs(weekSlugs: Iterable<string>, n: number = RECENT_WEEKS_INDEXED, current?: string): Set<string> {

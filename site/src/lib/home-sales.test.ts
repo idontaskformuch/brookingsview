@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { OUTLIER_PRICE_FLOOR, isOutlierSale } from './home-sales';
+import { isOutlierSale } from './home-sales';
+import { thresholdsForTown } from './thresholds.mjs';
+
+// The floor is market-specific (configs/moreno_valley_ca.json features.housing_market, multi-authority A5c); the suite builds as Brookings,
+// which has no housing values, so the tests pass Moreno Valley's floor.
+const OUTLIER_PRICE_FLOOR = thresholdsForTown('moreno_valley_ca').housing!.outlierPriceFloor;
 import { formatPrice } from './db';
 
 describe('formatPrice with a numeric string (real DB driver behavior)', () => {
@@ -26,15 +31,15 @@ describe('formatPrice with a numeric string (real DB driver behavior)', () => {
 
 describe('isOutlierSale', () => {
   it('flags a sub-threshold sale', () => {
-    expect(isOutlierSale(500)).toBe(true);
-    expect(isOutlierSale(OUTLIER_PRICE_FLOOR - 1)).toBe(true);
+    expect(isOutlierSale(500, OUTLIER_PRICE_FLOOR)).toBe(true);
+    expect(isOutlierSale(OUTLIER_PRICE_FLOOR - 1, OUTLIER_PRICE_FLOOR)).toBe(true);
   });
   it('does not flag a real market sale', () => {
-    expect(isOutlierSale(OUTLIER_PRICE_FLOOR)).toBe(false);
-    expect(isOutlierSale(450_000)).toBe(false);
+    expect(isOutlierSale(OUTLIER_PRICE_FLOOR, OUTLIER_PRICE_FLOOR)).toBe(false);
+    expect(isOutlierSale(450_000, OUTLIER_PRICE_FLOOR)).toBe(false);
   });
   it('does not flag null or zero', () => {
-    expect(isOutlierSale(null)).toBe(false);
-    expect(isOutlierSale(0)).toBe(false);
+    expect(isOutlierSale(null, OUTLIER_PRICE_FLOOR)).toBe(false);
+    expect(isOutlierSale(0, OUTLIER_PRICE_FLOOR)).toBe(false);
   });
 });

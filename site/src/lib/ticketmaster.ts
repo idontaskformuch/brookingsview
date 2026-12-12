@@ -13,6 +13,7 @@ import { cachedPostcode, normalizePostcode, type PostcodeAuthority } from './pla
 import { buildNow } from './build-clock.mjs';
 import { TM_PAGE_SIZE as PAGE_SIZE, TM_MAX_PAGES as MAX_PAGES, TM_MAX_REQUESTS_PER_SECOND as MAX_REQUESTS_PER_SECOND, TM_DAILY_CALL_LIMIT as DAILY_CALL_LIMIT, TM_MIN_WINDOW_MS as MIN_WINDOW_MS, TM_MAX_WINDOWS as MAX_WINDOWS, TM_RETRY_MAX as RETRY_MAX, TM_RETRY_429_BASE_MS as RETRY_429_BASE_MS, TM_RETRY_429_JITTER as RETRY_429_JITTER, TM_RETRY_AFTER_MAX_MS as RETRY_AFTER_MAX_MS, TM_VENUE_POSTCODE_MAX_RADIUS_FACTOR as VENUE_POSTCODE_MAX_RADIUS_FACTOR } from './constants';
 import { DAY_MS } from './units';
+import { siteThresholds } from './thresholds.mjs';
 export { MAX_REQUESTS_PER_SECOND, DAILY_CALL_LIMIT, RETRY_MAX, VENUE_POSTCODE_MAX_RADIUS_FACTOR };
 
 const DISCOVERY_API_BASE = 'https://app.ticketmaster.com/discovery/v2/events.json';
@@ -22,8 +23,8 @@ const PACING_DELAY_MS = Math.ceil(1000 / MAX_REQUESTS_PER_SECOND); // 556 ms
  *  raw events was cut off: with sort=date,asc the missing events are the furthest ahead (multi-authority A0, 2026-12-11: Broomfield 20/25 mi
  *  and Glasgow 15 mi at 1000). */
 export const DEEP_PAGING_CAP = PAGE_SIZE * MAX_PAGES;
-/** How far ahead a town's query reaches unless its config sets `ticketmaster.horizonDays` (multi-authority A2, owner 2026-12-11). */
-export const TICKETMASTER_HORIZON_DAYS = 365;
+/** How far ahead a town's Discovery query reaches: site threshold ticketmaster.horizonDays (lib/thresholds.mjs; multi-authority A2 + A5c). */
+export const TICKETMASTER_HORIZON_DAYS = siteThresholds().ticketmaster.horizonDays;
 
 /** The wait before 429 retry number `attempt` (1-based): Retry-After (seconds or an HTTP date) when present and parseable, else
  *  base x 2^(attempt-1) with +-30 % jitter. `rand` is Math.random's range [0, 1). */
@@ -316,7 +317,7 @@ function parseCoordinate(value: string | undefined): number | null {
 /** Below this, a venue reads as "in town," not a real distance away --
  *  see this function's own doc comment for why a small threshold matters
  *  here specifically. */
-export const IN_TOWN_THRESHOLD_MILES = 5;
+export const IN_TOWN_THRESHOLD_MILES = siteThresholds().radius.inTownMiles;
 
 /**
  * What's On Phase 5's anti-doorway-pattern transparency label -- the
@@ -850,7 +851,7 @@ export function _resetTicketmasterCacheForTests(): void {
 }
 
 type TownTicketmasterConfig = {
-  ticketmaster?: { enabled: boolean; latitude: number; longitude: number; radiusMiles: number; horizonDays?: number };
+  ticketmaster?: { enabled: boolean; latitude: number; longitude: number; radiusMiles: number };
   bigShows?: { enabled: boolean; maxMiles: number };
 };
 
@@ -872,16 +873,16 @@ export async function getTicketmasterEventsForTown(
   // real build? Remove once the real cause is confirmed.
   console.log(`::notice::[ticketmaster] getTicketmasterEventsForTown() entered -- ticketmaster.enabled=${siteConfig.ticketmaster?.enabled ?? 'undefined (no ticketmaster config on this siteConfig)'}`);
   if (!siteConfig.ticketmaster?.enabled) return [];
-  const { latitude, longitude, horizonDays } = siteConfig.ticketmaster;
+  const { latitude, longitude } = siteConfig.ticketmaster;
   const wanted = opts.radiusMiles ?? siteConfig.ticketmaster.radiusMiles;
   const fetchRadius = townFetchRadiusMiles(siteConfig, wanted);
-  const cacheKey = `${latitude},${longitude},${fetchRadius},${horizonDays ?? TICKETMASTER_HORIZON_DAYS}`;
+  const cacheKey = `${latitude},${longitude},${fetchRadius},${TICKETMASTER_HORIZON_DAYS}`;
   let cached = _eventsCache.get(cacheKey);
   if (!cached) {
     // One real fetch per build, sport included; callers that do not want sport (What's On, /today) filter it out of the shared result.
     // The town's What's On radius, when the query is wider: logged for comparison with the old separate 20 mi query (no extra call).
     const inner = siteConfig.ticketmaster.radiusMiles < fetchRadius ? siteConfig.ticketmaster.radiusMiles : undefined;
-    cached = fetchTicketmasterEvents(latitude, longitude, fetchRadius, { includeSports: true, horizonDays, countWithinMiles: inner })
+    cached = fetchTicketmasterEvents(latitude, longitude, fetchRadius, { includeSports: true, countWithinMiles: inner })
       .then((items) => { reportUncachedVenuePostcodes(items); return dropMisplacedVenues(items, { latitude, longitude }, fetchRadius); });
     _eventsCache.set(cacheKey, cached);
   }

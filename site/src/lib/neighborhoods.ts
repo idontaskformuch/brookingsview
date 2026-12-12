@@ -9,6 +9,7 @@
  *  labels such as "Nearby · <town>" and Big shows' "city · miles") and DB columns such as places.area_name are unchanged. */
 import type { EveningEntry } from './evening-items';
 import { otherTownOf } from './place-locality';
+import { siteThresholds } from './thresholds.mjs';
 
 export interface NeighborhoodNode { name: string; lat: number; lon: number }
 export interface NeighborhoodData {
@@ -23,7 +24,7 @@ export interface NeighborhoodData {
   venueMiles?: Record<string, number>;
 }
 
-export const MAX_NEIGHBORHOOD_KM = 1.2;
+export const MAX_NEIGHBORHOOD_KM = siteThresholds().radius.neighborhoodKm;
 
 export const normVenue = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 

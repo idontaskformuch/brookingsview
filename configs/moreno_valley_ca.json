@@ -467,6 +467,8 @@
     "housing_market": {
       "enabled": false,
       "sales_source": "riverside-county-assessor",
+      "outlier_price_floor": 150000,
+      "small_sample": 15,
       "_notes": "Home Sales retired (owner 2026-12-03 (10), A2): /home-sales/ and its digests answer 410; data ended 2025-10-31. Kept in sync with site-config.ts's hasHousingMarket (tests/test_feature_flags.py)."
     },
     "whats_on": {
@@ -475,7 +477,6 @@
       "ticketmaster": {
         "enabled": true,
         "radius_miles": 35,
-        "marquee_size": 6,
         "_notes": "Marquee deck sentences follow-up: this sub-block didn't exist before (whats_on_intro.py's own weekly-paragraph feature was never extended to this town -- a separate, pre-existing gap, not fixed here). Added so ai_pipeline/event_deck_digest.py has what it needs to run here too, mirroring site-config.ts's own ticketmaster block exactly (same coordinates, this file's own top-level `coordinates` field)."
       }
     }

@@ -6,6 +6,9 @@ import { readFileSync } from 'node:fs';
 import SectionNav from '../components/SectionNav.astro';
 import { resolveNav, type ResolvedNav } from './nav-sections';
 import { ALL_CONFIGS } from './site-config';
+import { siteThresholds } from './thresholds.mjs';
+// The browser bundle gets the town's thresholds from Vite's define (astro.config.mjs); this esbuild bundle needs the same.
+const BROWSER_DEFINE = { __SITE_THRESHOLDS__: JSON.stringify(siteThresholds()) };
 
 // Runs the REAL component markup (rendered by Astro) and the REAL behaviour code
 // (bundled from section-nav-ui.ts) in a real browser, once per town with that town's REAL
@@ -32,7 +35,7 @@ vi.setConfig({ testTimeout: 60_000 });
 beforeAll(async () => {
   const container = await AstroContainer.create();
   for (const { town, nav } of NAVS) htmlOf.set(town, await container.renderToString(SectionNav, { props: { nav, path: '/city-hall/' } }));
-  bundle = buildSync({ entryPoints: [here('./section-nav-ui.ts')], bundle: true, format: 'iife', globalName: 'SNAV', write: false }).outputFiles[0].text;
+  bundle = buildSync({ define: BROWSER_DEFINE, entryPoints: [here('./section-nav-ui.ts')], bundle: true, format: 'iife', globalName: 'SNAV', write: false }).outputFiles[0].text;
   browser = await launch();
 }, 90_000); // renders 3 towns' nav + bundles + launches a browser: > the 10 s default on a loaded CI runner
 afterAll(async () => { await browser?.close(); }, 30_000);

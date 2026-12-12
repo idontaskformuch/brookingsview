@@ -12,6 +12,7 @@
  *  Pure (no DB, no clock of its own): the build and the browser call the same function, so a page built while the data was fresh
  *  still drops the line in the browser once the 48 h have passed (no rebuild needed). */
 import { RESTRICTIONS_STALE_AFTER_MS as STALE_AFTER_MS } from './constants';
+import { siteThresholds } from './thresholds.mjs';
 export { STALE_AFTER_MS };
 
 export type RestrictionKind = 'fire' | 'water';
@@ -33,7 +34,7 @@ export interface RestrictionCheck {
 /** Config per kind (site-config.ts `restrictions`): where the source is, used when there is no row at all. */
 export interface RestrictionSource { sourceUrl: string }
 
-export const MAX_SHOWN = 3;
+export const MAX_SHOWN = siteThresholds().restrictions.shown;
 
 /** The section heading on /safety/ (owner 2026-11-20). */
 export const SECTION_TITLE = 'Fire and water restrictions and alerts';

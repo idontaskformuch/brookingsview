@@ -3,6 +3,7 @@
  *  "+" open ends, comments) returns null and the place is left out: a guessed time on a page about tonight is worse than
  *  a missing row. Pure functions, no I/O. Used by lib/osm-open-late.ts (evening layer, step 5). */
 import { MAX_OVERNIGHT_END_MIN, OSM_MAX_HOUR as MAX_HOUR } from './constants';
+import { siteThresholds } from './thresholds.mjs';
 
 /** Minutes after local midnight of the day the range starts; `end` can pass 1440 for a range that runs into the next day. */
 export interface HoursRange { start: number; end: number }
@@ -16,7 +17,7 @@ const DAY_TOKEN_RE = /^(Mo|Tu|We|Th|Fr|Sa|Su)(?:-(Mo|Tu|We|Th|Fr|Sa|Su))?$/;
 
 
 /** Past this many minutes after midnight a place counts as "open late" (past 11 pm). */
-export const OPEN_LATE_AFTER_MIN = 23 * 60;
+export const OPEN_LATE_AFTER_MIN = siteThresholds().openLate.afterMinutes;
 
 function daysOf(spec: string): number[] | null {
   const out: number[] = [];

@@ -3,8 +3,9 @@
  *  MAX_EVENTS_PER_WEEK of the town's own events per week (never Ticketmaster / big shows). Each item has a title built from fields and a link to our
  *  page or to the source. Pure: the page loads the data and passes it in. */
 import type { FeedItem as MeetingFeedItem } from './meetings-view';
+import { siteThresholds } from './thresholds.mjs';
 
-export const MAX_EVENTS_PER_WEEK = 5;
+export const MAX_EVENTS_PER_WEEK = siteThresholds().feed.eventsPerWeek;
 
 export interface SiteFeedItem { guid: string; title: string; link: string; pubDate: Date; description: string }
 

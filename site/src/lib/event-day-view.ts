@@ -10,10 +10,11 @@ import type { Story } from './db';
 import type { Category } from './ui/ui-helpers';
 import { shortDateOfDay, shortWeekdayOfDay } from './calendar-strings';
 import { EVENT_DAY_WINDOW as DAY_WINDOW } from './constants';
+import { siteThresholds } from './thresholds.mjs';
 export { DAY_WINDOW };
 
 /** The day strip is a navigation aid; with fewer events in the window it is noise (standard layout: fewer than 5 hides it). */
-export const DAYSTRIP_MIN_EVENTS = 5;
+export const DAYSTRIP_MIN_EVENTS = siteThresholds().events.dayStripMin;
 // Dedup and series merging are lib/event-entries.ts (Designsystem Fas 2, owner 2026-11-20); the old ±60 min same-title pass is gone.
 export { normTitle };
 

@@ -10,6 +10,7 @@
 import type { EveningEntry, EveningGroup } from './evening-items';
 import { DESCRIPTION_MAX } from './meta-description';
 import { EVENING_TITLE_MAX, VENUE_MAX } from './constants';
+import { siteThresholds } from './thresholds.mjs';
 export { EVENING_TITLE_MAX };
 
 const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -49,7 +50,7 @@ export function fitTitle(candidates: string[], siteName: string): string {
 const listWords = (p: string[]) => (p.length <= 1 ? (p[0] ?? '') : `${p.slice(0, -1).join(', ')} and ${p[p.length - 1]}`);
 
 /** Straight-line miles within which a venue may be named as the town's own (lib/ticketmaster.ts IN_TOWN_THRESHOLD_MILES). */
-export const META_IN_TOWN_MILES = 5;
+export const META_IN_TOWN_MILES = siteThresholds().radius.inTownMiles;
 
 /** The rows whose venue may be named in an "in <town>" title or description: within META_IN_TOWN_MILES (or no distance: an own or register
  *  row) and, where the source states the venue's city, that city is the town. The pages may list regional rows (Moreno Valley's cards have no

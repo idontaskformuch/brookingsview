@@ -11,6 +11,7 @@
  * the same reason: testable without a DB or an Astro render.
  */
 import type { Town } from '../config/category-images';
+import { siteThresholds } from './thresholds.mjs';
 
 export interface QuickLinkCandidate {
   label: string;
@@ -69,7 +70,7 @@ const CANDIDATES: Record<Town, QuickLinkCandidate[]> = {
   ],
 };
 
-const MAX_QUICK_LINKS = 7;
+const MAX_QUICK_LINKS = siteThresholds().quickLinks.max;
 
 export interface ResolvedQuickLinks {
   shown: { label: string; route: string }[];

@@ -702,7 +702,7 @@ describe('getTicketmasterEventsForTown', () => {
 
   it('is genuinely enabled against the REAL production Brookings config (site-config.ts) as of Phase 7, not just a synthetic test object', async () => {
     expect(siteConfig.townId).toBe('brookings_sd');
-    expect(siteConfig.ticketmaster).toEqual({ enabled: true, latitude: 44.3114, longitude: -96.7984, radiusMiles: 75, marqueeSize: 6 });
+    expect(siteConfig.ticketmaster).toEqual({ enabled: true, latitude: 44.3114, longitude: -96.7984, radiusMiles: 75 });
     vi.stubEnv('TICKETMASTER_API_KEY', 'fake-key-for-test');
     const fetchSpy = vi.fn().mockResolvedValue({
       ok: true, json: async () => ({ _embedded: { events: [] }, page: { totalPages: 1, number: 0 } }),
@@ -1122,7 +1122,7 @@ describe('Ticketmaster A2: adaptive windows, horizon, dedupe, one query per town
 
   describe('one query per town (Broomfield: What\'s On 20 mi + Big shows 25 mi before A2)', () => {
     const broomfield = {
-      ticketmaster: { enabled: true, latitude: 39.9205, longitude: -105.0866, radiusMiles: 20, marqueeSize: 6 },
+      ticketmaster: { enabled: true, latitude: 39.9205, longitude: -105.0866, radiusMiles: 20 },
       bigShows: { enabled: true, maxMiles: 25 },
     };
 

@@ -46,9 +46,6 @@ export interface SiteConfig {
   /** The AI content track (recipes, reviews, editorials, columns, essays) is retired for this town (owner 2026-11-04, Broomfield): its stories are
    *  not built (no /s/ page, 404), not listed on the front page, and the pages that described the track as live drop that text. Rows stay in the database. */
   contentTrackRetired?: boolean;
-  /** How many of the newest weeks keep /this-week/<week>/ and their weekly story indexable. Unset = RECENT_WEEKS_INDEXED (1 since owner 4 dec 2026:
-   *  only the current week in every town). Broomfield 1 = only the current week; a passed week is noindex (owner 2026-11-04). */
-  recentWeeksIndexed?: number;
   /** Evening layer (/tonight, /this-weekend), see lib/evening-threshold.ts. 'threshold' = indexable once the median over the next 14 evenings
    *  reaches 10 items in 3 groups (8 to stay); 'never' = always noindex (Brookings). Unset = the town has no evening layer. Owner 2026-10-28. */
   eveningLayer?: {
@@ -399,27 +396,14 @@ export interface SiteConfig {
    *  decision, not made here (since resolved -- see each town's own
    *  `ticketmaster` value below; all three now have a real radius).
    *
-   *  marqueeSize (marquee deck sentences follow-up): how many collapsed
-   *  Marquee-tier entries splitMarquee() promotes, per town -- moved out of
-   *  lib/whats-on.ts's own MARQUEE_SIZE constant into config (mirrors this
-   *  same field's radiusMiles precedent: a per-town tunable belongs in
-   *  config, not code) specifically so ai_pipeline/event_deck_digest.py's
-   *  own marquee selection reads the SAME number from the SAME
-   *  configs/<town>.json file, rather than a second hardcoded Python copy
-   *  that could silently drift from this one. Required, not optional --
-   *  deliberately no runtime `?? 6` fallback at any real call site: a town
-   *  whose `ticketmaster` block exists but omits `marquee_size` in its own
-   *  JSON is a build-time TypeScript error here, not a silently-guessed
-   *  value (same "fails loud" principle as assertAccentContrast()/
-   *  validateStatusModules() elsewhere in this file's neighborhood).
-   *
-   *  horizonDays (multi-authority A2, owner 2026-12-11): how far ahead the Discovery query reaches; default
-   *  TICKETMASTER_HORIZON_DAYS (365) in lib/ticketmaster.ts. Moreno Valley's unbounded query reached May 2028. */
-  ticketmaster?: { enabled: boolean; latitude: number; longitude: number; radiusMiles: number; marqueeSize: number; horizonDays?: number };
+   *  The marquee size and the query horizon are site thresholds (lib/thresholds.mjs: ticketmaster.marqueeSize, ticketmaster.horizonDays;
+   *  multi-authority A5c). A town overrides the marquee size in configs/<town>.json features.whats_on.ticketmaster.marquee_size, which
+   *  ai_pipeline/event_deck_digest.py reads too, and the horizon in site_thresholds. */
+  ticketmaster?: { enabled: boolean; latitude: number; longitude: number; radiusMiles: number };
   /** "Big shows nearby" (owner 2026-11-06): a separate Ticketmaster module on /events/, never mixed into the town's own events, and on /tonight the
    *  Ticketmaster rows are kept out of the "N things on tonight" count (a "+ N big shows nearby" line instead). Requires `ticketmaster.enabled`.
-   *  maxMiles = straight-line miles from townCenter; horizonDays defaults to 60. See lib/big-shows.ts. */
-  bigShows?: { enabled: boolean; maxMiles: number; horizonDays?: number };
+   *  maxMiles = straight-line miles from townCenter; the horizon is bigShows.horizonDays in lib/thresholds.mjs. See lib/big-shows.ts. */
+  bigShows?: { enabled: boolean; maxMiles: number };
   /** The in-town rule (multi-authority A4, owner 2026-12-12; lib/in-town.ts): a place is in town when its address names one of
    *  `postalTowns` (cityName is always one) OR geography says so -- a UK postcode whose local authority (GSS code, postcodes.io via
    *  scripts/refresh_postcode_authorities.py) is in `authorities`, or US coordinates inside the town's Census polygon
@@ -511,7 +495,7 @@ const CITIES: Record<string, SiteConfig> = {
     // actually unmapped -- confirmed via isVenueCurated(), not the naive
     // tier===default comparison). No change from the original Radius Fix.
     townCenter: { lat: 44.3114, lon: -96.7984 },
-    ticketmaster: { enabled: true, latitude: 44.3114, longitude: -96.7984, radiusMiles: 75, marqueeSize: 6 },
+    ticketmaster: { enabled: true, latitude: 44.3114, longitude: -96.7984, radiusMiles: 75 },
     // Phase 7: enabled for real. Brookings' venues are curated and
     // human-reviewed across every What's On phase -- Moreno Valley and
     // Broomfield needed their own venue-curation pass first (see their own
@@ -646,7 +630,7 @@ const CITIES: Record<string, SiteConfig> = {
     // tier and ranks below the curated large-tier Toyota Arena acts,
     // instead of tying with the open mic.
     townCenter: { lat: 33.9425, lon: -117.2297 },
-    ticketmaster: { enabled: true, latitude: 33.9425, longitude: -117.2297, radiusMiles: 35, marqueeSize: 6 },
+    ticketmaster: { enabled: true, latitude: 33.9425, longitude: -117.2297, radiusMiles: 35 },
     hasWhatsOn: true,
     // 'whats_on' added alongside the enable above -- see cityStatus.ts's
     // own MODULES comment for why it's safe to list even while hasWhatsOn
@@ -742,7 +726,6 @@ const CITIES: Record<string, SiteConfig> = {
     // indexable. (The 25-own-words facility rule from the same audit is every town's now: lib/noindex.ts THIN_FACILITY_MIN_OWN_WORDS.)
     contentTrackRetired: true,
     disabledSections: ['reviews', 'recipes', 'editorials', 'columns'],
-    recentWeeksIndexed: 1,
     eveningLayer: { mode: 'threshold', maxMiles: 20, includeTicketmasterSports: true, openLate: true, register: true, nearMiles: 5, h1: 'Tonight in and around Broomfield', indexApproved: true, cards: { regions: {}, hidePrice: true, cityLabels: true } },
     // Owner-approved 2026-10-21: six tabs for now, a seventh to be chosen (events / weather).
     nav: {
@@ -785,7 +768,7 @@ const CITIES: Record<string, SiteConfig> = {
     // entirely genuine major touring acts at Ball Arena/Mission Ballroom,
     // matching what a real Denver-metro suburb's events page should show.
     townCenter: { lat: 39.9205, lon: -105.0866 },
-    ticketmaster: { enabled: true, latitude: 39.9205, longitude: -105.0866, radiusMiles: 20, marqueeSize: 6 },
+    ticketmaster: { enabled: true, latitude: 39.9205, longitude: -105.0866, radiusMiles: 20 },
     bigShows: { enabled: true, maxMiles: 25 },
     hasWhatsOn: true,
     // 'whats_on' added alongside the enable above -- see Moreno Valley's
@@ -882,7 +865,7 @@ const CITIES: Record<string, SiteConfig> = {
     ga4MeasurementId: 'G-FHNM6DZ8PQ',
     // What's On (owner 2026-10-28): Ticketmaster GB within 15 miles of the centre; venue tiers in lib/venue-tiers.ts. Mirrors configs/glasgow.json.
     hasWhatsOn: true,
-    ticketmaster: { enabled: true, latitude: 55.8642, longitude: -4.2518, radiusMiles: 15, marqueeSize: 6 },
+    ticketmaster: { enabled: true, latitude: 55.8642, longitude: -4.2518, radiusMiles: 15 },
     navLabels: { cityhall: 'Council' },
     renderWindow: NO_RENDER_WINDOW,
     ads: { enabled: false },

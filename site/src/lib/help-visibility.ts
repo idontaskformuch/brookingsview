@@ -3,13 +3,14 @@
  *  The rule lives in db/help_places.py (help_entry_visible / count_visible); this is its mirror for the build. Both are run on the
  *  same cases, tests/fixtures/help_visibility_*.json (help-visibility.test.ts here, tests/test_help_places.py there), so a change to
  *  one that is not made to the other fails a test. Rows are snake_case, as the SQL returns them. */
+import { siteThresholds } from './thresholds.mjs';
 
 /** db/help_places.py ENABLED_CATEGORIES: assistance_program and free_clinic are stored but not shown yet. */
 export const HELP_ENABLED_CATEGORIES: ReadonlySet<string> = new Set(['food_pantry', 'meal_program', 'warm_space']);
 const PUBLISHED_KINDS: ReadonlySet<string> = new Set(['official', 'operator']);
 /** help_places.MAX_AGE_DAYS and MIN_ENTRIES (owner decision 1: under 6 the town has no /help/ page). */
-export const HELP_MAX_AGE_DAYS = 45;
-export const HELP_MIN_ENTRIES = 6;
+export const HELP_MAX_AGE_DAYS = siteThresholds().help.maxAgeDays;
+export const HELP_MIN_ENTRIES = siteThresholds().help.minEntries;
 
 type Day = string | Date | null | undefined;
 export interface HelpVisibilityRow {

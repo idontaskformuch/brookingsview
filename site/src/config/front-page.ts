@@ -2,6 +2,7 @@
  *  `guides` are evergreen pages (the fallback lead rotates through them by day of year, and the guides block lists them); each url must be a
  *  page the town builds, which front-page.test.ts checks against src/pages. */
 import { GLASGOW_FRONT_PAGE } from './gb/front-page-glasgow';
+import { siteThresholds } from '../lib/thresholds.mjs';
 
 export interface FrontPageGuide { title: string; url: string; deck: string }
 
@@ -35,8 +36,8 @@ export interface FrontPageConfig {
 
 // Visible from 14 days before; leads when at most 7 days away, and further out only after the other lead candidates (owner 2026-11-19).
 export const HOLIDAY_WINDOW = { daysBefore: 14, showOnDay: true, daysAfter: 0, leadWithinDays: 7 } as const;
-export const BIG_WITHIN_DAYS = 3;
-export const MIN_EVENTS = 3;
+export const BIG_WITHIN_DAYS = siteThresholds().frontPage.bigWithinDays;
+export const MIN_EVENTS = siteThresholds().frontPage.minEvents;
 const US_MEETING = { withinDays: 2, leadBodies: ['city-council'] };
 
 const US_SEVERE_WEATHER = [

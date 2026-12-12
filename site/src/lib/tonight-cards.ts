@@ -9,6 +9,7 @@ import { showTimeGb } from './whats-on-dates';
 import { CHIP_MIN_ITEMS, CHIP_MIN_CHIPS as UI_CHIP_MIN_CHIPS, type Category } from './ui/ui-helpers';
 import { TONIGHT_SOON_MINUTES as SOON_MINUTES, TONIGHT_IMMINENT_MINUTES as IMMINENT_MINUTES, TONIGHT_SURPRISE_WINDOW_MS as SURPRISE_WINDOW_MS, TONIGHT_WALK_MAX_MINUTES as WALK_MAX_MINUTES, TONIGHT_WALK_MIN_MINUTES as WALK_MIN_MINUTES } from './constants';
 import { METERS_PER_MILE, EARTH_RADIUS_M as EARTH_M } from './units';
+import { siteThresholds } from './thresholds.mjs';
 export { SOON_MINUTES, IMMINENT_MINUTES, SURPRISE_WINDOW_MS, WALK_MAX_MINUTES, WALK_MIN_MINUTES };
 
 /** Card colour buckets. The three event categories and Open late each have an accent; everything else is neutral "Also on". */
@@ -28,8 +29,8 @@ export function bucketOf(group: EveningGroup | null): Bucket {
   return 'other';
 }
 
-export const SOON_MAX_CARDS = 6;
-export const NIGHT_MAX_PAIRS = 3;
+export const SOON_MAX_CARDS = siteThresholds().tonightCards.soonCards;
+export const NIGHT_MAX_PAIRS = siteThresholds().tonightCards.nightPairs;
 
 export interface TimeState { kind: 'now' | 'soon' | 'clock'; text: string }
 

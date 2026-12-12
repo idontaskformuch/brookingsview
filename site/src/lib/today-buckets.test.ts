@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { buildSync } from 'esbuild';
 import { chromium, type Browser } from 'playwright-core';
 import { templateItems } from './today-buckets';
+import { siteThresholds } from './thresholds.mjs';
+// The browser bundle gets the town's thresholds from Vite's define (astro.config.mjs); this esbuild bundle needs the same.
+const BROWSER_DEFINE = { __SITE_THRESHOLDS__: JSON.stringify(siteThresholds()) };
 
 // Models Chromium: a template's DocumentFragment has `children`, but
 // querySelectorAll(':scope > li') on it matches nothing.
@@ -30,7 +33,7 @@ if (!browser && process.env.CI) throw new Error('CI: no Chromium available for t
 
 // 30 s per test: the first page.setContent on a cold CI Chromium exceeds vitest's 5 s default.
 describe.skipIf(!browser)('fillTodayBuckets in a real browser', { timeout: 30_000 }, () => {
-  const bundle = buildSync({
+  const bundle = buildSync({ define: BROWSER_DEFINE,
     entryPoints: [new URL('./today-buckets.ts', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')],
     bundle: true, format: 'iife', globalName: 'TB', write: false,
   }).outputFiles[0].text;

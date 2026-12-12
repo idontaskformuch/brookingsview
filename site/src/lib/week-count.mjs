@@ -9,9 +9,7 @@
 import { buildEventFeedCore, localDateParts } from './event-dedup.mjs';
 import { meetingDayParts } from './meeting-day.mjs';
 import { listedEventRows } from './event-occurrence.mjs';
-
-/** Mirrors lib/this-week.ts THIS_WEEK_MIN_ITEMS: a week with fewer items than this is noindex and left out of the sitemap. */
-export const THIS_WEEK_MIN_ITEMS = 3;
+import { siteThresholds } from './thresholds.mjs';
 
 const EVENT_TYPES = ['event'];
 const MEETING_TYPES = ['meeting', 'meeting_followup'];
@@ -70,6 +68,8 @@ export function countWeekItems(data, timezone, meetingsHaveTime) {
   return counts;
 }
 
+/** A week with fewer items than thisWeek.minItems (lib/thresholds.mjs; read here, not at import: plain Node loads this file) is noindex
+ *  and left out of the sitemap. */
 export function isThinWeek(count) {
-  return count < THIS_WEEK_MIN_ITEMS;
+  return count < siteThresholds().thisWeek.minItems;
 }

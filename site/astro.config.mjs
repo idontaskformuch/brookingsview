@@ -19,6 +19,7 @@ import { checkNewIndexable, fetchLiveSitemapPaths, sitemapPaths } from './script
 import { builtPageIndexable } from './src/lib/index-decision.mjs';
 import { sportsHubTowns } from './src/lib/sports-hub-gate.mjs';
 import { buildNow, buildNowMs } from './src/lib/build-clock.mjs';
+import { thresholdsForTown } from './src/lib/thresholds.mjs';
 /** The build's output dir, set in astro:build:done before the sitemap filter runs (integration 'index-decision-dir'). */
 let BUILT_DIR = null;
 import imageVariants from './integrations/image-variants.mjs';
@@ -56,6 +57,10 @@ const activeCity = env.SITE_CITY;
 if (!activeCity || !Object.hasOwn(SITE_URLS, activeCity)) {
   throw new Error(`astro.config: unknown SITE_CITY ${JSON.stringify(activeCity ?? null)} (known: ${Object.keys(SITE_URLS).join(', ')})`);
 }
+// Site thresholds, three tiers (global -> country profile -> configs/<town>.json site_thresholds; lib/thresholds.mjs). Resolved once here:
+// every bundle (server, browser, vitest) gets them as the constant __SITE_THRESHOLDS__, and this file through globalThis.
+const SITE_THRESHOLDS = thresholdsForTown(activeCity);
+globalThis.__SITE_THRESHOLDS__ = SITE_THRESHOLDS;
 
 // Evening layer verdict written by the pages during the build (lib/evening-verdict.ts). A stale file from an earlier build is removed here;
 // a missing or foreign file means "noindex".
@@ -646,10 +651,9 @@ async function buildLastmodMap(townId, databaseUrl) {
 
   // Only the newest RECENT_WEEKS_INDEXED weeks stay indexable -- mirrors lib/this-week.ts's
   // recentWeekSlugs(): older /this-week/<week>/ pages AND their /s/weekly-* stories are noindex.
-  // Per-town override mirrors SiteConfig.recentWeeksIndexed (Broomfield 1 = only the current week); src/lib/recent-weeks-mirror.test.ts fails if they disagree.
-  // Default 1 (owner 4 dec 2026, ctr point 2: only the current week, every town); never a week after the current one (same as the page).
-  const RECENT_WEEKS_OVERRIDE = { broomfield_co: 1 };
-  const RECENT_WEEKS_INDEXED = RECENT_WEEKS_OVERRIDE[townId] ?? 1;
+  // Same value the page reads: thisWeek.recentWeeksIndexed (global 1, owner 4 dec 2026: only the current week; a town overrides in
+  // configs/<town>.json site_thresholds). Never a week after the current one (same as the page).
+  const RECENT_WEEKS_INDEXED = thresholdsForTown(townId).thisWeek.recentWeeksIndexed;
   const currentWeekSlugMirror = isoWeekSlugMirror(localDatePartsMirror(buildNow(), thisWeekTz));
   const recentWeekSlugsMirror = new Set([...pageWeekSlugs].filter((s) => s <= currentWeekSlugMirror).sort().reverse().slice(0, RECENT_WEEKS_INDEXED));
   for (const slug of pageWeekSlugs) {
@@ -761,6 +765,7 @@ export default defineConfig({
   // Astro 7 changed the default to 'jsx', which drops whitespace between inline elements ("a <b>b</b>" -> "a<b>b</b>")
   // and can glue words together. true keeps the v5/v6 behaviour: collapse whitespace, never remove it.
   compressHTML: true,
+  vite: { define: { __SITE_THRESHOLDS__: JSON.stringify(SITE_THRESHOLDS) } },
   integrations: [
     // WebP variants of the photo pools + the dead-image-URL check (integrations/image-variants.mjs, Fas 1a 2026-11-18).
     imageVariants(),

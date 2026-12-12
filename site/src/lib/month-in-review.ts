@@ -44,10 +44,14 @@ import { classifyTrafficIncident } from './traffic';
 import { classifyEventLocality, type FeedItem } from './events';
 import { isOutlierSale, PROPERTY_SALES_SOURCE_NAME } from './home-sales';
 import {
-  MONTH_IN_REVIEW_START, MIN_MODULES_FOR_INDEX, monthQueryWindow, monthsFromStart, rowsInMonth, gateCount, floorStatus,
+  MONTH_IN_REVIEW_START, monthQueryWindow, monthsFromStart, rowsInMonth, gateCount, floorStatus,
   clearedModuleCount as gateClearedModuleCount, clearedModuleKinds, type ModuleStatus,
 } from './month-gate.mjs';
 import { buildNow } from './build-clock.mjs';
+import { siteThresholds } from './thresholds.mjs';
+
+/** A month page is indexable from this many cleared modules (month.minModules, lib/thresholds.mjs). */
+const MIN_MODULES_FOR_INDEX = siteThresholds().month.minModules;
 
 export type { ModuleStatus };
 export { MONTH_IN_REVIEW_START, MIN_MODULES_FOR_INDEX, clearedModuleKinds };
@@ -195,8 +199,14 @@ export function projectsSentence(mod: ProjectsModule, label: string, cityName: s
 // ---------------------------------------------------------------------------
 
 // Matches ai_pipeline/home_sales_digest.py's SMALL_SAMPLE_THRESHOLD exactly
-// -- a median of fewer than this many priced sales is noise, not insight.
-export const SALES_SMALL_SAMPLE_THRESHOLD = 15;
+// -- a median of fewer than this many priced sales is noise, not insight. Market-specific: configs/<town>.json
+// features.housing_market.small_sample (lib/thresholds.mjs housing); read when a month has sales, so a town without housing values
+// builds as long as it has no sales rows.
+export function salesSmallSampleThreshold(): number {
+  const h = siteThresholds().housing;
+  if (!h) throw new Error('month in review: sales rows but no housing_market values in configs/<town>.json (small_sample)');
+  return h.smallSample;
+}
 
 export interface SalesModule {
   status: ModuleStatus;
@@ -241,7 +251,7 @@ export async function buildSalesModule(ctx: MonthContext): Promise<SalesModule> 
   const priced = rows
     .map((r) => r.sale_price)
     .filter((p): p is number => p != null && !isOutlierSale(p));
-  const smallSample = priced.length < SALES_SMALL_SAMPLE_THRESHOLD;
+  const smallSample = priced.length < salesSmallSampleThreshold();
   return {
     status: 'full',
     mostRecentSaleDate: null,

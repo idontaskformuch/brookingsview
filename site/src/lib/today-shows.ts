@@ -6,9 +6,10 @@ import { distanceLabel, type TicketmasterFeedItem } from './ticketmaster';
 import { bucketOf } from './local-day';
 import { showTimeGb } from './whats-on-dates';
 import { TM_ASSUMED_HOURS } from './constants';
+import { siteThresholds } from './thresholds.mjs';
 export { TM_ASSUMED_HOURS };
 
-export const MAX_TODAY_SHOWS = 3;
+export const MAX_TODAY_SHOWS = siteThresholds().today.shows;
 const SHOW_LENGTH_MS = TM_ASSUMED_HOURS * 3_600_000;
 
 export interface TodayShow {

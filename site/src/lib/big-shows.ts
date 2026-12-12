@@ -13,8 +13,9 @@ import { categorize } from './event-category';
 import type { PopDay } from './pop-days';
 import { buildNow } from './build-clock.mjs';
 import { METERS_PER_MILE } from './units';
+import { siteThresholds } from './thresholds.mjs';
 
-export interface BigShowsConfig { enabled: boolean; maxMiles: number; horizonDays?: number }
+export interface BigShowsConfig { enabled: boolean; maxMiles: number }
 
 export interface BigShow {
   id: string;
@@ -33,7 +34,7 @@ export interface BigShow {
   moreDates: number;
 }
 
-export const BIG_SHOWS_HORIZON_DAYS = 60;
+export const BIG_SHOWS_HORIZON_DAYS = siteThresholds().bigShows.horizonDays;
 
 /** Library category of a Ticketmaster show: lib/event-category.ts categorize (segment, then genre, then the title); null = drawn neutral. */
 export function bigShowCategory(segment: string | null | undefined, genre?: string | null, title = ''): Category | null {
@@ -106,10 +107,10 @@ export function buildBigShows(
 /** Loads Ticketmaster at the module's own radius. Since A2 (owner 2026-12-11) that is no second query: the town's one query runs at its
  *  largest radius (this module's maxMiles when larger) and What's On / /tonight get it filtered to `ticketmaster.radiusMiles`. */
 export async function getBigShows(
-  site: { bigShows?: BigShowsConfig; ticketmaster?: { enabled: boolean; latitude: number; longitude: number; radiusMiles: number; horizonDays?: number }; townCenter: { lat: number; lon: number }; timezone: string; country?: 'us' | 'gb' },
+  site: { bigShows?: BigShowsConfig; ticketmaster?: { enabled: boolean; latitude: number; longitude: number; radiusMiles: number }; townCenter: { lat: number; lon: number }; timezone: string; country?: 'us' | 'gb' },
   now = buildNow(),
 ): Promise<BigShow[]> {
   if (!site.bigShows?.enabled || !site.ticketmaster?.enabled) return [];
   const items = await getTicketmasterEventsForTown(site, { includeSports: true, radiusMiles: site.bigShows.maxMiles });
-  return buildBigShows(items, { center: site.townCenter, maxMiles: site.bigShows.maxMiles, now, timezone: site.timezone, country: site.country, horizonDays: site.bigShows.horizonDays });
+  return buildBigShows(items, { center: site.townCenter, maxMiles: site.bigShows.maxMiles, now, timezone: site.timezone, country: site.country });
 }

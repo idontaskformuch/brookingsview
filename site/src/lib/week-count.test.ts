@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { countWeekItems, isThinWeek, THIS_WEEK_MIN_ITEMS } from './week-count.mjs';
+import { countWeekItems, isThinWeek } from './week-count.mjs';
 import { THIS_WEEK_MIN_ITEMS as FROM_THIS_WEEK, weekInfoForInstant, buildWeekDays } from './this-week';
 import type { Story, SdsuEvent } from './db';
 import { ALL_CONFIGS } from './site-config';
@@ -33,8 +33,9 @@ const kept = story({ id: 4, slug: 'c-new', title: 'Chess Club', occurs_at: '2026
 const dupArts = arts({ title: 'Farmers Market', starts_at: '2026-11-10T16:00:00Z', event_url: 'https://sdstate.edu/e/market' });
 
 describe('countWeekItems', () => {
-  it('uses the same threshold as lib/this-week', () => {
-    expect(THIS_WEEK_MIN_ITEMS).toBe(FROM_THIS_WEEK);
+  it('uses the same threshold as lib/this-week (thisWeek.minItems)', () => {
+    expect(isThinWeek(FROM_THIS_WEEK - 1)).toBe(true);
+    expect(isThinWeek(FROM_THIS_WEEK)).toBe(false);
   });
 
   it('near the threshold: a superseded row and a cross-source duplicate do not count (3 items, not 5)', () => {

@@ -29,5 +29,14 @@
     "framework": "US state privacy law; AdSense and Google Analytics opt-out wording",
     "consent": "opt-out"
   },
+  "thresholds": {
+    "_note": "Country tier of the site thresholds (site/src/lib/thresholds.mjs, multi-authority A5c 2026-12-12): the cultural values. Every key here must be set in every country profile; a town overrides in configs/<town>.json site_thresholds.",
+    "tonight": { "fromHour": 17, "happyHourFromHour": 15, "clubFromHour": 22 },
+    "evening": { "lastStartHour": 23 },
+    "openLate": { "afterMinutes": 1380 },
+    "openTonight": { "afterMinutes": 1080 },
+    "frontPage": { "weekendFromHour": 12 },
+    "airQuality": { "showFrom": 101 }
+  },
   "nations": {}
 }

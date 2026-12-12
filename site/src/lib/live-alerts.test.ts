@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { buildSync } from 'esbuild';
 import { chromium, type Browser } from 'playwright-core';
 import { eventIdFromSlug, planAlertUpdate, type LiveAlert } from './live-alerts';
+import { siteThresholds } from './thresholds.mjs';
+// The browser bundle gets the town's thresholds from Vite's define (astro.config.mjs); this esbuild bundle needs the same.
+const BROWSER_DEFINE = { __SITE_THRESHOLDS__: JSON.stringify(siteThresholds()) };
 
 const alert = (id: number, over: Partial<LiveAlert> = {}): LiveAlert => ({
   id, source: 'nws_alert', event: 'Winter Storm Warning', headline: 'h', description: 'Heavy snow expected. Travel could be difficult.',
@@ -38,7 +41,7 @@ const browser = await launch();
 if (!browser && process.env.CI) throw new Error('CI: no Chromium available for live-alerts.test.ts');
 
 describe.skipIf(!browser)('live alerts in a real browser', { timeout: 30_000 }, () => {
-  const bundle = buildSync({
+  const bundle = buildSync({ define: BROWSER_DEFINE,
     entryPoints: [new URL('./live-alerts.ts', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')],
     bundle: true, format: 'iife', globalName: 'LA', write: false,
   }).outputFiles[0].text;

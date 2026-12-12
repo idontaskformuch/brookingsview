@@ -14,6 +14,7 @@
 import type { TicketmasterFeedItem } from './ticketmaster';
 import { ticketmasterHref } from './whats-on';
 import { offerField, organizerField, placeDescription } from './event-jsonld-fields';
+import { siteThresholds } from './thresholds.mjs';
 
 /**
  * Returns the Event JSON-LD object for a Ticketmaster item listed on `pageUrl`, or null when
@@ -91,7 +92,7 @@ export function buildTicketmasterEventJsonLd(
 
 /** Days ahead the /whats-on/ ItemList covers. Every listed card (30-60 days) added 210-290 kB to the page in Glasgow and
  *  Broomfield (2026-11-16 builds); the owner's limit was 100 kB, so the markup covers the next 14 days only. */
-export const LIST_JSON_LD_DAYS = 14;
+export const LIST_JSON_LD_DAYS = siteThresholds().ticketmaster.listJsonLdDays;
 
 /** The /whats-on/ listing's events as one ItemList, in the order the page shows them: only those starting from `now` to
  *  LIST_JSON_LD_DAYS ahead. Items without a date get no Event and are left out; null when none is left. */

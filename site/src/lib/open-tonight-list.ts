@@ -6,9 +6,10 @@
 import type { OpenLateKind, OpenLateRow } from './osm-open-late';
 import { planChips } from './ui/ui-helpers';
 import { CLOSES_SOON_MS } from './constants';
+import { siteThresholds } from './thresholds.mjs';
 export { CLOSES_SOON_MS };
 
-export const OPEN_TONIGHT_GROUP_MAX = 8;
+export const OPEN_TONIGHT_GROUP_MAX = siteThresholds().openTonight.perGroup;
 
 /** Chip label per kind, in the owner's order (All · Bars · Pubs · Restaurants; Nightclubs after them when the data has them). */
 export const KIND_CHIP: Record<Exclude<OpenLateKind, 'Cafe'>, string> = { Bar: 'Bars', Pub: 'Pubs', Restaurant: 'Restaurants', Nightclub: 'Nightclubs' };

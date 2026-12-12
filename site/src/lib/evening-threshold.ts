@@ -16,18 +16,19 @@
  *  applies the stricter entry bar. An evening is the part of a local day that starts at
  *  TONIGHT_FROM_HOUR (17:00) -- the same cut-off /today's Tonight bucket uses. */
 import { TONIGHT_FROM_HOUR, localDayNumber, localHourOf } from './local-day';
+import { siteThresholds } from './thresholds.mjs';
 
-export const EVENING_NIGHTS = 14;
+export const EVENING_NIGHTS = siteThresholds().evening.nights;
 /** Owner 2026-10-29 (was 10 in / 8 out): median 6 items per evening in, below 5 out. */
-export const EVENING_ENTER_ITEMS = 6;
-export const EVENING_EXIT_ITEMS = 5;
+export const EVENING_ENTER_ITEMS = siteThresholds().evening.enterItems;
+export const EVENING_EXIT_ITEMS = siteThresholds().evening.exitItems;
 /** Owner 2026-10-29: "Open late" counts as ONE group on an evening with at least this many places open late. Never as items. */
-export const EVENING_OPEN_LATE_MIN_PLACES = 3;
+export const EVENING_OPEN_LATE_MIN_PLACES = siteThresholds().evening.openLateMinPlaces;
 /** Owner 2026-11-15: groups have an exit bar too -- in at a median of 3, an indexable town stays at 2.5, out at 2 or lower. */
-export const EVENING_ENTER_GROUPS = 3;
-export const EVENING_EXIT_GROUPS = 2.5;
+export const EVENING_ENTER_GROUPS = siteThresholds().evening.enterGroups;
+export const EVENING_EXIT_GROUPS = siteThresholds().evening.exitGroups;
 /** From this local hour "tonight" is as good as over and the window starts tomorrow. */
-export const EVENING_LAST_START_HOUR = 23;
+export const EVENING_LAST_START_HOUR = siteThresholds().evening.lastStartHour;
 
 export type EveningLayerMode = 'threshold' | 'never';
 

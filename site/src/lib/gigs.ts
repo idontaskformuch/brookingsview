@@ -11,14 +11,15 @@ import type { EveningEntry } from './evening-items';
 import { isNearEntry } from './evening-page';
 import { IN_TOWN_THRESHOLD_MILES } from './ticketmaster';
 import type { SiteConfig } from './site-config';
+import { siteThresholds } from './thresholds.mjs';
 
 /** At least this many gigs in town + Around (owner 4 dec p4). */
-export const GIGS_MIN = 10;
+export const GIGS_MIN = siteThresholds().gigs.min;
 /** ...and at least this many in the town itself (owner 4 dec p4). */
-export const GIGS_MIN_IN_TOWN = 5;
+export const GIGS_MIN_IN_TOWN = siteThresholds().gigs.minInTown;
 /** Around reaches this far from the centre (straight-line miles, the row's own distanceMiles). */
-export const GIGS_AROUND_MILES = 15;
-export const GIGS_DAYS = 14;
+export const GIGS_AROUND_MILES = siteThresholds().gigs.aroundMiles;
+export const GIGS_DAYS = siteThresholds().gigs.days;
 /** Towns that may get the page (owner: Glasgow first; Broomfield on 5 dec p3, Brookings and Moreno Valley off). */
 export const GIGS_TOWNS = new Set(['glasgow', 'broomfield_co']);
 

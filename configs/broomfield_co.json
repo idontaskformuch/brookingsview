@@ -487,7 +487,6 @@
       "ticketmaster": {
         "enabled": true,
         "radius_miles": 20,
-        "marquee_size": 6,
         "_notes": "Marquee deck sentences follow-up: this sub-block didn't exist before (whats_on_intro.py's own weekly-paragraph feature was never extended to this town -- a separate, pre-existing gap, not fixed here). Added so ai_pipeline/event_deck_digest.py has what it needs to run here too, mirroring site-config.ts's own ticketmaster block exactly (same coordinates, this file's own top-level `coordinates` field)."
       }
     }

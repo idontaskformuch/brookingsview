@@ -25,6 +25,7 @@ import { venueTierFor, venueTierRank } from './venue-tiers';
 import type { TicketmasterFeedItem, TicketmasterEvent } from './ticketmaster';
 import type { ResolvableStory } from './images';
 import { WHATS_ON_ENDED_AFTER_MS as ENDED_AFTER_MS } from './constants';
+import { siteThresholds } from './thresholds.mjs';
 export { ENDED_AFTER_MS };
 
 /** Title alone collides -- confirmed live: "Goosebumps: The Musical" is a
@@ -110,7 +111,7 @@ export function rankTicketmasterEvents(items: TicketmasterFeedItem[], townId: st
  *  at 6 in the "Tour-Run Collapsing" follow-up (per that handoff's own
  *  instruction: run collapsing addresses the crowding directly, so the
  *  cutoff itself isn't the first thing to touch). */
-export const MARQUEE_SIZE = 6;
+export const MARQUEE_SIZE = siteThresholds().ticketmaster.marqueeSize;
 
 /** One Marquee slot -- either a standalone event (`members.length === 1`)
  *  or a collapsed run of the SAME real production at the SAME venue across

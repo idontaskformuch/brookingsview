@@ -22,15 +22,16 @@ import gbStrings from '../../../strings/gb/sports.json';
 import usStrings from '../../../strings/us/sports.json';
 import { SPORTS_RESULT_DAYS as RESULT_DAYS } from './constants';
 import { DAY_MS, WEEK_DAYS } from './units';
+import { siteThresholds } from './thresholds.mjs';
 export { RESULT_DAYS, WEEK_DAYS };
 
 export type HubStrings = typeof gbStrings.hub;
 export const hubStrings = (country: string): HubStrings => forCountry(country as CountryId, usStrings.hub, gbStrings.hub);
 
-export const MAX_RESULTS = 6;
-export const MAX_ROWS = 7;
-export const INDEX_WINDOW_DAYS = 60;
-export const INDEX_MIN_GAMES = 5;
+export const MAX_RESULTS = siteThresholds().sports.maxResults;
+export const MAX_ROWS = siteThresholds().sports.maxRows;
+export const INDEX_WINDOW_DAYS = siteThresholds().sports.indexWindowDays;
+export const INDEX_MIN_GAMES = siteThresholds().sports.indexMinGames;
 
 export interface HubTeam {
   id: string; name: string; group: 'town' | 'around'; sport: string; gender?: string;

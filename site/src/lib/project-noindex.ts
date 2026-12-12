@@ -17,11 +17,12 @@
  *  module that quietly assumes import.meta.env. Keep both copies of this
  *  rule in sync by hand -- scripts/verify_sitemap_noindex_disjoint.mjs
  *  catches drift between the page's own noindex and the sitemap. */
-export const MIN_INDEXABLE_PROJECT_UPDATES = 2;
+import { siteThresholds } from './thresholds.mjs';
+export const MIN_INDEXABLE_PROJECT_UPDATES = siteThresholds().projects.minUpdates;
 
 /** /city-hall/projects/ (the hub) is noindex while it lists fewer projects than this: a near-empty list answers nothing (SPEC Fas 13b
  *  punkt 2, owner 2026-11-16; Glasgow had 0, Broomfield 1, Brookings 2). Mirrored in astro.config.mjs; thin-pages-13b.test.ts. */
-export const MIN_INDEXABLE_PROJECTS_HUB = 3;
+export const MIN_INDEXABLE_PROJECTS_HUB = siteThresholds().projects.minHub;
 
 export function shouldNoindexProjectsHub(projectCount: number): boolean {
   return projectCount < MIN_INDEXABLE_PROJECTS_HUB;

@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { buildSync } from 'esbuild';
 import { chromium, type Browser } from 'playwright-core';
 import { currentPeriods, relabelPeriod, signWeather, signWeatherText, upcomingHours, hourLabel } from './weather-format';
+import { siteThresholds } from './thresholds.mjs';
+// The browser bundle gets the town's thresholds from Vite's define (astro.config.mjs); this esbuild bundle needs the same.
+const BROWSER_DEFINE = { __SITE_THRESHOLDS__: JSON.stringify(siteThresholds()) };
 
 // Pure helpers (shared by the build and the browser)
 const NOW = new Date('2026-10-28T18:30:00Z'); // 13:30 in Chicago
@@ -44,7 +47,7 @@ const browser = await launch();
 if (!browser && process.env.CI) throw new Error('CI: no Chromium available for live-weather.test.ts');
 
 describe.skipIf(!browser)('live weather in a real browser', { timeout: 30_000 }, () => {
-  const bundle = buildSync({
+  const bundle = buildSync({ define: BROWSER_DEFINE,
     entryPoints: [new URL('./live-weather.ts', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')],
     bundle: true, format: 'iife', globalName: 'LW', write: false,
   }).outputFiles[0].text;

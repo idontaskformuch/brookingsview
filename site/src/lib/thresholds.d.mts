@@ -1,0 +1,38 @@
+export interface Thresholds {
+  evening: { nights: number; enterItems: number; exitItems: number; openLateMinPlaces: number; enterGroups: number; exitGroups: number;
+    registerHorizonDays: number; jsonLdMax: number; highlights: number; weekendRowsPerGroup: number; lastStartHour: number };
+  radius: { inTownMiles: number; neighborhoodKm: number; nearbyMiles: number };
+  gigs: { aroundMiles: number; days: number; min: number; minInTown: number };
+  bigShows: { horizonDays: number };
+  sports: { signLookaheadDays: number; maxResults: number; maxRows: number; indexWindowDays: number; indexMinGames: number };
+  rail: { meetingDays: number; holidayDays: number };
+  ticketmaster: { horizonDays: number; marqueeSize: number; listJsonLdDays: number };
+  university: { lookaheadDays: number };
+  frontPage: { bigWithinDays: number; minEvents: number; secondaries: number; guides: number; weekendFromHour: number };
+  digest: { compact: number; nearbyPerDay: number; nearbyTowns: number };
+  openLate: { maxRows: number; minPerArea: number; maxPerArea: number; pageMinPlaces: number; afterMinutes: number };
+  openTonight: { perGroup: number; minPlaces: number; afterMinutes: number };
+  feed: { eventsPerWeek: number };
+  restrictions: { shown: number };
+  quickLinks: { max: number };
+  tonightCards: { soonCards: number; nightPairs: number };
+  today: { shows: number; later: number };
+  events: { dayStripMin: number };
+  help: { maxAgeDays: number; minEntries: number };
+  projects: { minUpdates: number; minHub: number };
+  month: { minModules: number };
+  thisWeek: { minItems: number; recentWeeksIndexed: number };
+  traffic: { roadMinRows: number };
+  tonight: { fromHour: number; happyHourFromHour: number; clubFromHour: number };
+  airQuality: { showFrom: number };
+  housing: { outlierPriceFloor: number; smallSample: number } | null;
+}
+type Tier = { [group: string]: { [key: string]: number } | string };
+export const GLOBAL_THRESHOLDS: Record<string, Record<string, number>>;
+export const COUNTRY_THRESHOLD_KEYS: Record<string, string[]>;
+export function resolveThresholds(country: Tier | undefined, city: Tier | undefined, housing: Thresholds['housing'], label?: string): Thresholds;
+export function housingFromTownConfig(townConfig: unknown): Thresholds['housing'];
+export function cityTier(townConfig: unknown): Tier;
+export function thresholdsFromConfigs(townConfig: unknown, countryProfile: unknown): Thresholds;
+export function thresholdsForTown(townId: string): Thresholds;
+export function siteThresholds(): Thresholds;

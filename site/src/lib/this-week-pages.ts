@@ -63,7 +63,7 @@ async function loadThisWeekPages(): Promise<ThisWeekProps[]> {
   }
   const current = currentWeekInfo(siteConfig.timezone);
   weekInfos.set(current.slug, current); // "week ahead" -- real data, narrative may not exist yet
-  const recentSlugs = recentWeekSlugs(weekInfos.keys(), siteConfig.recentWeeksIndexed, current.slug);
+  const recentSlugs = recentWeekSlugs(weekInfos.keys(), undefined, current.slug);
   // Same count the sitemap filter uses (lib/week-count.mjs), so a week's noindex and its sitemap entry cannot disagree.
   const weekCounts = countWeekItems({
     stories: [...eventStories, ...meetingStories], artsEvents, projectUpdates,

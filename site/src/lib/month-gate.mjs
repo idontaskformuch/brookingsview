@@ -17,13 +17,12 @@
 import { localDateParts } from './event-dedup.mjs';
 import { meetingDayParts } from './meeting-day.mjs';
 import { buildNow } from './build-clock.mjs';
+import { siteThresholds } from './thresholds.mjs';
 
 /** First month with a page, per town. A town without an entry has no /month/ pages (Fas 4 turns this into a config flag). */
 export const MONTH_IN_REVIEW_START = {
   moreno_valley_ca: { year: 2026, month: 8 },
 };
-
-export const MIN_MODULES_FOR_INDEX = 4;
 
 /** Rows in the month a module needs before it counts toward MIN_MODULES_FOR_INDEX (owner 2026-11-17). */
 export const MONTH_GATE_MINIMUMS = {
@@ -138,7 +137,7 @@ export function monthGate(data, year, month, timezone, meetingsHaveTime) {
     modules[kind] = { status, gateCount: gateCount(kind, monthRows) };
   }
   const cleared = clearedModuleCount(modules);
-  return { modules, cleared, indexable: cleared >= MIN_MODULES_FOR_INDEX };
+  return { modules, cleared, indexable: cleared >= siteThresholds().month.minModules }; // read here, not at import: plain Node loads this file
 }
 
 /** Every month from MONTH_IN_REVIEW_START up to (not including) the town's current local month, oldest first. */

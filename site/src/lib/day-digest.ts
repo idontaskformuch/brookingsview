@@ -6,10 +6,11 @@ import { CATEGORY_LABEL } from './category-label';
 import type { EventRowData } from './event-row';
 import type { Category } from './ui/ui-helpers';
 import { DIGEST_MAX_CATEGORIES as MAX_DIGEST_CATEGORIES } from './constants';
+import { siteThresholds } from './thresholds.mjs';
 export { MAX_DIGEST_CATEGORIES };
 
 /** Compact rows under the featured card before the rest folds behind "N more" (principle 4: about five alike in a row). */
-export const MAX_COMPACT = 5;
+export const MAX_COMPACT = siteThresholds().digest.compact;
 
 type DigestRow = Pick<EventRowData, 'category' | 'extra'>;
 
@@ -37,9 +38,9 @@ export function eventDigest(rows: DigestRow[], nearby = 0): string {
 }
 
 /** Rows in a day's Nearby block (owner 2026-11-26 (9)): "Nearby i ett eget avgränsat block sist, max 3 per dag". */
-export const NEARBY_PER_DAY = 3;
+export const NEARBY_PER_DAY = siteThresholds().digest.nearbyPerDay;
 /** Towns named in the block's heading before "…". */
-export const NEARBY_HEADING_TOWNS = 3;
+export const NEARBY_HEADING_TOWNS = siteThresholds().digest.nearbyTowns;
 
 /** The day's Nearby block: own events in other towns before ticket listings (each in time order), the first NEARBY_PER_DAY shown; the
  *  rest split into own events (a fold on the page: they are not on What's On) and ticket listings (counted; "More nearby shows →" goes

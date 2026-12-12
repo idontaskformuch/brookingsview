@@ -1,8 +1,9 @@
 /** Audit Fas 7a: the /month/ index gate (lib/month-gate.mjs). Every row below is a real row from the live DB (read 2026-11-17),
  *  id in the comment; only the fields the gate and classifier read are kept. */
+import { siteThresholds } from './thresholds.mjs';
 import { describe, expect, it } from 'vitest';
 import {
-  MONTH_GATE_MINIMUMS, MIN_MODULES_FOR_INDEX, localMonthOf, rowsInMonth, gateCount, floorStatus, moduleClears,
+  MONTH_GATE_MINIMUMS, localMonthOf, rowsInMonth, gateCount, floorStatus, moduleClears,
   clearedModuleCount, clearedModuleKinds, monthGate, monthsFromStart, monthQueryWindow,
 } from './month-gate.mjs';
 import { trafficModuleFromRows, type MonthContext } from './month-in-review';
@@ -125,7 +126,7 @@ describe('month gate: the whole verdict', () => {
   it('owner minimums are the ones in force', () => {
     // jobs (20) left with Adzuna, owner 4 dec (1).
     expect(MONTH_GATE_MINIMUMS).toEqual({ decisions: 5, projects: 2, sales: 15, events: 10, traffic: 10 });
-    expect(MIN_MODULES_FOR_INDEX).toBe(4);
+    expect(siteThresholds().month.minModules).toBe(4);
   });
 
   it('monthGate and clearedModuleCount agree; fewer than four cleared modules stay noindex', () => {

@@ -23,6 +23,7 @@ import brookingsGeometry from '../data/town-boundaries/brookings_sd.json';
 import morenoValleyGeometry from '../data/town-boundaries/moreno_valley_ca.json';
 import broomfieldGeometry from '../data/town-boundaries/broomfield_co.json';
 import { EARTH_RADIUS_MILES } from './units';
+import { siteThresholds } from './thresholds.mjs';
 
 export interface BoundaryGeometry {
   type: 'Polygon' | 'MultiPolygon';
@@ -151,7 +152,7 @@ export function distanceToBoundaryMiles(lat: number, lon: number, geometry: Boun
  *  excludes anything: every event source is itself a town-scoped or
  *  immediately-adjacent calendar (see the venue-name-dropping precedent
  *  already accepted for other ICS sources). */
-export const NEARBY_RADIUS_MILES = 25;
+export const NEARBY_RADIUS_MILES = siteThresholds().radius.nearbyMiles;
 
 /** 'outside': known to be beyond the nearby radius (a Ticketmaster venue in Denver for Broomfield): left out of the town's lists, never
  *  folded in as 'unknown' is (lib/events.ts ticketmasterLocality, owner 2026-11-26). */

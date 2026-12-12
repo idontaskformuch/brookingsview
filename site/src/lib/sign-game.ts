@@ -10,6 +10,7 @@
  *  "Days" are calendar days in the town's timezone, never 24-hour blocks and never
  *  the build machine's zone. Pure, so it is tested with a fake clock. */
 import { localDayNumber } from './local-day';
+import { siteThresholds } from './thresholds.mjs';
 
 export interface SignGame {
   sport: string;
@@ -18,7 +19,7 @@ export interface SignGame {
   starts_at: string | null;
 }
 
-export const SIGN_LOOKAHEAD_DAYS = 7;
+export const SIGN_LOOKAHEAD_DAYS = siteThresholds().sports.signLookaheadDays;
 
 const SPORT_LABEL: Record<string, string> = {
   football: 'football',
