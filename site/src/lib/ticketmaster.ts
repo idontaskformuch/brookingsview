@@ -810,7 +810,7 @@ export const VENUE_POSTCODE_MAX_RADIUS_FACTOR = 1.5;
  *  same with Ticketmaster's own venue coordinates (backlog). */
 export function dropMisplacedVenues(
   items: TicketmasterFeedItem[],
-  centre: { latitude: number; longitude: number },
+  center: { latitude: number; longitude: number },
   queryRadiusMiles: number,
   cache?: Record<string, PostcodeAuthority>,
 ): TicketmasterFeedItem[] {
@@ -822,7 +822,7 @@ export function dropMisplacedVenues(
     const pc = normalizePostcode(e.venuePostalCode);
     const hit = cachedPostcode(pc, cache);
     if (!pc || hit?.lat == null || hit.lon == null) return true;
-    const miles = haversineMiles(centre.latitude, centre.longitude, hit.lat, hit.lon);
+    const miles = haversineMiles(center.latitude, center.longitude, hit.lat, hit.lon);
     if (miles <= limit) return true;
     const key = `${e.venueId ?? e.venueName}|${pc}`;
     const d = dropped.get(key) ?? { venue: e.venueName ?? 'unnamed venue', postcode: pc, authority: hit.name, miles, events: 0 };
@@ -831,7 +831,7 @@ export function dropMisplacedVenues(
     return false;
   });
   for (const d of dropped.values()) {
-    console.warn(`::warning::[ticketmaster] dropped ${d.events} event(s) at ${d.venue} (${d.postcode}${d.authority ? `, ${d.authority}` : ''}): ${Math.round(d.miles)} mi from the centre, more than ${VENUE_POSTCODE_MAX_RADIUS_FACTOR} x the ${queryRadiusMiles} mi query radius (postcode centroid; Ticketmaster's own venue geo puts it inside the radius).`);
+    console.warn(`::warning::[ticketmaster] dropped ${d.events} event(s) at ${d.venue} (${d.postcode}${d.authority ? `, ${d.authority}` : ''}): ${Math.round(d.miles)} mi from the center, more than ${VENUE_POSTCODE_MAX_RADIUS_FACTOR} x the ${queryRadiusMiles} mi query radius (postcode centroid; Ticketmaster's own venue geo puts it inside the radius).`);
   }
   return kept;
 }

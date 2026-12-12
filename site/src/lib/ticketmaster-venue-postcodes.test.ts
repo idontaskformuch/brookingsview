@@ -83,7 +83,7 @@ describe('UK venue postcode sanity filter (owner 2026-12-12)', () => {
     serve([higginsonPark()]);
     expect(await getTicketmasterEventsForTown(glasgow, { includeSports: true })).toEqual([]);
     const line = warn.mock.calls.map((c) => String(c[0])).find((l) => l.includes('Higginson Park'));
-    expect(line).toMatch(/::warning::\[ticketmaster\] dropped 1 event\(s\) at Higginson Park \(SL7 2AE, Buckinghamshire\): 3\d\d mi from the centre, more than 1\.5 x the 15 mi query radius/);
+    expect(line).toMatch(/::warning::\[ticketmaster\] dropped 1 event\(s\) at Higginson Park \(SL7 2AE, Buckinghamshire\): 3\d\d mi from the center, more than 1\.5 x the 15 mi query radius/);
     warn.mockRestore();
   });
 
