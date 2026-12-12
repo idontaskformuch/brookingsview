@@ -4,8 +4,9 @@ venue sanity filter (site/src/lib/ticketmaster.ts dropMisplacedVenues(), owner 2
 Looks up the postcodes NOT already in the cache at postcodes.io's bulk endpoint (POST /postcodes, at most 100 per request, through
 PoliteFetcher: ViewMediaBot UA, robots.txt, ledger) and keeps, per postcode, the local authority (result.codes.admin_district = GSS
 code, result.admin_district = name) and the centroid (result.latitude/longitude). A postcode postcodes.io does not know (terminated
-or mistyped) is cached as gss null with the day it was checked, so it is not asked again on every run; --recheck-unknown asks those
-again. A cached postcode with an authority but no centroid (cached before the centroid was kept) is asked again once.
+or mistyped) is cached as gss null with the day it was checked, so it is not asked again on every run; it is asked again once that
+day is more than 90 days back (RECHECK_UNKNOWN_DAYS), and --recheck-unknown asks every miss now. Every postcode is normalised ('G51
+1QH': upper case, one space between outward and inward code) before any read or write (owner 2026-12-12). A cached postcode with an authority but no centroid (cached before the centroid was kept) is asked again once.
 
 Where the postcodes come from: every UK town's places rows (read-only), --postcode values, and --from-file (one postcode per line:
 the Ticketmaster venue postcodes a build found missing from the cache, POSTCODES_WANTED_FILE in site/src/lib/ticketmaster.ts).
@@ -42,6 +43,7 @@ REPO = Path(__file__).resolve().parent.parent
 CACHE = REPO / "site" / "src" / "data" / "postcodes" / "authorities.json"
 BULK_URL = "https://api.postcodes.io/postcodes"
 BATCH = 100
+RECHECK_UNKNOWN_DAYS = 90  # owner 2026-12-12: a postcodes.io miss (gss NULL) is asked again after 90 days
 UK_POSTCODE = re.compile(r"\b([A-Z]{1,2}\d[A-Z\d]?)\s*(\d[A-Z]{2})\b")
 SOURCE_NOTE = ("postcodes.io bulk lookup (codes.admin_district, latitude, longitude). Contains OS data (c) Crown copyright and "
                "database right; Royal Mail data (c) Royal Mail copyright and database right; source: Office for National Statistics. "
@@ -80,23 +82,45 @@ def file_postcodes(path: Path | None) -> set[str]:
     return {pc for pc in (normalize(line) for line in path.read_text(encoding="utf-8").splitlines()) if pc}
 
 
+def normalized_entries(entries: dict[str, dict]) -> dict[str, dict]:
+    """Every cache key in the one form ('G51 1QH'); a key that holds no UK postcode is dropped (owner 2026-12-12: normalise before
+    every read and write)."""
+    out = {}
+    for key, v in entries.items():
+        pc = normalize(key)
+        if pc:
+            out[pc] = v
+    return out
+
+
 def load_cache(path: Path = CACHE) -> dict:
     if path.exists():
-        return json.loads(path.read_text(encoding="utf-8"))
+        cache = json.loads(path.read_text(encoding="utf-8"))
+        cache["postcodes"] = normalized_entries(cache.get("postcodes") or {})
+        return cache
     return {"_source": SOURCE_NOTE, "postcodes": {}}
 
 
-def to_lookup(wanted: set[str], cache: dict, recheck_unknown: bool = False) -> list[str]:
+def unknown_is_stale(checked: str | None, today: date, days: int = RECHECK_UNKNOWN_DAYS) -> bool:
+    """A postcodes.io miss is asked again once it is older than `days` (owner 2026-12-12: 90): a new-build postcode may have been
+    added to the ONS data since. No date at all counts as stale."""
+    if not checked:
+        return True
+    return (today - date.fromisoformat(checked)).days > days
+
+
+def to_lookup(wanted: set[str], cache: dict, recheck_unknown: bool = False, today: date | None = None) -> list[str]:
     have = cache["postcodes"]
+    today = today or date.today()
 
     def needed(pc: str) -> bool:
         hit = have.get(pc)
         if hit is None:
             return True
         if hit.get("gss") is None:
-            return recheck_unknown
+            return recheck_unknown or unknown_is_stale(hit.get("checked"), today)
         return hit.get("lat") is None  # cached before the centroid was kept
-    return sorted(pc for pc in wanted if needed(pc))
+    return sorted(pc for pc in {normalize(w) for w in wanted} - {None} if needed(pc))
 
 
 def parse_bulk(body: bytes, today: str) -> dict[str, dict]:
@@ -107,7 +131,9 @@ def parse_bulk(body: bytes, today: str) -> dict[str, dict]:
     out = {}
     for row in data.get("result") or []:
         res = row.get("result")
-        query = normalize(row.get("query")) or row.get("query")
+        query = normalize(row.get("query"))
+        if not query:  # never store a key that is not a postcode
+            continue
         if res:
             out[query] = {"gss": (res.get("codes") or {}).get("admin_district"), "name": res.get("admin_district"),
                           "lat": res.get("latitude"), "lon": res.get("longitude"), "checked": today}
@@ -132,7 +158,7 @@ def lookup(postcodes: list[str], fetcher, today: str) -> dict[str, dict]:
 
 def write_cache(cache: dict, path: Path = CACHE) -> None:
     cache["_source"] = SOURCE_NOTE
-    cache["postcodes"] = dict(sorted(cache["postcodes"].items()))
+    cache["postcodes"] = dict(sorted(normalized_entries(cache["postcodes"]).items()))
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(cache, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
@@ -145,8 +171,8 @@ def _num(v) -> float | None:
 
 def db_rows(cur) -> dict[str, dict]:
     cur.execute("select postcode, gss, name, lat, lon, checked from postcode_lookups")
-    return {pc: {"gss": gss, "name": name, "lat": _num(lat), "lon": _num(lon), "checked": checked.isoformat()}
-            for pc, gss, name, lat, lon, checked in cur.fetchall()}
+    return normalized_entries({pc: {"gss": gss, "name": name, "lat": _num(lat), "lon": _num(lon), "checked": checked.isoformat()}
+                               for pc, gss, name, lat, lon, checked in cur.fetchall()})
 
 
 UPSERT = """
@@ -157,7 +183,7 @@ on conflict (postcode) do update set gss = excluded.gss, name = excluded.name, l
 
 
 def db_upsert(cur, found: dict[str, dict]) -> None:
-    for pc, v in sorted(found.items()):
+    for pc, v in sorted(normalized_entries(found).items()):
         cur.execute(UPSERT, (pc, v["gss"], v["name"], v["lat"], v["lon"], v["checked"]))
 
 

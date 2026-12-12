@@ -40,6 +40,9 @@ afterEach(() => { vi.unstubAllEnvs(); });
 describe('reportUncachedVenuePostcodes', () => {
   it('the committed cache holds SL7 2AE with its centroid, so nothing is reported', () => {
     expect(cachedPostcode('SL7 2AE')).toMatchObject({ gss: 'E06000060', name: 'Buckinghamshire', lat: 51.567742, lon: -0.776946 });
+    // normalised before every read (owner 2026-12-12): case and spacing do not matter
+    expect(cachedPostcode('sl72ae')).toBe(cachedPostcode('SL7 2AE'));
+    expect(cachedPostcode('SL7  2AE')).toBe(cachedPostcode('SL7 2AE'));
     expect(reportUncachedVenuePostcodes([normalizeTicketmasterEvent(higginsonPark())])).toEqual([]);
   });
 

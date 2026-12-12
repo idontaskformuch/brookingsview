@@ -2,6 +2,7 @@
 postcodes.io bulk answer fetched 2026-12-12 through PoliteFetcher: G51 1QH (glasgow/glasgow-sw-foodbank-ibrox, Glasgow City) and
 G4 0RB (a glasgow places row postcodes.io does not know, result null)."""
 import json
+from datetime import date
 from pathlib import Path
 
 from scripts import refresh_postcode_authorities as r
@@ -22,9 +23,37 @@ def test_parse_bulk_takes_admin_district_gss_and_caches_unknown_as_null():
 
 
 def test_only_uncached_postcodes_are_looked_up():
-    cache = {"postcodes": {"G51 1QH": {"gss": "S12000049", "lat": 55.849929}, "G4 0RB": {"gss": None}}}
-    assert r.to_lookup({"G51 1QH", "G4 0RB", "G1 3AH"}, cache) == ["G1 3AH"]
-    assert r.to_lookup({"G51 1QH", "G4 0RB"}, cache, recheck_unknown=True) == ["G4 0RB"]
+    cache = {"postcodes": {"G51 1QH": {"gss": "S12000049", "lat": 55.849929}, "G4 0RB": {"gss": None, "checked": "2026-12-12"}}}
+    today = date(2026, 12, 12)
+    assert r.to_lookup({"G51 1QH", "G4 0RB", "G1 3AH"}, cache, today=today) == ["G1 3AH"]
+    assert r.to_lookup({"G51 1QH", "G4 0RB"}, cache, recheck_unknown=True, today=today) == ["G4 0RB"]
+
+
+def test_a_postcodes_io_miss_is_asked_again_only_after_90_days():
+    # G4 0RB: the real glasgow places postcode postcodes.io did not know on 2026-12-12 (cached gss null, checked that day)
+    cache = {"postcodes": {"G4 0RB": {"gss": None, "name": None, "lat": None, "lon": None, "checked": "2026-12-12"}}}
+    assert r.to_lookup({"G4 0RB"}, cache, today=date(2027, 3, 12)) == []          # 90 days: not yet
+    assert r.to_lookup({"G4 0RB"}, cache, today=date(2027, 3, 13)) == ["G4 0RB"]  # 91 days: asked again
+
+
+def test_postcodes_are_normalised_before_every_read_and_write(tmp_path):
+    # G51 1QH (glasgow/glasgow-sw-foodbank-ibrox) written in the forms a source or a hand edit could give it
+    p = tmp_path / "authorities.json"
+    p.write_text(json.dumps({"postcodes": {"g511qh": {"gss": "S12000049", "lat": 55.849929}, "not a postcode": {"gss": None}}}),
+                 encoding="utf-8")
+    cache = r.load_cache(p)
+    assert list(cache["postcodes"]) == ["G51 1QH"]
+    assert r.to_lookup({"g51  1qh", "G511QH"}, cache, today=date(2026, 12, 12)) == []
+    executed = []
+
+    class Cur:
+        def execute(self, sql, params=None):
+            executed.append(params)
+    r.db_upsert(Cur(), {"g511qh": {"gss": "S12000049", "name": "Glasgow City", "lat": 55.849929, "lon": -4.300626,
+                                   "checked": "2026-12-12"}})
+    assert [e[0] for e in executed] == ["G51 1QH"]
+    r.write_cache({"postcodes": {"g4  0rb": {"gss": None}}}, p)
+    assert list(json.loads(p.read_text(encoding="utf-8"))["postcodes"]) == ["G4 0RB"]
 
 
 def test_lookup_posts_batches_of_at_most_100_through_the_fetcher():

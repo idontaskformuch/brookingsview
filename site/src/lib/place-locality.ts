@@ -46,12 +46,13 @@ const POSTCODES = (postcodeCache as { postcodes: Record<string, PostcodeAuthorit
 /** The cache entry for a postcode as it stands, unknown-to-postcodes.io entries included; undefined when it was never looked up.
  *  In CI the cache file is the committed seed merged with the postcode_lookups table (scripts/refresh_postcode_authorities.py). */
 export function cachedPostcode(postcode: string | null, cache: Record<string, PostcodeAuthority> = POSTCODES): PostcodeAuthority | undefined {
-  return postcode ? cache[postcode] : undefined;
+  const key = normalizePostcode(postcode);  // owner 2026-12-12: normalise before every read ('g511qh' -> 'G51 1QH')
+  return key ? cache[key] : undefined;
 }
 
 /** The cached local authority of a UK postcode; null when it is not cached or postcodes.io did not know it. */
 export function postcodeAuthority(postcode: string | null, cache: Record<string, PostcodeAuthority> = POSTCODES): PostcodeAuthority | null {
-  const hit = postcode ? cache[postcode] : undefined;
+  const hit = cachedPostcode(postcode, cache);
   return hit && hit.gss ? hit : null;
 }
 
