@@ -52,13 +52,13 @@ run_verify() {  # sets $failed to the red checks of this round ("" when green; "
 }
 
 # shellcheck disable=SC2086
-if ! { : > "$TM_HORIZON_FILE"; pin_clock; $build; }; then log_outcome build-failed; exit 1; fi
+if ! { pin_clock; : > "$TM_HORIZON_FILE"; $build; }; then log_outcome build-failed; exit 1; fi
 if run_verify; then log_outcome green; exit 0; fi
 
 first_red="$failed"
 echo "::warning title=verify red, rebuilding once::$town: a build check was red ($failed); building again and re-running the checks once"
 # shellcheck disable=SC2086
-if ! { : > "$TM_HORIZON_FILE"; pin_clock; $build; }; then log_outcome build-failed-on-rebuild; exit 1; fi
+if ! { pin_clock; : > "$TM_HORIZON_FILE"; $build; }; then log_outcome build-failed-on-rebuild; exit 1; fi
 if run_verify; then
   echo "::warning title=verify green after rebuild::$town: red on the first build, green on the second (counted as a flake)"
   log_outcome green-after-rebuild
