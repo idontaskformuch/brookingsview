@@ -86,7 +86,7 @@ describe('Veterans Day meta (owner wording 2026-11-04)', () => {
   it('description is at most META_DESCRIPTION_MAX characters and keeps the police detail', () => {
     expect(meta).toEqual(VETERANS_DAY_META);
     expect(meta.description.length).toBeLessThanOrEqual(META_DESCRIPTION_MAX);
-    expect(meta.description).toContain('Police run 24/7 but front desk is unstaffed.');
+    expect(meta.description).toContain('Police run 24/7 but the front desk is closed.');
     expect(meta.description).toContain('Trash, RTD and rec hours unconfirmed.');
   });
 });

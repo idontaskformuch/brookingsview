@@ -45,7 +45,7 @@ const expected = expectedMeetings(todayUtc, 60)
 const fmtDay = (t: number) => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' }).format(new Date(t));
 ---
 <BaseLayout title={pageMeta.title} wide
-  description="When the Brookings City Council meets, how to read the agenda, watch live, and speak at a meeting or comment in writing, with links to the city's own pages."
+  description="When the Brookings City Council meets, how to read the agenda, watch live and speak at a meeting or comment in writing, with links to the city's own pages."
   >
   <header class="lede">
     <h1>{pageMeta.h1}</h1>

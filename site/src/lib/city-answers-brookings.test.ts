@@ -26,11 +26,14 @@ describe('K1: Brookings trash guide, same content before and after the move', ()
     expect(now.text).toBe(FIXTURE.text);
     expect(now.hrefs).toEqual(FIXTURE.hrefs);
   });
-  it('the description is the one of the page as it was served 2026-11-19; the title is the owner\'s new one (order 2026-11-26 (12))', () => {
+  it('the description is the 19 Nov one cut to the 155 cap; the title is the owner\'s new one (order 2026-11-26 (12))', () => {
     // The fixture's title is the old live one, "Trash & Recycling Guide | Brookings View": the owner changed it (town first, no suffix).
     expect(FIXTURE.title).toBe('Trash &amp; Recycling Guide | Brookings View');
     expect(PAGE.title).toBe('Brookings Trash & Recycling: Pickup Days & Rules');
-    expect(PAGE.description).toBe(FIXTURE.description);
+    // Owner 12 Dec 2026: one meta description cap (155), no exceptions. The 19 Nov text was 156 characters; the only change is the
+    // comma before "and what to do" (owner-approved wording).
+    expect(PAGE.description).toBe(FIXTURE.description.replace('holiday changes, and', 'holiday changes and'));
+    expect((PAGE.description ?? '').length).toBeLessThanOrEqual(155);
   });
 });
 
