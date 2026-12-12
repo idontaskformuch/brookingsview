@@ -3748,24 +3748,27 @@ export async function getSandboxSourceUrlSlugs(): Promise<string[]> {
  *  the id is already the stable suffix of every meeting slug ("meeting-123"
  *  or the dated "meeting-2026-08-27-123") -- same established pattern this
  *  codebase already uses for alert stories (see getUpcomingAlerts()'s own
- *  `s.slug = 'alert-' || e.id` join). Returns null (not an error) whenever
- *  this meeting was never threaded onto a project -- the common case. */
-export async function getProjectForMeetingId(meetingId: number): Promise<{ slug: string; title: string } | null> {
-  const hit = (await projectByMeeting()).get(Number(meetingId));
-  return hit ? { ...hit } : null;
+ *  `s.slug = 'alert-' || e.id` join). Returns [] (not an error) whenever
+ *  this meeting was never threaded onto a project -- the common case.
+ *  Every linked project (owner 13 Dec 2026), each once, in the order it was first linked to the meeting (its lowest
+ *  project_updates id); lib/thread-projects.ts shows at most three. */
+export async function getProjectsForMeetingId(meetingId: number): Promise<{ slug: string; title: string }[]> {
+  return structuredClone((await projectsByMeeting()).get(Number(meetingId)) ?? []);
 }
 
-/** One read per build (A6 1b): meeting id -> its project. A meeting on two projects (two Moreno meetings, 12 Dec 2026) gets the
- *  project of its earliest project_updates row. */
-const projectByMeeting = perBuild(async () => {
+/** One read per build (A6 1b): meeting id -> its projects, first-linked first. Moreno meetings 2192 and 13784 are on three each
+ *  (13 Dec 2026). */
+const projectsByMeeting = perBuild(async () => {
   const rows = (await sql`
-    SELECT DISTINCT ON (u.meeting_id) u.meeting_id, p.slug, p.title
+    SELECT u.meeting_id, p.slug, p.title, MIN(u.id) AS first_link
       FROM project_updates u
       JOIN projects p ON p.id = u.project_id
      WHERE p.town_id = ${TOWN_ID} AND u.meeting_id IS NOT NULL
-     ORDER BY u.meeting_id, u.id
+     GROUP BY u.meeting_id, p.id, p.slug, p.title
+     ORDER BY u.meeting_id, first_link
   `) as { meeting_id: number; slug: string; title: string }[];
-  return new Map(rows.map((r) => [Number(r.meeting_id), { slug: r.slug, title: r.title }]));
+  const byMeeting = groupBy(rows, (r) => Number(r.meeting_id));
+  return new Map([...byMeeting].map(([k, list]) => [k, list.map((r) => ({ slug: r.slug, title: r.title }))]));
 });
 
 /** Phase 7 ("Decisions"): one row per substantive agenda item that carries
@@ -3801,7 +3804,7 @@ const decisionsByMeeting = perBuild(async () => {
 /** Month in Review: every decision whose MEETING falls in [start, end) --
  *  meeting_decisions has no date column of its own, only meeting_id, so
  *  this joins meetings for meeting_date exactly like
- *  getProjectForMeetingId() does. NOTE: meeting_decisions is populated
+ *  getProjectsForMeetingId() does. NOTE: meeting_decisions is populated
  *  only by the Legistar pipeline (ai_pipeline/meeting_decisions_legistar.py)
  *  -- for a town whose city council runs on a different system (Moreno
  *  Valley's eSCRIBE), this naturally returns rows only for any Legistar-

@@ -9,11 +9,12 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Byline from '../../components/Byline.astro';
 import {
   getAllStories, getRelatedStories, formatOccursAt, showsSeriesKicker, formatDate, formatTime, formatMeetingDate, formatDateTime, seriesClockText, titleTagForStory, CATEGORY_LABELS, CATEGORY_HREFS,
-  getFacilities, buildVenueIndex, resolveVenue, getProjectForMeetingId,
+  getFacilities, buildVenueIndex, resolveVenue, getProjectsForMeetingId,
   isSandboxUrl, getUpcomingStories, getAllWeeklyStories, getUpcomingArtsEvents, getMeetingDecisions, getProjectForMatterId,
 } from '../../lib/db';
 import type { Story, Facility } from '../../lib/db';
 import { storyFacts } from '../../lib/story-facts';
+import { threadBanner } from '../../lib/thread-projects';
 import { recentWeekSlugs, currentWeekInfo, weekInfoForInstant } from '../../lib/this-week';
 import {
   partitionDecisions, splitOnAgenda, voteTallyText, motionLabel, consentNote, outcomeLabel,
@@ -114,18 +115,17 @@ const priceAge = isEvent ? eventPriceAgeLine(story) : null;
 // alert stories (see db.ts's own getUpcomingAlerts() 'alert-' || e.id
 // join), not a new convention introduced here.
 const meetingIdMatch = story.source_type === 'meeting' ? story.slug.match(/-(\d+)$/) : null;
-const threadProject = meetingIdMatch
-  ? await getProjectForMeetingId(Number(meetingIdMatch[1]))
-  : null;
+// Every project the meeting is on, first-linked first, at most three (owner 13 Dec 2026, lib/thread-projects.ts).
+const threadProjects = threadBanner(meetingIdMatch ? await getProjectsForMeetingId(Number(meetingIdMatch[1])) : []);
 // Phase 7, "Decisions" (2026-10-14, Brookings/Legistar first): per-ärende
 // "On the agenda" (no official result yet) / "Decided" (outcome + votes)
 // split -- see lib/meeting-decisions.ts and ai_pipeline/
 // meeting_decisions_legistar.py's module docstring for how outcome/votes/
 // consent-agenda grouping are derived and verified. Linked to a project via
-// MatterId (strict match, never fuzzy) INDEPENDENT of threadProject above --
+// MatterId (strict match, never fuzzy) INDEPENDENT of threadProjects above --
 // Legistar-sourced project_updates rows always have meeting_id = NULL (see
 // ai_pipeline/project_updates_legistar.py's own upsert comment), so
-// threadProject never actually resolves for a Brookings meeting; matter_id
+// threadProjects never actually resolves for a Brookings meeting; matter_id
 // is the real, working link for this source.
 const meetingDecisionRows = isMeeting && meetingIdMatch
   ? await getMeetingDecisions(Number(meetingIdMatch[1]))
@@ -481,9 +481,9 @@ const metaDescriptionText = displayBody.trim() || factsDescription(story, {
     )}
     {heroImage && <ImageAttribution image={heroImage} />}
 
-    {threadProject && (
+    {threadProjects && (
       <p class="thread-banner">
-        Part of an ongoing story: <a href={`/city-hall/projects/${threadProject.slug}/`}>{threadProject.title}</a>
+        {threadProjects.lead} {threadProjects.projects.map((p, i) => <>{i > 0 && ' · '}<a href={p.href}>{p.title}</a></>)}
       </p>
     )}
 
