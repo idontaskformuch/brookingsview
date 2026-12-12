@@ -75,6 +75,11 @@ describe('applyHoursLinkOnly', () => {
     const src = readFileSync(fileURLToPath(new URL('./db.ts', import.meta.url)), 'utf-8');
     const body = (fn: string) => src.slice(src.indexOf(`export async function ${fn}(`)).split('\n}\n')[0];
     for (const fn of ['getFacilities', 'getFacilityBySlug']) expect(body(fn), fn).toContain('applyHoursLinkOnly(TOWN_ID');
-    for (const fn of ['getAllPlaceHoursForTown', 'getPlaceHours']) expect(body(fn), fn).toContain('hoursLinkOnlySlugs(TOWN_ID)');
+    // getPlaceHours reads its per-build loader hoursByPlace (A6 1b): the filter must be in that query.
+    const loader = (name: string) => src.slice(src.indexOf(`const ${name} = perBuild(`)).split('\n});\n')[0];
+    expect(body('getPlaceHours'), 'getPlaceHours').toContain('hoursByPlace()');
+    for (const [fn, sqlText] of [['getAllPlaceHoursForTown', body('getAllPlaceHoursForTown')], ['hoursByPlace', loader('hoursByPlace')]]) {
+      expect(sqlText, fn).toContain('hoursLinkOnlySlugs(TOWN_ID)');
+    }
   });
 });

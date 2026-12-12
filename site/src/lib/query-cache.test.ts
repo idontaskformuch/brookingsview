@@ -99,3 +99,14 @@ describe('lib/db.ts uses it', () => {
     expect(src.match(/neon\(/g)).toHaveLength(1);
   });
 });
+
+describe('lib/db.ts reads stay cacheable (A6 1b, 12 Dec 2026)', () => {
+  // A read whose text names a writing keyword, even in an SQL comment ("-- the first update that names it"), is sent every time
+  // AND empties the cache: a draft of 1b did that and Brookings went from 984 to 1561 requests with identical pages.
+  it('every sql`SELECT/WITH ...` in lib/db.ts is a cacheable read', () => {
+    const src = readFileSync(new URL('./db.ts', import.meta.url), 'utf8');
+    const reads = [...src.matchAll(/sql`([^`]*)`/g)].map((m) => m[1]).filter((t) => /^\s*(?:--[^\n]*\n\s*)*\(?\s*(?:SELECT|WITH)\b/i.test(t));
+    expect(reads.length).toBeGreaterThan(80);
+    expect(reads.filter((t) => !isCacheableRead(t)).map((t) => t.trim().slice(0, 120))).toEqual([]);
+  });
+});

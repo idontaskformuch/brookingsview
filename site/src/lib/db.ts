@@ -77,6 +77,34 @@ if (import.meta.env.PROD && !process.env.VITEST && typeof process !== 'undefined
   });
 }
 
+/** Per-build prefetch (A6 1b, owner 12 Dec 2026): a lookup that every page of one kind makes with its own key (decisions per
+ *  meeting, project per matter, related stories, hours per place) reads all rows of that kind once and each page takes its share
+ *  from memory. Same rule as the read cache: kept for the build only in a production build; under astro dev and vitest every call
+ *  reads again. A failed load is not kept. Callers copy what they hand out, so no page can change another page's rows. */
+const PER_BUILD = import.meta.env.PROD && !process.env.VITEST;
+function perBuild<T>(load: () => Promise<T>): () => Promise<T> {
+  let kept: Promise<T> | null = null;
+  return () => {
+    if (!PER_BUILD) return load();
+    if (!kept) {
+      const p = load();
+      kept = p;
+      p.catch(() => { if (kept === p) kept = null; });
+    }
+    return kept;
+  };
+}
+
+function groupBy<R, K>(rows: R[], key: (r: R) => K): Map<K, R[]> {
+  const out = new Map<K, R[]>();
+  for (const r of rows) {
+    const k = key(r);
+    const list = out.get(k);
+    if (list) list.push(r); else out.set(k, [r]);
+  }
+  return out;
+}
+
 /** AI_META_GATE (owner 2026-11-11): the meta of an old model-written story (generated_by 'ai:*', from before meta_only) is shown
  *  only when scripts/validate_ai_meta.py has checked it against the source row and marked it "_checked": true; otherwise the
  *  query returns NULL for it (fail closed). The marker itself is never handed to a page. Every story query that selects
@@ -1018,50 +1046,36 @@ export async function getRelatedStories(
   story: Pick<Story, 'slug' | 'source_type' | 'occurs_at'>,
   limit = 3,
 ): Promise<Story[]> {
-  const anchor = story.occurs_at ?? buildNow().toISOString();
-  const hidden = await frozenHidden();
+  // One read per build (A6 1b): every story that can be "related" from any page, ranked here exactly as the old per-page query
+  // ranked it: distance in microseconds (occurs_us, computed by Postgres; the anchor is a Date, so whole milliseconds), then id.
+  const anchorUs = BigInt(new Date(story.occurs_at ?? buildNow().toISOString()).getTime()) * 1000n;
+  const pool = await relatedPool();
+  const near = (rows: RelatedPoolRow[], n: number) => rows
+    .map((r) => ({ r, d: r.us > anchorUs ? r.us - anchorUs : anchorUs - r.us }))
+    .sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.r.id - b.r.id))
+    .slice(0, Math.max(0, n))
+    .map(({ r }) => structuredClone(r.story));
 
-  const sameType = (await sql`
-    SELECT id, title, slug, body, source_type, source_url, occurs_at, published_at, generated_by,
-           byline, image_path, image_alt, rating, ingredients, instructions,
-           venue_raw, is_recurring_series, ends_at, category_image_index
-      FROM stories
-     WHERE town_id = ${TOWN_ID}
-       AND slug <> ${story.slug}
-       AND source_type = ${story.source_type}
-       -- AdSense "low value content" remediation, Phase 0: the generic AI
-       -- content track stopped generating and was unlinked from every
-       -- surface -- excluding it here too (even when the anchor story is
-       -- itself one of these six types, which just makes this query return
-       -- nothing, same as the empty-section handling everywhere else) stops
-       -- it being suggested as "related" from any indexable page.
-       AND source_type != ALL(${CONTENT_TRACK_TYPES})
-       AND source_type != ALL(${RETIRED_TYPES})
-       AND occurs_at IS NOT NULL
-       -- An unpublished row (e.g. a contamination-quarantine row, see
-       -- NEEDS-HUMAN-REVIEW.md) still carries a real occurs_at from when it
-       -- was generated, so without this it can surface as a "related story"
-       -- link on any live page nearby in time -- confirmed live 2026-09-03.
-       AND published_at IS NOT NULL
-       AND superseded_by_slug IS NULL
-       AND slug != ALL(${hidden}::text[]) -- FROZEN_FILTER
-       -- An event whose page is not built (lib/old-events.ts isPrunedEvent, same day count) is never linked (F18 2026-11-13).
-       AND NOT (source_type = 'event' AND is_recurring_series IS NOT TRUE
-                AND coalesce(ends_at, occurs_at) < COALESCE(${pinnedNowIso()}::timestamptz, now()) - make_interval(days => ${PRUNE_EVENT_AFTER_DAYS}))
-     ORDER BY abs(extract(epoch FROM (occurs_at - ${anchor}::timestamptz))), id -- id: one answer when two stories are equally near (A6 1b)
-     LIMIT ${limit}
-  `) as Story[];
-
+  const sameType = near(pool.filter((r) => r.story.slug !== story.slug && r.story.source_type === story.source_type), limit);
   if (sameType.length >= limit) return sameType;
 
-  const seen = [story.slug, ...sameType.map((s) => s.slug)];
-  const filler = (await sql`
+  const seen = new Set([story.slug, ...sameType.map((s) => s.slug)]);
+  return [...sameType, ...near(pool.filter((r) => !seen.has(r.story.slug)), limit - sameType.length)];
+}
+
+interface RelatedPoolRow { id: number; us: bigint; story: Story }
+
+/** The candidates for getRelatedStories(): the WHERE of the old per-page queries minus "not this slug" and "this source type",
+ *  which getRelatedStories() applies itself. Ties on distance go to the lower id (the old query's ORDER BY ..., id). */
+const relatedPool = perBuild(async (): Promise<RelatedPoolRow[]> => {
+  const hidden = await frozenHidden();
+  const rows = (await sql`
     SELECT id, title, slug, body, source_type, source_url, occurs_at, published_at, generated_by,
            byline, image_path, image_alt, rating, ingredients, instructions,
-           venue_raw, is_recurring_series, ends_at, category_image_index
+           venue_raw, is_recurring_series, ends_at, category_image_index,
+           (extract(epoch FROM occurs_at) * 1000000)::bigint::text AS occurs_us
       FROM stories
      WHERE town_id = ${TOWN_ID}
-       AND slug <> ALL(${seen})
        AND source_type != ALL(${CONTENT_TRACK_TYPES})
        AND source_type != ALL(${RETIRED_TYPES})
        AND occurs_at IS NOT NULL
@@ -1071,12 +1085,9 @@ export async function getRelatedStories(
        -- An event whose page is not built (lib/old-events.ts isPrunedEvent, same day count) is never linked (F18 2026-11-13).
        AND NOT (source_type = 'event' AND is_recurring_series IS NOT TRUE
                 AND coalesce(ends_at, occurs_at) < COALESCE(${pinnedNowIso()}::timestamptz, now()) - make_interval(days => ${PRUNE_EVENT_AFTER_DAYS}))
-     ORDER BY abs(extract(epoch FROM (occurs_at - ${anchor}::timestamptz))), id -- id: one answer when two stories are equally near (A6 1b)
-     LIMIT ${limit - sameType.length}
-  `) as Story[];
-
-  return [...sameType, ...filler];
-}
+  `) as (Story & { occurs_us: string })[];
+  return rows.map(({ occurs_us, ...story }) => ({ id: Number(story.id), us: BigInt(occurs_us), story: story as Story }));
+});
 
 /**
  * "You might also like" -- site/src/components/RelatedContent.astro. Unlike
@@ -2472,6 +2483,12 @@ export async function getContentTrackImageStatus(): Promise<ContentTrackImageRow
 /** En anläggning via dess slug, för /facilities/[slug].astro. Slug är bara
  *  unikt inom en ort (UNIQUE(town_id, slug)), samma mönster som Story-slugs. */
 export async function getFacilityBySlug(slug: string): Promise<Facility | null> {
+  const row = (await facilitiesBySlug()).get(slug);
+  return row ? applyHoursLinkOnly(TOWN_ID, structuredClone(row)) : null;
+}
+
+/** One read per build (A6 1b): every place a facility page can show, by slug (UNIQUE(town_id, slug)). */
+const facilitiesBySlug = perBuild(async () => {
   const rows = (await sql`
     SELECT id, slug, name, category, address, phone, website,
            hours_text, description, source_url, verified_date,
@@ -2482,12 +2499,11 @@ export async function getFacilityBySlug(slug: string): Promise<Facility | null> 
            is_free, fee_note, accessibility_note, services, verification_method, hours_confidence,
            parking_note, visit_notes
       FROM places
-     WHERE town_id = ${TOWN_ID} AND slug = ${slug}
+     WHERE town_id = ${TOWN_ID}
        AND NOT (category = ANY(${[...HELP_CATEGORIES]}::text[]))
-     LIMIT 1
   `) as Facility[];
-  return rows[0] ? applyHoursLinkOnly(TOWN_ID, rows[0]) : null;
-}
+  return new Map(rows.map((r) => [r.slug, r]));
+});
 
 export interface PlaceHoursRow {
   // 0=Sunday..6=Saturday -- see scripts/seed_broomfield_places_batch1.py's
@@ -2527,16 +2543,22 @@ export async function getAllPlaceHoursForTown(): Promise<(PlaceHoursRow & { plac
 }
 
 export async function getPlaceHours(placeId: number): Promise<PlaceHoursRow[]> {
-  return (await sql`
-    SELECT ph.day_of_week, ph.opens, ph.closes, ph.valid_from, ph.valid_to
+  return structuredClone((await hoursByPlace()).get(Number(placeId)) ?? []);
+}
+
+/** One read per build (A6 1b): every place's weekly hours, by day; two windows on one day in id order. */
+const hoursByPlace = perBuild(async () => {
+  const rows = (await sql`
+    SELECT ph.place_id, ph.day_of_week, ph.opens, ph.closes, ph.valid_from, ph.valid_to
       FROM place_hours ph
       JOIN places p ON p.id = ph.place_id
-     WHERE ph.place_id = ${placeId}
-       AND NOT (p.slug = ANY(${[...unconfirmedHoursSlugs(TOWN_ID), ...hoursLinkOnlySlugs(TOWN_ID)]}::text[]))
+     WHERE NOT (p.slug = ANY(${[...unconfirmedHoursSlugs(TOWN_ID), ...hoursLinkOnlySlugs(TOWN_ID)]}::text[]))
        AND NOT ph.time_unknown
-     ORDER BY ph.day_of_week, ph.id -- id: two windows on one day keep one order (A6 1b)
-  `) as PlaceHoursRow[];
-}
+     ORDER BY ph.place_id, ph.day_of_week, ph.id
+  `) as (PlaceHoursRow & { place_id: number })[];
+  const byPlace = groupBy(rows, (r) => Number(r.place_id));
+  return new Map([...byPlace].map(([k, list]) => [k, list.map(({ place_id: _p, ...h }) => h as PlaceHoursRow)]));
+});
 
 export interface PlaceHoursException {
   date: string;
@@ -2554,14 +2576,20 @@ export interface PlaceHoursException {
  *  build failure -- this query is what keeps that from ever happening,
  *  not a separate check bolted on after the fact. */
 export async function getUpcomingPlaceHoursExceptions(placeId: number): Promise<PlaceHoursException[]> {
-  return (await sql`
-    SELECT date, opens, closes, reason, source_url, last_verified_at
-      FROM place_hours_exceptions
-     WHERE place_id = ${placeId}
-       AND date >= COALESCE(${pinnedNowIso()}::timestamptz::date, CURRENT_DATE) AND date <= COALESCE(${pinnedNowIso()}::timestamptz::date, CURRENT_DATE) + INTERVAL '60 days'
-     ORDER BY date
-  `) as PlaceHoursException[];
+  return structuredClone((await exceptionsByPlace()).get(Number(placeId)) ?? []);
 }
+
+/** One read per build (A6 1b): every place's exceptions in the next 60 days, by date (one row per place and date). */
+const exceptionsByPlace = perBuild(async () => {
+  const rows = (await sql`
+    SELECT place_id, date, opens, closes, reason, source_url, last_verified_at
+      FROM place_hours_exceptions
+     WHERE date >= COALESCE(${pinnedNowIso()}::timestamptz::date, CURRENT_DATE) AND date <= COALESCE(${pinnedNowIso()}::timestamptz::date, CURRENT_DATE) + INTERVAL '60 days'
+     ORDER BY place_id, date
+  `) as (PlaceHoursException & { place_id: number })[];
+  const byPlace = groupBy(rows, (r) => Number(r.place_id));
+  return new Map([...byPlace].map(([k, list]) => [k, list.map(({ place_id: _p, ...e }) => e as PlaceHoursException)]));
+});
 
 export interface PlaceGuardrailRow {
   slug: string;
@@ -3723,16 +3751,22 @@ export async function getSandboxSourceUrlSlugs(): Promise<string[]> {
  *  `s.slug = 'alert-' || e.id` join). Returns null (not an error) whenever
  *  this meeting was never threaded onto a project -- the common case. */
 export async function getProjectForMeetingId(meetingId: number): Promise<{ slug: string; title: string } | null> {
+  const hit = (await projectByMeeting()).get(Number(meetingId));
+  return hit ? { ...hit } : null;
+}
+
+/** One read per build (A6 1b): meeting id -> its project. A meeting on two projects (two Moreno meetings, 12 Dec 2026) gets the
+ *  project of its earliest project_updates row. */
+const projectByMeeting = perBuild(async () => {
   const rows = (await sql`
-    SELECT p.slug, p.title
+    SELECT DISTINCT ON (u.meeting_id) u.meeting_id, p.slug, p.title
       FROM project_updates u
       JOIN projects p ON p.id = u.project_id
-     WHERE p.town_id = ${TOWN_ID} AND u.meeting_id = ${meetingId}
-     ORDER BY u.id -- one answer when a meeting is on two projects: the earliest project_updates row (A6 1b)
-     LIMIT 1
-  `) as { slug: string; title: string }[];
-  return rows[0] ?? null;
-}
+     WHERE p.town_id = ${TOWN_ID} AND u.meeting_id IS NOT NULL
+     ORDER BY u.meeting_id, u.id
+  `) as { meeting_id: number; slug: string; title: string }[];
+  return new Map(rows.map((r) => [Number(r.meeting_id), { slug: r.slug, title: r.title }]));
+});
 
 /** Phase 7 ("Decisions"): one row per substantive agenda item that carries
  *  a real Matter/case -- see ai_pipeline/meeting_decisions_legistar.py's
@@ -3749,15 +3783,20 @@ export async function getProjectForMeetingId(meetingId: number): Promise<{ slug:
  *  non-Legistar meeting's own rows sorting among themselves, where `id ASC`
  *  (insertion order) is the tiebreak. */
 export async function getMeetingDecisions(meetingId: number): Promise<MeetingDecision[]> {
+  return structuredClone((await decisionsByMeeting()).get(Number(meetingId)) ?? []);
+}
+
+/** One read per build (A6 1b): every meeting's decisions, in the order above (309 rows in all four towns, 12 Dec 2026). */
+const decisionsByMeeting = perBuild(async () => {
   const rows = (await sql`
-    SELECT id, event_item_id, agenda_number, title, matter_id, matter_file, matter_type,
+    SELECT meeting_id, id, event_item_id, agenda_number, title, matter_id, matter_file, matter_type,
            action_text, outcome, is_consent_item, consent_block_event_item_id, votes, source_url
       FROM meeting_decisions
-     WHERE meeting_id = ${meetingId}
-     ORDER BY event_item_id ASC NULLS LAST, id ASC
-  `) as MeetingDecision[];
-  return rows;
-}
+     ORDER BY meeting_id, event_item_id ASC NULLS LAST, id ASC
+  `) as (MeetingDecision & { meeting_id: number })[];
+  const byMeeting = groupBy(rows, (r) => Number(r.meeting_id));
+  return new Map([...byMeeting].map(([k, list]) => [k, list.map(({ meeting_id: _m, ...d }) => d as MeetingDecision)]));
+});
 
 /** Month in Review: every decision whose MEETING falls in [start, end) --
  *  meeting_decisions has no date column of its own, only meeting_id, so
@@ -3794,14 +3833,20 @@ export async function getMeetingDecisionsFirstEverDate(): Promise<string | null>
  *  same discipline as case_numbers matching elsewhere in this codebase
  *  (ai_pipeline/project_registry.py), never a fuzzy title/keyword guess. */
 export async function getProjectForMatterId(matterId: number): Promise<{ slug: string; title: string } | null> {
-  const rows = (await sql`
-    SELECT slug, title FROM projects
-     WHERE town_id = ${TOWN_ID} AND ${matterId} = ANY(legistar_matter_ids)
-     ORDER BY id -- one answer if a matter is ever on two projects (none today, A6 1b)
-     LIMIT 1
-  `) as { slug: string; title: string }[];
-  return rows[0] ?? null;
+  const hit = (await projectByMatter()).get(Number(matterId));
+  return hit ? { ...hit } : null;
 }
+
+/** One read per build (A6 1b): matter id -> its project; a matter on two projects (none, 12 Dec 2026) gets the lower project id. */
+const projectByMatter = perBuild(async () => {
+  const rows = (await sql`
+    SELECT DISTINCT ON (m.matter_id) m.matter_id, p.slug, p.title
+      FROM projects p, unnest(p.legistar_matter_ids) AS m(matter_id)
+     WHERE p.town_id = ${TOWN_ID}
+     ORDER BY m.matter_id, p.id
+  `) as { matter_id: number; slug: string; title: string }[];
+  return new Map(rows.map((r) => [Number(r.matter_id), { slug: r.slug, title: r.title }]));
+});
 
 /** /election-results at build time: the same public payload /api/election-results serves (latest VALID snapshot,
  *  contestsInScope, percentages from votes), so the numbers are in the static HTML (owner B4, 2026-11-11). Null for a

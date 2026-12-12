@@ -222,7 +222,11 @@ describe('every reader-facing stories listing excludes superseded rows', () => {
     const rest = dbSource.slice(start + 1);
     const nextFn = rest.search(/\nexport (async )?function /);
     const body = nextFn === -1 ? rest : rest.slice(0, nextFn);
-    expect(body).toContain('ORDER BY event_item_id ASC NULLS LAST, id ASC');
+    // The rows come from the per-build loader decisionsByMeeting (A6 1b): grouped by meeting, same order inside each meeting.
+    expect(body).toContain('decisionsByMeeting()');
+    const loaderStart = dbSource.indexOf('const decisionsByMeeting = perBuild(');
+    expect(loaderStart).toBeGreaterThan(-1);
+    expect(dbSource.slice(loaderStart).split('\n});\n')[0]).toContain('ORDER BY meeting_id, event_item_id ASC NULLS LAST, id ASC');
   });
 
   // QA finding #2 (2026-10): a story with occurs_at IS NULL used to be
