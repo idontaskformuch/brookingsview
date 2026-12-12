@@ -12,8 +12,8 @@ const ID = String.raw`(?:townId|TOWN_ID|town_id|cityId)`;
 const TOWN = String.raw`['"\`](?:brookings_sd|moreno_valley_ca|broomfield_co|glasgow)['"\`]`;
 const CHECK = new RegExp(String.raw`(?:\b${ID}\s*[!=]==?\s*['"\`])|(?:${TOWN}\s*[!=]==?\s*(?:[\w.]+\.)?${ID}\b)`);
 const EXEMPT_FILES = new Set(['src/lib/site-config.ts']);
-// Dead variable, deleted in its own commit after A5 (owner 12 dec, item 4: "delete the unused isBrookings").
-const ALLOWED = new Set(["src/pages/events.astro: const isBrookings = siteConfig.townId === 'brookings_sd';"]);
+// Empty since the unused isBrookings in events.astro was deleted (owner 12 dec, A5 item 4). An entry needs the owner's yes.
+const ALLOWED = new Set<string>();
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {

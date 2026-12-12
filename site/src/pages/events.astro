@@ -49,7 +49,6 @@ const clusterNavItems = resolveHubNavItems('events', siteConfig);
 // utan override -- StoryCard.astro visar då ingen kicker alls längre för en
 // vanlig 'event'-rad (sitewide presentation-layer pass, R4: sidans egen
 // rubrik säger redan "Events", en upprepad generisk kicker var bara brus).
-const isBrookings = siteConfig.townId === 'brookings_sd';
 // gb: no override, so StoryCard shows the story's own category (meta.category) and falls back to "Around Town" itself.
 const townwideKicker = siteConfig.country === 'gb' ? undefined : TOWN_EVENT_KICKER;
 
