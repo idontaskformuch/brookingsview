@@ -25,7 +25,7 @@ import { ownPageHref } from '../lib/ai-text';
 import { localYMD } from '../lib/weather-format';
 import { yesterdayHighFrom } from '../lib/weather-model';
 import { viewFor, weatherRegionHtml, type WeatherConfig } from '../lib/weather-html';
-import { buildNow } from '../lib/build-clock.mjs';
+import { buildNow as clockNow } from '../lib/build-clock.mjs';
 
 const pageMeta = resolvePageMeta('weather', siteConfig);
 const hubBacklink = resolveHubBacklink('weather', siteConfig);
@@ -33,7 +33,7 @@ const profile = countryProfile(siteConfig.country);
 
 const [snapshot, alerts] = await Promise.all([getWeatherSnapshot(), getActiveAlerts()]);
 
-const buildNow = buildNow();
+const buildNow = clockNow();
 const tz = siteConfig.timezone;
 const today = localYMD(buildNow, tz);
 const yesterdayHigh = yesterdayHighFrom(snapshot.earlierPeriods, tz, buildNow);
