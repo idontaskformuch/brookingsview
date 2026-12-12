@@ -55,7 +55,9 @@ describe('/help/ categories never reach the facilities layer (owner 2026-11-27, 
   it('getFacilities and getFacilityBySlug leave them out (so no [slug] path, hub, Today, llms.txt or event venue)', () => {
     const db = read('./db.ts');
     expect(body(db, 'getFacilities')).toContain(HELP_FILTER);
-    expect(body(db, 'getFacilityBySlug')).toContain(HELP_FILTER);
+    // getFacilityBySlug reads its per-build loader facilitiesBySlug (A6 1b): the filter must be in that query.
+    expect(body(db, 'getFacilityBySlug')).toContain('facilitiesBySlug()');
+    expect(db.slice(db.indexOf('const facilitiesBySlug = perBuild(')).split('\n});\n')[0]).toContain(HELP_FILTER);
     expect(body(db, 'getAllPlaceHoursForTown')).toContain('AND NOT (p.category = ANY(${[...HELP_CATEGORIES]}::text[]))');
     expect(body(db, 'getPlaceGuardrailData')).toContain('AND NOT (p.category = ANY(${[...HELP_CATEGORIES]}::text[]))');
   });
