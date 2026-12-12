@@ -80,7 +80,7 @@ const {
   canonicalUrl,
   modified,
 } = Astro.props;
-// Every meta description passes here (owner 2026-11-11): one line, at most 160 characters, cut only after a whole sentence. Pages hand
+// Every meta description passes here (owner 2026-11-11): one line, at most META_DESCRIPTION_MAX (155) characters, cut only after a whole sentence. Pages hand
 // over the whole text; a page's own slice(0, 155) cut words in half ("...Utility Board meets Tu").
 const description = requireDescription(fitDescription(rawDescription ?? ''), Astro.url.pathname);
 

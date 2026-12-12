@@ -13,7 +13,7 @@ import { meetingDayParts } from './meeting-day.mjs';
 import { formatWeekdayDate } from './country-profile';
 import { seriesPattern, type SeriesPattern } from './time';
 import type { CountryId } from './country-profile';
-import { STORY_DESCRIPTION_CAP as DESCRIPTION_CAP } from './constants';
+import { META_DESCRIPTION_MAX as DESCRIPTION_CAP } from './constants';
 export { DESCRIPTION_CAP };
 
 

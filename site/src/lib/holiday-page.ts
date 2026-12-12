@@ -8,7 +8,7 @@ import { toZonedISOString } from './db';
 import type { SeasonDay } from './holiday-season';
 import { TITLE_OK_MAX, TITLE_SECTION_PRIORITY, TITLE_WARN_MAX } from '../config/holiday-pages/title-rules';
 import { placeDescription } from './event-jsonld-fields';
-import { HOLIDAY_DESCRIPTION_MAX as DESCRIPTION_MAX } from './constants';
+import { META_DESCRIPTION_MAX as DESCRIPTION_MAX } from './constants';
 export { DESCRIPTION_MAX };
 
 export type HolidaySection = 'closures' | 'trash' | 'transit' | 'events' | 'help';

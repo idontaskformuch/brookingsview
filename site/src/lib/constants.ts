@@ -19,7 +19,6 @@ export const ALERT_NO_END_TTL_MS = 24 * 3_600_000;
 
 // ---- lib/answer-facility.ts ----
 export const FACILITY_TITLE_MAX = 60;
-export const FACILITY_META_MAX = 155;
 export const FACILITY_NEXT_CLOSED_DAYS = 30;
 
 // ---- lib/build-checks.ts ----
@@ -131,9 +130,6 @@ export const FESTIVE_MAX_CELL = 15;
 /** MAX_CLOSED in a digest line, then "+N more". */
 export const FESTIVE_MAX_CLOSED = 3;
 
-// ---- lib/holiday-page.ts ----
-/** Meta descriptions stay under this many characters (search results cut near 155-160). */
-export const HOLIDAY_DESCRIPTION_MAX = 155;
 
 // ---- lib/holiday-view.ts ----
 /** A group longer than this shows the first FOLD_AFTER rows and the rest behind a "Show N more" toggle. */
@@ -168,7 +164,9 @@ export const MEETING_ARCHIVE_PAGE_SIZE = 25;
 
 // ---- lib/meta-description.ts ----
 export const META_DESCRIPTION_MIN = 120;
-export const META_DESCRIPTION_MAX = 160;
+/** The one meta description cap (owner 12 Dec 2026): every page type, the QA check and the audit script. Search results cut near
+ *  155-160, so 155 leaves no description shown with an ellipsis. */
+export const META_DESCRIPTION_MAX = 155;
 
 // ---- lib/new-year-events.ts ----
 /** Upcoming rows read: enough to reach Jan 2 from early December (the weekend page reads 200 for three days). */
@@ -234,8 +232,6 @@ export const SPORTS_RESULT_DAYS = 7;
 export const SPORTS_OFF_SEASON_DAYS = 14;
 export const SPORTS_KEEP_FINALS = 10;
 
-// ---- lib/story-description.ts ----
-export const STORY_DESCRIPTION_CAP = 155;
 
 // ---- lib/this-week-images.ts ----
 /** Minimum pool size (per town+season) for the 60-day no-repeat rule to be

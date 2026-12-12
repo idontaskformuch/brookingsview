@@ -306,7 +306,7 @@ export function guideItems(i: Pick<FrontPageInput, 'config' | 'timezone'>, now: 
 }
 
 /** Build a meta description from the lead's first deck sentence, through the same fitDescription() as every page (whole sentences,
- *  at most 160 characters; 2026-11-11: Glasgow's read "...including Automatic"). */
+ *  at most 155 characters; 2026-11-11: Glasgow's read "...including Automatic"). */
 export function metaDescriptionOf(lead: FrontPageItem): string {
   return fitDescription(lead.deck[0] ?? lead.headline);
 }

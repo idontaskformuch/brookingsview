@@ -14,7 +14,7 @@ export const ALLOW_SIBLING_SELECTOR = '[data-qa-allow-sibling-sites]';
 
 /** Meta description length limits (web.description). */
 export const DESCRIPTION_MIN = 70;
-export const DESCRIPTION_MAX = 160;
+export const DESCRIPTION_MAX = 155; // = site/src/lib/constants.ts META_DESCRIPTION_MAX (one cap, owner 12 Dec 2026)
 
 /** Key pages for Pass B (kept only if they are in the town's sitemap). */
 export const KEY_PAGES = ['/', '/today/', '/events/', '/whats-on/', '/this-week/', '/city-hall/', '/weather/', '/traffic/', '/closures/', '/jobs/', '/about/', '/sports/', '/trash-recycling/'];
@@ -125,8 +125,8 @@ ${snap.shellText ?? ''}`;
     if (hits.size) f.push(finding('web.leak', town, snap, `other-town terms: ${[...hits].slice(0, 6).join(', ')}`));
   }
 
-  // web.description (owner 2026-11-03, Bing "too short"): every indexable page needs a 70-160 character description.
-  // The templates (site/src/lib/meta-description.ts) aim for 120-160; below 70 or above 160 is a hard miss, 70-119 is only a nudge.
+  // web.description (owner 2026-11-03, Bing "too short"): every indexable page needs a 70-155 character description.
+  // The templates (site/src/lib/meta-description.ts) aim for 120-155; below 70 or above 155 is a hard miss, 70-119 is only a nudge.
   if (!/noindex/i.test(snap.metaRobots ?? '')) {
     const n = (snap.metaDescription ?? '').trim().length;
     if (n === 0) f.push(finding('web.description', town, snap, 'meta description missing'));

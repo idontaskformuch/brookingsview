@@ -1,3 +1,4 @@
+import { META_DESCRIPTION_MAX } from './constants';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildHolidayMeta, buildHolidayEventsJsonLd, isBlockedHost, formatIsoDate, type HolidayPageData } from './holiday-page';
@@ -82,10 +83,10 @@ describe('Veterans Day meta (owner wording 2026-11-04)', () => {
     expect(meta.h1).toBe("Veterans Day 2026: what's closed on Nov 11");
     expect(meta.title + meta.h1).not.toMatch(/trash|events/i);
   });
-  it('description is at most 160 characters and keeps the police detail', () => {
+  it('description is at most META_DESCRIPTION_MAX characters and keeps the police detail', () => {
     expect(meta).toEqual(VETERANS_DAY_META);
-    expect(meta.description.length).toBeLessThanOrEqual(160);
-    expect(meta.description).toContain('Police run 24/7 but the front desk is unstaffed.');
+    expect(meta.description.length).toBeLessThanOrEqual(META_DESCRIPTION_MAX);
+    expect(meta.description).toContain('Police run 24/7 but front desk is unstaffed.');
     expect(meta.description).toContain('Trash, RTD and rec hours unconfirmed.');
   });
 });

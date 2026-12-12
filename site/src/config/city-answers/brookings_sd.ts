@@ -28,7 +28,7 @@ export const BROOKINGS_ANSWERS: AnswerPage[] = [
     slug: 'trash-recycling',
     title: 'Brookings Trash & Recycling: Pickup Days & Rules',
     h1: 'Brookings trash, recycling and yard waste: pickup days and what goes where',
-    description: 'Brookings garbage, recycling and yard waste: which day is yours, what goes in each cart, holiday changes, and what to do with big items, branches and paint.',
+    description: 'Brookings garbage, recycling and yard waste: which day is yours, what goes in each cart, holiday changes and what to do with big items, branches and paint.',
     sourcesInAbout: false,
     about: `The City of Brookings picks up garbage, recycling and yard waste every week, and the day depends on which side of 8th Street South you live on. This guide puts the city's rules in one place: find your day, see what goes in each cart, and learn what to do with the things that do not fit, like couches, branches, old computers and paint. Everything comes from the city's own pages, last checked ${CHECKED}; fees and dates are the 2026 ones.`,
     answers: [

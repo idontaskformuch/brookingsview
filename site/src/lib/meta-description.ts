@@ -1,9 +1,9 @@
 /** Meta descriptions (owner 2026-11-03, Bing Webmaster Tools "meta description too short").
  *
  *  One template per page type, built only from the page's own data (town names, the item's name, its type). No AI text, no daily
- *  numbers (event counts etc.), so a description does not change between builds. The target is 120-160 characters and unique per
+ *  numbers (event counts etc.), so a description does not change between builds. The target is 120-155 characters and unique per
  *  page; fitDescription() is the safety net that trims at a word boundary or, when a template comes out short, appends the first
- *  filler that still fits. QA: web.description (qa/web/checks.mjs) flags a missing, <70 or >160 character description and a repeat
+ *  filler that still fits. QA: web.description (qa/web/checks.mjs) flags a missing, <70 or >155 character description and a repeat
  *  within a town; meta-description.test.ts runs every template for all four towns. */
 import { forCountry, placeAbbr, placeLabel, type PlaceFields } from './country-profile';
 import { META_DESCRIPTION_MIN as DESCRIPTION_MIN, META_DESCRIPTION_MAX as DESCRIPTION_MAX } from './constants';
@@ -46,8 +46,8 @@ export function wholeSentences(text: string, max: number): string | null {
   return best;
 }
 
-/** 120-160 characters: a long text keeps its whole sentences that fit, a short one gets the first filler sentences that fit; only a
- *  text with no sentence end inside 160 characters is cut at a word. */
+/** 120-155 characters: a long text keeps its whole sentences that fit, a short one gets the first filler sentences that fit; only a
+ *  text with no sentence end inside 155 characters is cut at a word. */
 /** QA build.meta-missing (2026-11-12): a page whose description comes out empty fails the build instead of shipping
  *  content="" (every /s/ page with withheld text did). A failed build deploys nothing; the town's last good deploy stays live. */
 export function requireDescription(description: string, path: string): string {
@@ -69,10 +69,10 @@ export function fitDescription(raw: string, fillers: string[] = []): string {
 
 const TEMPLATES: Record<string, (c: DescFields) => string> = {
   home: (c) => `${c.siteName} is a local news site for ${placeLabel(c)}: events, council meetings, weather, closures and public places, with sources linked.`,
-  about: (c) => `About ${c.siteName}: who runs this local site for ${placeLabel(c)}, how its pages are made and checked, the sources it uses and how to reach us.`,
+  about: (c) => `About ${c.siteName}: who runs this site for ${placeLabel(c)}, how its pages are made and checked, the sources it uses and how to reach us.`,
   contact: (c) => `Contact ${c.siteName}: report a correction, tell us about an event we missed, or get in touch with the team behind the local pages for ${c.cityName}.`,
   privacy: (c) => `What ${c.siteName} collects about visitors, how comments and polls, advertising and analytics work, and what happens to anything you email us.`,
-  terms: (c) => `The terms for using ${c.siteName}: what the site is, how accurate to expect it to be, rules for comments and polls, advertising and links to other sites.`,
+  terms: (c) => `The terms for using ${c.siteName}: what the site is, how accurate to expect it to be, rules for comments and polls, ads and links to other sites.`,
   cookies: (c) => `Which cookies and browser storage ${c.siteName} uses for security, analytics and advertising, and how to change your cookie choice at any time.`,
   corrections: (c) => `A public record of corrections made on ${c.siteName}: what was wrong, what was fixed and when, and how to report a mistake on a ${c.cityName} page.`,
   advertising: (c) => `How sponsorship and advertising work on ${c.siteName}: what we accept, what we never do, how ads are labeled and how to ask about a placement.`,
@@ -98,7 +98,7 @@ const TEMPLATES: Record<string, (c: DescFields) => string> = {
 export type DescriptionKind = keyof typeof TEMPLATES;
 export const DESCRIPTION_KINDS = Object.keys(TEMPLATES);
 
-/** The description for a fixed page type, fitted to 120-160 characters. */
+/** The description for a fixed page type, fitted to 120-155 characters. */
 export function metaDescription(kind: DescriptionKind, c: DescFields): string {
   const t = TEMPLATES[kind];
   if (!t) throw new Error(`no meta description template for "${kind}"`);
@@ -128,13 +128,13 @@ export function facilityDescription(c: DescFields, f: { name: string; descriptio
   ]);
 }
 
-/** True when fitDescription() could only cut `text` at a word (no sentence end within 160 characters). */
+/** True when fitDescription() could only cut `text` at a word (no sentence end within 155 characters). */
 export function isWordCut(text: string): boolean {
   return text.endsWith('…');
 }
 
 /** Development project page: the project's own text when whole sentences of it fit, else a whole-sentence template (2026-11-11:
- *  planning texts whose first sentence alone runs past 160 characters ended in a word cut). */
+ *  planning texts whose first sentence alone ran past 160 characters ended in a word cut). */
 export function projectDescription(c: DescFields, p: { title: string; description?: string | null }): string {
   const own = p.description ? fitDescription(p.description) : '';
   if (own && !isWordCut(own)) return own;

@@ -2,6 +2,7 @@
  *  (tests/fixtures/capital_projects/: Varra Park Hillside Stabilization 4537, 10th at Birch Intersection Improvements 4536,
  *  Broomfield Police Building Expansion 4390), copied from scrapers/parsers/capital_projects.py's parse_timeline_line(). Every edge
  *  case is one of them with the one changed field named in the test (CLAUDE.md rule 15). */
+import { META_DESCRIPTION_MAX } from './constants';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SCRAPE_CRON, SCRAPE_WORKFLOWS } from '../../../cron-dispatcher/src/schedule';
@@ -147,7 +148,7 @@ describe('meta descriptions (2026-11-20 battery: /projects/ and long-titled page
     'Nissen Channel', 'North Area Water Tanks', 'Parking Lot Renovations', 'Redpoint Ridge Park Landscape Renovation',
     'Sewer Lift Station Compliance', 'Stoneybrook Drive Retaining Wall Replacement', 'The Field Open Space Overlook Project',
     'Varra Park Hillside Stabilization'];
-  const whole = (d: string) => d.length <= 160 && d.endsWith('.') && fitDescription(d) === d;
+  const whole = (d: string) => d.length <= META_DESCRIPTION_MAX && d.endsWith('.') && fitDescription(d) === d;
 
   it('the list page ends on a whole sentence for every town', () => {
     for (const c of Object.values(ALL_CONFIGS)) expect(whole(cipIndexDescription(c.cityName)), c.cityName).toBe(true);

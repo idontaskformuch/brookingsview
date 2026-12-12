@@ -8,7 +8,7 @@
  *           META_MAX characters: the last sentence goes first, then "Next closed"
  *    "Next closed" is the first closed day from today on, within NEXT_CLOSED_DAYS; a past day is never shown. */
 import type { AnswerFacility, FacilityHours, Inline } from '../config/city-answers/types';
-import { FACILITY_TITLE_MAX as TITLE_MAX, FACILITY_META_MAX as META_MAX, FACILITY_NEXT_CLOSED_DAYS as NEXT_CLOSED_DAYS } from './constants';
+import { FACILITY_TITLE_MAX as TITLE_MAX, META_DESCRIPTION_MAX as META_MAX, FACILITY_NEXT_CLOSED_DAYS as NEXT_CLOSED_DAYS } from './constants';
 export { TITLE_MAX, META_MAX, NEXT_CLOSED_DAYS };
 
 

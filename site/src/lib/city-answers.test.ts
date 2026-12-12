@@ -1,3 +1,4 @@
+import { META_DESCRIPTION_MAX } from './constants';
 import { describe, expect, it, vi } from 'vitest';
 import { existsSync } from 'node:fs';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
@@ -63,7 +64,7 @@ describe('config/city-answers', () => {
         expect(p.title, `${town} ${p.slug}`).not.toContain('{Site}');
         expect(p.title!.length, `${town} ${p.slug}: ${p.title}`).toBeLessThanOrEqual(60);
         expect(p.title, `${town} ${p.slug}`).toContain(TOWN_NAME[town]);
-        expect((p.description ?? '').length).toBeLessThanOrEqual(160);
+        expect((p.description ?? '').length).toBeLessThanOrEqual(META_DESCRIPTION_MAX);
       }
       expect(p.answers.length).toBeGreaterThan(0);
       for (const a of p.answers) {

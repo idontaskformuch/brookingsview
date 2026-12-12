@@ -1,7 +1,7 @@
 """Meta description audit over a built dist/ (owner 2026-11-03, Bing "too short"). Read-only.
 
 Lists, per page type (first path segment + depth), the pages whose <meta name=description> is missing, under 120 or over
-160 characters, or shared with another page in the same build. Only indexable pages (no noindex) count.
+155 characters, or shared with another page in the same build. Only indexable pages (no noindex) count.
     python -m scripts.audit_descriptions site/dist
 """
 from __future__ import annotations
@@ -45,7 +45,7 @@ def main() -> int:
     bad = defaultdict(list)
     for r in rows:
         n = len(r["desc"])
-        why = "missing" if n == 0 else "short" if n < 120 else "long" if n > 160 else ""
+        why = "missing" if n == 0 else "short" if n < 120 else "long" if n > 155 else ""
         if r["desc"] and len(seen[r["desc"]]) > 1:
             why = (why + "+dup").lstrip("+")
         if why:

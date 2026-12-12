@@ -5,7 +5,7 @@ import { ALL_CONFIGS } from './site-config';
 import { DESCRIPTION_KINDS, DESCRIPTION_MAX, DESCRIPTION_MIN, facilityDescription, fitDescription, isWordCut, requireDescription, metaDescription, monthDescription, projectDescription, weekDescription, wholeSentences } from './meta-description';
 
 describe('fitDescription', () => {
-  it('trims at a sentence end, else a word, and never past 160', () => {
+  it('trims at a sentence end, else a word, and never past DESCRIPTION_MAX', () => {
     const long = `${'First sentence is here and is quite a bit long. '.repeat(2)}${'word '.repeat(40)}`;
     const out = fitDescription(long);
     expect(out.length).toBeLessThanOrEqual(DESCRIPTION_MAX);
@@ -70,7 +70,7 @@ describe('wholeSentences / word cuts', () => {
 
 describe('projectDescription and dashes', () => {
   const c = ALL_CONFIGS.find((x) => x.townId === 'moreno_valley_ca')!;
-  it('a planning text whose first sentence runs past 160 characters gets the whole-sentence template (Moreno 2026-11-11)', () => {
+  it('a planning text whose first sentence runs past the cap gets the whole-sentence template (Moreno 2026-11-11)', () => {
     const p = { title: 'Edgemont Commerce Center', description: 'Change of Zone (PEN23-0076) from Business Park to Light Industrial, Plot Plan (PEN23-0074) for a 142,797 square-foot light industrial building, Tentative Parcel Map and more on a site.' };
     const d = projectDescription(c, p);
     expect(d).toMatch(/^Edgemont Commerce Center in .*\.$/);
@@ -117,5 +117,19 @@ describe('requireDescription (QA build.meta-missing, 2026-11-12)', () => {
   it('BaseLayout passes every description through it', () => {
     const src = readFileSync(new URL('../layouts/BaseLayout.astro', import.meta.url), 'utf8');
     expect(src).toContain('requireDescription(fitDescription(');
+  });
+});
+
+describe('one meta description cap (owner 12 Dec 2026)', () => {
+  it('pages, the QA check and the audit script all use 155', async () => {
+    const { META_DESCRIPTION_MAX } = await import('./constants');
+    const { DESCRIPTION_MAX: QA_MAX } = await import('../../../qa/web/checks.mjs');
+    expect(META_DESCRIPTION_MAX).toBe(155);
+    expect(DESCRIPTION_MAX).toBe(META_DESCRIPTION_MAX);
+    expect(QA_MAX).toBe(META_DESCRIPTION_MAX);
+    const audit = readFileSync(new URL('../../../scripts/audit_descriptions.py', import.meta.url), 'utf8');
+    expect(audit).toContain(`n > ${META_DESCRIPTION_MAX}`);
+    const constants = readFileSync(new URL('./constants.ts', import.meta.url), 'utf8');
+    expect(constants.match(/^export const \w*(DESCRIPTION|META)\w*(MAX|CAP)\b/gm)).toEqual(['export const META_DESCRIPTION_MAX']);
   });
 });

@@ -1,3 +1,4 @@
+import { META_DESCRIPTION_MAX } from './constants';
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
@@ -85,7 +86,7 @@ describe('Broomfield answer pages', () => {
       title: 'Pay Your Broomfield Water Bill: Online, Phone or In Person',
       description: 'Pay the Broomfield water and sewer bill online with no fee, by phone at 1-855-442-6900, by mail, at the drop box or in person. Questions: 303-438-6319.',
     });
-    expect(p.description!.length).toBeLessThanOrEqual(160);
+    expect(p.description!.length).toBeLessThanOrEqual(META_DESCRIPTION_MAX);
     expect(p.title!.length).toBeLessThanOrEqual(60);
     expect(page('trash-recycling').title).toBe('Broomfield Trash & Recycling Guide'); // no "pickup days": the source has no common pickup day
     expect(page('snow-plowing').title).toBe('Broomfield Snow Plowing: Street Priority & Timing');

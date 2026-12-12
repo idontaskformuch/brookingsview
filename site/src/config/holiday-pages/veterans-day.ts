@@ -94,7 +94,7 @@ export const VETERANS_DAY_TOWN_IDS = ['broomfield_co'] as const;
 export const VETERANS_DAY_META = {
   title: "Veterans Day 2026 in Broomfield: what's closed on Nov 11",
   h1: "Veterans Day 2026: what's closed on Nov 11",
-  description: 'Nov 11: Broomfield city offices, courts, inventHQ and library closed. Police run 24/7 but the front desk is unstaffed. Trash, RTD and rec hours unconfirmed.',
+  description: 'Nov 11: Broomfield city offices, courts, inventHQ and library closed. Police run 24/7 but front desk is unstaffed. Trash, RTD and rec hours unconfirmed.',
 };
 
 /** Outside the window: no year in the title, the description names the season it covers. */
