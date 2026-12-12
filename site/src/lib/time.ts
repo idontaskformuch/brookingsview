@@ -31,6 +31,7 @@
  */
 
 import { isAllDay } from './local-day';
+import { DAY_MS } from './units';
 
 function allDayOf(date: Date, endsAt: Date | string | null | undefined, timeZone: string): boolean {
   if (Number.isNaN(date.getTime())) return false;
@@ -60,8 +61,7 @@ function zonedMidnightUtc(date: Date, timeZone: string): number {
  *  than re-implemented a second time with its own UTC-midnight-normalize
  *  logic. */
 export function calendarDayDiff(date: Date, now: Date, timeZone: string): number {
-  const oneDayMs = 86_400_000;
-  return Math.round((zonedMidnightUtc(date, timeZone) - zonedMidnightUtc(now, timeZone)) / oneDayMs);
+  return Math.round((zonedMidnightUtc(date, timeZone) - zonedMidnightUtc(now, timeZone)) / DAY_MS);
 }
 
 /** Which country's date order a label uses. Required on relativeTime so a caller cannot forget it (owner 2026-11-08). */
