@@ -37,16 +37,16 @@ export async function getCurrentThisWeekPage(): Promise<ThisWeekProps> {
 }
 
 async function loadThisWeekPages(): Promise<ThisWeekProps[]> {
-  const isBrookings = siteConfig.townId === 'brookings_sd';
+  const university = siteConfig.university;
   const [weeklyStories, eventStories, meetingStories, artsEvents, projectUpdates, games, regionalGames, ticketmasterAll] =
     await Promise.all([
       getAllWeeklyStories(),
       getStoriesForWeekly(['event']),
       getStoriesForWeekly(['meeting', 'meeting_followup']),
-      isBrookings ? getAllArtsEvents() : Promise.resolve([]),
+      university?.artsCalendar ? getAllArtsEvents() : Promise.resolve([]),
       getAllProjectUpdatesForWeekly(),
-      isBrookings ? getSeasonGames() : Promise.resolve([]),
-      isBrookings ? Promise.resolve([]) : getRegionalSports(),
+      university?.seasonGames ? getSeasonGames() : Promise.resolve([]),
+      university?.seasonGames ? Promise.resolve([]) : getRegionalSports(),
       // The same listings as What's On (one fetch per build, cached), sport included; the town's rule filters below (owner 2026-11-26).
       getTicketmasterEventsForTown(siteConfig, { includeSports: true }),
     ]);

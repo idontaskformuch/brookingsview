@@ -13,8 +13,6 @@ import AboutGb from '../components/legal/gb/AboutBody.astro';
 import { aboutSourcesFor, eveningVenueSourcesFor } from '../lib/about-sources';
 import { getEveningRegisterOkVenueIds } from '../lib/db';
 
-const isBrookings = siteConfig.townId === 'brookings_sd';
-const isMorenoValley = siteConfig.townId === 'moreno_valley_ca';
 const sources = aboutSourcesFor(siteConfig.townId);
 const venueSources = siteConfig.country === 'gb' ? [] : eveningVenueSourcesFor(siteConfig.townId, await getEveningRegisterOkVenueIds());
 const siblingSites = ALL_SITES.filter((s) => s.townId !== siteConfig.townId);
@@ -31,46 +29,7 @@ const siblingSites = ALL_SITES.filter((s) => s.townId !== siteConfig.townId);
   <article class="prose">
     <h1>About {siteConfig.siteName}</h1>
 
-    {isBrookings ? (
-      <>
-        <p>{siteConfig.siteName} is a local information service for Brookings,
-        South Dakota. It brings city and county meeting agendas, library and
-        city calendars, official alerts, traffic and weather into one place,
-        updated automatically through the day. Every item links to its
-        original source.</p>
-        <p>Brookings Register, the town's newspaper, closed in August 2025.
-        Since then there's been no single place to see what the council is
-        deciding, what's on at the library this week, or when the Jackrabbits
-        play next. This site is an attempt to fill that gap.</p>
-      </>
-    ) : isMorenoValley ? (
-      <>
-        <p>{siteConfig.siteName} is a local information service for Moreno
-        Valley, California. It brings city council and planning commission
-        agendas, city and library calendars, official alerts, traffic,
-        weather and other local public data into one place, updated
-        automatically through the day. Every item links to its original
-        source.</p>
-        <p>Local newspapers have been closing or shrinking all over the
-        country, and small and mid-sized cities are often the first places to
-        lose the kind of coverage that keeps residents in the loop.
-        {siteConfig.siteName} is an attempt to give {siteConfig.cityName} a
-        single place to find out what's happening.</p>
-      </>
-    ) : (
-      <>
-        <p>{siteConfig.siteName} is a local information service for
-        Broomfield, Colorado. It brings city and county council agendas,
-        official calendars, alerts, traffic, weather and other local public
-        data into one place, updated automatically through the day. Every
-        item links to its original source.</p>
-        <p>Local newspapers have been closing or shrinking all over the
-        country, and small and mid-sized cities are often the first places to
-        lose the kind of coverage that keeps residents in the loop.
-        {siteConfig.siteName} is an attempt to give {siteConfig.cityName} a
-        single place to find out what's happening.</p>
-      </>
-    )}
+    {(siteConfig.content?.aboutIntro ?? []).map((p) => <p set:html={p} />)}
 
     <h2>How it is made</h2>
     <p>Software checks the sources listed below twice a day (weather every
@@ -88,8 +47,8 @@ const siblingSites = ALL_SITES.filter((s) => s.townId !== siteConfig.townId);
     it — by design.</p>
 
     <h2>Who built it</h2>
-    {isBrookings && (
-      <p>{siteConfig.siteName} is run by Claudio Fransson. Email <a href={`mailto:${siteConfig.removalEmail}`}>{siteConfig.removalEmail}</a>.</p>
+    {siteConfig.content?.aboutOperatorName && (
+      <p>{siteConfig.siteName} is run by {siteConfig.content.aboutOperatorName}. Email <a href={`mailto:${siteConfig.removalEmail}`}>{siteConfig.removalEmail}</a>.</p>
     )}
     <p>I'm one person, building this in my spare time outside a day job,
     because {siteConfig.cityName} didn't have a site like it. I'm not a
@@ -128,7 +87,7 @@ const siblingSites = ALL_SITES.filter((s) => s.townId !== siteConfig.townId);
     corrected as soon as they're reported -- <a href="/contact/">use the
     contact form</a> to flag one. What has been corrected is
     listed on the <a href="/corrections/">corrections page</a>.</p>
-    {isBrookings && isSectionBuilt('advertising', siteConfig) && (
+    {siteConfig.content?.aboutAdvertisingLink && isSectionBuilt('advertising', siteConfig) && (
       <>
         <h2>Advertising</h2>
         <p>How sponsorship and advertising are kept apart from the news is set out in

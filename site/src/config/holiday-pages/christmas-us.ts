@@ -13,6 +13,7 @@ import { upcomingHolidayShifts } from '../../lib/trash-schedule';
 import { TOWN_REGISTRY } from '../../lib/town-registry.mjs';
 import { haversineMiles } from '../../lib/town-boundary';
 import { dataUpdatedOn } from './data-updated';
+import { roadIncidentsLink } from './related-links';
 import BROOMFIELD_SCHOOL_DISTRICTS from '../school-districts/broomfield_co.json';
 import usFederal from './us/federal-holidays.json';
 import { deckDays as newYearDeckDays, seasonOf } from '../../lib/new-year';
@@ -50,10 +51,11 @@ function newYearPost() {
   return { label: words.label, from: season.lead.from, to: season.lead.to, href: '/new-year/', deckDays: newYearDeckDays(season, words.eve, official) };
 }
 
-const related = (townId: string) => [
-  ...(townId === 'brookings_sd' ? [{ label: 'Trash, recycling and yard waste guide', href: '/trash-recycling/' }] : []),
+/** `first`: the town's own links ahead of the shared list (CHRISTMAS_US_TOWNS relatedFirst). */
+const related = (townId: string, first: { label: string; href: string }[]) => [
+  ...first,
   { label: 'Forecast and weather alerts', href: '/weather/' },
-  ...(townId === 'brookings_sd' ? [] : [{ label: 'Road incidents', href: '/traffic/' }]), // Brookings has no /traffic/ page
+  ...roadIncidentsLink(townId),
   { label: 'All upcoming events', href: '/events/' },
   { label: 'Today in town', href: '/today/' },
 ];
@@ -80,51 +82,48 @@ const VISIT_DENVER = 'https://visitdenver.com/articles/post/mile-high-holidays-b
 const NEARBY_READ = '2026-11-18';
 const CHRISTKINDL = 'https://www.christkindlmarketdenver.com/';
 
-/** Rows read 2026-11-18 on the organizer's or the city's own page (owner NB1, 2026-11-18). */
+/** Rows read 2026-11-18 on the organizer's or the city's own page (owner NB1, 2026-11-18). Per town; a town without a row has none. */
+const NEARBY_EVENTS: Record<string, (townId: string) => HolidayEvent[]> = {
+  moreno_valley_ca: (townId) => [{
+    // City of Riverside's own page: "Switch-on Ceremony: Saturday, November 21, 2026 | Duration: Sunday, November 22 - December 31, 2026",
+    // "Closed Thanksgiving & Christmas Day"; ice rink "5:00 pm - 10:00 pm", "$20 per skater. Includes skate rental."
+    status: 'confirmed', name: 'Mission Inn Hotel & Spa Festival of Lights', date: '2026-11-22', endDate: '2026-12-31',
+    venue: { name: 'Downtown Riverside', locality: 'Riverside', region: 'CA' }, url: RIVERSIDE_FOL,
+    nearby: { miles: milesFrom(townId, NEARBY_VENUES.missionInn) },
+    details: ['Closed Thanksgiving and Christmas Day.', 'Ice rink at Mission Inn Ave. and Orange St., 5–10 p.m., $20 per skater including skate rental.'],
+    source: { name: 'City of Riverside: Festival of Lights', url: RIVERSIDE_FOL }, checkedOn: NEARBY_READ,
+  }],
+  brookings_sd: (townId) => [{
+    // City of Sioux Falls' own page: "kicks off on Friday, November 20, at 5 p.m.", "daily from 5 p.m. to midnight, ending Sunday,
+    // January 3, 2027", "There is no cost to visit Falls Park".
+    status: 'confirmed', name: 'Winter Wonderland at The Falls', date: '2026-11-20', endDate: '2027-01-03',
+    venue: { name: 'Falls Park', locality: 'Sioux Falls', region: 'SD' }, url: SF_WW,
+    nearby: { miles: milesFrom(townId, NEARBY_VENUES.fallsPark) },
+    details: ['Lights and holiday music daily 5 p.m.–midnight. Free.'],
+    source: { name: 'City of Sioux Falls: Winter Wonderland', url: SF_WW }, checkedOn: NEARBY_READ,
+  }],
+  broomfield_co: (townId) => [{
+    // Visit Denver's own release (Nov 10, 2026), as the organizer: "Visit Denver is bringing back the Mile High Drone Shows",
+    // "Nov. 20-Dec. 31, 2026, nightly at 7 p.m., Downtown Denver", "optimal viewing from Tivoli Quad at Auraria Campus".
+    status: 'confirmed', name: 'Mile High Drone Shows', date: '2026-11-20', endDate: '2026-12-31',
+    venue: { name: 'Downtown Denver (best seen from Tivoli Quad, Auraria Campus)', locality: 'Denver', region: 'CO' }, url: VISIT_DENVER,
+    nearby: { miles: milesFrom(townId, NEARBY_VENUES.auraria) },
+    details: ['Nightly at 7 p.m.'],
+    source: { name: 'Visit Denver: Mile High Holidays', url: VISIT_DENVER }, checkedOn: NEARBY_READ,
+  }, {
+    // The market's own page (owner NB3, read once 2026-11-18): "November 20 to December 23, 2026", "Auraria Campus, Tivoli Quad 1000
+    // Larimer St, Denver, CO 80204", "Monday - Thursday 1:00 pm - 9:00 pm", "Friday - Sunday & Last Week (Dec. 17 - 23 ) 11:00 am -
+    // 9:00 pm", "Free and open to the public."
+    status: 'confirmed', name: 'Denver Christkindlmarket', date: '2026-11-20', endDate: '2026-12-23',
+    venue: { name: 'Tivoli Quad, Auraria Campus', street: '1000 Larimer St', locality: 'Denver', region: 'CO', postalCode: '80204' }, url: CHRISTKINDL,
+    nearby: { miles: milesFrom(townId, NEARBY_VENUES.auraria) },
+    details: ['Mon–Thu 1–9 p.m.; Fri–Sun and every day Dec 17–23, 11 a.m.–9 p.m. Free.'],
+    source: { name: 'Denver Christkindlmarket', url: CHRISTKINDL }, checkedOn: NEARBY_READ,
+  }],
+};
+
 function nearbyEvents(townId: string): HolidayEvent[] {
-  if (townId === 'moreno_valley_ca') {
-    return [{
-      // City of Riverside's own page: "Switch-on Ceremony: Saturday, November 21, 2026 | Duration: Sunday, November 22 - December 31, 2026",
-      // "Closed Thanksgiving & Christmas Day"; ice rink "5:00 pm - 10:00 pm", "$20 per skater. Includes skate rental."
-      status: 'confirmed', name: 'Mission Inn Hotel & Spa Festival of Lights', date: '2026-11-22', endDate: '2026-12-31',
-      venue: { name: 'Downtown Riverside', locality: 'Riverside', region: 'CA' }, url: RIVERSIDE_FOL,
-      nearby: { miles: milesFrom(townId, NEARBY_VENUES.missionInn) },
-      details: ['Closed Thanksgiving and Christmas Day.', 'Ice rink at Mission Inn Ave. and Orange St., 5–10 p.m., $20 per skater including skate rental.'],
-      source: { name: 'City of Riverside: Festival of Lights', url: RIVERSIDE_FOL }, checkedOn: NEARBY_READ,
-    }];
-  }
-  if (townId === 'brookings_sd') {
-    return [{
-      // City of Sioux Falls' own page: "kicks off on Friday, November 20, at 5 p.m.", "daily from 5 p.m. to midnight, ending Sunday,
-      // January 3, 2027", "There is no cost to visit Falls Park".
-      status: 'confirmed', name: 'Winter Wonderland at The Falls', date: '2026-11-20', endDate: '2027-01-03',
-      venue: { name: 'Falls Park', locality: 'Sioux Falls', region: 'SD' }, url: SF_WW,
-      nearby: { miles: milesFrom(townId, NEARBY_VENUES.fallsPark) },
-      details: ['Lights and holiday music daily 5 p.m.–midnight. Free.'],
-      source: { name: 'City of Sioux Falls: Winter Wonderland', url: SF_WW }, checkedOn: NEARBY_READ,
-    }];
-  }
-  if (townId === 'broomfield_co') {
-    return [{
-      // Visit Denver's own release (Nov 10, 2026), as the organizer: "Visit Denver is bringing back the Mile High Drone Shows",
-      // "Nov. 20-Dec. 31, 2026, nightly at 7 p.m., Downtown Denver", "optimal viewing from Tivoli Quad at Auraria Campus".
-      status: 'confirmed', name: 'Mile High Drone Shows', date: '2026-11-20', endDate: '2026-12-31',
-      venue: { name: 'Downtown Denver (best seen from Tivoli Quad, Auraria Campus)', locality: 'Denver', region: 'CO' }, url: VISIT_DENVER,
-      nearby: { miles: milesFrom(townId, NEARBY_VENUES.auraria) },
-      details: ['Nightly at 7 p.m.'],
-      source: { name: 'Visit Denver: Mile High Holidays', url: VISIT_DENVER }, checkedOn: NEARBY_READ,
-    }, {
-      // The market's own page (owner NB3, read once 2026-11-18): "November 20 to December 23, 2026", "Auraria Campus, Tivoli Quad 1000
-      // Larimer St, Denver, CO 80204", "Monday - Thursday 1:00 pm - 9:00 pm", "Friday - Sunday & Last Week (Dec. 17 - 23 ) 11:00 am -
-      // 9:00 pm", "Free and open to the public."
-      status: 'confirmed', name: 'Denver Christkindlmarket', date: '2026-11-20', endDate: '2026-12-23',
-      venue: { name: 'Tivoli Quad, Auraria Campus', street: '1000 Larimer St', locality: 'Denver', region: 'CO', postalCode: '80204' }, url: CHRISTKINDL,
-      nearby: { miles: milesFrom(townId, NEARBY_VENUES.auraria) },
-      details: ['Mon–Thu 1–9 p.m.; Fri–Sun and every day Dec 17–23, 11 a.m.–9 p.m. Free.'],
-      source: { name: 'Denver Christkindlmarket', url: CHRISTKINDL }, checkedOn: NEARBY_READ,
-    }];
-  }
-  return [];
+  return NEARBY_EVENTS[townId]?.(townId) ?? [];
 }
 
 /* ------------------------------------------------------------ Brookings */
@@ -522,23 +521,38 @@ const BROOMFIELD_MORE_EVENTS: HolidayEvent[] = [
   },
 ];
 
+/** The US towns with a Christmas page and their data (multi-authority A5d: a record, not town checks). `calendarEvents`: the
+ *  town's rows from christmas.ts CHRISTMAS_EVENTS; `relatedFirst`: the town's own links ahead of the shared related list. */
+interface ChristmasUsTown {
+  facts: () => HolidayFact[];
+  events: (calendarEvents: HolidayEvent[]) => HolidayEvent[];
+  linkOnly: HolidayPageData['linkOnly'];
+  relatedFirst: { label: string; href: string }[];
+}
+
+const CHRISTMAS_US_TOWNS: Record<string, ChristmasUsTown> = {
+  brookings_sd: {
+    facts: () => brookingsFacts(), events: () => [...BROOKINGS_EVENTS, ...BROOKINGS_DOWNTOWN], linkOnly: [],
+    relatedFirst: [{ label: 'Trash, recycling and yard waste guide', href: '/trash-recycling/' }],
+  },
+  moreno_valley_ca: { facts: () => MORENO_FACTS, events: () => MORENO_EVENTS, linkOnly: [], relatedFirst: [] },
+  broomfield_co: {
+    facts: () => BROOMFIELD_FACTS, events: (calendarEvents) => [...calendarEvents, ...BROOMFIELD_MORE_EVENTS],
+    linkOnly: [
+      { label: 'Library events', linkText: 'Broomfield Library calendar', url: 'https://compass.broomfield.org/events/week' },
+      // Adams 12 (most of Broomfield): adams12.org answers 403 / Cloudflare challenge, never read (owner 2026-12-05 p2d: link only).
+      { label: 'Adams 12 Five Star Schools', linkText: 'Adams 12 calendars', url: 'https://www.adams12.org/' },
+    ],
+    relatedFirst: [],
+  },
+};
+
 /** Broomfield's Holiday Tree Lighting Ceremony (read 2026-11-04) is kept in christmas.ts CHRISTMAS_EVENTS. */
-export function buildUsChristmasPage(townId: string, broomfieldEvents: HolidayEvent[]): HolidayPageData | null {
-  if (townId === 'brookings_sd') {
-    return { ...base(townId), facts: brookingsFacts(), events: [...BROOKINGS_EVENTS, ...BROOKINGS_DOWNTOWN, ...nearbyEvents(townId)], linkOnly: [], related: related(townId) };
-  }
-  if (townId === 'moreno_valley_ca') {
-    return { ...base(townId), facts: MORENO_FACTS, events: [...MORENO_EVENTS, ...nearbyEvents(townId)], linkOnly: [], related: related(townId) };
-  }
-  if (townId === 'broomfield_co') {
-    return {
-      ...base(townId), facts: BROOMFIELD_FACTS, events: [...broomfieldEvents, ...BROOMFIELD_MORE_EVENTS, ...nearbyEvents(townId)], related: related(townId),
-      linkOnly: [
-        { label: 'Library events', linkText: 'Broomfield Library calendar', url: 'https://compass.broomfield.org/events/week' },
-        // Adams 12 (most of Broomfield): adams12.org answers 403 / Cloudflare challenge, never read (owner 2026-12-05 p2d: link only).
-        { label: 'Adams 12 Five Star Schools', linkText: 'Adams 12 calendars', url: 'https://www.adams12.org/' },
-      ],
-    };
-  }
-  return null;
+export function buildUsChristmasPage(townId: string, calendarEvents: HolidayEvent[]): HolidayPageData | null {
+  const town = CHRISTMAS_US_TOWNS[townId];
+  if (!town) return null;
+  return {
+    ...base(townId), facts: town.facts(), events: [...town.events(calendarEvents), ...nearbyEvents(townId)], linkOnly: town.linkOnly,
+    related: related(townId, town.relatedFirst),
+  };
 }

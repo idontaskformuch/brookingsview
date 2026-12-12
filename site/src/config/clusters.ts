@@ -21,6 +21,7 @@
  */
 import type { SiteConfig } from '../lib/site-config';
 import { isSectionBuilt } from '../lib/sections';
+import { hasTownPage } from '../lib/town-pages';
 import { answerPagesFor } from './city-answers';
 
 export interface ClusterDefinition {
@@ -230,13 +231,10 @@ export const ROUTE_AVAILABILITY: Record<string, RouteAvailability> = {
   // !hasWorkplaceWatch -- false for Brookings today (no Worker Pulse
   // source there).
   'workplace-watch': (c) => Boolean(c.hasWorkplaceWatch),
-  // Phase 8 -- moreno_valley_ca only today (owner condition 6). A hard
-  // townId gate, not a feature flag, since this isn't really about
-  // housing data -- it's "which towns has this brand-new recap shipped
-  // for yet", the same temporary, per-town build-order gate burro-
-  // bonanza/sports use below, not a permanent feature distinction.
-  month: (c) => c.townId === 'moreno_valley_ca',
-  'month/detail': (c) => c.townId === 'moreno_valley_ca',
+  // Phase 8 -- moreno_valley_ca only today (owner condition 6): "which towns has this recap shipped for yet", the town's
+  // SiteConfig.townPages, the same gate as burro-bonanza below.
+  month: (c) => hasTownPage(c, 'month'),
+  'month/detail': (c) => hasTownPage(c, 'month'),
 
   // Places -- built unless the town switched them off (lib/sections.ts).
   facilities: (c) => isSectionBuilt('facilities', c),
@@ -250,12 +248,11 @@ export const ROUTE_AVAILABILITY: Record<string, RouteAvailability> = {
   // CLUSTER_TOWN_OVERRIDES.
   jackrabbits: (c) => isSectionBuilt('jackrabbits', c),
   sports: (c) => isSectionBuilt('sports', c),
-  // Brookings-only spokes (each its own hard townId gate).
-  university: (c) => c.townId === 'brookings_sd',
-  play: (c) => c.townId === 'brookings_sd',
-  'farm-report': (c) => c.townId === 'brookings_sd',
-  // Moreno-Valley-only spoke.
-  'burro-bonanza': (c) => c.townId === 'moreno_valley_ca',
+  // Town-only spokes (SiteConfig.townPages, the same gate as each page).
+  university: (c) => hasTownPage(c, 'university'),
+  play: (c) => hasTownPage(c, 'play'),
+  'farm-report': (c) => hasTownPage(c, 'farm-report'),
+  'burro-bonanza': (c) => hasTownPage(c, 'burro-bonanza'),
 };
 
 /** Phase 2 (breadcrumbs): the real, canonical URL for every route key that

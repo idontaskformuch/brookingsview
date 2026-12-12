@@ -7,9 +7,10 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import AboutThisPage from '../components/ui/AboutThisPage.astro';
 import { siteConfig } from '../lib/site-config';
+import { hasTownPage } from '../lib/town-pages';
 import { resolveHubBacklink } from '../lib/clusters';
 
-if (siteConfig.townId !== 'moreno_valley_ca') {
+if (!hasTownPage(siteConfig, 'burro-bonanza')) {
   return Astro.redirect('/', 302);
 }
 

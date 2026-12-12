@@ -21,6 +21,8 @@ import type { TodayPageConfig } from './today-page';
 import type { TrafficIndexingRule } from './traffic-verdict';
 import { validatePlaceConfig, type CountryId, type NationId } from './country-profile';
 import type { RestrictionSource } from './restrictions';
+import type { TownPageId } from './town-pages';
+import type { ImageCategory } from './images';
 
 export interface SiteConfig {
   townId: string;
@@ -439,6 +441,35 @@ export interface SiteConfig {
    *  (ca-pub-...), needed only when enabled. The build fails when ad code is in dist/ while this is off
    *  (lib/ad-code-check.mjs, run from astro.config.mjs; ADS_ENABLED_TOWNS there mirrors this, ads.test.ts checks). */
   ads: { enabled: boolean; client?: string };
+  /** Town-only pages this town builds (lib/town-pages.ts hasTownPage; multi-authority A5d, owner 12 dec). A page not listed
+   *  redirects to / and is in no menu, cluster or related link. Replaces the `townId === '<town>'` checks. */
+  townPages?: TownPageId[];
+  /** The town's university, when the site covers one (Brookings: SDSU). `name` is the short name shown in links and copy;
+   *  `campusFacet` = /events/campus/; `artsCalendar` = the sdsu_events arts calendar feeds events and this-week;
+   *  `seasonGames` = this-week counts the university's season games (otherwise the regional games). */
+  university?: { name: string; campusFacet: boolean; artsCalendar: boolean; seasonGames: boolean };
+  /** Image categories this town does not require (lib/images.ts requiredImageCategories): a pool without real local photos yet. */
+  imageCategoriesNotRequired?: ImageCategory[];
+  /** Extra og:image cards only this town builds (pages/og/[slug].png.ts). */
+  extraOgCards?: { slug: string; title: string; kicker: string }[];
+  /** Worker Pulse's "How was your shift today?" poll (pages/workplace-watch): fits a warehouse workforce, not office HQs. */
+  workplaceShiftPoll?: boolean;
+  /** The Search Console verification file this town's property uses (pages/google1f70310a17e1b00a.html.ts serves it only
+   *  where this names it). */
+  gscVerificationFile?: string;
+  /** Official services /today/ links to, with the emergency number (Glasgow). Links only; nothing is copied. */
+  officialLinks?: { links: { label: string; url: string }[]; emergencyNumber: string };
+  /** Per-town copy (US towns; Glasgow's legal pages have their own bodies). */
+  content?: {
+    /** /about/'s opening paragraphs (trusted HTML, written here). */
+    aboutIntro?: string[];
+    /** /about/ "Who built it": the operator line with the contact address. */
+    aboutOperatorName?: string;
+    /** /about/ links the advertising policy (when /advertising/ is built). */
+    aboutAdvertisingLink?: boolean;
+    /** /contact/ "Right now the site covers ..." */
+    contactCoverage?: string;
+  };
 }
 
 /** See SiteConfig.renderWindow's own doc comment. Each key names a page
@@ -458,6 +489,17 @@ const CITIES: Record<string, SiteConfig> = {
   brookings_sd: {
     ...TOWN_REGISTRY.brookings_sd,
     inTown: { postalTowns: ['Brookings'] },
+    townPages: ['play', 'game-day', 'farm-report', 'university', 'university/weeks', 'sdsu-campus-open-to-public', 'how-city-council-works', 'winter-guide', 'jackrabbits'],
+    university: { name: 'SDSU', campusFacet: true, artsCalendar: true, seasonGames: true },
+    content: {
+      aboutIntro: [
+        `${TOWN_REGISTRY.brookings_sd.siteName} is a local information service for Brookings, South Dakota. It brings city and county meeting agendas, library and city calendars, official alerts, traffic and weather into one place, updated automatically through the day. Every item links to its original source.`,
+        "Brookings Register, the town's newspaper, closed in August 2025. Since then there's been no single place to see what the council is deciding, what's on at the library this week, or when the Jackrabbits play next. This site is an attempt to fill that gap.",
+      ],
+      aboutOperatorName: 'Claudio Fransson',
+      aboutAdvertisingLink: true,
+      contactCoverage: 'the library, the city and county, and SDSU athletics',
+    },
     help: { enabled: false, foodTerm: 'Food pantries', postcodeSearch: false },
     // Owner 2026-11-05: the AI content track (essays, recipes, reviews, columns) is retired here too: no /s/ pages (404), sections redirect to /.
     contentTrackRetired: true,
@@ -572,6 +614,16 @@ const CITIES: Record<string, SiteConfig> = {
   moreno_valley_ca: {
     ...TOWN_REGISTRY.moreno_valley_ca,
     inTown: { postalTowns: ['Moreno Valley'] },
+    townPages: ['burro-bonanza', 'month', 'sports-regional'],
+    workplaceShiftPoll: true,
+    gscVerificationFile: 'google1f70310a17e1b00a.html',
+    content: {
+      aboutIntro: [
+        `${TOWN_REGISTRY.moreno_valley_ca.siteName} is a local information service for Moreno Valley, California. It brings city council and planning commission agendas, city and library calendars, official alerts, traffic, weather and other local public data into one place, updated automatically through the day. Every item links to its original source.`,
+        `Local newspapers have been closing or shrinking all over the country, and small and mid-sized cities are often the first places to lose the kind of coverage that keeps residents in the loop. ${TOWN_REGISTRY.moreno_valley_ca.siteName} is an attempt to give ${TOWN_REGISTRY.moreno_valley_ca.cityName} a single place to find out what's happening.`,
+      ],
+      contactCoverage: 'the library, the city and county',
+    },
     // Owner 2026-11-28: /help/ on (14 visible entries, over min_entries 6).
     help: { enabled: true, foodTerm: 'Food pantries', postcodeSearch: false },
     // Owner 2026-11-05: the AI content track (essays, recipes, reviews, columns) is retired here too: no /s/ pages (404), sections redirect to /.
@@ -720,6 +772,18 @@ const CITIES: Record<string, SiteConfig> = {
   broomfield_co: {
     ...TOWN_REGISTRY.broomfield_co,
     inTown: { postalTowns: ['Broomfield'] },
+    // 'events': its former pool entries were cross-town references (Brookings' own event photo files, relabeled), removed in
+    // config/category-images.ts rather than left wrong (2026-10-07); back to required once real Broomfield event photos exist.
+    imageCategoriesNotRequired: ['events', 'sports'],
+    extraOgCards: [{ slug: 'section-vail-news', title: `Vail Resorts Newsroom — ${TOWN_REGISTRY.broomfield_co.cityName}`, kicker: 'Vail Resorts' }],
+    content: {
+      aboutIntro: [
+        `${TOWN_REGISTRY.broomfield_co.siteName} is a local information service for Broomfield, Colorado. It brings city and county council agendas, official calendars, alerts, traffic, weather and other local public data into one place, updated automatically through the day. Every item links to its original source.`,
+        `Local newspapers have been closing or shrinking all over the country, and small and mid-sized cities are often the first places to lose the kind of coverage that keeps residents in the loop. ${TOWN_REGISTRY.broomfield_co.siteName} is an attempt to give ${TOWN_REGISTRY.broomfield_co.cityName} a single place to find out what's happening.`,
+      ],
+      // Broomfield's library calendar (compass.broomfield.org) is not a source (waiting on the library), so /contact/ must not claim it.
+      contactCoverage: 'the city and county',
+    },
     help: { enabled: false, foodTerm: 'Food pantries', postcodeSearch: false },
     safetyNotices: true,
     // Owner 2026-11-04 (Broomfield AdSense audit #2, #4, #5): AI essays/recipes/reviews retired; only the current week page stays
@@ -832,6 +896,14 @@ const CITIES: Record<string, SiteConfig> = {
   glasgow: {
     ...TOWN_REGISTRY.glasgow,
     inTown: { postalTowns: ['Glasgow'], authorities: ['S12000049'] },  // Glasgow City council area
+    officialLinks: {
+      links: [
+        { label: 'Met Office weather warnings', url: 'https://weather.metoffice.gov.uk/warnings-and-advice/uk-warnings' },
+        { label: 'Police Scotland', url: 'https://www.scotland.police.uk/' },
+        { label: 'Scottish Fire and Rescue Service', url: 'https://www.firescotland.gov.uk/' },
+      ],
+      emergencyNumber: '999',
+    },
     // Owner 2026-11-28: /help/ on (14 visible entries, over min_entries 6).
     help: { enabled: true, foodTerm: 'Food banks', postcodeSearch: true },
     // /today/ written into the HTML like Broomfield's (owner 2026-11-25), same rule; no indexFrom: the blocks were watched on Broomfield.

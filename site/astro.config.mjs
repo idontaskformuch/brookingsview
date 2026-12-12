@@ -242,6 +242,11 @@ const THIS_WEEK_MEETINGS_HAVE_TIME = {
   glasgow: true,
 };
 
+// Mirrors siteConfig.university (lib/this-week-pages.ts): the towns whose this-week counts take the university's arts calendar and
+// season games (else the regional games). university-mirror.test.ts fails if this disagrees with site-config.ts.
+const THIS_WEEK_UNIVERSITY_ARTS_TOWNS = ['brookings_sd'];
+const THIS_WEEK_UNIVERSITY_GAMES_TOWNS = ['brookings_sd'];
+
 function localDatePartsMirror(instant, timeZone) {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
@@ -626,13 +631,13 @@ async function buildLastmodMap(townId, databaseUrl) {
     SELECT u.meeting_date FROM project_updates u JOIN projects p ON p.id = u.project_id
      WHERE p.town_id = ${townId} AND u.meeting_date IS NOT NULL
   `;
-  // The same arts query as lib/db.ts getAllArtsEvents() (Brookings only, like the page)
-  const artsEvents = townId === 'brookings_sd' ? await sql`
+  // The same arts query as lib/db.ts getAllArtsEvents() (a town with a university arts calendar, like the page)
+  const artsEvents = THIS_WEEK_UNIVERSITY_ARTS_TOWNS.includes(townId) ? await sql`
     SELECT title, starts_at, event_url, location FROM sdsu_events
      WHERE town_id = ${townId} AND bucket = 'arts_culture' AND NOT is_filtered ORDER BY starts_at ASC LIMIT 1000` : [];
   let gameStarts = [];
   let regionalGameDates = [];
-  if (townId === 'brookings_sd') {
+  if (THIS_WEEK_UNIVERSITY_GAMES_TOWNS.includes(townId)) {
     // Mirrors getSeasonGames (lib/db.ts): sport_events of program 'sdsu', current season (1 Aug - 31 Jul in the town's zone), scheduled or final.
     const nowParts = localDatePartsMirror(buildNow(), thisWeekTz);
     const seasonYear = nowParts.m >= 8 ? nowParts.y : nowParts.y - 1;

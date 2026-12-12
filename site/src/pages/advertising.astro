@@ -19,7 +19,6 @@ import { metaDescription } from '../lib/meta-description';
 import { aiDisclosure } from '../lib/ai-disclosure';
 if (!isSectionBuilt('advertising', siteConfig)) return Astro.redirect('/', 302);
 
-const isMorenoValley = siteConfig.townId === 'moreno_valley_ca';
 
 const canonicalUrl = new URL('/advertising/', Astro.site ?? siteConfig.siteUrl).href;
 const title = `Advertising & Sponsorship — ${siteConfig.siteName}`;
@@ -77,7 +76,7 @@ const webPageJsonLd = {
       that advertises with us is covered exactly the same way as any
       other business — we don't soften, suppress, or alter coverage
       because of a commercial relationship.</li>
-      {isMorenoValley && (
+      {siteConfig.hasWorkplaceWatch && (
         <li>We don't accept advertising from businesses in active
         conflict with our editorial independence. Specifically: an
         employer featured in <a href="/workplace-watch/">Worker Pulse</a>

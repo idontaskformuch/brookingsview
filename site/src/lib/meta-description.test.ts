@@ -35,7 +35,7 @@ describe('every template, every town', () => {
         expect(new Set(all).size).toBe(all.length);
       });
       it('no template needs a word cut (2026-11-11: weather and month descriptions ended "...updated through the…")', () => {
-        const all = [...DESCRIPTION_KINDS.map((k) => metaDescription(k, d)), monthDescription(d, 'September 2026'), weekDescription(d, 'Oct 19 to Oct 25', true)];
+        const all = [...DESCRIPTION_KINDS.map((k) => metaDescription(k, d)), monthDescription(d, 'September 2026'), weekDescription(d, 'Oct 19 to Oct 25', 'SDSU')];
         for (const s of all) expect(s, s).toMatch(/[.!?]$/);
       });
       it('no digits (no daily numbers)', () => {
@@ -46,7 +46,7 @@ describe('every template, every town', () => {
         const b = facilityDescription(d, { name: 'Lions Park' });
         expect(a).not.toBe(b);
         expect(facilityDescription(d, { name: 'North Fire Station', description: 'A fire station.' })).not.toBe(facilityDescription(d, { name: 'South Fire Station', description: 'A fire station.' }));
-        for (const s of [a, b, weekDescription(d, 'Oct 19 to Oct 25', true), facilityDescription(d, { name: 'X', description: 'Short curated text.' })]) {
+        for (const s of [a, b, weekDescription(d, 'Oct 19 to Oct 25', 'SDSU'), facilityDescription(d, { name: 'X', description: 'Short curated text.' })]) {
           expect(s.length, s).toBeGreaterThanOrEqual(DESCRIPTION_MIN);
           expect(s.length, s).toBeLessThanOrEqual(DESCRIPTION_MAX);
         }

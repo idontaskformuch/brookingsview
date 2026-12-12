@@ -19,9 +19,10 @@ import AboutThisPage from '../components/ui/AboutThisPage.astro';
 import { getAgPriceSeries, formatMonthYear } from '../lib/db';
 import { buildSeriesDisplay } from '../lib/farm-report';
 import { siteConfig } from '../lib/site-config';
+import { hasTownPage } from '../lib/town-pages';
 import { resolveHubBacklink } from '../lib/clusters';
 
-if (siteConfig.townId !== 'brookings_sd') {
+if (!hasTownPage(siteConfig, 'farm-report')) {
   return Astro.redirect('/', 302);
 }
 

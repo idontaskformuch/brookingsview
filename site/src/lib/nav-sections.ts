@@ -14,8 +14,9 @@ import { townHasSchoolCalendar } from './school-calendar';
 import { townHasSchoolHolidays } from './school-holidays';
 import { isVoteOver, todayIn } from './election';
 import { isSectionBuilt } from './sections';
+import { hasTownPage, type TownPageId } from './town-pages';
 
-export type NavGate = Pick<SiteConfig, 'townId' | 'hasWhatsOn' | 'hasClosureWatch' | 'hasNewInTown' | 'hasWorkplaceWatch' | 'disabledSections' | 'quietSections' | 'navLabels' | 'eveningLayer' | 'safetyNotices' | 'trafficSource' | 'help'>
+export type NavGate = Pick<SiteConfig, 'townId' | 'townPages' | 'hasWhatsOn' | 'hasClosureWatch' | 'hasNewInTown' | 'hasWorkplaceWatch' | 'disabledSections' | 'quietSections' | 'navLabels' | 'eveningLayer' | 'safetyNotices' | 'trafficSource' | 'help'>
   & Partial<Pick<SiteConfig, 'timezone'>> & {
     /** YYYY-MM-DD; tests pin it, the build uses the town's today. */ today?: string;
     /** /gigs/ is built in this build (lib/gigs.ts: GIGS_TOWNS and at least GIGS_MIN gigs); BaseLayout passes it from lib/evening-load.ts. */
@@ -46,8 +47,7 @@ export interface NavSection {
  *  a page of its own gates on lib/sections.ts's isSectionBuilt, the rule its page uses. */
 const isOn = (s: NavSection, c: NavGate) => s.enabled(c) && !c.disabledSections?.includes(s.id) && !c.quietSections?.includes(s.id);
 
-const BROOKINGS = (c: NavGate) => c.townId === 'brookings_sd';
-const MORENO = (c: NavGate) => c.townId === 'moreno_valley_ca';
+const townPage = (id: TownPageId) => (c: NavGate) => hasTownPage(c, id);
 
 /** Order = the order the old nav array (and so the footer) listed them. */
 export const SECTIONS: NavSection[] = [
@@ -58,18 +58,18 @@ export const SECTIONS: NavSection[] = [
   { id: 'tonight', href: '/tonight/', label: 'Tonight', enabled: (c) => c.eveningLayer?.mode === 'threshold' },
   { id: 'gigs', href: '/gigs/', label: 'Gigs', enabled: (c) => !!c.gigsBuilt },
   { id: 'whatson', href: '/whats-on/', label: "What's On", enabled: (c) => !!c.hasWhatsOn },
-  { id: 'gameday', href: '/game-day/', label: 'Game day', enabled: BROOKINGS },
-  { id: 'university', href: '/university/', label: 'University', enabled: BROOKINGS },
+  { id: 'gameday', href: '/game-day/', label: 'Game day', enabled: townPage('game-day') },
+  { id: 'university', href: '/university/', label: 'University', enabled: townPage('university') },
   { id: 'jacks', href: '/jackrabbits/', label: 'Jackrabbits', enabled: (c) => isSectionBuilt('jackrabbits', c) },
-  { id: 'play', href: (c) => (MORENO(c) ? '/burro-bonanza/' : '/play/'), label: 'Play', enabled: (c) => BROOKINGS(c) || MORENO(c) },
+  { id: 'play', href: (c) => (hasTownPage(c, 'burro-bonanza') ? '/burro-bonanza/' : '/play/'), label: 'Play', enabled: (c) => hasTownPage(c, 'play') || hasTownPage(c, 'burro-bonanza') },
   { id: 'cityhall', href: '/city-hall/', label: 'City Hall', footerLabel: 'City hall', enabled: () => true },
   { id: 'closures', href: '/closures/', label: 'Closure Watch', enabled: (c) => !!c.hasClosureWatch },
   { id: 'newintown', href: '/new-in-town/', label: 'New in Town', enabled: (c) => !!c.hasNewInTown },
   // /help/ (spec help-resources Phase 3): the All sheet only, never a tab; same flag as the page (siteConfig.help.enabled).
   { id: 'help', href: '/help/', label: 'Food & help', enabled: (c) => !!c.help?.enabled },
   { id: 'facilities', href: '/facilities/', label: 'Facilities', enabled: (c) => isSectionBuilt('facilities', c) },
-  { id: 'farm', href: '/farm-report/', label: 'Farm Report', footerLabel: 'Farm report', enabled: BROOKINGS },
-  { id: 'month', href: '/month/', label: 'Month in review', enabled: MORENO },
+  { id: 'farm', href: '/farm-report/', label: 'Farm Report', footerLabel: 'Farm report', enabled: townPage('farm-report') },
+  { id: 'month', href: '/month/', label: 'Month in review', enabled: townPage('month') },
   { id: 'sports', href: '/sports/', label: 'Sports', enabled: (c) => isSectionBuilt('sports', c) },
   { id: 'workplace', href: '/workplace-watch/', label: 'Worker Pulse', enabled: (c) => !!c.hasWorkplaceWatch },
   { id: 'traffic', href: '/traffic/', label: 'Traffic', enabled: (c) => isSectionBuilt('traffic', c) }, // no source, no page (owner 2026-11-07)

@@ -10,6 +10,7 @@
  *  earlier read; brookingslibrary.org, moreno-valley.ca.us, moval.gov, riversidetransit.com and broomfieldfish.org read. */
 import type { HolidayFact, HolidayEvent, HolidayPageData, Source } from '../../lib/holiday-page';
 import { dataUpdatedOn } from './data-updated';
+import { roadIncidentsLink } from './related-links';
 import { occurrenceDay } from '../../lib/holiday-calendar';
 import { holidayPageDef } from './calendar';
 import { upcomingHolidayShifts } from '../../lib/trash-schedule';
@@ -313,27 +314,45 @@ export const THANKSGIVING_CALENDAR_EXCLUDES: Record<string, Record<string, strin
   broomfield_co: {},
 };
 
+/** The towns with a Thanksgiving page and their data (multi-authority A5d: a record, not town checks). `trashMoves`: the facts
+ *  are computed from the town's pickup moves (Brookings); `relatedFirst`: links ahead of the shared related list. */
+interface ThanksgivingTown {
+  trashMoves?: true;
+  facts: (moves: BrookingsTrashMoves | undefined) => HolidayFact[];
+  events: HolidayEvent[];
+  linkOnly: HolidayPageData['linkOnly'];
+  relatedFirst: { label: string; href: string }[];
+}
+
+const THANKSGIVING_TOWNS: Record<string, ThanksgivingTown> = {
+  brookings_sd: {
+    trashMoves: true,
+    facts: (moves) => brookingsFacts(moves!),
+    events: [], linkOnly: [],
+    relatedFirst: [{ label: 'Trash, recycling and yard waste guide', href: '/trash-recycling/' }],
+  },
+  moreno_valley_ca: { facts: () => MORENO_FACTS, events: [], linkOnly: [], relatedFirst: [] },
+  broomfield_co: {
+    facts: () => BROOMFIELD_FACTS, events: BROOMFIELD_EVENTS,
+    linkOnly: [{ label: 'Library events', linkText: 'Broomfield Library calendar', url: 'https://compass.broomfield.org/events/week' }],
+    relatedFirst: [],
+  },
+};
+
 /** Page data for a town, or null where there is no Thanksgiving page. Brookings needs the computed pickup moves. */
 export function buildThanksgivingPage(townId: string, brookingsMoves?: BrookingsTrashMoves): HolidayPageData | null {
-  if (townId === 'brookings_sd' && !brookingsMoves) brookingsMoves = computeBrookingsMoves();
+  const town = THANKSGIVING_TOWNS[townId];
+  if (!town) return null;
+  if (town.trashMoves && !brookingsMoves) brookingsMoves = computeBrookingsMoves();
+  if (town.trashMoves && !brookingsMoves) throw new Error('Brookings Thanksgiving page needs the computed pickup moves');
   const related = [
     { label: 'Forecast and weather alerts', href: '/weather/' },
-    ...(townId === 'brookings_sd' ? [] : [{ label: 'Road incidents', href: '/traffic/' }]), // Brookings has no traffic source, so no /traffic/ page
+    ...roadIncidentsLink(townId),
     { label: 'All upcoming events', href: '/events/' },
     { label: 'Today in town', href: '/today/' },
   ];
-  if (townId === 'brookings_sd') {
-    if (!brookingsMoves) throw new Error('Brookings Thanksgiving page needs the computed pickup moves');
-    return { ...base, townId, dataUpdatedOn: dataUpdatedOn('thanksgiving', townId), facts: brookingsFacts(brookingsMoves), events: [], linkOnly: [], related: [{ label: 'Trash, recycling and yard waste guide', href: '/trash-recycling/' }, ...related] };
-  }
-  if (townId === 'moreno_valley_ca') {
-    return { ...base, townId, dataUpdatedOn: dataUpdatedOn('thanksgiving', townId), facts: MORENO_FACTS, events: [], linkOnly: [], related };
-  }
-  if (townId === 'broomfield_co') {
-    return {
-      ...base, townId, dataUpdatedOn: dataUpdatedOn('thanksgiving', townId), facts: BROOMFIELD_FACTS, events: BROOMFIELD_EVENTS, related,
-      linkOnly: [{ label: 'Library events', linkText: 'Broomfield Library calendar', url: 'https://compass.broomfield.org/events/week' }],
-    };
-  }
-  return null;
+  return {
+    ...base, townId, dataUpdatedOn: dataUpdatedOn('thanksgiving', townId), facts: town.facts(brookingsMoves), events: town.events,
+    linkOnly: town.linkOnly, related: [...town.relatedFirst, ...related],
+  };
 }

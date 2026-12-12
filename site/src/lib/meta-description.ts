@@ -159,9 +159,10 @@ export function monthDescription(c: DescFields, label: string): string {
 }
 
 /** Weekly page ("week of Oct 19"): the label is the page's own date range. */
-export function weekDescription(c: DescFields, weekLabel: string, withUniversity: boolean): string {
+/** `universityName`: the town's university (SiteConfig.university.name), or null where the site covers none. */
+export function weekDescription(c: DescFields, weekLabel: string, universityName: string | null): string {
   return fitDescription(
-    `A day-by-day look at ${placeAbbr(c)} for the week of ${weekLabel}: council meetings, events${withUniversity ? ', SDSU' : ''} and sports, so you can plan the days ahead.`,
+    `A day-by-day look at ${placeAbbr(c)} for the week of ${weekLabel}: council meetings, events${universityName ? `, ${universityName}` : ''} and sports, so you can plan the days ahead.`,
     [`Local information for ${placeLabel(c)}.`, `Plan ahead with ${c.siteName}.`],
   );
 }

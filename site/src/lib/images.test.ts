@@ -7,6 +7,13 @@ import {
   type ImageRef, type ResolvableStory, type ImageCategory,
 } from './images';
 import type { Facility } from './db';
+import { ALL_CONFIGS } from './site-config';
+
+/** A town as requiredCategoriesFor sees it with no feature on: its id and the image fields its real config carries (A5d). */
+const imgGate = (townId: string) => {
+  const c = ALL_CONFIGS.find((x) => x.townId === townId)!;
+  return { townId, university: c.university, imageCategoriesNotRequired: c.imageCategoriesNotRequired };
+};
 
 // A real, existing file under site/public/assets/images/ -- used to exercise
 // resolveImage()'s success path without writing throwaway fixture files.
@@ -762,45 +769,45 @@ const POOL: ImageRef[] = [{ path: EXISTING_IMAGE, alt: 'x', width: 1, height: 1 
 
 describe('requiredCategoriesFor', () => {
   it('never requires university/sports for Broomfield (structurally unreachable)', () => {
-    const required = requiredCategoriesFor({ townId: 'broomfield_co' });
+    const required = requiredCategoriesFor(imgGate('broomfield_co'));
     expect(required).not.toContain('university');
     expect(required).not.toContain('sports');
   });
 
   it('does not require events for Broomfield (2026-10-07: former pool was cross-town references, removed)', () => {
-    expect(requiredCategoriesFor({ townId: 'broomfield_co' })).not.toContain('events');
+    expect(requiredCategoriesFor(imgGate('broomfield_co'))).not.toContain('events');
   });
 
   it('still requires events for the other two towns', () => {
-    expect(requiredCategoriesFor({ townId: 'brookings_sd' })).toContain('events');
-    expect(requiredCategoriesFor({ townId: 'moreno_valley_ca' })).toContain('events');
+    expect(requiredCategoriesFor(imgGate('brookings_sd'))).toContain('events');
+    expect(requiredCategoriesFor(imgGate('moreno_valley_ca'))).toContain('events');
   });
 
   it('requires sports for a town that is not Broomfield', () => {
-    expect(requiredCategoriesFor({ townId: 'brookings_sd' })).toContain('sports');
-    expect(requiredCategoriesFor({ townId: 'moreno_valley_ca' })).toContain('sports');
+    expect(requiredCategoriesFor(imgGate('brookings_sd'))).toContain('sports');
+    expect(requiredCategoriesFor(imgGate('moreno_valley_ca'))).toContain('sports');
   });
 
   it('only requires university for Brookings', () => {
-    expect(requiredCategoriesFor({ townId: 'brookings_sd' })).toContain('university');
-    expect(requiredCategoriesFor({ townId: 'moreno_valley_ca' })).not.toContain('university');
+    expect(requiredCategoriesFor(imgGate('brookings_sd'))).toContain('university');
+    expect(requiredCategoriesFor(imgGate('moreno_valley_ca'))).not.toContain('university');
   });
 
   it('always requires movie_review -- media_recension runs for every town (TMDB/pool handoff)', () => {
-    expect(requiredCategoriesFor({ townId: 'broomfield_co' })).toContain('movie_review');
-    expect(requiredCategoriesFor({ townId: 'brookings_sd' })).toContain('movie_review');
-    expect(requiredCategoriesFor({ townId: 'moreno_valley_ca' })).toContain('movie_review');
+    expect(requiredCategoriesFor(imgGate('broomfield_co'))).toContain('movie_review');
+    expect(requiredCategoriesFor(imgGate('brookings_sd'))).toContain('movie_review');
+    expect(requiredCategoriesFor(imgGate('moreno_valley_ca'))).toContain('movie_review');
   });
 
   it('requires feature-gated categories only when the corresponding flag is set', () => {
-    const nothingEnabled = requiredCategoriesFor({ townId: 'broomfield_co' });
+    const nothingEnabled = requiredCategoriesFor(imgGate('broomfield_co'));
     expect(nothingEnabled).not.toContain('workplace_watch');
     expect(nothingEnabled).not.toContain('school_alerts');
     expect(nothingEnabled).not.toContain('home_sales');
     expect(nothingEnabled).not.toContain('traffic');
 
     const allEnabled = requiredCategoriesFor({
-      townId: 'broomfield_co', hasWorkplaceWatch: true, hasClosureWatch: true,
+      ...imgGate('broomfield_co'), hasWorkplaceWatch: true, hasClosureWatch: true,
       hasHousingMarket: true, trafficSource: { name: 'x', url: 'x', scopeNote: 'x', heroScope: 'x', indexing: 'inertia' },
     });
     expect(allEnabled).toEqual(expect.arrayContaining(['workplace_watch', 'school_alerts', 'home_sales', 'traffic']));
@@ -809,12 +816,12 @@ describe('requiredCategoriesFor', () => {
 
 describe('assertCategoryImagesComplete', () => {
   it('throws naming the town and every missing category when the pool is entirely empty', () => {
-    expect(() => assertCategoryImagesComplete({ townId: 'broomfield_co' }, {})).toThrowError(/broomfield_co/);
+    expect(() => assertCategoryImagesComplete(imgGate('broomfield_co'), {})).toThrowError(/broomfield_co/);
   });
 
   it('throws naming only the specific missing categories, not ones already present', () => {
     try {
-      assertCategoryImagesComplete({ townId: 'broomfield_co' }, { city_hall: POOL, events: POOL });
+      assertCategoryImagesComplete(imgGate('broomfield_co'), { city_hall: POOL, events: POOL });
       throw new Error('expected assertCategoryImagesComplete to throw');
     } catch (e) {
       const message = (e as Error).message;
@@ -829,12 +836,12 @@ describe('assertCategoryImagesComplete', () => {
     const fullPool: Partial<Record<string, ImageRef[]>> = {
       city_hall: POOL, events: POOL, weather_alert: POOL, jobs: POOL, movie_review: POOL,
     };
-    expect(() => assertCategoryImagesComplete({ townId: 'broomfield_co' }, fullPool)).not.toThrow();
+    expect(() => assertCategoryImagesComplete(imgGate('broomfield_co'), fullPool)).not.toThrow();
   });
 
   it('an empty-array pool counts as missing, same as a missing key entirely', () => {
     expect(() => assertCategoryImagesComplete(
-      { townId: 'broomfield_co' },
+      imgGate('broomfield_co'),
       { city_hall: [], events: POOL, weather_alert: POOL, jobs: POOL },
     )).toThrowError(/city_hall/);
   });

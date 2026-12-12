@@ -947,6 +947,12 @@ def publish_table(
     gate = gate if gate is not None else LlmGate(cfg)
     town_id = cfg["town_id"]
     given_up = load_given_up_records(conn, town_id)
+    # An event source whose own calendar is always at one building (configs/<town>.json venue_default): its rows without a venue get it.
+    venue_defaults = {
+        s["name"]: s["venue_default"]
+        for s in ((cfg.get("data_sources") or {}).get("events") or {}).get("sources") or []
+        if s.get("venue_default")
+    }
     tz = ZoneInfo(cfg.get("timezone", "America/Chicago"))
     with conn.cursor(row_factory=dict_row) as cur:
         cur.execute(f"SELECT * FROM {table} WHERE town_id = %s ORDER BY id", (town_id,))
@@ -1156,9 +1162,10 @@ def publish_table(
         # which also has a "library" source but multiple real branches --
         # see that source's own MAIN LIBRARY / MV MALL LIBRARY venue
         # prefixes, where this same default would be WRONG). Scoped to
-        # town_id specifically, never a blanket "any library source" rule.
-        if table == "events" and not venue_raw and row.get("source") == "library" and town_id == "brookings_sd":
-            venue_raw = "Brookings Public Library"
+        # the one source that names it (configs/<town>.json data_sources.events
+        # venue_default, A5d), never a blanket "any library source" rule.
+        if table == "events" and not venue_raw and row.get("source") in venue_defaults:
+            venue_raw = venue_defaults[row["source"]]
         is_recurring_series = bool(row.get("is_recurring_series")) if table == "events" else False
         # A grouped/series row's ends_at belongs to members[0] alone (same
         # caveat as its starts_at/occurs_at) -- fine for a single event, not

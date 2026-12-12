@@ -37,9 +37,9 @@ const hubBacklink = resolveHubBacklink('this-week', siteConfig);
 const title = isCurrent
   ? thisWeekTitle(siteConfig.cityName, Date.UTC(week.monday.y, week.monday.m - 1, week.monday.d) / 86_400_000, siteConfig.country === 'gb' ? 'gb' : 'us', siteConfig.siteName)
   : pageMeta.title;
-const description = weekDescription(siteConfig, week.label, siteConfig.townId === 'brookings_sd');
+const university = siteConfig.university ?? null;
+const description = weekDescription(siteConfig, week.label, university?.name ?? null);
 const canonicalUrl = new URL(`/this-week/${week.slug}/`, Astro.site ?? siteConfig.siteUrl).href;
-const isBrookings = siteConfig.townId === 'brookings_sd';
 // Only a sports page this town builds (F18, 2026-11-13: Broomfield's weeks linked /sports/, a redirect to /).
 const sportsHref = townSportsHref(siteConfig);
 
@@ -104,8 +104,8 @@ const itemListJsonLd = hasAnyItems ? {
     {liveFacets.has('free') && <a href="/events/free/">Free events</a>}
     {liveFacets.has('kids') && <a href="/events/kids/">Kids &amp; family</a>}
     <a href="/city-hall/">City hall</a>
-    {isBrookings && liveFacets.has('campus')
-      ? <a href="/events/campus/">SDSU</a>
+    {university?.campusFacet && liveFacets.has('campus')
+      ? <a href="/events/campus/">{university.name}</a>
       : null}
     {sportsHref && <a href={sportsHref}>Sports</a>}
   </nav>
@@ -120,7 +120,7 @@ const itemListJsonLd = hasAnyItems ? {
   <AboutThisPage slot="about">
     {!weeklyIntro && (
       <p>{isCurrent
-        ? `What's on this week in ${siteConfig.cityName}, day by day, built from real scheduled meetings, events${isBrookings ? ', SDSU listings' : ''} and games.`
+        ? `What's on this week in ${siteConfig.cityName}, day by day, built from real scheduled meetings, events${university ? `, ${university.name} listings` : ''} and games.`
         : `A day-by-day record of what happened in ${siteConfig.cityName} this week.`}</p>
     )}
     {hubBacklink && <p>Want just today, or a broader view? See <a href={hubBacklink.hubHref}>{hubBacklink.clusterLabel}</a>.</p>}

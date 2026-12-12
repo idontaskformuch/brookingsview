@@ -182,21 +182,18 @@ const ALWAYS_REQUIRED: ImageCategory[] = ['city_hall', 'events', 'weather_alert'
  *  would wrongly demand a 'university' pool for Broomfield, which has no
  *  SDSU-equivalent and can never produce a university_digest story). */
 export function requiredCategoriesFor(config: Pick<SiteConfig,
-  'townId' | 'hasWorkplaceWatch' | 'hasClosureWatch' | 'hasHousingMarket' | 'trafficSource'> & { disabledSections?: string[] },
+  'townId' | 'hasWorkplaceWatch' | 'hasClosureWatch' | 'hasHousingMarket' | 'trafficSource' | 'imageCategoriesNotRequired' | 'university'> & { disabledSections?: string[] },
 ): ImageCategory[] {
   const off = config.disabledSections ?? [];
+  const notRequired = config.imageCategoriesNotRequired ?? [];
   const required = ALWAYS_REQUIRED.filter((cat) =>
     // A section a town has switched off (SiteConfig.disabledSections) never renders its pool: Glasgow disables 'reviews',
     // so it needs no movie_review photos (found 2026-10-28 when its build was tried with noindex off).
     !(cat === 'movie_review' && off.includes('reviews')) &&
-    // 'events' temporarily excluded for broomfield_co (2026-10-07): its
-    // former pool entries were cross-town references (brookings_sd's own
-    // event photo files, relabeled) -- removed in config/category-images.ts
-    // rather than left wrong. Put 'events' back in ALWAYS_REQUIRED for this
-    // town once real Broomfield event photos exist there.
-    !(cat === 'events' && config.townId === 'broomfield_co'));
-  if (config.townId !== 'broomfield_co') required.push('sports');
-  if (config.townId === 'brookings_sd') required.push('university');
+    // A pool a town has no real local photos for yet (SiteConfig.imageCategoriesNotRequired: Broomfield's 'events').
+    !notRequired.includes(cat));
+  if (!notRequired.includes('sports')) required.push('sports');
+  if (config.university) required.push('university');
   if (config.hasWorkplaceWatch) required.push('workplace_watch');
   if (config.hasClosureWatch) required.push('school_alerts');
   if (config.hasHousingMarket) required.push('home_sales');

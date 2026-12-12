@@ -1,10 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { resolveCluster, validateClusterConfig, computeTownGraph, buildClusterBreadcrumbTrail, resolveHubNavItems, resolveHubBacklink } from './clusters';
 import { ROUTE_AVAILABILITY } from '../config/clusters';
+import { ALL_CONFIGS } from './site-config';
 
-const BROOKINGS = { townId: 'brookings_sd', cityName: 'Brookings', siteName: 'Brookings View' } as any;
-const MORENO_VALLEY = { townId: 'moreno_valley_ca', cityName: 'Moreno Valley', siteName: 'Moreno Valley View', hasWorkplaceWatch: true, hasClosureWatch: true, hasWhatsOn: true, hasHousingMarket: true } as any;
-const BROOMFIELD = { townId: 'broomfield_co', cityName: 'Broomfield', siteName: 'Broomfield View', hasWorkplaceWatch: true, hasWhatsOn: true, trafficSource: { name: 'DOT', url: 'https://example.org', scopeNote: '' } } as any;
+/** The town's own config data the gates read (A5d: townPages, university), from its real config. */
+const townData = (townId: string) => {
+  const c = ALL_CONFIGS.find((x) => x.townId === townId)!;
+  return { townPages: c.townPages, university: c.university };
+};
+
+const BROOKINGS = { ...townData('brookings_sd'), townId: 'brookings_sd', cityName: 'Brookings', siteName: 'Brookings View' } as any;
+const MORENO_VALLEY = { ...townData('moreno_valley_ca'), townId: 'moreno_valley_ca', cityName: 'Moreno Valley', siteName: 'Moreno Valley View', hasWorkplaceWatch: true, hasClosureWatch: true, hasWhatsOn: true, hasHousingMarket: true } as any;
+const BROOMFIELD = { ...townData('broomfield_co'), townId: 'broomfield_co', cityName: 'Broomfield', siteName: 'Broomfield View', hasWorkplaceWatch: true, hasWhatsOn: true, trafficSource: { name: 'DOT', url: 'https://example.org', scopeNote: '' } } as any;
 
 describe('validateClusterConfig', () => {
   it('has no dangling references, duplicate primaries, or over-shared spokes', () => {

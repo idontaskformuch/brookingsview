@@ -55,7 +55,6 @@ const breadcrumbTrail: BreadcrumbEntry[] = [
 // rather than either hiding the mismatch or inventing new office-worker
 // framing unasked -- worth a deliberate design pass if Broomfield's page
 // wants its own version of this.
-const isMorenoValley = siteConfig.townId === 'moreno_valley_ca';
 
 const [employers, weatherPeriods, alerts, pollResults, comments] = await Promise.all([
   getLatestEmployerRatings(),
@@ -123,7 +122,7 @@ const todayPeriod = weatherPeriods.find((p) => p.is_daytime) ?? weatherPeriods[0
       activeAlertTitles={alerts.map((a) => a.title)}
     />
   )}
-  {isMorenoValley && <ShiftPollWidget results={pollResults} />}
+  {siteConfig.workplaceShiftPoll && <ShiftPollWidget results={pollResults} />}
 
   {employers.length > 0 ? (
     <div class="wp-table" role="table">

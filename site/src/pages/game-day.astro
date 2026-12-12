@@ -20,12 +20,13 @@ import { getSeasonGames, getWeather, getUpcomingStories } from '../lib/db';
 import { isComing } from '../lib/sport-games';
 import { sportTerms } from '../lib/sport-strings';
 import { siteConfig } from '../lib/site-config';
+import { hasTownPage } from '../lib/town-pages';
 import { fitDescription } from '../lib/meta-description';
 import { resolvePageMeta } from '../lib/page-meta';
 import { localDayNumber } from '../lib/local-day';
 import { endSentence } from '../lib/text-hygiene';
 
-if (siteConfig.townId !== 'brookings_sd') {
+if (!hasTownPage(siteConfig, 'game-day')) {
   return Astro.redirect('/', 302);
 }
 

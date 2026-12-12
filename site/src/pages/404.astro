@@ -1,8 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { siteConfig } from '../lib/site-config';
-
-const isBrookings = siteConfig.townId === 'brookings_sd';
+import { hasTownPage } from '../lib/town-pages';
 ---
 <BaseLayout title={`Page not found — ${siteConfig.siteName}`}>
   <div class="notfound">
@@ -13,7 +12,7 @@ const isBrookings = siteConfig.townId === 'brookings_sd';
       <a href="/">Home</a>
       <a href="/events/">Events</a>
       <a href="/city-hall/">City hall</a>
-      {isBrookings && <a href="/jackrabbits/">Jackrabbits</a>}
+      {hasTownPage(siteConfig, 'jackrabbits') && <a href="/jackrabbits/">Jackrabbits</a>}
     </nav>
   </div>
 </BaseLayout>

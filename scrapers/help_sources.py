@@ -20,7 +20,9 @@ from __future__ import annotations
 import argparse
 import calendar
 import codecs
+import functools
 import html as _html
+import json
 import re
 import sys
 from dataclasses import dataclass, field, replace
@@ -741,11 +743,17 @@ def short_date(d: date, country: str) -> str:
     return f"{_DOW[(d.weekday() + 1) % 7]} {d.day} {mon}" if country == "gb" else f"{_DOW[(d.weekday() + 1) % 7]} {mon} {d.day}"
 
 
+@functools.cache
+def town_country(town_id: str) -> str:
+    """The town's country ("us"/"gb") from configs/<town>.json, not a town-id check (multi-authority A5d)."""
+    return json.loads((ROOT / "configs" / f"{town_id}.json").read_text(encoding="utf-8"))["country"]
+
+
 def card(row: Parsed, today: date) -> str:
     """The card as /help/ would show it (step 1d builds it in the site with the same rules; this is the content): name, area (area
     name + postal code), street address, location note, times in the site's format, requirement labels, source."""
     e = row.entry
-    country = "gb" if e.town_id == "glasgow" else "us"
+    country = town_country(e.town_id)
     if row.weekly:
         when = week_line(row.weekly, country)
     elif row.dates:

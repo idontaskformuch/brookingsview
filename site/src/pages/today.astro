@@ -148,6 +148,7 @@ import ResultsBanner from '../components/ResultsBanner.astro';
 import { ELECTION_BY_TOWN } from '../config/election';
 import { buildNow } from '../lib/build-clock.mjs';
 // Facilities, council/city hall and traffic are not tabs (owner 2026-10-29); they are linked from here and from the footer.
+const officialLinks = siteConfig.officialLinks;
 const moreLinks = enabledSections(siteConfig).filter((s) => ['cityhall', 'facilities', 'traffic'].includes(s.id));
 ---
 
@@ -210,8 +211,8 @@ const moreLinks = enabledSections(siteConfig).filter((s) => ['cityhall', 'facili
     lateHref={openLatePageIndexable(osm) ? '/open-late/' : null} />
   {siteConfig.safetyNotices && <SafetyNotices townId={siteConfig.townId} timezone={siteConfig.timezone} variant="compact" />}
   {siteConfig.eveningLayer && <p class="today-tonight">Planning the evening? <a href="/tonight/">Things to do tonight in {siteConfig.cityName}</a>.</p>}
-  {siteConfig.country === 'gb' && siteConfig.townId === 'glasgow' && (
-    <p class="today-official">Official warnings and safety information, from the services themselves: <a href="https://weather.metoffice.gov.uk/warnings-and-advice/uk-warnings" rel="noopener">Met Office weather warnings</a>, <a href="https://www.scotland.police.uk/" rel="noopener">Police Scotland</a> and <a href="https://www.firescotland.gov.uk/" rel="noopener">Scottish Fire and Rescue Service</a>. Links only: we do not copy their updates. In an emergency, call 999.</p>
+  {officialLinks && (
+    <p class="today-official">Official warnings and safety information, from the services themselves: {officialLinks.links.map((l, i) => <>{i > 0 && (i === officialLinks.links.length - 1 ? ' and ' : ', ')}<a href={l.url} rel="noopener">{l.label}</a></>)}. Links only: we do not copy their updates. In an emergency, call {officialLinks.emergencyNumber}.</p>
   )}
   {moreLinks.length > 0 && (
     <p class="today-more">Also in {siteConfig.cityName}: {moreLinks.map((l, i) => <>{i > 0 && (i === moreLinks.length - 1 ? ' and ' : ', ')}<a href={l.href}>{l.label}</a></>)}.</p>

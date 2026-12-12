@@ -27,12 +27,13 @@ import {
 } from '../lib/db';
 import { SECTION_THEME } from '../lib/section-theme';
 import { siteConfig } from '../lib/site-config';
+import { hasTownPage } from '../lib/town-pages';
 import { resolveHubBacklink } from '../lib/clusters';
 import { resolvePageMeta } from '../lib/page-meta';
 import { currentWeekInfo, weekInfoForInstant } from '../lib/this-week';
 import { buildNow } from '../lib/build-clock.mjs';
 
-if (siteConfig.townId !== 'brookings_sd') {
+if (!hasTownPage(siteConfig, 'university')) {
   return Astro.redirect('/', 302);
 }
 

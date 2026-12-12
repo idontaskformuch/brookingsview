@@ -303,6 +303,8 @@
           "name": "library",
           "kind": "ical",
           "url": "https://brookingslibrary.libcal.com/ical_subscribe.php?src=p&cid=19943",
+          "venue_default": "Brookings Public Library",
+          "_venue_default_note": "LibCal never fills LOCATION; every event on the library's own calendar is at its one building (ai_pipeline/publish.py, A5d 2026-12-12). Not for a town with several branches.",
           "_note": "BEKRÄFTAD 2026-07-17. LibCal öppet iCal-abonnemangsflöde (src=p = publikt, ingen hemlig nyckel). Byggd och klar."
         },
         {

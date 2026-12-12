@@ -104,15 +104,26 @@ export const VETERANS_DAY_META_EVERGREEN = {
   description: '2026: Broomfield city offices, courts, inventHQ and library closed Nov 11; police ran 24/7. Each row shows its source and check date.',
 };
 
-/** The Veterans Day page, or null for a town without one. */
-export function buildVeteransDayPage(townId: string): HolidayPageData | null {
-  if (townId !== 'broomfield_co') return null;
-  return {
-    holiday: 'veterans-day', year: VETERANS_DAY_PAGE_YEAR, locale: 'en-US', townId,
+/** The towns with a Veterans Day page and their data (multi-authority A5d: a record, not a town check). */
+const VETERANS_DAY_TOWNS: Record<string, Pick<HolidayPageData, 'facts' | 'events' | 'linkOnly' | 'metaOverride' | 'metaOverrideEvergreen'>> = {
+  broomfield_co: {
     facts: FACTS, events: EVENTS,
     linkOnly: [{ label: 'City events', linkText: 'Broomfield events calendar', url: 'https://compass.broomfield.org/events/week' }],
     metaOverride: VETERANS_DAY_META,
     metaOverrideEvergreen: VETERANS_DAY_META_EVERGREEN,
+  },
+};
+
+/** The Veterans Day page, or null for a town without one. */
+export function buildVeteransDayPage(townId: string): HolidayPageData | null {
+  const town = VETERANS_DAY_TOWNS[townId];
+  if (!town) return null;
+  return {
+    holiday: 'veterans-day', year: VETERANS_DAY_PAGE_YEAR, locale: 'en-US', townId,
+    facts: town.facts, events: town.events,
+    linkOnly: town.linkOnly,
+    metaOverride: town.metaOverride,
+    metaOverrideEvergreen: town.metaOverrideEvergreen,
     dataUpdatedOn: dataUpdatedOn('veterans-day', townId),
     related: [
       { label: 'All upcoming events', href: '/events/' },

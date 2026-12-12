@@ -8,8 +8,9 @@
 import type { SiteConfig } from './site-config';
 import { isSportsHub } from './sports-hub';
 import { townSportsBlock } from './town-sports-config';
+import { hasTownPage } from './town-pages';
 
-export type SectionGate = Pick<SiteConfig, 'townId' | 'disabledSections' | 'trafficSource'>;
+export type SectionGate = Pick<SiteConfig, 'townId' | 'disabledSections' | 'trafficSource' | 'townPages'>;
 
 /** Each section's own town gate, before disabledSections. */
 const GATES = {
@@ -18,11 +19,11 @@ const GATES = {
   facilities: () => true,
   // [traffic].astro builds no path without a source (owner 2026-11-07).
   traffic: (c: SectionGate) => !!c.trafficSource,
-  // Each town's own local-life hub, a hard townId gate in its page.
-  jackrabbits: (c: SectionGate) => c.townId === 'brookings_sd',
+  // Each town's own local-life hub (SiteConfig.townPages, the same gate as its page).
+  jackrabbits: (c: SectionGate) => hasTownPage(c, 'jackrabbits'),
   // Moreno Valley's regional page, or a town whose sports config is a hub (lib/sports-hub.ts: enabled, register, teams with a group;
   // sports-deep S6, owner 2026-12-04). Glasgow's hub stays off until sports.enabled is true.
-  sports: (c: SectionGate) => c.townId === 'moreno_valley_ca' || isSportsHub(townSportsBlock(c.townId)),
+  sports: (c: SectionGate) => hasTownPage(c, 'sports-regional') || isSportsHub(townSportsBlock(c.townId)),
 } satisfies Record<string, (c: SectionGate) => boolean>;
 
 export type SectionId = keyof typeof GATES;

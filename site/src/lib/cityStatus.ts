@@ -343,7 +343,7 @@ const MODULES: Record<string, ModuleDef> = {
   events_today: { resolve: resolveEventsToday, hasSource: (cfg) => !!cfg.hasEventsSource },
   next_meeting: { resolve: resolveNextMeeting, hasSource: () => true },
   worker_pulse: { resolve: resolveWorkerPulse, hasSource: (cfg) => cfg.hasHeatAdvisory === true },
-  university: { resolve: resolveUniversity, hasSource: (cfg) => cfg.townId === 'brookings_sd' },
+  university: { resolve: resolveUniversity, hasSource: (cfg) => cfg.university != null },
   // NOT in ALWAYS_RENDERED, deliberately: unlike university/next_meeting
   // (whose real capability is unconditional per town), this module's real
   // capability IS the same hasWhatsOn flag that's false everywhere today --

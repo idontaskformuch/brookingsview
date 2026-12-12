@@ -10,11 +10,10 @@ import { getAllStories, getFacilities, getAllWeeklyStories, formatDate } from '.
 import { renderOgImage } from '../../lib/og';
 import { isPrunedEvent } from '../../lib/old-events';
 import { siteConfig } from '../../lib/site-config';
+import { hasTownPage } from '../../lib/town-pages';
 import { placeLabel } from '../../lib/country-profile';
 import { weekInfoForInstant, currentWeekInfo, type WeekInfo } from '../../lib/this-week';
 
-const isBrookings = siteConfig.townId === 'brookings_sd';
-const isBroomfield = siteConfig.townId === 'broomfield_co';
 
 // Section/vertical pages -- distinct from per-story cards below. Before
 // this, none of these passed an ogSlug (see NEEDS-HUMAN-REVIEW.md "4.5 OG
@@ -35,7 +34,7 @@ const SECTION_CARDS: { slug: string; title: string; kicker: string }[] = [
   { slug: 'events-free', title: `Free events — ${siteConfig.cityName}`, kicker: 'Free events' },
   { slug: 'events-kids', title: `Kids & family events — ${siteConfig.cityName}`, kicker: 'Kids & family' },
   { slug: 'events-library', title: `Library events — ${siteConfig.cityName}`, kicker: 'Library' },
-  ...(isBrookings ? [{ slug: 'events-campus', title: `SDSU campus events — ${siteConfig.cityName}`, kicker: 'Campus events' }] : []),
+  ...(siteConfig.university?.campusFacet ? [{ slug: 'events-campus', title: `${siteConfig.university.name} campus events — ${siteConfig.cityName}`, kicker: 'Campus events' }] : []),
   { slug: 'section-city-hall', title: `City hall — ${siteConfig.cityName}`, kicker: 'City hall' },
   { slug: 'section-weather', title: `Weather — ${siteConfig.cityName}`, kicker: 'Weather' },
   { slug: 'section-traffic', title: `Traffic — ${siteConfig.cityName}`, kicker: 'Traffic' },
@@ -50,12 +49,10 @@ const SECTION_CARDS: { slug: string; title: string; kicker: string }[] = [
   ...(siteConfig.hasNewInTown ? [
     { slug: 'section-new-in-town', title: `New in Town — ${siteConfig.cityName}`, kicker: 'New in Town' },
   ] : []),
-  ...(isBrookings ? [
+  ...(hasTownPage(siteConfig, 'farm-report') ? [
     { slug: 'section-farm-report', title: `Farm report — ${siteConfig.cityName}`, kicker: 'Farm report' },
   ] : []),
-  ...(isBroomfield ? [
-    { slug: 'section-vail-news', title: `Vail Resorts Newsroom — ${siteConfig.cityName}`, kicker: 'Vail Resorts' },
-  ] : []),
+  ...(siteConfig.extraOgCards ?? []),
 ];
 
 /** One dynamic OG card per real published `/this-week/<slug>/` archive page

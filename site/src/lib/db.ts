@@ -26,6 +26,7 @@ import { neon } from '@neondatabase/serverless';
 import { siteConfig } from './site-config';
 import { PRUNE_EVENT_AFTER_DAYS } from './old-events';
 import { isSectionBuilt, linksToBuiltSection } from './sections';
+import { hasTownPage } from './town-pages';
 import { forCountry, formatClockCompact } from './country-profile';
 import { currentSeason, type SportEventRow, type SportPhase } from './sport-events';
 import { gamesFromEvents, upcomingGames } from './sport-games';
@@ -1232,8 +1233,6 @@ function hubRelatedItem(hubRoute: string): RelatedItem | null {
 }
 
 export async function getRelatedContent(pageType: RelatedPageType): Promise<RelatedItem[]> {
-  const isBrookings = TOWN_ID === 'brookings_sd';
-  const isMorenoValley = TOWN_ID === 'moreno_valley_ca';
   const items: RelatedItem[] = [];
 
   // Topical authority handoff, Phase 5: a priority layer ABOVE every
@@ -1254,9 +1253,9 @@ export async function getRelatedContent(pageType: RelatedPageType): Promise<Rela
 
   // Arkadspelet -- olika spel per ort (Fas 1/2-arbetet denna session), inte
   // via CATEGORY_HREFS eftersom spelen inte är egna stories.
-  const gameItem: RelatedItem | null = isBrookings
+  const gameItem: RelatedItem | null = hasTownPage(siteConfig, 'play')
     ? { href: '/play/', title: 'Play Prairie Hopper', kicker: 'Play', description: 'Our free arcade game — how far can you get?' }
-    : isMorenoValley
+    : hasTownPage(siteConfig, 'burro-bonanza')
       ? { href: '/burro-bonanza/', title: 'Play Burro Bonanza', kicker: 'Play', description: "Our free match-3 game — help Dusty clear the trail." }
       : null;
 
@@ -1305,10 +1304,10 @@ export async function getRelatedContent(pageType: RelatedPageType): Promise<Rela
     }
     items.push({ href: '/events/free/', title: 'Free things to do', kicker: 'Free', description: 'Always-free facilities and free events, in one place.' });
     items.push({ href: '/events/past/', title: 'Past events', kicker: 'Archive', description: 'Every community event covered here, by month.' });
-    if (isBrookings) {
-      items.push({ href: '/university/', title: "What's on at SDSU", kicker: 'University', description: 'Athletics, music and more.' });
-    } else if (isMorenoValley) {
-      items.push({ href: '/workplace-watch/', title: 'Worker Pulse', kicker: 'Worker Pulse', description: 'Employer review trends for Moreno Valley.' });
+    if (siteConfig.university) {
+      items.push({ href: '/university/', title: `What's on at ${siteConfig.university.name}`, kicker: 'University', description: 'Athletics, music and more.' });
+    } else if (siteConfig.hasWorkplaceWatch) {
+      items.push({ href: '/workplace-watch/', title: 'Worker Pulse', kicker: 'Worker Pulse', description: `Employer review trends for ${siteConfig.cityName}.` });
     }
   } else if (pageType === 'university') {
     const [nextEvent] = await getUpcomingStories(['event'], 1);

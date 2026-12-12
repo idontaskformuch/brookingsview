@@ -10,7 +10,7 @@ import type { APIRoute } from 'astro';
 import { siteConfig } from '../lib/site-config';
 
 export const GET: APIRoute = () => {
-  if (siteConfig.townId !== 'moreno_valley_ca') {
+  if (siteConfig.gscVerificationFile !== 'google1f70310a17e1b00a.html') {
     return new Response('Not found', { status: 404 });
   }
   return new Response('google-site-verification: google1f70310a17e1b00a.html', {

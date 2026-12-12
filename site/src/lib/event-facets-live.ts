@@ -4,7 +4,7 @@
 import { getUpcomingStories, getUpcomingArtsEvents, getFacilities, type Facility } from './db';
 import { buildEventFeed, todayUtcMidnight, FREE_VENUE_CATEGORIES, type FeedItem } from './events';
 import { EVENT_FACETS, type EventFacet, type FacetContext } from './event-facets';
-import { siteConfig } from './site-config';
+import { siteConfig, ALL_CONFIGS } from './site-config';
 import { withoutEnded } from './local-day';
 import { buildNow } from './build-clock.mjs';
 
@@ -26,9 +26,10 @@ export function getFacetData(): Promise<FacetData> {
   return cached;
 }
 
-/** The facets this town builds (campus only in Brookings). */
+/** The facets this town builds (campus only in a town with a university campus facet: Brookings/SDSU). */
 export function townFacets(townId: string = siteConfig.townId): EventFacet[] {
-  return EVENT_FACETS.filter((f) => !f.brookingsOnly || townId === 'brookings_sd');
+  const campus = ALL_CONFIGS.find((c) => c.townId === townId)?.university?.campusFacet === true;
+  return EVENT_FACETS.filter((f) => !f.brookingsOnly || campus);
 }
 
 /** Pure: a facet is live when an event matches it; 'free' also when the town has an always-free facility (its page lists those). */

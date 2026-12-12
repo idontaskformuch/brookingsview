@@ -13,9 +13,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import AboutThisPage from '../components/ui/AboutThisPage.astro';
 import SectionRule from '../components/SectionRule.astro';
 import { siteConfig } from '../lib/site-config';
+import { hasTownPage } from '../lib/town-pages';
 import { resolvePageMeta } from '../lib/page-meta';
 
-if (siteConfig.townId !== 'brookings_sd') {
+if (!hasTownPage(siteConfig, 'winter-guide')) {
   return Astro.redirect('/', 302);
 }
 

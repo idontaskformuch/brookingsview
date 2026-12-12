@@ -10,6 +10,7 @@
 import type { HolidayEvent, HolidayPageData } from '../../lib/holiday-page';
 import { buildGlasgowChristmasPage } from './gb/christmas-glasgow';
 import { buildUsChristmasPage } from './christmas-us';
+import { TOWN_REGISTRY } from '../../lib/town-registry.mjs';
 
 export const CHRISTMAS_EVENTS: Record<string, HolidayEvent[]> = {
   broomfield_co: [
@@ -69,5 +70,6 @@ export const CHRISTMAS_CALENDAR_INCLUDES: Record<string, Record<string, string>>
 
 /** The Christmas page, or null for a town without one. */
 export function buildChristmasPage(townId: string): HolidayPageData | null {
-  return townId === 'glasgow' ? buildGlasgowChristmasPage() : buildUsChristmasPage(townId, CHRISTMAS_EVENTS[townId] ?? []);
+  // The country picks the builder (the UK page has its own shape); each builder's town record picks the data.
+  return TOWN_REGISTRY[townId]?.country === 'gb' ? buildGlasgowChristmasPage() : buildUsChristmasPage(townId, CHRISTMAS_EVENTS[townId] ?? []);
 }

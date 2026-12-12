@@ -13,10 +13,11 @@ import SectionRule from '../components/SectionRule.astro';
 import { getUpcomingCouncilMeetings, formatCalendarDate } from '../lib/db';
 import { expectedMeetings } from '../lib/council-schedule';
 import { siteConfig } from '../lib/site-config';
+import { hasTownPage } from '../lib/town-pages';
 import { resolvePageMeta } from '../lib/page-meta';
 import { buildNow } from '../lib/build-clock.mjs';
 
-if (siteConfig.townId !== 'brookings_sd') {
+if (!hasTownPage(siteConfig, 'how-city-council-works')) {
   return Astro.redirect('/', 302);
 }
 
