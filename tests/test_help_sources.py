@@ -132,6 +132,27 @@ def test_moval_monthly_patterns_become_dated_rows():
     assert fa.entry.location_note == "Moreno Valley Conference & Recreation Center" and fa.entry.address is None
 
 
+def _feeding_america_in_december(listed: bytes):
+    """The real Feeding America card (moval_food_pantries.html, 27 Nov), scraped 12 Dec with ONE field changed: the page's last
+    listed date "December 10th" -> `listed`. A year-less date takes resolve_year()'s year (owner 12 Dec), not the scrape's year."""
+    src = hs.SOURCE_BY_ID["moval-food-pantries"]
+    pages = {url: (FIX / name).read_bytes() for url, name in src.fixtures.items()}
+    [url] = [u for u, name in src.fixtures.items() if name == "moval_food_pantries.html"]
+    body = pages[url].replace(b"and December 10th.", b"and " + listed + b".")
+    assert body != pages[url]
+    pages[url] = body
+    return by_name(hs.parse(src, pages, date(2026, 12, 12)), "Feeding America")
+
+
+def test_listed_january_date_in_december_is_checked_against_next_years_rule():
+    # 8 Jan 2027 is a Friday, not the 2nd Thursday (14 Jan): before the fix it became 8 Jan 2026, fell outside the window and
+    # the disagreement was never seen.
+    fa = _feeding_america_in_december(b"January 8th")
+    assert fa.review == "listed date 2027-01-08 is not on the rule 'the 2nd Thursday of the month'"
+    assert fa.decision == "queue"
+    assert _feeding_america_in_december(b"January 14th").review is None
+
+
 def test_moval_rows_the_owner_must_see_first_are_queued():
     rows = run("moval-food-pantries")
     assert by_name(rows, "SDA").decision == "queue"           # "Every other Monday": no start date

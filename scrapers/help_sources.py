@@ -31,6 +31,7 @@ from pathlib import Path
 from typing import Callable
 
 from db import help_places as hp
+from scrapers.parsers.sdsu_events_v1 import resolve_year
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = ROOT / "tests" / "fixtures" / "help_sources_2026-11-27"
@@ -408,7 +409,10 @@ def _moval_pantries(src: Source, pages: dict, today: date) -> list[Parsed]:
                 listed = re.search(r"dates include (.+)\.", card_text)
                 if listed:   # the page's own dates must agree with the rule
                     for mon, dd in re.findall(r"([A-Z][a-z]+) (\d{1,2})(?:st|nd|rd|th)", listed.group(1)):
-                        d = date(today.year, _MONTHS[mon.casefold()], int(dd))
+                        # year-less: resolve_year()'s next occurrence (owner 12 Dec), so "January 8th" read in December is next
+                        # January, not a past date that silently leaves the window
+                        month, day = _MONTHS[mon.casefold()], int(dd)
+                        d = date(resolve_year(month, day, today), month, day)
                         if _in_window(d, today) and d not in ds:
                             review = f"listed date {d} is not on the rule {rule!r}"
             else:
