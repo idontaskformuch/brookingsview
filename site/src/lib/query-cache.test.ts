@@ -1,0 +1,101 @@
+// A6 step 1 (owner 12 Dec 2026): the per-build read cache. Query texts are lib/db.ts's own (weather sign read, the build's one write);
+// the row is the Brookings story /s/meeting-2026-08-12-7109/ as built 12 Dec 2026.
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { isCacheableRead, withReadCache } from './query-cache';
+
+const ROW = { slug: 'meeting-2026-08-12-7109', source_type: 'meeting' };
+
+/** A stand-in for neon(): counts what reaches the "database" and answers with a fresh copy of ROW. */
+function fakeNeon(fail = 0) {
+  const sent: string[] = [];
+  let failures = fail;
+  const fn = (first: TemplateStringsArray | string, ...rest: unknown[]) => {
+    sent.push(typeof first === 'string' ? first : first.join('?'));
+    if (failures > 0) { failures -= 1; return Promise.reject(new Error('fetch failed')); }
+    return Promise.resolve([{ ...ROW }]);
+  };
+  return { fn, sent };
+}
+
+const weather = (sql: (s: TemplateStringsArray, ...v: unknown[]) => Promise<unknown>, town: string) =>
+  sql`SELECT payload FROM weather_snapshots WHERE town_id = ${town} ORDER BY observed_for DESC LIMIT 1`;
+
+describe('withReadCache', () => {
+  it('the same read with the same parameters goes to the database once; each caller gets its own copy', async () => {
+    const db = fakeNeon();
+    const sql = withReadCache(db.fn, true);
+    const [a, b] = await Promise.all([weather(sql as never, 'brookings_sd'), weather(sql as never, 'brookings_sd')]);
+    expect(db.sent).toHaveLength(1);
+    expect(a).toEqual(b);
+    expect(a).not.toBe(b);
+    (a as typeof ROW[]).sort().push({ ...ROW, slug: 'x' });
+    expect(await weather(sql as never, 'brookings_sd')).toEqual([ROW]);
+    expect(sql.stats).toEqual({ calls: 3, sent: 1, hits: 2 });
+  });
+
+  it('other parameters are another key', async () => {
+    const db = fakeNeon();
+    const sql = withReadCache(db.fn, true);
+    await weather(sql as never, 'brookings_sd');
+    await weather(sql as never, 'glasgow');
+    expect(db.sent).toHaveLength(2);
+  });
+
+  it('a write goes through and empties the cache, so the next read asks again (this_week_image_usage)', async () => {
+    const db = fakeNeon();
+    const sql = withReadCache(db.fn, true);
+    await weather(sql as never, 'brookings_sd');
+    await (sql as never as (s: TemplateStringsArray, ...v: unknown[]) => Promise<unknown>)`
+    INSERT INTO this_week_image_usage (town_id, iso_year_week, image_id)
+    VALUES (${'brookings_sd'}, ${'2026-w50'}, ${'img'})
+    ON CONFLICT (town_id, iso_year_week) DO NOTHING
+  `;
+    await weather(sql as never, 'brookings_sd');
+    expect(db.sent).toHaveLength(3);
+  });
+
+  it('a failed read is not kept', async () => {
+    const db = fakeNeon(1);
+    const sql = withReadCache(db.fn, true);
+    await expect(weather(sql as never, 'brookings_sd')).rejects.toThrow('fetch failed');
+    expect(await weather(sql as never, 'brookings_sd')).toEqual([ROW]);
+    expect(db.sent).toHaveLength(2);
+  });
+
+  it('the function form sql(text, params) is cached too, keyed by params and options', async () => {
+    const db = fakeNeon();
+    const sql = withReadCache(db.fn, true) as unknown as (t: string, p?: unknown[], o?: object) => Promise<unknown>;
+    const text = 'SELECT payload FROM weather_snapshots WHERE town_id = $1 ORDER BY observed_for DESC LIMIT 1';
+    await sql(text, ['brookings_sd']);
+    await sql(text, ['brookings_sd']);
+    await sql(text, ['brookings_sd'], { arrayMode: true });
+    expect(db.sent).toHaveLength(2);
+  });
+
+  it('off (dev server, vitest): every call reaches the database', async () => {
+    const db = fakeNeon();
+    const sql = withReadCache(db.fn, false);
+    await weather(sql as never, 'brookings_sd');
+    await weather(sql as never, 'brookings_sd');
+    expect(db.sent).toHaveLength(2);
+  });
+});
+
+describe('isCacheableRead', () => {
+  it('plain reads only', () => {
+    expect(isCacheableRead('SELECT s.updated_at FROM stories s')).toBe(true);
+    expect(isCacheableRead('  WITH x AS (SELECT 1) SELECT * FROM x')).toBe(true);
+    expect(isCacheableRead('WITH x AS (INSERT INTO t VALUES (1) RETURNING *) SELECT * FROM x')).toBe(false);
+    expect(isCacheableRead('INSERT INTO this_week_image_usage (town_id) VALUES ($1)')).toBe(false);
+    expect(isCacheableRead('SELECT nextval(\'s\')')).toBe(false);
+  });
+});
+
+describe('lib/db.ts uses it', () => {
+  it('wraps its neon() client, on only in a production build outside vitest', () => {
+    const src = readFileSync(new URL('./db.ts', import.meta.url), 'utf8');
+    expect(src).toMatch(/const sql = withReadCache\(neon\(import\.meta\.env\.DATABASE_URL\), import\.meta\.env\.PROD && !process\.env\.VITEST\)/);
+    expect(src.match(/neon\(/g)).toHaveLength(1);
+  });
+});

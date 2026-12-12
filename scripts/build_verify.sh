@@ -22,6 +22,14 @@ export VERIFY_FAILED_FILE="$failed_file"  # verify_dist.sh writes the names of i
 export TM_HORIZON_FILE="$(mktemp)"
 failed=""
 first_red=""  # the checks red on the first round when a rebuild followed (which check flaked, for the 2d count)
+# One clock per build (multi-authority A6 step 1, owner 12 Dec 2026): BUILD_NOW is pinned at the start of each build attempt, so every
+# page, every cached read (lib/query-cache.ts) and the checks after it mean the same instant. A rebuild gets a fresh instant, as before.
+# A BUILD_NOW set by the caller (a pinned diff) is kept.
+caller_build_now="${BUILD_NOW:-}"
+pin_clock() {
+  export BUILD_NOW="${caller_build_now:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"
+  echo "build clock: BUILD_NOW=$BUILD_NOW"
+}
 
 log_outcome() {
   local line="verify-outcome town=$town outcome=$1"
@@ -44,13 +52,13 @@ run_verify() {  # sets $failed to the red checks of this round ("" when green; "
 }
 
 # shellcheck disable=SC2086
-if ! { : > "$TM_HORIZON_FILE"; $build; }; then log_outcome build-failed; exit 1; fi
+if ! { : > "$TM_HORIZON_FILE"; pin_clock; $build; }; then log_outcome build-failed; exit 1; fi
 if run_verify; then log_outcome green; exit 0; fi
 
 first_red="$failed"
 echo "::warning title=verify red, rebuilding once::$town: a build check was red ($failed); building again and re-running the checks once"
 # shellcheck disable=SC2086
-if ! { : > "$TM_HORIZON_FILE"; $build; }; then log_outcome build-failed-on-rebuild; exit 1; fi
+if ! { : > "$TM_HORIZON_FILE"; pin_clock; $build; }; then log_outcome build-failed-on-rebuild; exit 1; fi
 if run_verify; then
   echo "::warning title=verify green after rebuild::$town: red on the first build, green on the second (counted as a flake)"
   log_outcome green-after-rebuild

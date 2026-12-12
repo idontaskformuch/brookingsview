@@ -119,3 +119,38 @@ def test_verify_dist_runs_every_check_the_workflows_ran_plus_disjoint():
                  "verify_hours_schema_fresh", "verify_this_week_days", "verify_description_days", "verify_description_venue",
                  "verify_no_schedule_time", "verify_sitemap_noindex_disjoint"):
         assert f"{name}.mjs" in text, name
+
+
+def _clock_run(tmp_path, caller_build_now=None):
+    """The build and the checks record the BUILD_NOW they see; verify is red once, so there are two build attempts."""
+    seen = tmp_path / "seen"
+    fake_b = tmp_path / "b.sh"
+    fake_b.write_text(f'echo "build $BUILD_NOW" >> "{seen.as_posix()}"\n')
+    flag = tmp_path / "red-once"
+    fake_v = tmp_path / "v.sh"
+    fake_v.write_text(f'echo "verify $BUILD_NOW" >> "{seen.as_posix()}"; [ -f "{flag.as_posix()}" ] && exit 0; '
+                      f'touch "{flag.as_posix()}"; echo "page-css" > "$VERIFY_FAILED_FILE"; exit 1\n')
+    env = dict(os.environ, BUILD_CMD=f"bash {fake_b.as_posix()}", VERIFY_CMD=f"bash {fake_v.as_posix()}")
+    env.pop("BUILD_NOW", None)
+    if caller_build_now:
+        env["BUILD_NOW"] = caller_build_now
+    r = subprocess.run([BASH, SCRIPT.as_posix(), "glasgow"], env=env, capture_output=True, text=True)
+    return r.returncode, seen.read_text().splitlines()
+
+
+@pytest.mark.skipif(BASH is None, reason="bash not available")
+def test_each_build_attempt_pins_one_clock_that_its_checks_also_see(tmp_path):
+    # A6 step 1 (owner 12 Dec 2026): the per-build read cache needs one "now" per build.
+    rc, seen = _clock_run(tmp_path)
+    assert rc == 0 and len(seen) == 4
+    first = seen[0].split(" ", 1)[1]
+    assert first.endswith("Z") and len(first) == len("2026-12-12T23:30:00Z")
+    assert seen[1] == f"verify {first}"                      # the checks see the build's clock
+    assert seen[3] == f"verify {seen[2].split(' ', 1)[1]}"   # the rebuild pins its own clock, its checks see it
+
+
+@pytest.mark.skipif(BASH is None, reason="bash not available")
+def test_a_build_now_set_by_the_caller_is_kept(tmp_path):
+    rc, seen = _clock_run(tmp_path, "2026-12-12T23:30:00Z")
+    assert rc == 0
+    assert seen == ["build 2026-12-12T23:30:00Z", "verify 2026-12-12T23:30:00Z"] * 2

@@ -65,9 +65,17 @@ import type { MeetingDecision } from './meeting-decisions';
 import { FROZEN_EVENT_SOURCES, hiddenFrozenSlugs } from './frozen-sources.mjs';
 import { buildNow, buildNowMs, pinnedNowIso } from './build-clock.mjs';
 import { STALLED_AFTER_DAYS } from './constants';
+import { withReadCache } from './query-cache';
 export { STALLED_AFTER_DAYS };
 
-const sql = neon(import.meta.env.DATABASE_URL);
+// Per-build read cache (A6 step 1, owner 12 Dec 2026; rules in lib/query-cache.ts): on in a production build only.
+const sql = withReadCache(neon(import.meta.env.DATABASE_URL), import.meta.env.PROD && !process.env.VITEST);
+if (import.meta.env.PROD && !process.env.VITEST && typeof process !== 'undefined' && process.on) {
+  process.on('exit', () => {
+    const s = sql.stats;
+    if (s.calls > 0) console.log(`[db] ${s.calls} queries, ${s.sent} sent to the database, ${s.hits} from the build's read cache`);
+  });
+}
 
 /** AI_META_GATE (owner 2026-11-11): the meta of an old model-written story (generated_by 'ai:*', from before meta_only) is shown
  *  only when scripts/validate_ai_meta.py has checked it against the source row and marked it "_checked": true; otherwise the
