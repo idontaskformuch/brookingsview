@@ -39,8 +39,15 @@ export function normalizePostcode(text: string | null | undefined): string | nul
   return m ? `${m[1]} ${m[2]}` : null;
 }
 
-export interface PostcodeAuthority { gss: string | null; name: string | null; checked: string }
+/** One cached postcode. lat/lon: the postcode's centroid (postcodes.io), absent on entries cached before 12 Dec centroids were kept. */
+export interface PostcodeAuthority { gss: string | null; name: string | null; lat?: number | null; lon?: number | null; checked: string }
 const POSTCODES = (postcodeCache as { postcodes: Record<string, PostcodeAuthority> }).postcodes;
+
+/** The cache entry for a postcode as it stands, unknown-to-postcodes.io entries included; undefined when it was never looked up.
+ *  In CI the cache file is the committed seed merged with the postcode_lookups table (scripts/refresh_postcode_authorities.py). */
+export function cachedPostcode(postcode: string | null, cache: Record<string, PostcodeAuthority> = POSTCODES): PostcodeAuthority | undefined {
+  return postcode ? cache[postcode] : undefined;
+}
 
 /** The cached local authority of a UK postcode; null when it is not cached or postcodes.io did not know it. */
 export function postcodeAuthority(postcode: string | null, cache: Record<string, PostcodeAuthority> = POSTCODES): PostcodeAuthority | null {

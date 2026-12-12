@@ -9,6 +9,7 @@
 import { appendFileSync } from 'node:fs';
 import { formatPriceRange } from './text-hygiene';
 import { displayTitle } from './evening-names';
+import { cachedPostcode, normalizePostcode, type PostcodeAuthority } from './place-locality';
 
 const DISCOVERY_API_BASE = 'https://app.ticketmaster.com/discovery/v2/events.json';
 
@@ -769,6 +770,35 @@ export function innerRadiusLine(geoLabel: string, unique: RawTicketmasterEvent[]
   return `[ticketmaster] within ${miles} mi for ${geoLabel}: ${within} of ${unique.length} raw by the API's venue distance (${noDistance} without a distance)`;
 }
 
+/** UK venue postcodes this build saw that the postcode cache has never looked up (owner 2026-12-12: the cache refresh is automatic).
+ *  When POSTCODES_WANTED_FILE is set (scripts/build_verify.sh sets it in CI) they are appended there, one per line, and the step after
+ *  the build looks them up and stores them in postcode_lookups (scripts/refresh_postcode_authorities.py --from-file), so the next
+ *  build has them. The build itself never writes to the database (build-write-gate.test.ts); a file it cannot write is a ::warning::.
+ *  Returns the postcodes, sorted. */
+export function reportUncachedVenuePostcodes(
+  items: TicketmasterFeedItem[],
+  cache?: Record<string, PostcodeAuthority>,
+): string[] {
+  const missing = new Set<string>();
+  for (const i of items) {
+    const e = i.ticketmasterEvent;
+    if (e.venueCountryCode !== 'GB') continue;
+    const pc = normalizePostcode(e.venuePostalCode);
+    if (pc && !cachedPostcode(pc, cache)) missing.add(pc);
+  }
+  const out = [...missing].sort();
+  if (out.length) console.log(`[postcodes] ${out.length} Ticketmaster venue postcode(s) not in the cache yet: ${out.join(', ')}`);
+  const file = process.env.POSTCODES_WANTED_FILE;
+  if (file && out.length) {
+    try {
+      appendFileSync(file, out.join('\n') + '\n');
+    } catch (err) {
+      console.warn(`::warning::[postcodes] could not write POSTCODES_WANTED_FILE: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+  return out;
+}
+
 /** Thrown inside fetchTicketmasterEvents() after an HTTP error has been reported, to stop asking further windows. */
 class WindowStop extends Error {}
 
@@ -835,7 +865,8 @@ export async function getTicketmasterEventsForTown(
     // One real fetch per build, sport included; callers that do not want sport (What's On, /today) filter it out of the shared result.
     // The town's What's On radius, when the query is wider: logged for comparison with the old separate 20 mi query (no extra call).
     const inner = siteConfig.ticketmaster.radiusMiles < fetchRadius ? siteConfig.ticketmaster.radiusMiles : undefined;
-    cached = fetchTicketmasterEvents(latitude, longitude, fetchRadius, { includeSports: true, horizonDays, countWithinMiles: inner });
+    cached = fetchTicketmasterEvents(latitude, longitude, fetchRadius, { includeSports: true, horizonDays, countWithinMiles: inner })
+      .then((items) => { reportUncachedVenuePostcodes(items); return items; });
     _eventsCache.set(cacheKey, cached);
   }
   const all = await cached;

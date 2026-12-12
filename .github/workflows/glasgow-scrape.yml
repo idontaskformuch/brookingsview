@@ -49,6 +49,14 @@ jobs:
           # ci_changed reads the live <meta data-built-at> like check_deployed_content (named Cloudflare bypass from GitHub's IPs)
           DEPLOY_CHECK_SECRET: ${{ secrets.DEPLOY_CHECK_SECRET }}
         run: python -m scripts.ci_changed after glasgow --preset data
+      # Owner 12 dec (multi-authority A4 follow-up): the postcode cache refresh is automatic. The committed seed
+      # (site/src/data/postcodes/authorities.json) + the postcode_lookups table + any new places postcode, looked up at
+      # postcodes.io (PoliteFetcher) and stored in the table; the merged cache goes to the WORKSPACE copy of the JSON for the
+      # build below (never committed). Any failure is a ::warning:: and exit 0: the address decides as before.
+      - name: Postcode cache (places; merge postcode_lookups into the build's copy)
+        if: steps.changed.outputs.changed == 'true'
+        continue-on-error: true
+        run: python -m scripts.refresh_postcode_authorities --store db
       - uses: actions/setup-node@v4
         if: steps.changed.outputs.changed == 'true'
         with:
@@ -69,7 +77,14 @@ jobs:
           IMAGE_HISTORY_WRITE: '1'  # production build: may record this week's image (site/src/lib/db.ts)
           # What's On (Ticketmaster GB, 15 mi) is fetched at build time; without the key the page would be empty (the Moreno 2026-09 bug).
           TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
+          # UK Ticketmaster venue postcodes not in the cache yet (lib/ticketmaster.ts reportUncachedVenuePostcodes()); a file, not a DB write
+          POSTCODES_WANTED_FILE: ${{ runner.temp }}/postcodes-wanted.txt
         run: bash ../scripts/build_verify.sh glasgow
+      # Look up the venue postcodes the build found missing and store them for the next build. Runs even when the build was red.
+      - name: Postcode cache (Ticketmaster venues the build found missing)
+        if: always() && steps.changed.outputs.changed == 'true'
+        continue-on-error: true
+        run: python -m scripts.refresh_postcode_authorities --store db --no-places --from-file "$RUNNER_TEMP/postcodes-wanted.txt"
       - name: Deploy to Cloudflare Workers (Glasgow)
         # deploy only ever from main: a dispatch on another branch builds and checks but never deploys (owner 3 dec (8))
         if: steps.changed.outputs.changed == 'true' && github.ref == 'refs/heads/main'

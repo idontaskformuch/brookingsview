@@ -1,229 +1,319 @@
 {
- "_source": "postcodes.io bulk lookup (codes.admin_district). Contains OS data (c) Crown copyright and database right; Royal Mail data (c) Royal Mail copyright and database right; source: Office for National Statistics. Written by scripts/refresh_postcode_authorities.py; edit by re-running it, not by hand.",
+ "_source": "postcodes.io bulk lookup (codes.admin_district, latitude, longitude). Contains OS data (c) Crown copyright and database right; Royal Mail data (c) Royal Mail copyright and database right; source: Office for National Statistics. Written by scripts/refresh_postcode_authorities.py; edit by re-running it, not by hand.",
  "postcodes": {
   "G1 1DA": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.859756,
+   "lon": -4.250934,
    "checked": "2026-12-12"
   },
   "G1 1NL": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.857026,
+   "lon": -4.242946,
    "checked": "2026-12-12"
   },
   "G1 1NQ": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.858728,
+   "lon": -4.24469,
    "checked": "2026-12-12"
   },
   "G1 1PA": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.857943,
+   "lon": -4.243383,
    "checked": "2026-12-12"
   },
   "G1 1UL": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.857984,
+   "lon": -4.24901,
    "checked": "2026-12-12"
   },
   "G1 1UZ": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.858716,
+   "lon": -4.249308,
    "checked": "2026-12-12"
   },
   "G1 2AF": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.862453,
+   "lon": -4.25133,
    "checked": "2026-12-12"
   },
   "G1 3AH": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.859799,
+   "lon": -4.25247,
    "checked": "2026-12-12"
   },
   "G1 3RB": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.859147,
+   "lon": -4.257163,
    "checked": "2026-12-12"
   },
   "G1 4PL": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.857954,
+   "lon": -4.259506,
    "checked": "2026-12-12"
   },
   "G1 4PP": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.857349,
+   "lon": -4.257697,
    "checked": "2026-12-12"
   },
   "G1 4QD": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.857965,
+   "lon": -4.257446,
    "checked": "2026-12-12"
   },
   "G11 5PU": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.873603,
+   "lon": -4.302011,
    "checked": "2026-12-12"
   },
   "G11 5RD": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.870795,
+   "lon": -4.299351,
    "checked": "2026-12-12"
   },
   "G11 6JY": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.871012,
+   "lon": -4.327929,
    "checked": "2026-12-12"
   },
   "G12 8QN": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.873747,
+   "lon": -4.291405,
    "checked": "2026-12-12"
   },
   "G12 8QX": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.877377,
+   "lon": -4.28906,
    "checked": "2026-12-12"
   },
   "G14 0EP": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.885583,
+   "lon": -4.364589,
    "checked": "2026-12-12"
   },
   "G14 9HD": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.880482,
+   "lon": -4.341831,
    "checked": "2026-12-12"
   },
   "G2 2AE": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.862929,
+   "lon": -4.256791,
    "checked": "2026-12-12"
   },
   "G2 3AB": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.865081,
+   "lon": -4.254598,
    "checked": "2026-12-12"
   },
   "G2 3AX": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.866088,
+   "lon": -4.25552,
    "checked": "2026-12-12"
   },
   "G2 3GF": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.864358,
+   "lon": -4.253342,
    "checked": "2026-12-12"
   },
   "G2 3LG": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.865952,
+   "lon": -4.269289,
    "checked": "2026-12-12"
   },
   "G2 3LW": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.866265,
+   "lon": -4.268875,
    "checked": "2026-12-12"
   },
   "G2 3NY": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.864616,
+   "lon": -4.252973,
    "checked": "2026-12-12"
   },
   "G2 3QA": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.866263,
+   "lon": -4.256297,
    "checked": "2026-12-12"
   },
   "G2 4JN": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.864983,
+   "lon": -4.268721,
    "checked": "2026-12-12"
   },
   "G2 5RL": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.862686,
+   "lon": -4.265103,
    "checked": "2026-12-12"
   },
   "G2 6PH": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.86088,
+   "lon": -4.258206,
    "checked": "2026-12-12"
   },
   "G20 7EL": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.880155,
+   "lon": -4.271541,
    "checked": "2026-12-12"
   },
   "G22 6RU": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.886431,
+   "lon": -4.245938,
    "checked": "2026-12-12"
   },
   "G3 6BY": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.869277,
+   "lon": -4.280959,
    "checked": "2026-12-12"
   },
   "G3 6PE": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.866461,
+   "lon": -4.264108,
    "checked": "2026-12-12"
   },
   "G3 7DN": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.865063,
+   "lon": -4.272194,
    "checked": "2026-12-12"
   },
   "G3 8AG": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.868586,
+   "lon": -4.290573,
    "checked": "2026-12-12"
   },
   "G3 8AW": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.868545,
+   "lon": -4.294231,
    "checked": "2026-12-12"
   },
   "G3 8QG": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.864648,
+   "lon": -4.299355,
    "checked": "2026-12-12"
   },
   "G3 8RS": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.864721,
+   "lon": -4.30743,
    "checked": "2026-12-12"
   },
   "G3 8YW": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.86089,
+   "lon": -4.288793,
    "checked": "2026-12-12"
   },
   "G31 4NA": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.848154,
+   "lon": -4.198695,
    "checked": "2026-12-12"
   },
   "G32 7QR": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.845321,
+   "lon": -4.177593,
    "checked": "2026-12-12"
   },
   "G32 7XP": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.851495,
+   "lon": -4.171548,
    "checked": "2026-12-12"
   },
   "G33 2QW": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.868333,
+   "lon": -4.191013,
    "checked": "2026-12-12"
   },
   "G34 9JL": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.865656,
+   "lon": -4.11287,
    "checked": "2026-12-12"
   },
   "G4 0RB": {
@@ -234,136 +324,190 @@
   "G4 0RH": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.862538,
+   "lon": -4.236376,
    "checked": "2026-12-12"
   },
   "G4 0TT": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.85505,
+   "lon": -4.236904,
    "checked": "2026-12-12"
   },
   "G4 0UT": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.861196,
+   "lon": -4.234525,
    "checked": "2026-12-12"
   },
   "G4 9HZ": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.874238,
+   "lon": -4.277558,
    "checked": "2026-12-12"
   },
   "G40 1AT": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.851175,
+   "lon": -4.237513,
    "checked": "2026-12-12"
   },
   "G40 1HB": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.84518,
+   "lon": -4.237056,
    "checked": "2026-12-12"
   },
   "G40 1QH": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.84371,
+   "lon": -4.226445,
    "checked": "2026-12-12"
   },
   "G40 2JZ": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.85512,
+   "lon": -4.235039,
    "checked": "2026-12-12"
   },
   "G40 2SB": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.854556,
+   "lon": -4.236924,
    "checked": "2026-12-12"
   },
   "G40 3BB": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.848448,
+   "lon": -4.219879,
    "checked": "2026-12-12"
   },
   "G40 3HG": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.846984,
+   "lon": -4.207351,
    "checked": "2026-12-12"
   },
   "G40 3RE": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.849219,
+   "lon": -4.206471,
    "checked": "2026-12-12"
   },
   "G41 2AB": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.83654,
+   "lon": -4.269587,
    "checked": "2026-12-12"
   },
   "G41 2HG": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.831996,
+   "lon": -4.278584,
    "checked": "2026-12-12"
   },
   "G41 5BW": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.847353,
+   "lon": -4.313846,
    "checked": "2026-12-12"
   },
   "G43 1AT": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.823776,
+   "lon": -4.303952,
    "checked": "2026-12-12"
   },
   "G44 4QG": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.824808,
+   "lon": -4.248244,
    "checked": "2026-12-12"
   },
   "G5 9DS": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.850961,
+   "lon": -4.253189,
    "checked": "2026-12-12"
   },
   "G5 9NT": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.850493,
+   "lon": -4.259057,
    "checked": "2026-12-12"
   },
   "G5 9XD": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.849282,
+   "lon": -4.250648,
    "checked": "2026-12-12"
   },
   "G51 1QH": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.849929,
+   "lon": -4.300626,
    "checked": "2026-12-12"
   },
   "G51 4RB": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.864617,
+   "lon": -4.328697,
    "checked": "2026-12-12"
   },
   "G52 2QE": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.847634,
+   "lon": -4.361501,
    "checked": "2026-12-12"
   },
   "G52 2UD": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.846348,
+   "lon": -4.343196,
    "checked": "2026-12-12"
   },
   "G53 6QL": {
    "gss": "S12000049",
    "name": "Glasgow City",
+   "lat": 55.817342,
+   "lon": -4.348555,
    "checked": "2026-12-12"
   },
   "PA1 1JF": {
    "gss": "S12000038",
    "name": "Renfrewshire",
+   "lat": 55.845257,
+   "lon": -4.421789,
    "checked": "2026-12-12"
   },
   "SL7 2AE": {
    "gss": "E06000060",
    "name": "Buckinghamshire",
+   "lat": 51.567742,
+   "lon": -0.776946,
    "checked": "2026-12-12"
   }
  }

@@ -39,6 +39,13 @@ jobs:
         with:
           python-version-file: .python-version
       - run: pip install -r requirements.txt
+      # The same postcode cache as glasgow-scrape's build (owner 12 dec), read only: the committed seed merged with postcode_lookups
+      # into the workspace copy of the JSON. No lookups here (glasgow-scrape does those). A failure is a ::warning::, never a red build.
+      - name: Postcode cache (merge postcode_lookups into the build's copy, no lookups)
+        continue-on-error: true
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python -m scripts.refresh_postcode_authorities --store db --no-lookup
       - uses: actions/setup-node@v4
         with:
           node-version-file: site/.nvmrc  # 24.18.0; one pin for tests, deploy and scrape (Astro 7 needs node >=22.23.4)

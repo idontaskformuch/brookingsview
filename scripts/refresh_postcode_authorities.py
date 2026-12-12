@@ -1,18 +1,33 @@
-"""UK postcode -> local authority cache for the in-town rule (multi-authority A4, owner 2026-12-12).
+"""UK postcode -> local authority + centroid cache for the in-town rule (multi-authority A4, owner 2026-12-12) and the Ticketmaster
+venue sanity filter (site/src/lib/ticketmaster.ts dropMisplacedVenues(), owner 2026-12-12).
 
-Reads every UK town's places postcodes (read-only), looks up the ones NOT already in the cache at postcodes.io's bulk endpoint
-(POST /postcodes, at most 100 per request, through PoliteFetcher: ViewMediaBot UA, robots.txt, ledger) and writes the local
-authority of each (result.codes.admin_district = GSS code, result.admin_district = name) to
-site/src/data/postcodes/authorities.json. A postcode postcodes.io does not know (terminated or mistyped) is cached as gss null with
-the day it was checked, so it is not asked again on every run; --recheck-unknown asks those again.
+Looks up the postcodes NOT already in the cache at postcodes.io's bulk endpoint (POST /postcodes, at most 100 per request, through
+PoliteFetcher: ViewMediaBot UA, robots.txt, ledger) and keeps, per postcode, the local authority (result.codes.admin_district = GSS
+code, result.admin_district = name) and the centroid (result.latitude/longitude). A postcode postcodes.io does not know (terminated
+or mistyped) is cached as gss null with the day it was checked, so it is not asked again on every run; --recheck-unknown asks those
+again. A cached postcode with an authority but no centroid (cached before the centroid was kept) is asked again once.
 
-    python -m scripts.refresh_postcode_authorities            # look up the new postcodes, write the cache
+Where the postcodes come from: every UK town's places rows (read-only), --postcode values, and --from-file (one postcode per line:
+the Ticketmaster venue postcodes a build found missing from the cache, POSTCODES_WANTED_FILE in site/src/lib/ticketmaster.ts).
+
+Two stores:
+  json (default, a local run): site/src/data/postcodes/authorities.json, the committed seed.
+  db   (CI, owner 2026-12-12 "automatic, in the site's scrape workflow"): the postcode_lookups table (db/migrations/082). The cache is
+       the committed JSON merged with the table; new lookups go to the table, and the merged cache is written to the WORKSPACE copy of
+       authorities.json for the build that follows (never committed: CI writes data to the database, not to git). Any failure (no
+       database, no table yet, postcodes.io down) is a ::warning:: and exit 0: a failed or missing lookup never fails a build, the
+       address decides as before.
+
+    python -m scripts.refresh_postcode_authorities            # look up the new postcodes, write the committed JSON
     python -m scripts.refresh_postcode_authorities --dry-run  # print what would be looked up, no request
-    python -m scripts.refresh_postcode_authorities --postcode "G1 3AH" --postcode "G40 1HB"   # extra postcodes (e.g. a Ticketmaster venue)
+    python -m scripts.refresh_postcode_authorities --postcode "G1 3AH" --no-places      # one extra postcode
+    python -m scripts.refresh_postcode_authorities --store db                            # CI, before the build
+    python -m scripts.refresh_postcode_authorities --store db --no-lookup                # glasgow-deploy: merge only
+    python -m scripts.refresh_postcode_authorities --store db --no-places --from-file "$RUNNER_TEMP/postcodes-wanted.txt"  # CI, after
 
 The data is ONS-derived (postcodes.io: OS / Royal Mail / ONS); the attribution is on /how-we-gather-this/ (gb towns).
-The site reads the cache at build time (site/src/lib/in-town.ts); a postcode missing from it gives no geography signal, and the
-address town alone decides (the same as before A4).
+The site reads the cache at build time (site/src/lib/place-locality.ts); a postcode missing from it gives no geography signal, and
+the address town alone decides (the same as before A4).
 """
 from __future__ import annotations
 
@@ -28,8 +43,8 @@ CACHE = REPO / "site" / "src" / "data" / "postcodes" / "authorities.json"
 BULK_URL = "https://api.postcodes.io/postcodes"
 BATCH = 100
 UK_POSTCODE = re.compile(r"\b([A-Z]{1,2}\d[A-Z\d]?)\s*(\d[A-Z]{2})\b")
-SOURCE_NOTE = ("postcodes.io bulk lookup (codes.admin_district). Contains OS data (c) Crown copyright and database right; "
-               "Royal Mail data (c) Royal Mail copyright and database right; source: Office for National Statistics. "
+SOURCE_NOTE = ("postcodes.io bulk lookup (codes.admin_district, latitude, longitude). Contains OS data (c) Crown copyright and "
+               "database right; Royal Mail data (c) Royal Mail copyright and database right; source: Office for National Statistics. "
                "Written by scripts/refresh_postcode_authorities.py; edit by re-running it, not by hand.")
 
 
@@ -58,6 +73,13 @@ def place_postcodes(cur, towns: list[str]) -> set[str]:
     return found
 
 
+def file_postcodes(path: Path | None) -> set[str]:
+    """The postcodes in a POSTCODES_WANTED_FILE; an absent file (no build ran, no Ticketmaster venue missing) is no postcodes."""
+    if path is None or not path.exists():
+        return set()
+    return {pc for pc in (normalize(line) for line in path.read_text(encoding="utf-8").splitlines()) if pc}
+
+
 def load_cache(path: Path = CACHE) -> dict:
     if path.exists():
         return json.loads(path.read_text(encoding="utf-8"))
@@ -66,11 +88,19 @@ def load_cache(path: Path = CACHE) -> dict:
 
 def to_lookup(wanted: set[str], cache: dict, recheck_unknown: bool = False) -> list[str]:
     have = cache["postcodes"]
-    return sorted(pc for pc in wanted if pc not in have or (recheck_unknown and have[pc].get("gss") is None))
+
+    def needed(pc: str) -> bool:
+        hit = have.get(pc)
+        if hit is None:
+            return True
+        if hit.get("gss") is None:
+            return recheck_unknown
+        return hit.get("lat") is None  # cached before the centroid was kept
+    return sorted(pc for pc in wanted if needed(pc))
 
 
 def parse_bulk(body: bytes, today: str) -> dict[str, dict]:
-    """postcodes.io bulk answer -> {postcode: {gss, name, checked}} keyed by the QUERY as sent."""
+    """postcodes.io bulk answer -> {postcode: {gss, name, lat, lon, checked}} keyed by the QUERY as sent."""
     data = json.loads(body)
     if data.get("status") != 200:
         raise RuntimeError(f"postcodes.io bulk answered status {data.get('status')}")
@@ -79,9 +109,10 @@ def parse_bulk(body: bytes, today: str) -> dict[str, dict]:
         res = row.get("result")
         query = normalize(row.get("query")) or row.get("query")
         if res:
-            out[query] = {"gss": (res.get("codes") or {}).get("admin_district"), "name": res.get("admin_district"), "checked": today}
+            out[query] = {"gss": (res.get("codes") or {}).get("admin_district"), "name": res.get("admin_district"),
+                          "lat": res.get("latitude"), "lon": res.get("longitude"), "checked": today}
         else:
-            out[query] = {"gss": None, "name": None, "checked": today}
+            out[query] = {"gss": None, "name": None, "lat": None, "lon": None, "checked": today}
     return out
 
 
@@ -106,16 +137,93 @@ def write_cache(cache: dict, path: Path = CACHE) -> None:
     path.write_text(json.dumps(cache, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
+# --- the postcode_lookups table (db/migrations/082_postcode_lookups.sql) ---
+
+def _num(v) -> float | None:
+    return None if v is None else float(v)
+
+
+def db_rows(cur) -> dict[str, dict]:
+    cur.execute("select postcode, gss, name, lat, lon, checked from postcode_lookups")
+    return {pc: {"gss": gss, "name": name, "lat": _num(lat), "lon": _num(lon), "checked": checked.isoformat()}
+            for pc, gss, name, lat, lon, checked in cur.fetchall()}
+
+
+UPSERT = """
+insert into postcode_lookups (postcode, gss, name, lat, lon, checked) values (%s, %s, %s, %s, %s, %s)
+on conflict (postcode) do update set gss = excluded.gss, name = excluded.name, lat = excluded.lat, lon = excluded.lon,
+    checked = excluded.checked
+"""
+
+
+def db_upsert(cur, found: dict[str, dict]) -> None:
+    for pc, v in sorted(found.items()):
+        cur.execute(UPSERT, (pc, v["gss"], v["name"], v["lat"], v["lon"], v["checked"]))
+
+
+def warn(msg: str) -> None:
+    print(f"::warning::[postcodes] {msg} -- the build goes on; a postcode missing from the cache leaves the address to decide.")
+
+
+def run_db(args, extra: set[str], fetcher_factory=None, get_conn=None, cache_path: Path = CACHE) -> int:
+    """CI: merge the table into the cache, look up what is missing, store it, write the workspace JSON. Never raises, always 0."""
+    if get_conn is None:
+        from db.db import get_conn
+    cache = load_cache(cache_path)
+    wanted = set(extra)
+    table_ok = True
+    try:
+        with get_conn() as conn:
+            cur = conn.cursor()
+            cache["postcodes"].update(db_rows(cur))
+            if not args.no_places:
+                wanted |= place_postcodes(cur, uk_towns())
+    except Exception as exc:  # no DATABASE_URL, no table yet (082 not applied), network
+        table_ok = False
+        warn(f"could not read postcode_lookups/places ({type(exc).__name__}: {str(exc)[:200]})")
+    todo = to_lookup(wanted, cache, args.recheck_unknown)
+    print(f"postcodes: {len(wanted)} wanted, {len(wanted) - len(todo)} cached, {len(todo)} to look up (store: db)")
+    if todo and not (args.dry_run or args.no_lookup):
+        try:
+            if fetcher_factory is None:
+                from scrapers.polite_fetch import PoliteFetcher
+                towns = uk_towns()
+                fetcher_factory = lambda: PoliteFetcher("register", towns[0] if towns else None)  # noqa: E731
+            found = lookup(todo, fetcher_factory(), date.today().isoformat())
+            cache["postcodes"].update(found)
+            unknown = sorted(pc for pc, v in found.items() if v["gss"] is None)
+            print(f"looked up {len(found)}; unknown to postcodes.io: {', '.join(unknown) or 'none'}")
+            if table_ok:
+                with get_conn() as conn:
+                    db_upsert(conn.cursor(), found)
+                print(f"stored {len(found)} in postcode_lookups")
+        except Exception as exc:
+            warn(f"lookup/store failed ({type(exc).__name__}: {str(exc)[:200]})")
+    try:
+        write_cache(cache, cache_path)
+    except Exception as exc:
+        warn(f"could not write {cache_path.name} ({type(exc).__name__})")
+    return 0
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--recheck-unknown", action="store_true")
     ap.add_argument("--postcode", action="append", default=[], help="an extra postcode to cache (repeatable)")
-    ap.add_argument("--no-db", action="store_true", help="only the --postcode values, no places read")
+    ap.add_argument("--from-file", type=Path, help="a file of postcodes, one per line (POSTCODES_WANTED_FILE)")
+    ap.add_argument("--no-places", "--no-db", dest="no_places", action="store_true", help="do not read the places postcodes")
+    ap.add_argument("--store", choices=("json", "db"), default="json")
+    ap.add_argument("--no-lookup", action="store_true",
+                    help="--store db only: merge the table into the workspace JSON, ask postcodes.io nothing (glasgow-deploy)")
     args = ap.parse_args(argv)
 
-    wanted = {pc for pc in (normalize(p) for p in args.postcode) if pc}
-    if not args.no_db:
+    extra = {pc for pc in (normalize(p) for p in args.postcode) if pc} | file_postcodes(args.from_file)
+    if args.store == "db":
+        return run_db(args, extra)
+
+    wanted = set(extra)
+    if not args.no_places:
         from db.db import get_conn
         with get_conn() as conn:
             wanted |= place_postcodes(conn.cursor(), uk_towns())
