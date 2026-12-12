@@ -799,6 +799,49 @@ export function reportUncachedVenuePostcodes(
   return out;
 }
 
+/** A venue is dropped when its postcode's centroid lies more than this many times the query radius from the query centre. */
+export const VENUE_POSTCODE_MAX_RADIUS_FACTOR = 1.5;
+
+/** Sanity filter on Ticketmaster's own venue geo (owner 2026-12-12): Glasgow's query returned Higginson Park (Pound Lane, Marlow,
+ *  SL7 2AE, ~330 mi away) because Ticketmaster places it inside the radius. When a UK venue's postcode resolves through the postcode
+ *  cache to coordinates more than 1.5x the query radius from the centre, its events are dropped from the site and one ::warning:: per
+ *  venue names it and the distance. A venue whose postcode the cache cannot place (not looked up yet, unknown to postcodes.io, no
+ *  centroid) is kept: the API matched it to the radius search, as before. UK only for now (postcode centroids); US sites could do the
+ *  same with Ticketmaster's own venue coordinates (backlog). */
+export function dropMisplacedVenues(
+  items: TicketmasterFeedItem[],
+  centre: { latitude: number; longitude: number },
+  queryRadiusMiles: number,
+  cache?: Record<string, PostcodeAuthority>,
+): TicketmasterFeedItem[] {
+  const limit = VENUE_POSTCODE_MAX_RADIUS_FACTOR * queryRadiusMiles;
+  const dropped = new Map<string, { venue: string; postcode: string; authority: string | null; miles: number; events: number }>();
+  const kept = items.filter((i) => {
+    const e = i.ticketmasterEvent;
+    if (e.venueCountryCode !== 'GB') return true;
+    const pc = normalizePostcode(e.venuePostalCode);
+    const hit = cachedPostcode(pc, cache);
+    if (!pc || hit?.lat == null || hit.lon == null) return true;
+    const miles = haversineMiles(centre.latitude, centre.longitude, hit.lat, hit.lon);
+    if (miles <= limit) return true;
+    const key = `${e.venueId ?? e.venueName}|${pc}`;
+    const d = dropped.get(key) ?? { venue: e.venueName ?? 'unnamed venue', postcode: pc, authority: hit.name, miles, events: 0 };
+    d.events += 1;
+    dropped.set(key, d);
+    return false;
+  });
+  for (const d of dropped.values()) {
+    console.warn(`::warning::[ticketmaster] dropped ${d.events} event(s) at ${d.venue} (${d.postcode}${d.authority ? `, ${d.authority}` : ''}): ${Math.round(d.miles)} mi from the centre, more than ${VENUE_POSTCODE_MAX_RADIUS_FACTOR} x the ${queryRadiusMiles} mi query radius (postcode centroid; Ticketmaster's own venue geo puts it inside the radius).`);
+  }
+  return kept;
+}
+
+function haversineMiles(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const rad = Math.PI / 180;
+  const a = Math.sin(((lat2 - lat1) * rad) / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(((lon2 - lon1) * rad) / 2) ** 2;
+  return 2 * 3958.8 * Math.asin(Math.sqrt(a));
+}
+
 /** Thrown inside fetchTicketmasterEvents() after an HTTP error has been reported, to stop asking further windows. */
 class WindowStop extends Error {}
 
@@ -806,12 +849,7 @@ class WindowStop extends Error {}
  *  venue's coordinates, else null (kept: the API matched it to the radius search). */
 function milesFromCentre(e: TicketmasterEvent, lat: number, lon: number): number | null {
   if (e.venueDistanceMiles != null) return e.venueDistanceMiles;
-  if (e.venueLatitude != null && e.venueLongitude != null) {
-    const rad = Math.PI / 180;
-    const a = Math.sin(((e.venueLatitude - lat) * rad) / 2) ** 2
-      + Math.cos(lat * rad) * Math.cos(e.venueLatitude * rad) * Math.sin(((e.venueLongitude - lon) * rad) / 2) ** 2;
-    return 2 * 3958.8 * Math.asin(Math.sqrt(a));
-  }
+  if (e.venueLatitude != null && e.venueLongitude != null) return haversineMiles(lat, lon, e.venueLatitude, e.venueLongitude);
   return null;
 }
 
@@ -866,7 +904,7 @@ export async function getTicketmasterEventsForTown(
     // The town's What's On radius, when the query is wider: logged for comparison with the old separate 20 mi query (no extra call).
     const inner = siteConfig.ticketmaster.radiusMiles < fetchRadius ? siteConfig.ticketmaster.radiusMiles : undefined;
     cached = fetchTicketmasterEvents(latitude, longitude, fetchRadius, { includeSports: true, horizonDays, countWithinMiles: inner })
-      .then((items) => { reportUncachedVenuePostcodes(items); return items; });
+      .then((items) => { reportUncachedVenuePostcodes(items); return dropMisplacedVenues(items, { latitude, longitude }, fetchRadius); });
     _eventsCache.set(cacheKey, cached);
   }
   const all = await cached;

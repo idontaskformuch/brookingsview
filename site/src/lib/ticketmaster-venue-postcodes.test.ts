@@ -7,7 +7,10 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { normalizeTicketmasterEvent, reportUncachedVenuePostcodes, type RawTicketmasterEvent } from './ticketmaster';
+import {
+  normalizeTicketmasterEvent, reportUncachedVenuePostcodes, getTicketmasterEventsForTown, _resetTicketmasterCacheForTests,
+  _resetTicketmasterLimiterForTests, type RawTicketmasterEvent,
+} from './ticketmaster';
 import { cachedPostcode } from './place-locality';
 
 function higginsonPark(): RawTicketmasterEvent {
@@ -57,5 +60,43 @@ describe('reportUncachedVenuePostcodes', () => {
     const raw = higginsonPark();
     raw._embedded!.venues![0] = { ...raw._embedded!.venues![0], postalCode: '57006', country: { countryCode: 'US' } };
     expect(reportUncachedVenuePostcodes([normalizeTicketmasterEvent(raw)], {})).toEqual([]);
+  });
+});
+
+// Born from Higginson Park (Marlow) on Glasgow's Ticketmaster results, 12 Dec (QA: ticketmaster.uk-venue-postcode-distance).
+// Glasgow's real query: centre 55.8642, -4.2518, radius 15 mi (site-config.ts). SL7 2AE's centroid is ~330 mi away (> 1.5 x 15).
+describe('UK venue postcode sanity filter (owner 2026-12-12)', () => {
+  const glasgow = { ticketmaster: { enabled: true, latitude: 55.8642, longitude: -4.2518, radiusMiles: 15 } };
+
+  function serve(events: RawTicketmasterEvent[]) {
+    vi.stubEnv('TICKETMASTER_API_KEY', 'fake-key-for-test');
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true, json: async () => ({ _embedded: { events }, page: { totalPages: 1, number: 0 } }),
+    }));
+  }
+
+  afterEach(() => { vi.unstubAllGlobals(); _resetTicketmasterCacheForTests(); _resetTicketmasterLimiterForTests({ paceMs: 0, retryBaseMs: 0 }); });
+
+  it('drops a venue whose postcode lies more than 1.5x the query radius from the centre, with a warning naming it and the distance', async () => {
+    _resetTicketmasterLimiterForTests({ paceMs: 0, retryBaseMs: 0 });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    serve([higginsonPark()]);
+    expect(await getTicketmasterEventsForTown(glasgow, { includeSports: true })).toEqual([]);
+    const line = warn.mock.calls.map((c) => String(c[0])).find((l) => l.includes('Higginson Park'));
+    expect(line).toMatch(/::warning::\[ticketmaster\] dropped 1 event\(s\) at Higginson Park \(SL7 2AE, Buckinghamshire\): 3\d\d mi from the centre, more than 1\.5 x the 15 mi query radius/);
+    warn.mockRestore();
+  });
+
+  it('keeps a venue whose postcode the cache cannot place (unknown to postcodes.io: G4 0RB) and a venue with no UK postcode', async () => {
+    _resetTicketmasterLimiterForTests({ paceMs: 0, retryBaseMs: 0 });
+    const unknown = higginsonPark();
+    unknown.id = 'unknown-pc';
+    unknown._embedded!.venues![0] = { ...unknown._embedded!.venues![0], postalCode: 'G4 0RB' };
+    const us = higginsonPark();
+    us.id = 'us-zip';
+    us._embedded!.venues![0] = { ...us._embedded!.venues![0], postalCode: '57006', country: { countryCode: 'US' } };
+    serve([unknown, us]);
+    const got = await getTicketmasterEventsForTown(glasgow, { includeSports: true });
+    expect(got.map((i) => i.ticketmasterEvent.id).sort()).toEqual(['unknown-pc', 'us-zip']);
   });
 });

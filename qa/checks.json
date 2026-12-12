@@ -957,6 +957,11 @@
       "severity": "hard",
       "born_from": "Multi-authority A0 audit 2026-12-11 (.claude/specs/multi-authority-a0-report.md item 4): the deploy runs of 11 Dec 18:45 UTC logged 1000 raw Ticketmaster events for Broomfield 20 mi and 25 mi (run 48850626465) and Glasgow 15 mi (run 48850626723), the Discovery API deep-paging cap; with sort=date,asc the dropped events are the furthest ahead, and nothing said so. Regression fixture: tests/fixtures/qa_ticketmaster_capped_2026-12-11 (tests/test_verify_ticketmaster_horizon.py; fails before A1: no check existed). Ran in scripts/verify_dist.sh as a warning during A1 (first deploy log: broomfield-deploy 48865984410, glasgow-deploy 48865984304, 11 Dec 20:10 UTC); a blocking check since A2 (adaptive date windows; capped = a window under 6 h or past 32 windows still at the cap).",
       "what": "a Ticketmaster Discovery query in the build returned DEEP_PAGING_CAP (1000) raw events (scripts/verify_ticketmaster_horizon.mjs over TM_HORIZON_FILE)"
+    },
+    "ticketmaster.uk-venue-postcode-distance": {
+      "severity": "soft",
+      "born_from": "Multi-authority A4 diff report 2026-12-12 (.claude/specs/multi-authority-a4-diff-report.md): Glasgow's Ticketmaster query (centre 55.8642,-4.2518, 15 mi) returned Higginson Park (Pound Lane, Marlow, Buckinghamshire SL7 2AE, 6 events), ~330 mi away; Ticketmaster's own venue geo puts it inside the radius. Owner 2026-12-12: drop a UK venue whose postcode centroid (postcode cache) lies more than 1.5x the query radius from the centre, ::warning:: with venue and distance. Fix: lib/ticketmaster.ts dropMisplacedVenues() in getTicketmasterEventsForTown's one fetch. Fixture: site/src/lib/ticketmaster-venue-postcodes.test.ts 'drops a venue whose postcode lies more than 1.5x the query radius' (fails before the fix). UK only; US could use Ticketmaster's venue coordinates (backlog).",
+      "what": "a Ticketmaster event shown on a UK site at a venue whose cached postcode centroid is more than 1.5x the query radius from the site centre"
     }
   }
 }
