@@ -26,7 +26,7 @@ import { siteConfig } from '../lib/site-config';
 import { buildNow } from '../lib/build-clock.mjs';
 
 interface Props {
-  /** The instant the page is built for: index.astro's `now` (FRONT_PAGE_NOW in a local build, owner 2026-11-18), so this date
+  /** The instant the page is built for: index.astro's `now` (BUILD_NOW in a local build, owner 2026-11-18), so this date
    *  and the rest of the front page always speak of the same day. Without it, the build's clock. */
   now?: Date;
 }

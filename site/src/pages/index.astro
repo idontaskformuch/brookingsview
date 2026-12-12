@@ -80,8 +80,8 @@ const [alerts, schoolAlerts, seasonGames, facilities, quickLinkEvents, quickLink
   wants.has('getting_around') && isSectionBuilt('traffic', siteConfig) ? getActiveTrafficIncidents() : Promise.resolve([] as TrafficIncident[]),
 ]);
 
-// FRONT_PAGE_NOW (an ISO instant) is only for checking the layout on a chosen day in a local build; CI never sets it.
-const now = process.env.FRONT_PAGE_NOW ? new Date(process.env.FRONT_PAGE_NOW) : buildNow();
+// BUILD_NOW (lib/build-clock.mjs) pins this for a local build on a chosen day; it replaced FRONT_PAGE_NOW (owner 2026-12-12).
+const now = buildNow();
 const todayYmd = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 const quickLinkDate = todayUtcMidnight(tz);
 const frontPageEvents = buildEventFeed(quickLinkEvents, quickLinkArtsEvents, tz).items;

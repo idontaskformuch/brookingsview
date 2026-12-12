@@ -162,12 +162,12 @@ describe('where the photo goes (owner 2026-11-18)', () => {
 
 describe('alert lead + Thanksgiving window: no photo in the lead, the photo on the holiday secondary', () => {
   // Real row: events.id 333038 (broomfield_co, nws_alert, "Red Flag Warning", 2026-11-18 15:00-23:00 UTC). The ONLY changed field is
-  // ends_at (2026-11-18T23:00Z -> 2026-11-24T23:00Z), so the warning is in effect on FRONT_PAGE_NOW, inside the Thanksgiving window.
-  const FRONT_PAGE_NOW = '2026-11-24T18:00:00Z';
+  // ends_at (2026-11-18T23:00Z -> 2026-11-24T23:00Z), so the warning is in effect at PINNED_NOW, inside the Thanksgiving window.
+  const PINNED_NOW = '2026-11-24T18:00:00Z';
   const alertRow = { ends_at: '2026-11-24T23:00:00Z', alert: { title: 'Red Flag Warning', source: 'nws_alert' } };
 
   it('selects the alert as lead and Thanksgiving as the first secondary, and renders the photo only there', async () => {
-    const now = new Date(FRONT_PAGE_NOW);
+    const now = new Date(PINNED_NOW);
     const town = 'broomfield_co';
     const fp = selectFrontPage({
       cityName: 'Broomfield', timezone: tzOf(town), locale: 'en-US', config: FRONT_PAGE_BY_TOWN[town],
@@ -192,7 +192,7 @@ describe('alert lead + Thanksgiving window: no photo in the lead, the photo on t
   });
 
   it('without the alert the same day, the photo is the lead\'s, with the kicker and headline on it', async () => {
-    const now = new Date(FRONT_PAGE_NOW);
+    const now = new Date(PINNED_NOW);
     const town = 'broomfield_co';
     const fp = selectFrontPage({
       cityName: 'Broomfield', timezone: tzOf(town), locale: 'en-US', config: FRONT_PAGE_BY_TOWN[town],

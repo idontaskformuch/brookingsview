@@ -44,6 +44,19 @@ describe('the build reads the clock only through build-clock', () => {
     expect(bare).toEqual([]);
   });
 
+  it('FRONT_PAGE_NOW is gone: BUILD_NOW is the one way to pin the clock (owner 2026-12-12)', () => {
+    const offenders: string[] = [];
+    const walk = (dir: URL) => {
+      for (const e of readdirSync(dir, { withFileTypes: true })) {
+        if (e.isDirectory()) { walk(new URL(`${e.name}/`, dir)); continue; }
+        if (!/\.(ts|mjs|astro)$/.test(e.name) || /\.test\./.test(e.name)) continue;
+        if (/process\.env\.FRONT_PAGE_NOW/.test(readFileSync(new URL(e.name, dir), 'utf8'))) offenders.push(e.name);
+      }
+    };
+    walk(new URL('../', import.meta.url));
+    expect(offenders).toEqual([]);
+  });
+
   it('astro.config.mjs and server-side lib files have no bare new Date() / Date.now()', () => {
     // Browser-only modules keep the real clock; Ticketmaster's rate limiter and retry wait measure elapsed time, not "now".
     const CLIENT_OR_TIMING = new Set([

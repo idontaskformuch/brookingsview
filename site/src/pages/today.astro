@@ -61,8 +61,8 @@ const cityHallFacility = facilities.find((f) => f.category === 'city_hall') ?? n
 const currentPeriod = periods.find((p) => p.is_daytime) ?? periods[0] ?? null;
 const temperature = currentPeriod?.temp ?? null;
 
-// FRONT_PAGE_NOW (an ISO instant) is only for checking the layout on a chosen day in a local build; CI never sets it.
-const now = process.env.FRONT_PAGE_NOW ? new Date(process.env.FRONT_PAGE_NOW) : buildNow();
+// BUILD_NOW (lib/build-clock.mjs) pins this for a local build on a chosen day; it replaced FRONT_PAGE_NOW (owner 2026-12-12).
+const now = buildNow();
 const today = todayUtcMidnight(siteConfig.timezone);
 // The week's events as entries (one per real event, recurring series included; Designsystem Fas 2, lib/events-town-view.ts
 // buildTownEntries -- the same pipeline as the ticker and /events/). The browser buckets today / tonight / tomorrow from each entry's

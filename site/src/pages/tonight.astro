@@ -53,8 +53,8 @@ if (!layer) {
   return Astro.redirect('/', 302);
 }
 
-// FRONT_PAGE_NOW (an ISO instant) is only for checking the layout on a chosen day in a local build; CI never sets it.
-const now = process.env.FRONT_PAGE_NOW ? new Date(process.env.FRONT_PAGE_NOW) : buildNow();
+// BUILD_NOW (lib/build-clock.mjs) pins this for a local build on a chosen day; it replaced FRONT_PAGE_NOW (owner 2026-12-12).
+const now = buildNow();
 const tz = siteConfig.timezone;
 const [periods, alerts, stories, arts, facilities] = await Promise.all([
   getWeather(), getActiveAlerts(), getUpcomingStories(['event'], 200), getUpcomingArtsEvents(60), getFacilities(),

@@ -27,7 +27,7 @@ let cached: Promise<EveningData> | null = null;
 
 async function load(): Promise<EveningData> {
   const layer = siteConfig.eveningLayer;
-  const now = process.env.FRONT_PAGE_NOW ? new Date(process.env.FRONT_PAGE_NOW) : buildNow();
+  const now = buildNow();
   if (!layer) return { now, entries: [], ticketmaster: [], facilities: [], gigs: [], aroundGigs: [], gigsBuilt: false };
   const tz = siteConfig.timezone;
   const [stories, arts, facilities] = await Promise.all([getUpcomingStories(['event'], 200), getUpcomingArtsEvents(60), getFacilities()]);
