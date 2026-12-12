@@ -1048,7 +1048,7 @@ export async function getRelatedStories(
        -- An event whose page is not built (lib/old-events.ts isPrunedEvent, same day count) is never linked (F18 2026-11-13).
        AND NOT (source_type = 'event' AND is_recurring_series IS NOT TRUE
                 AND coalesce(ends_at, occurs_at) < COALESCE(${pinnedNowIso()}::timestamptz, now()) - make_interval(days => ${PRUNE_EVENT_AFTER_DAYS}))
-     ORDER BY abs(extract(epoch FROM (occurs_at - ${anchor}::timestamptz)))
+     ORDER BY abs(extract(epoch FROM (occurs_at - ${anchor}::timestamptz))), id -- id: one answer when two stories are equally near (A6 1b)
      LIMIT ${limit}
   `) as Story[];
 
@@ -1071,7 +1071,7 @@ export async function getRelatedStories(
        -- An event whose page is not built (lib/old-events.ts isPrunedEvent, same day count) is never linked (F18 2026-11-13).
        AND NOT (source_type = 'event' AND is_recurring_series IS NOT TRUE
                 AND coalesce(ends_at, occurs_at) < COALESCE(${pinnedNowIso()}::timestamptz, now()) - make_interval(days => ${PRUNE_EVENT_AFTER_DAYS}))
-     ORDER BY abs(extract(epoch FROM (occurs_at - ${anchor}::timestamptz)))
+     ORDER BY abs(extract(epoch FROM (occurs_at - ${anchor}::timestamptz))), id -- id: one answer when two stories are equally near (A6 1b)
      LIMIT ${limit - sameType.length}
   `) as Story[];
 
@@ -2534,7 +2534,7 @@ export async function getPlaceHours(placeId: number): Promise<PlaceHoursRow[]> {
      WHERE ph.place_id = ${placeId}
        AND NOT (p.slug = ANY(${[...unconfirmedHoursSlugs(TOWN_ID), ...hoursLinkOnlySlugs(TOWN_ID)]}::text[]))
        AND NOT ph.time_unknown
-     ORDER BY ph.day_of_week
+     ORDER BY ph.day_of_week, ph.id -- id: two windows on one day keep one order (A6 1b)
   `) as PlaceHoursRow[];
 }
 
@@ -3728,6 +3728,7 @@ export async function getProjectForMeetingId(meetingId: number): Promise<{ slug:
       FROM project_updates u
       JOIN projects p ON p.id = u.project_id
      WHERE p.town_id = ${TOWN_ID} AND u.meeting_id = ${meetingId}
+     ORDER BY u.id -- one answer when a meeting is on two projects: the earliest project_updates row (A6 1b)
      LIMIT 1
   `) as { slug: string; title: string }[];
   return rows[0] ?? null;
@@ -3796,6 +3797,7 @@ export async function getProjectForMatterId(matterId: number): Promise<{ slug: s
   const rows = (await sql`
     SELECT slug, title FROM projects
      WHERE town_id = ${TOWN_ID} AND ${matterId} = ANY(legistar_matter_ids)
+     ORDER BY id -- one answer if a matter is ever on two projects (none today, A6 1b)
      LIMIT 1
   `) as { slug: string; title: string }[];
   return rows[0] ?? null;
