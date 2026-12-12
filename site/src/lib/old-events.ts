@@ -8,12 +8,13 @@
  *  Never pruned: anything that is not an event, a recurring series (its occurs_at is only the date it was first seen),
  *  and an event with no date (nothing says it is old). */
 import type { Story } from './db';
+import { buildNow } from './build-clock.mjs';
 
 export const PRUNE_EVENT_AFTER_DAYS = 30; // owner 2026-10-28 (was 60)
 
 type Prunable = Pick<Story, 'source_type' | 'occurs_at'> & { ends_at?: string | null; is_recurring_series?: boolean };
 
-export function isPrunedEvent(story: Prunable, now: Date = new Date()): boolean {
+export function isPrunedEvent(story: Prunable, now: Date = buildNow()): boolean {
   if (story.source_type !== 'event' || story.is_recurring_series) return false;
   const last = story.ends_at ?? story.occurs_at;
   if (!last) return false;

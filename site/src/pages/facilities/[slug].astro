@@ -50,6 +50,7 @@ import { resolvePageMeta } from '../../lib/page-meta';
 import { linkTarget } from '../../lib/ai-text';
 import { THIN_FACILITY_MIN_OWN_WORDS } from '../../lib/noindex';
 import { otherTownOf } from '../../lib/place-locality';
+import { buildNow } from '../../lib/build-clock.mjs';
 
 export async function getStaticPaths() {
   if (!isSectionBuilt('facilities', siteConfig)) return []; // no detail pages under a section the town does not build (lib/sections.ts)
@@ -109,7 +110,7 @@ const [placeHoursRows, exceptions] = await Promise.all([
   getPlaceHours(facility.id),
   getUpcomingPlaceHoursExceptions(facility.id),
 ]);
-const now = new Date();
+const now = buildNow();
 // Effective hours (order D, 2026-11-25, lib/hours-spec.ts): the place_hours rows, else hours_structured -- a plain week or the
 // season in force today (art museums: Sundays closed January-March). `hours` is the week shown; `pillHours` what the pill reads.
 const parkRule = PARK_HOURS[siteConfig.townId] ?? null;

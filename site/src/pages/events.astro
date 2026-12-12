@@ -37,6 +37,7 @@ import { makeRowFacts } from '../lib/event-row-facts';
 import { neighborhoodsFor } from '../lib/neighborhoods';
 import type { DayRow } from '../lib/event-day-view';
 import { aboutSourcesFor } from '../lib/about-sources';
+import { buildNow } from '../lib/build-clock.mjs';
 
 const pageMeta = resolvePageMeta('events', siteConfig);
 const clusterNavItems = resolveHubNavItems('events', siteConfig);
@@ -81,9 +82,9 @@ const regionalGames = isSectionBuilt('sports', siteConfig) ? await getRegionalSp
 // Ticketmaster listings join the lists (owner 2026-11-26 (8): Broomfield's page was empty while What's On had 114 shows): same dedup,
 // same in-town / nearby rule, same category; never in the counts (EventsGlance, lib/event-day-view.ts isOwnEvent).
 const ticketmaster = await getTicketmasterEventsForTown(siteConfig, { includeSports: true });
-const { view, nearbyRows, distanceOf, displayed: allDisplayedItems } = buildTownEventsView(upcoming, artsEvents, facilities, new Date(), ticketmaster);
+const { view, nearbyRows, distanceOf, displayed: allDisplayedItems } = buildTownEventsView(upcoming, artsEvents, facilities, buildNow(), ticketmaster);
 
-const today = utcMidnight(localDateParts(new Date(), siteConfig.timezone));
+const today = utcMidnight(localDateParts(buildNow(), siteConfig.timezone));
 const todaysHomeGame = regionalGames.find((g) => {
   if (g.relevance_tier !== 'primary' || g.home_away !== 'home') return false;
   if (g.status !== 'scheduled' && g.status !== 'live') return false;
@@ -108,7 +109,7 @@ const calendarLinks = [siteConfig.eventCalendars?.city, siteConfig.eventCalendar
 
 // Designsystem Fas 4 (owner 2026-11-21): one DayGroup per day with EventRows under it; the date is the heading, never on a row, and no
 // "Today" on each card. The rows are the same DayRows as before (one pipeline with the front page), only printed as EventRows.
-const rowEnv = rowEnvFor(siteConfig, new Date());
+const rowEnv = rowEnvFor(siteConfig, buildNow());
 const rowFacts = makeRowFacts({ cityName: siteConfig.cityName, facilities, areas: neighborhoodsFor(siteConfig.townId) });
 const asGroups = (days: { dayKey: string; rows: DayRow[] }[], placeOf?: (r: DayRow) => string | null): DayGroupData<EventRowData>[] =>
   days.map((d) => ({ key: d.dayKey, label: labelOfDay(d.dayKey, rowEnv.now, rowEnv.country, rowEnv.tz), rows: d.rows.map((r) => rowFromDayRow(r, rowEnv, rowFacts, placeOf?.(r))) }));

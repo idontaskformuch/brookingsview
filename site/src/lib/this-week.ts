@@ -42,6 +42,7 @@ import { ticketmasterHref } from './whats-on';
 import { displayTitle } from './evening-names';
 import { selectWorthKnowing } from './homepage-curation';
 import { linkTarget, ownPageHref, publicBody } from './ai-text';
+import { buildNow } from './build-clock.mjs';
 
 export interface DateParts { y: number; m: number; d: number; } // m is 1-12, unlike calendarDateParts()
 
@@ -172,7 +173,7 @@ export function weekInfoForInstant(instant: Date, timezone: string): WeekInfo {
 }
 
 export function currentWeekInfo(timezone: string): WeekInfo {
-  return weekInfoForInstant(new Date(), timezone);
+  return weekInfoForInstant(buildNow(), timezone);
 }
 
 /** Reconstructs a WeekInfo purely from its own "2026-w35" slug -- lets

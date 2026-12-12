@@ -9,6 +9,7 @@ import { buildTownEventsView } from '../lib/events-town-view';
 import { isOwnFeedItem, itemLink } from '../lib/events';
 import { buildSiteFeed, type FeedEvent } from '../lib/site-feed';
 import { weekInfoForInstant } from '../lib/this-week';
+import { buildNow } from '../lib/build-clock.mjs';
 
 // The sitewide feed is built from structured fields only (lib/site-feed.ts): agendas the source dates, cancelled / postponed meetings,
 // school closures, and at most five of the town's own events a week. Touring shows from outside the town are never in it. No model-written
@@ -18,7 +19,7 @@ const DAYS_AHEAD = 14;
 export async function GET(context: APIContext) {
   const site = context.site ?? new URL(siteConfig.siteUrl);
   const tz = siteConfig.timezone;
-  const now = new Date();
+  const now = buildNow();
 
   const meetingData = await loadUpcomingMeetings();
   const meetingItems = meetingData ? buildMeetingFeedItems(meetingData.meetings, new URL('/city-hall/', site).href) : [];

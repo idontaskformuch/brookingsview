@@ -9,6 +9,7 @@ import { neighborhoodsFor, withNeighborhoods } from './neighborhoods';
 import { withSeasonEntries } from './holiday-page-build';
 import { siteConfig } from './site-config';
 import { aroundGigRows, gigRows, gigsBuilt, nearMilesFor, GIGS_AROUND_MILES, GIGS_DAYS } from './gigs';
+import { buildNow } from './build-clock.mjs';
 
 export interface EveningData {
   now: Date;
@@ -26,7 +27,7 @@ let cached: Promise<EveningData> | null = null;
 
 async function load(): Promise<EveningData> {
   const layer = siteConfig.eveningLayer;
-  const now = process.env.FRONT_PAGE_NOW ? new Date(process.env.FRONT_PAGE_NOW) : new Date();
+  const now = process.env.FRONT_PAGE_NOW ? new Date(process.env.FRONT_PAGE_NOW) : buildNow();
   if (!layer) return { now, entries: [], ticketmaster: [], facilities: [], gigs: [], aroundGigs: [], gigsBuilt: false };
   const tz = siteConfig.timezone;
   const [stories, arts, facilities] = await Promise.all([getUpcomingStories(['event'], 200), getUpcomingArtsEvents(60), getFacilities()]);

@@ -16,6 +16,7 @@
  */
 import { localDateParts } from './event-dedup.mjs';
 import { meetingDayParts } from './meeting-day.mjs';
+import { buildNow } from './build-clock.mjs';
 
 /** First month with a page, per town. A town without an entry has no /month/ pages (Fas 4 turns this into a config flag). */
 export const MONTH_IN_REVIEW_START = {
@@ -141,7 +142,7 @@ export function monthGate(data, year, month, timezone, meetingsHaveTime) {
 }
 
 /** Every month from MONTH_IN_REVIEW_START up to (not including) the town's current local month, oldest first. */
-export function monthsFromStart(townId, timezone, now = new Date()) {
+export function monthsFromStart(townId, timezone, now = buildNow()) {
   const start = MONTH_IN_REVIEW_START[townId];
   if (!start) return [];
   const today = localDateParts(now, timezone);

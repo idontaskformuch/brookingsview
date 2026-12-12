@@ -6,6 +6,7 @@ import { buildEventFeed, todayUtcMidnight, FREE_VENUE_CATEGORIES, type FeedItem 
 import { EVENT_FACETS, type EventFacet, type FacetContext } from './event-facets';
 import { siteConfig } from './site-config';
 import { withoutEnded } from './local-day';
+import { buildNow } from './build-clock.mjs';
 
 export interface FacetData {
   items: FeedItem[];
@@ -19,7 +20,7 @@ let cached: Promise<FacetData> | null = null;
 export function getFacetData(): Promise<FacetData> {
   cached ??= (async () => {
     const [upcoming, artsEvents, facilities] = await Promise.all([getUpcomingStories(['event'], 200), getUpcomingArtsEvents(60), getFacilities()]);
-    const { items, alsoListedBy } = buildEventFeed(withoutEnded(upcoming, new Date(), siteConfig.timezone), artsEvents, siteConfig.timezone);
+    const { items, alsoListedBy } = buildEventFeed(withoutEnded(upcoming, buildNow(), siteConfig.timezone), artsEvents, siteConfig.timezone);
     return { items, alsoListedBy, facilities, ctx: { facilities, today: todayUtcMidnight(siteConfig.timezone), timezone: siteConfig.timezone } };
   })();
   return cached;

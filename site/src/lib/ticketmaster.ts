@@ -10,6 +10,7 @@ import { appendFileSync } from 'node:fs';
 import { formatPriceRange } from './text-hygiene';
 import { displayTitle } from './evening-names';
 import { cachedPostcode, normalizePostcode, type PostcodeAuthority } from './place-locality';
+import { buildNow } from './build-clock.mjs';
 
 const DISCOVERY_API_BASE = 'https://app.ticketmaster.com/discovery/v2/events.json';
 
@@ -566,7 +567,7 @@ export async function fetchTicketmasterEvents(
   }
 
   const horizonDays = opts.horizonDays ?? TICKETMASTER_HORIZON_DAYS;
-  const now = opts.now ?? new Date();
+  const now = opts.now ?? buildNow();
   const horizonEnd = new Date(now.getTime() + horizonDays * DAY_MS);
   const callsBefore = processCalls;
   const byId = new Map<string, RawTicketmasterEvent>();

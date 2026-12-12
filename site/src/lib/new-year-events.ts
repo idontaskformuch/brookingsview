@@ -10,6 +10,7 @@ import { neighborhoodsFor, withNeighborhoods } from './neighborhoods';
 import { withSeasonEntries } from './holiday-page-build';
 import { eveningSportGamesForTown } from './sports-hub-page';
 import { daySection, type WeekendSection } from './evening-weekend';
+import { buildNow } from './build-clock.mjs';
 
 const DAY = 86_400_000;
 /** Upcoming rows read: enough to reach Jan 2 from early December (the weekend page reads 200 for three days). */
@@ -40,7 +41,7 @@ export function newYearHeading(iso: string, eve: string): string {
 export async function newYearEveningDays(isos: string[], eve: string): Promise<NewYearDay[]> {
   const layer = siteConfig.eveningLayer;
   if (!layer) return [];
-  const now = new Date();
+  const now = buildNow();
   const tz = siteConfig.timezone;
   const [stories, arts, facilities] = await Promise.all([getUpcomingStories(['event'], STORY_LIMIT), getUpcomingArtsEvents(ARTS_LIMIT), getFacilities()]);
   const { items } = buildEventFeed(stories, arts, tz);

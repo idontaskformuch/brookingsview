@@ -34,6 +34,7 @@ import { thisWeekImagesFor } from '../../config/this-week-images';
 import { holidayBandImage, responsiveSrc, CITY_PHOTO_SIZES } from '../../lib/city-face';
 import { TICKET_LINK_REL } from '../../lib/whats-on';
 import { driveLabel, driveMinutes } from '../../lib/evening-items';
+import { buildNow, buildNowMs } from '../../lib/build-clock.mjs';
 
 interface Props {
   page: HolidayPageData; def: HolidayPageDef; evergreen?: boolean; note?: string | null;
@@ -42,7 +43,7 @@ interface Props {
 }
 const { page, def, evergreen = false, note = null, seeAlso = null } = Astro.props;
 const tz = siteConfig.timezone;
-const today = localToday(Date.now(), tz);
+const today = localToday(buildNowMs(), tz);
 const meta = buildHolidayMeta(page, def.label, siteConfig.cityName, evergreen);
 checkTitleLength(meta.title);
 const span = checkedSpan(page);
@@ -70,7 +71,7 @@ const rel = (e: ConfirmedEvent) => (e.fromCalendar?.startsWith('tm:') ? TICKET_L
 const placeOf = (e: ConfirmedEvent) => [e.venue.name, e.nearby ? (e.nearby.miles != null ? driveLabel(driveMinutes(e.nearby.miles)) : 'Nearby') : null].filter(Boolean).join(' · ');
 const ROWS = 5;
 
-const photoWeek = weekInfoForInstant(new Date(), tz);
+const photoWeek = weekInfoForInstant(buildNow(), tz);
 const photoPool = thisWeekImagesFor(siteConfig.townId);
 const frontPhoto = siteConfig.noindexSite && photoPool.length === 0
   ? null

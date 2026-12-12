@@ -21,6 +21,7 @@ import { sportsHref as townSportsHref } from '../lib/sections';
 import { weekDayBlocks } from '../lib/week-groups';
 import { storyHref } from '../lib/content-slugs';
 import { getLiveFacetSlugs } from '../lib/event-facets-live';
+import { buildNow } from '../lib/build-clock.mjs';
 
 type Props = ThisWeekProps;
 const { week, days, lead, weeklyStory, prevWeek, isCurrent, isRecent, isThin } = Astro.props;
@@ -49,7 +50,7 @@ const displayRows = buildDisplayRows(days, siteConfig.timezone, isCurrent);
 // Design lift rollout a (owner 2026-11-26 (7)): the body is day blocks, as on /events/ (components/events/EventDays.astro): per day a
 // digest line, one featured event, compact rows; what runs on 3+ days is one card each in the "All week" carousel above them
 // (lib/week-groups.ts weekDayBlocks). Was a theme-grouped list (2026-10-23). The model only writes the short introduction.
-const rowEnv = rowEnvFor(siteConfig, new Date());
+const rowEnv = rowEnvFor(siteConfig, buildNow());
 const weekBlocks = weekDayBlocks(
   displayRows.flatMap((r) => (r.kind === 'day' ? [r.day] : [])), days, siteConfig.timezone,
   (ymd) => labelOfDay(ymd, rowEnv.now, rowEnv.country, rowEnv.tz), siteConfig.cityName,

@@ -11,8 +11,9 @@ import CompactRow from './ui/CompactRow.astro';
 import { siteConfig } from '../lib/site-config';
 import { loadRestrictionViews } from '../lib/restrictions-data';
 import { SECTION_TITLE, CHECK_FREQUENCY_TEXT, postedLine, checkedLine } from '../lib/restrictions';
+import { buildNow } from '../lib/build-clock.mjs';
 
-const views = (await loadRestrictionViews(siteConfig, new Date())).filter((v) => v.state !== 'unknown');
+const views = (await loadRestrictionViews(siteConfig, buildNow())).filter((v) => v.state !== 'unknown');
 const tz = siteConfig.timezone;
 ---
 {views.length > 0 && (

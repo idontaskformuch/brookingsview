@@ -54,6 +54,7 @@ import { ELECTION_BY_TOWN } from '../config/election';
 import { buildElectionStatus } from './election';
 import { loadRestrictionViews } from './restrictions-data';
 import type { RestrictionKind, RestrictionView } from './restrictions';
+import { buildNow } from './build-clock.mjs';
 
 export type StatusTone = 'quiet' | 'notice' | 'alert';
 
@@ -135,7 +136,7 @@ async function resolveAlerts(): Promise<CityStatusModule | null> {
   if (alerts.length === 0) {
     return {
       id: 'alerts', icon: ICONS.alerts, label: 'Alerts',
-      value: 'No active alerts', tone: 'quiet', href: '/weather/', asOf: new Date(),
+      value: 'No active alerts', tone: 'quiet', href: '/weather/', asOf: buildNow(),
     };
   }
   const value = alerts.length === 1 ? alerts[0].title : `${alerts.length} active alerts`;
@@ -152,14 +153,14 @@ async function resolveClosures(): Promise<CityStatusModule | null> {
   if (status.state !== 'confirmed' && !mayClaimNoClosure(status)) {
     return {
       id: 'closures', icon: ICONS.closures, label: 'Schools', value: status.source.label, tone: 'quiet', href: status.source.url,
-      asOf: status.source.lastGoodReadAt ? new Date(status.source.lastGoodReadAt) : new Date(),
+      asOf: status.source.lastGoodReadAt ? new Date(status.source.lastGoodReadAt) : buildNow(),
     };
   }
   const tone: StatusTone = status.state === 'confirmed' ? 'alert' : status.state === 'watch' ? 'notice' : 'quiet';
   return {
     id: 'closures', icon: ICONS.closures, label: 'Schools',
     value: CLOSURE_LABEL[status.state], tone, href: '/closures/',
-    asOf: status.state !== 'confirmed' && status.source.lastGoodReadAt ? new Date(status.source.lastGoodReadAt) : new Date(),
+    asOf: status.state !== 'confirmed' && status.source.lastGoodReadAt ? new Date(status.source.lastGoodReadAt) : buildNow(),
   };
 }
 
@@ -168,7 +169,7 @@ async function resolveTraffic(): Promise<CityStatusModule | null> {
   if (incidents.length === 0) {
     return {
       id: 'traffic', icon: ICONS.traffic, label: 'Traffic',
-      value: 'No active incidents', tone: 'quiet', href: '/traffic/', asOf: new Date(),
+      value: 'No active incidents', tone: 'quiet', href: '/traffic/', asOf: buildNow(),
     };
   }
   // Specificity where the data allows (handoff's own "2 incidents on SR-60"
@@ -198,7 +199,7 @@ async function resolveEventsToday(): Promise<CityStatusModule | null> {
     id: 'events_today', icon: ICONS.events_today, label: 'Tonight',
     // Placeholder only: the browser replaces it with a count computed from
     // the real clock (clientEvents); the row stays hidden until then.
-    value: 'Events tonight', tone: 'quiet', href: '/today/', asOf: new Date(),
+    value: 'Events tonight', tone: 'quiet', href: '/today/', asOf: buildNow(),
     clientEvents,
   };
 }
@@ -209,7 +210,7 @@ async function resolveNextMeeting(): Promise<CityStatusModule | null> {
   return {
     id: 'next_meeting', icon: ICONS.next_meeting, label: 'Next meeting',
     value: `${meeting.body}, ${formatMeetingWhen(meeting)}`, tone: 'quiet',
-    href: isSandboxUrl(meeting.agenda_url) ? '/city-hall/' : (meeting.agenda_url ?? '/city-hall/'), asOf: new Date(),
+    href: isSandboxUrl(meeting.agenda_url) ? '/city-hall/' : (meeting.agenda_url ?? '/city-hall/'), asOf: buildNow(),
   };
 }
 
@@ -220,7 +221,7 @@ async function resolveWorkerPulse(): Promise<CityStatusModule | null> {
   const tone: StatusTone = tier === 'high-risk' ? 'alert' : tier === 'caution' ? 'notice' : 'quiet';
   return {
     id: 'worker_pulse', icon: ICONS.worker_pulse, label: 'Worker Pulse',
-    value: label, tone, href: '/workplace-watch/', asOf: new Date(),
+    value: label, tone, href: '/workplace-watch/', asOf: buildNow(),
     heatAlerts: alerts.map((a) => a.title),
   };
 }
@@ -231,7 +232,7 @@ async function resolveUniversity(): Promise<CityStatusModule | null> {
   return {
     id: 'university', icon: ICONS.university, label: 'SDSU',
     value: normalizeSportTitle(event.title), tone: 'quiet', href: '/university/',
-    asOf: event.starts_at ? new Date(event.starts_at) : new Date(),
+    asOf: event.starts_at ? new Date(event.starts_at) : buildNow(),
   };
 }
 
@@ -270,7 +271,7 @@ export function buildWhatsOnStatus(items: TicketmasterFeedItem[], cfg: SiteConfi
 
   return {
     id: 'whats_on', icon: ICONS.whats_on, label: "What's On", value, tone: 'quiet',
-    href: '/whats-on/', asOf: top.primary.occurs_at ? new Date(top.primary.occurs_at) : new Date(),
+    href: '/whats-on/', asOf: top.primary.occurs_at ? new Date(top.primary.occurs_at) : buildNow(),
   };
 }
 
@@ -308,7 +309,7 @@ export function buildRestrictionStatus(v: RestrictionView): CityStatusModule | n
 
 function restrictionResolver(kind: RestrictionKind): ModuleResolver {
   return async () => {
-    const view = (await loadRestrictionViews(siteConfig, new Date())).find((v) => v.kind === kind);
+    const view = (await loadRestrictionViews(siteConfig, buildNow())).find((v) => v.kind === kind);
     return view ? buildRestrictionStatus(view) : null;
   };
 }

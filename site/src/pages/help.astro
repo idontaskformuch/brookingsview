@@ -17,13 +17,14 @@ import { helpSections, helpAreas, helpItemListJsonLd, areaDistribution, coordina
 import { todayDate } from '../lib/today-page';
 import { buildBreadcrumbJsonLd } from '../lib/article-jsonld';
 import type { Category } from '../lib/ui/ui-helpers';
+import { buildNow } from '../lib/build-clock.mjs';
 
 const help = siteConfig.help;
 // HELP_PREVIEW=1 builds the page while the flag is off, noindex (local preview for the owner only; CI never sets it).
 const preview = process.env.HELP_PREVIEW === '1';
 if (!help || (!help.enabled && !preview)) return Astro.redirect('/', 302);
 
-const today = todayDate(new Date(), siteConfig.timezone).iso;
+const today = todayDate(buildNow(), siteConfig.timezone).iso;
 const data = await getHelpEntries();
 const visible = countVisible(data.entries, today);
 if (!helpPageHasEnough(visible) && !preview) return Astro.redirect('/', 302);

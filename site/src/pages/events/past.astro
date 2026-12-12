@@ -36,6 +36,7 @@ import { placeLabel } from '../../lib/country-profile';
 import { linkTarget } from '../../lib/ai-text';
 import { isPrunedEvent } from '../../lib/old-events';
 import { listEligibleMonths, monthLabel as monthInReviewLabel, monthSlug } from '../../lib/month-in-review';
+import { buildNow } from '../../lib/build-clock.mjs';
 
 const [allEvents, facilities] = await Promise.all([
   getEventArchiveStories(), // occurrences a series replaced included (lib/event-occurrence.mjs listedEventRows, owner 2026-11-19)
@@ -44,7 +45,7 @@ const [allEvents, facilities] = await Promise.all([
 // Phase 8 teaser link (research section 3) -- plain link, not a cluster
 // membership. Naturally absent for any town with no eligible month yet.
 const latestMonth = listEligibleMonths(siteConfig.townId, siteConfig.timezone)[0];
-const events = allEvents.filter((e) => !e.occurs_at || new Date(e.occurs_at) < new Date());
+const events = allEvents.filter((e) => !e.occurs_at || new Date(e.occurs_at) < buildNow());
 
 const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',

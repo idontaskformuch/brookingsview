@@ -18,6 +18,7 @@ import { buildBreadcrumbJsonLd, type BreadcrumbEntry } from '../../lib/article-j
 import {
   CHECK_FREQUENCY_TEXT, TIMELINE_LABEL, cipIndexDescription, completeSource, exactNameMatch, formatCheckedDate, groupProjects, lastChecked,
 } from '../../lib/capital-projects';
+import { buildNow } from '../../lib/build-clock.mjs';
 
 const config = siteConfig.capitalProjects;
 const locale = forCountry(siteConfig.country, 'en-US', 'en-GB');
@@ -28,7 +29,7 @@ const canonicalUrl = new URL('/projects/', Astro.site ?? siteConfig.siteUrl).hre
 const breadcrumbTrail: BreadcrumbEntry[] = [{ label: 'Home', href: '/' }, { label: 'Capital projects', href: canonicalUrl }];
 const projects = await getCapitalProjects();
 const listed = projects.filter((p) => !p.delisted_at);
-const today = new Date();
+const today = buildNow();
 const groups = groupProjects(projects, today);
 const checked = lastChecked(listed);
 const registry = await getProjects();

@@ -33,13 +33,14 @@ import { buildSummary, openAfterOneCount, lastSubwayTime } from '../lib/evening-
 import { weekendForecastLine } from '../lib/weather-format';
 import { resolvePageMeta } from '../lib/page-meta';
 import { buildBreadcrumbJsonLd, type BreadcrumbEntry } from '../lib/article-jsonld';
+import { buildNow } from '../lib/build-clock.mjs';
 
 const layer = siteConfig.eveningLayer;
 if (!layer) {
   return Astro.redirect('/', 302);
 }
 
-const now = new Date();
+const now = buildNow();
 const tz = siteConfig.timezone;
 const [periods, alerts, stories, arts, facilities] = await Promise.all([
   getWeather(), getActiveAlerts(), getUpcomingStories(['event'], 200), getUpcomingArtsEvents(60), getFacilities(),

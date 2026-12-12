@@ -15,6 +15,7 @@ import { countWeekItems, isThinWeek } from './week-count.mjs';
 import { sportsHref } from './sections';
 import { getTicketmasterEventsForTown } from './ticketmaster';
 import { ticketmasterForTown } from './events-town-view';
+import { buildNow } from './build-clock.mjs';
 
 export interface ThisWeekProps {
   week: WeekInfo; days: DayBucket[]; lead: Story | null;
@@ -49,7 +50,7 @@ async function loadThisWeekPages(): Promise<ThisWeekProps[]> {
       // The same listings as What's On (one fetch per build, cached), sport included; the town's rule filters below (owner 2026-11-26).
       getTicketmasterEventsForTown(siteConfig, { includeSports: true }),
     ]);
-  const ticketmaster = ticketmasterForTown(ticketmasterAll, new Date());
+  const ticketmaster = ticketmasterForTown(ticketmasterAll, buildNow());
   const town = { cityName: siteConfig.cityName, townId: siteConfig.townId, townCenter: siteConfig.townCenter };
 
   const weekInfos = new Map<string, WeekInfo>();

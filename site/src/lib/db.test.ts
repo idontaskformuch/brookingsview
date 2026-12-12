@@ -174,7 +174,7 @@ describe('every reader-facing stories listing excludes superseded rows', () => {
     const start = dbSource.indexOf('function getPastStories(');
     const body = dbSource.slice(start, dbSource.indexOf('\nexport ', start + 1));
     expect(body).toContain('NOT COALESCE(is_recurring_series, false)');
-    expect(body).toContain('COALESCE(ends_at, occurs_at) < now()');
+    expect(body).toContain('COALESCE(ends_at, occurs_at) < COALESCE(${pinnedNowIso()}::timestamptz, now())');
     // an unexpandable series (scraper kind 'recurring') is a programme too (Make 2nds Count, Q3 2026-10-27)
     expect(body).toContain("ev.raw_data->>'kind' = 'recurring'");
   });
@@ -183,7 +183,7 @@ describe('every reader-facing stories listing excludes superseded rows', () => {
     const start = dbSource.indexOf('function getPastStories(');
     const body = dbSource.slice(start, dbSource.indexOf('\nexport ', start + 1));
     expect(body).toContain('maxAgeDays');
-    expect(body).toContain('occurs_at > now() - make_interval(days =>');
+    expect(body).toContain('occurs_at > COALESCE(${pinnedNowIso()}::timestamptz, now()) - make_interval(days =>');
     const events = readFileSync(new URL('../pages/events.astro', import.meta.url), 'utf8');
     expect(events).toContain("getPastStories(['event'], 12, 14)");
   });
@@ -240,7 +240,7 @@ describe('every reader-facing stories listing excludes superseded rows', () => {
     // would reintroduce the bug -- it must only appear paired with a
     // published_at floor.
     expect(body).not.toMatch(/OR occurs_at IS NULL OR/);
-    expect(body).toContain("(occurs_at IS NULL AND published_at >= now() - interval '24 hours')");
+    expect(body).toContain("(occurs_at IS NULL AND published_at >= COALESCE(${pinnedNowIso()}::timestamptz, now()) - interval '24 hours')");
   });
 });
 

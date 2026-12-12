@@ -11,6 +11,7 @@ import { showDate, showTimeGb } from './whats-on-dates';
 import type { Category } from './ui/ui-helpers';
 import { categorize } from './event-category';
 import type { PopDay } from './pop-days';
+import { buildNow } from './build-clock.mjs';
 
 export interface BigShowsConfig { enabled: boolean; maxMiles: number; horizonDays?: number }
 
@@ -106,7 +107,7 @@ export function buildBigShows(
  *  largest radius (this module's maxMiles when larger) and What's On / /tonight get it filtered to `ticketmaster.radiusMiles`. */
 export async function getBigShows(
   site: { bigShows?: BigShowsConfig; ticketmaster?: { enabled: boolean; latitude: number; longitude: number; radiusMiles: number; horizonDays?: number }; townCenter: { lat: number; lon: number }; timezone: string; country?: 'us' | 'gb' },
-  now = new Date(),
+  now = buildNow(),
 ): Promise<BigShow[]> {
   if (!site.bigShows?.enabled || !site.ticketmaster?.enabled) return [];
   const items = await getTicketmasterEventsForTown(site, { includeSports: true, radiusMiles: site.bigShows.maxMiles });

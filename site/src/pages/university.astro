@@ -30,6 +30,7 @@ import { siteConfig } from '../lib/site-config';
 import { resolveHubBacklink } from '../lib/clusters';
 import { resolvePageMeta } from '../lib/page-meta';
 import { currentWeekInfo, weekInfoForInstant } from '../lib/this-week';
+import { buildNow } from '../lib/build-clock.mjs';
 
 if (siteConfig.townId !== 'brookings_sd') {
   return Astro.redirect('/', 302);
@@ -121,7 +122,7 @@ function dayIndex(event: SdsuEvent, today: Date): number {
   return Math.round((eventDay.getTime() - today.getTime()) / 86_400_000);
 }
 
-const today = utcMidnight(localDateParts(new Date()));
+const today = utcMidnight(localDateParts(buildNow()));
 const weekdayOfToday = today.getUTCDay();
 const daysToFriday = (5 - weekdayOfToday + 7) % 7;
 

@@ -14,6 +14,7 @@ import { SECTION_THEME } from '../lib/section-theme';
 import { relativeTime, dayTimeKicker, seriesKicker } from '../lib/time';
 import { teaser } from '../lib/teaser';
 import { publicBody, ownPageHref, linkTarget } from '../lib/ai-text';
+import { buildNow } from '../lib/build-clock.mjs';
 
 // Dense card lists never render a per-item image (see NEEDS-HUMAN-REVIEW.md
 // "Venue & Category Image Identity", rendering-rules table) -- a small
@@ -122,7 +123,7 @@ const priceAge = isEvent ? eventPriceAgeLine(story) : null;
 // den ska aldrig användas som tidsangivelse. Publiceringsdatum är den rätta.
 const hasByline = Boolean(story.byline);
 const when = story.occurs_at;
-const now = new Date();
+const now = buildNow();
 // Relative time language (see NEEDS-HUMAN-REVIEW.md "Liveliness Spec" §2):
 // applied to content-track published_at and event/announcement occurs_at,
 // both real timestamptz instants. TWO deliberate exceptions, per §2's own

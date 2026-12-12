@@ -21,6 +21,7 @@
  */
 import { toZonedISOString, type Story } from './db';
 import { storyHref } from './content-slugs';
+import { buildNow } from './build-clock.mjs';
 
 export const NEWS_SITEMAP_WINDOW_HOURS = 48;
 
@@ -51,7 +52,7 @@ export type NewsSitemapStory = Pick<Story, 'slug' | 'title' | 'published_at'>;
 /** True if `publishedAt` falls within the rolling 48-hour News-eligibility
  *  window as of `now` (defaults to the real current time; a real `now` is
  *  threaded through explicitly so this is deterministically testable). */
-export function isWithinNewsWindow(publishedAt: string, now: Date = new Date()): boolean {
+export function isWithinNewsWindow(publishedAt: string, now: Date = buildNow()): boolean {
   const published = new Date(publishedAt).getTime();
   const cutoff = now.getTime() - NEWS_SITEMAP_WINDOW_HOURS * 60 * 60 * 1000;
   return published >= cutoff;
@@ -86,7 +87,7 @@ function escapeXml(text: string): string {
 export function buildNewsSitemapXml(
   stories: NewsSitemapStory[],
   site: NewsSitemapSite,
-  now: Date = new Date(),
+  now: Date = buildNow(),
 ): string {
   const eligible = stories.filter((s) => isWithinNewsWindow(s.published_at, now));
 

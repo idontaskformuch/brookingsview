@@ -66,6 +66,7 @@ export const ARTS_EVENT_KICKER = 'Arts & Culture';
 export { itemTitle, itemUrl, itemVenue, localDateParts, findCrossSourceMatch, EVENT_SOURCES } from './event-dedup.mjs';
 export type { EventSourceConfig } from './event-dedup.mjs';
 import { buildEventFeedCore, itemTitle, itemUrl, itemVenue, localDateParts } from './event-dedup.mjs';
+import { buildNow } from './build-clock.mjs';
 /** Where a list row links: the original source for an arts item, the story's own page when it has text, else its source (lib/ai-text.ts). */
 export function itemLink(item: FeedItem): string | null {
   if (item.sourceKind === 'ticketmaster') return ticketmasterHref(item.ticketmasterEvent);
@@ -87,7 +88,7 @@ export function artsEventAsStory(event: SdsuEvent): Story {
     source_type: 'event',
     source_url: event.event_url,
     occurs_at: event.starts_at,
-    published_at: event.starts_at ?? new Date().toISOString(),
+    published_at: event.starts_at ?? buildNow().toISOString(),
     generated_by: 'sdsu_event_calendar',
     byline: null,
     image_path: null,
@@ -105,7 +106,7 @@ export function utcMidnight({ y, m, d }: { y: number; m: number; d: number }): D
 /** "Today," re-anchored to UTC midnight in the site's own local timezone --
  *  call ONCE per page build and reuse (today doesn't change mid-render). */
 export function todayUtcMidnight(timezone: string): Date {
-  return utcMidnight(localDateParts(new Date(), timezone));
+  return utcMidnight(localDateParts(buildNow(), timezone));
 }
 
 /** How many LOCAL calendar days after `today` (see todayUtcMidnight()) an

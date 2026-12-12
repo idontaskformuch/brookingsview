@@ -1,3 +1,4 @@
+import { buildNow } from './build-clock.mjs';
 /** Election 2026, phase 1 (/vote): types, build-time validation and the pure date helpers.
  *  Spec: .claude/specs/election-2026.md. Dependency-free on purpose -- the same helpers run in
  *  the build and in the page's browser <script> (days left / passed dates are recomputed in the
@@ -155,7 +156,7 @@ export function daysBetween(today: string, date: string): number {
 }
 
 /** Today's calendar date in an IANA timezone, YYYY-MM-DD. */
-export function todayIn(timezone: string, now: Date = new Date()): string {
+export function todayIn(timezone: string, now: Date = buildNow()): string {
   const parts = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now);
   const get = (t: string) => parts.find((x) => x.type === t)!.value;
   return `${get('year')}-${get('month')}-${get('day')}`;
@@ -238,7 +239,7 @@ export interface ElectionStatusBuilt {
  *  "Results: unofficial · see results" (swapped in the browser at that instant and also what a later
  *  build ships) until RESULTS_WINDOW_DAYS after the election, then null (null-means-omit). */
 export function buildElectionStatus(
-  electionDate: string, timezone: string, pollsCloseLocal: string, now: Date = new Date(),
+  electionDate: string, timezone: string, pollsCloseLocal: string, now: Date = buildNow(),
 ): ElectionStatusBuilt | null {
   const today = todayIn(timezone, now);
   const [y, m, d] = electionDate.split('-').map(Number);
@@ -287,7 +288,7 @@ function nextDay(ymd: string): string {
 /** The "Election results" card on the front page and /today. Null when the town has no election block or
  *  no window. Texts follow the clock: before the polls close, then after. A link-only town (results.live
  *  false) never says "live updates". */
-export function buildResultsBanner(cfg: ElectionConfig, timezone: string, now: Date = new Date()): ResultsBannerBuilt | null {
+export function buildResultsBanner(cfg: ElectionConfig, timezone: string, now: Date = buildNow()): ResultsBannerBuilt | null {
   if (!cfg.enabled || !cfg.results_banner) return null;
   const showFrom = zonedInstant(cfg.results_banner.from, '00:00', timezone);
   const showUntil = zonedInstant(nextDay(cfg.results_banner.until), '00:00', timezone);

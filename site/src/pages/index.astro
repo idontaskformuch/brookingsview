@@ -59,6 +59,7 @@ import { homeSectionsFor, type HomeBlockId } from '../config/home-sections';
 import { pickFromPools, dateBox, distinctBy, sportsItems, cityHallItems, gettingAroundItems, type BlockItem, type BlockImage } from '../lib/home-blocks';
 import type { RailModuleKind } from '../config/home-rail';
 import { ymd } from '../lib/sports-season';
+import { buildNow } from '../lib/build-clock.mjs';
 
 const tz = siteConfig.timezone;
 const profile = countryProfile(siteConfig.country);
@@ -80,7 +81,7 @@ const [alerts, schoolAlerts, seasonGames, facilities, quickLinkEvents, quickLink
 ]);
 
 // FRONT_PAGE_NOW (an ISO instant) is only for checking the layout on a chosen day in a local build; CI never sets it.
-const now = process.env.FRONT_PAGE_NOW ? new Date(process.env.FRONT_PAGE_NOW) : new Date();
+const now = process.env.FRONT_PAGE_NOW ? new Date(process.env.FRONT_PAGE_NOW) : buildNow();
 const todayYmd = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 const quickLinkDate = todayUtcMidnight(tz);
 const frontPageEvents = buildEventFeed(quickLinkEvents, quickLinkArtsEvents, tz).items;

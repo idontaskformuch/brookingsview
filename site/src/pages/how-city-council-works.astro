@@ -14,6 +14,7 @@ import { getUpcomingCouncilMeetings, formatCalendarDate } from '../lib/db';
 import { expectedMeetings } from '../lib/council-schedule';
 import { siteConfig } from '../lib/site-config';
 import { resolvePageMeta } from '../lib/page-meta';
+import { buildNow } from '../lib/build-clock.mjs';
 
 if (siteConfig.townId !== 'brookings_sd') {
   return Astro.redirect('/', 302);
@@ -35,7 +36,7 @@ const SOURCES = [
 // calendar has not posted yet, labelled as expected.
 const confirmed = await getUpcomingCouncilMeetings(4);
 const confirmedDays = new Set(confirmed.map((m) => String(m.meeting_date).slice(0, 10)));
-const todayUtc = (() => { const p = new Intl.DateTimeFormat('en-US', { timeZone: siteConfig.timezone, year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(new Date());
+const todayUtc = (() => { const p = new Intl.DateTimeFormat('en-US', { timeZone: siteConfig.timezone, year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(buildNow());
   const g = (t: string) => Number(p.find((x) => x.type === t)!.value); return Date.UTC(g('year'), g('month') - 1, g('day')); })();
 const expected = expectedMeetings(todayUtc, 60)
   .filter((e) => !confirmedDays.has(new Date(e.date).toISOString().slice(0, 10)))

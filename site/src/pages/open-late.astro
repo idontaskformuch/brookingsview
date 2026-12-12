@@ -11,9 +11,10 @@ import { placesFromSnapshot, decorateOpenLate } from '../lib/osm-open-late';
 import { openLatePlaces, openLatePageIndexable, lateNights } from '../lib/open-tonight';
 import { neighborhoodsFor } from '../lib/neighborhoods';
 import { writeOpenLateVerdict } from '../lib/open-late-verdict';
+import { buildNow } from '../lib/build-clock.mjs';
 
 // FRONT_PAGE_NOW (an ISO instant) is only for checking the layout on a chosen day in a local build; CI never sets it.
-const now = process.env.FRONT_PAGE_NOW ? new Date(process.env.FRONT_PAGE_NOW) : new Date();
+const now = process.env.FRONT_PAGE_NOW ? new Date(process.env.FRONT_PAGE_NOW) : buildNow();
 const snapshot = await getOsmSnapshot();
 const all = placesFromSnapshot(snapshot, now) ?? [];
 const places = openLatePlaces(all);

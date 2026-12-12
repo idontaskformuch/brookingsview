@@ -2,8 +2,9 @@
 /** The coming holiday weeks with Brookings' pickup rule applied (lib/trash-schedule.ts), moved verbatim from pages/trash-recycling.astro
  *  (Fas 3, K1). Holidays in the next 120 days, computed at build time in the town's zone. */
 import { upcomingHolidayShifts, YARD_SEASON_2026 } from '../../lib/trash-schedule';
+import { buildNow } from '../../lib/build-clock.mjs';
 
-const todayUtc = (() => { const p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(new Date());
+const todayUtc = (() => { const p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(buildNow());
   const g = (t: string) => Number(p.find((x) => x.type === t)!.value); return Date.UTC(g('year'), g('month') - 1, g('day')); })();
 const southShifts = upcomingHolidayShifts(todayUtc, 120, 'south');
 const northShifts = upcomingHolidayShifts(todayUtc, 120, 'north');

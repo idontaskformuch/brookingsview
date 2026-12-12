@@ -36,13 +36,14 @@ import ClusterNav from '../components/ClusterNav.astro';
 import { TRAFFIC_LABELS, classifyTrafficIncident, trafficKind, trafficLabelKey } from '../lib/traffic';
 import { dedupeTrafficIncidents, listedUntil, mostAffectedRoad, sentenceCase, trafficCause, trafficHero, trafficReadClock, withoutCurrent } from '../lib/traffic-hero';
 import { listEligibleMonths, monthLabel, monthSlug } from '../lib/month-in-review';
+import { buildNow } from '../lib/build-clock.mjs';
 
 // Phase 8 teaser link (research section 3) -- plain link, not a cluster
 // membership. Naturally absent for any town with no eligible month yet.
 const latestMonth = listEligibleMonths(siteConfig.townId, siteConfig.timezone)[0];
 const pageMeta = resolvePageMeta('traffic', siteConfig);
 const clusterNavItems = resolveHubNavItems('traffic', siteConfig);
-const now = new Date();
+const now = buildNow();
 // One read gives every time on the page (lib/traffic-read.ts): its start cuts the list and decides "out of date", its finish is the clock.
 const read = trafficReadState(siteConfig.trafficSource ? await getTrafficLatestRead() : null, now);
 const readStart = read.kind === 'none' ? null : read.start;

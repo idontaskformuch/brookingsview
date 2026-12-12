@@ -47,6 +47,7 @@ import {
   MONTH_IN_REVIEW_START, MIN_MODULES_FOR_INDEX, monthQueryWindow, monthsFromStart, rowsInMonth, gateCount, floorStatus,
   clearedModuleCount as gateClearedModuleCount, clearedModuleKinds, type ModuleStatus,
 } from './month-gate.mjs';
+import { buildNow } from './build-clock.mjs';
 
 export type { ModuleStatus };
 export { MONTH_IN_REVIEW_START, MIN_MODULES_FOR_INDEX, clearedModuleKinds };
@@ -87,7 +88,7 @@ function formatDisclosureDate(value: string): string {
  *  the same list astro.config.mjs's sitemap filter walks). Each one gets a
  *  page; the gate only decides noindex (owner 2026-11-17). Empty for a
  *  town with no start entry (owner condition 6). */
-export function listEligibleMonths(townId: string, timezone: string, now: Date = new Date()): { year: number; month: number }[] {
+export function listEligibleMonths(townId: string, timezone: string, now: Date = buildNow()): { year: number; month: number }[] {
   return monthsFromStart(townId, timezone, now).reverse();
 }
 

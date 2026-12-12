@@ -35,6 +35,7 @@ import { EVENT_VENUES } from '../../config/hours-scope';
 import { todayDate } from '../../lib/today-page';
 import ClusterNav from '../../components/ClusterNav.astro';
 import { otherTownOf } from '../../lib/place-locality';
+import { buildNow } from '../../lib/build-clock.mjs';
 
 const pageMeta = resolvePageMeta('facilities', siteConfig);
 const clusterNavItems = resolveHubNavItems('facilities', siteConfig);
@@ -46,7 +47,7 @@ for (const r of await getAllPlaceHoursForTown()) {
   if (!rowsByPlace.has(r.place_id)) rowsByPlace.set(r.place_id, []);
   rowsByPlace.get(r.place_id)!.push(r);
 }
-const buildDay = todayDate(new Date(), siteConfig.timezone).iso;
+const buildDay = todayDate(buildNow(), siteConfig.timezone).iso;
 const parkRule = PARK_HOURS[siteConfig.townId] ?? null;
 const hoursById = new Map(facilities.map((f) => [f.id, effectiveHours(f, rowsByPlace.get(f.id) ?? [], buildDay, parkRule)]));
 const h1 = hubPromisesHours(facilities.map((f) => ({ hasHours: hoursById.get(f.id) != null, slug: f.slug })), EVENT_VENUES[siteConfig.townId] ?? [])

@@ -18,6 +18,7 @@ import { NAV_ONLY_INDEXABLE_TOWNS, pruneNavInDist } from './src/lib/nav-prune.mj
 import { checkNewIndexable, fetchLiveSitemapPaths, sitemapPaths } from './scripts/new-indexable.mjs';
 import { builtPageIndexable } from './src/lib/index-decision.mjs';
 import { sportsHubTowns } from './src/lib/sports-hub-gate.mjs';
+import { buildNow, buildNowMs } from './src/lib/build-clock.mjs';
 /** The build's output dir, set in astro:build:done before the sitemap filter runs (integration 'index-decision-dir'). */
 let BUILT_DIR = null;
 import imageVariants from './integrations/image-variants.mjs';
@@ -403,7 +404,7 @@ async function buildLastmodMap(townId, databaseUrl) {
   // /vote/ is noindex from the day after Election Day (isVoteOver), /election-results/ from 1 December
   // (isPastResultsIndexWindow, Election Day + 28), both by the town's own calendar date.
   {
-    const { y, m, d } = localDatePartsMirror(new Date(), THIS_WEEK_TIMEZONES[townId] ?? 'UTC');
+    const { y, m, d } = localDatePartsMirror(buildNow(), THIS_WEEK_TIMEZONES[townId] ?? 'UTC');
     const localToday = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
     if (localToday > '2026-11-03') noindexThinPageUrls.add('/vote/');
     if (localToday >= '2026-12-01') noindexThinPageUrls.add('/election-results/');
@@ -611,7 +612,7 @@ async function buildLastmodMap(townId, databaseUrl) {
   // [week].astro's own getStaticPaths) if a real 'weekly' story exists for
   // it, or it's the current week -- so those are the only slugs checked.
   const thisWeekTz = townTimezone(townId);
-  const pageWeekSlugs = new Set([isoWeekSlugMirror(localDatePartsMirror(new Date(), thisWeekTz))]);
+  const pageWeekSlugs = new Set([isoWeekSlugMirror(localDatePartsMirror(buildNow(), thisWeekTz))]);
   for (const s of stories) {
     if (s.occurs_at && s.source_type === 'weekly') pageWeekSlugs.add(isoWeekSlugMirror(localDatePartsMirror(new Date(s.occurs_at), thisWeekTz)));
   }
@@ -628,7 +629,7 @@ async function buildLastmodMap(townId, databaseUrl) {
   let regionalGameDates = [];
   if (townId === 'brookings_sd') {
     // Mirrors getSeasonGames (lib/db.ts): sport_events of program 'sdsu', current season (1 Aug - 31 Jul in the town's zone), scheduled or final.
-    const nowParts = localDatePartsMirror(new Date(), thisWeekTz);
+    const nowParts = localDatePartsMirror(buildNow(), thisWeekTz);
     const seasonYear = nowParts.m >= 8 ? nowParts.y : nowParts.y - 1;
     const games = await sql`SELECT start_at FROM sport_events
       WHERE town_id = ${townId} AND program_id = 'sdsu' AND status IN ('scheduled', 'final') AND withdrawn_at IS NULL
@@ -649,7 +650,7 @@ async function buildLastmodMap(townId, databaseUrl) {
   // Default 1 (owner 4 dec 2026, ctr point 2: only the current week, every town); never a week after the current one (same as the page).
   const RECENT_WEEKS_OVERRIDE = { broomfield_co: 1 };
   const RECENT_WEEKS_INDEXED = RECENT_WEEKS_OVERRIDE[townId] ?? 1;
-  const currentWeekSlugMirror = isoWeekSlugMirror(localDatePartsMirror(new Date(), thisWeekTz));
+  const currentWeekSlugMirror = isoWeekSlugMirror(localDatePartsMirror(buildNow(), thisWeekTz));
   const recentWeekSlugsMirror = new Set([...pageWeekSlugs].filter((s) => s <= currentWeekSlugMirror).sort().reverse().slice(0, RECENT_WEEKS_INDEXED));
   for (const slug of pageWeekSlugs) {
     if (isThinWeek(weekItemCounts.get(slug) ?? 0) || !recentWeekSlugsMirror.has(slug)) noindexThinPageUrls.add(`/this-week/${slug}/`);
@@ -699,7 +700,7 @@ async function buildLastmodMap(townId, databaseUrl) {
       if (norm) targetSet.add(norm);
     }
   }
-  const eventsToday = utcMidnightMirror(localDatePartsMirror(new Date(), thisWeekTz));
+  const eventsToday = utcMidnightMirror(localDatePartsMirror(buildNow(), thisWeekTz));
   // Events correctness Phase 2, item 2a verification (2026-10-08): mirrors
   // lib/events.ts's weekendAnchorOffset() -- the naive `(5 - weekday + 7) %
   // 7` this used to be (still was, until this fix) is wrong on a real
@@ -724,7 +725,7 @@ async function buildLastmodMap(townId, databaseUrl) {
     // see the comment above eventFacetCounts' declaration -- this one
     // must stay exact, not just safely conservative).
     if (s.superseded_by_slug) continue;
-    if (new Date(s.occurs_at) < new Date(Date.now() - 12 * 60 * 60 * 1000)) continue;
+    if (new Date(s.occurs_at) < new Date(buildNowMs() - 12 * 60 * 60 * 1000)) continue;
     const eventDay = utcMidnightMirror(localDatePartsMirror(new Date(s.occurs_at), thisWeekTz));
     const offset = Math.round((eventDay.getTime() - eventsToday.getTime()) / 86_400_000);
     if (offset >= 0 && offset <= 6 && !s.is_recurring_series) eventsNextSevenDays++; // mirrors lib/events.ts selectWeekCandidates (stories only)

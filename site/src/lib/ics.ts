@@ -24,6 +24,7 @@
  */
 import { publicBody } from './ai-text';
 import { buildVenueIndex, resolveVenue, hasResolvedAddress, type Facility } from './db';
+import { buildNow } from './build-clock.mjs';
 
 export interface IcsEventStory {
   slug: string;
@@ -118,7 +119,7 @@ export function buildIcsEvent(
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
     `UID:${story.slug}@${site.domain}`,
-    `DTSTAMP:${toIcsUtc(new Date().toISOString())}`,
+    `DTSTAMP:${toIcsUtc(buildNow().toISOString())}`,
     `DTSTART:${toIcsUtc(story.occurs_at)}`,
     ...(story.ends_at ? [`DTEND:${toIcsUtc(story.ends_at)}`] : []),
     `SUMMARY:${escapeIcsText(story.title)}`,

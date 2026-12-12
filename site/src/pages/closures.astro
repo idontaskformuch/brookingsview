@@ -29,6 +29,7 @@ import { resolvePageMeta } from '../lib/page-meta';
 import { SECTION_THEME } from '../lib/section-theme';
 import { buildFaqJsonLd, buildSchoolClosureNewsArticleJsonLd, buildBreadcrumbJsonLd, type BreadcrumbEntry } from '../lib/article-jsonld';
 import { buildClusterBreadcrumbTrail, resolveHubBacklink } from '../lib/clusters';
+import { buildNow } from '../lib/build-clock.mjs';
 
 if (!siteConfig.hasClosureWatch || !siteConfig.closureWatch) {
   return Astro.redirect('/', 302);
@@ -40,7 +41,7 @@ const statusLine = closureStatusLine(status);
 const canonicalUrl = new URL('/closures/', Astro.site ?? siteConfig.siteUrl).href;
 const breadcrumbTrail: BreadcrumbEntry[] = buildClusterBreadcrumbTrail('closures', siteConfig, { label: 'Closure Watch', href: canonicalUrl });
 
-const now = new Date();
+const now = buildNow();
 // Owner 2026-12-05 p2: "Last checked" is the latest SUCCESSFUL read of the district's notices, never the build time; none on record
 // = no line. When the latest read failed or the source is paused, no surface says "no closure has been announced" (mayClaimNoClosure).
 const canClaimNone = mayClaimNoClosure(status);

@@ -13,11 +13,12 @@ import { seasonForMonth } from '../lib/this-week-images';
 import { thisWeekImagesFor } from '../config/this-week-images';
 import { siteConfig } from '../lib/site-config';
 import ImageAttribution from './ImageAttribution.astro';
+import { buildNow } from '../lib/build-clock.mjs';
 
 interface Props { section: HeroSection; /** A shorter hero for pages where the content must start near the top (/today). */ compact?: boolean; /** Prefer an evening picture (/tonight, /this-weekend): used when the town's pools hold one, else the section's ordinary hero. */ evening?: boolean; }
 const { section, compact = false, evening = false } = Astro.props;
 
-const now = new Date();
+const now = buildNow();
 const week = weekInfoForInstant(now, siteConfig.timezone);
 // The homepage's pick for this exact week (history-backed, persisted) -- read
 // so a section can never show the same picture as the homepage that week.

@@ -10,6 +10,7 @@ import { siteConfig } from './site-config';
 import type { Story, SdsuEvent, Facility } from './db';
 import type { TicketmasterFeedItem } from './ticketmaster';
 import { TM_ASSUMED_HOURS } from './today-shows';
+import { buildNow } from './build-clock.mjs';
 
 /** The Ticketmaster listings a town's event lists take (owner 2026-11-26): sport only where the town's evening layer takes it
  *  (siteConfig.eveningLayer.includeTicketmasterSports), and not a show that started more than TM_ASSUMED_HOURS ago (Ticketmaster gives no
@@ -44,7 +45,7 @@ export interface TownEntries {
 /** The one pipeline from stored events to entries (Designsystem Fas 2, owner 2026-11-20): ended stories out, cross-source merge, in-town /
  *  nearby split, then same-day dedup and series (lib/event-entries.ts). The header ticker (lib/today-instants.ts), /today/ and /events/
  *  (and the front page) all start here, and all count with countEventsToday(). */
-export function buildTownEntries(stories: Story[], arts: SdsuEvent[], facilities: Facility[], now = new Date(), ticketmaster: TicketmasterFeedItem[] = []): TownEntries {
+export function buildTownEntries(stories: Story[], arts: SdsuEvent[], facilities: Facility[], now = buildNow(), ticketmaster: TicketmasterFeedItem[] = []): TownEntries {
   // Ticketmaster (owner 2026-11-26): the town's own sport rule (eveningLayer.includeTicketmasterSports, as /tonight), shows already over out.
   const tm = ticketmasterForTown(ticketmaster, now);
   const { items, alsoListedBy } = buildEventFeed(withoutEnded(stories, now, siteConfig.timezone), arts, siteConfig.timezone, tm);
@@ -70,7 +71,7 @@ export function countableEntries(t: Pick<TownEntries, 'here' | 'nearby'>) {
   return [...t.here.filter((e) => isOwnEvent(e.item)).map((e) => countable(e)), ...t.nearby.filter((e) => isOwnEvent(e.item)).map((e) => countable(e, true))];
 }
 
-export function buildTownEventsView(stories: Story[], arts: SdsuEvent[], facilities: Facility[], now = new Date(), ticketmaster: TicketmasterFeedItem[] = []): TownEventsView {
+export function buildTownEventsView(stories: Story[], arts: SdsuEvent[], facilities: Facility[], now = buildNow(), ticketmaster: TicketmasterFeedItem[] = []): TownEventsView {
   const t = buildTownEntries(stories, arts, facilities, now, ticketmaster);
   const opts = {
     now, timezone: siteConfig.timezone, gb: siteConfig.country === 'gb',

@@ -9,6 +9,7 @@ import type { GlanceEntry } from '../../lib/client/events-glance';
 import { eventsStrings } from '../../lib/events-strings';
 import { hasEnded } from '../../lib/local-day';
 import { siteConfig } from '../../lib/site-config';
+import { buildNow } from '../../lib/build-clock.mjs';
 
 interface Props { view: EventsView; base?: string; idPrefix?: string }
 const { view, base = '', idPrefix = 'day' } = Astro.props;
@@ -16,7 +17,7 @@ const strings = eventsStrings(siteConfig.country);
 // Nothing today and nothing later: the whole section is left out (owner 2026-11-07, no empty messages).
 const link = (d: { dayKey: string }) => `${base}#${idPrefix}-${d.dayKey}`;
 // Each listed entry once, with the occurrences still to come at build (at most 8: enough for the window the page lists).
-const now = new Date();
+const now = buildNow();
 // Own events only: listings from the ticket feed are in the day lists, never in these counts (isOwnEvent, owner 2026-11-26).
 const entries: GlanceEntry[] = view.days.flatMap((d) => d.rows).filter((r) => isOwnEvent(r.item)).map((r) => ({
   occ: r.occ.filter((o) => !hasEnded(o, now, siteConfig.timezone)).slice(0, 8).map((o) => ({ start: o.start, end: o.end ?? null })),

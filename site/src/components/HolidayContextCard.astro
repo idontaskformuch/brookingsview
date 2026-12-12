@@ -4,8 +4,9 @@
 import { siteConfig } from '../lib/site-config';
 import { activeHolidayCard } from '../config/holiday-pages/registry';
 import { formatDayShort } from '../lib/holiday-calendar';
+import { buildNowMs } from '../lib/build-clock.mjs';
 
-const card = activeHolidayCard(siteConfig.townId, Date.now(), siteConfig.timezone);
+const card = activeHolidayCard(siteConfig.townId, buildNowMs(), siteConfig.timezone);
 const locale = siteConfig.country === 'gb' ? 'en-GB' : 'en-US';
 ---
 {card && (

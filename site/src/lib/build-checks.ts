@@ -57,6 +57,7 @@ import { THIS_WEEK_IMAGES } from '../config/this-week-images';
 import { holidayPoolSizesDueSoon, holidayPoolSizeForWeek as _holidayPoolSizeForWeek, type DateYMD } from './holidays';
 import { townHolidays, HOLIDAY_IMAGES } from '../config/holidays';
 import { sectionsFor } from './section-hero';
+import { buildNow, buildNowMs } from './build-clock.mjs';
 
 let checked = false;
 
@@ -127,7 +128,7 @@ async function assertVenueMatchingReachable(): Promise<void> {
   const message = `venue-based image matching is structurally dead for "${TOWN_ID}" -- ${problems.join('; ')}.`;
   const expiry = KNOWN_VENUE_MATCHING_GAPS[TOWN_ID];
 
-  if (expiry && new Date() <= new Date(expiry)) {
+  if (expiry && buildNow() <= new Date(expiry)) {
     console.warn(
       `\n⚠️  KNOWN GAP (tracked, not build-blocking until ${expiry}): ${message}\n` +
       '   See build-checks.ts\'s KNOWN_VENUE_MATCHING_GAPS comment and the separate ' +
@@ -373,7 +374,7 @@ async function assertPlaceLayerConsistent(): Promise<void> {
   const staleHours: string[] = [];
   const staleAddress: string[] = [];
   const staleness = siteConfig.placeStaleness ?? { hoursDays: 45, addressPhoneDays: 180 };
-  const now = new Date();
+  const now = buildNow();
 
   for (const row of rows) {
     if (row.hours_confidence === 'structured' && row.place_hours_count === 0) {
@@ -423,7 +424,7 @@ async function assertNoSandboxSourceUrls(): Promise<void> {
   const message = `${slugs.length} stor${slugs.length === 1 ? 'y' : 'ies'} in "${TOWN_ID}" still ` +
     `carr${slugs.length === 1 ? 'ies' : 'y'} a sandbox.* source_url: ${slugs.join(', ')}.`;
 
-  if (new Date() <= new Date(KNOWN_SANDBOX_URL_GAP_EXPIRY)) {
+  if (buildNow() <= new Date(KNOWN_SANDBOX_URL_GAP_EXPIRY)) {
     console.warn(
       `\n⚠️  KNOWN GAP (tracked, not build-blocking until ${KNOWN_SANDBOX_URL_GAP_EXPIRY}): ${message}\n` +
       '   Every render site already gates on isSandboxUrl() so none of these reach published output, ' +
@@ -492,7 +493,7 @@ function holidayPoolSizeForWeek(monday: DateYMD, sunday: DateYMD): number {
  *  but this throws earlier, with the full forward picture already in the
  *  message, rather than waiting for that render to happen. */
 function assertThisWeekImageCoverage(): void {
-  const now = new Date();
+  const now = buildNow();
   const weekInfos = Array.from({ length: THIS_WEEK_IMAGE_COVERAGE_HORIZON_WEEKS }, (_, i) =>
     weekInfoForInstant(new Date(now.getTime() + i * 7 * 86_400_000), siteConfig.timezone));
   const seasonCoverage = weeksCoverage(
@@ -538,7 +539,7 @@ function checkPrelaunchSeasonPools(): void {
   const missing = missingSeasonPools(THIS_WEEK_IMAGES, TOWN_ID);
   if (missing.length === 0) return;
   const msg = `"${TOWN_ID}" has no "This week" images for: ${missing.join(', ')}. Add curated pools before 1 March 2027 (see .claude/annual.md).`;
-  if (seasonPoolGapSeverity(Date.now(), PRELAUNCH_SEASON_POOL_DEADLINE_MS) === 'error') throw new Error(`Build-time season pool check failed: ${msg}`);
+  if (seasonPoolGapSeverity(buildNowMs(), PRELAUNCH_SEASON_POOL_DEADLINE_MS) === 'error') throw new Error(`Build-time season pool check failed: ${msg}`);
   console.warn(`
 ⚠️  [build-checks] ${msg}
 `);
@@ -685,6 +686,6 @@ export async function runBuildTimeChecks(): Promise<void> {
   await assertNoSandboxSourceUrls();
   if (!prelaunch) {
     assertThisWeekImageCoverage();
-    warnSectionHeroPoolSize(new Date());
+    warnSectionHeroPoolSize(buildNow());
   }
 }

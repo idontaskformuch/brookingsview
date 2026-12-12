@@ -46,6 +46,7 @@ import { ACADEMIC_LOOKAHEAD_DAYS, buildDigest, type Digest } from '../../lib/uni
 import UniversityDigest from '../../components/UniversityDigest.astro';
 import { publicBody, isAiText, linkTarget } from '../../lib/ai-text';
 import { factsDescription } from '../../lib/story-description';
+import { buildNow } from '../../lib/build-clock.mjs';
 
 export async function getStaticPaths() {
   // Fetched once for the whole build, not per-page -- the facilities set is
@@ -93,7 +94,7 @@ const kind = isAlert ? 'Alert' : isMeeting ? 'Meeting' : 'Event';
 // an all-day one at local midnight -- not the instant it starts, which called a concert
 // "passed" while it was still playing.
 const eventHasPassed = isEvent && !story.is_recurring_series && !!story.occurs_at
-  && hasEnded({ start: new Date(story.occurs_at).toISOString(), end: story.ends_at ? new Date(story.ends_at).toISOString() : null }, new Date(), siteConfig.timezone);
+  && hasEnded({ start: new Date(story.occurs_at).toISOString(), end: story.ends_at ? new Date(story.ends_at).toISOString() : null }, buildNow(), siteConfig.timezone);
 // Built before the event: the browser swaps in "This event is on now." / "has passed." (data-event-status).
 const eventStatusProbe = isEvent && !story.is_recurring_series && !!story.occurs_at && !eventHasPassed;
 // Phase 4, "Add to calendar" (2026-10-09): only when this build made the file -- the one rule both use (lib/event-calendar.ts).
@@ -134,7 +135,7 @@ const { onAgenda: decisionsOnAgenda, decided: decisionsDecided } = partitionDeci
 // row (NOT published_at, which is when the story was generated -- see
 // db.ts's getWorthKnowingCandidatesInRange() for the same occurs_at usage).
 const { open: decisionsOpen, noRecordedOutcome: decisionsNoOutcome } = story.occurs_at
-  ? splitOnAgenda(decisionsOnAgenda, new Date(story.occurs_at), new Date(), siteConfig.timezone)
+  ? splitOnAgenda(decisionsOnAgenda, new Date(story.occurs_at), buildNow(), siteConfig.timezone)
   : { open: decisionsOnAgenda, noRecordedOutcome: [] };
 const decisionsDecidedWithProjects = await Promise.all(
   decisionsDecided.map(async (decision) => ({
@@ -168,7 +169,7 @@ const ukFacts = siteConfig.country === 'gb' && (isEvent || story.source_type ===
 const meetingRecordUrl = isMeeting && story.source_url && !isSandboxUrl(story.source_url) ? story.source_url : null;
 const meetingBanner = isMeeting && story.occurs_at && when
   ? meetingOutcomesBanner(
-      new Date(story.occurs_at), new Date(), siteConfig.timezone, when,
+      new Date(story.occurs_at), buildNow(), siteConfig.timezone, when,
       decisionsDecided.length > 0, siteConfig.meetingDecisionsTracked,
     )
   : null;
@@ -358,7 +359,7 @@ if (story.source_type === 'university_digest' && story.occurs_at && displayBody.
     getAcademicDatesBetween(ymdIn(digestWeek.start), ymdIn(lookahead)),
   ]);
   universityDigest = buildDigest({
-    events: sdsuEvents, games: seasonGames, academic: academicDates, week: digestWeek, now: new Date(),
+    events: sdsuEvents, games: seasonGames, academic: academicDates, week: digestWeek, now: buildNow(),
     timezone: siteConfig.timezone, programName: 'Jackrabbits',
   });
   const groupsOf = (artsEvents: typeof sdsuEvents) => {

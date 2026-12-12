@@ -6,6 +6,7 @@ import { getUpcomingStories } from './db';
 import type { Story } from './db';
 import { hasEnded } from './local-day';
 import { siteConfig } from './site-config';
+import { buildNow } from './build-clock.mjs';
 
 /** Upcoming dated events read for .ics files. No town is near it (2026-11-13: 28 at most); one past it loses the link, not a file,
  *  and the build warns when the read fills it. */
@@ -28,7 +29,7 @@ let calendarEvents: Promise<Story[]> | null = null;
 
 /** The events that get a .ics file in this build (read once per build). */
 export function getCalendarEvents(): Promise<Story[]> {
-  const now = new Date();
+  const now = buildNow();
   calendarEvents ??= getUpcomingStories(['event'], EVENT_ICS_LIMIT, { excludeRecurring: true })
     .then((events) => {
       const warning = icsLimitWarning(events.length, siteConfig.townId);

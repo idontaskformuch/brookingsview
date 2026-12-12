@@ -9,6 +9,7 @@ import { escapeIcsText, foldIcsLine, toIcsUtc } from './ics';
 import { isSandboxUrl } from './sandbox-url';
 import { ukTitleHeld } from './uk-title-guard.gb';
 import { MEETINGS_TOWNS } from '../config/meetings';
+import { buildNow } from './build-clock.mjs';
 
 export { MEETINGS_TOWNS };
 
@@ -591,13 +592,13 @@ function icsCalendar(site: IcsSite, name: string | null, events: string[][]): st
 
 export function buildMeetingIcs(m: MeetingView, site: IcsSite, pageUrl: string): string | null {
   if (!canCalendar(m)) return null;
-  return icsCalendar(site, null, [icsEvent(m, site, pageUrl, toIcsUtc(new Date().toISOString()))]);
+  return icsCalendar(site, null, [icsEvent(m, site, pageUrl, toIcsUtc(buildNow().toISOString()))]);
 }
 
 /** A subscribable calendar: every meeting in `ms` that can go in a calendar, in one file. An empty list is still a valid calendar, so a
  *  subscription to an organ with nothing scheduled keeps working. `name` is what the calendar app shows. */
 export function buildMeetingsFeedIcs(ms: MeetingView[], site: IcsSite, pageUrl: string, name: string): string {
-  const stamp = toIcsUtc(new Date().toISOString());
+  const stamp = toIcsUtc(buildNow().toISOString());
   return icsCalendar(site, name, ms.filter(canCalendar).map((m) => icsEvent(m, site, pageUrl, stamp)));
 }
 

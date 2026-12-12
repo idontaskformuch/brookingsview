@@ -62,6 +62,7 @@ import type { DateYMD } from './holidays';
 import type { HolidayImage } from '../config/holidays';
 import type { MeetingDecision } from './meeting-decisions';
 import { FROZEN_EVENT_SOURCES, hiddenFrozenSlugs } from './frozen-sources.mjs';
+import { buildNow, buildNowMs, pinnedNowIso } from './build-clock.mjs';
 
 const sql = neon(import.meta.env.DATABASE_URL);
 
@@ -420,7 +421,7 @@ export async function getUpcomingStories(
      WHERE town_id = ${TOWN_ID}
        AND source_type = ANY(${sourceTypes})
        -- A meeting with a real start time counts as held 2 h after it starts (everything else keeps 12 h; date-only meetings are midnight anchors).
-       AND occurs_at >= now() - CASE WHEN source_type = 'meeting' AND ${siteConfig.meetingsHaveTime ?? false}::boolean THEN interval '2 hours' ELSE interval '12 hours' END
+       AND occurs_at >= COALESCE(${pinnedNowIso()}::timestamptz, now()) - CASE WHEN source_type = 'meeting' AND ${siteConfig.meetingsHaveTime ?? false}::boolean THEN interval '2 hours' ELSE interval '12 hours' END
        AND superseded_by_slug IS NULL
        AND slug != ALL(${hidden}::text[]) -- FROZEN_FILTER
        AND (NOT ${excludeRecurring}::boolean OR NOT COALESCE(is_recurring_series, false))
@@ -455,12 +456,12 @@ export async function getWorthKnowingCandidates(limit = 12): Promise<Story[]> {
            )
        AND (
              featured = true
-             OR (occurs_at IS NOT NULL AND occurs_at >= now() - interval '24 hours')
+             OR (occurs_at IS NOT NULL AND occurs_at >= COALESCE(${pinnedNowIso()}::timestamptz, now()) - interval '24 hours')
              -- A row with no occurs_at (e.g. a meeting whose date never made it
              -- onto the story) has no real-world moment to measure the 24h
              -- floor against -- age it out by published_at instead so it
              -- doesn't stay eligible forever (see QA finding #2, 2026-10).
-             OR (occurs_at IS NULL AND published_at >= now() - interval '24 hours')
+             OR (occurs_at IS NULL AND published_at >= COALESCE(${pinnedNowIso()}::timestamptz, now()) - interval '24 hours')
            )
        AND superseded_by_slug IS NULL
        AND slug != ALL(${hidden}::text[]) -- FROZEN_FILTER
@@ -552,13 +553,13 @@ export async function getPastStories(
        AND source_type = ANY(${sourceTypes})
        AND source_type != ALL(${RETIRED_TYPES})
        AND slug != ALL(${hidden}::text[]) -- FROZEN_FILTER
-       AND (${maxAgeDays}::int IS NULL OR occurs_at > now() - make_interval(days => ${maxAgeDays}::int))
-       AND occurs_at < now() - CASE WHEN source_type = 'meeting' AND ${siteConfig.meetingsHaveTime ?? false}::boolean THEN interval '2 hours' ELSE interval '12 hours' END
+       AND (${maxAgeDays}::int IS NULL OR occurs_at > COALESCE(${pinnedNowIso()}::timestamptz, now()) - make_interval(days => ${maxAgeDays}::int))
+       AND occurs_at < COALESCE(${pinnedNowIso()}::timestamptz, now()) - CASE WHEN source_type = 'meeting' AND ${siteConfig.meetingsHaveTime ?? false}::boolean THEN interval '2 hours' ELSE interval '12 hours' END
        -- "Recently" is what has ENDED. A recurring programme is not a past event
        -- (its occurs_at is just the date it was first seen), and a multi-week
        -- exhibition that started a while ago is still on.
        AND NOT COALESCE(is_recurring_series, false)
-       AND COALESCE(ends_at, occurs_at) < now() - CASE WHEN source_type = 'meeting' AND ${siteConfig.meetingsHaveTime ?? false}::boolean THEN interval '2 hours' ELSE interval '12 hours' END
+       AND COALESCE(ends_at, occurs_at) < COALESCE(${pinnedNowIso()}::timestamptz, now()) - CASE WHEN source_type = 'meeting' AND ${siteConfig.meetingsHaveTime ?? false}::boolean THEN interval '2 hours' ELSE interval '12 hours' END
        -- A series the scraper could not expand into dated occurrences (kind 'recurring') is still a programme, not a past event.
        AND NOT EXISTS (SELECT 1 FROM events ev WHERE ev.town_id = stories.town_id AND stories.slug = 'event-' || ev.id::text
                           AND ev.raw_data->>'kind' = 'recurring')
@@ -589,7 +590,7 @@ export async function getTodaysFeature(): Promise<Story | null> {
      WHERE town_id = ${TOWN_ID}
        AND source_type = ANY(${CONTENT_TRACK_TYPES})
        AND source_type != ALL(${RETIRED_TYPES})
-       AND published_at::date = (now() AT TIME ZONE ${siteConfig.timezone})::date
+       AND published_at::date = (COALESCE(${pinnedNowIso()}::timestamptz, now()) AT TIME ZONE ${siteConfig.timezone})::date
        AND superseded_by_slug IS NULL
      ORDER BY published_at DESC
      LIMIT 1
@@ -701,7 +702,7 @@ export async function getStoriesForNewsSitemap(): Promise<Story[]> {
      WHERE town_id = ${TOWN_ID}
        AND source_type != ALL(${CONTENT_TRACK_TYPES})
        AND source_type != ALL(${RETIRED_TYPES})
-       AND published_at >= now() - interval '48 hours'
+       AND published_at >= COALESCE(${pinnedNowIso()}::timestamptz, now()) - interval '48 hours'
        AND superseded_by_slug IS NULL
        AND slug != ALL(${hidden}::text[]) -- FROZEN_FILTER
      ORDER BY published_at DESC
@@ -747,7 +748,7 @@ export async function getAllStories(): Promise<Story[]> {
  * sluttid i `ends_at` så att sidorna kan skriva ut den (data-ends) och dölja
  * varningen i webbläsaren om den löper ut mellan två byggen.
  */
-export async function getActiveAlerts(now: Date = new Date()): Promise<Story[]> {
+export async function getActiveAlerts(now: Date = buildNow()): Promise<Story[]> {
   const rows = (await sql`
     SELECT s.id, s.title, s.slug, s.body, s.source_type, s.source_url,
            s.occurs_at, s.published_at, s.generated_by,
@@ -760,7 +761,7 @@ export async function getActiveAlerts(now: Date = new Date()): Promise<Story[]> 
       LEFT JOIN events e ON e.town_id = s.town_id AND s.slug = 'alert-' || e.id
      WHERE s.town_id = ${TOWN_ID}
        AND s.source_type = 'alert'
-       AND s.occurs_at >= now() - interval '60 days'
+       AND s.occurs_at >= COALESCE(${pinnedNowIso()}::timestamptz, now()) - interval '60 days'
      ORDER BY s.occurs_at DESC
   `) as (Story & {
     event_ends_at: string | null; event_starts_at: string | null;
@@ -822,7 +823,7 @@ export async function getLatestWeekly(): Promise<Story | null> {
       FROM stories
      WHERE town_id = ${TOWN_ID}
        AND source_type = 'weekly'
-       AND occurs_at >= now() - interval '8 days'
+       AND occurs_at >= COALESCE(${pinnedNowIso()}::timestamptz, now()) - interval '8 days'
        AND superseded_by_slug IS NULL
      ORDER BY occurs_at DESC
      LIMIT 1
@@ -836,7 +837,7 @@ export async function getLatestWeekly(): Promise<Story | null> {
       FROM stories
      WHERE town_id = ${TOWN_ID}
        AND source_type = 'weekly'
-       AND occurs_at >= now() - interval '28 days'
+       AND occurs_at >= COALESCE(${pinnedNowIso()}::timestamptz, now()) - interval '28 days'
        AND superseded_by_slug IS NULL
      ORDER BY occurs_at DESC
      LIMIT 1
@@ -909,7 +910,7 @@ export async function resolveThisWeekImage(
   `) as { image_id: string; shown_at: string }[];
   const pick = pickWeekImage({
     town: TOWN_ID, isoYearWeek, monday: weekMonday, sunday: weekSunday, seasonPool: pool,
-    history: history.map((h) => ({ imageId: h.image_id, shownAt: new Date(h.shown_at) })), now: new Date(),
+    history: history.map((h) => ({ imageId: h.image_id, shownAt: new Date(h.shown_at) })), now: buildNow(),
   });
   if (pick.holidayFellBack) {
     console.warn(
@@ -1006,7 +1007,7 @@ export async function getRelatedStories(
   story: Pick<Story, 'slug' | 'source_type' | 'occurs_at'>,
   limit = 3,
 ): Promise<Story[]> {
-  const anchor = story.occurs_at ?? new Date().toISOString();
+  const anchor = story.occurs_at ?? buildNow().toISOString();
   const hidden = await frozenHidden();
 
   const sameType = (await sql`
@@ -1035,7 +1036,7 @@ export async function getRelatedStories(
        AND slug != ALL(${hidden}::text[]) -- FROZEN_FILTER
        -- An event whose page is not built (lib/old-events.ts isPrunedEvent, same day count) is never linked (F18 2026-11-13).
        AND NOT (source_type = 'event' AND is_recurring_series IS NOT TRUE
-                AND coalesce(ends_at, occurs_at) < now() - make_interval(days => ${PRUNE_EVENT_AFTER_DAYS}))
+                AND coalesce(ends_at, occurs_at) < COALESCE(${pinnedNowIso()}::timestamptz, now()) - make_interval(days => ${PRUNE_EVENT_AFTER_DAYS}))
      ORDER BY abs(extract(epoch FROM (occurs_at - ${anchor}::timestamptz)))
      LIMIT ${limit}
   `) as Story[];
@@ -1058,7 +1059,7 @@ export async function getRelatedStories(
        AND slug != ALL(${hidden}::text[]) -- FROZEN_FILTER
        -- An event whose page is not built (lib/old-events.ts isPrunedEvent, same day count) is never linked (F18 2026-11-13).
        AND NOT (source_type = 'event' AND is_recurring_series IS NOT TRUE
-                AND coalesce(ends_at, occurs_at) < now() - make_interval(days => ${PRUNE_EVENT_AFTER_DAYS}))
+                AND coalesce(ends_at, occurs_at) < COALESCE(${pinnedNowIso()}::timestamptz, now()) - make_interval(days => ${PRUNE_EVENT_AFTER_DAYS}))
      ORDER BY abs(extract(epoch FROM (occurs_at - ${anchor}::timestamptz)))
      LIMIT ${limit - sameType.length}
   `) as Story[];
@@ -1122,7 +1123,7 @@ function isoWeekSlug(occursAt: string, timezone: string): string {
  *  the week's own dated page for an earlier week (getLatestWeekly() can fall back to one; its title names that week). */
 export function weekPageHref(occursAt: string): string {
   const slug = isoWeekSlug(occursAt, siteConfig.timezone);
-  return slug === isoWeekSlug(new Date().toISOString(), siteConfig.timezone) ? '/this-week/' : `/this-week/${slug}/`;
+  return slug === isoWeekSlug(buildNow().toISOString(), siteConfig.timezone) ? '/this-week/' : `/this-week/${slug}/`;
 }
 
 async function latestStoryByType(sourceType: SourceType): Promise<RelatedItem | null> {
@@ -1391,7 +1392,7 @@ export async function getUpcomingCouncilMeetings(limit = 6): Promise<CouncilMeet
       FROM meetings
      WHERE town_id = ${TOWN_ID}
        AND body = 'City Council'
-       AND meeting_date >= (now() AT TIME ZONE 'UTC')::date
+       AND meeting_date >= (COALESCE(${pinnedNowIso()}::timestamptz, now()) AT TIME ZONE 'UTC')::date
        AND raw_data->>'EventLocation' ILIKE '%Chambers%'
      ORDER BY meeting_date ASC
      LIMIT ${limit}
@@ -1411,7 +1412,7 @@ export async function getMeetingRowsForView(limit = 80): Promise<MeetingRow[]> {
       FROM meetings m
      WHERE m.town_id = ${TOWN_ID}
        AND m.body IS NOT NULL
-       AND m.meeting_date >= now() - interval '1 day'
+       AND m.meeting_date >= COALESCE(${pinnedNowIso()}::timestamptz, now()) - interval '1 day'
      ORDER BY m.meeting_date ASC
      LIMIT ${limit}
   `) as MeetingRow[];
@@ -1430,7 +1431,7 @@ export async function getStoryMeetings(): Promise<Map<string, import('./meeting-
 
 /** The sport_events rows of one program in the current season (see lib/sport-events.ts), soonest first. Local sports Phase 1: replaces
  *  getSeasonGames for /jackrabbits. Rows are never deleted, so the season window is applied here, not left to the table. */
-export async function getSportEvents(programId: string, now: Date = new Date()): Promise<SportEventRow[]> {
+export async function getSportEvents(programId: string, now: Date = buildNow()): Promise<SportEventRow[]> {
   const season = currentSeason(now, siteConfig.timezone);
   const rows = (await sql`
     SELECT id, sport, gender, start_at, tz, status, time_tba, neutral_site, exhibition, venue,
@@ -1451,7 +1452,7 @@ export async function getSportEvents(programId: string, now: Date = new Date()):
 /** A club team's games with the link back to where the schedule comes from (sport_events.url). Same season window as getSportEvents;
  *  a club program is never read by the pages that count the Jackrabbits record. */
 export interface ClubGame extends SportEventRow { url: string | null }
-export async function getClubGames(programId: string, now: Date = new Date()): Promise<{ name: string; games: ClubGame[] } | null> {
+export async function getClubGames(programId: string, now: Date = buildNow()): Promise<{ name: string; games: ClubGame[] } | null> {
   const season = currentSeason(now, siteConfig.timezone);
   const prog = (await sql`SELECT name FROM sport_programs WHERE town_id = ${TOWN_ID} AND id = ${programId}`) as Record<string, any>[];
   if (!prog.length) return null;
@@ -1475,7 +1476,7 @@ export async function getClubGames(programId: string, now: Date = new Date()): P
  *  (Sportmonks) are dropped here and nowhere else decides it. Export builders must call THIS, never getSportEvents/getClubGames
  *  (no-redistribution.test.ts enforces it). Same season window as getSportEvents. */
 export interface ExportableSportEvent extends SportEventRow { source: string; sourceUid: string }
-export async function getExportableSportEvents(programId: string, now: Date = new Date()): Promise<ExportableSportEvent[]> {
+export async function getExportableSportEvents(programId: string, now: Date = buildNow()): Promise<ExportableSportEvent[]> {
   const season = currentSeason(now, siteConfig.timezone);
   const rows = (await sql`
     SELECT id, source, source_uid, sport, gender, start_at, tz, status, time_tba, neutral_site, exhibition, venue,
@@ -1517,13 +1518,13 @@ export async function getHubSportEvents(programIds: string[], from: Date, to: Da
 /** Jackrabbits games for the pages that list games next to other things. Read from sport_events through the shared rule in
  *  lib/sport-events.ts (lib/sport-games.ts only reshapes): current season only, upcoming = not started or in progress, exhibitions flagged. */
 export async function getUpcomingGames(limit = 10): Promise<Game[]> {
-  const now = new Date();
+  const now = buildNow();
   return upcomingGames(await getSportEvents('sdsu', now), 'sdsu', now, limit);
 }
 
 /** Every scheduled or final game of the current season, soonest first; `sport` is a team key (football, mbb, wbb, volleyball). */
 export async function getSeasonGames(sport?: string): Promise<Game[]> {
-  const now = new Date();
+  const now = buildNow();
   return gamesFromEvents(await getSportEvents('sdsu', now), 'sdsu', now, sport);
 }
 
@@ -1588,7 +1589,7 @@ export async function getActiveSchoolAlerts(maxAgeDays = 3): Promise<SchoolAlert
       FROM school_alerts
      WHERE town_id = ${TOWN_ID}
        AND is_closure = true
-       AND posted_at >= now() - (${maxAgeDays} || ' days')::interval
+       AND posted_at >= COALESCE(${pinnedNowIso()}::timestamptz, now()) - (${maxAgeDays} || ' days')::interval
      ORDER BY posted_at DESC
   `) as SchoolAlert[];
 }
@@ -1608,11 +1609,11 @@ async function getActiveWeatherAlerts(relevantEvents: string[]): Promise<Weather
       FROM events
      WHERE town_id = ${TOWN_ID} AND source = 'nws_alert'
        AND title = ANY(${relevantEvents})
-       AND starts_at >= now() - interval '60 days'
+       AND starts_at >= COALESCE(${pinnedNowIso()}::timestamptz, now()) - interval '60 days'
      ORDER BY starts_at DESC
   `) as { title: string; venue: string | null; url: string | null; starts_at: string; ends_at: string | null; raw_data: Record<string, unknown> | null }[];
   // Same end rule as every other alert surface (lib/alerts.ts).
-  const now = new Date();
+  const now = buildNow();
   return rows
     .filter((r) => isAlertActive({ ends_at: r.ends_at, starts_at: r.starts_at, title: r.title }, now, siteConfig.timezone))
     .map((r) => ({
@@ -1744,8 +1745,8 @@ export async function getActiveTrafficIncidents(maxAgeHours = 3): Promise<Traffi
     SELECT incident_type, title, description, road, severity, lat, lon, ends_at, last_seen_at
       FROM traffic_incidents
      WHERE town_id = ${TOWN_ID}
-       AND (ends_at IS NULL OR ends_at >= now())
-       AND last_seen_at >= now() - (${maxAgeHours} || ' hours')::interval
+       AND (ends_at IS NULL OR ends_at >= COALESCE(${pinnedNowIso()}::timestamptz, now()))
+       AND last_seen_at >= COALESCE(${pinnedNowIso()}::timestamptz, now()) - (${maxAgeHours} || ' hours')::interval
      ORDER BY
        CASE severity WHEN 'closure' THEN 0 WHEN 'injury' THEN 1 WHEN 'incident' THEN 2 WHEN 'planned' THEN 3 ELSE 4 END,
        last_seen_at DESC
@@ -1790,7 +1791,7 @@ export async function getTrafficIncidentsListedAt(readStart: string): Promise<Tr
       FROM traffic_incidents
      WHERE town_id = ${TOWN_ID}
        AND last_seen_at >= ${readStart}
-       AND (ends_at IS NULL OR ends_at >= now())
+       AND (ends_at IS NULL OR ends_at >= COALESCE(${pinnedNowIso()}::timestamptz, now()))
      ORDER BY
        CASE severity WHEN 'closure' THEN 0 WHEN 'injury' THEN 1 WHEN 'incident' THEN 2 WHEN 'planned' THEN 3 ELSE 4 END,
        last_seen_at DESC
@@ -1804,7 +1805,7 @@ export async function getTrafficIncidentsStartedSince(days: number): Promise<Tra
     SELECT incident_type, title, description, road, severity, lat, lon, starts_at, ends_at, last_seen_at, created_at
       FROM traffic_incidents
      WHERE town_id = ${TOWN_ID}
-       AND COALESCE(starts_at, created_at) >= now() - (${days} || ' days')::interval
+       AND COALESCE(starts_at, created_at) >= COALESCE(${pinnedNowIso()}::timestamptz, now()) - (${days} || ' days')::interval
   `) as TrafficIncident[];
 }
 
@@ -1917,7 +1918,7 @@ export async function getUpcomingSdsuEvents(limit = 60): Promise<SdsuEvent[]> {
      WHERE town_id = ${TOWN_ID}
        AND bucket = 'university'
        AND NOT is_filtered
-       AND starts_at >= now() - interval '3 hours'
+       AND starts_at >= COALESCE(${pinnedNowIso()}::timestamptz, now()) - interval '3 hours'
      ORDER BY starts_at ASC
      LIMIT ${limit}
   `) as SdsuEvent[];
@@ -1936,7 +1937,7 @@ export async function getUpcomingArtsEvents(limit = 40): Promise<SdsuEvent[]> {
      WHERE town_id = ${TOWN_ID}
        AND bucket = 'arts_culture'
        AND NOT is_filtered
-       AND starts_at >= now() - interval '3 hours'
+       AND starts_at >= COALESCE(${pinnedNowIso()}::timestamptz, now()) - interval '3 hours'
      ORDER BY starts_at ASC
      LIMIT ${limit}
   `) as SdsuEvent[];
@@ -1998,7 +1999,7 @@ export async function getUpcomingAcademicDates(limit = 2): Promise<AcademicDate[
     SELECT label, term, category, starts_on, ends_on
       FROM academic_calendar_dates
      WHERE town_id = ${TOWN_ID}
-       AND COALESCE(ends_on, starts_on) >= CURRENT_DATE
+       AND COALESCE(ends_on, starts_on) >= COALESCE(${pinnedNowIso()}::timestamptz::date, CURRENT_DATE)
      ORDER BY starts_on ASC
      LIMIT ${limit}
   `) as AcademicDate[];
@@ -2033,7 +2034,7 @@ export async function getNextSdsuMarqueeEvent(): Promise<SdsuEvent | null> {
        AND bucket = 'university'
        AND NOT is_filtered
        AND primary_category = 'Athletics'
-       AND starts_at >= now() - interval '3 hours'
+       AND starts_at >= COALESCE(${pinnedNowIso()}::timestamptz, now()) - interval '3 hours'
      ORDER BY starts_at ASC
      LIMIT 1
   `) as SdsuEvent[];
@@ -2548,7 +2549,7 @@ export async function getUpcomingPlaceHoursExceptions(placeId: number): Promise<
     SELECT date, opens, closes, reason, source_url, last_verified_at
       FROM place_hours_exceptions
      WHERE place_id = ${placeId}
-       AND date >= CURRENT_DATE AND date <= CURRENT_DATE + INTERVAL '60 days'
+       AND date >= COALESCE(${pinnedNowIso()}::timestamptz::date, CURRENT_DATE) AND date <= COALESCE(${pinnedNowIso()}::timestamptz::date, CURRENT_DATE) + INTERVAL '60 days'
      ORDER BY date
   `) as PlaceHoursException[];
 }
@@ -2690,7 +2691,7 @@ export async function getHelpEntries(): Promise<{ entries: (HelpEntryRow & { pla
   const closed = (await sql`
     SELECT e.place_id, e.date::text
       FROM place_hours_exceptions e JOIN places p ON p.id = e.place_id
-     WHERE p.town_id = ${TOWN_ID} AND p.category = ANY(${cats}::text[]) AND e.opens IS NULL AND e.date >= CURRENT_DATE
+     WHERE p.town_id = ${TOWN_ID} AND p.category = ANY(${cats}::text[]) AND e.opens IS NULL AND e.date >= COALESCE(${pinnedNowIso()}::timestamptz::date, CURRENT_DATE)
      ORDER BY e.date
   `) as HelpClosedRow[];
   return { entries, hours, closed };
@@ -2867,7 +2868,7 @@ export async function getShiftPollResults(): Promise<ShiftPollResult[]> {
     SELECT option, count(*)::int AS count
       FROM shift_poll_votes
      WHERE town_id = ${TOWN_ID}
-       AND poll_date = (now() AT TIME ZONE 'America/Los_Angeles')::date
+       AND poll_date = (COALESCE(${pinnedNowIso()}::timestamptz, now()) AT TIME ZONE 'America/Los_Angeles')::date
      GROUP BY option
   `) as ShiftPollResult[];
 
@@ -2950,8 +2951,8 @@ export async function getSignData(): Promise<SignData> {
          AND superseded_by_slug IS NULL
          AND slug != ALL(${hidden}::text[]) -- FROZEN_FILTER
          AND NOT COALESCE(is_recurring_series, false)
-         AND occurs_at >= now() - interval '1 day'
-         AND occurs_at < now() + interval '3 days'
+         AND occurs_at >= COALESCE(${pinnedNowIso()}::timestamptz, now()) - interval '1 day'
+         AND occurs_at < COALESCE(${pinnedNowIso()}::timestamptz, now()) + interval '3 days'
     ` as unknown as Promise<{ occurs_at: string; ends_at: string | null }[]>,
   ]);
 
@@ -2965,7 +2966,7 @@ export async function getSignData(): Promise<SignData> {
     alert: alerts[0]?.title ?? null,
     alertEndsAt: alerts[0]?.ends_at ?? null,
     alertSlug: alerts[0]?.slug ?? null,
-    nextGame: pickSignGame(games, new Date(), siteConfig.timezone),
+    nextGame: pickSignGame(games, buildNow(), siteConfig.timezone),
     todayEvents: todayRows.map((r) => ({
       start: new Date(r.occurs_at).toISOString(),
       end: r.ends_at ? new Date(r.ends_at).toISOString() : null,
@@ -3393,7 +3394,7 @@ export const STALLED_AFTER_DAYS = 90;
 
 export function projectActivityState(project: Pick<Project, 'updated_at' | 'resolved_at'>): 'active' | 'stalled' | 'resolved' {
   if (project.resolved_at) return 'resolved';
-  const daysSinceUpdate = (Date.now() - new Date(project.updated_at).getTime()) / (1000 * 60 * 60 * 24);
+  const daysSinceUpdate = (buildNowMs() - new Date(project.updated_at).getTime()) / (1000 * 60 * 60 * 24);
   return daysSinceUpdate >= STALLED_AFTER_DAYS ? 'stalled' : 'active';
 }
 
@@ -3474,7 +3475,7 @@ export async function getRecentProjectUpdates(limit = 3): Promise<(ProjectUpdate
       FROM project_updates u
       JOIN projects p ON p.id = u.project_id
      WHERE p.town_id = ${TOWN_ID} AND (to_jsonb(p) ->> 'source_type') IS DISTINCT FROM 'cip_page'
-       AND u.meeting_date >= now() - interval '14 days'
+       AND u.meeting_date >= COALESCE(${pinnedNowIso()}::timestamptz, now()) - interval '14 days'
      ORDER BY u.meeting_date DESC
      LIMIT ${limit}
   `) as (ProjectUpdate & { project_slug: string; project_title: string })[];
@@ -3650,7 +3651,7 @@ export async function getNextMeeting(): Promise<NextMeeting | null> {
       FROM meetings
      WHERE town_id = ${TOWN_ID}
        AND body IS NOT NULL
-       AND meeting_date >= now() - interval '1 day'
+       AND meeting_date >= COALESCE(${pinnedNowIso()}::timestamptz, now()) - interval '1 day'
      ORDER BY meeting_date ASC
      LIMIT 10
   `) as (NextMeeting & { raw_data: Record<string, unknown> | null })[];
@@ -3658,12 +3659,12 @@ export async function getNextMeeting(): Promise<NextMeeting | null> {
   const realMeetings = rows.filter((r) => !isQuorumNoticeOnly(r.raw_data));
 
   if (siteConfig.meetingsHaveTime) {
-    const now = Date.now();
+    const now = buildNowMs();
     return realMeetings.find((r) => new Date(r.meeting_date).getTime() >= now) ?? null;
   }
   const todayLocalYmd = new Intl.DateTimeFormat('en-CA', {
     timeZone: siteConfig.timezone, year: 'numeric', month: '2-digit', day: '2-digit',
-  }).format(new Date());
+  }).format(buildNow());
   return realMeetings.find((r) => {
     // neon returns a timestamptz as a string in some code paths and an
     // already-parsed Date in others (see calendarDateParts()'s own comment
@@ -3795,7 +3796,7 @@ export async function getProjectForMatterId(matterId: number): Promise<{ slug: s
 /** /election-results at build time: the same public payload /api/election-results serves (latest VALID snapshot,
  *  contestsInScope, percentages from votes), so the numbers are in the static HTML (owner B4, 2026-11-11). Null for a
  *  town without a results feed (Moreno Valley is link-only) -- the page then shows the official link only. */
-export async function getElectionResults(now: Date = new Date()): Promise<PublicResults | null> {
+export async function getElectionResults(now: Date = buildNow()): Promise<PublicResults | null> {
   const town = ELECTION_TOWNS[TOWN_ID];
   if (!town || town.source.kind === 'link_only') return null;
   const snapshot = await readLastValid((text, params) => sql(text, params) as unknown as Promise<Array<Record<string, unknown>>>, TOWN_ID, town.cadence.electionDate);

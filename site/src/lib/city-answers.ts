@@ -1,6 +1,7 @@
 /** Rules for the "How do I..." answer pages (Fas 3). Pure, so every rule is tested in city-answers.test.ts. */
 import type { Answer, AnswerBlock, AnswerPage, Inline } from '../config/city-answers/types';
 import { facilityMeta, facilityTitle } from './answer-facility';
+import { buildNow } from './build-clock.mjs';
 
 /** An answer whose sources were read more than this many days ago is shown as unconfirmed (owner 2026-11-19). */
 export const UNCONFIRMED_AFTER_DAYS = 120;
@@ -8,7 +9,7 @@ export const UNCONFIRMED_AFTER_DAYS = 120;
 const dayNum = (ymd: string) => Date.parse(`${ymd}T00:00:00Z`) / 86_400_000;
 
 /** The town's calendar date (YYYY-MM-DD) at `now`. */
-export function todayIn(tz: string, now: Date = new Date()): string {
+export function todayIn(tz: string, now: Date = buildNow()): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 }
 

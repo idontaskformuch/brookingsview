@@ -23,6 +23,7 @@ import { resolvePageMeta } from '../lib/page-meta';
 import { SECTION_THEME } from '../lib/section-theme';
 import { resolveHubNavItems } from '../lib/clusters';
 import ClusterNav from '../components/ClusterNav.astro';
+import { buildNow } from '../lib/build-clock.mjs';
 
 if (!isSectionBuilt('jackrabbits', siteConfig)) {
   return Astro.redirect('/', 302);
@@ -34,7 +35,7 @@ const clusterNavItems = resolveHubNavItems('jackrabbits', siteConfig);
 // Local sports Phase 1: read from sport_events (lib/sport-events.ts decides upcoming / in progress / pending / history and what counts in
 // a record). The page is built at deploy time, so "In progress" and "Result pending" are as of the build.
 const PROGRAM = 'sdsu';
-const now = new Date();
+const now = buildNow();
 const terms = sportTerms(siteConfig.country);
 const events = await getSportEvents(PROGRAM, now);
 const groups = buildGroups(events, PROGRAM, now);

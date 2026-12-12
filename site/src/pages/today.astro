@@ -62,7 +62,7 @@ const currentPeriod = periods.find((p) => p.is_daytime) ?? periods[0] ?? null;
 const temperature = currentPeriod?.temp ?? null;
 
 // FRONT_PAGE_NOW (an ISO instant) is only for checking the layout on a chosen day in a local build; CI never sets it.
-const now = process.env.FRONT_PAGE_NOW ? new Date(process.env.FRONT_PAGE_NOW) : new Date();
+const now = process.env.FRONT_PAGE_NOW ? new Date(process.env.FRONT_PAGE_NOW) : buildNow();
 const today = todayUtcMidnight(siteConfig.timezone);
 // The week's events as entries (one per real event, recurring series included; Designsystem Fas 2, lib/events-town-view.ts
 // buildTownEntries -- the same pipeline as the ticker and /events/). The browser buckets today / tonight / tomorrow from each entry's
@@ -146,6 +146,7 @@ const hubBacklink = resolveHubBacklink('today', siteConfig);
 import SafetyNotices from '../components/SafetyNotices.astro';
 import ResultsBanner from '../components/ResultsBanner.astro';
 import { ELECTION_BY_TOWN } from '../config/election';
+import { buildNow } from '../lib/build-clock.mjs';
 // Facilities, council/city hall and traffic are not tabs (owner 2026-10-29); they are linked from here and from the footer.
 const moreLinks = enabledSections(siteConfig).filter((s) => ['cityhall', 'facilities', 'traffic'].includes(s.id));
 ---
@@ -174,7 +175,7 @@ const moreLinks = enabledSections(siteConfig).filter((s) => ['cityhall', 'facili
     facilities={facilities}
     candidates={candidates}
     nearby={nearbySet}
-    forecastText={siteConfig.country === 'gb' ? forecastLine(periods, siteConfig.timezone, new Date()) : undefined}
+    forecastText={siteConfig.country === 'gb' ? forecastLine(periods, siteConfig.timezone, buildNow()) : undefined}
     headingLevel="h1"
     headingText={pageMeta.h1}
     serverNow={todayCfg ? now : undefined}

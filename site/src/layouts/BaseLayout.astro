@@ -42,6 +42,7 @@ import MetOfficeWarnings from '../components/MetOfficeWarnings.astro';
 import LiveAlerts from '../components/LiveAlerts.astro';
 import LiveWeather from '../components/LiveWeather.astro';
 import RailLayout from '../components/RailLayout.astro';
+import { buildNow } from '../lib/build-clock.mjs';
 
 interface Props {
   title: string;
@@ -107,14 +108,14 @@ const ogImage = new URL(`/og/${ogSlug ?? 'default'}.png`, Astro.site ?? siteConf
 const buildSha = import.meta.env.GITHUB_SHA ?? 'local';
 // ISO time of this build: scripts/check_deployed_content.py requires it to be recent. It exists on every page of every town,
 // whatever content they have (no dependence on story links or events).
-const builtAt = new Date().toISOString();
+const builtAt = buildNow().toISOString();
 // GA4 (owner 2026-11-24): no id = no script and (in the UK) no banner, never a build error. The build stops only for a UK town with an id
 // whose country profile is not in opt-in mode. Opt-in towns load GA4 only after "Accept".
 const ga4OptIn = ga4NeedsOptIn(siteConfig.country);
 const ga4Problem = ga4GuardProblem(siteConfig.country, siteConfig.ga4MeasurementId, ga4OptIn);
 if (ga4Problem) throw new Error(`${siteConfig.townId}: ${ga4Problem}`);
 const siblingSiteUrls = ALL_SITES.filter((s) => s.townId !== siteConfig.townId).map((s) => s.siteUrl);
-const now = new Date();
+const now = buildNow();
 const year = now.getFullYear();
 // Datumraden byggs om varje timme tillsammans med resten av sajten.
 const dateline = now.toLocaleDateString(countryProfile(siteConfig.country).locale, {

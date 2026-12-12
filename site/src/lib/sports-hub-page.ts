@@ -13,6 +13,7 @@ import {
   type HubStrings, type HubTeam,
 } from './sports-hub';
 import { gameRowHtml, hubBodyHtml, hubStyleHtml, ledeHtml, nextMatchHtml, sectionHtml } from './sports-hub-html';
+import { buildNowMs } from './build-clock.mjs';
 
 export interface HubPage {
   title: string; description: string; h1: string; meta: string | null; html: string; aboutHtml: string;
@@ -42,7 +43,7 @@ const sourcesOf = (shown: HubGame[]) =>
 /** True when this build's town builds the hub (pages/sports.astro and sections.ts ask the same thing). */
 export const townIsSportsHub = (): boolean => isSportsHub(townSportsBlock(siteConfig.townId));
 
-export async function sportsHubPage(nowMs = Date.now()): Promise<HubPage> {
+export async function sportsHubPage(nowMs = buildNowMs()): Promise<HubPage> {
   const block = townSportsBlock(siteConfig.townId);
   const s = hubStrings(siteConfig.country);
   const ctx = ctxOf();
@@ -86,7 +87,7 @@ const FORM_MIN = 3;
 
 /** /sports/<team>/: next match -> form (>= FORM_MIN finals) -> fixtures by month -> results -> the club's own list. noindex unless the
  *  index rule holds (lib/sports-hub.ts teamIndexable). */
-export async function teamPage(team: HubTeam, nowMs = Date.now()): Promise<HubPage> {
+export async function teamPage(team: HubTeam, nowMs = buildNowMs()): Promise<HubPage> {
   const block = townSportsBlock(siteConfig.townId);
   const s = hubStrings(siteConfig.country);
   const ctx = ctxOf();

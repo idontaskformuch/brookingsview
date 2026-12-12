@@ -44,6 +44,7 @@ import { categoryImagesFor } from '../../config/category-images';
 import { resolvePageMeta } from '../../lib/page-meta';
 import { whatsOnTitle, whatsOnDescription, topVenues } from '../../lib/evening-meta';
 import { localDayNumber } from '../../lib/local-day';
+import { buildNow } from '../../lib/build-clock.mjs';
 
 if (!siteConfig.hasWhatsOn) {
   return Astro.redirect('/', 302);
@@ -67,7 +68,7 @@ const [items, facilities] = await Promise.all([
   getFacilities(),
 ]);
 // Listings that already happened are dropped (a run's first date can be months old); see lib/whats-on.ts dropEnded().
-const buildNow = new Date();
+const buildNow = buildNow();
 const ranked = rankTicketmasterEvents(dropEnded(items, buildNow), siteConfig.townId);
 const { marquee, alsoOn } = splitMarquee(ranked, siteConfig.ticketmaster.marqueeSize);
 

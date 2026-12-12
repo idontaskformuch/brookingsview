@@ -43,6 +43,7 @@
  *  every page type this mechanism is ever extended to.
  */
 import type { RenderWindow, SiteConfig } from './site-config';
+import { buildNow } from './build-clock.mjs';
 
 export type RenderWindowType = keyof RenderWindow;
 
@@ -65,7 +66,7 @@ export function isWithinRenderWindow(
   if (months === null) return true;
   if (!date) return true;
 
-  const cutoff = new Date();
+  const cutoff = buildNow();
   cutoff.setMonth(cutoff.getMonth() - months);
   return new Date(date) >= cutoff;
 }
