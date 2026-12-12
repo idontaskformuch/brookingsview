@@ -962,6 +962,16 @@
       "severity": "soft",
       "born_from": "Multi-authority A4 diff report 2026-12-12 (.claude/specs/multi-authority-a4-diff-report.md): Glasgow's Ticketmaster query (centre 55.8642,-4.2518, 15 mi) returned Higginson Park (Pound Lane, Marlow, Buckinghamshire SL7 2AE, 6 events), ~330 mi away; Ticketmaster's own venue geo puts it inside the radius. Owner 2026-12-12: drop a UK venue whose postcode centroid (postcode cache) lies more than 1.5x the query radius from the centre, ::warning:: with venue and distance. Fix: lib/ticketmaster.ts dropMisplacedVenues() in getTicketmasterEventsForTown's one fetch. Fixture: site/src/lib/ticketmaster-venue-postcodes.test.ts 'drops a venue whose postcode lies more than 1.5x the query radius' (fails before the fix). UK only; US could use Ticketmaster's venue coordinates (backlog).",
       "what": "a Ticketmaster event shown on a UK site at a venue whose cached postcode centroid is more than 1.5x the query radius from the site centre"
+    },
+    "data.yearless-date-next-occurrence": {
+      "severity": "hard",
+      "born_from": "Multi-authority A6 step 2a report 2026-12-12: five SDSU 'Garden Glow' rows (sdsu_events 29612, 29613, 29775-29777) scraped 6-7 Dec 2026 were stored as 2-6 January 2026: the date block says 'Jan 2' without a year and the parser took the year from the URL /events/2026/12/garden-glow, the series' start month. Owner 2026-12-12: a year-less date resolves to its next occurrence; more than ~30 days past rolls to next year. Fix: resolve_year() in scrapers/parsers/sdsu_events_v1.py (also never more than 30 days before the URL month). Regression fixtures: tests/test_sdsu_bucket.py test_garden_glow_january_scraped_in_december_is_next_year and test_resolve_year (rows 29612, 21524, 79, 19945; fail before the fix). Replayed over all 451 stored rows: only the five Garden Glow rows change.",
+      "what": "a scraper that reads a date without a year gives it a year whose date is more than ~30 days before the day it was read (sdsu_events_v1 resolve_year; pytest in the tests workflow)"
+    },
+    "ci.per-check-stamps-not-a-change": {
+      "severity": "soft",
+      "born_from": "Multi-authority A6 step 2a report 2026-12-12: Broomfield's morning scrapes 4-12 Dec logged projects as changed 8 of 8 times; the CIP check had moved projects.last_checked_at on 27 of 28 rows and nothing else (updated_at unchanged since 21 Nov). Owner 2026-12-12: add last_checked_at to ci_changed VOLATILE, and any similar per-check stamp (places.verified_date, set to today by scrapers/facility_hours.py on each confirmed check). Regression fixture: tests/test_ci_changed.py test_per_check_stamps_never_count_as_a_site_change (fails before the fix). restriction_checks stays counted (owner: 'Last checked' shows the time, 2 builds a day accepted).",
+      "what": "a column that a scraper stamps on every successful check, with nothing else changed, makes scripts/ci_changed.py report changed=true (pytest in the tests workflow)"
     }
   }
 }

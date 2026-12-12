@@ -51,7 +51,11 @@ DATA_TABLES = CONTENT_TABLES + [
     "restriction_checks",
 ]
 PRESETS = {"content": CONTENT_TABLES, "data": DATA_TABLES}
-VOLATILE = ["id", "snapshot_id", "created_at", "updated_at", "first_seen_at", "last_seen_at", "fetched_at", "scraped_at", "checked_at", "last_seen", "missed_runs"]
+# last_checked_at (projects) and verified_date (places): stamped on every successful check even when nothing else changed; they
+# made Broomfield's projects count as changed on 8 of 8 morning scrapes, 4-12 Dec (owner 12 Dec, A6 step 2a). The pages show both
+# as a date only, and the first run after local midnight builds anyway (built_today).
+VOLATILE = ["id", "snapshot_id", "created_at", "updated_at", "first_seen_at", "last_seen_at", "fetched_at", "scraped_at", "checked_at", "last_seen", "missed_runs",
+            "last_checked_at", "verified_date"]
 # Warnings are written every 15 minutes by the cron-dispatcher Worker and read through /api/ in the browser; they never cause a build.
 EXTRA_WHERE = {"events": " AND source NOT IN ('nws_alert', 'met_office_warning')"}
 FILE = Path(".ci_fingerprint")

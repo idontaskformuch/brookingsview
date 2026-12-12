@@ -43,6 +43,16 @@ def test_sport_events_counts_but_its_last_seen_touch_does_not():
     assert "- 'last_seen'" in cc.table_sql("sport_events")
 
 
+def test_per_check_stamps_never_count_as_a_site_change():
+    # Broomfield morning scrapes 4-12 Dec (e.g. run 48966233552, 12 Dec 11:00 UTC) logged "tables that changed: projects,
+    # restriction_checks": the CIP check moved projects.last_checked_at on 27 of 28 rows (11:06 UTC) and nothing else.
+    # places.verified_date is the same kind of stamp (scrapers/facility_hours.py sets it to today on each confirmed check).
+    assert "- 'last_checked_at'" in cc.table_sql("projects")
+    assert "- 'verified_date'" in cc.table_sql("places")
+    # restriction_checks stays counted (owner 12 Dec: "Last checked" shows the time, 2 builds a day accepted)
+    assert "restriction_checks" in cc.DATA_TABLES
+
+
 # ---------------------------------------------------------------- the first run after local midnight always builds (owner 2026-11-27)
 # 2026-11-22 both Brookings scrape runs printed changed=false, so a page with a date in it ("Next closed", facility-meta) kept yesterday's
 # date. `after` reads the live <meta name="data-built-at">: built on another local day than today (the town's own timezone) = rebuild.
