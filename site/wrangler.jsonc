@@ -93,15 +93,26 @@
   // "npx wrangler deploy --env moreno_valley" -- kontrollera/uppdatera
   // detta i respektive projekts inställningar i Cloudflare-dashboarden,
   // annars faller båda tillbaka på bas-"name" ovan och kolliderar igen.
+  // No public *.workers.dev URL and no preview URLs for any env (Cloudflare baseline, owner 13 Dec): they bypass the zone's
+  // WAF rules (country challenge, IP blocks) and serve duplicate content. A dashboard toggle does not stick -- the next
+  // `wrangler deploy` turns both back on unless they are set here. Inherited by every env below.
+  "workers_dev": false,
+  "preview_urls": false,
   "env": {
+    // The apex of each US site is a Workers Custom Domain (created in the dashboard before 13 Dec, declared here since).
+    // www.<domain> is NOT a custom domain: it is a proxied A 192.0.2.1 + a zone Redirect Rule to the apex
+    // (infra/cloudflare/baseline.json, vm-www-redirect).
     "brookings": {
-      "name": "brookingsview"
+      "name": "brookingsview",
+      "routes": [{ "pattern": "brookingsview.com", "custom_domain": true }]
     },
     "moreno_valley": {
-      "name": "morenovalleyview"
+      "name": "morenovalleyview",
+      "routes": [{ "pattern": "morenovalleyview.com", "custom_domain": true }]
     },
     "broomfield": {
-      "name": "broomfieldview"
+      "name": "broomfieldview",
+      "routes": [{ "pattern": "broomfieldview.com", "custom_domain": true }]
     },
     // Glasgow Loop (Phase 2 skeleton). Secrets must be set per environment:
     //   wrangler secret put <NAME> --env glasgow   (dashboard secrets did NOT bind to named envs last time)
