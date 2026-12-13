@@ -57,3 +57,8 @@ def test_us_apex_custom_domains_are_declared():
         routes = SITE["env"][env].get("routes", [])
         assert {"pattern": domain, "custom_domain": True} in routes, env
 
+
+def test_election_results_cron_is_off():
+    cfg = load_jsonc(ROOT / "election-results" / "wrangler.jsonc")
+    assert cfg["triggers"]["crons"] == []
+    assert cfg["workers_dev"] is False

@@ -7,6 +7,9 @@
   "compatibility_date": "2026-10-01",
   "workers_dev": false,
   "preview_urls": false,
-  "triggers": { "crons": ["*/10 * * * *"] },
+  // Cron OFF since 13 Dec 2026 (Cloudflare baseline, owner): FETCH_UNTIL in src/towns.ts was 2026-11-30, so every run after
+  // that was a no-op (144 a day). An empty list makes `wrangler deploy` remove the schedule. For the next election: put
+  // "*/10 * * * *" back here together with a new FETCH_UNTIL.
+  "triggers": { "crons": [] },
   "observability": { "enabled": true }
 }
