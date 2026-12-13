@@ -1,0 +1,267 @@
+{
+ "_source": "cf_baseline.fetch_state(brookingsview.com) 2026-12-13, read token, deploy-check value redacted",
+ "state": {
+  "settings": {
+   "0rtt": "off",
+   "advanced_ddos": "on",
+   "always_online": "off",
+   "always_use_https": "on",
+   "automatic_https_rewrites": "on",
+   "brotli": "on",
+   "browser_cache_ttl": 14400,
+   "browser_check": "on",
+   "cache_level": "aggressive",
+   "challenge_ttl": 1800,
+   "ciphers": [],
+   "cname_flattening": "flatten_at_root",
+   "development_mode": "off",
+   "early_hints": "off",
+   "ech": "on",
+   "edge_cache_ttl": 7200,
+   "email_obfuscation": "on",
+   "filter_logs_to_cloudflare": "off",
+   "hotlink_protection": "off",
+   "http2": "on",
+   "http3": "on",
+   "ip_geolocation": "on",
+   "ipv6": "on",
+   "log_to_cloudflare": "on",
+   "long_lived_grpc": "off",
+   "max_upload": 100,
+   "min_tls_version": "1.0",
+   "minify": {
+    "css": "off",
+    "html": "off",
+    "js": "off"
+   },
+   "mirage": "off",
+   "mobile_redirect": {
+    "status": "off",
+    "mobile_subdomain": null,
+    "strip_uri": false
+   },
+   "opportunistic_encryption": "on",
+   "opportunistic_onion": "on",
+   "orange_to_orange": "off",
+   "origin_error_page_pass_thru": "off",
+   "polish": "off",
+   "pq_keyex": "on",
+   "prefetch_preload": "off",
+   "privacy_pass": "on",
+   "proxy_read_timeout": "125",
+   "pseudo_ipv4": "off",
+   "replace_insecure_js": "on",
+   "response_buffering": "off",
+   "rocket_loader": "off",
+   "security_header": {
+    "strict_transport_security": {
+     "enabled": false,
+     "max_age": 0,
+     "include_subdomains": false,
+     "preload": false,
+     "nosniff": false
+    }
+   },
+   "security_level": "medium",
+   "server_side_exclude": "on",
+   "sort_query_string_for_cache": "off",
+   "ssl": "full",
+   "tls_1_2_only": "off",
+   "tls_1_3": "on",
+   "tls_client_auth": "off",
+   "true_client_ip_header": "off",
+   "visitor_ip": "on",
+   "waf": "off",
+   "webp": "off",
+   "websockets": "on"
+  },
+  "dnssec": "disabled",
+  "dns": [
+   {
+    "id": "b84ecd7cedda29d304e0e892f714ba62",
+    "type": "A",
+    "name": "www.brookingsview.com",
+    "content": "192.0.2.1",
+    "priority": null,
+    "proxied": true,
+    "ttl": 1,
+    "meta": {}
+   },
+   {
+    "id": "cb7c85f38f1741406627f7fa94b0671f",
+    "type": "MX",
+    "name": "brookingsview.com",
+    "content": "route3.mx.cloudflare.net",
+    "priority": 23,
+    "proxied": false,
+    "ttl": 1,
+    "meta": {
+     "email_routing": true,
+     "read_only": true
+    }
+   },
+   {
+    "id": "0d71cba835092749f17dbeef764b569e",
+    "type": "MX",
+    "name": "brookingsview.com",
+    "content": "route2.mx.cloudflare.net",
+    "priority": 45,
+    "proxied": false,
+    "ttl": 1,
+    "meta": {
+     "email_routing": true,
+     "read_only": true
+    }
+   },
+   {
+    "id": "4b789cfc9edf3bb1985cf696de786ff0",
+    "type": "MX",
+    "name": "brookingsview.com",
+    "content": "route1.mx.cloudflare.net",
+    "priority": 57,
+    "proxied": false,
+    "ttl": 1,
+    "meta": {
+     "email_routing": true,
+     "read_only": true
+    }
+   },
+   {
+    "id": "10db160023a61c20462b716661443b4d",
+    "type": "MX",
+    "name": "send.brookingsview.com",
+    "content": "feedback-smtp.eu-west-1.amazonses.com",
+    "priority": 10,
+    "proxied": false,
+    "ttl": 3600,
+    "meta": {}
+   },
+   {
+    "id": "d1e90f7cffa9c569007691713d8dff9f",
+    "type": "TXT",
+    "name": "brookingsview.com",
+    "content": "\"v=spf1 include:_spf.mx.cloudflare.net ~all\"",
+    "priority": null,
+    "proxied": false,
+    "ttl": 1,
+    "meta": {}
+   },
+   {
+    "id": "ae9dd475723d4a5588996c1e9ed6a948",
+    "type": "TXT",
+    "name": "brookingsview.com",
+    "content": "\"google-site-verification=3gIJE26DYnIB_4iXnJ8oaBghYR0qOpXairVPqQnaJ68\"",
+    "priority": null,
+    "proxied": false,
+    "ttl": 3600,
+    "meta": {}
+   },
+   {
+    "id": "1d9ec81a4c0e2c903302cc222931d8b3",
+    "type": "TXT",
+    "name": "cf2024-1._domainkey.brookingsview.com",
+    "content": "\"v=DKIM1; h=sha256; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAiweykoi+o48IOGuP7GR3X0MOExCUDY/BCRHoWBnh3rChl7WhdyCxW3jgq1daEjPPqoi7sJvdg5hEQVsgVRQP4DcnQDVjGMbASQtrY4WmB1VebF+RPJB2ECPsEDTpeiI5ZyUAwJaVX7r6bznU67g7LvFq35yIo4sdlmtZGV+i0H4cpYH9+3JJ78k\" \"m4KXwaf9xUJCWF6nxeD+qG6Fyruw1Qlbds2r85U9dkNDVAS3gioCvELryh1TxKGiVTkg4wqHTyHfWsp7KD3WQHYJn0RyfJJu6YEmL77zonn7p2SRMvTMP3ZEXibnC9gz3nnhR6wcYL8Q7zXypKTMD58bTixDSJwIDAQAB\"",
+    "priority": null,
+    "proxied": false,
+    "ttl": 1,
+    "meta": {
+     "email_routing": true,
+     "read_only": true
+    }
+   },
+   {
+    "id": "8476b73fca79aa0ab57907b8ceaf91b2",
+    "type": "TXT",
+    "name": "resend._domainkey.brookingsview.com",
+    "content": "\"p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDW2zbAGpJKEoRNkzUUcRXZKczUwIk6G81L77kgWZedXr60W/QjvTTAEs7Q41krVb/wPmCiVnC44o78tMKq6W8ZeTnM5opmUbQkpYx1lFD1L36zTunADw0kdcGWdAzta55Y0TbJwWyr5T+TeoJs3/qxSAegGhByJgcdHSylj3j3uwIDAQAB\"",
+    "priority": null,
+    "proxied": false,
+    "ttl": 3600,
+    "meta": {}
+   },
+   {
+    "id": "51583468fef0764810adf51aa2b42ad3",
+    "type": "TXT",
+    "name": "send.brookingsview.com",
+    "content": "\"v=spf1 include:amazonses.com ~all\"",
+    "priority": null,
+    "proxied": false,
+    "ttl": 3600,
+    "meta": {}
+   },
+   {
+    "id": "8127de8c21daaa8814e828cf41c9e787",
+    "type": "AAAA",
+    "name": "brookingsview.com",
+    "content": "100::",
+    "priority": null,
+    "proxied": true,
+    "ttl": 1,
+    "meta": {
+     "origin_worker_id": "7d0f88642f04925f22401db5eb693a6553fbaed0",
+     "read_only": true
+    }
+   }
+  ],
+  "rules": {
+   "http_request_firewall_custom": [
+    {
+     "action": "block",
+     "description": "Block 185.177.72.38 - curl flood",
+     "enabled": true,
+     "expression": "(ip.src eq 185.177.72.38)",
+     "id": "a96a61354f7a4e35b4a30428af59a132",
+     "last_updated": "2026-08-10T11:39:20.580734Z",
+     "ref": "a96a61354f7a4e35b4a30428af59a132",
+     "version": "1"
+    },
+    {
+     "action": "block",
+     "description": "Block ip",
+     "enabled": true,
+     "expression": "(ip.src eq 195.178.110.199)",
+     "id": "f86919186f0f4c018d0e771d9c094a4c",
+     "last_updated": "2026-08-17T13:31:18.658548Z",
+     "ref": "f86919186f0f4c018d0e771d9c094a4c",
+     "version": "1"
+    },
+    {
+     "action": "managed_challenge",
+     "description": "Bot challenge ",
+     "enabled": true,
+     "expression": "(not ip.geoip.country in {\"US\" \"SE\" \"CA\"} and not cf.client.bot and not http.request.uri.path in {\"/robots.txt\" \"/ads.txt\"} and not starts_with(http.request.uri.path, \"/sitemap\") and not starts_with(http.request.uri.path, \"/.well-known/\"))",
+     "id": "ae1c3526c8bb4d70a7bd8dc97da4bc93",
+     "last_updated": "2026-10-15T09:49:57.789303Z",
+     "ref": "ae1c3526c8bb4d70a7bd8dc97da4bc93",
+     "version": "1"
+    }
+   ],
+   "http_ratelimit": [],
+   "http_request_dynamic_redirect": [
+    {
+     "action": "redirect",
+     "action_parameters": {
+      "from_value": {
+       "preserve_query_string": true,
+       "status_code": 301,
+       "target_url": {
+        "expression": "concat(\"https://brookingsview.com\", http.request.uri.path)"
+       }
+      }
+     },
+     "description": "Redirect from www to root",
+     "enabled": true,
+     "expression": "(http.host eq \"www.brookingsview.com\")",
+     "id": "094253d3b0ba4bce893d21bdcf13fa3e",
+     "last_updated": "2026-10-28T21:21:44.823942Z",
+     "ref": "094253d3b0ba4bce893d21bdcf13fa3e",
+     "version": "2"
+    }
+   ]
+  },
+  "bot": {
+   "enable_js": true,
+   "fight_mode": false
+  }
+ }
+}

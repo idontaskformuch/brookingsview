@@ -1,0 +1,265 @@
+{
+ "_source": "cf_baseline.fetch_state(broomfieldview.com) 2026-12-13, read token, deploy-check value redacted",
+ "state": {
+  "settings": {
+   "0rtt": "off",
+   "advanced_ddos": "on",
+   "always_online": "off",
+   "always_use_https": "on",
+   "automatic_https_rewrites": "on",
+   "brotli": "on",
+   "browser_cache_ttl": 14400,
+   "browser_check": "on",
+   "cache_level": "aggressive",
+   "challenge_ttl": 1800,
+   "ciphers": [],
+   "cname_flattening": "flatten_at_root",
+   "development_mode": "off",
+   "early_hints": "off",
+   "ech": "on",
+   "edge_cache_ttl": 7200,
+   "email_obfuscation": "on",
+   "filter_logs_to_cloudflare": "off",
+   "hotlink_protection": "off",
+   "http2": "on",
+   "http3": "on",
+   "ip_geolocation": "on",
+   "ipv6": "on",
+   "log_to_cloudflare": "on",
+   "long_lived_grpc": "off",
+   "max_upload": 100,
+   "min_tls_version": "1.0",
+   "minify": {
+    "css": "off",
+    "html": "off",
+    "js": "off"
+   },
+   "mirage": "off",
+   "mobile_redirect": {
+    "status": "off",
+    "mobile_subdomain": null,
+    "strip_uri": false
+   },
+   "opportunistic_encryption": "on",
+   "opportunistic_onion": "on",
+   "orange_to_orange": "off",
+   "origin_error_page_pass_thru": "off",
+   "polish": "off",
+   "pq_keyex": "on",
+   "prefetch_preload": "off",
+   "privacy_pass": "on",
+   "proxy_read_timeout": "125",
+   "pseudo_ipv4": "off",
+   "replace_insecure_js": "on",
+   "response_buffering": "off",
+   "rocket_loader": "off",
+   "security_header": {
+    "strict_transport_security": {
+     "enabled": false,
+     "max_age": 0,
+     "include_subdomains": false,
+     "preload": false,
+     "nosniff": false
+    }
+   },
+   "security_level": "medium",
+   "server_side_exclude": "on",
+   "sort_query_string_for_cache": "off",
+   "ssl": "full",
+   "tls_1_2_only": "off",
+   "tls_1_3": "on",
+   "tls_client_auth": "off",
+   "true_client_ip_header": "off",
+   "visitor_ip": "on",
+   "waf": "off",
+   "webp": "off",
+   "websockets": "on"
+  },
+  "dnssec": "disabled",
+  "dns": [
+   {
+    "id": "9feadf45d54f6e0e4207afb2eafd1785",
+    "type": "A",
+    "name": "www.broomfieldview.com",
+    "content": "192.0.2.1",
+    "priority": null,
+    "proxied": true,
+    "ttl": 1,
+    "meta": {}
+   },
+   {
+    "id": "68aa02ee6b19efe7711f5c861299dd23",
+    "type": "MX",
+    "name": "broomfieldview.com",
+    "content": "route3.mx.cloudflare.net",
+    "priority": 96,
+    "proxied": false,
+    "ttl": 1,
+    "meta": {
+     "email_routing": true,
+     "read_only": true
+    }
+   },
+   {
+    "id": "6002f6da9dceb66e86beb47e983aa621",
+    "type": "MX",
+    "name": "broomfieldview.com",
+    "content": "route2.mx.cloudflare.net",
+    "priority": 9,
+    "proxied": false,
+    "ttl": 1,
+    "meta": {
+     "email_routing": true,
+     "read_only": true
+    }
+   },
+   {
+    "id": "3aed3b670ebd7dc6ea0742a388565a1f",
+    "type": "MX",
+    "name": "broomfieldview.com",
+    "content": "route1.mx.cloudflare.net",
+    "priority": 14,
+    "proxied": false,
+    "ttl": 1,
+    "meta": {
+     "email_routing": true,
+     "read_only": true
+    }
+   },
+   {
+    "id": "b29b5e775ed51d7f4f8fd7e944da2624",
+    "type": "MX",
+    "name": "send.broomfieldview.com",
+    "content": "feedback-smtp.eu-west-1.amazonses.com",
+    "priority": 10,
+    "proxied": false,
+    "ttl": 3600,
+    "meta": {}
+   },
+   {
+    "id": "e1be08ff3ebf9763996081ba5c1b807c",
+    "type": "TXT",
+    "name": "broomfieldview.com",
+    "content": "\"v=spf1 include:_spf.mx.cloudflare.net ~all\"",
+    "priority": null,
+    "proxied": false,
+    "ttl": 1,
+    "meta": {}
+   },
+   {
+    "id": "ed445ae749a405637c9626ea799fe837",
+    "type": "TXT",
+    "name": "broomfieldview.com",
+    "content": "\"google-site-verification=uR6MBSMPLuutfR6IdyEery523kpvFR0a7_0iOpmQUm8\"",
+    "priority": null,
+    "proxied": false,
+    "ttl": 3600,
+    "meta": {}
+   },
+   {
+    "id": "c2543ddee44acc32272bb986a2b81a73",
+    "type": "TXT",
+    "name": "cf2024-1._domainkey.broomfieldview.com",
+    "content": "\"v=DKIM1; h=sha256; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAiweykoi+o48IOGuP7GR3X0MOExCUDY/BCRHoWBnh3rChl7WhdyCxW3jgq1daEjPPqoi7sJvdg5hEQVsgVRQP4DcnQDVjGMbASQtrY4WmB1VebF+RPJB2ECPsEDTpeiI5ZyUAwJaVX7r6bznU67g7LvFq35yIo4sdlmtZGV+i0H4cpYH9+3JJ78k\" \"m4KXwaf9xUJCWF6nxeD+qG6Fyruw1Qlbds2r85U9dkNDVAS3gioCvELryh1TxKGiVTkg4wqHTyHfWsp7KD3WQHYJn0RyfJJu6YEmL77zonn7p2SRMvTMP3ZEXibnC9gz3nnhR6wcYL8Q7zXypKTMD58bTixDSJwIDAQAB\"",
+    "priority": null,
+    "proxied": false,
+    "ttl": 1,
+    "meta": {
+     "email_routing": true,
+     "read_only": true
+    }
+   },
+   {
+    "id": "b9181dcae726730facd4cb4c9b0124d3",
+    "type": "TXT",
+    "name": "resend._domainkey.broomfieldview.com",
+    "content": "\"p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDOrw9tizE/6syUq74C0Un8q9evhxFPh5yT2WLBZhb/jXCybpJiYCKeGrmkFVo4cMi2o102kFbX0X+n27ar8VgfwgQzJ4knrlefDbse3rFQom+CWWin5HNXiKHNyx9vOZRoORWX49U0pEWCplISWGEOlgglDAIOkdZyEC6OErz/CwIDAQAB\"",
+    "priority": null,
+    "proxied": false,
+    "ttl": 3600,
+    "meta": {}
+   },
+   {
+    "id": "207005206ddbca9634c744e44ab3c91c",
+    "type": "TXT",
+    "name": "send.broomfieldview.com",
+    "content": "\"v=spf1 include:amazonses.com ~all\"",
+    "priority": null,
+    "proxied": false,
+    "ttl": 3600,
+    "meta": {}
+   },
+   {
+    "id": "7e6093537ba0ef39b4a7b8d37ab0f99a",
+    "type": "AAAA",
+    "name": "broomfieldview.com",
+    "content": "100::",
+    "priority": null,
+    "proxied": true,
+    "ttl": 1,
+    "meta": {
+     "origin_worker_id": "60a3ac1e9f47e038c1b3f8c99ac3457969e82ab7",
+     "read_only": true
+    }
+   }
+  ],
+  "rules": {
+   "http_request_firewall_custom": [
+    {
+     "action": "skip",
+     "action_parameters": {
+      "phases": [
+       "http_request_sbfm"
+      ]
+     },
+     "description": "403 fix",
+     "enabled": true,
+     "expression": "http.request.headers[\"x-bv-deploy-check\"][0] eq \"<DEPLOY_CHECK_SECRET>\"",
+     "id": "251b130e0ad34a79bf6bc842f73c9fb6",
+     "last_updated": "2026-09-09T12:31:57.784717Z",
+     "logging": {
+      "enabled": true
+     },
+     "ref": "251b130e0ad34a79bf6bc842f73c9fb6",
+     "version": "1"
+    },
+    {
+     "action": "managed_challenge",
+     "description": "Bot interactive test",
+     "enabled": true,
+     "expression": "(not ip.geoip.country in {\"US\" \"SE\" \"CA\"} and not cf.client.bot and not http.request.uri.path in {\"/robots.txt\" \"/ads.txt\"} and not starts_with(http.request.uri.path, \"/sitemap\") and not starts_with(http.request.uri.path, \"/.well-known/\"))\n",
+     "id": "9f6bbd571b7c49eb976ca29c335f725b",
+     "last_updated": "2026-10-14T11:09:48.255704Z",
+     "ref": "9f6bbd571b7c49eb976ca29c335f725b",
+     "version": "1"
+    }
+   ],
+   "http_ratelimit": [],
+   "http_request_dynamic_redirect": [
+    {
+     "action": "redirect",
+     "action_parameters": {
+      "from_value": {
+       "preserve_query_string": true,
+       "status_code": 301,
+       "target_url": {
+        "expression": "concat(\"https://broomfieldview.com\", http.request.uri.path)"
+       }
+      }
+     },
+     "description": "Www to root ",
+     "enabled": true,
+     "expression": "(http.host eq \"www.broomfieldview.com\")",
+     "id": "537325d5c1e34998b4aca04abe716436",
+     "last_updated": "2026-10-28T21:24:32.810505Z",
+     "ref": "537325d5c1e34998b4aca04abe716436",
+     "version": "2"
+    }
+   ]
+  },
+  "bot": {
+   "enable_js": true,
+   "fight_mode": false
+  }
+ }
+}

@@ -1,0 +1,113 @@
+"""scripts/cf_baseline.py diff logic. No network: fixtures are real fetch_state() snapshots from 13 Dec 2026 (rule 15), with the
+deploy-check value redacted. Owner decisions: .claude/specs/cloudflare-baseline-c0-report.md."""
+import copy
+import json
+from pathlib import Path
+
+import pytest
+
+from scripts.cf_baseline import Change, desired_state, diff_zone, load_cfg, redact, render
+
+FIX = Path(__file__).parent / "fixtures" / "cf_baseline"
+BASE, ZONES = load_cfg()
+
+
+def state(name):
+    return json.loads((FIX / f"{name}.json").read_text(encoding="utf-8"))["state"]
+
+
+def zone(name, **over):
+    return {**next(z for z in ZONES if z["name"] == name), **over}
+
+
+def run(name, **over):
+    z = zone(name, **over)
+    return diff_zone(z, state(name), desired_state(BASE, z, ZONES))
+
+
+def keys(changes):
+    return {(c.area, c.key) for c in changes}
+
+
+def converge(st, changes):
+    """The state a successful apply leaves behind (what the API returns afterwards), built from the ops."""
+    st = copy.deepcopy(st)
+    for c in changes:
+        if c.blocked or not c.op:
+            continue
+        op = c.op
+        if "setting" in op:
+            st["settings"][op["setting"]] = op["value"]
+        elif "dns_create" in op:
+            st["dns"].append({"id": "new", **op["dns_create"]})
+        elif "dns_update" in op:
+            rec = next(r for r in st["dns"] if r["id"] == op["dns_update"])
+            rec.update(op["record"])
+        elif "dnssec" in op:
+            st["dnssec"] = "pending"
+        elif "phase" in op:
+            st["rules"][op["phase"]] = [dict(r, id=r.get("id", "x" + r.get("ref", ""))) for r in op["rules"]]
+        elif "bot" in op:
+            st["bot"] = dict(op["bot"])
+    return st
+
+
+@pytest.mark.parametrize("name", ["brookingsview.com", "broomfieldview.com", "glasgowloop.uk", "thechicagoview.com"])
+def test_apply_then_dry_run_is_clean(name):
+    """Idempotent: after the ops are applied, the only differences left are the blocked mail items."""
+    z = zone(name)
+    changes = run(name)
+    after = diff_zone(z, converge(state(name), changes), desired_state(BASE, z, ZONES))
+    assert all(c.blocked for c in after), render(z, after, None)
+
+
+def test_brookings_keeps_ip_blocks_between_deploy_skip_and_country_rule():
+    """Owner 13 Dec: the IP blocks stay (35 hits in 30 days). Kept rules keep their id, after the deploy skip."""
+    put = next(c.op for c in run("brookingsview.com") if c.op.get("phase") == "http_request_firewall_custom")["rules"]
+    assert [r.get("ref") if str(r.get("ref", "")).startswith("vm-") else r["description"] for r in put] == [
+        "vm-deploy-skip", "Block 185.177.72.38 - curl flood", "Block ip", "vm-country-challenge"]
+    assert all(r.get("id") for r in put[1:3])
+
+
+def test_send_zone_mail_is_blocked_until_mail_verified():
+    blocked = {c.key for c in run("brookingsview.com") if c.blocked}
+    assert blocked == {"TXT brookingsview.com (SPF)", "TXT _dmarc.brookingsview.com"}
+    assert not [c for c in run("brookingsview.com", mail_verified="2026-12-14") if c.blocked]
+
+
+def test_unmanaged_rule_stops():
+    """Brookings with one changed field: 'Block ip' no longer listed in keep_rules."""
+    with pytest.raises(SystemExit, match="Block ip"):
+        run("brookingsview.com", keep_rules=["Block 185.177.72.38 - curl flood"])
+
+
+def test_country_sets_us_and_uk():
+    us = desired_state(BASE, zone("brookingsview.com"), ZONES)["rules"]["http_request_firewall_custom"][1]["expression"]
+    uk = desired_state(BASE, zone("glasgowloop.co.uk"), ZONES)["rules"]["http_request_firewall_custom"][1]["expression"]
+    assert 'ip.geoip.country in {"US" "CA" "SE"}' in us
+    assert 'ip.geoip.country in {"GB" "IE" "SE" "US"}' in uk and '"UK"' not in uk
+    assert 'starts_with(http.request.uri.path, "/.well-known/")' in uk  # a prefix, not the exact path it was
+
+
+def test_alias_gets_redirect_null_mail_and_notes_the_worker_custom_domain():
+    ch = {c.key: c for c in run("glasgowloop.uk")}
+    assert "add vm-alias-redirect" in ch
+    assert ch["A glasgowloop.uk"].note and "read-only" in ch["A glasgowloop.uk"].note
+    assert ch["MX glasgowloop.uk (null MX)"].op["dns_create"] == {"type": "MX", "name": "glasgowloop.uk", "content": ".",
+                                                                   "priority": 0, "ttl": 1}
+    assert "rules:http_request_firewall_custom" not in {c.area for c in ch.values()}
+
+
+def test_other_role_touches_only_tls_hsts_dnssec_https():
+    z = {"name": "thechicagoview.com", "role": "other", "mail": "untouched"}
+    ch = diff_zone(z, state("thechicagoview.com"), desired_state(BASE, z, ZONES))
+    assert {c.key for c in ch} <= {"ssl", "min_tls_version", "tls_1_3", "always_use_https", "security_header", "status"}
+
+
+def test_deploy_check_value_never_printed():
+    st = state("broomfieldview.com")
+    st["rules"]["http_request_firewall_custom"][0]["expression"] = st["rules"]["http_request_firewall_custom"][0][
+        "expression"].replace("<DEPLOY_CHECK_SECRET>", "s3cretValue123")
+    assert "s3cretValue123" not in json.dumps(redact(st, None))
+    out = render(zone("broomfieldview.com"), [Change("x", "y", "a s3cretValue123", None)], "s3cretValue123")
+    assert "s3cretValue123" not in out
