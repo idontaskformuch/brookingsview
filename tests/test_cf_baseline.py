@@ -67,8 +67,8 @@ def test_brookings_keeps_ip_blocks_between_deploy_skip_and_country_rule():
     """Owner 13 Dec: the IP blocks stay (35 hits in 30 days). Kept rules keep their id, after the deploy skip."""
     put = next(c.op for c in run("brookingsview.com") if c.op.get("phase") == "http_request_firewall_custom")["rules"]
     assert [r.get("ref") if str(r.get("ref", "")).startswith("vm-") else r["description"] for r in put] == [
-        "vm-deploy-skip", "Block 185.177.72.38 - curl flood", "Block ip", "vm-country-challenge"]
-    assert all(r.get("id") for r in put[1:3])
+        "vm-deploy-skip", "vm-qa-skip", "Block 185.177.72.38 - curl flood", "Block ip", "vm-country-challenge"]
+    assert all(r.get("id") for r in put[2:4])
 
 
 def test_send_zone_mail_is_blocked_until_mail_verified():
@@ -84,8 +84,10 @@ def test_unmanaged_rule_stops():
 
 
 def test_country_sets_us_and_uk():
-    us = desired_state(BASE, zone("brookingsview.com"), ZONES)["rules"]["http_request_firewall_custom"][1]["expression"]
-    uk = desired_state(BASE, zone("glasgowloop.co.uk"), ZONES)["rules"]["http_request_firewall_custom"][1]["expression"]
+    def country(name):
+        rules = desired_state(BASE, zone(name), ZONES)["rules"]["http_request_firewall_custom"]
+        return next(r for r in rules if r["ref"] == "vm-country-challenge")["expression"]
+    us, uk = country("brookingsview.com"), country("glasgowloop.co.uk")
     assert 'ip.geoip.country in {"US" "CA" "SE"}' in us
     assert 'ip.geoip.country in {"GB" "IE" "SE" "US"}' in uk and '"UK"' not in uk
     assert 'starts_with(http.request.uri.path, "/.well-known/")' in uk  # a prefix, not the exact path it was
@@ -113,8 +115,27 @@ def test_deploy_check_value_never_printed():
     st["rules"]["http_request_firewall_custom"][0]["expression"] = st["rules"]["http_request_firewall_custom"][0][
         "expression"].replace("<DEPLOY_CHECK_SECRET>", "s3cretValue123")
     assert "s3cretValue123" not in json.dumps(redact(st, None))
-    out = render(zone("broomfieldview.com"), [Change("x", "y", "a s3cretValue123", None)], "s3cretValue123")
-    assert "s3cretValue123" not in out
+    out = render(zone("broomfieldview.com"), [Change("x", "y", "a s3cretValue123 qaTok999", None)],
+                 {"DEPLOY_CHECK_SECRET": "s3cretValue123", "QA_BYPASS_TOKEN": "qaTok999"})
+    assert "s3cretValue123" not in out and "qaTok999" not in out
+    live_qa = {"expression": 'http.request.headers["x-qa-bypass"][0] eq "qaTok999"'}
+    assert "qaTok999" not in json.dumps(redact(live_qa, None))
+
+
+def test_qa_skip_on_city_zones_only():
+    """Owner 13 Dec: QA bypass like the deploy skip, on every city zone; parked/alias/other zones get no custom rules."""
+    for name in ("glasgowloop.co.uk", "brookingsview.com", "broomfieldview.com", "morenovalleyview.com"):
+        refs = [r["ref"] for r in desired_state(BASE, zone(name), ZONES)["rules"]["http_request_firewall_custom"]]
+        assert refs[:2] == ["vm-deploy-skip", "vm-qa-skip"], name
+    qa = BASE["rules"]["vm-qa-skip"]
+    assert qa["expression"] == '(http.request.headers["x-qa-bypass"][0] eq "<QA_BYPASS_TOKEN>")'
+    assert desired_state(BASE, zone("glasgowloop.uk"), ZONES)["rules"]["http_request_firewall_custom"] == []
+
+
+def test_earlywatt_gets_no_mail_records_vertoq_untouched():
+    """Owner 13 Dec (late): earlywatt.com null MX + SPF -all + DMARC reject; vertoq.net email as is."""
+    assert desired_state(BASE, zone("earlywatt.com"), ZONES)["mail"]["null_mx"] is True
+    assert desired_state(BASE, zone("vertoq.net"), ZONES)["mail"] is None
 
 
 def test_live_deploy_check_value_compared_to_the_secret():
@@ -124,9 +145,14 @@ def test_live_deploy_check_value_compared_to_the_secret():
     st = converge(state("brookingsview.com"), diff_zone(z, state("brookingsview.com"), want))
     rule = next(r for r in st["rules"]["http_request_firewall_custom"] if r.get("ref") == "vm-deploy-skip")
     rule["expression"] = rule["expression"].replace("<DEPLOY_CHECK_SECRET>", "newValue")
-    assert diff_zone(z, st, want, "newValue") == []
-    assert diff_zone(z, st, want, None) == []  # value unknown: not comparable, not drift
-    assert [c.key for c in diff_zone(z, st, want, "rotatedAgain")] == ["update vm-deploy-skip"]
+    qa = next(r for r in st["rules"]["http_request_firewall_custom"] if r.get("ref") == "vm-qa-skip")
+    qa["expression"] = qa["expression"].replace("<QA_BYPASS_TOKEN>", "qaValue")
+    assert diff_zone(z, st, want, {"DEPLOY_CHECK_SECRET": "newValue", "QA_BYPASS_TOKEN": "qaValue"}) == []
+    assert diff_zone(z, st, want, None) == []  # values unknown: not comparable, not drift
+    assert [c.key for c in diff_zone(z, st, want, {"DEPLOY_CHECK_SECRET": "rotatedAgain", "QA_BYPASS_TOKEN": "qaValue"})] == [
+        "update vm-deploy-skip"]
+    assert [c.key for c in diff_zone(z, st, want, {"DEPLOY_CHECK_SECRET": "newValue", "QA_BYPASS_TOKEN": "otherQa"})] == [
+        "update vm-qa-skip"]
 
 
 def test_two_applies_the_same_day_keep_both_backups():

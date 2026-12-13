@@ -64,6 +64,18 @@
         "enabled": true
       }
     },
+    "vm-qa-skip": {
+      "phase": "http_request_firewall_custom",
+      "description": "vm-qa-skip: QA runs (x-qa-bypass, qa/README.md)",
+      "expression": "(http.request.headers[\"x-qa-bypass\"][0] eq \"<QA_BYPASS_TOKEN>\")",
+      "action": "skip",
+      "action_parameters": {
+        "ruleset": "current"
+      },
+      "logging": {
+        "enabled": true
+      }
+    },
     "vm-country-challenge": {
       "phase": "http_request_firewall_custom",
       "description": "vm-country-challenge: outside allowed countries, except verified bots and crawl files",

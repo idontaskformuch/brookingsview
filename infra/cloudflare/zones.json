@@ -98,7 +98,8 @@
     {
       "name": "earlywatt.com",
       "role": "other",
-      "mail": "untouched"
+      "mail": "none",
+      "_mail_note": "owner 13 Dec: nothing sends; replace with the provider's records if a newsletter starts"
     },
     {
       "name": "vertoq.net",

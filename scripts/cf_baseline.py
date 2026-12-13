@@ -5,8 +5,9 @@
   python -m scripts.cf_baseline --apply --zone glasgowloop.uk   # needs CLOUDFLARE_API_TOKEN_EDIT
 
 Owner decisions 13 Dec 2026: .claude/specs/cloudflare-baseline-c0-report.md (bottom). Apply is zone by zone, after the owner
-has reviewed the dry-run diff. Tokens and DEPLOY_CHECK_SECRET are read from the environment or .env and never printed: the diff
-and the backup show <DEPLOY_CHECK_SECRET>.
+has reviewed the dry-run diff. Tokens and the header secrets (SECRETS: DEPLOY_CHECK_SECRET, QA_BYPASS_TOKEN) are read from the
+environment or .env and never printed: the diff and the backup show <NAME>.
+Exit codes: dry run 0 = no drift, 3 = drift; apply 0 = only blocked items left, 1 = verify failed.
 
 Ownership: rules are owned by ref (vm-*). An existing rule without a vm-* ref must be listed in the zone's keep_rules (kept, in
 place) or remove_rules (dropped); any other one stops the script. DNS: only the records named here (SPF at the apex, _dmarc,
@@ -33,7 +34,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CFG = ROOT / "infra" / "cloudflare"
 API = "https://api.cloudflare.com/client/v4"
-SECRET_PLACEHOLDER = "<DEPLOY_CHECK_SECRET>"
+# env name -> the request header a vm-*-skip rule compares with it (owner 13 Dec: deploy check, then QA bypass).
+# Each placeholder in baseline.json is "<NAME>".
+SECRETS = {"DEPLOY_CHECK_SECRET": "x-bv-deploy-check", "QA_BYPASS_TOKEN": "x-qa-bypass"}
 PHASES = ("http_request_firewall_custom", "http_ratelimit", "http_request_dynamic_redirect")
 RULE_FIELDS = ("description", "expression", "action", "action_parameters", "enabled", "ratelimit")
 
@@ -95,13 +98,29 @@ def fetch_state(cl: Client, zone_id: str) -> dict:
     }
 
 
-def redact(obj, secret: str | None):
-    """The deploy-check value never leaves the process: neither the one from env nor any literal one in a live rule."""
+def redact(obj, secrets: dict | None):
+    """No header secret leaves the process: neither the values from env nor any literal one in a live rule."""
     s = json.dumps(obj)
-    s = re.sub(r'(x-bv-deploy-check\\"\]\[0\] eq \\")[^\\"]*', r"\1" + SECRET_PLACEHOLDER, s)
-    if secret:
-        s = s.replace(secret, SECRET_PLACEHOLDER)
+    for name, header in SECRETS.items():
+        s = re.sub(r'(' + re.escape(header) + r'\\"\]\[0\] eq \\")[^\\"]*', r"\1" + f"<{name}>", s)
+    for name, value in (secrets or {}).items():
+        if value:
+            s = s.replace(value, f"<{name}>")
     return json.loads(s)
+
+
+def subst(obj, secrets: dict | None):
+    """Placeholders -> values, for the names that are known."""
+    s = json.dumps(obj)
+    for name, value in (secrets or {}).items():
+        if value:
+            s = s.replace(f"<{name}>", json.dumps(value)[1:-1])
+    return json.loads(s)
+
+
+def unknown_secrets(obj, secrets: dict | None) -> set[str]:
+    s = json.dumps(obj)
+    return {n for n in SECRETS if f"<{n}>" in s and not (secrets or {}).get(n)}
 
 
 # ----------------------------------------------------------------------------------------------------------------- desired
@@ -140,6 +159,7 @@ def desired_state(base: dict, zone: dict, all_zones: list[dict]) -> dict:
     ip = base["redirect_target_ip"]
     if role == "primary":
         add("vm-deploy-skip")
+        add("vm-qa-skip")
         add("vm-country-challenge", **{k: v for k, v in country_subs(base, zone).items()})
         add("vm-post-ratelimit")
         if zone.get("www") == "redirect":
@@ -182,8 +202,8 @@ def _rule_view(r: dict) -> dict:
 
 
 def diff_rules(phase: str, current: list[dict], desired: list[dict], zone: dict,
-               secret: str | None = None) -> tuple[list[Change], list[dict] | None]:
-    """Returns (changes, full rule list to PUT or None when nothing differs). With the secret known, the live deploy-check
+               secrets: dict | None = None) -> tuple[list[Change], list[dict] | None]:
+    """Returns (changes, full rule list to PUT or None when nothing differs). With a rule's secret known, the live header
     value must equal it (a stale value is drift); without it, the value cannot be compared and both sides are redacted."""
     owned_refs = {r["ref"] for r in desired}
     keep, remove = set(zone.get("keep_rules", [])), set(zone.get("remove_rules", []))
@@ -206,12 +226,13 @@ def diff_rules(phase: str, current: list[dict], desired: list[dict], zone: dict,
         cur = cur_owned.get(r["ref"])
         if cur is None:
             changes.append(Change(f"rules:{phase}", f"add {r['ref']}", None, _rule_view(r)))
-        elif (_rule_view(cur) != _rule_view(json.loads(json.dumps(r).replace(SECRET_PLACEHOLDER, secret))) if secret
-              else _rule_view(redact(cur, None)) != _rule_view(r)):
+        elif (_rule_view(redact(cur, None)) != _rule_view(r) if unknown_secrets(r, secrets)
+              else _rule_view(cur) != _rule_view(subst(r, secrets))):
             changes.append(Change(f"rules:{phase}", f"update {r['ref']}", _rule_view(cur), _rule_view(r)))
-    # order: deploy skip first, then kept rules in their current order, then the other owned rules
-    first = [r for r in desired if r["ref"] == "vm-deploy-skip"]
-    target = first + kept + [r for r in desired if r["ref"] != "vm-deploy-skip"]
+    # order: the header skips first (deploy check, QA bypass), then kept rules in their current order, then the other owned rules
+    skips = ("vm-deploy-skip", "vm-qa-skip")
+    first = [r for ref in skips for r in desired if r["ref"] == ref]
+    target = first + kept + [r for r in desired if r["ref"] not in skips]
     cur_order = [r.get("ref") if str(r.get("ref", "")).startswith("vm-") else r.get("id") for r in current
                  if str(r.get("ref", "")).startswith("vm-") or r.get("description") in keep]
     tgt_order = [r["ref"] if "ref" in r and str(r["ref"]).startswith("vm-") else r.get("id") for r in target]
@@ -235,7 +256,7 @@ def _apex_txt(dns, zone, prefix):
     return [r for r in dns if r["type"] == "TXT" and r["name"] == zone and r["content"].strip('"').startswith(prefix)]
 
 
-def diff_zone(zone: dict, state: dict, want: dict, secret: str | None = None) -> list[Change]:
+def diff_zone(zone: dict, state: dict, want: dict, secrets: dict | None = None) -> list[Change]:
     name, ch = zone["name"], []
     for k, v in want["settings"].items():
         cur = state["settings"].get(k)
@@ -300,7 +321,7 @@ def diff_zone(zone: dict, state: dict, want: dict, secret: str | None = None) ->
                                  op={"dns_create": {"type": "MX", "name": name, "content": ".", "priority": 0, "ttl": 1}}))
     if want["rules"] is not None:
         for ph in PHASES:
-            c, put = diff_rules(ph, state["rules"][ph], want["rules"][ph], zone, secret)
+            c, put = diff_rules(ph, state["rules"][ph], want["rules"][ph], zone, secrets)
             if put is not None:
                 c[0].op = {"phase": ph, "rules": put}
             ch += c
@@ -314,11 +335,11 @@ def _fmt(v) -> str:
     return json.dumps(v, ensure_ascii=False) if not isinstance(v, str) else v
 
 
-def render(zone: dict, changes: list[Change], secret: str | None) -> str:
+def render(zone: dict, changes: list[Change], secrets: dict | None) -> str:
     out = [f"=== {zone['name']} ({zone['role']}{', alias of ' + zone['alias_of'] if zone.get('alias_of') else ''}, "
            f"mail={zone.get('mail')}): {len(changes)} change(s)"]
     for c in changes:
-        c2 = redact({"current": c.current, "desired": c.desired}, secret)
+        c2 = redact({"current": c.current, "desired": c.desired}, secrets)
         tag = " [BLOCKED: " + c.blocked + "]" if c.blocked else ""
         out.append(f"  {c.area} :: {c.key}{tag}")
         if c.current is not None:
@@ -331,7 +352,7 @@ def render(zone: dict, changes: list[Change], secret: str | None) -> str:
 
 
 # ----------------------------------------------------------------------------------------------------------------- apply
-def apply_zone(cl: Client, zone_id: str, zone: dict, changes: list[Change], secret: str | None) -> None:
+def apply_zone(cl: Client, zone_id: str, zone: dict, changes: list[Change], secrets: dict | None) -> None:
     order = {"setting": 0, "dns": 1, "dnssec": 2, "rules:http_request_firewall_custom": 3, "rules:http_ratelimit": 4,
              "rules:http_request_dynamic_redirect": 5, "bot": 6}
     for c in sorted((c for c in changes if c.op and not c.blocked), key=lambda c: order[c.area]):
@@ -346,10 +367,10 @@ def apply_zone(cl: Client, zone_id: str, zone: dict, changes: list[Change], secr
             cl.call("PATCH", f"/zones/{zone_id}/dnssec", {"status": "active"})
         elif "phase" in op:
             rules = op["rules"]
-            if any(r.get("ref") == "vm-deploy-skip" for r in rules):
-                if not secret:
-                    raise SystemExit("DEPLOY_CHECK_SECRET is not set (env or .env). Stopping before the rules.")
-                rules = json.loads(json.dumps(rules).replace(SECRET_PLACEHOLDER, secret))
+            missing = unknown_secrets(rules, secrets)
+            if missing:
+                raise SystemExit(f"{', '.join(sorted(missing))} not set (env or .env). Stopping before the rules.")
+            rules = subst(rules, secrets)
             cl.call("PUT", f"/zones/{zone_id}/rulesets/phases/{op['phase']}/entrypoint", {"rules": rules})
         elif "bot" in op:
             cl.call("PUT", f"/zones/{zone_id}/bot_management", op["bot"])
@@ -381,26 +402,28 @@ def main(argv=None) -> int:
     token = env_value("CLOUDFLARE_API_TOKEN_EDIT" if a.apply else "CLOUDFLARE_API_TOKEN_READ")
     if not token:
         raise SystemExit("token missing")
-    secret = env_value("DEPLOY_CHECK_SECRET")
+    secrets = {name: env_value(name) for name in SECRETS}
     cl = Client(token)
     ids = {z["name"]: z["id"] for z in cl.call("GET", "/zones?per_page=50")}
     drift = 0
     for z in pick:
         state = fetch_state(cl, ids[z["name"]])
-        changes = diff_zone(z, state, desired_state(base, z, zones), secret)
-        print(render(z, changes, secret))
+        changes = diff_zone(z, state, desired_state(base, z, zones), secrets)
+        print(render(z, changes, secrets))
         drift += len(changes)
         if a.apply and changes:
             snap = backup_path(z["name"], datetime.now())
-            snap.write_text(json.dumps(redact(state, secret), indent=1, ensure_ascii=False), encoding="utf-8")
+            snap.write_text(json.dumps(redact(state, secrets), indent=1, ensure_ascii=False), encoding="utf-8")
             print(f"  backup: {snap.relative_to(ROOT)}")
-            apply_zone(cl, ids[z["name"]], z, changes, secret)
-            after = diff_zone(z, fetch_state(cl, ids[z["name"]]), desired_state(base, z, zones), secret)
+            apply_zone(cl, ids[z["name"]], z, changes, secrets)
+            after = diff_zone(z, fetch_state(cl, ids[z["name"]]), desired_state(base, z, zones), secrets)
             left = [c for c in after if not c.blocked]
-            print(render(z, after, secret).replace("===", "=== AFTER", 1))
+            print(render(z, after, secrets).replace("===", "=== AFTER", 1))
             if left:
                 print(f"  VERIFY FAILED: {len(left)} change(s) still differ")
                 return 1
+    if a.apply:
+        return 0  # verified: what is left (if anything) is blocked on purpose and printed above
     return 3 if drift else 0
 
 
