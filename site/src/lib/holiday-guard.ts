@@ -3,10 +3,10 @@
  *  date (place_hours_exceptions, with its source) may speak for the day; without one no badge is shown. Paul Derda had 7 weekly rows
  *  and no exception, so its page would have said "Open now" on Dec 25 while /christmas/ and broomfield.org/1452 said closed.
  *
- *  Client-safe: no imports. The guarded dates are worked out at build time (lib/public-holidays.ts holidayGuardDates, the same list
+ *  Client-safe: only lib/units (no imports of its own). The guarded dates are worked out at build time (lib/public-holidays.ts holidayGuardDates, the same list
  *  /holidays/ shows) and handed to the browser with the hours. */
 
-const DAY_MS = 86_400_000;
+import { DAY_MS } from './units';
 
 /** Each holiday and the day before it, sorted, without duplicates. */
 export function guardDatesFrom(holidays: readonly string[]): string[] {
