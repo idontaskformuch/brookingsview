@@ -966,8 +966,7 @@
       "severity": "soft",
       "born_from": "2026-12-10, found building Glasgow /new-year/ (Fas 2): a Ticketmaster listing titled exactly \"Test\" (OVO Hydro, 31 Dec 2026, ticketmaster.co.uk event 360064448B94348A) on /whats-on/ and /new-year/, and King Tut's Golden Ticket (tm:LvZ18QmN5TaNuM3aFzl_h, excluded only on /christmas/) on /new-year/ via the evening layer. Owner 2026-12-11: drop both everywhere. Fix: lib/ticketmaster.ts isPlaceholderTitle + EXCLUDED_TICKETMASTER_IDS in isNonEventListing (fetch layer; the /christmas/ key moved there). Fixture: site/src/lib/ticketmaster.test.ts 'excluded on every page: placeholder \"Test\" listings and King Tut's Golden Ticket' (fails before the fix; 'Test Match' stays).",
       "what": "a Ticketmaster listing titled exactly \"Test\" (case-insensitive, trimmed), or an id in EXCLUDED_TICKETMASTER_IDS, shown on any page"
-    }
-,
+    },
     "build.ticketmaster-capped": {
       "severity": "hard",
       "born_from": "Multi-authority A0 audit 2026-12-11 (.claude/specs/multi-authority-a0-report.md item 4): the deploy runs of 11 Dec 18:45 UTC logged 1000 raw Ticketmaster events for Broomfield 20 mi and 25 mi (run 48850626465) and Glasgow 15 mi (run 48850626723), the Discovery API deep-paging cap; with sort=date,asc the dropped events are the furthest ahead, and nothing said so. Regression fixture: tests/fixtures/qa_ticketmaster_capped_2026-12-11 (tests/test_verify_ticketmaster_horizon.py; fails before A1: no check existed). Ran in scripts/verify_dist.sh as a warning during A1 (first deploy log: broomfield-deploy 48865984410, glasgow-deploy 48865984304, 11 Dec 20:10 UTC); a blocking check since A2 (adaptive date windows; capped = a window under 6 h or past 32 windows still at the cap).",
@@ -1012,6 +1011,16 @@
       "severity": "soft",
       "born_from": "Broomfield search-data Phase 0 report 2026-12-13 (section 1): facilities/[slug].astro showed 'Hours have not been confirmed for this location from a current source yet.' for a place with no structured hours and no hours_text (e.g. Brookings' HillCrest Park), against the empty-state rule. Owner 2026-12-13: remove it, omit the module. Fix: the hours chain ends in null. Fixture: site/src/lib/facility-no-hours.test.ts 'REGRESSION: the template has no \"not confirmed\" hours text' (fails before the fix).",
       "what": "a facility page with no hours shows an Hours row with 'not confirmed' text instead of leaving the row out (vitest facility-no-hours.test.ts)"
+    },
+    "cf.deploy-skip-secret-compared": {
+      "severity": "hard",
+      "born_from": "Cloudflare baseline apply glasgowloop.co.uk 2026-12-13: the post-apply verify reported 'update vm-deploy-skip' because the live rule holds the real DEPLOY_CHECK_SECRET and the template the placeholder. Fix: compare against the secret when known, redact both sides when not. Fixture: tests/test_cf_baseline.py test_live_deploy_check_value_compared_to_the_secret (fails before the fix: diff_zone took no secret).",
+      "what": "scripts/cf_baseline.py reports a deploy-skip rule holding the current secret as drift, or a stale (rotated-away) value as no drift (pytest test_cf_baseline.py)"
+    },
+    "cf.alias-a-record-vs-worker-domain": {
+      "severity": "hard",
+      "born_from": "Cloudflare baseline apply glasgowloop.uk 2026-12-13: POST dns_records answered 81062 'A DNS record managed by Workers already exists on that host' and the apply stopped after the settings. Fix: an A record on a name owned by a Workers custom domain is BLOCKED (shown, never sent). Fixture: tests/test_cf_baseline.py test_alias_gets_redirect_null_mail_and_notes_the_worker_custom_domain (blocked asserts fail before the fix).",
+      "what": "scripts/cf_baseline.py tries to create a DNS record on a name a Workers custom domain still owns (pytest test_cf_baseline.py)"
     }
   }
 }

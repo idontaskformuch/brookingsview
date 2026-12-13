@@ -181,8 +181,10 @@ def _rule_view(r: dict) -> dict:
     return v
 
 
-def diff_rules(phase: str, current: list[dict], desired: list[dict], zone: dict) -> tuple[list[Change], list[dict] | None]:
-    """Returns (changes, full rule list to PUT or None when nothing differs)."""
+def diff_rules(phase: str, current: list[dict], desired: list[dict], zone: dict,
+               secret: str | None = None) -> tuple[list[Change], list[dict] | None]:
+    """Returns (changes, full rule list to PUT or None when nothing differs). With the secret known, the live deploy-check
+    value must equal it (a stale value is drift); without it, the value cannot be compared and both sides are redacted."""
     owned_refs = {r["ref"] for r in desired}
     keep, remove = set(zone.get("keep_rules", [])), set(zone.get("remove_rules", []))
     changes, kept = [], []
@@ -204,7 +206,8 @@ def diff_rules(phase: str, current: list[dict], desired: list[dict], zone: dict)
         cur = cur_owned.get(r["ref"])
         if cur is None:
             changes.append(Change(f"rules:{phase}", f"add {r['ref']}", None, _rule_view(r)))
-        elif _rule_view(cur) != _rule_view(r):
+        elif (_rule_view(cur) != _rule_view(json.loads(json.dumps(r).replace(SECRET_PLACEHOLDER, secret))) if secret
+              else _rule_view(redact(cur, None)) != _rule_view(r)):
             changes.append(Change(f"rules:{phase}", f"update {r['ref']}", _rule_view(cur), _rule_view(r)))
     # order: deploy skip first, then kept rules in their current order, then the other owned rules
     first = [r for r in desired if r["ref"] == "vm-deploy-skip"]
@@ -232,7 +235,7 @@ def _apex_txt(dns, zone, prefix):
     return [r for r in dns if r["type"] == "TXT" and r["name"] == zone and r["content"].strip('"').startswith(prefix)]
 
 
-def diff_zone(zone: dict, state: dict, want: dict) -> list[Change]:
+def diff_zone(zone: dict, state: dict, want: dict, secret: str | None = None) -> list[Change]:
     name, ch = zone["name"], []
     for k, v in want["settings"].items():
         cur = state["settings"].get(k)
@@ -255,13 +258,16 @@ def diff_zone(zone: dict, state: dict, want: dict) -> list[Change]:
                 ch.append(Change("dns", f"{d['type']} {d['name']}", hit[0], d, op={"dns_update": hit[0]["id"], "record": d}))
             continue
         clash = [r for r in same if r["type"] in ("A", "AAAA", "CNAME")]
-        note = None
+        note, blocked = None, None
+        if any((r.get("meta") or {}).get("read_only") for r in clash):
+            # 13 Dec, glasgowloop.uk: POST answered 81062 "A DNS record managed by Workers already exists on that host".
+            blocked = "a Workers custom domain owns this name: detach it first (dashboard), then re-run"
         if clash:
             note = ("existing " + ", ".join(f"{r['type']} {r['content']}" + (" (read-only: Workers custom domain)"
                     if (r.get("meta") or {}).get("read_only") else "") for r in clash)
                     + " on this name; the Worker custom domain must be detached (dashboard/wrangler) after the redirect is live")
         ch.append(Change("dns", f"{d['type']} {d['name']}", [f"{r['type']} {r['content']}" for r in clash] or None, d,
-                         op={"dns_create": d}, note=note))
+                         op={"dns_create": d}, note=note, blocked=blocked))
     m = want["mail"]
     if m:
         blocked = None
@@ -294,7 +300,7 @@ def diff_zone(zone: dict, state: dict, want: dict) -> list[Change]:
                                  op={"dns_create": {"type": "MX", "name": name, "content": ".", "priority": 0, "ttl": 1}}))
     if want["rules"] is not None:
         for ph in PHASES:
-            c, put = diff_rules(ph, state["rules"][ph], want["rules"][ph], zone)
+            c, put = diff_rules(ph, state["rules"][ph], want["rules"][ph], zone, secret)
             if put is not None:
                 c[0].op = {"phase": ph, "rules": put}
             ch += c
@@ -376,7 +382,7 @@ def main(argv=None) -> int:
     drift = 0
     for z in pick:
         state = fetch_state(cl, ids[z["name"]])
-        changes = diff_zone(z, state, desired_state(base, z, zones))
+        changes = diff_zone(z, state, desired_state(base, z, zones), secret)
         print(render(z, changes, secret))
         drift += len(changes)
         if a.apply and changes:
@@ -384,7 +390,7 @@ def main(argv=None) -> int:
             snap.write_text(json.dumps(redact(state, secret), indent=1, ensure_ascii=False), encoding="utf-8")
             print(f"  backup: {snap.relative_to(ROOT)}")
             apply_zone(cl, ids[z["name"]], z, changes, secret)
-            after = diff_zone(z, fetch_state(cl, ids[z["name"]]), desired_state(base, z, zones))
+            after = diff_zone(z, fetch_state(cl, ids[z["name"]]), desired_state(base, z, zones), secret)
             left = [c for c in after if not c.blocked]
             print(render(z, after, secret).replace("===", "=== AFTER", 1))
             if left:

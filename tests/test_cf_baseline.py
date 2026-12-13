@@ -93,6 +93,8 @@ def test_alias_gets_redirect_null_mail_and_notes_the_worker_custom_domain():
     ch = {c.key: c for c in run("glasgowloop.uk")}
     assert "add vm-alias-redirect" in ch
     assert ch["A glasgowloop.uk"].note and "read-only" in ch["A glasgowloop.uk"].note
+    # 13 Dec apply: the API refuses an A record next to a Workers custom domain (81062) -> blocked, never sent
+    assert ch["A glasgowloop.uk"].blocked and ch["A www.glasgowloop.uk"].blocked
     assert ch["MX glasgowloop.uk (null MX)"].op["dns_create"] == {"type": "MX", "name": "glasgowloop.uk", "content": ".",
                                                                    "priority": 0, "ttl": 1}
     assert "rules:http_request_firewall_custom" not in {c.area for c in ch.values()}
@@ -111,3 +113,15 @@ def test_deploy_check_value_never_printed():
     assert "s3cretValue123" not in json.dumps(redact(st, None))
     out = render(zone("broomfieldview.com"), [Change("x", "y", "a s3cretValue123", None)], "s3cretValue123")
     assert "s3cretValue123" not in out
+
+
+def test_live_deploy_check_value_compared_to_the_secret():
+    """13 Dec Glasgow apply: the live rule holds the real value, the template the placeholder -> a false 'update' after apply."""
+    z = zone("brookingsview.com", mail_verified="x")
+    want = desired_state(BASE, z, ZONES)
+    st = converge(state("brookingsview.com"), diff_zone(z, state("brookingsview.com"), want))
+    rule = next(r for r in st["rules"]["http_request_firewall_custom"] if r.get("ref") == "vm-deploy-skip")
+    rule["expression"] = rule["expression"].replace("<DEPLOY_CHECK_SECRET>", "newValue")
+    assert diff_zone(z, st, want, "newValue") == []
+    assert diff_zone(z, st, want, None) == []  # value unknown: not comparable, not drift
+    assert [c.key for c in diff_zone(z, st, want, "rotatedAgain")] == ["update vm-deploy-skip"]
