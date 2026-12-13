@@ -21,6 +21,7 @@ import { placeLabel, forCountry } from '../lib/country-profile';
 import { buildBreadcrumbJsonLd, type BreadcrumbEntry } from '../lib/article-jsonld';
 import { resolvePageMeta } from '../lib/page-meta';
 import { resolveHubNavItems } from '../lib/clusters';
+// A7b decision 2: the council lookup sits here, where a resident looks for "is this my council / when are my bins".
 import CouncilLookup from '../components/areas/CouncilLookup.astro';
 
 // A town is on the structured meetings layout only when config/meetings.ts lists it; every other town keeps the story list below.
@@ -100,7 +101,6 @@ const eventJsonLd = meetingsTown
 
       {siteConfig.areas?.lookup === 'uk-postcode' && (
         <section class="your-council">
-          {/* A7b decision 2: where a resident looks for "is this my council / when are my bins" */}
           <SectionRule label="Your council and bin day" />
           <CouncilLookup areas={siteConfig.areas} />
         </section>

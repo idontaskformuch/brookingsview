@@ -120,7 +120,7 @@ failed=()
 RESULT="$LOG/result.txt"
 STEPS="$LOG/steps.tsv"
 FIXED_STEPS=5    # pytest, cron-dispatcher, vitest, template-comments, check
-TOWN_STEPS=20    # build + 19 kontroller per stad (snapshot räknas för sig)
+TOWN_STEPS=21    # build + 20 kontroller per stad (snapshot räknas för sig)
 set -- $TOWNS; TOTAL_STEPS=$((FIXED_STEPS + TOWN_STEPS * $#)); [ -n "$DIST_SNAPSHOT" ] && TOTAL_STEPS=$((TOTAL_STEPS + $#)); set --
 TOTAL_STEPS="${BATTERY_TOTAL_STEPS:-$TOTAL_STEPS}"  # bara för testerna (BATTERY_BODY)
 HEAD_AT_START="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || echo okänd)"
