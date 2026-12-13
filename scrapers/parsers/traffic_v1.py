@@ -60,6 +60,7 @@ warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
 
 from db.db import content_hash
 from scrapers.base_parser import BaseParser, FetchResult
+from scrapers.traffic_versions import TrafficVersionsMixin
 from scrapers.polite_fetch import PoliteFetcher, source_body
 from scrapers.user_agent import user_agent
 
@@ -71,13 +72,14 @@ _CLOSURE_ID_RE = re.compile(r"Closure ID:\s*([^,]+),\s*Log Number:\s*(\S+)")
 _CHP_ID_RE = re.compile(r"CHP Incident\s+(\S+)")
 
 
-class TrafficParser(BaseParser):
+# TrafficVersionsMixin (Phase 1A, owner 13 Dec 2026): road_key on every row, a version row per changed incident (migration 083).
+class TrafficParser(TrafficVersionsMixin, BaseParser):
     table = "traffic_incidents"
     platform = "traffic"
     # Se moduldocstring: en incident uppdateras (loggrad/sluttid) för SAMMA
     # post i stället för att vara oföränderlig källdata som möten/event.
     conflict_columns = ("town_id", "external_incident_id")
-    update_columns = ["description", "road", "severity", "ends_at", "last_seen_at", "raw_data", "content_hash"]
+    update_columns = ["description", "road", "road_key", "severity", "ends_at", "last_seen_at", "raw_data", "content_hash"]
 
     def _headers(self) -> dict:
         return {"User-Agent": user_agent(self.town_id)}
@@ -106,7 +108,7 @@ class TrafficParser(BaseParser):
     def parse(self, fetched: FetchResult) -> list[dict]:
         source = self.source_cfg.get("source", "")
         if source == "caltrans_quickmap":
-            return self._parse_caltrans()
+            return self.with_road_keys(self._parse_caltrans())
         raise ValueError(f"okänd traffic source: {source!r}")
 
     def _bbox(self) -> tuple[float, float, float, float]:

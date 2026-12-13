@@ -51,5 +51,9 @@
       "holidays": [],
       "sources": { "police": "police-uk", "planning": "planning-portal", "property": "hm-land-registry", "foodHygiene": "fhrs", "floodWarnings": "environment-agency", "traffic": "national-highways" }
     }
+  },
+  "roadKeys": {
+    "_doc": "Road keys per nation (see us.json roadKeys). No UK traffic source yet: no rules, so every key is NULL.",
+    "regions": {}
   }
 }

@@ -38,5 +38,40 @@
     "frontPage": { "weekendFromHour": 12 },
     "airQuality": { "showFrom": 101 }
   },
-  "nations": {}
+  "nations": {},
+  "roadKeys": {
+    "_doc": "Road keys for traffic incidents (Broomfield search-data Phase 1A, owner 13 Dec 2026): raw road name from the feed -> one key per road, so a road's history can be grouped (Phase 4 road pages). Per state, so Colorado and California rules never mix. Ordered rules, first match wins; {1} = the first group. No match = no key (NULL), never a guess. Read by scrapers/road_key.py.",
+    "regions": {
+      "CO": {
+        "_source": "CDOT COtrip routeName as stored in traffic_incidents.road (13 Dec 2026: I-25N, I-270W, US-36E, CO-121S ...). The prefix names the system; the last letter is the direction and is dropped. A '(G) - I-25 | WASHINGTON ST | ...' list of several roads matches nothing.",
+        "rules": [
+          {
+            "match": "^I-(\\d+)[NSEW]?$",
+            "key": "i-{1}"
+          },
+          {
+            "match": "^US-(\\d+)[NSEW]?$",
+            "key": "us-{1}"
+          },
+          {
+            "match": "^CO-(\\d+)[NSEW]?$",
+            "key": "co-{1}"
+          }
+        ]
+      },
+      "CA": {
+        "_source": "Caltrans QuickMap road as stored (13 Dec 2026: 'Eastbound 10', 'Southbound 215', 'Route 38' ...). The feed gives no system, so only route numbers known near Moreno Valley are listed: interstates 10 and 215; state routes 38, 60 and 91. 210 is left out on purpose (SR-210 east of San Dimas, I-210 west of it: the name alone cannot tell). Any other number has no key until it is added here.",
+        "rules": [
+          {
+            "match": "^(?:Eastbound|Westbound|Northbound|Southbound|Route) (10|215)$",
+            "key": "i-{1}"
+          },
+          {
+            "match": "^(?:Eastbound|Westbound|Northbound|Southbound|Route) (38|60|91)$",
+            "key": "ca-{1}"
+          }
+        ]
+      }
+    }
+  }
 }

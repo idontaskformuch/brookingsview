@@ -58,6 +58,7 @@ from datetime import datetime, timezone
 
 from db.db import content_hash
 from scrapers.base_parser import BaseParser, FetchResult
+from scrapers.traffic_versions import TrafficVersionsMixin
 from scrapers.polite_fetch import PoliteFetcher, source_body
 from scrapers.user_agent import user_agent
 
@@ -68,11 +69,12 @@ _PLANNED_KEYWORDS = ("SCHEDULED", "PLANNED", "UPCOMING")
 _CLOSURE_TYPES = ("CLOSURE", "MAINTENANCE", "ROADWORK", "CONSTRUCTION")
 
 
-class CdotParser(BaseParser):
+# TrafficVersionsMixin (Phase 1A, owner 13 Dec 2026): road_key on every row, a version row per changed incident (migration 083).
+class CdotParser(TrafficVersionsMixin, BaseParser):
     table = "traffic_incidents"
     platform = "traffic"
     conflict_columns = ("town_id", "external_incident_id")
-    update_columns = ["description", "road", "severity", "ends_at", "last_seen_at", "raw_data", "content_hash"]
+    update_columns = ["description", "road", "road_key", "severity", "ends_at", "last_seen_at", "raw_data", "content_hash"]
 
     def _headers(self) -> dict:
         return {"User-Agent": user_agent(self.town_id)}
@@ -163,7 +165,7 @@ class CdotParser(BaseParser):
                 "content_hash": content_hash("traffic", external_id, title, description,
                                               props.get("lastUpdated")),
             })
-        return rows
+        return self.with_road_keys(rows)
 
 
 def _is_closure_type(kind: str) -> bool:

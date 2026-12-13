@@ -140,6 +140,8 @@ def run_source(conn, cfg: dict, source_key: str, source_cfg: dict, open_keys: se
             snapshot_id = db.save_snapshot(
                 conn, town_id, source_key, fetched.url, fetched.raw, fetched.content_type
             )
+        # The raw fetch this run's rows come from (traffic incident versions keep it, Phase 1A).
+        parser.snapshot_id = snapshot_id
         records = parser.parse(fetched)
         # Optional per-parser step before the rows are written (events: one identity per event across a feed and its JSON-LD fallback).
         prepare = getattr(parser, "before_upsert", None)
