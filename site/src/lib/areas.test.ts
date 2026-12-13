@@ -150,3 +150,24 @@ describe('template strings', () => {
     expect(areasInNav({ areas: undefined })).toBe(false);
   });
 });
+
+// Owner 13 Dec (change 6): a site without areas has no /area/ at all -- a real 404, not a 302 to the front page (a redirect for a
+// section that does not exist reads as a soft 404). Fails before the fix: the Worker had '/area/' -> '/' 302 for the three US towns
+// and pages/area/index.astro wrote a redirect stub there.
+describe('/area/ on a site without areas', () => {
+  it('the Worker has no static-gate redirect for /area/ in any town', async () => {
+    const { resolveStaticGateRedirect } = await import('../../server/_shared');
+    for (const c of ALL_CONFIGS) expect(resolveStaticGateRedirect('/area/', c.townId), c.townId).toBeNull();
+  });
+  it('the index page is a dynamic route that builds nothing without areas', async () => {
+    const { readFileSync, existsSync } = await import('node:fs');
+    const pages = new URL('../pages/', import.meta.url);
+    expect(existsSync(new URL('area/index.astro', pages))).toBe(false);
+    const src = readFileSync(new URL('[area].astro', pages), 'utf8');
+    expect(src).toContain("(await loadAreas()) ? [{ params: { area: 'area' } }] : []");
+    expect(src).not.toMatch(/Astro\.redirect/);
+  });
+  it('only Glasgow has areas', () => {
+    expect(ALL_CONFIGS.filter((c) => c.areas).map((c) => c.townId)).toEqual(['glasgow']);
+  });
+});

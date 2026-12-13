@@ -1,19 +1,23 @@
 ---
 /** /area/ (multi-authority A7a, owner 13 Dec 2026): the site's areas A-Z, each with its council's bin-day finder (a link only, never
  *  fetched), and a link to its hub. Resident question: "Which council is mine, and where do I check my bin day?"
- *  Built only on a site with SiteConfig.areas; elsewhere a redirect stub to the front page (as /facilities/ does), never in the
- *  sitemap. Indexable only when at least one hub is (lib/areas.ts indexPageIndexable). No nav entry below 2 areas (lib/nav-sections.ts
- *  areasInNav). The postcode lookup comes in A7b. */
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import AboutThisPage from '../../components/ui/AboutThisPage.astro';
-import { siteConfig } from '../../lib/site-config';
-import { loadAreas } from '../../lib/areas-data';
-import { areasAZ, indexPageIndexable } from '../../lib/areas';
-import { buildBreadcrumbJsonLd, type BreadcrumbEntry } from '../../lib/article-jsonld';
+ *  Built only on a site with SiteConfig.areas (owner 13 Dec, change 6): elsewhere the page does not exist at all, so the host answers a
+ *  real 404 (as /traffic/ does), not a redirect that reads as a soft 404. A root [area] route because only a dynamic route can be left
+ *  unbuilt; /area/<slug>/ stays in pages/area/[slug].astro. Never in the sitemap unless indexable, which it is only when at least
+ *  one hub is (lib/areas.ts indexPageIndexable). No nav entry below 2 areas (lib/nav-sections.ts areasInNav). The postcode lookup comes in A7b. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import AboutThisPage from '../components/ui/AboutThisPage.astro';
+import { siteConfig } from '../lib/site-config';
+import { loadAreas } from '../lib/areas-data';
+import { areasAZ, indexPageIndexable } from '../lib/areas';
+import { buildBreadcrumbJsonLd, type BreadcrumbEntry } from '../lib/article-jsonld';
 
-const data = await loadAreas();
-if (!data) return Astro.redirect('/', 302);
+export async function getStaticPaths() {
+  return (await loadAreas()) ? [{ params: { area: 'area' } }] : [];
+}
+
+const data = (await loadAreas())!;
 const label = data.areas.label;
 const list = areasAZ(data.areas);
 const indexable = indexPageIndexable(data.hubs.map((h) => h.decision));

@@ -1,6 +1,6 @@
 /** Area hubs /area/<slug>/ (multi-authority A7a, owner 13 Dec 2026; spec .claude/specs/multi-authority-a7-proposal.md with the owner's
  *  decisions at the bottom). Pure rules, no database: which area a place or a meeting belongs to, whether a hub may be indexed, and the
- *  hub's template strings. The page (pages/area/[slug].astro) and the index (pages/area/index.astro) load data through lib/areas-data.ts.
+ *  hub's template strings. The page (pages/area/[slug].astro) and the index (pages/[area].astro) load data through lib/areas-data.ts.
  *
  *  Layout code: no town or country branches here (lib/ui/standard-layout.test.ts); every difference is SiteConfig.areas. */
 import type { AreaRecord, AreasConfig } from './site-config';

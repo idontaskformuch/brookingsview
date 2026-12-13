@@ -922,6 +922,11 @@
       "born_from": "Owner 2026-12-08 p3 (Search Console 404s among sitemap URLs): every URL of the four live sitemaps read through PoliteFetcher; 199 of 200 answered 200, broomfieldview.com/trash-recycling/ answered 302 -> / because site/server/_shared.ts STATIC_GATE_REDIRECTS still had the Broomfield line from before Fas 3 B2 built the page (config/city-answers/broomfield_co.ts). Fixture: site/src/lib/city-answers-broomfield.test.ts 'no answer page of any town has a static-gate redirect' (fails before the fix).",
       "what": "a page a town builds (and lists in its sitemap) that the Worker redirects to the home page"
     },
+    "build.no-redirect-for-absent-section": {
+      "severity": "hard",
+      "born_from": "Owner 2026-12-13 (A7a preview, change 6): /area/ on the three US towns (no SiteConfig.areas) answered 302 -> / via a STATIC_GATE_REDIRECTS line and a redirect stub from pages/area/index.astro; a redirect for a section that does not exist reads as a soft 404. Fix: the index is the dynamic route pages/[area].astro, built only with areas (real 404 elsewhere, as /traffic/). Fixture: site/src/lib/areas.test.ts '/area/ on a site without areas' (fails before the fix).",
+      "what": "/area/ is redirected by the Worker in any town, or the area index page is a static page that writes a redirect stub where the town has no areas"
+    },
     "ops.school-calendar-freshness": {
       "severity": "hard",
       "born_from": "Owner 2026-12-05: Brookings /school-calendar/ (80cef0bc) and Broomfield's BVSD/St. Vrain rows (e084f1cd) are snapshots read once (scripts/refresh_school_calendar.py, hand-read district calendars); nothing re-reads them, so the page would run out of dates without anyone noticing. Test: tests/test_freshness.py test_school_calendar_* (the check did not exist before).",
