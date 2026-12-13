@@ -29,5 +29,7 @@ Rule: every manually found defect gets a registry row + a regression fixture (se
 | Cloudflare server-side analytics (zone / Workers request counts) | **Cannot be turned off from our side**: Cloudflare counts every request to the edge. QA sends its own UA `ViewMediaQA/1.0 (+<site>/contact)` and an `x-qa-bypass` header, and writes `requests_total` (pages + subresources + link checks) into every run summary so the baseline can be subtracted | Whether the Cloudflare dashboard on this plan can filter on User-Agent or request header is NOT verified -- check Analytics -> Traffic -> Add filter (and Security -> Analytics, which lists User-Agent). If neither works, subtract `requests_total` (measured 2026-10-21 after the Q1 load cut: 1 100-1 600 per town per run, ~4 000/day in total; every run prints the per-pass counts) |
 
 `QA_BYPASS_TOKEN` (Actions secret) is sent only to the site's own origin, never to third parties. The Cloudflare
-WAF rule that lets this header through (skip bot challenge when the header equals the secret) is created by the owner
-or on explicit approval via the Cloudflare API; no IP ranges.
+WAF rule that lets this header through is `vm-qa-skip` (skip the rest of the custom rules when `x-qa-bypass` equals
+the token) on every city zone since 13 Dec 2026, managed by `scripts/cf_baseline.py` (infra/cloudflare/baseline.json),
+which reads the value from `.env` at run time; no IP ranges. The Actions secret and the local `.env` must hold the same
+value; after a rotation, re-run `python -m scripts.cf_baseline --apply --zone <zone>` for each city zone.
