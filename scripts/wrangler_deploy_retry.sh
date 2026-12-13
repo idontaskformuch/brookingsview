@@ -17,8 +17,10 @@ if ! node "$(dirname "$0")/verify_page_css.mjs" dist; then
   echo "refusing to deploy: a built page has no CSS (scripts/verify_page_css.mjs dist)" >&2
   exit 5
 fi
-# IndexNow (owner 2026-11-03, scripts/indexnow.py): prepare before the deploy (diff against the live manifest), ping after a
-# successful one. Best effort: neither step can change the exit code. INDEXNOW_SKIP=1 turns both off.
+# IndexNow (owner 2026-11-03, scripts/indexnow.py): prepare before the deploy (diff against the live manifest). The ping is NOT
+# here since A6 step 2c (owner 13 Dec): a successful deploy only records its time in $RUNNER_TEMP/indexnow-deployed-<env>, and the
+# workflow's last step (scripts/indexnow_after_deploy.sh) waits what is left of the 20 s and pings, so no step waits on it.
+# Best effort: nothing here can change the exit code. INDEXNOW_SKIP=1 turns it off.
 indexnow_env=""
 prev=""
 for a in "$@"; do [ "$prev" = "--env" ] && indexnow_env="$a"; prev="$a"; done
@@ -43,8 +45,10 @@ while true; do
   $cmd "$@" 2>&1 | tee "$log"
   rc=${PIPESTATUS[0]}
   if [ "$rc" -eq 0 ]; then
-    [ -n "$indexnow_env" ] && sleep "${INDEXNOW_DELAY:-20}"  # let the edge serve the new HTML before crawlers are told
-    indexnow ping
+    if [ -n "$indexnow_env" ] && [ "${INDEXNOW_SKIP:-}" != "1" ]; then
+      date +%s > "${INDEXNOW_MARK_DIR:-${RUNNER_TEMP:-${TMPDIR:-/tmp}}}/indexnow-deployed-$indexnow_env" 2>/dev/null \
+        || echo "indexnow: could not record the deploy time (ignored)" >&2
+    fi
     exit 0
   fi
   if ! is_retryable "$log"; then

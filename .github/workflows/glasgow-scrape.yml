@@ -139,3 +139,9 @@ jobs:
           path: ${{ runner.temp }}/verify-outcome.jsonl
           if-no-files-found: ignore
           retention-days: 90
+      # A6 step 2c (owner 13 Dec): IndexNow is pinged here, last, not inside the deploy step: it waits only what is left of the 20 s
+      # since the deploy (scripts/indexnow_after_deploy.sh) and can never fail or hold up the job. No recorded deploy = no ping.
+      - name: IndexNow ping (after the deploy; never fails the job)
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+        continue-on-error: true
+        run: bash scripts/indexnow_after_deploy.sh glasgow

@@ -71,3 +71,9 @@ jobs:
           CLOUDFLARE_CACHE_PURGE_TOKEN: ${{ secrets.CLOUDFLARE_CACHE_PURGE_TOKEN }}
           CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID_MORENO_VALLEY }}
         run: python -m scripts.purge_cloudflare_cache --town moreno_valley_ca
+      # A6 step 2c (owner 13 Dec): IndexNow is pinged here, last, not inside the deploy step: it waits only what is left of the 20 s
+      # since the deploy (scripts/indexnow_after_deploy.sh) and can never fail or hold up the job. No recorded deploy = no ping.
+      - name: IndexNow ping (after the deploy; never fails the job)
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+        continue-on-error: true
+        run: bash scripts/indexnow_after_deploy.sh moreno_valley

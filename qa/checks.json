@@ -983,6 +983,16 @@
       "born_from": "Owner's pinned-build check 2026-12-13 of the Broomfield holiday exception rows (ids 13-24): a local Broomfield build (CET machine) with BUILD_NOW=2026-12-25T19:00:00Z put place_hours_exceptions id 15 (paul-derda-recreation-center, 2026-12-26, 08:00-20:00, 'Holiday hours') into the badge payload as '2026-12-25T23:00:00.000Z', so the badge said 'Open now - closes 8:00 PM today' on Christmas Day. Cause: the Neon driver returns DATE as a Date at the build machine's local midnight and the payload JSON-serializes it to UTC; CI (UTC runners) was not affected. Fix: lib/db.ts selects date::text in exceptionsByPlace and valid_from/valid_to::text in both place_hours loaders. Regression fixture: site/src/lib/place-hours-dates.test.ts 'REGRESSION: lib/db.ts reads exception dates and season bounds as text' (fails before the fix), plus the before/after behaviour on row 15.",
       "what": "a place_hours_exceptions date or place_hours valid_from/valid_to read from the database as a driver Date instead of 'YYYY-MM-DD' text, so the browser badge can move it a day (vitest place-hours-dates.test.ts)"
     },
+    "ci.push-deploy-paths": {
+      "severity": "hard",
+      "born_from": "A6 step 2b 2026-12-13: listing the push-deploy paths rules showed the four deploy workflows' allow-lists left out scrapers/**, the other towns' configs/*.json (site/src/lib/about-sources.ts imports all four), config/countries/** and requirements.txt, so a push like b869afd6 (scrapers) or 0f31756a (configs/moreno_valley_ca.json) deployed nothing until the next scrape. Owner 13 Dec: skip only tests, docs, .claude, qa; config, site/ and scrapers/ always deploy. Fixture: tests/test_deploy_paths.py (real commits; 23 cases fail on the old lists).",
+      "what": "a push that changes site code, a scraper or a config file does not trigger the push deploy of every town it reaches, or a tests/docs/.claude/qa-only push does (pytest tests/test_deploy_paths.py)"
+    },
+    "ci.indexnow-off-critical-path": {
+      "severity": "soft",
+      "born_from": "A6 measurement 2026-12-12: wrangler_deploy_retry.sh slept a fixed 20 s and pinged IndexNow inside the deploy step, so purge and the post-deploy content check waited on it in every deploy. Owner 13 Dec (A6 step 2c): move it off the critical path. Fixture: tests/test_indexnow_after_deploy.py (fails on the old script and workflows).",
+      "what": "the deploy step waits or pings IndexNow itself, or a deploying workflow lacks the last, continue-on-error IndexNow step (pytest tests/test_indexnow_after_deploy.py)"
+    },
     "facility.no-hours-no-row": {
       "severity": "soft",
       "born_from": "Broomfield search-data Phase 0 report 2026-12-13 (section 1): facilities/[slug].astro showed 'Hours have not been confirmed for this location from a current source yet.' for a place with no structured hours and no hours_text (e.g. Brookings' HillCrest Park), against the empty-state rule. Owner 2026-12-13: remove it, omit the module. Fix: the hours chain ends in null. Fixture: site/src/lib/facility-no-hours.test.ts 'REGRESSION: the template has no \"not confirmed\" hours text' (fails before the fix).",

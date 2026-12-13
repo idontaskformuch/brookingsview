@@ -4,21 +4,36 @@ name: glasgow-deploy
 # do not exist until the owner has done them. Add the `push` trigger (copy broomfield-deploy.yml) when the site is
 # meant to deploy on every push. No cache purge / content-freshness step yet: there is no zone secret for the
 # domain and nothing scrapes for this town.
-# Actions minutes (private repo, 2026-10-28; .claude/specs/actions-minutes-plan.md): deploys only when a file that reaches THIS town changed
-# (paths filter; shared site code = every town), and a newer push cancels an older, still-running deploy of the same town.
+# Actions minutes (private repo, 2026-10-28; .claude/specs/actions-minutes-plan.md): a newer push cancels an older, still-running
+# deploy of the same town. Which pushes deploy: the paths list below (A6 step 2b replaced the per-town allow-list, owner 13 Dec).
 on:
   push:
     branches: [main]
+    # A6 step 2b (owner 13 Dec): deploy on every push EXCEPT one that touches only tests, docs, .claude/ or qa/ files.
+    # GitHub reads these top to bottom and the LAST matching rule decides (tests/test_deploy_paths.py runs the same logic).
     paths:
-      - 'site/**'
-      - 'configs/glasgow.json'
-      - 'scripts/wrangler_deploy_retry.sh'
-      - 'scripts/purge_cloudflare_cache.py'
-      - 'scripts/check_deployed_content.py'
+      - '**'
+      # skipped: tests, docs, notes, QA
+      - '!tests/**'
+      - '!**/*.test.ts'
+      - '!**/*.test.mjs'
+      - '!**/*.md'
+      - '!LICENSE'
+      - '!.claude/**'
+      - '!qa/**'
+      # another workflow's file is not part of this deploy; this one is
+      - '!.github/**'
       - '.github/workflows/glasgow-deploy.yml'
-      # not part of any build:
+      # always deployed, whatever the rules above say: site code, scrapers, every config file
+      - 'site/**'
+      - 'scrapers/**'
+      - 'configs/**'
+      - 'config/**'
+      - '.python-version'
+      - 'requirements*.txt'
+      # a site test is a test
       - '!site/**/*.test.ts'
-      - '!site/**/*.md'
+      - '!site/**/*.test.mjs'
   workflow_dispatch: {}
 
 concurrency:
@@ -106,3 +121,9 @@ jobs:
         run: |
           sleep 10
           python -m scripts.check_deployed_content --config configs/glasgow.json
+      # A6 step 2c (owner 13 Dec): IndexNow is pinged here, last, not inside the deploy step: it waits only what is left of the 20 s
+      # since the deploy (scripts/indexnow_after_deploy.sh) and can never fail or hold up the job. No recorded deploy = no ping.
+      - name: IndexNow ping (after the deploy; never fails the job)
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+        continue-on-error: true
+        run: bash scripts/indexnow_after_deploy.sh glasgow
