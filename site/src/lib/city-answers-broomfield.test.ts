@@ -3,13 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import CityAnswers from '../components/answers/CityAnswers.astro';
-import { BROOMFIELD_ANSWERS } from '../config/city-answers/broomfield_co';
 import { answerPagesFor } from '../config/city-answers';
 import { answerMeta } from './city-answers';
 import { visibleText } from './visible-text.mjs';
 
 // Broomfield B1-B5 (owner 2026-11-19). Facts are checked against the pages read on 2026-11-19 (.claude/evidence/city-answers-2026-11/).
-const page = (slug: string) => BROOMFIELD_ANSWERS.find((p) => p.slug === slug)!;
+// Through answerPagesFor, as every reader gets them: `{season}` filled (lib/season-label.ts, owner 13 Dec 2026).
+const page = (slug: string) => answerPagesFor('broomfield_co', true).find((p) => p.slug === slug)!;
 const render = async (slug: string, today: string) => visibleText(await (await AstroContainer.create()).renderToString(CityAnswers, { props: { page: page(slug), today } })).text;
 const evidence = (f: string) => {
   try { return readFileSync(new URL(`../../../.claude/evidence/city-answers-2026-11/${f}`, import.meta.url), 'utf8').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' '); }

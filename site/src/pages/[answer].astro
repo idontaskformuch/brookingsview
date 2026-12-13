@@ -10,6 +10,8 @@ import { answerMeta, checkAtWarnings, faqJsonLd, inlineHtml, todayIn } from '../
 import { formatIsoDate } from '../lib/holiday-page';
 import { countryProfile } from '../lib/country-profile';
 import type { AnswerPage } from '../config/city-answers/types';
+import { nextUpFor } from '../lib/seasonal-errands';
+import { rangeLabel } from '../lib/public-holidays';
 
 export function getStaticPaths() {
   const pages = answerPagesFor(siteConfig.townId, process.env.PREVIEW_DRAFTS === '1');
@@ -23,13 +25,20 @@ const faq = faqJsonLd(page.answers, today);
 const checked = [...page.answers.map((a) => a.checked)].sort().at(-1)!;
 const sources = page.sourcesInAbout === false ? [] : [...new Map(page.answers.flatMap((a) => a.sources).map((s) => [s.url, { name: s.name, href: s.url }])).values()];
 const locale = countryProfile(siteConfig.country).locale as 'en-US' | 'en-GB';
+// Seasonal "next up" (owner 13 Dec 2026): a season page this one leads to, only around its season; nothing otherwise.
+const nextUp = nextUpFor(siteConfig.townId, page.slug, today);
 const meta = answerMeta(page, { siteName: siteConfig.siteName, town: siteConfig.cityName, today, country: siteConfig.country === 'gb' ? 'gb' : 'us' });
 ---
 <BaseLayout title={meta.title} description={meta.description} wide>
   {faq && <script type="application/ld+json" is:inline slot="head" set:html={JSON.stringify(faq)} />}
   <CityAnswers page={page} today={today} />
+  {nextUp.map((n) => <p class="answer-next">Next up: <a href={n.href}>{n.label}</a>, {rangeLabel(n.start, n.end, locale)}</p>)}
   <AboutThisPage slot="about" sources={sources}>
     <p set:html={inlineHtml(page.about)} />
     {page.sourcesInAbout !== false && <p>Checked {formatIsoDate(checked, true, locale)}.</p>}
   </AboutThisPage>
 </BaseLayout>
+
+<style>
+.answer-next { max-width: 40rem; margin: 1.5rem 0 0; font-weight: 600; }
+</style>

@@ -18,6 +18,7 @@ import { todayIn } from '../lib/city-answers';
 import { rangeLabel, type Locale } from '../lib/public-holidays';
 import { daysBetween, fillNewYear, newYearMatrix, newYearSeason, newYearSources, officialLinks, seasonEntry, toCheck } from '../lib/new-year';
 import { newYearEveningDays } from '../lib/new-year-events';
+import { seasonalErrandsFor } from '../lib/seasonal-errands';
 
 const city = siteConfig.cityName;
 const tz = siteConfig.timezone;
@@ -40,10 +41,12 @@ const anyEvents = days.some((d) => d.count > 0);
 
 const description = `${h1}: ${anyEvents ? 'events from 31 Dec to 2 Jan, ' : ''}what is open and closed from ${rangeLabel(season.closures.from, season.closures.to, locale)}.`;
 const sources = page ? newYearSources(page, season.closures) : [];
+// Seasonal errand pages (owner 13 Dec 2026): Christmas tree recycling runs through the New Year days.
+const errands = seasonalErrandsFor(siteConfig.townId);
 ---
 <BaseLayout title={title} description={description} modified={page?.dataUpdatedOn}>
   <h1>{h1}</h1>
-  <p class="ny-dates">{rangeLabel(season.events.from, season.events.to, locale)} · <a href="/christmas/">Christmas in {city}</a> · <a href="/holidays/">Public holidays</a></p>
+  <p class="ny-dates">{rangeLabel(season.events.from, season.events.to, locale)} · <a href="/christmas/">Christmas in {city}</a> · <a href="/holidays/">Public holidays</a>{errands.map((e) => <> · <a href={e.href}>{e.label}</a></>)}</p>
 
   {anyEvents && days.filter((d) => d.count > 0).map((d) => (
     <EveningDay id={`ny-${d.iso}`} heading={d.heading} dateLabel={d.dateLabel} highlights={d.highlights} groups={d.groups}

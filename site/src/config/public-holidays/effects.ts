@@ -7,6 +7,7 @@
 import type { Source } from '../../lib/holiday-page';
 import { BROOKINGS_TRASH_SOURCES } from '../city-answers/brookings_sd';
 import { collectionHolidayMovingPickup } from '../../lib/trash-schedule';
+import { seasonalErrandsFor } from '../../lib/seasonal-errands';
 
 export interface HolidayEffectRule {
   label: string;
@@ -23,6 +24,12 @@ export const HOLIDAY_EFFECT_RULES: Record<string, HolidayEffectRule[]> = {
   ],
 };
 
+/** The town's rules, plus one per seasonal errand page (owner 13 Dec 2026): a holiday inside the program links to it ("Christmas tree
+ *  recycling: drop-off sites" on Dec 25 and Jan 1 in Broomfield), from the page's own verified dates and source. */
 export function holidayEffectRules(townId: string): HolidayEffectRule[] {
-  return HOLIDAY_EFFECT_RULES[townId] ?? [];
+  const seasonal = seasonalErrandsFor(townId).map((e) => ({
+    label: e.label, href: e.href, source: e.errand.source,
+    matches: (day: number) => { const iso = new Date(day).toISOString().slice(0, 10); return iso >= e.start && iso <= e.end; },
+  }));
+  return [...(HOLIDAY_EFFECT_RULES[townId] ?? []), ...seasonal];
 }

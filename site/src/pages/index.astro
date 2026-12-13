@@ -31,6 +31,8 @@ import {
 } from '../lib/db';
 import { selectFrontPage, type FrontPageBigEvent, type FrontPageItem } from '../lib/front-page';
 import { FRONT_PAGE_BY_TOWN } from '../config/front-page';
+import { seasonalFrontPage } from '../lib/seasonal-errands';
+import { dateLong } from '../lib/front-page-decks';
 import { frontPageAlerts } from '../lib/front-page-alerts';
 import { frontPageHolidays } from '../lib/front-page-holidays';
 import { loadEveningForFrontPage } from '../lib/front-page-load';
@@ -123,6 +125,7 @@ const frontPage = selectFrontPage({
   })),
   meetings: meetingsData?.meetings ?? [],
   bigEvents,
+  seasonal: seasonalFrontPage(siteConfig.townId, (iso) => dateLong(Date.parse(`${iso}T00:00:00Z`) / 86_400_000, locale)),
 }, now);
 
 // The town's photo of the week (Fas 1a): the lead's surface; on an alert day the first secondary's thumbnail or nowhere (cityImageSlot).
@@ -149,7 +152,7 @@ const categoryImage = (cat: ImageCategory, seed: string): BlockImage | null =>
 
 // Secondary thumbnails: the holiday page's own band photo; the week's photo on an alert day; else a category photo.
 const SECONDARY_CATEGORY: Record<FrontPageItem['type'], ImageCategory> = {
-  alert: 'weather_alert', holiday: 'city_hall', game_day: 'sports', big_event: 'events', tonight: 'events', weekend: 'events', meeting: 'city_hall', guide: 'city_hall',
+  alert: 'weather_alert', seasonal: 'city_hall', holiday: 'city_hall', game_day: 'sports', big_event: 'events', tonight: 'events', weekend: 'events', meeting: 'city_hall', guide: 'city_hall',
 };
 const guideCategory = (url: string): ImageCategory => (url.startsWith('/traffic') ? 'traffic' : url.startsWith('/events') ? 'events' : 'city_hall');
 const thumbs: (BlockImage | null)[] = frontPage.secondaries.map((s, idx) => {

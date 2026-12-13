@@ -107,4 +107,23 @@ export interface AnswerPage {
   tail?: { heading: string; blocks: AnswerBlock[] };
   /** Sources and "Checked" go into About this page (default true). */
   sourcesInAbout?: boolean;
+  /** A seasonal errand page (lib/seasonal-errands.ts, owner 13 Dec 2026): `{season}` in title, H1 and description, the links in from
+   *  the holiday pages, and the front-page slot all come from this. */
+  seasonal?: SeasonalErrand;
+}
+
+export interface SeasonalErrand {
+  /** The program's verified first and last day (YYYY-MM-DD), from the page's own source. */
+  start: string;
+  end: string;
+  /** The source of those dates (shown with the /holidays/ link). */
+  source: { name: string; url: string };
+  /** The link text other pages use. */
+  linkLabel: string;
+  /** Answer pages (slugs) that show a "next up" link from `nextUpDays` (default 30) before the start through the last day. */
+  nextUpFrom?: string[];
+  nextUpDays?: number;
+  /** Front page: secondary from `secondaryFrom`, lead from `leadFrom` (MM-DD, the first such day on or after `start`), both through
+   *  `end`. `deckLead` + " until <end>." is the deck. */
+  frontPage?: { headline: string; deckLead: string; secondaryFrom: string; leadFrom: string };
 }

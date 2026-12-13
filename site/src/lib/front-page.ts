@@ -24,12 +24,13 @@ import { fitDescription } from './meta-description';
 import { FRONT_MAX_CARD_INSIGHTS as MAX_CARD_INSIGHTS } from './constants';
 import { DAY_MS } from './units';
 import { siteThresholds } from './thresholds.mjs';
+import type { SeasonalFrontPage } from './seasonal-errands';
 export { MAX_CARD_INSIGHTS };
 
-export type FrontPageType = 'alert' | 'holiday' | 'game_day' | 'big_event' | 'tonight' | 'meeting' | 'weekend' | 'guide';
+export type FrontPageType = 'alert' | 'seasonal' | 'holiday' | 'game_day' | 'big_event' | 'tonight' | 'meeting' | 'weekend' | 'guide';
 
 /** Highest priority first. */
-export const FRONT_PAGE_PRIORITY: FrontPageType[] = ['alert', 'holiday', 'game_day', 'big_event', 'tonight', 'meeting', 'weekend', 'guide'];
+export const FRONT_PAGE_PRIORITY: FrontPageType[] = ['alert', 'seasonal', 'holiday', 'game_day', 'big_event', 'tonight', 'meeting', 'weekend', 'guide'];
 /** Lead + 3-4 secondaries (Fas 2). */
 export const MAX_SECONDARIES = siteThresholds().frontPage.secondaries;
 
@@ -95,6 +96,9 @@ export interface FrontPageInput {
   games: FrontPageGame[];
   meetings: MeetingView[];
   bigEvents?: FrontPageBigEvent[];
+  /** Seasonal errand pages (lib/seasonal-errands.ts seasonalFrontPage, owner 13 Dec 2026): a secondary from `secondaryFrom`, the lead
+   *  (right after an alert) from `leadFrom`, both through `until` (town dates, YYYY-MM-DD); not shown outside that. */
+  seasonal?: SeasonalFrontPage[];
 }
 
 export const WEEKEND_FROM_HOUR = siteThresholds().frontPage.weekendFromHour;
@@ -321,9 +325,14 @@ export function selectFrontPage(i: FrontPageInput, now: Date): FrontPage {
   const bigs = [bigGame, bigEventItem(i, now, today)].filter((x): x is FrontPageItem & { at: string } => !!x).sort((a, b) => a.at.localeCompare(b.at));
   const strip = ({ at: _at, ...it }: FrontPageItem & { at?: string }): FrontPageItem => it;
   const guides = guideItems(i, now);
+  const todayYmd = ymdOfDayNumber(today);
+  const seasonal = (i.seasonal ?? []).filter((s) => todayYmd >= s.secondaryFrom && todayYmd <= s.until)
+    .map((s) => ({ it: { type: 'seasonal' as const, headline: s.headline, deck: [s.deck], url: s.url }, lead: todayYmd >= s.leadFrom }));
   // Natural order; `lead: false` = may be a secondary, never the lead (owner 2026-11-19: other meetings, an ordinary game today).
   const ranked: { it: FrontPageItem | null; lead: boolean }[] = [
     { it: alertItem(i, now), lead: true },
+    // A seasonal errand right after an alert: the lead from its lead day, before that the first secondary (owner 13 Dec 2026).
+    ...seasonal,
     { it: holidayNear ? holiday : null, lead: true },
     ...bigs.map((it) => ({ it: strip(it), lead: true })),
     { it: tonightItem(i, now), lead: true },

@@ -14,6 +14,7 @@ import { TOWN_REGISTRY } from '../../lib/town-registry.mjs';
 import { haversineMiles } from '../../lib/town-boundary';
 import { dataUpdatedOn } from './data-updated';
 import { roadIncidentsLink } from './related-links';
+import { seasonalErrandsFor } from '../../lib/seasonal-errands';
 import BROOMFIELD_SCHOOL_DISTRICTS from '../school-districts/broomfield_co.json';
 import usFederal from './us/federal-holidays.json';
 import { deckDays as newYearDeckDays, seasonOf } from '../../lib/new-year';
@@ -54,6 +55,8 @@ function newYearPost() {
 /** `first`: the town's own links ahead of the shared list (CHRISTMAS_US_TOWNS relatedFirst). */
 const related = (townId: string, first: { label: string; href: string }[]) => [
   ...first,
+  // Seasonal errand pages (owner 13 Dec 2026, Broomfield's Christmas tree recycling): our page is the link, the city's stays its source.
+  ...seasonalErrandsFor(townId).map((e) => ({ label: e.label, href: e.href })),
   { label: 'Forecast and weather alerts', href: '/weather/' },
   ...roadIncidentsLink(townId),
   { label: 'All upcoming events', href: '/events/' },

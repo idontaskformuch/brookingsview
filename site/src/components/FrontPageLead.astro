@@ -20,7 +20,7 @@ interface Props {
 }
 const { page, cityImage, thumbs } = Astro.props;
 const KICKER: Record<FrontPageType, string> = {
-  alert: 'Alert', holiday: 'Holiday', weekend: 'This weekend', game_day: 'Game day', big_event: 'Coming up', meeting: 'Meeting', tonight: 'Tonight', guide: 'Guide',
+  alert: 'Alert', seasonal: 'Seasonal', holiday: 'Holiday', weekend: 'This weekend', game_day: 'Game day', big_event: 'Coming up', meeting: 'Meeting', tonight: 'Tonight', guide: 'Guide',
 };
 const kicker = (it: FrontPageItem) => it.kicker ?? KICKER[it.type];
 const slot = cityImage ? cityImageSlot(page) : null;
