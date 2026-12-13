@@ -21,6 +21,10 @@ on:
       - '!LICENSE'
       - '!.claude/**'
       - '!qa/**'
+      # never read by the build or the deploy job (evidence: tests/test_deploy_paths.py, owner 13 Dec): the cron Worker deploys
+      # separately; sports/ is not imported by any deploy step
+      - '!cron-dispatcher/**'
+      - '!sports/**'
       # another workflow's file is not part of this deploy; this one is
       - '!.github/**'
       - '.github/workflows/glasgow-deploy.yml'

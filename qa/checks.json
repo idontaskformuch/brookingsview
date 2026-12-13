@@ -985,8 +985,8 @@
     },
     "ci.push-deploy-paths": {
       "severity": "hard",
-      "born_from": "A6 step 2b 2026-12-13: listing the push-deploy paths rules showed the four deploy workflows' allow-lists left out scrapers/**, the other towns' configs/*.json (site/src/lib/about-sources.ts imports all four), config/countries/** and requirements.txt, so a push like b869afd6 (scrapers) or 0f31756a (configs/moreno_valley_ca.json) deployed nothing until the next scrape. Owner 13 Dec: skip only tests, docs, .claude, qa; config, site/ and scrapers/ always deploy. Fixture: tests/test_deploy_paths.py (real commits; 23 cases fail on the old lists).",
-      "what": "a push that changes site code, a scraper or a config file does not trigger the push deploy of every town it reaches, or a tests/docs/.claude/qa-only push does (pytest tests/test_deploy_paths.py)"
+      "born_from": "A6 step 2b 2026-12-13: listing the push-deploy paths rules showed the four deploy workflows' allow-lists left out scrapers/**, the other towns' configs/*.json (site/src/lib/about-sources.ts imports all four), config/countries/** and requirements.txt, so a push like b869afd6 (scrapers) or 0f31756a (configs/moreno_valley_ca.json) deployed nothing until the next scrape. Owner 13 Dec: skip only tests, docs, .claude, qa; config, site/ and scrapers/ always deploy. Fixture: tests/test_deploy_paths.py (real commits; 23 cases fail on the old lists). Owner 13 Dec (addition): folders never read by the build or the deploy job are skipped too: cron-dispatcher/ and sports/ (test_deploy_job_reads_below recomputes the deploy job's import closure and build-check reads); db/ (imported by verify_run_report and check_deployed_content) and ai_pipeline/ (scanned by verify_no_schedule_time.mjs) keep deploying.",
+      "what": "a push that changes site code, a scraper or a config file does not trigger the push deploy of every town it reaches, or a tests/docs/.claude/qa/sports/cron-dispatcher-only push does (pytest tests/test_deploy_paths.py)"
     },
     "ci.indexnow-off-critical-path": {
       "severity": "soft",
