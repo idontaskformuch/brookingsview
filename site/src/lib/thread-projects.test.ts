@@ -4,7 +4,7 @@
 // to meeting 2192): the ONE changed field is that row's meeting_id, 2192 -> 13784, which makes Aquabella first-linked (25 < 46).
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { MAX_THREAD_PROJECTS, threadBanner } from './thread-projects';
+import { MAX_THREAD_PROJECTS, shortProjectName, threadBanner } from './thread-projects';
 
 const EDGEMONT = { slug: 'edgemont-commerce-center', title: 'Edgemont Commerce Center — Change of Zone & Light Industrial Plot Plan' };
 const CACTUS = { slug: 'cactus-indian-convenience-store-fueling-car-wash', title: 'Convenience Store, Fueling Station & Car Wash — Cactus Ave & Indian St' };
@@ -19,7 +19,7 @@ describe('threadBanner', () => {
   it('one project: the singular lead, as before', () => {
     expect(threadBanner([EDGEMONT])).toEqual({
       lead: 'Part of an ongoing story:',
-      projects: [{ ...EDGEMONT, href: '/city-hall/projects/edgemont-commerce-center/' }],
+      projects: [{ ...EDGEMONT, href: '/city-hall/projects/edgemont-commerce-center/', label: EDGEMONT.title }],
     });
   });
 
@@ -31,6 +31,28 @@ describe('threadBanner', () => {
       '/city-hall/projects/cactus-indian-convenience-store-fueling-car-wash/',
       '/city-hall/projects/brodiaea-residential-development/',
     ]);
+  });
+
+  it('two or more projects: each link shows the short name, the full title stays on the project (title attribute)', () => {
+    // Owner 13 Dec 2026: the three full titles on meeting 13784 wrapped to six lines at 390 px.
+    const b = threadBanner([EDGEMONT, CACTUS, BRODIAEA])!;
+    expect(b.projects.map((p) => p.label)).toEqual([
+      'Edgemont Commerce Center',
+      'Convenience Store, Fueling Station & Car Wash',
+      'Brodiaea Residential Development',
+    ]);
+    expect(b.projects.map((p) => p.title)).toEqual([EDGEMONT.title, CACTUS.title, BRODIAEA.title]);
+  });
+
+  it('shortProjectName: the part before " — "; a title without one is kept whole', () => {
+    expect(shortProjectName(AQUABELLA.title)).toBe('Aquabella Specific Plan');
+    // Edgemont's real title with the one changed field: no " — " part.
+    expect(shortProjectName('Edgemont Commerce Center')).toBe('Edgemont Commerce Center');
+  });
+
+  it('the meeting page renders label as link text and the full title as the title attribute', () => {
+    const page = readFileSync(new URL('../pages/s/[slug].astro', import.meta.url), 'utf8');
+    expect(page).toContain('title={p.label !== p.title ? p.title : undefined}>{p.label}</a>');
   });
 
   it('at most three: the latest-linked project is left out', () => {

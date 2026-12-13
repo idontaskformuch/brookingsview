@@ -9,7 +9,15 @@ export interface ThreadProject { slug: string; title: string }
 
 export interface ThreadBanner {
   lead: string;
-  projects: (ThreadProject & { href: string })[];
+  /** `label` is the link text; `title` (the full project title) goes on the link's title attribute when they differ. */
+  projects: (ThreadProject & { href: string; label: string })[];
+}
+
+/** The part of a project title before " — " (owner 13 Dec 2026: three full titles wrapped to six lines at 390 px on
+ *  meeting 13784). A title without " — " is its own short name. */
+export function shortProjectName(title: string): string {
+  const i = title.indexOf(' — ');
+  return i > 0 ? title.slice(0, i) : title;
 }
 
 /** Null when the meeting is on no project. `projects` must already be in first-linked order. */
@@ -18,6 +26,11 @@ export function threadBanner(projects: readonly ThreadProject[]): ThreadBanner |
   if (shown.length === 0) return null;
   return {
     lead: shown.length === 1 ? 'Part of an ongoing story:' : 'Part of ongoing stories:',
-    projects: shown.map((p) => ({ ...p, href: `/city-hall/projects/${p.slug}/` })),
+    // One project keeps its full title; two or more show short names, full title in the title attribute.
+    projects: shown.map((p) => ({
+      ...p,
+      href: `/city-hall/projects/${p.slug}/`,
+      label: shown.length === 1 ? p.title : shortProjectName(p.title),
+    })),
   };
 }

@@ -483,7 +483,7 @@ const metaDescriptionText = displayBody.trim() || factsDescription(story, {
 
     {threadProjects && (
       <p class="thread-banner">
-        {threadProjects.lead} {threadProjects.projects.map((p, i) => <>{i > 0 && ' · '}<a href={p.href}>{p.title}</a></>)}
+        {threadProjects.lead} {threadProjects.projects.map((p, i) => <>{i > 0 && ' · '}<a href={p.href} title={p.label !== p.title ? p.title : undefined}>{p.label}</a></>)}
       </p>
     )}
 
