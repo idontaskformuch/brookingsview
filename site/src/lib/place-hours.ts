@@ -34,6 +34,7 @@ import type { PlaceHoursRow, PlaceHoursException } from './db';
 import { calendarDateParts } from './calendar-date';
 import { formatClock, isRoundTheClock } from './facility-hours';
 import { sunriseHHMM } from './sun';
+import { isUnverifiedHoliday } from './holiday-guard';
 
 /** Where the town is, for an opening time of "sunrise" (order D 3): the window opens at that day's computed sunrise. */
 export interface SunContext { lat: number; lon: number; timezone: string }
@@ -140,8 +141,10 @@ function resolveOpens(opens: string, isoDate: string, sun: SunContext | null): s
 /** One calendar date's hours for /today/ (Broomfield AdSense plan F3, 2026-11-12): the windows, 'closed' when a sourced row or exception
  *  says closed that day, or null when nothing is known for that weekday (never shown as closed). */
 export function hoursOnDate(
-  isoDate: string, weekday: number, hours: PlaceHoursRow[], exceptions: PlaceHoursException[],
+  isoDate: string, weekday: number, hours: PlaceHoursRow[], exceptions: PlaceHoursException[], guard: readonly string[] = [],
 ): { opens: string; closes: string }[] | 'closed' | null {
+  // A public holiday or the day before it without an exception row: the weekly hours say nothing about it (lib/holiday-guard.ts).
+  if (isUnverifiedHoliday(isoDate, guard, (iso) => exceptions.some((e) => sameCalendarDate(e.date, iso)))) return null;
   const windows = windowsForDate(isoDate, weekday, hours, exceptions);
   if (windows.length > 0) return windows;
   const known = exceptions.some((e) => sameCalendarDate(e.date, isoDate)) || hours.some((h) => h.day_of_week === weekday
@@ -168,18 +171,23 @@ export function hoursOnDate(
  *  reader when it actually reopens. */
 export function computePlaceOpenStatus(
   hours: PlaceHoursRow[], exceptions: PlaceHoursException[], now: Date, timezone: string, gb = false,
-  coords: { lat: number; lon: number } | null = null,
+  coords: { lat: number; lon: number } | null = null, guard: readonly string[] = [],
 ): PlaceOpenStatus {
   const sun: SunContext | null = coords ? { ...coords, timezone } : null;
   if (hours.length === 0) return { known: false };
 
+  // Holiday safeguard (owner 13 Dec 2026, lib/holiday-guard.ts): on a public holiday and the day before it, only an exception row
+  // speaks for the day. Without one there is no badge, and the weekly hours never carry into such a day.
+  const unverified = (iso: string) => isUnverifiedHoliday(iso, guard, (d) => exceptions.some((e) => sameCalendarDate(e.date, d)));
   const { weekday, isoDate, minutesOfDay } = localParts(now, timezone);
+  if (unverified(isoDate)) return { known: false };
   const todayWindows = windowsForDate(isoDate, weekday, hours, exceptions, sun);
 
   // Yesterday's window that runs past midnight is still open in the small hours.
   const yesterday = localParts(new Date(now.getTime() - 86_400_000), timezone);
   for (const w of windowsForDate(yesterday.isoDate, yesterday.weekday, hours, exceptions, sun)) {
     if (endsNextDay(w) && minutesOfDay < toMinutes(w.closes)) {
+      if (unverified(yesterday.isoDate)) return { known: false };
       return { known: true, isOpen: true, closesAt: formatClock(w.closes, gb) };
     }
   }
@@ -192,6 +200,8 @@ export function computePlaceOpenStatus(
   for (let offset = 0; offset < 7; offset++) {
     const future = new Date(now.getTime() + offset * 86_400_000);
     const futureParts = localParts(future, timezone);
+    // An unverified holiday ahead: closed now, but no next opening is claimed (it could be that very day, or not).
+    if (offset > 0 && unverified(futureParts.isoDate)) return { known: true, isOpen: false, opensAt: null, opensLabel: null };
     const windows = offset === 0 ? todayWindows : windowsForDate(futureParts.isoDate, futureParts.weekday, hours, exceptions, sun);
     for (const w of windows) {
       if (offset === 0 && toMinutes(w.opens) <= minutesOfDay) continue; // today's window already passed

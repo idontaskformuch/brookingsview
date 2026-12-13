@@ -69,14 +69,16 @@ export interface TodayHoursPlace {
 
 /** Today's hours for places with structured hours checked within `staleDays`: "9:00 AM–9:00 PM", "Open 24 hours" or "Closed today".
  *  A weekday nobody recorded is left out (unknown is not closed). Nothing on a public holiday: regular hours are not holiday hours. */
-export function hoursToday(places: TodayHoursPlace[], now: Date, timezone: string, staleDays: number, holiday: boolean, gb = false): { slug: string; name: string; text: string }[] {
+export function hoursToday(
+  places: TodayHoursPlace[], now: Date, timezone: string, staleDays: number, holiday: boolean, gb = false, guard: readonly string[] = [],
+): { slug: string; name: string; text: string }[] {
   if (holiday) return [];
   const { iso } = todayDate(now, timezone);
   const weekday = new Date(`${iso}T12:00:00Z`).getUTCDay();
   const out: { slug: string; name: string; text: string }[] = [];
   for (const p of places) {
     if (p.hours.length === 0 || isPastStalenessThreshold(p.verified_date, staleDays, now)) continue;
-    const day = hoursOnDate(iso, weekday, p.hours, p.exceptions);
+    const day = hoursOnDate(iso, weekday, p.hours, p.exceptions, guard); // day before a holiday: exception rows only (holiday-guard.ts)
     if (day === null) continue;
     const text = day === 'closed'
       ? 'Closed today'

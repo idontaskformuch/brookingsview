@@ -51,6 +51,8 @@ import { linkTarget } from '../../lib/ai-text';
 import { THIN_FACILITY_MIN_OWN_WORDS } from '../../lib/noindex';
 import { otherTownOf } from '../../lib/place-locality';
 import { buildNow } from '../../lib/build-clock.mjs';
+import { holidayGuardDates } from '../../lib/public-holidays';
+import { todayIn } from '../../lib/city-answers';
 
 export async function getStaticPaths() {
   if (!isSectionBuilt('facilities', siteConfig)) return []; // no detail pages under a section the town does not build (lib/sections.ts)
@@ -475,6 +477,8 @@ const breadcrumbTrail: BreadcrumbEntry[] = buildClusterBreadcrumbTrail('faciliti
   {hours.length > 0 && (
     <script type="application/json" id="open-status-data" is:inline set:html={JSON.stringify({
       hours: pillHours, exceptions, timezone: siteConfig.timezone, gb: siteConfig.country === 'gb', sun: siteConfig.townCenter,
+      // Public holidays and the day before each: no badge without an exception row (lib/holiday-guard.ts, owner 13 Dec 2026).
+      guard: holidayGuardDates(siteConfig.townId, siteConfig.country, siteConfig.nation, todayIn(siteConfig.timezone)),
     })} />
   )}
   <script>
@@ -489,9 +493,9 @@ const breadcrumbTrail: BreadcrumbEntry[] = buildClusterBreadcrumbTrail('faciliti
     const badge = document.querySelector<HTMLElement>('[data-open-status-badge]');
     if (dataEl && badge) {
       const payload = JSON.parse(dataEl.textContent || '{}') as {
-        hours: PlaceHoursRow[]; exceptions: PlaceHoursException[]; timezone: string; gb?: boolean; sun?: { lat: number; lon: number };
+        hours: PlaceHoursRow[]; exceptions: PlaceHoursException[]; timezone: string; gb?: boolean; sun?: { lat: number; lon: number }; guard?: string[];
       };
-      const status = computePlaceOpenStatus(payload.hours, payload.exceptions, new Date(), payload.timezone, !!payload.gb, payload.sun ?? null);
+      const status = computePlaceOpenStatus(payload.hours, payload.exceptions, new Date(), payload.timezone, !!payload.gb, payload.sun ?? null, payload.guard ?? []);
       if (status.known) {
         badge.hidden = false;
         badge.className = `open-status ${status.isOpen ? 'open-status--open' : 'open-status--closed'}`;

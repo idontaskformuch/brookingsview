@@ -16,7 +16,7 @@ import usFederal from '../config/holiday-pages/us/federal-holidays.json';
 import { SCOTLAND_BANK_HOLIDAYS, BANK_HOLIDAYS_SOURCE, BANK_HOLIDAYS_CHECKED } from '../config/holiday-pages/gb/bank-holidays';
 import { holidayEffectRules } from '../config/public-holidays/effects';
 import type { HolidayPageEntry } from '../config/holiday-pages/registry';
-import type { PublicHolidayProfile } from './country-profile';
+import { publicHolidayProfile, type CountryId, type PublicHolidayProfile } from './country-profile';
 import { listWords, type ConfirmedFact, type Source } from './holiday-page';
 import { countHeld, holidayOverviewLine } from './holiday-view';
 import { formatDayLong, occurrenceDay, pageWindow } from './holiday-calendar';
@@ -24,6 +24,7 @@ import type { SchoolHolidaysData } from './school-holidays';
 import type { SchoolCalendarData } from './school-calendar';
 import { closedNamesOnDay, NEW_YEAR_DAYS, seasonOf } from './new-year';
 import { DAY_MS as DAY } from './units';
+import { guardDatesFrom } from './holiday-guard';
 
 const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WEEKDAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -47,6 +48,22 @@ export const DATASETS: Record<string, HolidayDataset> = {
 
 export const dayOf = (iso: string): number => Date.parse(`${iso}T00:00:00Z`);
 const isoOf = (day: number): string => new Date(day).toISOString().slice(0, 10);
+
+/** The dates on which no open/closed status may come from weekly hours (lib/holiday-guard.ts, owner 13 Dec 2026): every public
+ *  holiday /holidays/ lists for the town (its official dataset plus its local rules) from the build year to the next, and the day
+ *  before each. A town whose country has no dataset gets []. */
+export function holidayGuardDates(townId: string, country: CountryId | undefined, nation: string | undefined, todayIso: string): string[] {
+  const profile = publicHolidayProfile(country, nation);
+  const dataset = profile ? DATASETS[profile.dataset] ?? null : null;
+  if (!dataset) return [];
+  const [y1, y2] = yearsShown(todayIso);
+  const years = [y1 - 1, y1, y2]; // the year before too, so Jan 1 guards Dec 31 when the build runs on Jan 1
+  const inYears = (iso: string) => years.includes(Number(iso.slice(0, 4)));
+  const days = dataset.rows.map((r) => r.date).filter(inYears);
+  const local = localHolidaysFor(townId);
+  if (local) for (const y of years) for (const rule of local.rules) days.push(localRuleDate(rule, y));
+  return guardDatesFrom(days).filter((d) => d >= isoOf(dayOf(todayIso) - 2 * DAY));
+}
 
 /** The two calendar years the page covers: the town's current year and the next (the title's {y1} and {y2}). */
 export function yearsShown(todayIso: string): [number, number] {

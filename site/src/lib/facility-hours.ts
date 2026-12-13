@@ -14,6 +14,7 @@
  */
 import type { StructuredHours } from './db';
 import { isSeasonal, weekOn, type StoredHours } from './hours-spec';
+import { isUnverifiedHoliday } from './holiday-guard';
 
 export type OpenStatus =
   | { known: false }
@@ -62,11 +63,16 @@ function toMinutes(hhmm: string): number {
   return h * 60 + m;
 }
 
-export function computeOpenStatus(stored: StoredHours | null, now: Date, timezone: string, gb = false): OpenStatus {
+export function computeOpenStatus(stored: StoredHours | null, now: Date, timezone: string, gb = false, guard: readonly string[] = []): OpenStatus {
   // A seasonal row reads the week in force on the town's date (lib/hours-spec.ts); a date no season covers is unknown.
-  const isoDate = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+  const dateOf = (t: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(t);
+  const isoDate = dateOf(now);
   const hours = isSeasonal(stored) ? weekOn(stored, isoDate) : stored;
   if (!hours) return { known: false };
+  // Holiday safeguard (owner 13 Dec 2026, lib/holiday-guard.ts): this schema has no exception rows, so on a public holiday, the day
+  // before it, or when the next opening or an overnight window would touch one, nothing is said.
+  const unverified = (t: Date) => isUnverifiedHoliday(dateOf(t), guard, () => false);
+  if (unverified(now)) return { known: false };
 
   const { weekday, minutesOfDay } = localParts(now, timezone);
   const todayWindow = hours[DAY_KEYS[weekday]];
@@ -75,6 +81,7 @@ export function computeOpenStatus(stored: StoredHours | null, now: Date, timezon
 
   const yesterdayWindow = hours[DAY_KEYS[(weekday + 6) % 7]];
   if (yesterdayWindow && endsNextDay(...yesterdayWindow) && minutesOfDay < toMinutes(yesterdayWindow[1])) {
+    if (unverified(new Date(now.getTime() - 86_400_000))) return { known: false };
     return { known: true, isOpen: true, closesAt: formatClock(yesterdayWindow[1], gb) };
   }
   if (todayWindow) {
@@ -90,6 +97,7 @@ export function computeOpenStatus(stored: StoredHours | null, now: Date, timezon
   // facility open exactly one day a week is still found).
   for (let offset = 0; offset < 7; offset++) {
     const dayIndex = (weekday + offset) % 7;
+    if (offset > 0 && unverified(new Date(now.getTime() + offset * 86_400_000))) return { known: false };
     const window = hours[DAY_KEYS[dayIndex]];
     if (!window) continue;
     const [open] = window;

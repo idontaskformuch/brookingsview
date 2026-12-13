@@ -19,8 +19,8 @@ export type RowState = { state: 'open' | 'opens' | 'closed'; text: string } | nu
 /** The status said under a place's name; null when the rows do not tell (nothing is shown). Closed says the next opening (owner
  *  3 Dec): "Closed · opens 1pm" later today, "Closed · opens Thu 9:30am" on another day, plain "Closed" when nothing opens within
  *  the week. The time is always "9:30am" / "12pm" (one clock in every town). */
-export function rowState(rows: PlaceHoursRow[], now: Date, tz: string, coords: { lat: number; lon: number } | null): RowState {
-  const s = computePlaceOpenStatus(rows, [], now, tz, true, coords);
+export function rowState(rows: PlaceHoursRow[], now: Date, tz: string, coords: { lat: number; lon: number } | null, guard: readonly string[] = []): RowState {
+  const s = computePlaceOpenStatus(rows, [], now, tz, true, coords, guard);
   if (!s.known) return null;
   if (s.isOpen) return { state: 'open', text: 'Open now' };
   if (!s.opensAt) return { state: 'closed', text: 'Closed' };
@@ -58,6 +58,10 @@ export function applyFacilitiesWeek(doc: Document, now: Date): void {
     let coords: { lat: number; lon: number } | null = null;
     try { coords = root.dataset.sun ? JSON.parse(root.dataset.sun) : null; } catch { coords = null; }
     const wd = String(townWeekday(now, tz));
+    let guard: string[] = [];
+    try { guard = root.dataset.guard ? JSON.parse(root.dataset.guard) : []; } catch { guard = []; }
+    // A public holiday or the day before it (lib/holiday-guard.ts): no row status and no "closed today" from the weekly hours.
+    const guarded = guard.includes(new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now));
     root.querySelectorAll<HTMLElement>('[data-dow]').forEach((el) => el.classList.toggle('is-today', el.dataset.dow === wd));
     root.querySelectorAll<HTMLElement>('[data-fwm-today]').forEach((el) => { el.hidden = el.closest<HTMLElement>('[data-dow]')?.dataset.dow !== wd; });
 
@@ -65,7 +69,7 @@ export function applyFacilitiesWeek(doc: Document, now: Date): void {
     root.querySelectorAll<HTMLElement>('[data-fwm-row]').forEach((tr) => {
       let rows: PlaceHoursRow[] = [];
       try { rows = JSON.parse(tr.dataset.hours || '[]'); } catch { rows = []; }
-      const st = rowState(rows, now, tz, coords);
+      const st = rowState(rows, now, tz, coords, guard);
       const slot = tr.querySelector<HTMLElement>('[data-fwm-status]');
       const pill = slot?.querySelector<HTMLElement>('.ui-pill');
       if (slot && pill) {
@@ -77,7 +81,7 @@ export function applyFacilitiesWeek(doc: Document, now: Date): void {
       }
       digest.push({
         label: tr.dataset.label ?? '', count: Number(tr.dataset.count) || 1,
-        open: st ? st.state === 'open' : null, closedToday: (tr.dataset.closedDays ?? '').split(',').includes(wd),
+        open: st ? st.state === 'open' : null, closedToday: !guarded && (tr.dataset.closedDays ?? '').split(',').includes(wd),
       });
     });
 

@@ -21,6 +21,7 @@ import {
   getUpcomingStories, getUpcomingArtsEvents, getFacilities, getOsmSnapshot, getAllPlaceHoursForTown, getUpcomingPlaceHoursExceptions, isPublicPlace,
 } from '../lib/db';
 import { todayDate, weatherToday, hoursToday, todayIndexVerdict, writeTodayVerdict } from '../lib/today-page';
+import { holidayGuardDates } from '../lib/public-holidays';
 import { loadUpcomingMeetings } from '../lib/meetings-data';
 import { meetingTitle } from '../lib/meetings-view';
 import { bucketOf } from '../lib/local-day';
@@ -114,7 +115,8 @@ if (todayCfg) {
   const places = await Promise.all(withHours.map(async (f) => ({
     slug: f.slug, name: f.name, verified_date: f.verified_date, hours: rows.filter((r) => r.place_id === f.id), exceptions: await getUpcomingPlaceHoursExceptions(f.id),
   })));
-  hoursLines = hoursToday(places, now, siteConfig.timezone, (siteConfig.placeStaleness ?? { hoursDays: 45 }).hoursDays, osmOpts.holiday, gb);
+  hoursLines = hoursToday(places, now, siteConfig.timezone, (siteConfig.placeStaleness ?? { hoursDays: 45 }).hoursDays, osmOpts.holiday, gb,
+    holidayGuardDates(siteConfig.townId, siteConfig.country, siteConfig.nation, dateLine!.iso));
 }
 const inTodayOrTonight = (start: string | null | undefined, end: string | null | undefined) => {
   const b = start ? bucketOf({ start, end: end ?? null }, now, siteConfig.timezone) : null;

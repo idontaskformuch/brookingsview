@@ -63,6 +63,8 @@ import { neighborhoodsFor } from '../lib/neighborhoods';
 import type { Story, TrafficIncident, Facility } from '../lib/db';
 import type { StoredHours } from '../lib/hours-spec';
 import type { TodayShow } from '../lib/today-shows';
+import { holidayGuardDates } from '../lib/public-holidays';
+import { todayIn } from '../lib/city-answers';
 import { mayClaimNoClosure, type ClosureWatchStatus } from '../lib/closure-watch';
 import { schoolClosuresLink } from '../lib/school-holidays';
 import { ownPageHref } from '../lib/ai-text';
@@ -390,6 +392,8 @@ const activeClosureClass = showClosureLine && closureState ? `today-block__closu
   {cityHallKnown && cityHallFacility && (
     <script type="application/json" id="today-cityhall-data" is:inline set:html={JSON.stringify({
       hours: cityHallFacility.hours_structured, timezone, gb: siteConfig.country === 'gb',
+      // Public holidays and the day before each: no City Hall line (lib/holiday-guard.ts, owner 13 Dec 2026).
+      guard: holidayGuardDates(siteConfig.townId, siteConfig.country, siteConfig.nation, todayIn(timezone)),
     })} />
   )}
 </section>
@@ -405,8 +409,8 @@ const activeClosureClass = showClosureLine && closureState ? `today-block__closu
     const row = document.getElementById('today-cityhall');
     const text = row?.querySelector<HTMLElement>('[data-open-status-text]');
     if (dataEl && row && text) {
-      const payload = JSON.parse(dataEl.textContent || '{}') as { hours: StoredHours | null; timezone: string; gb?: boolean };
-      const status = computeOpenStatus(payload.hours, new Date(), payload.timezone, !!payload.gb);
+      const payload = JSON.parse(dataEl.textContent || '{}') as { hours: StoredHours | null; timezone: string; gb?: boolean; guard?: string[] };
+      const status = computeOpenStatus(payload.hours, new Date(), payload.timezone, !!payload.gb, payload.guard ?? []);
       if (status.known) {
         row.hidden = false;
         row.classList.toggle('today-block__cityhall--open', status.isOpen);

@@ -36,6 +36,8 @@ import { todayDate } from '../../lib/today-page';
 import ClusterNav from '../../components/ClusterNav.astro';
 import { otherTownOf } from '../../lib/place-locality';
 import { buildNow } from '../../lib/build-clock.mjs';
+import { holidayGuardDates } from '../../lib/public-holidays';
+import { todayIn } from '../../lib/city-answers';
 
 const pageMeta = resolvePageMeta('facilities', siteConfig);
 const clusterNavItems = resolveHubNavItems('facilities', siteConfig);
@@ -128,6 +130,8 @@ const breadcrumbTrail: BreadcrumbEntry[] = [
 ];
 // Open/closed, today's column and the digest: computed in the browser only (standards.md, time-dependent words;
 // lib/client/facilities-week.ts). Everything it fills stays hidden until the script runs.
+// Public holidays and the day before each: the matrix says nothing about them (lib/holiday-guard.ts, owner 13 Dec 2026).
+const holidayGuardJson = JSON.stringify(holidayGuardDates(siteConfig.townId, siteConfig.country, siteConfig.nation, todayIn(siteConfig.timezone)));
 ---
 <BaseLayout title={pageMeta.title} ogSlug="section-facilities"
   description={metaDescription('facilities', siteConfig)}>
@@ -145,7 +149,7 @@ const breadcrumbTrail: BreadcrumbEntry[] = [
         {g.matrixRows.length > 0 && <p class="fac-digest" data-fwm-digest hidden></p>}
         {g.matrixRows.length > 0 && (
           <WeekMatrix rows={g.matrixRows} id={`week-${cat}`} label={groupLabel(cat)} tz={siteConfig.timezone}
-            sun={JSON.stringify(siteConfig.townCenter)} />
+            sun={JSON.stringify(siteConfig.townCenter)} guard={holidayGuardJson} />
         )}
         {g.blocks.map((b) => (
           <Fragment>
