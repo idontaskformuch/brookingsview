@@ -2532,7 +2532,7 @@ export interface PlaceHoursRow {
 export async function getAllPlaceHoursForTown(): Promise<(PlaceHoursRow & { place_id: number })[]> {
   // Rows no source confirms are never read (config/hours-scope.ts UNCONFIRMED_HOURS): no weekly line, no pill.
   return (await sql`
-    SELECT ph.place_id, ph.day_of_week, ph.opens, ph.closes, ph.valid_from, ph.valid_to
+    SELECT ph.place_id, ph.day_of_week, ph.opens, ph.closes, ph.valid_from::text, ph.valid_to::text
       FROM place_hours ph
       JOIN places p ON p.id = ph.place_id
      WHERE p.town_id = ${TOWN_ID}
@@ -2549,7 +2549,7 @@ export async function getPlaceHours(placeId: number): Promise<PlaceHoursRow[]> {
 /** One read per build (A6 1b): every place's weekly hours, by day; two windows on one day in id order. */
 const hoursByPlace = perBuild(async () => {
   const rows = (await sql`
-    SELECT ph.place_id, ph.day_of_week, ph.opens, ph.closes, ph.valid_from, ph.valid_to
+    SELECT ph.place_id, ph.day_of_week, ph.opens, ph.closes, ph.valid_from::text, ph.valid_to::text
       FROM place_hours ph
       JOIN places p ON p.id = ph.place_id
      WHERE NOT (p.slug = ANY(${[...unconfirmedHoursSlugs(TOWN_ID), ...hoursLinkOnlySlugs(TOWN_ID)]}::text[]))
@@ -2579,10 +2579,13 @@ export async function getUpcomingPlaceHoursExceptions(placeId: number): Promise<
   return structuredClone((await exceptionsByPlace()).get(Number(placeId)) ?? []);
 }
 
-/** One read per build (A6 1b): every place's exceptions in the next 60 days, by date (one row per place and date). */
+/** One read per build (A6 1b): every place's exceptions in the next 60 days, by date (one row per place and date).
+ *  `date::text` (and valid_from/valid_to::text above): the driver hands a DATE over as a Date at the BUILD machine's local midnight, and
+ *  the facility page's badge payload JSON-serializes it to UTC, so a build east of UTC moved every exception one day earlier in the
+ *  browser (found 13 Dec 2026: Paul Derda's Dec 26 row read as Dec 25, "Open now" on Christmas). A plain "YYYY-MM-DD" cannot shift. */
 const exceptionsByPlace = perBuild(async () => {
   const rows = (await sql`
-    SELECT place_id, date, opens, closes, reason, source_url, last_verified_at
+    SELECT place_id, date::text, opens, closes, reason, source_url, last_verified_at
       FROM place_hours_exceptions
      WHERE date >= COALESCE(${pinnedNowIso()}::timestamptz::date, CURRENT_DATE) AND date <= COALESCE(${pinnedNowIso()}::timestamptz::date, CURRENT_DATE) + INTERVAL '60 days'
      ORDER BY place_id, date
