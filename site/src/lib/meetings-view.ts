@@ -26,6 +26,8 @@ export interface MeetingRow {
   story_slug?: string | null;
   /** when the scraper first stored the row (ISO); the RSS feed's "new" */
   created_at?: string | Date | null;
+  /** meetings.authority_id (migration 081); NULL = town-wide. Area hubs pick an area's meetings by it (lib/areas.ts). */
+  authority_id?: string | null;
 }
 
 export type Tone = 'council' | 'planning' | 'utilities' | 'school' | 'other';

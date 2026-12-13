@@ -275,6 +275,8 @@ interface StaticGateRedirect { to: string; status: 301 | 302; }
  *  this, so nothing existed yet to share). */
 const STATIC_GATE_REDIRECTS: Record<string, Record<string, StaticGateRedirect>> = {
   brookings_sd: {
+    // Area hubs (A7a, 2026-12-13): /area/ only where siteConfig.areas is set (Glasgow); area/index.astro redirects.
+    '/area/': { to: '/', status: 302 },
     '/sports/': { to: '/', status: 302 },
     '/burro-bonanza/': { to: '/', status: 302 },
     '/workplace-watch/': { to: '/', status: 302 },
@@ -287,6 +289,8 @@ const STATIC_GATE_REDIRECTS: Record<string, Record<string, StaticGateRedirect>> 
     '/projects/': { to: '/', status: 302 },
   },
   moreno_valley_ca: {
+    // Area hubs (A7a, 2026-12-13): /area/ only where siteConfig.areas is set (Glasgow); area/index.astro redirects.
+    '/area/': { to: '/', status: 302 },
     '/jackrabbits/': { to: '/', status: 302 },
     '/university/': { to: '/', status: 302 },
     '/play/': { to: '/', status: 302 },
@@ -306,6 +310,8 @@ const STATIC_GATE_REDIRECTS: Record<string, Record<string, StaticGateRedirect>> 
     '/projects/': { to: '/', status: 302 },
   },
   broomfield_co: {
+    // Area hubs (A7a, 2026-12-13): /area/ only where siteConfig.areas is set (Glasgow); area/index.astro redirects.
+    '/area/': { to: '/', status: 302 },
     '/jackrabbits/': { to: '/', status: 302 },
     '/sports/': { to: '/', status: 302 },
     '/university/': { to: '/', status: 302 },

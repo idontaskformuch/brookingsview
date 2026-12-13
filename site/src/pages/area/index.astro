@@ -1,0 +1,48 @@
+---
+/** /area/ (multi-authority A7a, owner 13 Dec 2026): the site's areas A-Z, each with its council's bin-day finder (a link only, never
+ *  fetched), and a link to its hub. Resident question: "Which council is mine, and where do I check my bin day?"
+ *  Built only on a site with SiteConfig.areas; elsewhere a redirect stub to the front page (as /facilities/ does), never in the
+ *  sitemap. Indexable only when at least one hub is (lib/areas.ts indexPageIndexable). No nav entry below 2 areas (lib/nav-sections.ts
+ *  areasInNav). The postcode lookup comes in A7b. */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import AboutThisPage from '../../components/ui/AboutThisPage.astro';
+import { siteConfig } from '../../lib/site-config';
+import { loadAreas } from '../../lib/areas-data';
+import { areasAZ, indexPageIndexable } from '../../lib/areas';
+import { buildBreadcrumbJsonLd, type BreadcrumbEntry } from '../../lib/article-jsonld';
+
+const data = await loadAreas();
+if (!data) return Astro.redirect('/', 302);
+const label = data.areas.label;
+const list = areasAZ(data.areas);
+const indexable = indexPageIndexable(data.hubs.map((h) => h.decision));
+const canonicalUrl = new URL('/area/', Astro.site ?? siteConfig.siteUrl).href;
+const trail: BreadcrumbEntry[] = [{ label: 'Home', href: '/' }, { label, href: canonicalUrl }];
+const h1 = list.length === 1 ? `Your council in ${siteConfig.cityName}` : `${label} in ${siteConfig.cityName}`;
+---
+<BaseLayout title={h1} description={`${list.map((a) => a.name).join(', ')}: who runs each area, council meetings and where to check your bin day.`} noindex={!indexable}>
+  <Breadcrumbs trail={trail} />
+  <header class="lede"><h1>{h1}</h1></header>
+  <ul class="area-az">
+    {list.map((a) => (
+      <li class="area-az__row">
+        <a class="area-az__name" href={`/area/${a.slug}/`}>{a.name}</a>
+        <span class="area-az__meta">{a.council}</span>
+        {a.binFinder && <a class="area-az__bins" href={a.binFinder.url} rel="noopener">Bin day</a>}
+      </li>
+    ))}
+  </ul>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(buildBreadcrumbJsonLd(trail, canonicalUrl))} />
+  <AboutThisPage slot="about">
+    <p>Each area is run by its own council. The bin-day links go to each council's own page, which we do not copy.</p>
+  </AboutThisPage>
+</BaseLayout>
+
+<style>
+.area-az { list-style: none; margin: 0; padding: 0; }
+.area-az__row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; padding: 0.7rem 0; border-bottom: 1px solid var(--rule); }
+.area-az__name { font-weight: 600; }
+.area-az__meta { color: var(--ink-soft); font-family: var(--font-ui); font-size: max(13px, 0.875rem); }
+.area-az__bins { margin-left: auto; font-family: var(--font-ui); font-size: max(13px, 0.875rem); }
+</style>

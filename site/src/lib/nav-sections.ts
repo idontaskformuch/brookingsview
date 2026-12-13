@@ -16,7 +16,7 @@ import { isVoteOver, todayIn } from './election';
 import { isSectionBuilt } from './sections';
 import { hasTownPage, type TownPageId } from './town-pages';
 
-export type NavGate = Pick<SiteConfig, 'townId' | 'townPages' | 'hasWhatsOn' | 'hasClosureWatch' | 'hasNewInTown' | 'hasWorkplaceWatch' | 'disabledSections' | 'quietSections' | 'navLabels' | 'eveningLayer' | 'safetyNotices' | 'trafficSource' | 'help'>
+export type NavGate = Pick<SiteConfig, 'townId' | 'townPages' | 'hasWhatsOn' | 'hasClosureWatch' | 'hasNewInTown' | 'hasWorkplaceWatch' | 'disabledSections' | 'quietSections' | 'navLabels' | 'eveningLayer' | 'safetyNotices' | 'trafficSource' | 'help' | 'areas'>
   & Partial<Pick<SiteConfig, 'timezone'>> & {
     /** YYYY-MM-DD; tests pin it, the build uses the town's today. */ today?: string;
     /** /gigs/ is built in this build (lib/gigs.ts: GIGS_TOWNS and at least GIGS_MIN gigs); BaseLayout passes it from lib/evening-load.ts. */
@@ -28,6 +28,9 @@ export type NavGate = Pick<SiteConfig, 'townId' | 'townPages' | 'hasWhatsOn' | '
 const DATA_GATED = new Set(['gigs']);
 
 /** Election 2026 (/vote) is in the nav until Election Day is over in the town (owner B4, 2026-11-11). */
+/** Area hubs (A7a): in the nav only on a site with 2+ areas; a single-area site's one hub has no nav entry. */
+export const areasInNav = (c: Pick<NavGate, 'areas'>): boolean => (c.areas?.list.length ?? 0) > 1;
+
 export function voteInNav(c: NavGate): boolean {
   const election = ELECTION_BY_TOWN[c.townId];
   return !!election?.enabled && !isVoteOver(c.today ?? todayIn(c.timezone ?? 'UTC'), election.election_date);
@@ -68,6 +71,8 @@ export const SECTIONS: NavSection[] = [
   // /help/ (spec help-resources Phase 3): the All sheet only, never a tab; same flag as the page (siteConfig.help.enabled).
   { id: 'help', href: '/help/', label: 'Food & help', enabled: (c) => !!c.help?.enabled },
   { id: 'facilities', href: '/facilities/', label: 'Facilities', enabled: (c) => isSectionBuilt('facilities', c) },
+  // Area hubs (A7a, owner 13 Dec 2026): the All sheet only, never a tab, and only on a site with 2+ areas.
+  { id: 'areas', href: '/area/', label: 'Areas', enabled: areasInNav },
   { id: 'farm', href: '/farm-report/', label: 'Farm Report', footerLabel: 'Farm report', enabled: townPage('farm-report') },
   { id: 'month', href: '/month/', label: 'Month in review', enabled: townPage('month') },
   { id: 'sports', href: '/sports/', label: 'Sports', enabled: (c) => isSectionBuilt('sports', c) },

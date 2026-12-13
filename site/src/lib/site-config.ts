@@ -23,6 +23,34 @@ import { validatePlaceConfig, type CountryId, type NationId } from './country-pr
 import type { RestrictionSource } from './restrictions';
 import type { TownPageId } from './town-pages';
 import type { ImageCategory } from './images';
+import { GLASGOW_CITY_BINS, type BinFinder } from '../config/council-bins';
+
+/** One area of a multi-area site (A7): a council (UK) or a community area (Chicago). */
+export interface AreaRecord {
+  slug: string;
+  /** 'Glasgow City' */
+  name: string;
+  /** the body that runs it, as the lead names it: 'Glasgow City Council', 'the City of Chicago' */
+  council: string;
+  /** meetings.authority_id of the body that governs it ('gla_glasgow_city'); a single-area site's NULL rows belong to it too */
+  authorityId: string;
+  /** the council's GSS code (UK), matched against the postcode cache and postcodes.io's admin_district */
+  gss?: string;
+  /** link only, never fetched (D10) */
+  binFinder?: BinFinder;
+  /** ISO date the owner said yes to this authority's meetings source (D6). Absent = the hub is noindex. */
+  meetingsVerifiedOn?: string;
+}
+
+export interface AreasConfig {
+  /** nav entry and headings */
+  label: 'Areas' | 'Council' | 'Councils' | 'Neighborhoods' | 'Boroughs';
+  /** the visitor lookup on the hubs (A7b UK, A7c Chicago); null = none */
+  lookup: 'uk-postcode' | 'us-chicago' | null;
+  /** false = every hub is noindex for good (a single-area site: the hub repeats the front page and /city-hall/; decision 1). */
+  indexable: boolean;
+  list: AreaRecord[];
+}
 
 export interface SiteConfig {
   townId: string;
@@ -231,6 +259,9 @@ export interface SiteConfig {
    *  in the title and H1 ("Food banks" / "Food pantries"). `postcodeSearch` = the postcode box (postcodes.io, in the browser only,
    *  nothing stored). Only the Python side's min_entries (configs/shared/source_watch.json) is configured apart from this. */
   help?: { enabled: boolean; foodTerm: string; postcodeSearch: boolean };
+  /** Area hubs /area/<slug>/ (multi-authority A7, owner 13 Dec 2026; rules in lib/areas.ts, spec .claude/specs/multi-authority-a7-proposal.md).
+   *  One record per area. `inTown.authorities` must equal the list's GSS codes (site-config test). Absent = no /area/ pages. */
+  areas?: AreasConfig;
   /** Show the Met Office warning banner (fed by GET /api/weather-warnings, no rebuild). UK towns only. */
   hasMetOfficeWarnings?: boolean;
   /** Mirrors configs/<town_id>.json's features.housing_market.enabled. See
@@ -896,6 +927,11 @@ const CITIES: Record<string, SiteConfig> = {
   glasgow: {
     ...TOWN_REGISTRY.glasgow,
     inTown: { postalTowns: ['Glasgow'], authorities: ['S12000049'] },  // Glasgow City council area
+    // A7a (owner 13 Dec): one area, the same code path Manchester's ten will use. Noindex for good (indexable false, decision 1);
+    // meetingsVerifiedOn not set. CoInS meetings have authority_id NULL = this one area.
+    areas: { label: 'Council', lookup: 'uk-postcode', indexable: false, list: [
+      { slug: 'glasgow', name: 'Glasgow City', council: 'Glasgow City Council', authorityId: 'gla_glasgow_city', gss: 'S12000049', binFinder: GLASGOW_CITY_BINS },
+    ] },
     officialLinks: {
       links: [
         { label: 'Met Office weather warnings', url: 'https://weather.metoffice.gov.uk/warnings-and-advice/uk-warnings' },

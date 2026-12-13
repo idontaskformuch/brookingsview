@@ -1,0 +1,132 @@
+---
+/** Area hub /area/<slug>/ (multi-authority A7a, owner 13 Dec 2026; spec .claude/specs/multi-authority-a7-proposal.md section 2).
+ *
+ *  Resident question: "Who runs my area, when is my bin day, and what is coming up here?"
+ *  Order: H1 -> your bin day (the council's own finder, a link only) -> council meetings (next, then recent) -> events in the area ->
+ *  places in the area -> other areas (2+ only). Every block is left out when it has no rows (empty-state rule); no "nothing here".
+ *  The postcode lookup comes in A7b. Rules and words: lib/areas.ts; data: lib/areas-data.ts (one load per build).
+ *  Indexing: lib/areas.ts hubIndexDecision (site flag, owner-verified meetings source, a meeting in 120 days or a new scrape after a
+ *  drop, thin-page rule). The built page's robots tag is the sitemap's answer too (lib/index-decision.mjs). */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionRule from '../../components/SectionRule.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import AboutThisPage from '../../components/ui/AboutThisPage.astro';
+import MeetingRow from '../../components/meetings/MeetingRow.astro';
+import EventDays from '../../components/events/EventDays.astro';
+import { siteConfig } from '../../lib/site-config';
+import { FACILITY_CATEGORY_LABELS } from '../../lib/db';
+import { loadAreas, type AreaHubData } from '../../lib/areas-data';
+import { areasAZ, hubLead, hubTitle, AREA_BLOCK_MAX } from '../../lib/areas';
+import { buildBreadcrumbJsonLd, type BreadcrumbEntry } from '../../lib/article-jsonld';
+
+export async function getStaticPaths() {
+  const data = await loadAreas();
+  return (data?.hubs ?? []).map((hub) => ({ params: { slug: hub.area.slug }, props: { hub } }));
+}
+
+interface Props { hub: AreaHubData }
+const { hub } = Astro.props;
+const data = (await loadAreas())!;
+const { area, upcoming, recent, eventDays, facilities, decision } = hub;
+const label = data.areas.label;
+const hasMeetings = upcoming.length + recent.length > 0;
+const hasEvents = eventDays.length > 0;
+const binFinder = area.binFinder ?? null;
+const title = hubTitle(area, { meetings: hasMeetings, binFinder: !!binFinder, events: hasEvents });
+const lead = hubLead(area, { comingUp: hasMeetings || hasEvents, binFinder: !!binFinder });
+const siblings = areasAZ(data.areas).filter((a) => a.slug !== area.slug);
+const shownFacilities = facilities.slice(0, AREA_BLOCK_MAX);
+
+const canonicalUrl = new URL(`/area/${area.slug}/`, Astro.site ?? siteConfig.siteUrl).href;
+const trail: BreadcrumbEntry[] = [
+  { label: 'Home', href: '/' },
+  { label, href: new URL('/area/', Astro.site ?? siteConfig.siteUrl).href },
+  { label: area.name, href: canonicalUrl },
+];
+---
+<BaseLayout title={title} description={lead} noindex={!decision.indexable}>
+  <Breadcrumbs trail={trail} />
+  <header class="lede">
+    <h1>{area.name}</h1>
+  </header>
+
+  {binFinder && (
+    <section class="area-block" aria-labelledby="area-bins">
+      <h2 id="area-bins" class="area-h2">Your bin day</h2>
+      <p class="area-note">Enter your address on {area.council}'s own page to see your collection days.</p>
+      <a class="area-bin" href={binFinder.url} rel="noopener">Check your bin day</a>
+    </section>
+  )}
+
+  {hasMeetings && (
+    <section class="area-block">
+      <SectionRule label="Council meetings" href="/city-hall/" />
+      {upcoming.length > 0 && (
+        <Fragment>
+          <h3 class="area-sub">Coming up</h3>
+          <ul class="area-rows">{upcoming.map((r) => <MeetingRow r={r} />)}</ul>
+        </Fragment>
+      )}
+      {recent.length > 0 && (
+        <Fragment>
+          <h3 class="area-sub">Recent</h3>
+          <ul class="area-rows">{recent.map((r) => <MeetingRow r={r} />)}</ul>
+        </Fragment>
+      )}
+    </section>
+  )}
+
+  {hasEvents && (
+    <section class="area-block">
+      <SectionRule label={`Coming up in ${area.name}`} href="/events/" />
+      <EventDays groups={eventDays} tz={siteConfig.timezone} idPrefix="area-day" level={3} />
+    </section>
+  )}
+
+  {shownFacilities.length > 0 && (
+    <section class="area-block">
+      <SectionRule label={`Places in ${area.name}`} href="/facilities/" />
+      <ul class="area-places">
+        {shownFacilities.map((f) => (
+          <li class="area-place">
+            <a href={`/facilities/${f.slug}/`}>{f.name}</a>
+            <span class="area-place__kind">{FACILITY_CATEGORY_LABELS[f.category] ?? f.category}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {siblings.length > 0 && (
+    <nav class="area-block" aria-label={`Other ${label.toLowerCase()}`}>
+      <SectionRule label={`Other ${label.toLowerCase()}`} href="/area/" />
+      <ul class="area-siblings">{siblings.map((a) => <li><a href={`/area/${a.slug}/`}>{a.name}</a></li>)}</ul>
+    </nav>
+  )}
+
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(buildBreadcrumbJsonLd(trail, canonicalUrl))} />
+  <AboutThisPage slot="about">
+    <p>{lead}</p>
+    {area.gss && (
+      <p>{area.name} is the area {area.council} runs. A place or event is listed here when its postcode is in {area.council}'s area
+      (postcode data from postcodes.io: Ordnance Survey, Royal Mail and ONS), or when its address names {siteConfig.cityName} and
+      its postcode is not on record.</p>
+    )}
+    <p>Meetings come from the council's own published agendas{binFinder ? "; the bin-day link goes to the council's own page, which we do not copy" : ''}.</p>
+  </AboutThisPage>
+</BaseLayout>
+
+<style>
+.area-block { margin: 1.75rem 0 2rem; }
+.area-h2 { font-family: var(--font-display, inherit); margin: 0 0 var(--ui-2); }
+.area-note { margin: 0 0 var(--ui-3); color: var(--ink-soft); font-family: var(--font-ui); font-size: max(13px, 0.875rem); }
+.area-bin { display: inline-block; padding: 0.6rem 1.1rem; border-radius: 6px; background: var(--accent); color: var(--paper);
+  font-family: var(--font-ui); font-weight: 600; text-decoration: none; }
+.area-bin:hover, .area-bin:focus-visible { text-decoration: underline; }
+.area-sub { margin: var(--ui-4) 0 var(--ui-2); font-family: var(--font-ui); font-size: max(13px, 0.875rem); font-weight: 600; color: var(--ink-soft); }
+.area-rows, .area-places, .area-siblings { list-style: none; margin: 0; padding: 0; }
+.area-place { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.6rem; padding: 0.6rem 0; border-bottom: 1px solid var(--rule); }
+.area-place a { font-weight: 600; }
+.area-place__kind { color: var(--ink-soft); font-family: var(--font-ui); font-size: max(13px, 0.875rem); }
+.area-siblings { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
+</style>

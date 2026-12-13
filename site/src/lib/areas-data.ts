@@ -1,0 +1,102 @@
+/** Area hubs (A7a): everything /area/<slug>/ and /area/ show, loaded ONCE per build and shared by every hub and the index, so the
+ *  index's noindex decision and each hub's can never disagree. Rules: lib/areas.ts (pure). Data only from the town's own tables
+ *  and the same pipelines /city-hall/, /events/ and /facilities/ use; derived at build time, no area_id writes (decision 5). */
+import { siteConfig, type AreaRecord, type AreasConfig } from './site-config';
+import {
+  getMeetingRowsForView, getRecentMeetingRows, getMeetingAuthorityStats, getFacilities, isPublicPlace, getUpcomingStories,
+  getUpcomingArtsEvents, buildVenueIndex, resolveVenue, type Facility,
+} from './db';
+import { MEETINGS_TOWNS, buildMeetings, isUpcoming, type MeetingRow, type MeetingView } from './meetings-view';
+import { upcomingRow, type MeetingRowData } from './meeting-rows';
+import { storyHref } from './content-slugs';
+import { buildTownEventsView } from './events-town-view';
+import { getTicketmasterEventsForTown } from './ticketmaster';
+import { rowEnvFor, rowFromDayRow, labelOfDay, type DayGroupData, type EventRowData } from './event-row';
+import { makeRowFacts } from './event-row-facts';
+import { neighborhoodsFor } from './neighborhoods';
+import type { DayRow } from './event-day-view';
+import type { FeedItem } from './events';
+import { townGeo } from './place-locality';
+import { buildNow, buildNowMs } from './build-clock.mjs';
+import { todayInTown } from './meetings-data';
+import {
+  AREA_BLOCK_MAX, areaMeetingStats, areaOfPlace, hubIndexDecision, meetingInArea, type HubIndexDecision,
+} from './areas';
+
+export interface AreaHubData {
+  area: AreaRecord;
+  upcoming: MeetingRowData[];
+  recent: MeetingRowData[];
+  /** upcoming events in the area, a DayGroup per day, at most AREA_BLOCK_MAX rows in all */
+  eventDays: DayGroupData<EventRowData>[];
+  facilities: Facility[];
+  decision: HubIndexDecision;
+}
+
+export interface AreasData { areas: AreasConfig; hubs: AreaHubData[] }
+
+let cached: Promise<AreasData | null> | null = null;
+
+/** null when the site has no areas. The ::error:: alert for a verified source gone quiet is printed once per build here. */
+export function loadAreas(): Promise<AreasData | null> {
+  cached ??= load();
+  return cached;
+}
+
+async function load(): Promise<AreasData | null> {
+  const areas = siteConfig.areas;
+  if (!areas || areas.list.length === 0) return null;
+  const cfg = MEETINGS_TOWNS[siteConfig.townId] ?? null;
+  const todayYmd = todayInTown();
+  const geo = townGeo({ townId: siteConfig.townId, cityName: siteConfig.cityName });
+
+  const [upcomingRows, recentRows, stats, allFacilities, stories, arts, ticketmaster] = await Promise.all([
+    getMeetingRowsForView(), getRecentMeetingRows(60), getMeetingAuthorityStats(), getFacilities(),
+    getUpcomingStories(['event'], 120), getUpcomingArtsEvents(40),
+    getTicketmasterEventsForTown(siteConfig, { includeSports: true }),
+  ]);
+  const facilities = allFacilities.filter(isPublicPlace);
+
+  const toRows = (rows: MeetingRow[], area: AreaRecord): MeetingView[] =>
+    cfg ? buildMeetings(rows.filter((r) => meetingInArea(r.authority_id, area, areas)), siteConfig.timezone, siteConfig.meetingsHaveTime, undefined, cfg) : [];
+  const asRow = (m: MeetingView) => upcomingRow(m, cfg!.locale, cfg!.portal, storyHref);
+
+  // Events: the in-town days of the /events/ pipeline (lib/events-town-view.ts), each row placed by its venue's postcode / address.
+  const now = buildNow();
+  const { view } = buildTownEventsView(stories, arts, allFacilities, now, ticketmaster);
+  const venueIndex = buildVenueIndex(allFacilities);
+  const areaOfItem = (item: FeedItem): AreaRecord | null => {
+    if (item.sourceKind === 'ticketmaster') {
+      const e = item.ticketmasterEvent;
+      return areaOfPlace({ town: e.venueCity, postal_code: e.venuePostalCode, lat: e.venueLatitude, lon: e.venueLongitude }, areas, geo);
+    }
+    if (item.sourceKind === 'story') {
+      const f = resolveVenue(venueIndex, item.story.venue_raw);
+      return f ? areaOfPlace(f, areas, geo) : null;
+    }
+    return null;
+  };
+  const dayRows: DayRow[] = view.days.flatMap((d) => d.rows);
+  const rowArea = new Map(dayRows.map((r) => [r.item, areaOfItem(r.item)?.slug ?? null]));
+  const rowEnv = rowEnvFor(siteConfig, now);
+  const rowFacts = makeRowFacts({ cityName: siteConfig.cityName, facilities: allFacilities, areas: neighborhoodsFor(siteConfig.townId) });
+
+  const hubs = areas.list.map((area): AreaHubData => {
+    const upcoming = toRows(upcomingRows, area).filter((m) => isUpcoming(m, buildNowMs(), todayYmd)).slice(0, AREA_BLOCK_MAX).map(asRow);
+    const recent = toRows(recentRows, area).filter((m) => !m.cancelled && !m.quorumNotice).slice(-3).reverse().map(asRow);
+    const mine = dayRows.filter((r) => rowArea.get(r.item) === area.slug).slice(0, AREA_BLOCK_MAX);
+    const eventDays: DayGroupData<EventRowData>[] = [];
+    for (const r of mine) {
+      let g = eventDays.find((d) => d.key === r.dayKey);
+      if (!g) eventDays.push(g = { key: r.dayKey, label: labelOfDay(r.dayKey, rowEnv.now, rowEnv.country, rowEnv.tz), rows: [] });
+      g.rows.push(rowFromDayRow(r, rowEnv, rowFacts));
+    }
+    const facs = facilities.filter((f) => areaOfPlace(f, areas, geo)?.slug === area.slug);
+    const blocksWithRows = [upcoming.length + recent.length > 0, mine.length > 0, facs.length > 0].filter(Boolean).length;
+    const decision = hubIndexDecision({ areas, area, stats: areaMeetingStats(stats, area, areas), todayYmd, blocksWithRows });
+    if (decision.alert) console.error(`::error::${decision.alert}`);
+    console.log(`[area] ${siteConfig.townId} /area/${area.slug}/: ${decision.reason} (meetings ${upcoming.length}+${recent.length}, events ${mine.length}, facilities ${facs.length})`);
+    return { area, upcoming, recent, eventDays, facilities: facs, decision };
+  });
+  return { areas, hubs };
+}

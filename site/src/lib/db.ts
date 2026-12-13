@@ -1424,7 +1424,7 @@ export async function getUpcomingCouncilMeetings(limit = 6): Promise<CouncilMeet
  *  UTC-midnight anchor of a bare-date source; the caller decides what is still upcoming. */
 export async function getMeetingRowsForView(limit = 80): Promise<MeetingRow[]> {
   return (await sql`
-    SELECT m.id, m.body, m.meeting_date, m.agenda_url, m.minutes_url, m.raw_data, m.created_at,
+    SELECT m.id, m.body, m.meeting_date, m.agenda_url, m.minutes_url, m.raw_data, m.created_at, m.authority_id,
            (SELECT s.slug FROM stories s
              WHERE s.town_id = m.town_id AND s.meeting_id = m.id AND s.source_type = 'meeting' AND s.superseded_by_slug IS NULL
                AND COALESCE(s.generated_by, '') NOT LIKE 'ai:%' -- model-written text is withheld (lib/ai-text.ts): no link to an empty page
@@ -1436,6 +1436,41 @@ export async function getMeetingRowsForView(limit = 80): Promise<MeetingRow[]> {
      ORDER BY m.meeting_date ASC
      LIMIT ${limit}
   `) as MeetingRow[];
+}
+
+/** Area hubs (A7a): the meetings held in the last `days` days, newest first, in the same row shape as getMeetingRowsForView
+ *  (authority_id included, so lib/areas.ts meetingInArea can pick an area's own). */
+export async function getRecentMeetingRows(days = 60, limit = 80): Promise<MeetingRow[]> {
+  return (await sql`
+    SELECT m.id, m.body, m.meeting_date, m.agenda_url, m.minutes_url, m.raw_data, m.created_at, m.authority_id,
+           (SELECT s.slug FROM stories s
+             WHERE s.town_id = m.town_id AND s.meeting_id = m.id AND s.source_type = 'meeting' AND s.superseded_by_slug IS NULL
+               AND COALESCE(s.generated_by, '') NOT LIKE 'ai:%' -- model-written text is withheld (lib/ai-text.ts)
+             ORDER BY s.published_at DESC LIMIT 1) AS story_slug
+      FROM meetings m
+     WHERE m.town_id = ${TOWN_ID}
+       AND m.body IS NOT NULL
+       AND m.meeting_date < COALESCE(${pinnedNowIso()}::timestamptz, now())
+       AND m.meeting_date >= COALESCE(${pinnedNowIso()}::timestamptz, now()) - make_interval(days => ${days})
+     ORDER BY m.meeting_date DESC
+     LIMIT ${limit}
+  `) as MeetingRow[];
+}
+
+/** Area hubs (A7a, decision 4): per meetings.authority_id, how many meetings, the last one held and the newest scrape, as dates in
+ *  the town's zone. lib/areas.ts hubIndexDecision reads it. */
+export async function getMeetingAuthorityStats(): Promise<import('./areas').AuthorityMeetingStats[]> {
+  const tz = siteConfig.timezone;
+  const rows = (await sql`
+    SELECT authority_id, count(*)::int AS meetings,
+           to_char(max((meeting_date AT TIME ZONE ${tz})::date)
+                     FILTER (WHERE meeting_date <= COALESCE(${pinnedNowIso()}::timestamptz, now())), 'YYYY-MM-DD') AS last_held,
+           to_char(max((created_at AT TIME ZONE ${tz})::date), 'YYYY-MM-DD') AS newest_scraped
+      FROM meetings
+     WHERE town_id = ${TOWN_ID} AND body IS NOT NULL
+     GROUP BY authority_id
+  `) as Array<{ authority_id: string | null; meetings: number; last_held: string | null; newest_scraped: string | null }>;
+  return rows.map((r) => ({ authorityId: r.authority_id, meetings: Number(r.meetings), lastHeldYmd: r.last_held, newestScrapedYmd: r.newest_scraped }));
 }
 
 /** Designrunda d (2026-12-03): the meeting row each meeting story is about (stories.meeting_id), by story slug, for the archive's

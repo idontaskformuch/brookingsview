@@ -9,6 +9,7 @@
 import type { HolidayEvent, HolidayFact, HolidayPageData, Source } from '../../../lib/holiday-page';
 import { seasonDays, lastSeasonBankHoliday, type NamedDay } from '../../../lib/holiday-season';
 import { dataUpdatedOn } from '../data-updated';
+import { GLASGOW_CITY_BINS } from '../../council-bins';
 import { SCOTLAND_BANK_HOLIDAYS } from './bank-holidays';
 import { townHasSchoolHolidays } from '../../../lib/school-holidays';
 import { seasonOf } from '../../../lib/new-year';
@@ -29,7 +30,7 @@ const GL_EVENT = (name: string, path: string): Source => ({ name: `Glasgow Life:
 const COUNCIL_HOURS: Source = { name: 'Glasgow City Council: Christmas and New Year opening times', url: 'https://www.glasgow.gov.uk/article/11458' };
 const COUNCIL_SWF: Source = { name: 'Glasgow City Council: Scottish Welfare Fund', url: 'https://www.glasgow.gov.uk/article/992/Scottish-Welfare-Fund' };
 const COUNCIL_RECYCLING: Source = { name: 'Glasgow City Council: household waste recycling centres', url: 'https://www.glasgow.gov.uk/article/1529/Household-Waste-Recycling-Centres' };
-const COUNCIL_BINS: Source = { name: 'Glasgow City Council: bin collection days', url: 'https://www.glasgow.gov.uk/article/1524/Bin-Collection-Days' };
+const COUNCIL_BINS: Source = GLASGOW_CITY_BINS;
 const COUNCIL_NEWS: Source = { name: 'Glasgow City Council: news', url: 'https://www.glasgow.gov.uk/Avenuesnews' };
 const SCOTRAIL: Source = { name: 'ScotRail: Christmas and New Year train times', url: 'https://www.scotrail.co.uk/plan-your-journey/timetables/christmas-and-new-year-train-times' };
 const SAMARITANS: Source = { name: 'Samaritans: contact', url: 'https://www.samaritans.org/how-we-can-help/contact-samaritan/' };
