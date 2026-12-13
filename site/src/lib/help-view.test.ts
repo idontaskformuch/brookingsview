@@ -110,7 +110,8 @@ describe('privacy page names postcodes.io where the postcode box exists (owner 2
     const { ALL_CONFIGS } = await import('./site-config');
     const body = readFileSync(new URL('../components/legal/gb/PrivacyBody.astro', import.meta.url), 'utf8');
     expect(ALL_CONFIGS.filter((c) => c.help?.postcodeSearch).every((c) => c.country === 'gb')).toBe(true);
-    expect(body).toMatch(/siteConfig\.help\?\.enabled && siteConfig\.help\.postcodeSearch &&/);
+    expect(body).toMatch(/helpPostcode = !!\(siteConfig\.help\?\.enabled && siteConfig\.help\.postcodeSearch\)/);
+    expect(body).toMatch(/\{\(helpPostcode \|\| councilLookup\) && \(/); // A7b: one "Postcode searches" paragraph for both
     expect(body).toContain('https://postcodes.io/');
     expect(body).toMatch(/not stored/);
   });

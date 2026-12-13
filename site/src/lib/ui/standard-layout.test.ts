@@ -25,7 +25,9 @@ const LAYOUT_FILES = ['components/SectionNav.astro', 'components/HolidayPage.ast
   // Sports hub (S6, 2026-12-04): /sports/ and /sports/<team>/ for every hub town, config-driven.
   'lib/sports-hub.ts', 'lib/sports-hub-html.ts', 'lib/sports-hub-page.ts', 'pages/sports/[team].astro',
   // Area hubs (A7a, 2026-12-13).
-  'lib/areas.ts', 'lib/areas-data.ts', 'pages/area/[slug].astro', 'pages/[area].astro'];
+  'lib/areas.ts', 'lib/areas-data.ts', 'pages/area/[slug].astro', 'pages/[area].astro',
+  // Council lookup (A7b, 2026-12-13).
+  'components/areas/CouncilLookup.astro', 'lib/client/council-lookup.ts'];
 
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((f) => {

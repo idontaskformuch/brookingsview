@@ -5,10 +5,13 @@
  *  The Cloudflare analytics sentences are gone (owner 3 dec (10): no such beacon in the live HTML).
  *  Not legal advice -- the owner reviews this before the site is made indexable. */
 import { siteConfig } from '../../../lib/site-config';
+// "Postcode searches" (A7b, owner 13 Dec): one paragraph for /help/ and the council lookup, the same facts for both.
+const helpPostcode = !!(siteConfig.help?.enabled && siteConfig.help.postcodeSearch);
+const councilLookup = siteConfig.areas?.lookup === 'uk-postcode';
 ---
 <article class="prose">
   <h1>Privacy</h1>
-  <p><em>Last updated {siteConfig.ga4MeasurementId ? 'November' : 'October'} 2026.</em></p>
+  <p><em>Last updated {councilLookup ? 'December' : siteConfig.ga4MeasurementId ? 'November' : 'October'} 2026.</em></p>
 
   <p>{siteConfig.siteName} is a simple website with no user accounts or logins.</p>
   <p>This page explains what personal data we handle, why, and what your rights are under UK data protection law
@@ -32,13 +35,15 @@ import { siteConfig } from '../../../lib/site-config';
   <h3>Choices stored in your browser</h3>
   <p>Your browser's local storage may hold preferences such as light or dark mode. These stay on your device and are not
   sent to us.</p>
-  {siteConfig.help?.enabled && siteConfig.help.postcodeSearch && (
+  {(helpPostcode || councilLookup) && (
     <>
-      <h3>Postcode search on the food help page</h3>
-      <p>If you type a postcode into the box on <a href="/help/">/help/</a> and press the button, your browser sends that postcode
-      to <a href="https://postcodes.io/" rel="noopener">postcodes.io</a>, a free open-data postcode service, to work out how far each
-      place is from you. As with any web request, postcodes.io also sees your browser's IP address. Nothing is sent unless you press
-      the button. The postcode is not sent to us, and it is not stored on this site or in your browser.</p>
+      <h3>Postcode searches</h3>
+      <p>If you type a postcode into the box {helpPostcode && <>on <a href="/help/">/help/</a> (to work out how far each place is from
+      you)</>}{helpPostcode && councilLookup && ' or '}{councilLookup && <>in the council lookup on <a href="/area/">/area/</a>, the
+      area pages and <a href="/city-hall/">/city-hall/</a> (to work out which council's area you live in)</>} and press the button,
+      your browser sends that postcode to <a href="https://postcodes.io/" rel="noopener">postcodes.io</a>, a free open-data postcode
+      service. As with any web request, postcodes.io also sees your browser's IP address. Nothing is sent unless you press the button.
+      The postcode is not sent to us, and it is not stored on this site or in your browser.</p>
     </>
   )}
 

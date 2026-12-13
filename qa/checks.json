@@ -922,6 +922,16 @@
       "born_from": "Owner 2026-12-08 p3 (Search Console 404s among sitemap URLs): every URL of the four live sitemaps read through PoliteFetcher; 199 of 200 answered 200, broomfieldview.com/trash-recycling/ answered 302 -> / because site/server/_shared.ts STATIC_GATE_REDIRECTS still had the Broomfield line from before Fas 3 B2 built the page (config/city-answers/broomfield_co.ts). Fixture: site/src/lib/city-answers-broomfield.test.ts 'no answer page of any town has a static-gate redirect' (fails before the fix).",
       "what": "a page a town builds (and lists in its sitemap) that the Worker redirects to the home page"
     },
+    "build.council-lookup": {
+      "severity": "hard",
+      "born_from": "Multi-authority A7b (owner 2026-12-13, spec .claude/specs/multi-authority-a7-proposal.md section 3): a failed council lookup must leave the server-rendered list of the site's councils and bin-day finders (no empty or error state), and the postcode goes only to postcodes.io (not in a URL). Built in A7b, not born from a found fault. Fixture: tests/fixtures/qa_council_lookup_2026-12-13 (real block from the Glasgow build), site/src/lib/council-lookup-dist.test.ts changes one thing per case.",
+      "what": "a built page with a council lookup whose block has no council rows, a row with a bin finder but no link to it, a form that is not hidden in the HTML or has an action, or an input with a name; or /area/index.html built as a redirect stub (scripts/verify_council_lookup.mjs in verify_dist.sh on every deploy, and in the battery)"
+    },
+    "area.lookup-outcomes": {
+      "severity": "hard",
+      "born_from": "Multi-authority A7b (owner 2026-12-13): the three lookup outcomes as decided -- in a site area (\"You're in\", bin finder, hub), another council (named, plus GOV.UK's council finder, a link only), and anything else (one line \"Pick your council below\"); one GET on the button with a 4 s timeout; no storage, cookie, analytics or URL for the postcode. Built in A7b, not born from a found fault. Tests: site/src/lib/client/council-lookup.test.ts on postcodes from the real cache (G1 1DA, PA1 1JF, G4 0RB).",
+      "what": "the council lookup in the browser shows another outcome than the three decided, makes more than one request or none on the button, waits longer than 4 s, or stores or sends the postcode anywhere but postcodes.io"
+    },
     "build.no-redirect-for-absent-section": {
       "severity": "hard",
       "born_from": "Owner 2026-12-13 (A7a preview, change 6): /area/ on the three US towns (no SiteConfig.areas) answered 302 -> / via a STATIC_GATE_REDIRECTS line and a redirect stub from pages/area/index.astro; a redirect for a section that does not exist reads as a soft 404. Fix: the index is the dynamic route pages/[area].astro, built only with areas (real 404 elsewhere, as /traffic/). Fixture: site/src/lib/areas.test.ts '/area/ on a site without areas' (fails before the fix).",

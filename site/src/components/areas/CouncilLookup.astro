@@ -1,0 +1,72 @@
+---
+/** Council lookup + the site's council list (multi-authority A7b, owner 13 Dec 2026; spec .claude/specs/multi-authority-a7-proposal.md
+ *  section 3). Resident question: "Which council is mine, and where do I check my bin day?"
+ *  The list (each council, its hub, its own bin-day finder: a link only, never fetched) is ALWAYS here in the HTML, so with no
+ *  JavaScript, a typo, an unknown postcode or postcodes.io down, the visitor still picks their council. The form is hidden until
+ *  lib/client/council-lookup.ts shows it (siteConfig.areas.lookup 'uk-postcode' only). Placed on the hub, /area/ and Glasgow's
+ *  /city-hall/ (decision 2).
+ *  current: the hub this sits on -- its row comes first, its bin link is the button, and it does not link to itself. */
+import type { AreasConfig } from '../../lib/site-config';
+import { areasAZ } from '../../lib/areas';
+
+interface Props { areas: AreasConfig; current?: string }
+const { areas, current } = Astro.props;
+const az = areasAZ(areas);
+const list = current ? [...az.filter((a) => a.slug === current), ...az.filter((a) => a.slug !== current)] : az;
+const withForm = areas.lookup === 'uk-postcode';
+---
+<div class="cl" data-council-lookup data-current={current}>
+  {withForm && (
+    <form class="cl-form" data-cl-form hidden>
+      <label for="cl-pc">Your postcode</label>
+      <input id="cl-pc" autocomplete="postal-code" inputmode="text" maxlength="8" spellcheck="false" />
+      <button type="submit">Find my council</button>
+    </form>
+  )}
+  {withForm && <div class="cl-result" data-cl-result aria-live="polite"></div>}
+  <ul class="cl-list" data-cl-list>
+    {list.map((a) => (
+      <li class="cl-row" data-cl-row data-gss={a.gss} data-slug={a.slug} data-name={a.name} data-bins={a.binFinder?.url}>
+        {a.slug === current ? <span class="cl-name">{a.name}</span> : <a class="cl-name" href={`/area/${a.slug}/`}>{a.name}</a>}
+        <span class="cl-meta">{a.council}</span>
+        {a.binFinder && (
+          <a class={a.slug === current ? 'cl-bin' : 'cl-bins'} href={a.binFinder.url} rel="noopener">
+            {a.slug === current ? 'Check your bin day' : 'Bin day'}
+          </a>
+        )}
+      </li>
+    ))}
+  </ul>
+</div>
+
+{withForm && (
+  <script>
+    import { init } from '../../lib/client/council-lookup';
+    init();
+  </script>
+)}
+
+<style>
+.cl-form { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-2) var(--ui-3); margin: 0 0 var(--ui-3); font-family: var(--font-ui); }
+.cl-form[hidden] { display: none; }
+.cl-form label { font-weight: 600; }
+.cl-form input { width: 9rem; padding: 0.45rem 0.6rem; border: 1px solid var(--rule); border-radius: 6px; font: inherit; text-transform: uppercase; }
+.cl-form button { padding: 0.45rem 0.9rem; border: 1px solid var(--accent); border-radius: 6px; background: transparent; color: var(--accent);
+  font: inherit; font-weight: 600; cursor: pointer; }
+.cl-result:empty { display: none; }
+.cl-result { margin: 0 0 var(--ui-3); display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-2) var(--ui-4); }
+.cl-result :global(p) { margin: 0; flex-basis: 100%; }
+.cl-result :global(.cl-head) { font-weight: 700; }
+.cl-result :global(.cl-line) { color: var(--ink-soft); font-family: var(--font-ui); }
+.cl-list { list-style: none; margin: 0; padding: 0; }
+.cl-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; padding: 0.7rem 0; border-bottom: 1px solid var(--rule); }
+.cl-row.is-match { background: var(--navy-tint, transparent); }
+.cl-name { font-weight: 600; }
+.cl-meta { color: var(--ink-soft); font-family: var(--font-ui); font-size: max(13px, 0.875rem); }
+.cl-bins { margin-left: auto; font-family: var(--font-ui); font-size: max(13px, 0.875rem); }
+.cl-bin, .cl-result :global(.cl-bin) { display: inline-block; margin-left: auto; padding: 0.6rem 1.1rem; border-radius: 6px; background: var(--accent);
+  color: var(--paper); font-family: var(--font-ui); font-weight: 600; text-decoration: none; }
+.cl-result :global(.cl-bin) { margin-left: 0; }
+.cl-bin:hover, .cl-bin:focus-visible, .cl-result :global(.cl-bin:hover) { text-decoration: underline; }
+.cl-result :global(.cl-hub) { font-family: var(--font-ui); }
+</style>
