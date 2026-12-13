@@ -1021,6 +1021,11 @@
       "severity": "hard",
       "born_from": "Cloudflare baseline apply glasgowloop.uk 2026-12-13: POST dns_records answered 81062 'A DNS record managed by Workers already exists on that host' and the apply stopped after the settings. Fix: an A record on a name owned by a Workers custom domain is BLOCKED (shown, never sent). Fixture: tests/test_cf_baseline.py test_alias_gets_redirect_null_mail_and_notes_the_worker_custom_domain (blocked asserts fail before the fix).",
       "what": "scripts/cf_baseline.py tries to create a DNS record on a name a Workers custom domain still owns (pytest test_cf_baseline.py)"
+    },
+    "cf.backup-not-overwritten": {
+      "severity": "hard",
+      "born_from": "Cloudflare baseline 13 Dec: the second glasgowloop.uk apply wrote .claude/backups/2026-12-13_cf_baseline_glasgowloop.uk.json over the first (pre-settings) snapshot; the first survives only in the notes-repo history. Fix: date + time in the name. Fixture: tests/test_cf_baseline.py test_two_applies_the_same_day_keep_both_backups (fails before: no backup_path, name had only the date).",
+      "what": "two cf_baseline applies the same day write to the same backup file (pytest test_cf_baseline.py)"
     }
   }
 }

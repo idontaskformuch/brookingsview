@@ -27,7 +27,7 @@ import sys
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -356,6 +356,11 @@ def apply_zone(cl: Client, zone_id: str, zone: dict, changes: list[Change], secr
         print(f"  applied: {c.area} :: {c.key}")
 
 
+def backup_path(zone_name: str, now: datetime) -> Path:
+    """Time in the name: a second apply the same day must not overwrite the first snapshot (13 Dec, glasgowloop.uk)."""
+    return ROOT / ".claude" / "backups" / f"{now.strftime('%Y-%m-%d_%H%M%S')}_cf_baseline_{zone_name}.json"
+
+
 def load_cfg():
     base = json.loads((CFG / "baseline.json").read_text(encoding="utf-8"))
     zones = json.loads((CFG / "zones.json").read_text(encoding="utf-8"))["zones"]
@@ -386,7 +391,7 @@ def main(argv=None) -> int:
         print(render(z, changes, secret))
         drift += len(changes)
         if a.apply and changes:
-            snap = ROOT / ".claude" / "backups" / f"{date.today().isoformat()}_cf_baseline_{z['name']}.json"
+            snap = backup_path(z["name"], datetime.now())
             snap.write_text(json.dumps(redact(state, secret), indent=1, ensure_ascii=False), encoding="utf-8")
             print(f"  backup: {snap.relative_to(ROOT)}")
             apply_zone(cl, ids[z["name"]], z, changes, secret)

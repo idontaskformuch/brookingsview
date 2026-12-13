@@ -6,7 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from scripts.cf_baseline import Change, desired_state, diff_zone, load_cfg, redact, render
+from datetime import datetime
+
+from scripts.cf_baseline import Change, backup_path, desired_state, diff_zone, load_cfg, redact, render
 
 FIX = Path(__file__).parent / "fixtures" / "cf_baseline"
 BASE, ZONES = load_cfg()
@@ -125,3 +127,10 @@ def test_live_deploy_check_value_compared_to_the_secret():
     assert diff_zone(z, st, want, "newValue") == []
     assert diff_zone(z, st, want, None) == []  # value unknown: not comparable, not drift
     assert [c.key for c in diff_zone(z, st, want, "rotatedAgain")] == ["update vm-deploy-skip"]
+
+
+def test_two_applies_the_same_day_keep_both_backups():
+    """13 Dec: the second glasgowloop.uk apply overwrote the first snapshot (name had only the date)."""
+    a = backup_path("glasgowloop.uk", datetime(2026, 12, 13, 20, 31, 5))
+    b = backup_path("glasgowloop.uk", datetime(2026, 12, 13, 21, 44, 0))
+    assert a != b and a.name.startswith("2026-12-13_203105_")
