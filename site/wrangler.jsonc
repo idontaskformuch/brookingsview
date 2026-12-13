@@ -120,9 +120,9 @@
       "name": "glasgowloop",
       "routes": [
         { "pattern": "glasgowloop.co.uk", "custom_domain": true },
-        { "pattern": "www.glasgowloop.co.uk", "custom_domain": true },
-        { "pattern": "glasgowloop.uk", "custom_domain": true },
-        { "pattern": "www.glasgowloop.uk", "custom_domain": true }
+        { "pattern": "www.glasgowloop.co.uk", "custom_domain": true }
+        // glasgowloop.uk + www.glasgowloop.uk are NOT custom domains since 13 Dec (owner: .uk aliases -> redirect rules):
+        // proxied A 192.0.2.1 + zone rule vm-alias-redirect 301 to glasgowloop.co.uk (infra/cloudflare/zones.json).
       ]
     }
   }

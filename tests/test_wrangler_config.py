@@ -58,6 +58,11 @@ def test_us_apex_custom_domains_are_declared():
         assert {"pattern": domain, "custom_domain": True} in routes, env
 
 
+def test_uk_alias_is_a_zone_redirect_not_a_custom_domain():
+    patterns = {r["pattern"] for r in SITE["env"]["glasgow"]["routes"]}
+    assert patterns == {"glasgowloop.co.uk", "www.glasgowloop.co.uk"}
+
+
 def test_election_results_cron_is_off():
     cfg = load_jsonc(ROOT / "election-results" / "wrangler.jsonc")
     assert cfg["triggers"]["crons"] == []
