@@ -249,28 +249,9 @@ const breadcrumbTrail: BreadcrumbEntry[] = buildClusterBreadcrumbTrail('faciliti
 //   silently dropping a real sourced fact when retiring the old
 // [at: <div class="fact"><dt>Hours</dt><dd><span class="hours-text">{facility.hours_text}</span><]
 //   computeOpenStatus()/hours_structured computation from this page.
-// [at: <div class="fact"><dt>Hours</dt><dd>Hours have not been confirmed for this location from a]
-//   No structured hours AND no hours_text at all -- say so explicitly
-// [at: <div class="fact"><dt>Hours</dt><dd>Hours have not been confirmed for this location from a]
-//   rather than silently omitting the Hours fact entirely. A reader
-// [at: <div class="fact"><dt>Hours</dt><dd>Hours have not been confirmed for this location from a]
-//   (and a search engine) seeing no "Hours" row at all can't tell "we
-// [at: <div class="fact"><dt>Hours</dt><dd>Hours have not been confirmed for this location from a]
-//   checked and found none" apart from "this page was never built to
-// [at: <div class="fact"><dt>Hours</dt><dd>Hours have not been confirmed for this location from a]
-//   answer that question" -- exactly the ambiguity this whole pass
-// [at: <div class="fact"><dt>Hours</dt><dd>Hours have not been confirmed for this location from a]
-//   exists to remove. Bug fix 2026-10-03: the original merge nested
-// [at: <div class="fact"><dt>Hours</dt><dd>Hours have not been confirmed for this location from a]
-//   this fallback one level too deep (inside the hours.length > 0
-// [at: <div class="fact"><dt>Hours</dt><dd>Hours have not been confirmed for this location from a]
-//   branch, which is never true when this branch is reached), making
-// [at: <div class="fact"><dt>Hours</dt><dd>Hours have not been confirmed for this location from a]
-//   it unreachable dead code -- found by spot-checking a real
-// [at: <div class="fact"><dt>Hours</dt><dd>Hours have not been confirmed for this location from a]
-//   zero-hours-data facility (Brookings' HillCrest Park) against the
-// [at: <div class="fact"><dt>Hours</dt><dd>Hours have not been confirmed for this location from a]
-//   actual built HTML, not just astro check/vitest passing.
+// [at: ) : facility.hours_text ? (]
+//   No structured hours and no hours_text: no Hours row at all (owner 13 Dec 2026, empty-state rule: a module without data is
+//   left out, never "not confirmed" text). Was "Hours have not been confirmed for this location from a current source yet."
 // [at: {(facility.source_url || facility.verified_date) && (]
 //   Phase 2, item 2f (2026-10-09): moved up from the page's own
 //             bottom (see the removed `<p class="source">` block this used to
@@ -341,9 +322,7 @@ const breadcrumbTrail: BreadcrumbEntry[] = buildClusterBreadcrumbTrail('faciliti
         </div>
       ) : facility.hours_text ? (
         <div class="fact"><dt>Hours</dt><dd><span class="hours-text">{facility.hours_text}</span></dd></div>
-      ) : (
-        <div class="fact"><dt>Hours</dt><dd>Hours have not been confirmed for this location from a current source yet.</dd></div>
-      )}
+      ) : null}
       {facility.website && (
         <div class="fact"><dt>Website</dt><dd><a href={facility.website} rel="noopener">{facility.website.replace(/^https?:\/\//, '')}</a></dd></div>
       )}
