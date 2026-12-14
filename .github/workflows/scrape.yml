@@ -205,3 +205,36 @@ jobs:
         if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
         continue-on-error: true
         run: bash scripts/indexnow_after_deploy.sh brookings
+
+  # tm_events T3 (.claude/specs/tm-events-design.md, owner 13 Dec): the scrape-time Ticketmaster fetch + ingest. Its own job with no
+  # needs:, so it starts at workflow start in parallel with the scrape job; the tm-<town_id> group (cancel-in-progress false) keeps two
+  # runs for one town from overlapping (a manual scrape during the scheduled one waits). tests/test_tm_events_job.py checks this shape.
+  # The ingest exits 1 (::error::) on a run that stopped early, after recording it: the build keeps serving earlier runs.
+  tm-events:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: tm-brookings_sd
+      cancel-in-progress: false
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: site/.nvmrc
+      - name: Install site deps
+        working-directory: site
+        run: npm ci
+      - name: Ticketmaster fetch (one Discovery query; writes the run file, never the DB)
+        working-directory: site
+        env:
+          SITE_CITY: brookings_sd
+          TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
+        run: npx vite-node --config vite-node.config.ts scripts/tm-fetch.ts --town brookings_sd --out "$RUNNER_TEMP/tm-fetch.json"
+      - uses: actions/setup-python@v6
+        with:
+          python-version-file: .python-version
+      - run: pip install -r requirements.txt
+      - name: Ticketmaster ingest (one transaction through db/db.py)
+        run: python -m scrapers.tm_ingest "$RUNNER_TEMP/tm-fetch.json"
