@@ -160,7 +160,15 @@ def desired_state(base: dict, zone: dict, all_zones: list[dict]) -> dict:
     if role == "primary":
         add("vm-deploy-skip")
         add("vm-qa-skip")
-        add("vm-country-challenge", **{k: v for k, v in country_subs(base, zone).items()})
+        # edge_rule (owner 2026-12-14): scanner-block replaces the country challenge (Glasgow first); default country-challenge.
+        # allowed_countries stays in zones.json so a rollback is one edit (edge_rule back to country-challenge) + apply.
+        edge = zone.get("edge_rule", "country-challenge")
+        if edge not in ("country-challenge", "scanner-block"):
+            raise SystemExit(f"{name}: edge_rule {edge!r} is neither country-challenge nor scanner-block. Stopping.")
+        if edge == "scanner-block":
+            add("vm-scanner-block")
+        else:
+            add("vm-country-challenge", **{k: v for k, v in country_subs(base, zone).items()})
         add("vm-post-ratelimit")
         if zone.get("www") == "redirect":
             add("vm-www-redirect")

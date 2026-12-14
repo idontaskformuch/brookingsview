@@ -1,9 +1,10 @@
 {
-  "_doc": "One row per zone. role: primary (city site) | alias (301 to alias_of) | parked (pre-launch) | other (not a city site: TLS, HSTS, DNSSEC, Always HTTPS only). mail: send | receive | none | untouched. mail_verified: date a contact-form test showed spf/dkim/dmarc=pass; until set, SPF/DMARC changes on a 'send' zone are shown but never applied. remove_rules / keep_rules: existing rules without a vm-* ref, by exact description; any other unmanaged rule stops the script. www: redirect (A www + vm-www-redirect) | worker (Workers Custom Domain, untouched).",
+  "_doc": "One row per zone. role: primary (city site) | alias (301 to alias_of) | parked (pre-launch) | other (not a city site: TLS, HSTS, DNSSEC, Always HTTPS only). mail: send | receive | none | untouched. mail_verified: date a contact-form test showed spf/dkim/dmarc=pass; until set, SPF/DMARC changes on a 'send' zone are shown but never applied. remove_rules / keep_rules: existing rules without a vm-* ref, by exact description; any other unmanaged rule stops the script. www: redirect (A www + vm-www-redirect) | worker (Workers Custom Domain, untouched). edge_rule (primary only, owner 2026-12-14): country-challenge (default, vm-country-challenge from allowed_countries) | scanner-block (vm-scanner-block instead; allowed_countries kept for rollback).",
   "zones": [
     {
       "name": "glasgowloop.co.uk",
       "role": "primary",
+      "edge_rule": "scanner-block",
       "allowed_countries": [
         "GB",
         "IE",

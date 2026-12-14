@@ -84,13 +84,33 @@ def test_unmanaged_rule_stops():
 
 
 def test_country_sets_us_and_uk():
+    # Glasgow runs vm-scanner-block since 14 Dec; its country rule is still what a rollback (edge_rule country-challenge) rebuilds.
     def country(name):
-        rules = desired_state(BASE, zone(name), ZONES)["rules"]["http_request_firewall_custom"]
+        rules = desired_state(BASE, zone(name, edge_rule="country-challenge"), ZONES)["rules"]["http_request_firewall_custom"]
         return next(r for r in rules if r["ref"] == "vm-country-challenge")["expression"]
     us, uk = country("brookingsview.com"), country("glasgowloop.co.uk")
     assert 'ip.geoip.country in {"US" "CA" "SE"}' in us
     assert 'ip.geoip.country in {"GB" "IE" "SE" "US"}' in uk and '"UK"' not in uk
     assert 'starts_with(http.request.uri.path, "/.well-known/")' in uk  # a prefix, not the exact path it was
+
+
+def test_glasgow_scanner_block_replaces_country_challenge_us_unchanged():
+    # Owner 2026-12-14: Glasgow only; the three US zones keep vm-country-challenge.
+    def refs(name, **over):
+        return [r["ref"] for r in desired_state(BASE, zone(name, **over), ZONES)["rules"]["http_request_firewall_custom"]]
+    assert refs("glasgowloop.co.uk") == ["vm-deploy-skip", "vm-qa-skip", "vm-scanner-block"]
+    for us in ("brookingsview.com", "broomfieldview.com", "morenovalleyview.com"):
+        assert "vm-country-challenge" in refs(us) and "vm-scanner-block" not in refs(us), us
+    rule = next(r for r in desired_state(BASE, zone("glasgowloop.co.uk"), ZONES)["rules"]["http_request_firewall_custom"]
+                if r["ref"] == "vm-scanner-block")
+    assert rule["action"] == "block"
+    assert rule["expression"].startswith('(not starts_with(http.request.uri.path, "/cdn-cgi/") and (')
+    assert 'not starts_with(http.request.uri.path, "/.well-known/")' in rule["expression"]
+    # 14 Dec: the API refused contains(f, "x") with "unknown identifier" (code 20127): contains is an operator, f contains "x".
+    assert "contains(" not in rule["expression"]
+    assert 'lower(http.request.uri.path) contains ".env"' in rule["expression"]
+    with pytest.raises(SystemExit):
+        refs("glasgowloop.co.uk", edge_rule="scanner")
 
 
 def test_alias_gets_redirect_null_mail_and_notes_the_worker_custom_domain():

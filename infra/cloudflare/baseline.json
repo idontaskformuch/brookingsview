@@ -82,6 +82,12 @@
       "expression": "(not ip.geoip.country in {<COUNTRIES>} and not cf.client.bot and not <AI_EXEMPT> and not http.request.uri.path in {<EXACT_PATHS>} and not starts_with(http.request.uri.path, \"/sitemap\") and not starts_with(http.request.uri.path, \"/.well-known/\"))",
       "action": "managed_challenge"
     },
+    "vm-scanner-block": {
+      "phase": "http_request_firewall_custom",
+      "description": "vm-scanner-block: vulnerability-scanner paths (dotfiles, .env, .php, WordPress, config/backup files); replaces the country challenge where zones.json edge_rule = scanner-block",
+      "expression": "(not starts_with(http.request.uri.path, \"/cdn-cgi/\") and ((http.request.uri.path contains \"/.\" and not starts_with(http.request.uri.path, \"/.well-known/\")) or lower(http.request.uri.path) contains \".env\" or lower(http.request.uri.path) contains \".php\" or lower(http.request.uri.path) contains \"/wp-\" or lower(http.request.uri.path) contains \"/wordpress\" or lower(http.request.uri.path) contains \"xmlrpc\" or lower(http.request.uri.path) contains \"phpmyadmin\" or lower(http.request.uri.path) contains \"/vendor/\" or starts_with(lower(http.request.uri.path), \"/cgi-bin\") or http.request.uri.path.extension in {\"zip\" \"gz\" \"tgz\" \"tar\" \"rar\" \"7z\" \"sql\" \"bak\" \"old\" \"save\" \"swp\" \"ini\" \"yml\" \"yaml\" \"log\" \"tfvars\" \"pem\" \"key\" \"conf\" \"cfg\" \"toml\" \"properties\"}))",
+      "action": "block"
+    },
     "vm-post-ratelimit": {
       "phase": "http_ratelimit",
       "description": "vm-post-ratelimit: write endpoints, 5 per 10 s per IP",
