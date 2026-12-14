@@ -618,7 +618,7 @@ export async function fetchTicketmasterRaw(
 ): Promise<TmRawRun> {
   const { apiKey, mode } = o;
   const geoLabel = `${latitude},${longitude} (${radiusMiles}mi)`;
-  const startedAt = new Date().toISOString();
+  const startedAt = buildNow().toISOString();
   const horizonDays = o.horizonDays ?? TICKETMASTER_HORIZON_DAYS;
   const now = o.now ?? buildNow();
   const horizonEnd = new Date(now.getTime() + horizonDays * DAY_MS);
@@ -830,7 +830,7 @@ export async function fetchTicketmasterRaw(
   const outcome: TmRunOutcome = !complete && !written ? 'failed' : !complete || stats.cappedWindows > 0 ? 'partial' : 'complete';
   const all = [...byId.values()];
   return {
-    startedAt, finishedAt: new Date().toISOString(), horizonDays, horizonEnd: horizonEnd.toISOString(), coveredUntil, outcome,
+    startedAt, finishedAt: buildNow().toISOString(), horizonDays, horizonEnd: horizonEnd.toISOString(), coveredUntil, outcome,
     stopReason: stopReason ?? (stats.cappedWindows > 0 ? 'capped' : null),
     windows: stats.windows, cappedWindows: stats.cappedWindows, calls: processCalls - callsBefore,
     apiTotal: complete || stats.windows > 0 ? stats.total : null,
