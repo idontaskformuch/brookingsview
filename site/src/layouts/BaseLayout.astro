@@ -252,6 +252,9 @@ const footerGroups = FOOTER_GROUPS
 //           the always-visible nav bar).
 // [at: {(siteConfig.country !== 'gb' || !!siteConfig.ga4MeasurementId) && <CookieBanner optIn={ga]
 //   US towns: the banner as before. UK towns: only when GA4 is configured, and then it asks BEFORE anything loads, with equal Accept and Decline; no analytics = no banner (PECR).
+// [at: {siteConfig.cfWebAnalyticsToken && import.meta.env.PROD && (]
+//   Cloudflare Web Analytics by hand (owner 2026-12-14): automatic setup never reached the Worker-served pages. Cookieless, so it is
+//        outside every consent gate, in every town that has a token (site-config cfWebAnalyticsToken). QA runs abort it (qa/web/run.mjs).
 ---
 
 <!doctype html>
@@ -917,6 +920,10 @@ main { padding-block: 1.75rem 3.5rem; }
 </footer>
 
 {(siteConfig.country !== 'gb' || !!siteConfig.ga4MeasurementId) && <CookieBanner optIn={ga4OptIn} />}
+
+{siteConfig.cfWebAnalyticsToken && import.meta.env.PROD && (
+  <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: siteConfig.cfWebAnalyticsToken })}></script>
+)}
 
 <script is:inline>
 if ('serviceWorker' in navigator) {

@@ -23,10 +23,13 @@ describe('ga4GuardProblem', () => {
 
 describe('gb legal texts match what the site does (owner 2026-11-24)', () => {
   const privacyGb = readFileSync(new URL('../components/legal/gb/PrivacyBody.astro', import.meta.url), 'utf8');
-  // Owner 3 dec (10), C: the Cloudflare Web Analytics sentences are gone (no beacon in the live HTML of any town).
-  it('cookies page: no Cloudflare Web Analytics, GA4 only after Accept, change via Cookie settings, the _ga cookies named', () => {
-    expect(cookiesGb).not.toContain('Cloudflare Web Analytics');
-    expect(privacyGb).not.toContain('Cloudflare Web Analytics');
+  // Cloudflare Web Analytics: gone 3 Dec (owner 3 dec (10), no beacon live), REVERSED 14 Dec (owner 2026-12-14): the beacon is in
+  // BaseLayout (cf-web-analytics.test.ts), so the texts MUST describe it, in the owner's wording, gated on the same token.
+  it('cookies page: Cloudflare Web Analytics listed as analytics that set no cookies, GA4 only after Accept, change via Cookie settings, the _ga cookies named', () => {
+    expect(cookiesGb).toContain('{siteConfig.cfWebAnalyticsToken && (');
+    expect(cookiesGb).toContain('<h2>Analytics that set no cookies</h2>');
+    expect(cookiesGb).toContain('<strong>Cloudflare Web Analytics.</strong> We use Cloudflare Web Analytics to count page views.');
+    expect(cookiesGb).toContain('our legitimate interest in understanding how the site is used.');
     expect(cookiesGb).toContain('switched off until you press <strong>Accept</strong>');
     expect(cookiesGb).toContain('data-cookie-settings>Cookie settings</button>');
     expect(cookiesGb).toContain('<code>_ga</code>');
@@ -35,6 +38,20 @@ describe('gb legal texts match what the site does (owner 2026-11-24)', () => {
     expect(privacyGb).toContain('The recipient is Google');
     expect(privacyGb).toContain('Our lawful basis is your consent');
     expect(privacyGb).toContain('keep this data for 14 months');
+  });
+  it('privacy pages (gb + us): Cloudflare Web Analytics in the owner wording, gb with legitimate interest (owner 2026-12-14)', () => {
+    const privacyUs = readFileSync(new URL('../pages/privacy.astro', import.meta.url), 'utf8');
+    const flat = (s: string) => s.replace(/\s+/g, ' ');
+    const wording = 'We use Cloudflare Web Analytics to count page views. It does not set cookies or store anything on your device, and it '
+      + 'does not follow you across other websites. It records which page was visited, the referring page, browser and device type, '
+      + 'and country. Cloudflare processes this for us as our service provider.';
+    for (const [name, src] of [['gb', privacyGb], ['us', privacyUs]] as const) {
+      expect(src, name).toContain('{siteConfig.cfWebAnalyticsToken && (');
+      expect(flat(src), name).toContain(wording);
+    }
+    expect(flat(privacyGb)).toContain('We rely on our legitimate interest in understanding how the site is used.');
+    expect(flat(privacyUs)).not.toContain('legitimate interest'); // gb pages only
+    expect(flat(cookiesGb)).toContain(wording);
   });
 });
 

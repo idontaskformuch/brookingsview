@@ -1,13 +1,14 @@
 ---
 /** UK cookies notice (PECR), Glasgow Phase 2. Describes only what the site does today: no cookies
- *  that need consent are set (the Cloudflare analytics paragraph is gone, owner 3 dec (10)). With a GA4 id (owner 2026-11-24) the
+ *  that need consent are set (Cloudflare Web Analytics: removed 3 Dec, back 14 Dec with the beacon, listed as analytics that set no
+ *  cookies, owner 2026-12-14). With a GA4 id (owner 2026-11-24) the
  *  text says Google Analytics cookies are set only after "Accept" in the banner, and offers "Cookie settings" to change the choice; without one it
  *  says nothing is set. BaseLayout loads GA4 only after opt-in. Not legal advice. */
 import { siteConfig } from '../../../lib/site-config';
 ---
 <article class="prose">
   <h1>Cookies</h1>
-  <p><em>Last updated {siteConfig.ga4MeasurementId ? 'November' : 'October'} 2026.</em></p>
+  <p><em>Last updated {siteConfig.cfWebAnalyticsToken ? 'December' : siteConfig.ga4MeasurementId ? 'November' : 'October'} 2026.</em></p>
 
   {siteConfig.ga4MeasurementId ? (
     <>
@@ -25,6 +26,16 @@ import { siteConfig } from '../../../lib/site-config';
   ) : (
     <p>{siteConfig.siteName} does not set any analytics or advertising cookies, so there is no cookie banner and
     nothing for you to accept or refuse.</p>
+  )}
+
+  {siteConfig.cfWebAnalyticsToken && (
+    <>
+      <h2>Analytics that set no cookies</h2>
+      <p><strong>Cloudflare Web Analytics.</strong> We use Cloudflare Web Analytics to count page views. It does not set cookies or
+      store anything on your device, and it does not follow you across other websites. It records which page was visited, the
+      referring page, browser and device type, and country. Cloudflare processes this for us as our service provider. We rely on
+      our legitimate interest in understanding how the site is used.</p>
+    </>
   )}
 
   <p>Cloudflare, our hosting provider, may use a small number of strictly necessary cookies to keep the site
