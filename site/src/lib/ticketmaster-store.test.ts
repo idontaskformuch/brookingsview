@@ -1,0 +1,299 @@
+// tm_events T2 (design .claude/specs/tm-events-design.md, owner 13-14 Dec 2026): the read rule for stored Ticketmaster rows, the
+// build-side guards of source "db", the ingest-mode fetch (fetchTicketmasterRaw) and that source "api" (the default) is unchanged.
+// No database: lib/db.ts is mocked; the rows below are what its two SELECTs return.
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import {
+  readTicketmasterStore, tmEventVerdict, isTmEventShown, TicketmasterStoreMissing, TM_CAP_STREAK_WARN,
+  type TmEventRow, type TmRunRow,
+} from './ticketmaster-store';
+import {
+  fetchTicketmasterRaw, getTicketmasterEventsForTown, normalizeTicketmasterRaw, ticketmasterQueryKey, discoveryDateTime,
+  _resetTicketmasterCacheForTests, _resetTicketmasterLimiterForTests, DAILY_CALL_LIMIT, TICKETMASTER_HORIZON_DAYS,
+  type RawTicketmasterEvent,
+} from './ticketmaster';
+import { rowFromTicketmaster, rowEnvFor } from './event-row';
+
+const store = vi.hoisted(() => ({ runs: [] as unknown[], events: [] as unknown[], calls: [] as string[] }));
+vi.mock('./db', () => ({
+  getTicketmasterStore: async (queryKey: string) => { store.calls.push(queryKey); return { runs: store.runs, events: store.events }; },
+}));
+
+beforeEach(() => _resetTicketmasterLimiterForTests({ paceMs: 0, retryBaseMs: 0 }));
+
+/** The real Discovery row ticketmaster.test.ts uses (Brookings 75 mi search, fetched live 2026-09-07: SDSU Jackrabbits Football vs.
+ *  Murray State, Dana J. Dykhouse Stadium, 24 Oct 2026 14:00 local = 19:00Z), trimmed the same way. Tests change only the fields they
+ *  name (rule 15). */
+function realRow(overrides: Partial<RawTicketmasterEvent> = {}): RawTicketmasterEvent {
+  return {
+    id: 'Z7r9jZ1A70S3p',
+    name: 'South Dakota State Jackrabbits Football vs. Murray State Racers Football',
+    url: 'https://www.ticketmaster.com/event/Z7r9jZ1A70S3p',
+    images: [{ url: 'https://s1.ticketm.net/dam/.../TABLET_LANDSCAPE_LARGE_16_9.jpg', width: 2048, height: 1152, ratio: '16_9' }],
+    dates: { start: { localDate: '2026-10-24', localTime: '14:00:00', dateTime: '2026-10-24T19:00:00Z' } },
+    _embedded: {
+      venues: [{
+        id: 'Z7r9jZaeWt', name: 'Dana J. Dykhouse Stadium', address: { line1: '1396 Stadium Rd' }, city: { name: 'Brookings' },
+        state: { stateCode: 'SD' }, postalCode: '57006', location: { latitude: '44.301399000', longitude: '-96.869202000' }, distance: 3.57,
+      }],
+    },
+    classifications: [{ primary: true, segment: { name: 'Sports' } }],
+    ...overrides,
+  };
+}
+const START = '2026-10-24T19:00:00Z';
+const QK = '44.3114,-96.7984,75,365';
+
+/** Runs twice a day (11:00 / 23:00 UTC, SCRAPE_CRON) before the event. Ids follow started_at unless a test says otherwise. */
+function run(id: number, started: string, coveredUntil: string | null, outcome: TmRunRow['outcome'] = 'complete', capped = 0): TmRunRow {
+  return { id: String(id), started_at: started, covered_until: coveredUntil, outcome, capped_windows: capped };
+}
+const event = (seenRun: number, startAt: string | null = START, raw: RawTicketmasterEvent = realRow()): TmEventRow =>
+  ({ tm_id: raw.id, start_at: startAt, raw, last_seen_run_id: String(seenRun) });
+
+const YEAR_AHEAD = '2027-10-20T11:00:00Z';
+const R1 = run(1, '2026-10-20T11:00:00Z', YEAR_AHEAD);
+const R2 = run(2, '2026-10-20T23:00:00Z', '2027-10-20T23:00:00Z');
+
+describe('read rule: one test per case (design "Build read rule")', () => {
+  it('the deciding run saw it: shown', () => {
+    expect(tmEventVerdict(event(2), [R1, R2])).toBe('shown-deciding-run');
+  });
+
+  it('a later run saw it in a capped window (its coverage stops before the event): shown', () => {
+    // R3 capped at its second window, which starts before the event: R2 still decides the event's time; R3 can keep it, never drop it.
+    const R3 = run(3, '2026-10-21T11:00:00Z', '2026-10-22T00:00:00Z', 'partial', 1);
+    expect(tmEventVerdict(event(3), [R1, R2, R3])).toBe('shown-later-run');
+  });
+
+  it('only an earlier run saw it (the deciding run covered its time and did not return it: cancelled or moved): hidden', () => {
+    expect(tmEventVerdict(event(1), [R1, R2])).toBe('hidden-cancelled');
+  });
+
+  describe('no deciding run (no covered_until reaches start_at): shown only if the newest complete/partial run saw it', () => {
+    // Both runs capped in their first window: covered_until NULL (changed field vs R1/R2: covered_until, outcome, capped_windows).
+    const C1 = run(1, '2026-10-20T11:00:00Z', null, 'partial', 1);
+    const C2 = run(2, '2026-10-20T23:00:00Z', null, 'partial', 1);
+    it('seen by the newest run: shown', () => expect(tmEventVerdict(event(2), [C1, C2])).toBe('shown-newest-run'));
+    it('seen only by an older run: hidden', () => expect(tmEventVerdict(event(1), [C1, C2])).toBe('hidden-not-in-newest-run'));
+  });
+
+  describe('TBA (start_at NULL; changed field: dates.start has no date)', () => {
+    const tba = realRow({ dates: { start: {} } });
+    it('seen by the newest complete/partial run: shown', () => expect(isTmEventShown(event(2, null, tba), [R1, R2])).toBe(true));
+    it('seen only by an older run: hidden', () => expect(isTmEventShown(event(1, null, tba), [R1, R2])).toBe(false));
+  });
+
+  it('date-only: start_at is localDate 00:00 town time for the rule only; the page never renders 00:00', () => {
+    // Changed field: dates.start carries only localDate + noSpecificTime (no dateTime, no localTime). Brookings is America/Chicago, so
+    // the ingest stores 2026-10-24 00:00 CDT = 05:00Z.
+    const dateOnly = realRow({ dates: { start: { localDate: '2026-10-24', noSpecificTime: true } } });
+    const read = readTicketmasterStore(QK, [R1, R2], [event(2, '2026-10-24T05:00:00Z', dateOnly)], new Date('2026-10-21T00:00:00Z'));
+    expect(read.raw).toHaveLength(1);
+    const [item] = normalizeTicketmasterRaw(read.raw, { includeSports: true });
+    expect(item.occurs_at).toBeNull();
+    expect(item.ticketmasterEvent.localTime).toBeNull();
+    for (const c of [{ timezone: 'America/Chicago', cityName: 'Brookings', country: 'us' as const }, { timezone: 'Europe/London', cityName: 'Glasgow', country: 'gb' as const }]) {
+      const row = rowFromTicketmaster(item, rowEnvFor(c, new Date('2026-10-21T00:00:00Z')));
+      expect(row.day).toBe('2026-10-24');
+      expect(row.time).toBe('');
+      expect(JSON.stringify(row)).not.toMatch(/00:00(?!:00Z)|12 ?am/i);
+    }
+  });
+
+  it('a failed run never decides, and never counts as the newest run', () => {
+    // A failed run with a covered_until (the ingest refuses one; the rule ignores it all the same) started after R2.
+    const F = run(9, '2026-10-21T11:00:00Z', YEAR_AHEAD, 'failed');
+    expect(tmEventVerdict(event(2), [R1, R2, F])).toBe('shown-deciding-run');
+    const tba = realRow({ dates: { start: {} } });
+    expect(isTmEventShown(event(2, null, tba), [R1, R2, F])).toBe(true);
+  });
+
+  it('"newer" is by started_at, not by id', () => {
+    // Same runs, ids swapped (changed field: id): run 2 started first, run 1 second; run 1 decides.
+    const A = run(2, '2026-10-20T11:00:00Z', YEAR_AHEAD);
+    const B = run(1, '2026-10-20T23:00:00Z', '2027-10-20T23:00:00Z');
+    expect(tmEventVerdict(event(1), [A, B])).toBe('shown-deciding-run');
+    expect(tmEventVerdict(event(2), [A, B])).toBe('hidden-cancelled');
+  });
+});
+
+describe('build-side guards of source "db"', () => {
+  const at = (iso: string) => new Date(iso);
+  it('no run at all for the query_key: the build fails (the only hard fail)', () => {
+    expect(() => readTicketmasterStore(QK, [], [], at('2026-10-21T00:00:00Z'))).toThrow(TicketmasterStoreMissing);
+  });
+
+  it('a newest covering run up to 36 h old: no warning', () => {
+    expect(readTicketmasterStore(QK, [R1, R2], [event(2)], at('2026-10-22T10:00:00Z')).warnings).toEqual([]);
+  });
+
+  it('older than 36 h: one ::warning::, the build passes with the stored rows', () => {
+    const read = readTicketmasterStore(QK, [R1, R2], [event(2)], at('2026-10-22T12:00:00Z'));
+    expect(read.warnings).toHaveLength(1);
+    expect(read.warnings[0]).toMatch(/^::warning::.*older than 36 h \(run 2 .*37 h old\)/);
+    expect(read.raw).toHaveLength(1);
+  });
+
+  it('older than 7 days: a titled ::warning:: "Ticketmaster data N days old", still no failure', () => {
+    const read = readTicketmasterStore(QK, [R1, R2], [event(2)], at('2026-10-29T00:00:00Z'));
+    expect(read.warnings).toHaveLength(1);
+    expect(read.warnings[0]).toMatch(/^::warning title=Ticketmaster data 8 days old::/);
+    expect(read.raw).toHaveLength(1);
+  });
+
+  it('the staleness age is of the newest run that covers the next 14 days, not of a newer short one', () => {
+    const short = run(3, '2026-10-22T11:00:00Z', '2026-10-25T00:00:00Z', 'partial', 1);
+    const read = readTicketmasterStore(QK, [R1, R2, short], [event(2)], at('2026-10-22T12:00:00Z'));
+    expect(read.warnings[0]).toContain('run 2 ');
+  });
+
+  it(`capped windows in ${TM_CAP_STREAK_WARN} consecutive runs: ::warning::; in 2: none`, () => {
+    const capped = (id: number, started: string) => run(id, started, '2026-10-30T00:00:00Z', 'partial', 1);
+    const two = [R1, capped(2, '2026-10-20T23:00:00Z'), capped(3, '2026-10-21T11:00:00Z')];
+    expect(readTicketmasterStore(QK, two, [], at('2026-10-21T12:00:00Z')).warnings.filter((w) => /capped/.test(w))).toEqual([]);
+    const three = [...two, capped(4, '2026-10-21T23:00:00Z')];
+    expect(readTicketmasterStore(QK, three, [], at('2026-10-22T00:00:00Z')).warnings.filter((w) => /newest 3 runs all had capped/.test(w))).toHaveLength(1);
+  });
+});
+
+describe('getTicketmasterEventsForTown: source "db" vs the default "api"', () => {
+  const brookings = { enabled: true, latitude: 44.3114, longitude: -96.7984, radiusMiles: 75 };
+  beforeEach(() => { store.runs = [R1, R2]; store.events = [event(2)]; store.calls = []; });
+  afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks(); _resetTicketmasterCacheForTests(); });
+
+  it('"db" reads the stored rows under the build cache key, makes no Discovery call and needs no key', async () => {
+    vi.stubEnv('TICKETMASTER_API_KEY', '');
+    const fetchSpy = vi.fn();
+    vi.stubGlobal('fetch', fetchSpy);
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const got = await getTicketmasterEventsForTown({ ticketmaster: { ...brookings, source: 'db' } }, { includeSports: true });
+    expect(got.map((g) => g.ticketmasterEvent.id)).toEqual(['Z7r9jZ1A70S3p']);
+    expect(store.calls).toEqual([ticketmasterQueryKey(44.3114, -96.7984, 75)]);
+    expect(store.calls[0]).toBe(`44.3114,-96.7984,75,${TICKETMASTER_HORIZON_DAYS}`);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('"db" applies the same filters as a fetch (Sports out unless asked for)', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    expect(await getTicketmasterEventsForTown({ ticketmaster: { ...brookings, source: 'db' } })).toEqual([]);
+  });
+
+  it('"db" with no run for the query_key rejects (the build fails)', async () => {
+    store.runs = [];
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await expect(getTicketmasterEventsForTown({ ticketmaster: { ...brookings, source: 'db' } })).rejects.toThrow(TicketmasterStoreMissing);
+  });
+
+  it('no source (the default, every site today) fetches from the API and never reads the store', async () => {
+    vi.stubEnv('TICKETMASTER_API_KEY', 'fake-key-for-test');
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const fetchSpy = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ _embedded: { events: [realRow()] }, page: { totalPages: 1, number: 0, totalElements: 1 } }) });
+    vi.stubGlobal('fetch', fetchSpy);
+    const got = await getTicketmasterEventsForTown({ ticketmaster: brookings }, { includeSports: true });
+    expect(got.map((g) => g.ticketmasterEvent.id)).toEqual(['Z7r9jZ1A70S3p']);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(store.calls).toEqual([]);
+  });
+});
+
+describe('fetchTicketmasterRaw in ingest mode: windows, coverage and outcomes (never throws for a stop)', () => {
+  const NOW = new Date('2026-12-11T20:00:00Z');
+  afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+  const quiet = () => { vi.spyOn(console, 'warn').mockImplementation(() => {}); vi.spyOn(console, 'error').mockImplementation(() => {}); vi.spyOn(console, 'log').mockImplementation(() => {}); };
+  const ok = (events: RawTicketmasterEvent[], total = events.length, totalPages = 1) =>
+    ({ ok: true, status: 200, json: async () => ({ _embedded: { events }, page: { totalPages, number: 0, totalElements: total } }) });
+  const raw = (o: Parameters<typeof fetchTicketmasterRaw>[3] extends infer T ? Partial<T> : never = {}) =>
+    fetchTicketmasterRaw(44.3114, -96.7984, 75, { apiKey: 'fake-key-for-test', mode: 'ingest', now: NOW, ...o });
+
+  it('one complete window: outcome complete, covered to the horizon', async () => {
+    quiet();
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(ok([realRow()])));
+    const r = await raw();
+    expect(r.outcome).toBe('complete');
+    expect(r.stopReason).toBeNull();
+    expect(r.coveredUntil).toBe(r.horizonEnd);
+    expect(r.windowResults.map((w) => w.status)).toEqual(['complete']);
+  });
+
+  it('a window that fails after its first page is recorded failed (written: nothing), though the build path kept that page', async () => {
+    quiet();
+    vi.stubGlobal('fetch', vi.fn()
+      .mockResolvedValueOnce(ok([realRow()], 300, 2))
+      .mockResolvedValue({ ok: false, status: 503, text: async () => '' }));
+    const r = await raw();
+    expect(r.windowResults).toHaveLength(1);
+    expect(r.windowResults[0].status).toBe('failed');
+    expect(r.all.map((e) => e.id)).toEqual(['Z7r9jZ1A70S3p']);
+    expect(r.outcome).toBe('failed');
+    expect(r.stopReason).toBe('5xx');
+    expect(r.coveredUntil).toBeNull();
+  });
+
+  it('a 5xx in the second window: partial, covered until that window starts; the first window is written', async () => {
+    quiet();
+    const music = realRow({ id: 'concert-1', classifications: [{ primary: true, segment: { name: 'Music' } }] });
+    vi.stubGlobal('fetch', vi.fn()
+      .mockResolvedValueOnce(ok([], 1000, 5))
+      .mockResolvedValueOnce(ok([music]))
+      .mockResolvedValue({ ok: false, status: 500, text: async () => '' }));
+    const r = await raw();
+    expect(r.outcome).toBe('partial');
+    expect(r.stopReason).toBe('5xx');
+    expect(r.windowResults.map((w) => [w.status, w.events.map((e) => e.id)])).toEqual([['complete', ['concert-1']]]);
+    expect(r.coveredUntil).toBe('2027-06-12T08:00:00.000Z');
+  });
+
+  it('a persistent 429 does not throw in ingest mode: outcome failed, stop reason 429', async () => {
+    quiet();
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 429, text: async () => '' }));
+    const r = await raw();
+    expect([r.outcome, r.stopReason, r.coveredUntil]).toEqual(['failed', '429', null]);
+  });
+
+  it('a network failure before any event: failed, stop reason network', async () => {
+    quiet();
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('network down')));
+    const r = await raw();
+    expect([r.outcome, r.stopReason, r.coveredUntil]).toEqual(['failed', 'network', null]);
+  });
+
+  it('the daily limit: no request, failed, stop reason quota', async () => {
+    quiet();
+    _resetTicketmasterLimiterForTests({ paceMs: 0, retryBaseMs: 0, processCalls: DAILY_CALL_LIMIT });
+    const fetchSpy = vi.fn();
+    vi.stubGlobal('fetch', fetchSpy);
+    const r = await raw();
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect([r.outcome, r.stopReason, r.coveredUntil]).toEqual(['failed', 'quota', null]);
+  });
+
+  it('a capped window keeps its events (written) but coverage stops at its start: partial, stop reason capped', async () => {
+    quiet();
+    // 600 events spread over the first half year, then 1200 inside one hour in the second half: the crowd's window cannot get under
+    // the cap. Changed fields: id, dates.
+    const spread = Array.from({ length: 600 }, (_, i) => {
+      const t = new Date(NOW.getTime() + (i + 1) * 6 * 3600_000);
+      return realRow({ id: `s${i}`, dates: { start: { localDate: t.toISOString().slice(0, 10), dateTime: discoveryDateTime(t) } } });
+    });
+    const crowd = Array.from({ length: 1200 }, (_, i) => realRow({ id: `c${i}`, dates: { start: { localDate: '2027-09-01', dateTime: '2027-09-01T03:00:00Z' } } }));
+    const all = [...spread, ...crowd];
+    vi.stubGlobal('fetch', vi.fn(async (u: string) => {
+      const url = new URL(u);
+      const from = url.searchParams.get('startDateTime');
+      const to = url.searchParams.get('endDateTime')!;
+      const size = Number(url.searchParams.get('size'));
+      const page = Number(url.searchParams.get('page'));
+      const inW = all.filter((e) => (!from || e.dates!.start!.dateTime! >= from) && e.dates!.start!.dateTime! <= to);
+      return { ok: true, status: 200, json: async () => ({ _embedded: { events: inW.slice(size * page, size * (page + 1)) }, page: { totalElements: inW.length, totalPages: Math.ceil(inW.length / size), number: page } }) };
+    }));
+    const r = await raw();
+    const cappedIdx = r.windowResults.findIndex((w) => w.status === 'capped');
+    expect(cappedIdx).toBeGreaterThan(0);
+    expect(r.windowResults.slice(0, cappedIdx).every((w) => w.status === 'complete')).toBe(true);
+    expect(r.windowResults[cappedIdx].events.length).toBe(1000);
+    expect(r.coveredUntil).toBe(r.windowResults[cappedIdx].from);
+    expect(new Date(r.coveredUntil!) < new Date('2027-09-01T03:00:00Z')).toBe(true);
+    expect([r.outcome, r.stopReason]).toEqual(['partial', 'capped']);
+  });
+});

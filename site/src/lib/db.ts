@@ -66,6 +66,7 @@ import { FROZEN_EVENT_SOURCES, hiddenFrozenSlugs } from './frozen-sources.mjs';
 import { buildNow, buildNowMs, pinnedNowIso } from './build-clock.mjs';
 import { STALLED_AFTER_DAYS } from './constants';
 import { withReadCache } from './query-cache';
+import type { TmEventRow, TmRunRow } from './ticketmaster-store';
 export { STALLED_AFTER_DAYS };
 
 // Per-build read cache (A6 step 1, owner 12 Dec 2026; rules in lib/query-cache.ts): on in a production build only.
@@ -3965,4 +3966,21 @@ export async function getEventSourceStarts(): Promise<{ source: string; first: s
        AND s.occurs_at IS NOT NULL
      GROUP BY e.source
   `) as { source: string; first: string }[];
+}
+
+/** tm_events T2 (source "db", lib/ticketmaster-store.ts): every run and every stored Ticketmaster event for this town's query_key.
+ *  Read only: the ingest (scrapers/tm_ingest.py) is the only writer. */
+export async function getTicketmasterStore(queryKey: string): Promise<{ runs: TmRunRow[]; events: TmEventRow[] }> {
+  const [runs, events] = await Promise.all([
+    sql`
+      SELECT id, started_at, covered_until, outcome, capped_windows FROM tm_fetch_runs
+       WHERE town_id = ${TOWN_ID} AND query_key = ${queryKey}
+       ORDER BY started_at DESC
+    `,
+    sql`
+      SELECT tm_id, start_at, raw, last_seen_run_id FROM tm_events
+       WHERE town_id = ${TOWN_ID} AND query_key = ${queryKey}
+    `,
+  ]);
+  return { runs: runs as TmRunRow[], events: events as TmEventRow[] };
 }

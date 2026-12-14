@@ -431,8 +431,11 @@ export interface SiteConfig {
    *
    *  The marquee size and the query horizon are site thresholds (lib/thresholds.mjs: ticketmaster.marqueeSize, ticketmaster.horizonDays;
    *  multi-authority A5c). A town overrides the marquee size in configs/<town>.json features.whats_on.ticketmaster.marquee_size, which
-   *  ai_pipeline/event_deck_digest.py reads too, and the horizon in site_thresholds. */
-  ticketmaster?: { enabled: boolean; latitude: number; longitude: number; radiusMiles: number };
+   *  ai_pipeline/event_deck_digest.py reads too, and the horizon in site_thresholds.
+   *
+   *  `source` (tm_events T2, owner 13 Dec): "api" (default, also when absent) = the build calls the Discovery API itself, as before;
+   *  "db" = the build reads tm_events/tm_fetch_runs, written at scrape time (lib/ticketmaster-store.ts has the read rule). */
+  ticketmaster?: { enabled: boolean; latitude: number; longitude: number; radiusMiles: number; source?: 'api' | 'db' };
   /** "Big shows nearby" (owner 2026-11-06): a separate Ticketmaster module on /events/, never mixed into the town's own events, and on /tonight the
    *  Ticketmaster rows are kept out of the "N things on tonight" count (a "+ N big shows nearby" line instead). Requires `ticketmaster.enabled`.
    *  maxMiles = straight-line miles from townCenter; the horizon is bigShows.horizonDays in lib/thresholds.mjs. See lib/big-shows.ts. */
