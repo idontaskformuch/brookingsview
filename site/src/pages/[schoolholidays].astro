@@ -2,12 +2,13 @@
 /** /school-holidays/ (owner 2026-12-08). Resident question: "When are the school holidays in <town>, when do schools close early and when
  *  do they go back?" Data: config/school-holidays/<town>.json, the council's term dates pasted by the owner (verbatim per year in
  *  source_text, permission in sources/; the council's site challenges our requests so nothing is fetched). A dynamic route so the page
- *  exists only for a town whose file has dates (Astro ignores getStaticPaths on a static route). Title from the owner; the description
- *  names the next break without a date (owner 2026-12-05: no day dates in meta). No comments inside the template (standards.md). */
+ *  exists only for a town whose file has dates (Astro ignores getStaticPaths on a static route). Title and description: schoolHolidaysMeta
+ *  (owner 2026-12-14). They name the break-up and return days around a break -- a scoped exception for THIS page only to the owner's
+ *  2026-12-05 rule of no day dates in meta, which stands everywhere else. No comments inside the template (standards.md). */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { siteConfig } from '../lib/site-config';
 import { todayIn } from '../lib/city-answers';
-import { schoolHolidaysFor, nextHoliday, nextHolidayLine, currentYears, yearsLabel, ukRange, rowNote, schoolClosuresLink } from '../lib/school-holidays';
+import { schoolHolidaysFor, schoolHolidaysMeta, nextHolidayLine, currentYears, ukRange, rowNote, schoolClosuresLink } from '../lib/school-holidays';
 
 export function getStaticPaths() {
   return schoolHolidaysFor(siteConfig.townId) ? [{ params: { schoolholidays: 'school-holidays' } }] : [];
@@ -16,11 +17,8 @@ export function getStaticPaths() {
 const data = schoolHolidaysFor(siteConfig.townId)!;
 const today = todayIn(siteConfig.timezone);
 const years = currentYears(data, today);
-const next = nextHoliday(data, today);
 const statusLine = nextHolidayLine(data, today);
-const label = yearsLabel(years);
-const title = `${siteConfig.cityName} school holidays ${label}: term dates`;
-const description = `${next ? `Next: ${next.name}. ` : ''}${siteConfig.cityName} school term dates, holidays and early closures for ${label}, from ${data.authority}.`;
+const { title, description } = schoolHolidaysMeta(data, siteConfig.cityName, today);
 const checked = data.checkedOn ? ukRange(data.checkedOn, data.checkedOn) : '';
 const KIND: Record<string, string> = { holiday: 'Holiday', inservice: 'In-service day', return: 'Back to school', early_close: 'Early close', teachers_return: 'Teachers' };
 const slug = (y: string) => `sh-${y.replace('/', '-')}`;

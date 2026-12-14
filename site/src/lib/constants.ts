@@ -168,6 +168,10 @@ export const META_DESCRIPTION_MIN = 120;
  *  155-160, so 155 leaves no description shown with an ellipsis. */
 export const META_DESCRIPTION_MAX = 155;
 
+// ---- lib/school-holidays.ts ----
+/** /school-holidays/ (owner 2026-12-14): the title and description name the break-up day from this many days before the early close. */
+export const SCHOOL_BREAK_META_LEAD_DAYS = 21;
+
 // ---- lib/new-year-events.ts ----
 /** Upcoming rows read: enough to reach Jan 2 from early December (the weekend page reads 200 for three days). */
 export const NEW_YEAR_STORY_LIMIT = 3000;

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
-  currentYears, nextHoliday, nextHolidayLine, rowNote, schoolHolidaysFor, townHasSchoolHolidays, ukRange, yearsLabel, type SchoolHolidaysData,
+  currentYears, nextHoliday, nextHolidayLine, rowNote, schoolHolidaysFor, schoolHolidaysMeta, townHasSchoolHolidays, ukRange, yearsLabel, type SchoolHolidaysData,
 } from './school-holidays';
 import { enabledSections } from './nav-sections';
 import { ALL_CONFIGS } from './site-config';
@@ -69,11 +69,12 @@ describe('/school-holidays/ (owner 2026-12-08)', () => {
     expect(schoolHolidaysFor('glasgow', { glasgow: { ...data, checkedOn: null } })).toBeNull();
     expect(schoolHolidaysFor('glasgow', { glasgow: { ...data, years: [] } })).toBeNull();
   });
-  it('the page: dynamic route, owner title, description without a day date, credit link; linked from /holidays/ and /christmas/', () => {
+  it('the page: dynamic route, title and description from schoolHolidaysMeta on the build day, credit link; linked from /holidays/ and /christmas/', () => {
     const page = read('../pages/[schoolholidays].astro');
     expect(page).toContain("return schoolHolidaysFor(siteConfig.townId) ? [{ params: { schoolholidays: 'school-holidays' } }] : [];");
-    expect(page).toContain('school holidays ${label}: term dates');
-    expect(page).toContain("`${next ? `Next: ${next.name}. ` : ''}");
+    expect(page).toContain('const today = todayIn(siteConfig.timezone);');
+    expect(page).toContain('const { title, description } = schoolHolidaysMeta(data, siteConfig.cityName, today);');
+    expect(page).toContain('scoped exception for THIS page only');
     expect(page).toContain('<a href={data.source.url} rel="noopener">{data.source.name}</a>');
     expect(page.split('---')[2]).not.toMatch(/\{\/\*|<!--/);
     // /holidays/ (search-fixes Phase 1, 2026-12-10): the school-breaks table links here in a town that has the page.
@@ -98,5 +99,61 @@ describe('5a option B (owner 2026-12-09): "Glasgow school closures" as a plain l
   it('Glasgow still has no /closures/ (the Worker keeps sending it home)', async () => {
     const { resolveStaticGateRedirect } = await import('../../server/_shared');
     expect(resolveStaticGateRedirect('/closures/', 'glasgow')).toEqual({ to: '/', status: 302 });
+  });
+});
+
+// Owner 2026-12-14: day dates in /school-holidays/ meta, an exception to the 2026-12-05 rule for this page only (qa/checks.json
+// build.school-holidays-meta-phase). Real rows, 2026/27: early close Fri 18 Dec 2026 2.30pm ("Schools close at 2.30 pm on Friday,
+// 18 December 2026"), Christmas holidays Mon 21 Dec – Mon 4 Jan, return Tue 5 Jan 2027 ("Schools return on Tuesday, 5 January 2027").
+describe('/school-holidays/ title and description by phase (owner 2026-12-14)', () => {
+  const meta = (day: string) => schoolHolidaysMeta(data, 'Glasgow', day);
+  const STANDING_TITLE = 'Glasgow school holidays 2026/27 and 2027/28: term dates';
+  const BEFORE = {
+    phase: 'before',
+    title: 'Christmas holidays: Glasgow schools break up 18 Dec, back 5 Jan',
+    description: 'Glasgow schools close 2.30pm Fri 18 Dec 2026 for the Christmas holidays, back Tue 5 Jan 2027. Glasgow City Council term dates for 2026/27 and 2027/28.',
+  };
+  const DURING = {
+    phase: 'during',
+    title: 'Christmas holidays: Glasgow schools back Tue 5 Jan',
+    description: 'Glasgow schools return Tue 5 Jan 2027 after the Christmas holidays. Glasgow City Council term dates for 2026/27 and 2027/28.',
+  };
+  it('22 days before the close (Thu 26 Nov): the standing title and description', () => {
+    expect(meta('2026-11-26')).toEqual({
+      phase: 'standing', title: STANDING_TITLE,
+      description: 'Next: Christmas holidays. Glasgow school term dates, holidays and early closures for 2026/27 and 2027/28, from Glasgow City Council.',
+    });
+  });
+  it('21 days before the close (Fri 27 Nov) to the day before it (Thu 17 Dec): break-up and return days; weekdays dropped to fit 65', () => {
+    for (const d of ['2026-11-27', '2026-12-14', '2026-12-17']) expect(meta(d), d).toEqual(BEFORE);
+    // With weekdays the title is 71 characters: "Christmas holidays: Glasgow schools break up Fri 18 Dec, back Tue 5 Jan".
+  });
+  it('the close day (Fri 18 Dec) through the return day (Tue 5 Jan): the return day first', () => {
+    for (const d of ['2026-12-18', '2026-12-21', '2027-01-04', '2027-01-05']) expect(meta(d), d).toEqual(DURING);
+  });
+  it('the day after the return (Wed 6 Jan): the standing title, next break February', () => {
+    expect(meta('2027-01-06')).toEqual({
+      phase: 'standing', title: STANDING_TITLE,
+      description: 'Next: February mid-term break. Glasgow school term dates, holidays and early closures for 2026/27 and 2027/28, from Glasgow City Council.',
+    });
+  });
+  it('every title and description fits (65 / 155) on every day of both school years', () => {
+    for (let t = Date.parse('2026-08-01T00:00:00Z'); t <= Date.parse('2028-07-01T00:00:00Z'); t += 86_400_000) {
+      const d = new Date(t).toISOString().slice(0, 10);
+      const m = meta(d);
+      expect(m.title.length, `${d} ${m.title}`).toBeLessThanOrEqual(65);
+      expect(m.description.length, `${d} ${m.description}`).toBeLessThanOrEqual(155);
+    }
+  });
+  it('Good Friday and Easter Monday before the 2 Apr 2027 close do not hide the Spring Break (nextHoliday would give them)', () => {
+    expect(nextHoliday(data, '2027-03-20')?.name).toBe('Good Friday');
+    expect(meta('2027-03-20')).toMatchObject({ phase: 'before', title: 'Spring Break: Glasgow schools break up Fri 2 Apr, back Mon 19 Apr' });
+  });
+  it('a break whose title does not fit even without weekdays keeps the standing title (Spring Break (Easter), 31 Mar 2028)', () => {
+    expect(meta('2028-03-20')).toMatchObject({ phase: 'standing', title: 'Glasgow school holidays 2027/28: term dates' });
+  });
+  it('the exception is this page only: no other page calls schoolHolidaysMeta', () => {
+    expect(read('../pages/holidays.astro')).not.toContain('schoolHolidaysMeta');
+    expect(read('../pages/[holiday].astro')).not.toContain('schoolHolidaysMeta');
   });
 });

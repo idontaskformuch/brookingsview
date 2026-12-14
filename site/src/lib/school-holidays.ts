@@ -3,6 +3,7 @@
  *  requests; permission in sources/). Each school year keeps the pasted text verbatim (`source_text`) and the rows structured from it.
  *  Pure functions; the page renders what they return. A town without a file, or with no dates, has no page and no nav entry. */
 import { DAY_MS as DAY } from './units';
+import { BUILD_CHECK_TITLE_MAX_LENGTH as TITLE_MAX, META_DESCRIPTION_MAX as META_MAX, SCHOOL_BREAK_META_LEAD_DAYS } from './constants';
 
 export type HolidayKind = 'holiday' | 'inservice' | 'return' | 'early_close' | 'teachers_return';
 export interface HolidayEntry {
@@ -35,6 +36,9 @@ const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const ms = (iso: string) => Date.parse(`${iso}T00:00:00Z`);
 const p = (iso: string) => { const d = new Date(ms(iso)); return `${WD[d.getUTCDay()]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]}`; };
+/** "18 Dec" (no weekday) and "Fri 18 Dec 2026" (with the year), for the page's meta. */
+const dm = (iso: string) => { const d = new Date(ms(iso)); return `${d.getUTCDate()} ${MON[d.getUTCMonth()]}`; };
+const py = (iso: string) => `${p(iso)} ${iso.slice(0, 4)}`;
 
 /** "Mon 21 Dec" / "Mon 21 Dec – Mon 4 Jan" (en-GB, inclusive end). */
 export const ukRange = (start: string, end: string): string => (start === end ? p(start) : `${p(start)} – ${p(end)}`);
@@ -75,6 +79,47 @@ export const yearsLabel = (years: SchoolYear[]): string => years.map((y) => y.sc
 
 /** The row's text after the name: the closing time of an early close, the council's own flag. */
 export const rowNote = (e: HolidayEntry): string | null => [e.kind === 'early_close' && e.time ? `closes ${e.time}` : null, e.flag ?? null].filter(Boolean).join(' · ') || null;
+
+/** The page's title and description (owner 2026-12-14; an exception, for this page only, to the owner's 2026-12-05 rule of no day
+ *  dates in meta). A break with both an early close and a return in the data has two phases:
+ *  - 'before', from SCHOOL_BREAK_META_LEAD_DAYS days before the close until the day before it: break-up day and return day;
+ *  - 'during', from the close day to the return day, both inclusive: the return day first.
+ *  Otherwise ('standing') the term-dates title. A title over BUILD_CHECK_TITLE_MAX_LENGTH drops its weekdays, then falls back to the
+ *  standing one; a description over META_DESCRIPTION_MAX falls back to the standing one. The breaks are walked in date order with
+ *  aroundHoliday() rather than read from nextHoliday(): that would give February on the return day (5 Jan 2027) and Good Friday /
+ *  Easter Monday in the three weeks before the 2 Apr 2027 close. */
+export type SchoolMetaPhase = 'before' | 'during' | 'standing';
+export function schoolHolidaysMeta(data: SchoolHolidaysData, city: string, todayIso: string): { phase: SchoolMetaPhase; title: string; description: string } {
+  const label = yearsLabel(currentYears(data, todayIso));
+  const next = nextHoliday(data, todayIso);
+  const standing = {
+    phase: 'standing' as const,
+    title: `${city} school holidays ${label}: term dates`,
+    description: `${next ? `Next: ${next.name}. ` : ''}${city} school term dates, holidays and early closures for ${label}, from ${data.authority}.`,
+  };
+  const t = ms(todayIso);
+  const hit = allEntries(data).filter((e) => e.kind === 'holiday').map((h) => ({ h, ...aroundHoliday(data, h) }))
+    .find(({ close, back }) => close && back && t >= ms(close.start) - SCHOOL_BREAK_META_LEAD_DAYS * DAY && t <= ms(back.start));
+  if (!hit) return standing;
+  const { h, close, back } = hit as { h: HolidayEntry; close: HolidayEntry; back: HolidayEntry };
+  const tail = `${data.authority} term dates for ${label}.`;
+  const fit = (titles: string[], description: string, phase: SchoolMetaPhase) => {
+    const title = titles.find((s) => s.length <= TITLE_MAX);
+    return title && description.length <= META_MAX ? { phase, title, description } : standing;
+  };
+  if (t < ms(close.start)) {
+    return fit(
+      [`${h.name}: ${city} schools break up ${p(close.start)}, back ${p(back.start)}`, `${h.name}: ${city} schools break up ${dm(close.start)}, back ${dm(back.start)}`],
+      `${city} schools close ${close.time ? `${close.time} ` : ''}${py(close.start)} for the ${h.name}, back ${py(back.start)}. ${tail}`,
+      'before',
+    );
+  }
+  return fit(
+    [`${h.name}: ${city} schools back ${p(back.start)}`, `${h.name}: ${city} schools back ${dm(back.start)}`],
+    `${city} schools return ${py(back.start)} after the ${h.name}. ${tail}`,
+    'during',
+  );
+}
 
 /** The closures link for a town with school-holiday data (owner 2026-12-09): /school-holidays/ and /today/ show it as a plain link. */
 export const schoolClosuresLink = (townId: string): { label: string; url: string } | null => {
