@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   weekInfoForInstant, weekInfoForSlug, currentWeekInfo, isoWeekInfo,
   formatWeekLabel, buildWeekDays, selectWeeklyLead, weekDays, addDays,
-  buildDisplayRows, type DayBucket,
+  buildDisplayRows, weekStoryHref, type DayBucket,
 } from './this-week';
 import type { Story, RegionalGame, SdsuEvent, ProjectUpdate } from './db';
 
@@ -323,5 +323,34 @@ describe('recentWeekSlugs', () => {
   it('never counts a week after the current one: a weekly story dated next week cannot push the current week out', async () => {
     const { recentWeekSlugs } = await import('./this-week');
     expect([...recentWeekSlugs(['2026-w48', '2026-w49', '2026-w50'], 1, '2026-w49')]).toEqual(['2026-w49']);
+  });
+});
+
+describe('weekStoryHref (pruned events, owner 2026-12-15 option A)', () => {
+  // Real row: stories id 4202, slug event-330017, brookings_sd, "Hygge Day", 14 Nov 2026 16:00-19:00Z, generated_by template.
+  // /this-week/2026-w46/ linked /s/event-330017/ after PRUNE_EVENT_AFTER_DAYS took the page away (14-15 Dec builds red, internal-links).
+  const hygge = story({
+    id: 4202, slug: 'event-330017', title: 'Hygge Day', source_type: 'event', generated_by: 'template',
+    occurs_at: '2026-11-14T16:00:00Z', ends_at: '2026-11-14T19:00:00Z',
+    source_url: 'https://visitbrookingssd.com/event/hygge-day-4/',
+  } as Partial<Story>);
+
+  it('links the event page while it is still built', () => {
+    expect(weekStoryHref(hygge, new Date('2026-11-20T12:00:00Z'))).toBe('/s/event-330017/');
+  });
+
+  it('gives no link at all (not even the source) once the page is pruned: the row is plain text', () => {
+    expect(weekStoryHref(hygge, new Date('2026-12-15T11:00:00Z'))).toBeNull();
+  });
+
+  it('the week row keeps the name and its day, without a link', () => {
+    const week = weekInfoForSlug('2026-w46', CHICAGO)!;
+    const days = buildWeekDays(week, CHICAGO, {
+      meetingsHaveTime: false, eventStories: [hygge], meetingStories: [], artsEvents: [], projectUpdates: [], games: [], regionalGames: [],
+    });
+    const row = days.flatMap((d) => d.items.map((i) => ({ ...i, day: d.date }))).find((i) => i.title === 'Hygge Day');
+    expect(row).toBeDefined();
+    expect(row!.day).toEqual({ y: 2026, m: 11, d: 14 });
+    expect(row!.href).toBeNull();
   });
 });

@@ -43,6 +43,7 @@ import { displayTitle } from './evening-names';
 import { selectWorthKnowing } from './homepage-curation';
 import { linkTarget, ownPageHref, publicBody } from './ai-text';
 import { buildNow } from './build-clock.mjs';
+import { isPrunedEvent } from './old-events';
 import { siteThresholds } from './thresholds.mjs';
 
 export interface DateParts { y: number; m: number; d: number; } // m is 1-12, unlike calendarDateParts()
@@ -266,6 +267,14 @@ function gameHomeAway(g: { home_away: string | null }): string {
  * and the Chamber) also applies here -- an item can only ever land on ONE
  * day, under whichever kind buildEventFeed kept as canonical.
  */
+/** Where a week row for a story links: its own page, else its source. An event whose page is pruned (lib/old-events.ts, 30 days
+ *  after it ended) links nowhere: an archived week keeps its name and date as plain text (owner 2026-12-15, option A; 14 Dec
+ *  Brookings /this-week/2026-w46/ linked the pruned /s/event-330017/ Hygge Day and two scheduled builds stopped on internal-links). */
+export function weekStoryHref(story: Story, now: Date = buildNow()): string | null {
+  if (isPrunedEvent(story, now)) return null;
+  return linkTarget(story) ?? story.source_url ?? null;
+}
+
 export function buildWeekDays(
   week: WeekInfo,
   timezone: string,
@@ -321,7 +330,7 @@ export function buildWeekDays(
       items.push({
         vertical: item.sourceKind === 'arts' ? 'sdsu' : 'events',
         title: itemTitle(item),
-        href: (item.sourceKind === 'story' ? linkTarget(item.story) : null) ?? itemUrl(item),
+        href: item.sourceKind === 'story' ? weekStoryHref(item.story) : itemUrl(item),
         external: item.sourceKind === 'arts' || (item.sourceKind === 'story' && !ownPageHref(item.story)),
         detail: item.sourceKind === 'story' ? firstLine(publicBody(item.story)) : (item.event.teaser ?? ''),
         startsAt: item.occurs_at,

@@ -22,6 +22,7 @@ import { weekDayBlocks } from '../lib/week-groups';
 import { storyHref } from '../lib/content-slugs';
 import { getLiveFacetSlugs } from '../lib/event-facets-live';
 import { buildNow } from '../lib/build-clock.mjs';
+import { isPrunedEvent } from '../lib/old-events';
 
 type Props = ThisWeekProps;
 const { week, days, lead, weeklyStory, prevWeek, isCurrent, isRecent, isThin } = Astro.props;
@@ -43,6 +44,8 @@ const canonicalUrl = new URL(`/this-week/${week.slug}/`, Astro.site ?? siteConfi
 // Only a sports page this town builds (F18, 2026-11-13: Broomfield's weeks linked /sports/, a redirect to /).
 const sportsHref = townSportsHref(siteConfig);
 
+// A pruned event's page is gone (lib/this-week.ts weekStoryHref): the lead keeps its name and date, no link.
+const leadHref = lead && !isPrunedEvent(lead) ? linkTarget(lead) : null;
 const hasAnyItems = days.some((d) => d.items.length > 0);
 // Past-day omission only makes sense for the still-in-progress current
 // week -- a completed historical week keeps all 7 days as its own record.
@@ -87,7 +90,7 @@ const itemListJsonLd = hasAnyItems ? {
   {lead && (
     <aside class="lead-callout">
       <p class="lead-callout__kicker">Worth knowing this week</p>
-      <p class="lead-callout__title">{linkTarget(lead) ? <a href={linkTarget(lead)!}>{lead.title}</a> : lead.title}</p>
+      <p class="lead-callout__title">{leadHref ? <a href={leadHref}>{lead.title}</a> : lead.title}</p>
       <p class="lead-callout__when">{formatOccursAt(lead)}</p>
     </aside>
   )}
