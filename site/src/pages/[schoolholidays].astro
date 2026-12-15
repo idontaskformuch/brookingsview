@@ -3,9 +3,10 @@
  *  do they go back?" Data: config/school-holidays/<town>.json, the council's term dates pasted by the owner (verbatim per year in
  *  source_text, permission in sources/; the council's site challenges our requests so nothing is fetched). A dynamic route so the page
  *  exists only for a town whose file has dates (Astro ignores getStaticPaths on a static route). Title, description, H1 and first line:
- *  schoolHolidaysMeta (owner 2026-12-15), all naming the next break (last school day to first day back) and rolling on by themselves --
- *  a scoped exception for THIS page only to the owner's 2026-12-05 rule of no day dates in meta, which stands everywhere else. No comments
- *  inside the template (standards.md). */
+ *  schoolHolidaysMeta (owner 2026-12-15), all naming the next break and rolling on by themselves; the title in the searchers' words
+ *  ("Glasgow school holidays: Christmas, break up 18 Dec, back 5 Jan"). For this page, day dates in meta apply YEAR-ROUND (owner
+ *  2026-12-15): an exception for THIS page only to the owner's 2026-12-05 rule of no day dates in meta, which still holds everywhere
+ *  else. No comments inside the template (standards.md). */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { siteConfig } from '../lib/site-config';
 import { todayIn } from '../lib/city-answers';

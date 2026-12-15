@@ -126,9 +126,11 @@ export function nextBreak(data: SchoolHolidaysData, todayIso: string, breaks: Sc
 
 /** The page's head and top (owner 2026-12-15, replacing the 14 Dec phases; an exception, for this page only, to the owner's
  *  2026-12-05 rule of no day dates in meta). Title, H1 and first line all name the next break, which rolls on by itself:
- *  - title: "<city> school holidays 2026–27: Christmas break Fri 18 Dec to Tue 5 Jan" (last school day to first day back; a break
- *    without both rows: its days off). Over BUILD_CHECK_TITLE_MAX_LENGTH: weekdays dropped, then "15–17 Feb", then without the school
- *    year, then the standing term-dates title.
+ *  - title, a break with both a last-school-day and a first-day-back row (Christmas, Spring, Summer): "<city> school holidays:
+ *    Christmas, break up Fri 18 Dec, back Tue 5 Jan" (owner 2026-12-15, the searchers' own words); over BUILD_CHECK_TITLE_MAX_LENGTH
+ *    without weekdays ("..., break up 18 Dec, back 5 Jan"), then the standing term-dates title. A break with neither row (October Week,
+ *    February, Good Friday...) has no break-up day in the data, so it keeps its days off: "<city> school holidays 2026–27: October Week
+ *    Mon 12 Oct to Fri 16 Oct", then weekdays dropped, then "15–17 Feb", then without the school year, then the standing title.
  *  - description: last school day (with the early-closing time), first day back, then the next breaks while it fits
  *    META_DESCRIPTION_MAX; the standing description if even the first part does not fit.
  *  - h1: the title's words with weekdays; firstLine: the description's first part. No break left: the standing title and a plain h1.
@@ -162,7 +164,11 @@ export function schoolHolidaysMeta(data: SchoolHolidaysData, city: string, today
     if (d.length <= META_MAX) { description = d; break; }
   }
   const short = `${city} school holidays: ${b.label} ${span(from, to)}`;
-  const title = [`${head} ${range(p)}`, `${head} ${range(dm)}`, `${head} ${span(from, to)}`, short].find((s) => s.length <= TITLE_MAX) ?? standing.title;
+  const name = b.label.replace(/\s+break$/i, '');
+  const candidates = b.close && b.back
+    ? [p, dm].map((f) => `${city} school holidays: ${name}, break up ${f(b.close!.start)}, back ${f(b.back!.start)}`)
+    : [`${head} ${range(p)}`, `${head} ${range(dm)}`, `${head} ${span(from, to)}`, short];
+  const title = candidates.find((s) => s.length <= TITLE_MAX) ?? standing.title;
   return { title, description: description.length <= META_MAX ? description : standing.description, h1: `${head} ${range(p)}`, firstLine };
 }
 

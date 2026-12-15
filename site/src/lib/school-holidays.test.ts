@@ -76,7 +76,9 @@ describe('/school-holidays/ (owner 2026-12-08)', () => {
     expect(page).toContain('const { title, description, h1, firstLine } = schoolHolidaysMeta(data, siteConfig.cityName, today);');
     expect(page).toContain('<h1>{h1}</h1>');
     expect(page).toContain('{firstLine && <h2 class="sh-status" data-school-next>{firstLine}</h2>}'); // an h2 like the old status line: content-first (owner 2026-11-11)
-    expect(page).toContain('scoped exception for THIS page only');
+    expect(page).toContain('day dates in meta apply YEAR-ROUND');
+    expect(page).toContain('exception for THIS page only');
+    expect(page).toContain('2026-12-05 rule of no day dates in meta, which still holds everywhere');
     expect(page).toContain('<a href={data.source.url} rel="noopener">{data.source.name}</a>');
     expect(page.split('---')[2]).not.toMatch(/\{\/\*|<!--/);
     // /holidays/ (search-fixes Phase 1, 2026-12-10): the school-breaks table links here in a town that has the page.
@@ -113,7 +115,7 @@ describe('5a option B (owner 2026-12-09): "Glasgow school closures" as a plain l
 describe('/school-holidays/ next break in title, description, H1 and first line (owner 2026-12-15)', () => {
   const meta = (day: string) => schoolHolidaysMeta(data, 'Glasgow', day);
   const CHRISTMAS = {
-    title: 'Glasgow school holidays 2026–27: Christmas break 18 Dec to 5 Jan',
+    title: 'Glasgow school holidays: Christmas, break up 18 Dec, back 5 Jan',
     description: 'Last school day Fri 18 Dec 2026 (schools close 2.30pm). First day back Tue 5 Jan 2027. Next: February mid-term break 15–17 Feb, Good Friday 26 Mar.',
     h1: 'Glasgow school holidays 2026–27: Christmas break Fri 18 Dec to Tue 5 Jan',
     firstLine: 'Last school day Fri 18 Dec 2026 (schools close 2.30pm). First day back Tue 5 Jan 2027.',
@@ -139,13 +141,27 @@ describe('/school-holidays/ next break in title, description, H1 and first line 
   });
   it("the summer break comes from the last day of term and the next pupils' return, and is listed among the next breaks", () => {
     expect(meta('2027-06-01')).toMatchObject({
-      title: 'Glasgow school holidays 2026–27: Summer break 25 Jun to 18 Aug',
+      title: 'Glasgow school holidays: Summer, break up 25 Jun, back 18 Aug',
       firstLine: 'Last school day Fri 25 Jun 2027 (schools close 1.00pm). First day back Wed 18 Aug 2027.',
     });
     expect(meta('2027-04-20').description).toContain('Summer break 25 Jun–18 Aug');
   });
   it('2027/28 rolls the same way (Christmas: Tue 21 Dec 2027 close, Wed 5 Jan 2028 return)', () => {
-    expect(meta('2027-12-01').title).toBe('Glasgow school holidays 2027–28: Christmas break 21 Dec to 5 Jan');
+    expect(meta('2027-12-01').title).toBe('Glasgow school holidays: Christmas, break up 21 Dec, back 5 Jan');
+  });
+  it('break-up/back title (owner 2026-12-15 evening): weekdays when they fit, else without; a break without those rows keeps its days off', () => {
+    // Weekday variant over 65: "Glasgow school holidays: Christmas, break up Fri 18 Dec, back Tue 5 Jan" is 70 characters.
+    expect('Glasgow school holidays: Christmas, break up Fri 18 Dec, back Tue 5 Jan'.length).toBeGreaterThan(65);
+    // Spring Break 2026/27: early close Fri 2 Apr 2027 2.30pm, return Mon 19 Apr 2027 (data rows); with weekdays over 65 characters.
+    expect('Glasgow school holidays: Spring, break up Fri 2 Apr, back Mon 19 Apr'.length).toBeGreaterThan(65);
+    expect(meta('2027-03-30').title).toBe('Glasgow school holidays: Spring, break up 2 Apr, back 19 Apr');
+    expect(meta('2026-10-01').title).toBe('Glasgow school holidays 2026–27: October Week 12 Oct to 16 Oct');
+    for (let t = Date.parse('2026-08-01T00:00:00Z'); t <= Date.parse('2028-07-01T00:00:00Z'); t += 86_400_000) {
+      const d = new Date(t).toISOString().slice(0, 10);
+      const m = meta(d);
+      expect(m.title, d).not.toMatch(/ to .*(break up|back)|(break up|back).* to /);
+      if (/Christmas|Spring|Summer/.test(m.title)) expect(m.title, d).toMatch(/^Glasgow school holidays: (Christmas|Spring|Summer), break up .+, back .+$/);
+    }
   });
   it('every title and description fits (65 / 155) on every day of both school years; no break left = the standing title and plain H1', () => {
     for (let t = Date.parse('2026-08-01T00:00:00Z'); t <= Date.parse('2028-07-01T00:00:00Z'); t += 86_400_000) {
