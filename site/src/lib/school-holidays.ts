@@ -3,7 +3,7 @@
  *  requests; permission in sources/). Each school year keeps the pasted text verbatim (`source_text`) and the rows structured from it.
  *  Pure functions; the page renders what they return. A town without a file, or with no dates, has no page and no nav entry. */
 import { DAY_MS as DAY } from './units';
-import { BUILD_CHECK_TITLE_MAX_LENGTH as TITLE_MAX, META_DESCRIPTION_MAX as META_MAX, SCHOOL_BREAK_META_LEAD_DAYS } from './constants';
+import { BUILD_CHECK_TITLE_MAX_LENGTH as TITLE_MAX, META_DESCRIPTION_MAX as META_MAX } from './constants';
 
 export type HolidayKind = 'holiday' | 'inservice' | 'return' | 'early_close' | 'teachers_return';
 export interface HolidayEntry {
@@ -39,6 +39,10 @@ const p = (iso: string) => { const d = new Date(ms(iso)); return `${WD[d.getUTCD
 /** "18 Dec" (no weekday) and "Fri 18 Dec 2026" (with the year), for the page's meta. */
 const dm = (iso: string) => { const d = new Date(ms(iso)); return `${d.getUTCDate()} ${MON[d.getUTCMonth()]}`; };
 const py = (iso: string) => `${p(iso)} ${iso.slice(0, 4)}`;
+/** "15–17 Feb" within a month, "18 Dec–5 Jan" across months, "26 Mar" for one day. */
+const span = (a: string, b: string) => (a === b ? dm(a) : a.slice(0, 7) === b.slice(0, 7) ? `${Number(a.slice(8))}–${dm(b)}` : `${dm(a)}–${dm(b)}`);
+/** "Mon 15 Feb to Wed 17 Feb 2027" (the year once when both days share it), "Fri 26 Mar 2027" for one day. */
+const pyRange = (a: string, b: string) => (a === b ? py(a) : `${a.slice(0, 4) === b.slice(0, 4) ? p(a) : py(a)} to ${py(b)}`);
 
 /** "Mon 21 Dec" / "Mon 21 Dec – Mon 4 Jan" (en-GB, inclusive end). */
 export const ukRange = (start: string, end: string): string => (start === end ? p(start) : `${p(start)} – ${p(end)}`);
@@ -80,45 +84,86 @@ export const yearsLabel = (years: SchoolYear[]): string => years.map((y) => y.sc
 /** The row's text after the name: the closing time of an early close, the council's own flag. */
 export const rowNote = (e: HolidayEntry): string | null => [e.kind === 'early_close' && e.time ? `closes ${e.time}` : null, e.flag ?? null].filter(Boolean).join(' · ') || null;
 
-/** The page's title and description (owner 2026-12-14; an exception, for this page only, to the owner's 2026-12-05 rule of no day
- *  dates in meta). A break with both an early close and a return in the data has two phases:
- *  - 'before', from SCHOOL_BREAK_META_LEAD_DAYS days before the close until the day before it: break-up day and return day;
- *  - 'during', from the close day to the return day, both inclusive: the return day first.
- *  Otherwise ('standing') the term-dates title. A title over BUILD_CHECK_TITLE_MAX_LENGTH drops its weekdays, then falls back to the
- *  standing one; a description over META_DESCRIPTION_MAX falls back to the standing one. The breaks are walked in date order with
- *  aroundHoliday() rather than read from nextHoliday(): that would give February on the return day (5 Jan 2027) and Good Friday /
- *  Easter Monday in the three weeks before the 2 Apr 2027 close. */
-export type SchoolMetaPhase = 'before' | 'during' | 'standing';
-export function schoolHolidaysMeta(data: SchoolHolidaysData, city: string, todayIso: string): { phase: SchoolMetaPhase; title: string; description: string } {
+/** One break for pupils, built only from data rows (owner 2026-12-15). `first`/`last`: the days off (a holiday row plus any holiday or
+ *  in-service rows on the following days: February 15-16 + the in-service 17th). `close`: the early close within 4 days before it (the
+ *  last school day). `back`: the return within 4 days after it (the first day back). The summer break has no holiday row: it is the
+ *  "Last day of term" early close up to the next return row, with no days-off span of its own. */
+export interface SchoolBreak { label: string; schoolYear: string; first: string | null; last: string | null; close: HolidayEntry | null; back: HolidayEntry | null }
+
+/** The break's name for titles: the data's name without a "(...)" note, "holidays" read as "break" (Christmas holidays -> Christmas break). */
+const breakLabel = (name: string): string => name.replace(/\s*\(.*\)\s*$/, '').replace(/\bholidays$/i, 'break');
+const yearOf = (data: SchoolHolidaysData, e: HolidayEntry): string => data.years.find((y) => y.entries.includes(e))?.schoolYear ?? '';
+
+/** Every break in date order (see SchoolBreak). */
+export function schoolBreaks(data: SchoolHolidaysData): SchoolBreak[] {
+  const all = allEntries(data);
+  const used = new Set<HolidayEntry>();
+  const out: SchoolBreak[] = [];
+  for (const h of all) {
+    if (h.kind !== 'holiday' || used.has(h)) continue;
+    let last = h.end;
+    for (const e of all) {
+      if ((e.kind === 'holiday' || e.kind === 'inservice') && ms(e.start) === ms(last) + DAY) { last = e.end; used.add(e); }
+    }
+    const { close } = aroundHoliday(data, h);
+    const { back } = aroundHoliday(data, { ...h, end: last });
+    out.push({ label: breakLabel(h.name), schoolYear: yearOf(data, h), first: h.start, last, close, back });
+  }
+  const closesUsed = new Set(out.map((b) => b.close).filter(Boolean));
+  for (const c of all) {
+    if (c.kind !== 'early_close' || closesUsed.has(c)) continue;
+    const back = all.find((e) => e.kind === 'return' && ms(e.start) > ms(c.start)) ?? null;
+    if (back) out.push({ label: 'Summer break', schoolYear: yearOf(data, c), first: null, last: null, close: c, back });
+  }
+  const anchor = (b: SchoolBreak) => (b.close?.start ?? b.first)!;
+  return out.sort((a, b) => anchor(a).localeCompare(anchor(b)));
+}
+
+/** The break the page leads with: the first one whose first day back (or, without one, its last day off) is today or later. */
+export function nextBreak(data: SchoolHolidaysData, todayIso: string, breaks: SchoolBreak[] = schoolBreaks(data)): SchoolBreak | null {
+  return breaks.find((b) => (b.back?.start ?? b.last)! >= todayIso) ?? null;
+}
+
+/** The page's head and top (owner 2026-12-15, replacing the 14 Dec phases; an exception, for this page only, to the owner's
+ *  2026-12-05 rule of no day dates in meta). Title, H1 and first line all name the next break, which rolls on by itself:
+ *  - title: "<city> school holidays 2026–27: Christmas break Fri 18 Dec to Tue 5 Jan" (last school day to first day back; a break
+ *    without both rows: its days off). Over BUILD_CHECK_TITLE_MAX_LENGTH: weekdays dropped, then "15–17 Feb", then without the school
+ *    year, then the standing term-dates title.
+ *  - description: last school day (with the early-closing time), first day back, then the next breaks while it fits
+ *    META_DESCRIPTION_MAX; the standing description if even the first part does not fit.
+ *  - h1: the title's words with weekdays; firstLine: the description's first part. No break left: the standing title and a plain h1.
+ *  Every date comes from a data row; nothing is derived from a calendar. */
+export function schoolHolidaysMeta(data: SchoolHolidaysData, city: string, todayIso: string): { title: string; description: string; h1: string; firstLine: string | null } {
   const label = yearsLabel(currentYears(data, todayIso));
   const next = nextHoliday(data, todayIso);
   const standing = {
-    phase: 'standing' as const,
     title: `${city} school holidays ${label}: term dates`,
     description: `${next ? `Next: ${next.name}. ` : ''}${city} school term dates, holidays and early closures for ${label}, from ${data.authority}.`,
+    h1: `${city} school holidays`,
+    firstLine: null,
   };
-  const t = ms(todayIso);
-  const hit = allEntries(data).filter((e) => e.kind === 'holiday').map((h) => ({ h, ...aroundHoliday(data, h) }))
-    .find(({ close, back }) => close && back && t >= ms(close.start) - SCHOOL_BREAK_META_LEAD_DAYS * DAY && t <= ms(back.start));
-  if (!hit) return standing;
-  const { h, close, back } = hit as { h: HolidayEntry; close: HolidayEntry; back: HolidayEntry };
-  const tail = `${data.authority} term dates for ${label}.`;
-  const fit = (titles: string[], description: string, phase: SchoolMetaPhase) => {
-    const title = titles.find((s) => s.length <= TITLE_MAX);
-    return title && description.length <= META_MAX ? { phase, title, description } : standing;
-  };
-  if (t < ms(close.start)) {
-    return fit(
-      [`${h.name}: ${city} schools break up ${p(close.start)}, back ${p(back.start)}`, `${h.name}: ${city} schools break up ${dm(close.start)}, back ${dm(back.start)}`],
-      `${city} schools close ${close.time ? `${close.time} ` : ''}${py(close.start)} for the ${h.name}, back ${py(back.start)}. ${tail}`,
-      'before',
-    );
+  const breaks = schoolBreaks(data);
+  const b = nextBreak(data, todayIso, breaks);
+  if (!b) return standing;
+  const from = (b.close && b.back ? b.close.start : b.first ?? b.close!.start);
+  const to = (b.close && b.back ? b.back.start : b.last ?? b.back!.start);
+  const range = (f: (iso: string) => string) => (from === to ? f(from) : `${f(from)} to ${f(to)}`);
+  const head = `${city} school holidays ${b.schoolYear.replace('/', '–')}: ${b.label}`;
+  const time = b.close?.time ? ` (schools close ${b.close.time})` : '';
+  const firstLine = b.close && b.back
+    ? `Last school day ${py(b.close.start)}${time}. First day back ${py(b.back.start)}.`
+    : `${b.label}: no school ${pyRange(from, to)}.${b.close ? ` Last school day ${py(b.close.start)}${time}.` : ''}`;
+  // Later breaks by their days off; the summer break (no days-off rows) by its last school day and first day back.
+  const later = breaks.slice(breaks.indexOf(b) + 1)
+    .map((x) => `${x.label} ${x.first && x.last ? span(x.first, x.last) : span(x.close!.start, x.back!.start)}`);
+  let description = firstLine;
+  for (let i = later.length; i > 0; i--) {
+    const d = `${firstLine} Next: ${later.slice(0, i).join(', ')}.`;
+    if (d.length <= META_MAX) { description = d; break; }
   }
-  return fit(
-    [`${h.name}: ${city} schools back ${p(back.start)}`, `${h.name}: ${city} schools back ${dm(back.start)}`],
-    `${city} schools return ${py(back.start)} after the ${h.name}. ${tail}`,
-    'during',
-  );
+  const short = `${city} school holidays: ${b.label} ${span(from, to)}`;
+  const title = [`${head} ${range(p)}`, `${head} ${range(dm)}`, `${head} ${span(from, to)}`, short].find((s) => s.length <= TITLE_MAX) ?? standing.title;
+  return { title, description: description.length <= META_MAX ? description : standing.description, h1: `${head} ${range(p)}`, firstLine };
 }
 
 /** The closures link for a town with school-holiday data (owner 2026-12-09): /school-holidays/ and /today/ show it as a plain link. */

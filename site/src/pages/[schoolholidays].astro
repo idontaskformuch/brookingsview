@@ -2,13 +2,14 @@
 /** /school-holidays/ (owner 2026-12-08). Resident question: "When are the school holidays in <town>, when do schools close early and when
  *  do they go back?" Data: config/school-holidays/<town>.json, the council's term dates pasted by the owner (verbatim per year in
  *  source_text, permission in sources/; the council's site challenges our requests so nothing is fetched). A dynamic route so the page
- *  exists only for a town whose file has dates (Astro ignores getStaticPaths on a static route). Title and description: schoolHolidaysMeta
- *  (owner 2026-12-14). They name the break-up and return days around a break -- a scoped exception for THIS page only to the owner's
- *  2026-12-05 rule of no day dates in meta, which stands everywhere else. No comments inside the template (standards.md). */
+ *  exists only for a town whose file has dates (Astro ignores getStaticPaths on a static route). Title, description, H1 and first line:
+ *  schoolHolidaysMeta (owner 2026-12-15), all naming the next break (last school day to first day back) and rolling on by themselves --
+ *  a scoped exception for THIS page only to the owner's 2026-12-05 rule of no day dates in meta, which stands everywhere else. No comments
+ *  inside the template (standards.md). */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { siteConfig } from '../lib/site-config';
 import { todayIn } from '../lib/city-answers';
-import { schoolHolidaysFor, schoolHolidaysMeta, nextHolidayLine, currentYears, ukRange, rowNote, schoolClosuresLink } from '../lib/school-holidays';
+import { schoolHolidaysFor, schoolHolidaysMeta, currentYears, ukRange, rowNote, schoolClosuresLink } from '../lib/school-holidays';
 
 export function getStaticPaths() {
   return schoolHolidaysFor(siteConfig.townId) ? [{ params: { schoolholidays: 'school-holidays' } }] : [];
@@ -17,8 +18,7 @@ export function getStaticPaths() {
 const data = schoolHolidaysFor(siteConfig.townId)!;
 const today = todayIn(siteConfig.timezone);
 const years = currentYears(data, today);
-const statusLine = nextHolidayLine(data, today);
-const { title, description } = schoolHolidaysMeta(data, siteConfig.cityName, today);
+const { title, description, h1, firstLine } = schoolHolidaysMeta(data, siteConfig.cityName, today);
 const checked = data.checkedOn ? ukRange(data.checkedOn, data.checkedOn) : '';
 const KIND: Record<string, string> = { holiday: 'Holiday', inservice: 'In-service day', return: 'Back to school', early_close: 'Early close', teachers_return: 'Teachers' };
 const slug = (y: string) => `sh-${y.replace('/', '-')}`;
@@ -26,8 +26,8 @@ const closures = schoolClosuresLink(siteConfig.townId);
 ---
 <BaseLayout title={title} description={description} modified={data.checkedOn ?? undefined}>
   <header class="sh-hero">
-    <h1>{siteConfig.cityName} school holidays</h1>
-    {statusLine && <h2 class="sh-status" data-school-next>{statusLine}</h2>}
+    <h1>{h1}</h1>
+    {firstLine && <h2 class="sh-status" data-school-next>{firstLine}</h2>}
     {closures && <p class="sh-closures"><a href={closures.url} rel="noopener" data-school-closures>{closures.label}</a></p>}
     <p class="sh-checked">From {data.authority}'s term dates, checked {checked}</p>
   </header>
