@@ -413,10 +413,11 @@ describe('T4-SW: a window short of its own totalElements is not complete', () =>
 // apart from build times, db build 145 of 145 stored events, no Discovery call); the other three stay on "api" until their own yes.
 describe('T4: which town reads Ticketmaster from the store', () => {
   // T4-BF (owner 2026-12-16): Broomfield second, after T4-SW was live and one scrape round was complete (run 22: 1664/1664, 3 windows).
-  it('brookings_sd and broomfield_co are on source "db"; moreno_valley_ca and glasgow still on "api"', async () => {
+  // T4-MV (owner 2026-12-16): Moreno Valley third (api vs db build, BUILD_NOW pinned: 1674 files, 0 differ; db run 20: 816 of 817).
+  it('brookings_sd, broomfield_co and moreno_valley_ca are on source "db"; glasgow still on "api"', async () => {
     const { ALL_CONFIGS } = await import('./site-config');
     const src = Object.fromEntries(ALL_CONFIGS.filter((c) => c.ticketmaster?.enabled).map((c) => [c.townId, c.ticketmaster!.source ?? 'api']));
-    expect(src).toMatchObject({ brookings_sd: 'db', broomfield_co: 'db', moreno_valley_ca: 'api', glasgow: 'api' });
+    expect(src).toMatchObject({ brookings_sd: 'db', broomfield_co: 'db', moreno_valley_ca: 'db', glasgow: 'api' });
   });
 });
 

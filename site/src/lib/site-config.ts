@@ -726,7 +726,9 @@ const CITIES: Record<string, SiteConfig> = {
     // tier and ranks below the curated large-tier Toyota Arena acts,
     // instead of tying with the open mic.
     townCenter: { lat: 33.9425, lon: -117.2297 },
-    ticketmaster: { enabled: true, latitude: 33.9425, longitude: -117.2297, radiusMiles: 35 },
+    // tm_events T4-MV (owner 2026-12-16): Moreno Valley on source "db" -- the build reads the scrape-time ingest (query key
+    // 33.9425,-117.2297,35,365), makes no TM call.
+    ticketmaster: { enabled: true, latitude: 33.9425, longitude: -117.2297, radiusMiles: 35, source: 'db' },
     hasWhatsOn: true,
     // 'whats_on' added alongside the enable above -- see cityStatus.ts's
     // own MODULES comment for why it's safe to list even while hasWhatsOn
