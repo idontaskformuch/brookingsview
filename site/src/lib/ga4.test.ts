@@ -69,19 +69,49 @@ describe('BaseLayout wiring', () => {
     expect(banner).toContain("closest('[data-cookie-settings]')");
     expect(banner).toContain('banner.hidden = false');
   });
-  it('the opt-in banner gives Accept and Decline the same style', () => {
-    expect(banner).toContain("optIn ? 'banner__equal' : 'banner__accept'");
-    expect(banner).not.toMatch(/\.banner__equal\s*\{/);
+  // Opt-in banner wording (owner 2026-12-16): the GOV.UK Design System cookie banner text (OGL/MIT), adapted to the site's name.
+  // Replaces the one-line "We use cookies to see which pages people read. More" + Decline/Accept of 2026-11-25.
+  const optInBranch = banner.slice(banner.indexOf('{optIn ? ('), banner.indexOf(') : (', banner.indexOf('{optIn ? (')));
+  it('the opt-in banner asks in the GOV.UK wording, with the site name in the heading', () => {
+    expect(optInBranch).toContain('<h2 class="banner__heading">Cookies on {siteConfig.siteName}</h2>');
+    expect(optInBranch).toContain("<p>We'd like to use analytics cookies so we can understand how you use the site and make improvements.</p>");
+    expect(optInBranch).toContain('<button type="button" data-consent="accepted">Accept analytics cookies</button>');
+    expect(optInBranch).toContain('<button type="button" data-consent="declined">Reject analytics cookies</button>');
+    expect(optInBranch).toContain('<a class="banner__link" href="/cookies/">View cookies</a>');
+    expect(optInBranch).not.toContain('We use cookies to see which pages people read');
+    expect(optInBranch).not.toMatch(/>(Accept|Decline)<\/button>/);
   });
-  it('the opt-in banner is one short line with "More" to /cookies/; the longer sentences live on the cookies page (owner 2026-11-25)', () => {
-    expect(banner).toContain('<p>We use cookies to see which pages people read. <a href="/cookies/">More</a></p>');
-    const optInBranch = banner.slice(banner.indexOf('{optIn ? ('), banner.indexOf(') : (', banner.indexOf('{optIn ? (')));
-    expect(optInBranch).not.toContain('Nothing is set');
+  it('the opt-in banner confirms the choice in the GOV.UK wording, with a link to /cookies/ and a way to hide it', () => {
+    for (const [choice, verb] of [['accepted', 'accepted'], ['declined', 'rejected']] as const) {
+      const at = optInBranch.indexOf(`data-banner-confirm="${choice}"`);
+      expect(at, choice).toBeGreaterThan(-1);
+      const block = optInBranch.slice(at, optInBranch.indexOf('Hide cookie message', at) + 40);
+      expect(block, choice).toContain(`<p>You've ${verb} analytics cookies. You can <a href="/cookies/">change your cookie settings</a> at any time.</p>`);
+      expect(block, choice).toContain('data-banner-hide>Hide cookie message</button>');
+      expect(optInBranch.slice(at - 60, at + 80), choice).toContain('hidden');
+    }
+    // the script swaps the question for the confirmation of the choice made, and "Cookie settings" brings the question back
+    expect(banner).toContain('question.hidden = true;');
+    expect(banner).toContain('confirm.hidden = false;');
+    expect(banner).toContain('showQuestion();');
+  });
+  it('Accept and Reject have equal weight: no class on either button, so the same style; no GOV.UK look', () => {
+    const buttons = optInBranch.match(/<button[^>]*data-consent=[^>]*>/g) ?? [];
+    expect(buttons).toHaveLength(2);
+    for (const b of buttons) expect(b).not.toContain('class');
+    // markup and CSS only (the comments name GOV.UK as the source of the wording): no govuk-* classes, GDS font, GOV.UK colours or crown
+    const style = banner.slice(banner.indexOf('<style>'), banner.indexOf('</style>'));
+    for (const part of [optInBranch, style]) expect(part).not.toMatch(/govuk|GDS Transport|#1d70b8|#00703c|#0b0c0c|crown/i);
+    expect(style).toContain('var(--font-ui)');
+    // the US banner keeps its own text and buttons
+    expect(banner).toContain('data-consent="declined">Decline</button>');
+    expect(banner).toContain('data-consent="accepted" class="banner__accept">Okay</button>');
+  });
+  it('the opt-in banner keeps the consent values GA4 listens for (accepted/declined); "Cookie settings" stays on the cookies page', () => {
     expect(optInBranch).not.toContain('Cookie settings');
     expect(cookiesGb).toContain('data-cookie-settings>Cookie settings</button>');
-    // one line where it fits, the buttons straight under otherwise: a wrapping flex row, no fixed height
-    expect(banner).toMatch(/\.banner--compact \.banner__inner \{[^}]*padding: 0\.5rem/);
-    expect(banner).toContain('data-consent="declined">Decline</button>');
+    expect(banner).toContain("setConsent(choice);");
+    expect(banner).toContain("const choice = btn.getAttribute('data-consent') as 'accepted' | 'declined';");
   });
   it('without an id there is no GA4 script, no footer "Cookie settings" and (UK) no banner', () => {
     expect(layout).toContain('{siteConfig.ga4MeasurementId && import.meta.env.PROD && !ga4OptIn && (');
