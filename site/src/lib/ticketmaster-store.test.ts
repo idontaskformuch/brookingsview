@@ -412,9 +412,29 @@ describe('T4-SW: a window short of its own totalElements is not complete', () =>
 // tm_events T4 (owner 2026-12-16): one site at a time to source "db". Brookings first (local builds 16 Dec: api and db identical
 // apart from build times, db build 145 of 145 stored events, no Discovery call); the other three stay on "api" until their own yes.
 describe('T4: which town reads Ticketmaster from the store', () => {
-  it('brookings_sd is on source "db"; broomfield_co, moreno_valley_ca and glasgow still on "api"', async () => {
+  // T4-BF (owner 2026-12-16): Broomfield second, after T4-SW was live and one scrape round was complete (run 22: 1664/1664, 3 windows).
+  it('brookings_sd and broomfield_co are on source "db"; moreno_valley_ca and glasgow still on "api"', async () => {
     const { ALL_CONFIGS } = await import('./site-config');
     const src = Object.fromEntries(ALL_CONFIGS.filter((c) => c.ticketmaster?.enabled).map((c) => [c.townId, c.ticketmaster!.source ?? 'api']));
-    expect(src).toMatchObject({ brookings_sd: 'db', broomfield_co: 'api', moreno_valley_ca: 'api', glasgow: 'api' });
+    expect(src).toMatchObject({ brookings_sd: 'db', broomfield_co: 'db', moreno_valley_ca: 'api', glasgow: 'api' });
+  });
+});
+
+// T4-BF (owner 2026-12-16): api and db builds of Broomfield listed the same events but in another order where two start at the same
+// moment (today/this-week/this-weekend/events). Real rows, tm_events broomfield_co 16 Dec (run 22): G5vzZ_ArM9BiG 'Electronic
+// Orchestra' at Fillmore Auditorium (Denver) and rZ7HnEZ1AfJ38S 'Easton Corbin' at Grizzly Rose, both 2026-12-19T03:00:00Z
+// (local 2026-12-18 20:00:00). Fails before the fix: the input order came through.
+describe('T4-BF: events at the same start come out in one order whatever the source order', () => {
+  const start = { dateTime: '2026-12-19T03:00:00Z', localDate: '2026-12-18', localTime: '20:00:00' };
+  const EO = { id: 'G5vzZ_ArM9BiG', name: 'Electronic Orchestra', dates: { start }, _embedded: { venues: [{ name: 'Fillmore Auditorium (Denver)' }] } } as RawTicketmasterEvent;
+  const EC = { id: 'rZ7HnEZ1AfJ38S', name: 'Easton Corbin', dates: { start }, _embedded: { venues: [{ name: 'Grizzly Rose' }] } } as RawTicketmasterEvent;
+  it('API order and store order give the same list', () => {
+    const ids = (raw: RawTicketmasterEvent[]) => normalizeTicketmasterRaw(raw, { includeSports: true }).map((i) => i.ticketmasterEvent.id);
+    expect(ids([EC, EO])).toEqual(['G5vzZ_ArM9BiG', 'rZ7HnEZ1AfJ38S']);
+    expect(ids([EO, EC])).toEqual(['G5vzZ_ArM9BiG', 'rZ7HnEZ1AfJ38S']);
+  });
+  it('an earlier start still comes first (EC, start changed to 2026-12-19T02:00:00Z)', () => {
+    const early = { ...EC, dates: { start: { ...start, dateTime: '2026-12-19T02:00:00Z', localTime: '19:00:00' } } };
+    expect(normalizeTicketmasterRaw([EO, early], { includeSports: true }).map((i) => i.ticketmasterEvent.id)).toEqual(['rZ7HnEZ1AfJ38S', 'G5vzZ_ArM9BiG']);
   });
 });

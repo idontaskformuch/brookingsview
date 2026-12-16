@@ -877,7 +877,9 @@ const CITIES: Record<string, SiteConfig> = {
     // entirely genuine major touring acts at Ball Arena/Mission Ballroom,
     // matching what a real Denver-metro suburb's events page should show.
     townCenter: { lat: 39.9205, lon: -105.0866 },
-    ticketmaster: { enabled: true, latitude: 39.9205, longitude: -105.0866, radiusMiles: 20 },
+    // tm_events T4-BF (owner 2026-12-16): Broomfield on source "db" -- the build reads the scrape-time ingest (query key 25 mi, the
+    // Big-shows radius), makes no TM call.
+    ticketmaster: { enabled: true, latitude: 39.9205, longitude: -105.0866, radiusMiles: 20, source: 'db' },
     bigShows: { enabled: true, maxMiles: 25 },
     hasWhatsOn: true,
     // 'whats_on' added alongside the enable above -- see Moreno Valley's

@@ -563,10 +563,23 @@ export async function fetchTicketmasterEvents(
   return normalized;
 }
 
+/** One total order for raw events whatever their source (T4-BF, owner 2026-12-16): start (UTC, then local date/time), then the
+ *  Ticketmaster id. The API sorts date,asc but leaves events at the same start in its own order, and the tm_events read has no order
+ *  at all, so ties (385 start times in Broomfield's store, 16 Dec) came out in a different order in an api and a db build -- and
+ *  could change between two db builds. */
+function compareTicketmasterRaw(a: RawTicketmasterEvent, b: RawTicketmasterEvent): number {
+  const k = (r: RawTicketmasterEvent) => [r.dates?.start?.dateTime ?? '', r.dates?.start?.localDate ?? '', r.dates?.start?.localTime ?? '', r.id];
+  const ka = k(a), kb = k(b);
+  for (let i = 0; i < ka.length; i++) if (ka[i] !== kb[i]) return ka[i] < kb[i] ? -1 : 1;
+  return 0;
+}
+
 /** Filters and normalizes raw Discovery events (tm_events T2): the same step whether the raw rows came from the API in this build
- *  (source "api") or from tm_events (source "db"). Sports is dropped unless asked for; non-event listings always. */
+ *  (source "api") or from tm_events (source "db"). Sports is dropped unless asked for; non-event listings always. Sorted by
+ *  compareTicketmasterRaw first, so both sources give the same order. */
 export function normalizeTicketmasterRaw(raw: RawTicketmasterEvent[], opts: { includeSports?: boolean } = {}): TicketmasterFeedItem[] {
-  return raw
+  return [...raw]
+    .sort(compareTicketmasterRaw)
     .filter((r) => (opts.includeSports || !isSportsEvent(r)) && !isNonEventListing(r))
     .map(normalizeTicketmasterEvent);
 }
