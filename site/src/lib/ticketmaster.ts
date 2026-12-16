@@ -1002,6 +1002,8 @@ export function _resetTicketmasterCacheForTests(): void {
 }
 
 type TownTicketmasterConfig = {
+  /** The town's IANA zone: source "db" needs it for date-only events (shown all of their local day); every SiteConfig has one. */
+  timezone?: string;
   ticketmaster?: { enabled: boolean; latitude: number; longitude: number; radiusMiles: number; source?: 'api' | 'db' };
   bigShows?: { enabled: boolean; maxMiles: number };
 };
@@ -1035,7 +1037,7 @@ export async function getTicketmasterEventsForTown(
     const inner = siteConfig.ticketmaster.radiusMiles < fetchRadius ? siteConfig.ticketmaster.radiusMiles : undefined;
     // tm_events T2: source "db" reads what the scrape-time ingest stored under the same key; "api" (default) fetches as before.
     const items = siteConfig.ticketmaster.source === 'db'
-      ? readTicketmasterFromStore(cacheKey, inner)
+      ? readTicketmasterFromStore(cacheKey, siteConfig.timezone, inner)
       : fetchTicketmasterEvents(latitude, longitude, fetchRadius, { includeSports: true, countWithinMiles: inner });
     cached = items
       .then((items) => { reportUncachedVenuePostcodes(items); return dropMisplacedVenues(items, { latitude, longitude }, fetchRadius); });
@@ -1052,13 +1054,14 @@ export async function getTicketmasterEventsForTown(
 /** Source "db" (tm_events T2): the stored rows for this query_key through the read rule (lib/ticketmaster-store.ts), then the same
  *  filters and normalization as a fetch. No Discovery call, no API key. The ::warning:: lines (staleness, recurring caps) go to the build
  *  log; a query_key with no run at all fails the build (TicketmasterStoreMissing). */
-async function readTicketmasterFromStore(queryKey: string, countWithinMiles?: number): Promise<TicketmasterFeedItem[]> {
+async function readTicketmasterFromStore(queryKey: string, timezone: string | undefined, countWithinMiles?: number): Promise<TicketmasterFeedItem[]> {
+  if (!timezone) throw new Error(`[ticketmaster] source "db" for ${queryKey} needs the town's timezone (date-only events stay until the end of their local day)`);
   const { getTicketmasterStore } = await import('./db');
   const { readTicketmasterStore, TicketmasterStoreMissing } = await import('./ticketmaster-store');
   const { runs, events } = await getTicketmasterStore(queryKey);
   let read;
   try {
-    read = readTicketmasterStore(queryKey, runs, events, buildNow());
+    read = readTicketmasterStore(queryKey, runs, events, buildNow(), timezone);
   } catch (err) {
     if (err instanceof TicketmasterStoreMissing) console.error(`::error::${err.message}`);
     throw err;

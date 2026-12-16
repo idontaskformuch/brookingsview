@@ -1061,6 +1061,16 @@
       "severity": "hard",
       "born_from": "Cloudflare baseline 13 Dec: the second glasgowloop.uk apply wrote .claude/backups/2026-12-13_cf_baseline_glasgowloop.uk.json over the first (pre-settings) snapshot; the first survives only in the notes-repo history. Fix: date + time in the name. Fixture: tests/test_cf_baseline.py test_two_applies_the_same_day_keep_both_backups (fails before: no backup_path, name had only the date).",
       "what": "two cf_baseline applies the same day write to the same backup file (pytest test_cf_baseline.py)"
+    },
+    "events.tm-db-started-hidden": {
+      "severity": "hard",
+      "born_from": "Owner 2026-12-16, found in the T4-GL api vs db comparison (BUILD_NOW 2026-12-16T18:00Z): Glasgow's db build still listed the 12:00 and 14:00 Òran Mór Christmas Panto sessions of 16 Dec (tm_events glasgow LvZ18QJdQPF2Fw5aEYE0q / LvZ18QJdQPF2Fw5aEYE0r, last seen by run 21 at 11:01Z, before they began); the live API (its own 'not yet over' rule) no longer returned them. Fix: lib/ticketmaster-store.ts tmEventStarted in readTicketmasterStore -- a timed event is hidden once dates.start.dateTime <= BUILD_NOW, a date-only event once the town's local date is past its localDate, a TBA event never by time; all four towns (source db). Fixture: fixtures/tm-store-started-events-2026-12-16.json (real rows, read-only SELECT) in site/src/lib/ticketmaster-store.test.ts 'source \"db\" hides events that have already started' (4 tests fail before the fix).",
+      "what": "a source-db build that serves a stored Ticketmaster event whose dateTime is at or before BUILD_NOW, or a date-only event after its local day, or hides a date-only event during its local day (site/src/lib/ticketmaster-store.test.ts)"
+    },
+    "build.today-instants-build-now": {
+      "severity": "hard",
+      "born_from": "Owner 2026-12-16, found in the T4-GL api vs db comparison: lib/today-instants.ts (the header ticker's 'N events today' entries) took now from new Date() instead of BUILD_NOW, so two Glasgow builds of the same data with the same BUILD_NOW, 15 min apart, differed in 217 files; build-clock.test.ts had it on the client-only allowlist although it runs at build time. Fix: buildNow() in getTodayEntries; removed from the allowlist. Fixture: site/src/lib/today-instants.test.ts (real Brookings rows fixtures/events-brookings-2026-11-20.json, BUILD_NOW = fixture now, system clock faked to 2027-06-01; fails before the fix: 10 entries instead of 12) and build-clock.test.ts 'no bare new Date()' (flags today-instants.ts before the fix).",
+      "what": "getTodayEntries (lib/today-instants.ts) computing its entries from any clock but BUILD_NOW, or a build-time lib file back on the build-clock allowlist (site/src/lib/today-instants.test.ts, build-clock.test.ts)"
     }
   }
 }

@@ -61,7 +61,7 @@ describe('the build reads the clock only through build-clock', () => {
     // Browser-only modules keep the real clock; Ticketmaster's rate limiter and retry wait measure elapsed time, not "now".
     const CLIENT_OR_TIMING = new Set([
       'build-clock.mjs', 'election-swap.ts', 'election-banner.ts', 'live-weather.ts', 'sport-phase-dom.ts', 'today-buckets.ts',
-      'today-instants.ts', 'tonight-cards-client.ts', 'met-warnings-client.ts',
+      'tonight-cards-client.ts', 'met-warnings-client.ts', // today-instants.ts runs at build time: no longer here (owner 2026-12-16)
     ]);
     const files = readdirSync(new URL('.', import.meta.url)).filter((f) => /\.(ts|mjs)$/.test(f) && !/\.test\.|\.d\.m?ts$/.test(f) && !CLIENT_OR_TIMING.has(f));
     const offenders: string[] = [];

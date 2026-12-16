@@ -1,0 +1,2131 @@
+{
+ "_source": "read-only SELECT on tm_fetch_runs/tm_events 2026-12-16 ~17:30Z (owner task: db mode hides started events). Images trimmed to the first entry.",
+ "towns": {
+  "glasgow": {
+   "query_key": "55.8642,-4.2518,15,365",
+   "runs": [
+    {
+     "id": 21,
+     "started_at": "2026-12-16T11:01:26.686000Z",
+     "covered_until": "2027-12-16T11:01:26.686000Z",
+     "outcome": "complete",
+     "capped_windows": 0
+    }
+   ],
+   "events": [
+    {
+     "tm_id": "LvZ18QJdQPF2Fw5aEYE0q",
+     "start_at": "2026-12-16T12:00:00Z",
+     "last_seen_run_id": 21,
+     "raw": {
+      "id": "LvZ18QJdQPF2Fw5aEYE0q",
+      "url": "https://www.universe.com/events/oran-mor-christmas-panto-the-wonderful-wizard-of-partick-cross-tickets-3KMLCY?ref=ticketmaster",
+      "name": "Òran Mór Christmas Panto: The Wonderful Wizard of Partick Cross",
+      "test": false,
+      "type": "event",
+      "dates": {
+       "end": {
+        "dateTime": "2026-12-16T13:00:00Z",
+        "localTime": "12:00:00",
+        "approximate": false,
+        "noSpecificTime": false
+       },
+       "start": {
+        "dateTBA": false,
+        "dateTBD": false,
+        "timeTBA": false,
+        "dateTime": "2026-12-16T12:00:00Z",
+        "localDate": "2026-12-16",
+        "localTime": "12:00:00",
+        "noSpecificTime": false
+       },
+       "access": {
+        "endDateTime": "2026-12-16T13:00:00Z",
+        "startDateTime": "2026-09-08T11:00:02Z",
+        "endApproximate": false,
+        "startApproximate": false
+       },
+       "status": {
+        "code": "onsale"
+       },
+       "timezone": "Europe/London",
+       "spanMultipleDays": false
+      },
+      "sales": {
+       "public": {
+        "startTBA": false,
+        "startTBD": false,
+        "endDateTime": "2026-12-16T13:00:00Z",
+        "startDateTime": "2026-09-14T09:00:00Z"
+       }
+      },
+      "units": "MILES",
+      "_links": {
+       "self": {
+        "href": "/discovery/v2/events/LvZ18QJdQPF2Fw5aEYE0q?locale=en-us"
+       },
+       "venues": [
+        {
+         "href": "/discovery/v2/venues/KovZ9177c7f?locale=en-us"
+        }
+       ],
+       "attractions": [
+        {
+         "href": "/discovery/v2/attractions/K8vZ917-uA0?locale=en-us"
+        },
+        {
+         "href": "/discovery/v2/attractions/K8vZ917oJAV?locale=en-us"
+        },
+        {
+         "href": "/discovery/v2/attractions/K8vZ9178Ru0?locale=en-us"
+        }
+       ]
+      },
+      "images": [
+       {
+        "url": "https://images.universe.com/93357850-0292-4aad-beec-2bac74ab2d1f/-/resize/1200x/-/crop/1200x1200/0,54/-/format/jpeg/-/scale_crop/1024x576/center/-/progressive/yes/-/inline/yes/",
+        "ratio": "16_9",
+        "width": 1024,
+        "height": 576,
+        "fallback": false
+       }
+      ],
+      "locale": "en-us",
+      "distance": 1.71,
+      "_embedded": {
+       "venues": [
+        {
+         "id": "KovZ9177c7f",
+         "ada": {
+          "adaHours": "Monday to Friday 08:00 - 02:00\n\nSaturdays and Sundays 11:00 – 02:00\n",
+          "adaPhones": "0141 357 6210",
+          "adaCustomCopy": "For customers who require Wheelchair /Accessible Ticketing,please purchase standard tickets (including paid companion) via www.ticketmaster.co.uk and contact the venue in advance with any specific requirements on 0141 357 6210. Access is on Great Western Road via Brasserie entrance).\n* Advance ticket purchase may be required.\n\n* Box office information is subject to change."
+         },
+         "url": "https://www.ticketmaster.co.uk/oran-mor-tickets-glasgow/venue/443081",
+         "city": {
+          "name": "Glasgow"
+         },
+         "dmas": [
+          {
+           "id": 601
+          },
+          {
+           "id": 607
+          }
+         ],
+         "name": "Oran Mor",
+         "test": false,
+         "type": "venue",
+         "units": "MILES",
+         "_links": {
+          "self": {
+           "href": "/discovery/v2/venues/KovZ9177c7f?locale=en-us"
+          }
+         },
+         "images": [
+          {
+           "url": "https://s1.ticketm.net/uk/dbimages/410v.jpg",
+           "ratio": "16_9",
+           "width": 205,
+           "height": 115,
+           "fallback": false
+          }
+         ],
+         "locale": "en-us",
+         "address": {
+          "line1": "Byres Road"
+         },
+         "country": {
+          "name": "Great Britain",
+          "countryCode": "GB"
+         },
+         "markets": [
+          {
+           "id": "201",
+           "name": "All of United Kingdom"
+          },
+          {
+           "id": "207",
+           "name": "Scotland"
+          }
+         ],
+         "distance": 1.71,
+         "location": {
+          "latitude": "55.87738000",
+          "longitude": "-4.28915700"
+         },
+         "timezone": "Europe/London",
+         "postalCode": "G12 8QX",
+         "generalInfo": {
+          "childRule": "No under 18s admitted",
+          "generalRule": "No food, bottles, cans or alcohol may be brought in to the venue. No under 18s, no babes in arms. Smoking is permitted in the venue."
+         },
+         "boxOfficeInfo": {
+          "openHoursDetail": "Monday to Friday 08:00 - 02:00 Saturdays and Sundays 11:00 – 02:00",
+          "phoneNumberDetail": "0141 357 6200",
+          "acceptedPaymentDetail": "Mastercard/Visa, Personal Cheques w/guarantee card only, Debit Cards (Switch, Delta, other)"
+         },
+         "parkingDetail": "Street parking available. Car park nearby - Great George Street, off Byres Road",
+         "upcomingEvents": {
+          "_total": 265,
+          "universe": 229,
+          "_filtered": 0,
+          "ticketmaster": 36
+         },
+         "accessibleSeatingDetail": "The venue is accesible for disabled patrons with an alternative entrance through Brasserie restaurant on Great Western Road and disabled toilets. Assistance dogs are permitted."
+        }
+       ],
+       "attractions": [
+        {
+         "id": "K8vZ917-uA0",
+         "url": "https://www.ticketmaster.com/oran-mor-christmas-panto-tickets/artist/4598501",
+         "name": "Oran Mor Christmas Panto",
+         "test": false,
+         "type": "attraction",
+         "_links": {
+          "self": {
+           "href": "/discovery/v2/attractions/K8vZ917-uA0?locale=en-us"
+          }
+         },
+         "images": [
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 2048,
+           "height": 1152,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_RETINA_PORTRAIT_3_2.jpg",
+           "ratio": "3_2",
+           "width": 640,
+           "height": 427,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_TABLET_LANDSCAPE_3_2.jpg",
+           "ratio": "3_2",
+           "width": 1024,
+           "height": 683,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_CUSTOM.jpg",
+           "ratio": "4_3",
+           "width": 305,
+           "height": 225,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_RECOMENDATION_16_9.jpg",
+           "ratio": "16_9",
+           "width": 100,
+           "height": 56,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_ARTIST_PAGE_3_2.jpg",
+           "ratio": "3_2",
+           "width": 305,
+           "height": 203,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_EVENT_DETAIL_PAGE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 205,
+           "height": 115,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_RETINA_PORTRAIT_16_9.jpg",
+           "ratio": "16_9",
+           "width": 640,
+           "height": 360,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_RETINA_LANDSCAPE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 1136,
+           "height": 639,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_TABLET_LANDSCAPE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 1024,
+           "height": 576,
+           "fallback": true
+          }
+         ],
+         "locale": "en-us",
+         "upcomingEvents": {
+          "_total": 28,
+          "universe": 28,
+          "_filtered": 0
+         },
+         "classifications": [
+          {
+           "type": {
+            "id": "KZAyXgnZfZ7v7lt",
+            "name": "Event Style"
+           },
+           "genre": {
+            "id": "KnvZfZ7v7l1",
+            "name": "Theatre"
+           },
+           "family": false,
+           "primary": true,
+           "segment": {
+            "id": "KZFzniwnSyZfZ7v7na",
+            "name": "Arts & Theatre"
+           },
+           "subType": {
+            "id": "KZFzBErXgnZfZ7vAAv",
+            "name": "Undefined"
+           },
+           "subGenre": {
+            "id": "KZazBEonSMnZfZ7v7ll",
+            "name": "Miscellaneous"
+           }
+          }
+         ]
+        },
+        {
+         "id": "K8vZ917oJAV",
+         "url": "https://www.ticketmaster.com/oran-more-panto-tickets/artist/1903262",
+         "name": "Oran More Panto",
+         "test": false,
+         "type": "attraction",
+         "_links": {
+          "self": {
+           "href": "/discovery/v2/attractions/K8vZ917oJAV?locale=en-us"
+          }
+         },
+         "images": [
+          {
+           "url": "https://s1.ticketm.net/dam/c/2b5/5a0a3487-492b-4072-9d8d-1fcda02bd2b5_781101_RECOMENDATION_16_9.jpg",
+           "ratio": "16_9",
+           "width": 100,
+           "height": 56,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/2b5/5a0a3487-492b-4072-9d8d-1fcda02bd2b5_781101_EVENT_DETAIL_PAGE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 205,
+           "height": 115,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/2b5/5a0a3487-492b-4072-9d8d-1fcda02bd2b5_781101_TABLET_LANDSCAPE_3_2.jpg",
+           "ratio": "3_2",
+           "width": 1024,
+           "height": 683,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/2b5/5a0a3487-492b-4072-9d8d-1fcda02bd2b5_781101_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 2048,
+           "height": 1152,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/2b5/5a0a3487-492b-4072-9d8d-1fcda02bd2b5_781101_TABLET_LANDSCAPE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 1024,
+           "height": 576,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/2b5/5a0a3487-492b-4072-9d8d-1fcda02bd2b5_781101_RETINA_PORTRAIT_3_2.jpg",
+           "ratio": "3_2",
+           "width": 640,
+           "height": 427,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/2b5/5a0a3487-492b-4072-9d8d-1fcda02bd2b5_781101_RETINA_LANDSCAPE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 1136,
+           "height": 639,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/2b5/5a0a3487-492b-4072-9d8d-1fcda02bd2b5_781101_CUSTOM.jpg",
+           "ratio": "4_3",
+           "width": 305,
+           "height": 225,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/2b5/5a0a3487-492b-4072-9d8d-1fcda02bd2b5_781101_ARTIST_PAGE_3_2.jpg",
+           "ratio": "3_2",
+           "width": 305,
+           "height": 203,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/2b5/5a0a3487-492b-4072-9d8d-1fcda02bd2b5_781101_RETINA_PORTRAIT_16_9.jpg",
+           "ratio": "16_9",
+           "width": 640,
+           "height": 360,
+           "fallback": true
+          }
+         ],
+         "locale": "en-us",
+         "upcomingEvents": {
+          "_total": 28,
+          "universe": 28,
+          "_filtered": 0
+         },
+         "classifications": [
+          {
+           "type": {
+            "id": "KZAyXgnZfZ7v7nI",
+            "name": "Undefined"
+           },
+           "genre": {
+            "id": "KnvZfZ7v7na",
+            "name": "Children's Theatre"
+           },
+           "family": true,
+           "primary": true,
+           "segment": {
+            "id": "KZFzniwnSyZfZ7v7na",
+            "name": "Arts & Theatre"
+           },
+           "subType": {
+            "id": "KZFzBErXgnZfZ7v7lJ",
+            "name": "Undefined"
+           },
+           "subGenre": {
+            "id": "KZazBEonSMnZfZ7v7na",
+            "name": "Children's Theatre"
+           }
+          }
+         ]
+        },
+        {
+         "id": "K8vZ9178Ru0",
+         "url": "https://www.ticketmaster.com/a-play-a-pie-and-a-tickets/artist/1820932",
+         "name": "A Play, a Pie and a Pint",
+         "test": false,
+         "type": "attraction",
+         "_links": {
+          "self": {
+           "href": "/discovery/v2/attractions/K8vZ9178Ru0?locale=en-us"
+          }
+         },
+         "images": [
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_RETINA_LANDSCAPE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 1136,
+           "height": 639,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_TABLET_LANDSCAPE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 1024,
+           "height": 576,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_ARTIST_PAGE_3_2.jpg",
+           "ratio": "3_2",
+           "width": 305,
+           "height": 203,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_EVENT_DETAIL_PAGE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 205,
+           "height": 115,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_TABLET_LANDSCAPE_3_2.jpg",
+           "ratio": "3_2",
+           "width": 1024,
+           "height": 683,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_RETINA_PORTRAIT_3_2.jpg",
+           "ratio": "3_2",
+           "width": 640,
+           "height": 427,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_RECOMENDATION_16_9.jpg",
+           "ratio": "16_9",
+           "width": 100,
+           "height": 56,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_CUSTOM.jpg",
+           "ratio": "4_3",
+           "width": 305,
+           "height": 225,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 2048,
+           "height": 1152,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_RETINA_PORTRAIT_16_9.jpg",
+           "ratio": "16_9",
+           "width": 640,
+           "height": 360,
+           "fallback": true
+          }
+         ],
+         "locale": "en-us",
+         "upcomingEvents": {
+          "_total": 124,
+          "universe": 124,
+          "_filtered": 0
+         },
+         "classifications": [
+          {
+           "type": {
+            "id": "KZAyXgnZfZ7v7nI",
+            "name": "Undefined"
+           },
+           "genre": {
+            "id": "KnvZfZ7v7l1",
+            "name": "Theatre"
+           },
+           "family": false,
+           "primary": true,
+           "segment": {
+            "id": "KZFzniwnSyZfZ7v7na",
+            "name": "Arts & Theatre"
+           },
+           "subType": {
+            "id": "KZFzBErXgnZfZ7v7lJ",
+            "name": "Undefined"
+           },
+           "subGenre": {
+            "id": "KZazBEonSMnZfZ7v7ll",
+            "name": "Miscellaneous"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      "nameOrigin": "custom",
+      "description": "Age Limit: 14+ (under 16s with an adult)\nThe Wonderful Wizard of Partick Cross \n\nIt is blauin’ a hoolie in North Kelvin-side, so it is!  Our pal Dame Dotty and her prized pooch, Toaty,  get caught up in the wather and are blown away to a magical, but slightly, scary land; Partick Cross.  \nOur Dotty has to find to a wise Wizard with the help of a fearty Lion, a rusty bam of a Tinpot man, a thick as mince Scarecrow whilst battling the nasty The Wicked Bitchy Witch of the Westend .\nHow will Dotty and Toaty make it home?  How will we manage all this with a cast of five?  What has any of this got to do with Christmas?  Come and see this year’s Winter Panto at Oran Mor to find out!\n\nThis is an adult pantomime and children under 14 will not be permitted entry.",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7lt",
+         "name": "Event Style"
+        },
+        "genre": {
+         "id": "KnvZfZ7v7l1",
+         "name": "Theatre"
+        },
+        "family": false,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7na",
+         "name": "Arts & Theatre"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7vAAv",
+         "name": "Undefined"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7v7ll",
+         "name": "Miscellaneous"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "tm_id": "LvZ18QJdQPF2Fw5aEYE0r",
+     "start_at": "2026-12-16T14:00:00Z",
+     "last_seen_run_id": 21,
+     "raw": {
+      "id": "LvZ18QJdQPF2Fw5aEYE0r",
+      "url": "https://www.universe.com/events/oran-mor-christmas-panto-the-wonderful-wizard-of-partick-cross-tickets-3KMLCY?ref=ticketmaster",
+      "name": "Òran Mór Christmas Panto: The Wonderful Wizard of Partick Cross",
+      "test": false,
+      "type": "event",
+      "dates": {
+       "end": {
+        "dateTime": "2026-12-16T15:00:00Z",
+        "localTime": "14:00:00",
+        "approximate": false,
+        "noSpecificTime": false
+       },
+       "start": {
+        "dateTBA": false,
+        "dateTBD": false,
+        "timeTBA": false,
+        "dateTime": "2026-12-16T14:00:00Z",
+        "localDate": "2026-12-16",
+        "localTime": "14:00:00",
+        "noSpecificTime": false
+       },
+       "access": {
+        "endDateTime": "2026-12-16T15:00:00Z",
+        "startDateTime": "2026-09-08T11:00:02Z",
+        "endApproximate": false,
+        "startApproximate": false
+       },
+       "status": {
+        "code": "onsale"
+       },
+       "timezone": "Europe/London",
+       "spanMultipleDays": false
+      },
+      "sales": {
+       "public": {
+        "startTBA": false,
+        "startTBD": false,
+        "endDateTime": "2026-12-16T15:00:00Z",
+        "startDateTime": "2026-09-14T09:00:00Z"
+       }
+      },
+      "units": "MILES",
+      "_links": {
+       "self": {
+        "href": "/discovery/v2/events/LvZ18QJdQPF2Fw5aEYE0r?locale=en-us"
+       },
+       "venues": [
+        {
+         "href": "/discovery/v2/venues/KovZ9177c7f?locale=en-us"
+        }
+       ],
+       "attractions": [
+        {
+         "href": "/discovery/v2/attractions/K8vZ917-uA0?locale=en-us"
+        },
+        {
+         "href": "/discovery/v2/attractions/K8vZ917oJAV?locale=en-us"
+        },
+        {
+         "href": "/discovery/v2/attractions/K8vZ9178Ru0?locale=en-us"
+        }
+       ]
+      },
+      "images": [
+       {
+        "url": "https://images.universe.com/93357850-0292-4aad-beec-2bac74ab2d1f/-/resize/1200x/-/crop/1200x1200/0,54/-/format/jpeg/-/scale_crop/1024x576/center/-/progressive/yes/-/inline/yes/",
+        "ratio": "16_9",
+        "width": 1024,
+        "height": 576,
+        "fallback": false
+       }
+      ],
+      "locale": "en-us",
+      "distance": 1.71,
+      "_embedded": {
+       "venues": [
+        {
+         "id": "KovZ9177c7f",
+         "ada": {
+          "adaHours": "Monday to Friday 08:00 - 02:00\n\nSaturdays and Sundays 11:00 – 02:00\n",
+          "adaPhones": "0141 357 6210",
+          "adaCustomCopy": "For customers who require Wheelchair /Accessible Ticketing,please purchase standard tickets (including paid companion) via www.ticketmaster.co.uk and contact the venue in advance with any specific requirements on 0141 357 6210. Access is on Great Western Road via Brasserie entrance).\n* Advance ticket purchase may be required.\n\n* Box office information is subject to change."
+         },
+         "url": "https://www.ticketmaster.co.uk/oran-mor-tickets-glasgow/venue/443081",
+         "city": {
+          "name": "Glasgow"
+         },
+         "dmas": [
+          {
+           "id": 601
+          },
+          {
+           "id": 607
+          }
+         ],
+         "name": "Oran Mor",
+         "test": false,
+         "type": "venue",
+         "units": "MILES",
+         "_links": {
+          "self": {
+           "href": "/discovery/v2/venues/KovZ9177c7f?locale=en-us"
+          }
+         },
+         "images": [
+          {
+           "url": "https://s1.ticketm.net/uk/dbimages/410v.jpg",
+           "ratio": "16_9",
+           "width": 205,
+           "height": 115,
+           "fallback": false
+          }
+         ],
+         "locale": "en-us",
+         "address": {
+          "line1": "Byres Road"
+         },
+         "country": {
+          "name": "Great Britain",
+          "countryCode": "GB"
+         },
+         "markets": [
+          {
+           "id": "201",
+           "name": "All of United Kingdom"
+          },
+          {
+           "id": "207",
+           "name": "Scotland"
+          }
+         ],
+         "distance": 1.71,
+         "location": {
+          "latitude": "55.87738000",
+          "longitude": "-4.28915700"
+         },
+         "timezone": "Europe/London",
+         "postalCode": "G12 8QX",
+         "generalInfo": {
+          "childRule": "No under 18s admitted",
+          "generalRule": "No food, bottles, cans or alcohol may be brought in to the venue. No under 18s, no babes in arms. Smoking is permitted in the venue."
+         },
+         "boxOfficeInfo": {
+          "openHoursDetail": "Monday to Friday 08:00 - 02:00 Saturdays and Sundays 11:00 – 02:00",
+          "phoneNumberDetail": "0141 357 6200",
+          "acceptedPaymentDetail": "Mastercard/Visa, Personal Cheques w/guarantee card only, Debit Cards (Switch, Delta, other)"
+         },
+         "parkingDetail": "Street parking available. Car park nearby - Great George Street, off Byres Road",
+         "upcomingEvents": {
+          "_total": 265,
+          "universe": 229,
+          "_filtered": 0,
+          "ticketmaster": 36
+         },
+         "accessibleSeatingDetail": "The venue is accesible for disabled patrons with an alternative entrance through Brasserie restaurant on Great Western Road and disabled toilets. Assistance dogs are permitted."
+        }
+       ],
+       "attractions": [
+        {
+         "id": "K8vZ917-uA0",
+         "url": "https://www.ticketmaster.com/oran-mor-christmas-panto-tickets/artist/4598501",
+         "name": "Oran Mor Christmas Panto",
+         "test": false,
+         "type": "attraction",
+         "_links": {
+          "self": {
+           "href": "/discovery/v2/attractions/K8vZ917-uA0?locale=en-us"
+          }
+         },
+         "images": [
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 2048,
+           "height": 1152,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_RETINA_PORTRAIT_3_2.jpg",
+           "ratio": "3_2",
+           "width": 640,
+           "height": 427,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_TABLET_LANDSCAPE_3_2.jpg",
+           "ratio": "3_2",
+           "width": 1024,
+           "height": 683,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_CUSTOM.jpg",
+           "ratio": "4_3",
+           "width": 305,
+           "height": 225,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_RECOMENDATION_16_9.jpg",
+           "ratio": "16_9",
+           "width": 100,
+           "height": 56,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_ARTIST_PAGE_3_2.jpg",
+           "ratio": "3_2",
+           "width": 305,
+           "height": 203,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_EVENT_DETAIL_PAGE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 205,
+           "height": 115,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_RETINA_PORTRAIT_16_9.jpg",
+           "ratio": "16_9",
+           "width": 640,
+           "height": 360,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_RETINA_LANDSCAPE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 1136,
+           "height": 639,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_TABLET_LANDSCAPE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 1024,
+           "height": 576,
+           "fallback": true
+          }
+         ],
+         "locale": "en-us",
+         "upcomingEvents": {
+          "_total": 28,
+          "universe": 28,
+          "_filtered": 0
+         },
+         "classifications": [
+          {
+           "type": {
+            "id": "KZAyXgnZfZ7v7lt",
+            "name": "Event Style"
+           },
+           "genre": {
+            "id": "KnvZfZ7v7l1",
+            "name": "Theatre"
+           },
+           "family": false,
+           "primary": true,
+           "segment": {
+            "id": "KZFzniwnSyZfZ7v7na",
+            "name": "Arts & Theatre"
+           },
+           "subType": {
+            "id": "KZFzBErXgnZfZ7vAAv",
+            "name": "Undefined"
+           },
+           "subGenre": {
+            "id": "KZazBEonSMnZfZ7v7ll",
+            "name": "Miscellaneous"
+           }
+          }
+         ]
+        },
+        {
+         "id": "K8vZ917oJAV",
+         "url": "https://www.ticketmaster.com/oran-more-panto-tickets/artist/1903262",
+         "name": "Oran More Panto",
+         "test": false,
+         "type": "attraction",
+         "_links": {
+          "self": {
+           "href": "/discovery/v2/attractions/K8vZ917oJAV?locale=en-us"
+          }
+         },
+         "images": [
+          {
+           "url": "https://s1.ticketm.net/dam/c/2b5/5a0a3487-492b-4072-9d8d-1fcda02bd2b5_781101_RECOMENDATION_16_9.jpg",
+           "ratio": "16_9",
+           "width": 100,
+           "height": 56,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/2b5/5a0a3487-492b-4072-9d8d-1fcda02bd2b5_781101_EVENT_DETAIL_PAGE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 205,
+           "height": 115,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/2b5/5a0a3487-492b-4072-9d8d-1fcda02bd2b5_781101_TABLET_LANDSCAPE_3_2.jpg",
+           "ratio": "3_2",
+           "width": 1024,
+           "height": 683,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/2b5/5a0a3487-492b-4072-9d8d-1fcda02bd2b5_781101_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 2048,
+           "height": 1152,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/2b5/5a0a3487-492b-4072-9d8d-1fcda02bd2b5_781101_TABLET_LANDSCAPE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 1024,
+           "height": 576,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/2b5/5a0a3487-492b-4072-9d8d-1fcda02bd2b5_781101_RETINA_PORTRAIT_3_2.jpg",
+           "ratio": "3_2",
+           "width": 640,
+           "height": 427,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/2b5/5a0a3487-492b-4072-9d8d-1fcda02bd2b5_781101_RETINA_LANDSCAPE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 1136,
+           "height": 639,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/2b5/5a0a3487-492b-4072-9d8d-1fcda02bd2b5_781101_CUSTOM.jpg",
+           "ratio": "4_3",
+           "width": 305,
+           "height": 225,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/2b5/5a0a3487-492b-4072-9d8d-1fcda02bd2b5_781101_ARTIST_PAGE_3_2.jpg",
+           "ratio": "3_2",
+           "width": 305,
+           "height": 203,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/2b5/5a0a3487-492b-4072-9d8d-1fcda02bd2b5_781101_RETINA_PORTRAIT_16_9.jpg",
+           "ratio": "16_9",
+           "width": 640,
+           "height": 360,
+           "fallback": true
+          }
+         ],
+         "locale": "en-us",
+         "upcomingEvents": {
+          "_total": 28,
+          "universe": 28,
+          "_filtered": 0
+         },
+         "classifications": [
+          {
+           "type": {
+            "id": "KZAyXgnZfZ7v7nI",
+            "name": "Undefined"
+           },
+           "genre": {
+            "id": "KnvZfZ7v7na",
+            "name": "Children's Theatre"
+           },
+           "family": true,
+           "primary": true,
+           "segment": {
+            "id": "KZFzniwnSyZfZ7v7na",
+            "name": "Arts & Theatre"
+           },
+           "subType": {
+            "id": "KZFzBErXgnZfZ7v7lJ",
+            "name": "Undefined"
+           },
+           "subGenre": {
+            "id": "KZazBEonSMnZfZ7v7na",
+            "name": "Children's Theatre"
+           }
+          }
+         ]
+        },
+        {
+         "id": "K8vZ9178Ru0",
+         "url": "https://www.ticketmaster.com/a-play-a-pie-and-a-tickets/artist/1820932",
+         "name": "A Play, a Pie and a Pint",
+         "test": false,
+         "type": "attraction",
+         "_links": {
+          "self": {
+           "href": "/discovery/v2/attractions/K8vZ9178Ru0?locale=en-us"
+          }
+         },
+         "images": [
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_RETINA_LANDSCAPE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 1136,
+           "height": 639,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_TABLET_LANDSCAPE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 1024,
+           "height": 576,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_ARTIST_PAGE_3_2.jpg",
+           "ratio": "3_2",
+           "width": 305,
+           "height": 203,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_EVENT_DETAIL_PAGE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 205,
+           "height": 115,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_TABLET_LANDSCAPE_3_2.jpg",
+           "ratio": "3_2",
+           "width": 1024,
+           "height": 683,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_RETINA_PORTRAIT_3_2.jpg",
+           "ratio": "3_2",
+           "width": 640,
+           "height": 427,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_RECOMENDATION_16_9.jpg",
+           "ratio": "16_9",
+           "width": 100,
+           "height": 56,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_CUSTOM.jpg",
+           "ratio": "4_3",
+           "width": 305,
+           "height": 225,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 2048,
+           "height": 1152,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_RETINA_PORTRAIT_16_9.jpg",
+           "ratio": "16_9",
+           "width": 640,
+           "height": 360,
+           "fallback": true
+          }
+         ],
+         "locale": "en-us",
+         "upcomingEvents": {
+          "_total": 124,
+          "universe": 124,
+          "_filtered": 0
+         },
+         "classifications": [
+          {
+           "type": {
+            "id": "KZAyXgnZfZ7v7nI",
+            "name": "Undefined"
+           },
+           "genre": {
+            "id": "KnvZfZ7v7l1",
+            "name": "Theatre"
+           },
+           "family": false,
+           "primary": true,
+           "segment": {
+            "id": "KZFzniwnSyZfZ7v7na",
+            "name": "Arts & Theatre"
+           },
+           "subType": {
+            "id": "KZFzBErXgnZfZ7v7lJ",
+            "name": "Undefined"
+           },
+           "subGenre": {
+            "id": "KZazBEonSMnZfZ7v7ll",
+            "name": "Miscellaneous"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      "nameOrigin": "custom",
+      "description": "Age Limit: 14+ (under 16s with an adult)\nThe Wonderful Wizard of Partick Cross \n\nIt is blauin’ a hoolie in North Kelvin-side, so it is!  Our pal Dame Dotty and her prized pooch, Toaty,  get caught up in the wather and are blown away to a magical, but slightly, scary land; Partick Cross.  \nOur Dotty has to find to a wise Wizard with the help of a fearty Lion, a rusty bam of a Tinpot man, a thick as mince Scarecrow whilst battling the nasty The Wicked Bitchy Witch of the Westend .\nHow will Dotty and Toaty make it home?  How will we manage all this with a cast of five?  What has any of this got to do with Christmas?  Come and see this year’s Winter Panto at Oran Mor to find out!\n\nThis is an adult pantomime and children under 14 will not be permitted entry.",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7lt",
+         "name": "Event Style"
+        },
+        "genre": {
+         "id": "KnvZfZ7v7l1",
+         "name": "Theatre"
+        },
+        "family": false,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7na",
+         "name": "Arts & Theatre"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7vAAv",
+         "name": "Undefined"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7v7ll",
+         "name": "Miscellaneous"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "tm_id": "LvZ18QJdQPF2Fw5aEYE0L",
+     "start_at": "2026-12-17T12:00:00Z",
+     "last_seen_run_id": 21,
+     "raw": {
+      "id": "LvZ18QJdQPF2Fw5aEYE0L",
+      "url": "https://www.universe.com/events/oran-mor-christmas-panto-the-wonderful-wizard-of-partick-cross-tickets-3KMLCY?ref=ticketmaster",
+      "name": "Òran Mór Christmas Panto: The Wonderful Wizard of Partick Cross",
+      "test": false,
+      "type": "event",
+      "dates": {
+       "end": {
+        "dateTime": "2026-12-17T13:00:00Z",
+        "localTime": "12:00:00",
+        "approximate": false,
+        "noSpecificTime": false
+       },
+       "start": {
+        "dateTBA": false,
+        "dateTBD": false,
+        "timeTBA": false,
+        "dateTime": "2026-12-17T12:00:00Z",
+        "localDate": "2026-12-17",
+        "localTime": "12:00:00",
+        "noSpecificTime": false
+       },
+       "access": {
+        "endDateTime": "2026-12-17T13:00:00Z",
+        "startDateTime": "2026-09-08T11:00:02Z",
+        "endApproximate": false,
+        "startApproximate": false
+       },
+       "status": {
+        "code": "onsale"
+       },
+       "timezone": "Europe/London",
+       "spanMultipleDays": false
+      },
+      "sales": {
+       "public": {
+        "startTBA": false,
+        "startTBD": false,
+        "endDateTime": "2026-12-17T13:00:00Z",
+        "startDateTime": "2026-09-14T09:00:00Z"
+       }
+      },
+      "units": "MILES",
+      "_links": {
+       "self": {
+        "href": "/discovery/v2/events/LvZ18QJdQPF2Fw5aEYE0L?locale=en-us"
+       },
+       "venues": [
+        {
+         "href": "/discovery/v2/venues/KovZ9177c7f?locale=en-us"
+        }
+       ],
+       "attractions": [
+        {
+         "href": "/discovery/v2/attractions/K8vZ917-uA0?locale=en-us"
+        },
+        {
+         "href": "/discovery/v2/attractions/K8vZ917oJAV?locale=en-us"
+        },
+        {
+         "href": "/discovery/v2/attractions/K8vZ9178Ru0?locale=en-us"
+        }
+       ]
+      },
+      "images": [
+       {
+        "url": "https://images.universe.com/93357850-0292-4aad-beec-2bac74ab2d1f/-/resize/1200x/-/crop/1200x1200/0,54/-/format/jpeg/-/scale_crop/1024x576/center/-/progressive/yes/-/inline/yes/",
+        "ratio": "16_9",
+        "width": 1024,
+        "height": 576,
+        "fallback": false
+       }
+      ],
+      "locale": "en-us",
+      "distance": 1.71,
+      "_embedded": {
+       "venues": [
+        {
+         "id": "KovZ9177c7f",
+         "ada": {
+          "adaHours": "Monday to Friday 08:00 - 02:00\n\nSaturdays and Sundays 11:00 – 02:00\n",
+          "adaPhones": "0141 357 6210",
+          "adaCustomCopy": "For customers who require Wheelchair /Accessible Ticketing,please purchase standard tickets (including paid companion) via www.ticketmaster.co.uk and contact the venue in advance with any specific requirements on 0141 357 6210. Access is on Great Western Road via Brasserie entrance).\n* Advance ticket purchase may be required.\n\n* Box office information is subject to change."
+         },
+         "url": "https://www.ticketmaster.co.uk/oran-mor-tickets-glasgow/venue/443081",
+         "city": {
+          "name": "Glasgow"
+         },
+         "dmas": [
+          {
+           "id": 601
+          },
+          {
+           "id": 607
+          }
+         ],
+         "name": "Oran Mor",
+         "test": false,
+         "type": "venue",
+         "units": "MILES",
+         "_links": {
+          "self": {
+           "href": "/discovery/v2/venues/KovZ9177c7f?locale=en-us"
+          }
+         },
+         "images": [
+          {
+           "url": "https://s1.ticketm.net/uk/dbimages/410v.jpg",
+           "ratio": "16_9",
+           "width": 205,
+           "height": 115,
+           "fallback": false
+          }
+         ],
+         "locale": "en-us",
+         "address": {
+          "line1": "Byres Road"
+         },
+         "country": {
+          "name": "Great Britain",
+          "countryCode": "GB"
+         },
+         "markets": [
+          {
+           "id": "201",
+           "name": "All of United Kingdom"
+          },
+          {
+           "id": "207",
+           "name": "Scotland"
+          }
+         ],
+         "distance": 1.71,
+         "location": {
+          "latitude": "55.87738000",
+          "longitude": "-4.28915700"
+         },
+         "timezone": "Europe/London",
+         "postalCode": "G12 8QX",
+         "generalInfo": {
+          "childRule": "No under 18s admitted",
+          "generalRule": "No food, bottles, cans or alcohol may be brought in to the venue. No under 18s, no babes in arms. Smoking is permitted in the venue."
+         },
+         "boxOfficeInfo": {
+          "openHoursDetail": "Monday to Friday 08:00 - 02:00 Saturdays and Sundays 11:00 – 02:00",
+          "phoneNumberDetail": "0141 357 6200",
+          "acceptedPaymentDetail": "Mastercard/Visa, Personal Cheques w/guarantee card only, Debit Cards (Switch, Delta, other)"
+         },
+         "parkingDetail": "Street parking available. Car park nearby - Great George Street, off Byres Road",
+         "upcomingEvents": {
+          "_total": 265,
+          "universe": 229,
+          "_filtered": 0,
+          "ticketmaster": 36
+         },
+         "accessibleSeatingDetail": "The venue is accesible for disabled patrons with an alternative entrance through Brasserie restaurant on Great Western Road and disabled toilets. Assistance dogs are permitted."
+        }
+       ],
+       "attractions": [
+        {
+         "id": "K8vZ917-uA0",
+         "url": "https://www.ticketmaster.com/oran-mor-christmas-panto-tickets/artist/4598501",
+         "name": "Oran Mor Christmas Panto",
+         "test": false,
+         "type": "attraction",
+         "_links": {
+          "self": {
+           "href": "/discovery/v2/attractions/K8vZ917-uA0?locale=en-us"
+          }
+         },
+         "images": [
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 2048,
+           "height": 1152,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_RETINA_PORTRAIT_3_2.jpg",
+           "ratio": "3_2",
+           "width": 640,
+           "height": 427,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_TABLET_LANDSCAPE_3_2.jpg",
+           "ratio": "3_2",
+           "width": 1024,
+           "height": 683,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_CUSTOM.jpg",
+           "ratio": "4_3",
+           "width": 305,
+           "height": 225,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_RECOMENDATION_16_9.jpg",
+           "ratio": "16_9",
+           "width": 100,
+           "height": 56,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_ARTIST_PAGE_3_2.jpg",
+           "ratio": "3_2",
+           "width": 305,
+           "height": 203,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_EVENT_DETAIL_PAGE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 205,
+           "height": 115,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_RETINA_PORTRAIT_16_9.jpg",
+           "ratio": "16_9",
+           "width": 640,
+           "height": 360,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_RETINA_LANDSCAPE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 1136,
+           "height": 639,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_TABLET_LANDSCAPE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 1024,
+           "height": 576,
+           "fallback": true
+          }
+         ],
+         "locale": "en-us",
+         "upcomingEvents": {
+          "_total": 28,
+          "universe": 28,
+          "_filtered": 0
+         },
+         "classifications": [
+          {
+           "type": {
+            "id": "KZAyXgnZfZ7v7lt",
+            "name": "Event Style"
+           },
+           "genre": {
+            "id": "KnvZfZ7v7l1",
+            "name": "Theatre"
+           },
+           "family": false,
+           "primary": true,
+           "segment": {
+            "id": "KZFzniwnSyZfZ7v7na",
+            "name": "Arts & Theatre"
+           },
+           "subType": {
+            "id": "KZFzBErXgnZfZ7vAAv",
+            "name": "Undefined"
+           },
+           "subGenre": {
+            "id": "KZazBEonSMnZfZ7v7ll",
+            "name": "Miscellaneous"
+           }
+          }
+         ]
+        },
+        {
+         "id": "K8vZ917oJAV",
+         "url": "https://www.ticketmaster.com/oran-more-panto-tickets/artist/1903262",
+         "name": "Oran More Panto",
+         "test": false,
+         "type": "attraction",
+         "_links": {
+          "self": {
+           "href": "/discovery/v2/attractions/K8vZ917oJAV?locale=en-us"
+          }
+         },
+         "images": [
+          {
+           "url": "https://s1.ticketm.net/dam/c/2b5/5a0a3487-492b-4072-9d8d-1fcda02bd2b5_781101_RECOMENDATION_16_9.jpg",
+           "ratio": "16_9",
+           "width": 100,
+           "height": 56,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/2b5/5a0a3487-492b-4072-9d8d-1fcda02bd2b5_781101_EVENT_DETAIL_PAGE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 205,
+           "height": 115,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/2b5/5a0a3487-492b-4072-9d8d-1fcda02bd2b5_781101_TABLET_LANDSCAPE_3_2.jpg",
+           "ratio": "3_2",
+           "width": 1024,
+           "height": 683,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/2b5/5a0a3487-492b-4072-9d8d-1fcda02bd2b5_781101_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 2048,
+           "height": 1152,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/2b5/5a0a3487-492b-4072-9d8d-1fcda02bd2b5_781101_TABLET_LANDSCAPE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 1024,
+           "height": 576,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/2b5/5a0a3487-492b-4072-9d8d-1fcda02bd2b5_781101_RETINA_PORTRAIT_3_2.jpg",
+           "ratio": "3_2",
+           "width": 640,
+           "height": 427,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/2b5/5a0a3487-492b-4072-9d8d-1fcda02bd2b5_781101_RETINA_LANDSCAPE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 1136,
+           "height": 639,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/2b5/5a0a3487-492b-4072-9d8d-1fcda02bd2b5_781101_CUSTOM.jpg",
+           "ratio": "4_3",
+           "width": 305,
+           "height": 225,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/2b5/5a0a3487-492b-4072-9d8d-1fcda02bd2b5_781101_ARTIST_PAGE_3_2.jpg",
+           "ratio": "3_2",
+           "width": 305,
+           "height": 203,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/2b5/5a0a3487-492b-4072-9d8d-1fcda02bd2b5_781101_RETINA_PORTRAIT_16_9.jpg",
+           "ratio": "16_9",
+           "width": 640,
+           "height": 360,
+           "fallback": true
+          }
+         ],
+         "locale": "en-us",
+         "upcomingEvents": {
+          "_total": 28,
+          "universe": 28,
+          "_filtered": 0
+         },
+         "classifications": [
+          {
+           "type": {
+            "id": "KZAyXgnZfZ7v7nI",
+            "name": "Undefined"
+           },
+           "genre": {
+            "id": "KnvZfZ7v7na",
+            "name": "Children's Theatre"
+           },
+           "family": true,
+           "primary": true,
+           "segment": {
+            "id": "KZFzniwnSyZfZ7v7na",
+            "name": "Arts & Theatre"
+           },
+           "subType": {
+            "id": "KZFzBErXgnZfZ7v7lJ",
+            "name": "Undefined"
+           },
+           "subGenre": {
+            "id": "KZazBEonSMnZfZ7v7na",
+            "name": "Children's Theatre"
+           }
+          }
+         ]
+        },
+        {
+         "id": "K8vZ9178Ru0",
+         "url": "https://www.ticketmaster.com/a-play-a-pie-and-a-tickets/artist/1820932",
+         "name": "A Play, a Pie and a Pint",
+         "test": false,
+         "type": "attraction",
+         "_links": {
+          "self": {
+           "href": "/discovery/v2/attractions/K8vZ9178Ru0?locale=en-us"
+          }
+         },
+         "images": [
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_RETINA_LANDSCAPE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 1136,
+           "height": 639,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_TABLET_LANDSCAPE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 1024,
+           "height": 576,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_ARTIST_PAGE_3_2.jpg",
+           "ratio": "3_2",
+           "width": 305,
+           "height": 203,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_EVENT_DETAIL_PAGE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 205,
+           "height": 115,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_TABLET_LANDSCAPE_3_2.jpg",
+           "ratio": "3_2",
+           "width": 1024,
+           "height": 683,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_RETINA_PORTRAIT_3_2.jpg",
+           "ratio": "3_2",
+           "width": 640,
+           "height": 427,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_RECOMENDATION_16_9.jpg",
+           "ratio": "16_9",
+           "width": 100,
+           "height": 56,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_CUSTOM.jpg",
+           "ratio": "4_3",
+           "width": 305,
+           "height": 225,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 2048,
+           "height": 1152,
+           "fallback": true
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/c/07d/fda8c807-42eb-4b81-9f16-f3a8367e107d_106371_RETINA_PORTRAIT_16_9.jpg",
+           "ratio": "16_9",
+           "width": 640,
+           "height": 360,
+           "fallback": true
+          }
+         ],
+         "locale": "en-us",
+         "upcomingEvents": {
+          "_total": 124,
+          "universe": 124,
+          "_filtered": 0
+         },
+         "classifications": [
+          {
+           "type": {
+            "id": "KZAyXgnZfZ7v7nI",
+            "name": "Undefined"
+           },
+           "genre": {
+            "id": "KnvZfZ7v7l1",
+            "name": "Theatre"
+           },
+           "family": false,
+           "primary": true,
+           "segment": {
+            "id": "KZFzniwnSyZfZ7v7na",
+            "name": "Arts & Theatre"
+           },
+           "subType": {
+            "id": "KZFzBErXgnZfZ7v7lJ",
+            "name": "Undefined"
+           },
+           "subGenre": {
+            "id": "KZazBEonSMnZfZ7v7ll",
+            "name": "Miscellaneous"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      "nameOrigin": "custom",
+      "description": "Age Limit: 14+ (under 16s with an adult)\nThe Wonderful Wizard of Partick Cross \n\nIt is blauin’ a hoolie in North Kelvin-side, so it is!  Our pal Dame Dotty and her prized pooch, Toaty,  get caught up in the wather and are blown away to a magical, but slightly, scary land; Partick Cross.  \nOur Dotty has to find to a wise Wizard with the help of a fearty Lion, a rusty bam of a Tinpot man, a thick as mince Scarecrow whilst battling the nasty The Wicked Bitchy Witch of the Westend .\nHow will Dotty and Toaty make it home?  How will we manage all this with a cast of five?  What has any of this got to do with Christmas?  Come and see this year’s Winter Panto at Oran Mor to find out!\n\nThis is an adult pantomime and children under 14 will not be permitted entry.",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7lt",
+         "name": "Event Style"
+        },
+        "genre": {
+         "id": "KnvZfZ7v7l1",
+         "name": "Theatre"
+        },
+        "family": false,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7na",
+         "name": "Arts & Theatre"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7vAAv",
+         "name": "Undefined"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7v7ll",
+         "name": "Miscellaneous"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "broomfield_co": {
+   "query_key": "39.9205,-105.0866,25,365",
+   "runs": [
+    {
+     "id": 22,
+     "started_at": "2026-12-16T11:01:34.698000Z",
+     "covered_until": "2027-12-16T11:01:34.698000Z",
+     "outcome": "complete",
+     "capped_windows": 0
+    }
+   ],
+   "events": [
+    {
+     "tm_id": "G5vzZ_pcRY-sY",
+     "start_at": "2026-12-17T07:00:00Z",
+     "last_seen_run_id": 22,
+     "raw": {
+      "id": "G5vzZ_pcRY-sY",
+      "url": "https://nationalwestern.com/the-cowboy-an-immersive-journey/",
+      "name": "The Cowboy: An Immersive Journey",
+      "test": false,
+      "type": "event",
+      "dates": {
+       "end": {
+        "localDate": "2027-01-31",
+        "approximate": false,
+        "noSpecificTime": true
+       },
+       "start": {
+        "dateTBA": false,
+        "dateTBD": false,
+        "timeTBA": false,
+        "localDate": "2026-12-17",
+        "noSpecificTime": true
+       },
+       "status": {
+        "code": "onsale"
+       },
+       "timezone": "America/Denver",
+       "spanMultipleDays": false
+      },
+      "sales": {
+       "public": {
+        "startTBA": false,
+        "startTBD": false,
+        "endDateTime": "2027-02-01T02:00:00Z",
+        "startDateTime": "2026-11-12T16:00:00Z"
+       }
+      },
+      "units": "MILES",
+      "_links": {
+       "self": {
+        "href": "/discovery/v2/events/G5vzZ_pcRY-sY?locale=en-us"
+       },
+       "venues": [
+        {
+         "href": "/discovery/v2/venues/KovZpZA1EaEA?locale=en-us"
+        }
+       ],
+       "attractions": [
+        {
+         "href": "/discovery/v2/attractions/K8vZ9171QKf?locale=en-us"
+        },
+        {
+         "href": "/discovery/v2/attractions/K8vZ917x6Jf?locale=en-us"
+        }
+       ]
+      },
+      "images": [
+       {
+        "url": "https://s1.ticketm.net/dam/a/0ce/3b59fb27-5bec-4720-85fa-742bab9210ce_RETINA_PORTRAIT_3_2.jpg",
+        "ratio": "3_2",
+        "width": 640,
+        "height": 427,
+        "fallback": false
+       }
+      ],
+      "locale": "en-us",
+      "distance": 11.4,
+      "promoter": {
+       "id": "494",
+       "name": "PROMOTED BY VENUE",
+       "description": "PROMOTED BY VENUE / NTL / USA"
+      },
+      "_embedded": {
+       "venues": [
+        {
+         "id": "KovZpZA1EaEA",
+         "url": "https://www.ticketmaster.com/national-western-complex-tickets-denver/venue/246523",
+         "city": {
+          "name": "Denver"
+         },
+         "dmas": [
+          {
+           "id": 248
+          },
+          {
+           "id": 254
+          },
+          {
+           "id": 264
+          },
+          {
+           "id": 285
+          },
+          {
+           "id": 347
+          }
+         ],
+         "name": "National Western Complex",
+         "test": false,
+         "type": "venue",
+         "state": {
+          "name": "Colorado",
+          "stateCode": "CO"
+         },
+         "units": "MILES",
+         "_links": {
+          "self": {
+           "href": "/discovery/v2/venues/KovZpZA1EaEA?locale=en-us"
+          }
+         },
+         "images": [
+          {
+           "url": "https://s1.ticketm.net/dbimages/7048v.jpg",
+           "ratio": "16_9",
+           "width": 205,
+           "height": 115,
+           "fallback": false
+          }
+         ],
+         "locale": "en-us",
+         "address": {
+          "line1": "4655 Humbolt St,"
+         },
+         "country": {
+          "name": "United States Of America",
+          "countryCode": "US"
+         },
+         "markets": [
+          {
+           "id": "6",
+           "name": "Denver and More"
+          }
+         ],
+         "distance": 11.4,
+         "location": {
+          "latitude": "39.78104400",
+          "longitude": "-104.97157300"
+         },
+         "timezone": "America/Denver",
+         "postalCode": "80216",
+         "upcomingEvents": {
+          "_total": 22,
+          "_filtered": 0,
+          "ticketmaster": 22
+         }
+        }
+       ],
+       "attractions": [
+        {
+         "id": "K8vZ9171QKf",
+         "url": "https://www.ticketmaster.com/national-western-stock-show-presented-by-tickets/artist/912086",
+         "name": "National Western Stock Show presented by CommonSpirit Health",
+         "test": false,
+         "type": "attraction",
+         "_links": {
+          "self": {
+           "href": "/discovery/v2/attractions/K8vZ9171QKf?locale=en-us"
+          }
+         },
+         "images": [
+          {
+           "url": "https://s1.ticketm.net/dam/a/0ce/3b59fb27-5bec-4720-85fa-742bab9210ce_RETINA_PORTRAIT_3_2.jpg",
+           "ratio": "3_2",
+           "width": 640,
+           "height": 427,
+           "fallback": false
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/a/0ce/3b59fb27-5bec-4720-85fa-742bab9210ce_TABLET_LANDSCAPE_3_2.jpg",
+           "ratio": "3_2",
+           "width": 1024,
+           "height": 683,
+           "fallback": false
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/a/0ce/3b59fb27-5bec-4720-85fa-742bab9210ce_TABLET_LANDSCAPE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 1024,
+           "height": 576,
+           "fallback": false
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/a/0ce/3b59fb27-5bec-4720-85fa-742bab9210ce_RETINA_LANDSCAPE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 1136,
+           "height": 639,
+           "fallback": false
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/a/0ce/3b59fb27-5bec-4720-85fa-742bab9210ce_CUSTOM.jpg",
+           "ratio": "4_3",
+           "width": 305,
+           "height": 225,
+           "fallback": false
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/a/0ce/3b59fb27-5bec-4720-85fa-742bab9210ce_SOURCE",
+           "ratio": "16_9",
+           "width": 2426,
+           "height": 1365,
+           "fallback": false
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/a/0ce/3b59fb27-5bec-4720-85fa-742bab9210ce_ARTIST_PAGE_3_2.jpg",
+           "ratio": "3_2",
+           "width": 305,
+           "height": 203,
+           "fallback": false
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/a/0ce/3b59fb27-5bec-4720-85fa-742bab9210ce_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 2048,
+           "height": 1152,
+           "fallback": false
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/a/0ce/3b59fb27-5bec-4720-85fa-742bab9210ce_RECOMENDATION_16_9.jpg",
+           "ratio": "16_9",
+           "width": 100,
+           "height": 56,
+           "fallback": false
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/a/0ce/3b59fb27-5bec-4720-85fa-742bab9210ce_RETINA_PORTRAIT_16_9.jpg",
+           "ratio": "16_9",
+           "width": 640,
+           "height": 360,
+           "fallback": false
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/a/0ce/3b59fb27-5bec-4720-85fa-742bab9210ce_EVENT_DETAIL_PAGE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 205,
+           "height": 115,
+           "fallback": false
+          }
+         ],
+         "locale": "en-us",
+         "aliases": [
+          "Cowboy",
+          "cowboy immersive",
+          "national western",
+          "national western stock show",
+          "national western complex"
+         ],
+         "upcomingEvents": {
+          "tmr": 1,
+          "_total": 79,
+          "_filtered": 0,
+          "ticketmaster": 78
+         },
+         "classifications": [
+          {
+           "type": {
+            "id": "KZAyXgnZfZ7v7nI",
+            "name": "Undefined"
+           },
+           "genre": {
+            "id": "KnvZfZ7vA1n",
+            "name": "Family"
+           },
+           "family": true,
+           "primary": true,
+           "segment": {
+            "id": "KZFzniwnSyZfZ7v7n1",
+            "name": "Miscellaneous"
+           },
+           "subType": {
+            "id": "KZFzBErXgnZfZ7v7lJ",
+            "name": "Undefined"
+           },
+           "subGenre": {
+            "id": "KZazBEonSMnZfZ7vaav",
+            "name": "Other"
+           }
+          }
+         ]
+        },
+        {
+         "id": "K8vZ917x6Jf",
+         "url": "https://www.ticketmaster.com/the-cowboy-an-immersive-journey-tickets/artist/4773929",
+         "name": "The Cowboy: An Immersive Journey",
+         "test": false,
+         "type": "attraction",
+         "_links": {
+          "self": {
+           "href": "/discovery/v2/attractions/K8vZ917x6Jf?locale=en-us"
+          }
+         },
+         "images": [
+          {
+           "url": "https://s1.ticketm.net/dam/a/a63/99d9c8d5-6d6b-4534-93be-1a995881aa63_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 2048,
+           "height": 1152,
+           "fallback": false
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/a/a63/99d9c8d5-6d6b-4534-93be-1a995881aa63_RETINA_PORTRAIT_16_9.jpg",
+           "ratio": "16_9",
+           "width": 640,
+           "height": 360,
+           "fallback": false
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/a/a63/99d9c8d5-6d6b-4534-93be-1a995881aa63_EVENT_DETAIL_PAGE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 205,
+           "height": 115,
+           "fallback": false
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/a/a63/99d9c8d5-6d6b-4534-93be-1a995881aa63_CUSTOM.jpg",
+           "ratio": "4_3",
+           "width": 305,
+           "height": 225,
+           "fallback": false
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/a/a63/99d9c8d5-6d6b-4534-93be-1a995881aa63_RETINA_PORTRAIT_3_2.jpg",
+           "ratio": "3_2",
+           "width": 640,
+           "height": 427,
+           "fallback": false
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/a/a63/99d9c8d5-6d6b-4534-93be-1a995881aa63_RECOMENDATION_16_9.jpg",
+           "ratio": "16_9",
+           "width": 100,
+           "height": 56,
+           "fallback": false
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/a/a63/99d9c8d5-6d6b-4534-93be-1a995881aa63_TABLET_LANDSCAPE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 1024,
+           "height": 576,
+           "fallback": false
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/a/a63/99d9c8d5-6d6b-4534-93be-1a995881aa63_RETINA_LANDSCAPE_16_9.jpg",
+           "ratio": "16_9",
+           "width": 1136,
+           "height": 639,
+           "fallback": false
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/a/a63/99d9c8d5-6d6b-4534-93be-1a995881aa63_ARTIST_PAGE_3_2.jpg",
+           "ratio": "3_2",
+           "width": 305,
+           "height": 203,
+           "fallback": false
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/a/a63/99d9c8d5-6d6b-4534-93be-1a995881aa63_TABLET_LANDSCAPE_3_2.jpg",
+           "ratio": "3_2",
+           "width": 1024,
+           "height": 683,
+           "fallback": false
+          },
+          {
+           "url": "https://s1.ticketm.net/dam/a/a63/99d9c8d5-6d6b-4534-93be-1a995881aa63_SOURCE",
+           "ratio": "16_9",
+           "width": 2426,
+           "height": 1365,
+           "fallback": false
+          }
+         ],
+         "locale": "en-us",
+         "aliases": [
+          "Cowboy",
+          "cowboy immersive",
+          "national western",
+          "national western stock show",
+          "national western complex"
+         ],
+         "draftStatus": "ACCEPTED",
+         "upcomingEvents": {
+          "_total": 1,
+          "_filtered": 0,
+          "ticketmaster": 1
+         },
+         "classifications": [
+          {
+           "type": {
+            "id": "KZAyXgnZfZ7v7lt",
+            "name": "Event Style"
+           },
+           "genre": {
+            "id": "KnvZfZ7vA1n",
+            "name": "Family"
+           },
+           "family": false,
+           "primary": true,
+           "segment": {
+            "id": "KZFzniwnSyZfZ7v7n1",
+            "name": "Miscellaneous"
+           },
+           "subType": {
+            "id": "KZFzBErXgnZfZ7vA6I",
+            "name": "Exhibit"
+           },
+           "subGenre": {
+            "id": "KZazBEonSMnZfZ7vaav",
+            "name": "Other"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      "promoters": [
+       {
+        "id": "494",
+        "name": "PROMOTED BY VENUE",
+        "description": "PROMOTED BY VENUE / NTL / USA"
+       }
+      ],
+      "ticketing": {
+       "safeTix": {
+        "enabled": false
+       },
+       "allInclusivePricing": {
+        "enabled": false
+       }
+      },
+      "nameOrigin": "custom",
+      "ageRestrictions": {
+       "legalAgeEnforced": false
+      },
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7nI",
+         "name": "Undefined"
+        },
+        "genre": {
+         "id": "KnvZfZ7vA1n",
+         "name": "Family"
+        },
+        "family": false,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7n1",
+         "name": "Miscellaneous"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7v7lJ",
+         "name": "Undefined"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7vaav",
+         "name": "Other"
+        }
+       }
+      ],
+      "ticketTextLines": {
+       "en-us": {
+        "line1": "                          ",
+        "line2": "           NONE           ",
+        "line3": "                          ",
+        "line4": "                          ",
+        "line5": "                          ",
+        "line6": "   EVENT LISTING CHART    "
+       }
+      }
+     }
+    }
+   ]
+  }
+ }
+}

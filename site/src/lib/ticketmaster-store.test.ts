@@ -87,7 +87,7 @@ describe('read rule: one test per case (design "Build read rule")', () => {
     // Changed field: dates.start carries only localDate + noSpecificTime (no dateTime, no localTime). Brookings is America/Chicago, so
     // the ingest stores 2026-10-24 00:00 CDT = 05:00Z.
     const dateOnly = realRow({ dates: { start: { localDate: '2026-10-24', noSpecificTime: true } } });
-    const read = readTicketmasterStore(QK, [R1, R2], [event(2, '2026-10-24T05:00:00Z', dateOnly)], new Date('2026-10-21T00:00:00Z'));
+    const read = readTicketmasterStore(QK, [R1, R2], [event(2, '2026-10-24T05:00:00Z', dateOnly)], new Date('2026-10-21T00:00:00Z'), 'America/Chicago');
     expect(read.raw).toHaveLength(1);
     const [item] = normalizeTicketmasterRaw(read.raw, { includeSports: true });
     expect(item.occurs_at).toBeNull();
@@ -120,22 +120,24 @@ describe('read rule: one test per case (design "Build read rule")', () => {
 describe('build-side guards of source "db"', () => {
   const at = (iso: string) => new Date(iso);
   it('no run at all for the query_key: the build fails (the only hard fail)', () => {
-    expect(() => readTicketmasterStore(QK, [], [], at('2026-10-21T00:00:00Z'))).toThrow(TicketmasterStoreMissing);
+    expect(() => readTicketmasterStore(QK, [], [], at('2026-10-21T00:00:00Z'), 'America/Chicago')).toThrow(TicketmasterStoreMissing);
   });
 
   it('a newest covering run up to 36 h old: no warning', () => {
-    expect(readTicketmasterStore(QK, [R1, R2], [event(2)], at('2026-10-22T10:00:00Z')).warnings).toEqual([]);
+    expect(readTicketmasterStore(QK, [R1, R2], [event(2)], at('2026-10-22T10:00:00Z'), 'America/Chicago').warnings).toEqual([]);
   });
 
   it('older than 36 h: one ::warning::, the build passes with the stored rows', () => {
-    const read = readTicketmasterStore(QK, [R1, R2], [event(2)], at('2026-10-22T12:00:00Z'));
+    const read = readTicketmasterStore(QK, [R1, R2], [event(2)], at('2026-10-22T12:00:00Z'), 'America/Chicago');
     expect(read.warnings).toHaveLength(1);
     expect(read.warnings[0]).toMatch(/^::warning::.*older than 36 h \(run 2 .*37 h old\)/);
     expect(read.raw).toHaveLength(1);
   });
 
   it('older than 7 days: a titled ::warning:: "Ticketmaster data N days old", still no failure', () => {
-    const read = readTicketmasterStore(QK, [R1, R2], [event(2)], at('2026-10-29T00:00:00Z'));
+    // Changed field: dates.start/start_at a week later (31 Oct), so the row has not started at 29 Oct and is still served.
+    const later = realRow({ dates: { start: { localDate: '2026-10-31', localTime: '14:00:00', dateTime: '2026-10-31T19:00:00Z' } } });
+    const read = readTicketmasterStore(QK, [R1, R2], [event(2, '2026-10-31T19:00:00Z', later)], at('2026-10-29T00:00:00Z'), 'America/Chicago');
     expect(read.warnings).toHaveLength(1);
     expect(read.warnings[0]).toMatch(/^::warning title=Ticketmaster data 8 days old::/);
     expect(read.raw).toHaveLength(1);
@@ -143,22 +145,23 @@ describe('build-side guards of source "db"', () => {
 
   it('the staleness age is of the newest run that covers the next 14 days, not of a newer short one', () => {
     const short = run(3, '2026-10-22T11:00:00Z', '2026-10-25T00:00:00Z', 'partial', 1);
-    const read = readTicketmasterStore(QK, [R1, R2, short], [event(2)], at('2026-10-22T12:00:00Z'));
+    const read = readTicketmasterStore(QK, [R1, R2, short], [event(2)], at('2026-10-22T12:00:00Z'), 'America/Chicago');
     expect(read.warnings[0]).toContain('run 2 ');
   });
 
   it(`capped windows in ${TM_CAP_STREAK_WARN} consecutive runs: ::warning::; in 2: none`, () => {
     const capped = (id: number, started: string) => run(id, started, '2026-10-30T00:00:00Z', 'partial', 1);
     const two = [R1, capped(2, '2026-10-20T23:00:00Z'), capped(3, '2026-10-21T11:00:00Z')];
-    expect(readTicketmasterStore(QK, two, [], at('2026-10-21T12:00:00Z')).warnings.filter((w) => /capped/.test(w))).toEqual([]);
+    expect(readTicketmasterStore(QK, two, [], at('2026-10-21T12:00:00Z'), 'America/Chicago').warnings.filter((w) => /capped/.test(w))).toEqual([]);
     const three = [...two, capped(4, '2026-10-21T23:00:00Z')];
-    expect(readTicketmasterStore(QK, three, [], at('2026-10-22T00:00:00Z')).warnings.filter((w) => /newest 3 runs all had capped/.test(w))).toHaveLength(1);
+    expect(readTicketmasterStore(QK, three, [], at('2026-10-22T00:00:00Z'), 'America/Chicago').warnings.filter((w) => /newest 3 runs all had capped/.test(w))).toHaveLength(1);
   });
 });
 
 describe('getTicketmasterEventsForTown: source "db" vs the default "api"', () => {
   const brookings = { enabled: true, latitude: 44.3114, longitude: -96.7984, radiusMiles: 75 };
-  beforeEach(() => { store.runs = [R1, R2]; store.events = [event(2)]; store.calls = []; });
+  // BUILD_NOW pinned before START: since the started-event rule (owner 2026-12-16) the real clock would hide the 24 Oct row.
+  beforeEach(() => { store.runs = [R1, R2]; store.events = [event(2)]; store.calls = []; vi.stubEnv('BUILD_NOW', '2026-10-21T00:00:00Z'); });
   afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks(); _resetTicketmasterCacheForTests(); });
 
   it('"db" reads the stored rows under the build cache key, makes no Discovery call and needs no key', async () => {
@@ -166,7 +169,7 @@ describe('getTicketmasterEventsForTown: source "db" vs the default "api"', () =>
     const fetchSpy = vi.fn();
     vi.stubGlobal('fetch', fetchSpy);
     vi.spyOn(console, 'log').mockImplementation(() => {});
-    const got = await getTicketmasterEventsForTown({ ticketmaster: { ...brookings, source: 'db' } }, { includeSports: true });
+    const got = await getTicketmasterEventsForTown({ timezone: 'America/Chicago', ticketmaster: { ...brookings, source: 'db' } }, { includeSports: true });
     expect(got.map((g) => g.ticketmasterEvent.id)).toEqual(['Z7r9jZ1A70S3p']);
     expect(store.calls).toEqual([ticketmasterQueryKey(44.3114, -96.7984, 75)]);
     expect(store.calls[0]).toBe(`44.3114,-96.7984,75,${TICKETMASTER_HORIZON_DAYS}`);
@@ -175,14 +178,14 @@ describe('getTicketmasterEventsForTown: source "db" vs the default "api"', () =>
 
   it('"db" applies the same filters as a fetch (Sports out unless asked for)', async () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
-    expect(await getTicketmasterEventsForTown({ ticketmaster: { ...brookings, source: 'db' } })).toEqual([]);
+    expect(await getTicketmasterEventsForTown({ timezone: 'America/Chicago', ticketmaster: { ...brookings, source: 'db' } })).toEqual([]);
   });
 
   it('"db" with no run for the query_key rejects (the build fails)', async () => {
     store.runs = [];
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    await expect(getTicketmasterEventsForTown({ ticketmaster: { ...brookings, source: 'db' } })).rejects.toThrow(TicketmasterStoreMissing);
+    await expect(getTicketmasterEventsForTown({ timezone: 'America/Chicago', ticketmaster: { ...brookings, source: 'db' } })).rejects.toThrow(TicketmasterStoreMissing);
   });
 
   it('no source (the default, every site today) fetches from the API and never reads the store', async () => {
@@ -439,5 +442,52 @@ describe('T4-BF: events at the same start come out in one order whatever the sou
   it('an earlier start still comes first (EC, start changed to 2026-12-19T02:00:00Z)', () => {
     const early = { ...EC, dates: { start: { ...start, dateTime: '2026-12-19T02:00:00Z', localTime: '19:00:00' } } };
     expect(normalizeTicketmasterRaw([EO, early], { includeSports: true }).map((i) => i.ticketmasterEvent.id)).toEqual(['rZ7HnEZ1AfJ38S', 'G5vzZ_ArM9BiG']);
+  });
+});
+
+// Owner 2026-12-16 (after T4-GL): source "db" served events that had already started, which the API never returns (its own "not yet
+// over" rule). Glasgow api vs db, BUILD_NOW 2026-12-16T18:00Z: the db build still listed the 12:00 and 14:00 Òran Mór panto sessions of
+// 16 Dec, last seen by run 21 at 11:01Z, before they began. Rule: a timed event is hidden once start_at < BUILD_NOW; a date-only or TBA
+// event stays until the end of its local day. Real rows (fixtures/tm-store-started-events-2026-12-16.json, read-only SELECT 16 Dec):
+// glasgow LvZ18QJdQPF2Fw5aEYE0q / ...0r / ...0L (run 21), broomfield_co G5vzZ_pcRY-sY 'The Cowboy: An Immersive Journey' (date-only,
+// localDate 2026-12-17, America/Denver, run 22). Fails before the fix: all three panto rows were shown at 18:00Z.
+describe('source "db" hides events that have already started (owner 2026-12-16)', async () => {
+  const fx = (await import('./fixtures/tm-store-started-events-2026-12-16.json')).default as unknown as {
+    towns: Record<string, { query_key: string; runs: TmRunRow[]; events: TmEventRow[] }>;
+  };
+  const gl = fx.towns.glasgow;
+  const bf = fx.towns.broomfield_co;
+  const ids = (r: { raw: RawTicketmasterEvent[] }) => r.raw.map((e) => e.id).sort();
+
+  it('Glasgow 18:00Z: the 16 Dec 12:00 and 14:00 panto sessions are gone, 17 Dec 12:00 stays', () => {
+    const read = readTicketmasterStore(gl.query_key, gl.runs, gl.events, new Date('2026-12-16T18:00:00Z'), 'Europe/London');
+    expect(ids(read)).toEqual(['LvZ18QJdQPF2Fw5aEYE0L']);
+    expect(read.summary).toMatch(/1 of 3 stored event\(s\) shown; 2 already started; run 21: 1 /);
+  });
+
+  it('the start instant itself counts as started; one ms before it does not', () => {
+    expect(ids(readTicketmasterStore(gl.query_key, gl.runs, gl.events, new Date('2026-12-16T12:00:00Z'), 'Europe/London')))
+      .toEqual(['LvZ18QJdQPF2Fw5aEYE0L', 'LvZ18QJdQPF2Fw5aEYE0r']);
+    expect(ids(readTicketmasterStore(gl.query_key, gl.runs, gl.events, new Date('2026-12-16T11:59:59.999Z'), 'Europe/London')))
+      .toEqual(['LvZ18QJdQPF2Fw5aEYE0L', 'LvZ18QJdQPF2Fw5aEYE0q', 'LvZ18QJdQPF2Fw5aEYE0r']);
+  });
+
+  it('date-only (The Cowboy, 17 Dec Denver): shown all of 17 Dec local time, gone at local midnight', () => {
+    const at = (iso: string) => ids(readTicketmasterStore(bf.query_key, bf.runs, bf.events, new Date(iso), 'America/Denver'));
+    expect(at('2026-12-17T07:00:00Z')).toEqual(['G5vzZ_pcRY-sY']); // 00:00 MST 17 Dec: its start_at -- not hidden as "started"
+    expect(at('2026-12-18T06:59:59Z')).toEqual(['G5vzZ_pcRY-sY']); // 23:59:59 MST 17 Dec
+    expect(at('2026-12-18T07:00:00Z')).toEqual([]);                // 00:00 MST 18 Dec
+  });
+
+  it('TBA (The Cowboy, changed fields: start_at NULL, dates.start without a date): never hidden by time', () => {
+    const [row] = bf.events;
+    const tba = { ...row, start_at: null, raw: { ...row.raw, dates: { start: { dateTBA: true } } } } as TmEventRow;
+    expect(ids(readTicketmasterStore(bf.query_key, bf.runs, [tba], new Date('2027-06-01T00:00:00Z'), 'America/Denver'))).toEqual(['G5vzZ_pcRY-sY']);
+  });
+
+  it('the build passes the town time zone and BUILD_NOW to the read (ticketmaster.ts)', async () => {
+    const src = (await import('node:fs')).readFileSync(new URL('./ticketmaster.ts', import.meta.url), 'utf8');
+    expect(src).toMatch(/readTicketmasterStore\(queryKey, runs, events, buildNow\(\), timezone\)/);
+    expect(src).toMatch(/readTicketmasterFromStore\(cacheKey, siteConfig\.timezone, inner\)/);
   });
 });
