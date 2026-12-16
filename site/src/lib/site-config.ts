@@ -993,7 +993,9 @@ const CITIES: Record<string, SiteConfig> = {
     cfWebAnalytics: true, // Web Analytics site glasgowloop.co.uk (automatic setup)
     // What's On (owner 2026-10-28): Ticketmaster GB within 15 miles of the centre; venue tiers in lib/venue-tiers.ts. Mirrors configs/glasgow.json.
     hasWhatsOn: true,
-    ticketmaster: { enabled: true, latitude: 55.8642, longitude: -4.2518, radiusMiles: 15 },
+    // tm_events T4-GL (owner 2026-12-16): Glasgow on source "db" -- the build reads the scrape-time ingest (query key
+    // 55.8642,-4.2518,15,365), makes no TM call.
+    ticketmaster: { enabled: true, latitude: 55.8642, longitude: -4.2518, radiusMiles: 15, source: 'db' },
     navLabels: { cityhall: 'Council' },
     renderWindow: NO_RENDER_WINDOW,
     ads: { enabled: false },
