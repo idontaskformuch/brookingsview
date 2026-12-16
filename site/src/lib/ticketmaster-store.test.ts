@@ -377,6 +377,24 @@ describe('T4-SW: a window short of its own totalElements is not complete', () =>
     expect(r.horizon.complete).toBe(false);
   });
 
+  // Run level (owner 2026-12-16): run 13's 16 lost events spread 7/4/5 over 700/400/432 stay inside every window's tolerance
+  // (max(5, 1%) = 7, 5, 5) but 16 > max(5, 1% of 1532 = 15.32) for the run. Assumed field: where the 16 lost events sit.
+  it('Glasgow run 13 split 7/4/5: no window short, the run is -- partial, short, covered only to its start, windows still written', async () => {
+    quiet();
+    const now = new Date('2026-12-15T11:01:27.960Z');
+    const { q, mid, end } = splits(now);
+    const w1 = inside('w1-', 700, now.getTime(), q), w2 = inside('w2-', 400, q, mid), w3 = inside('w3-', 432, mid, end);
+    api([...w1, ...w2, ...w3], new Set([...w1.slice(100, 107), ...w2.slice(100, 104), ...w3.slice(100, 105)].map((e) => e.id!)));
+    const r = await fetchTicketmasterRaw(55.8642, -4.2518, 15, { apiKey: 'fake-key-for-test', mode: 'ingest', now, horizonDays: 365 });
+    expect([r.windows, r.calls, r.apiTotal, r.all.length, r.cappedWindows]).toEqual([3, 11, 1532, 1516, 0]);
+    // every window inside its own tolerance: all three still written (upserted)
+    expect(r.windowResults.map((w) => [w.status, w.total, w.events.length])).toEqual([['complete', 700, 693], ['complete', 400, 396], ['complete', 432, 427]]);
+    // before the run-level check: complete, covered to the horizon -- the 16 would read as cancelled
+    expect([r.outcome, r.stopReason]).toEqual(['partial', 'short']);
+    expect(r.coveredUntil).toBe(r.startedAt);
+    expect(r.horizon.complete).toBe(false);
+  });
+
   it('Glasgow run 17 (1538 of 1539, one boundary event in two windows): stays complete', async () => {
     quiet();
     const now = new Date('2026-12-15T23:01:27.460Z');

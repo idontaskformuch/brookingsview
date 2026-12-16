@@ -594,7 +594,7 @@ export interface TmRawRun {
   horizonDays: number;
   horizonEnd: string;
   /** Start of the first window that failed or stayed capped (or where the run stopped), else horizonEnd; null when not even the first
-   *  window completed uncapped. */
+   *  window completed uncapped. startedAt when the run as a whole arrived short but no window did (T4-SW run level). */
   coveredUntil: string | null;
   outcome: TmRunOutcome;
   stopReason: TmStopReason | null;
@@ -632,7 +632,7 @@ export async function fetchTicketmasterRaw(
   const horizonEnd = new Date(now.getTime() + horizonDays * DAY_MS);
   const callsBefore = processCalls;
   const byId = new Map<string, RawTicketmasterEvent>();
-  const stats = { raw: 0, total: 0, windows: 0, cappedWindows: 0, shortWindows: 0 };
+  const stats = { raw: 0, total: 0, windows: 0, cappedWindows: 0, shortWindows: 0, completeRaw: 0, completeTotal: 0 };
   const leaves: TmWindowResult[] = [];
   let complete = true;
   let stopReason: TmStopReason | null = null;
@@ -803,6 +803,8 @@ export async function fetchTicketmasterRaw(
       console.warn(`::warning::[ticketmaster] ${geoLabel}: window ${from ? discoveryDateTime(from) : 'now'}..${discoveryDateTime(to)} delivered ${got} of the ${total} events the API counts (short by more than max(5, 1%)) -- not complete; ${mode === 'ingest' ? 'nothing written from it, coverage stops at its start' : 'the build keeps what arrived'}`);
     } else {
       leaf.status = 'complete';
+      stats.completeRaw += got;
+      stats.completeTotal += total ?? 0;
     }
   };
 
@@ -839,7 +841,17 @@ export async function fetchTicketmasterRaw(
   const gap = leaves.find((l) => l.status !== 'complete');
   let gapFrom: string | null | undefined = gap ? gap.from : undefined;
   if (gapFrom === undefined && !complete) gapFrom = currentFrom === undefined || currentFrom === null ? null : currentFrom.toISOString();
-  const coveredUntil = gapFrom === undefined ? horizonEnd.toISOString() : gapFrom;
+  let coveredUntil = gapFrom === undefined ? horizonEnd.toISOString() : gapFrom;
+  // T4-SW run level (owner 2026-12-16): a loss spread over windows can stay inside every window's own tolerance (7/4/5 on 700/400/432)
+  // and still be short of the run's total by more than max(5, 1%). Nothing says which dates lost events, so the run covers nothing past
+  // its own start: complete windows are still upserted, but no stored event is read as cancelled because of this run.
+  // Summed over the windows marked complete only: a capped window is short of its total by design and already stops coverage.
+  const runShort = complete && stats.shortWindows === 0 && tmWindowShort(stats.completeRaw, stats.completeTotal);
+  if (runShort) {
+    stats.shortWindows++;
+    coveredUntil = startedAt;
+    console.warn(`::warning::[ticketmaster] ${geoLabel}: the complete windows delivered ${stats.completeRaw} of the ${stats.completeTotal} events the API counts for them (short by more than max(5, 1%), though no single window was) -- not complete; ${mode === 'ingest' ? 'complete windows are upserted, coverage ends at the run start, nothing is dropped' : 'the build keeps what arrived'}`);
+  }
   const written = leaves.some((l) => l.status !== 'failed');
   const incomplete = !complete || stats.shortWindows > 0;
   const outcome: TmRunOutcome = incomplete && !written ? 'failed' : incomplete || stats.cappedWindows > 0 ? 'partial' : 'complete';
