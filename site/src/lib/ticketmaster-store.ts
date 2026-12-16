@@ -7,9 +7,10 @@
  *    or after the authoritative run (equal: that run saw it; later: a newer run saw it in a capped or post-cap window). Earlier: the
  *    authoritative run covered its time and did not return it (cancelled or moved): hidden.
  *  - TBA event (start_at NULL), and a dated event no run's covered_until reaches: shown only if the newest complete or partial run saw it.
- *  - Already started (owner 2026-12-16), after the rule above, as the API's own "not yet over" rule does for source "api": a timed event
- *    (dates.start.dateTime) is hidden once dateTime <= now (BUILD_NOW); a date-only event once the town's local date is past its
- *    localDate (it stays all of its own day); a TBA event (no date) is never hidden by time.
+ *  - Already over (owner 2026-12-16, refined the same evening), after the rule above, as the API's own "not yet over" rule does for
+ *    source "api": a timed event (dates.start.dateTime) is hidden once its dates.end.dateTime <= now (BUILD_NOW) when Ticketmaster gives
+ *    one, else once its start dateTime <= now; a date-only event once the town's local date is past its localDate (it stays all of its
+ *    own day; a date-only end is not read); a TBA event (no date) is never hidden by time.
  */
 import type { RawTicketmasterEvent } from './ticketmaster';
 import { DAY_MS } from './units';
@@ -73,10 +74,10 @@ export function tmEventVerdict(event: TmEventRow, runs: TmRunRow[]): TmVerdict {
   return newest && key(event.last_seen_run_id) === key(newest.id) ? 'shown-newest-run' : 'hidden-not-in-newest-run';
 }
 
-/** True when the event has already started at `now` (see the module docstring); `timezone` is the town's IANA zone. */
-export function tmEventStarted(raw: RawTicketmasterEvent, now: Date, timezone: string): boolean {
+/** True when the event is already over at `now` (see the module docstring); `timezone` is the town's IANA zone. */
+export function tmEventOver(raw: RawTicketmasterEvent, now: Date, timezone: string): boolean {
   const start = raw.dates?.start;
-  if (start?.dateTime) return ms(start.dateTime) <= now.getTime();
+  if (start?.dateTime) return ms(raw.dates?.end?.dateTime ?? start.dateTime) <= now.getTime();
   if (start?.localDate) return localDateOf(now, timezone) > start.localDate;
   return false;
 }
@@ -98,7 +99,7 @@ export interface TmStoreRead {
   summary: string;
 }
 
-/** The read rule over every stored row of one town + query_key, minus events already started at `now` (BUILD_NOW) in the town's
+/** The read rule over every stored row of one town + query_key, minus events already over at `now` (BUILD_NOW) in the town's
  *  `timezone`, plus the build-side guards. Throws TicketmasterStoreMissing when no run exists at all for the query_key. */
 export function readTicketmasterStore(queryKey: string, runs: TmRunRow[], events: TmEventRow[], now: Date, timezone: string): TmStoreRead {
   if (runs.length === 0) {
@@ -106,8 +107,8 @@ export function readTicketmasterStore(queryKey: string, runs: TmRunRow[], events
   }
   const nowMs = now.getTime();
   const ruled = events.filter((e) => isTmEventShown(e, runs));
-  const shown = ruled.filter((e) => !tmEventStarted(e.raw, now, timezone));
-  const started = ruled.length - shown.length;
+  const shown = ruled.filter((e) => !tmEventOver(e.raw, now, timezone));
+  const over = ruled.length - shown.length;
   const usable = usableRuns(runs);
   const warnings: string[] = [];
 
@@ -134,6 +135,6 @@ export function readTicketmasterStore(queryKey: string, runs: TmRunRow[], events
   const startedById = new Map(runs.map((r) => [key(r.id), ms(r.started_at)]));
   const parts = [...served.entries()].sort((a, b) => (startedById.get(b[0]) ?? 0) - (startedById.get(a[0]) ?? 0))
     .map(([id, n]) => `run ${id}: ${n} (${startedById.has(id) ? `${Math.floor((nowMs - startedById.get(id)!) / HOUR_MS)} h old` : 'run row missing'})`);
-  const summary = `[ticketmaster] source db for ${queryKey}: ${shown.length} of ${events.length} stored event(s) shown; ${started > 0 ? `${started} already started; ` : ''}${parts.join(', ') || 'none served'}`;
+  const summary = `[ticketmaster] source db for ${queryKey}: ${shown.length} of ${events.length} stored event(s) shown; ${over > 0 ? `${over} already over; ` : ''}${parts.join(', ') || 'none served'}`;
   return { raw: shown.map((e) => e.raw), warnings, summary };
 }

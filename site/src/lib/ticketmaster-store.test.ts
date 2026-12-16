@@ -12,6 +12,7 @@ import {
   type RawTicketmasterEvent,
 } from './ticketmaster';
 import { rowFromTicketmaster, rowEnvFor } from './event-row';
+import { rankTicketmasterEvents, collapseMarqueeRuns } from './whats-on';
 
 const store = vi.hoisted(() => ({ runs: [] as unknown[], events: [] as unknown[], calls: [] as string[] }));
 vi.mock('./db', () => ({
@@ -451,9 +452,13 @@ describe('T4-BF: events at the same start come out in one order whatever the sou
 // event stays until the end of its local day. Real rows (fixtures/tm-store-started-events-2026-12-16.json, read-only SELECT 16 Dec):
 // glasgow LvZ18QJdQPF2Fw5aEYE0q / ...0r / ...0L (run 21), broomfield_co G5vzZ_pcRY-sY 'The Cowboy: An Immersive Journey' (date-only,
 // localDate 2026-12-17, America/Denver, run 22). Fails before the fix: all three panto rows were shown at 18:00Z.
-describe('source "db" hides events that have already started (owner 2026-12-16)', async () => {
+// Refined the same evening (owner): a timed event with dates.end.dateTime is hidden once the END has passed (the API still returned the
+// 13:30 Scrooge matinee, no end, at 17:25Z, while the ended pantos were gone); without an end it is hidden at its start, as before.
+// Real rows scrooge_glasgow: glasgow 1AdbZbUGkmiNML- (13:30) + 1AdbZbUGkmi06LN (18:00 BSL/CAP), SEC Armadillo, neither with dates.end.
+describe('source "db" hides events that are already over (owner 2026-12-16)', async () => {
   const fx = (await import('./fixtures/tm-store-started-events-2026-12-16.json')).default as unknown as {
     towns: Record<string, { query_key: string; runs: TmRunRow[]; events: TmEventRow[] }>;
+    scrooge_glasgow: { events: TmEventRow[] };
   };
   const gl = fx.towns.glasgow;
   const bf = fx.towns.broomfield_co;
@@ -462,14 +467,34 @@ describe('source "db" hides events that have already started (owner 2026-12-16)'
   it('Glasgow 18:00Z: the 16 Dec 12:00 and 14:00 panto sessions are gone, 17 Dec 12:00 stays', () => {
     const read = readTicketmasterStore(gl.query_key, gl.runs, gl.events, new Date('2026-12-16T18:00:00Z'), 'Europe/London');
     expect(ids(read)).toEqual(['LvZ18QJdQPF2Fw5aEYE0L']);
-    expect(read.summary).toMatch(/1 of 3 stored event\(s\) shown; 2 already started; run 21: 1 /);
+    expect(read.summary).toMatch(/1 of 3 stored event\(s\) shown; 2 already over; run 21: 1 /);
   });
 
-  it('the start instant itself counts as started; one ms before it does not', () => {
-    expect(ids(readTicketmasterStore(gl.query_key, gl.runs, gl.events, new Date('2026-12-16T12:00:00Z'), 'Europe/London')))
+  it('Òran Mór (has an end): hidden once its end has passed -- the end instant counts, one ms before it does not', () => {
+    // ...0q: 12:00-13:00Z (dates.end.dateTime 2026-12-16T13:00:00Z), ...0r: 14:00-15:00Z.
+    expect(ids(readTicketmasterStore(gl.query_key, gl.runs, gl.events, new Date('2026-12-16T13:00:00Z'), 'Europe/London')))
       .toEqual(['LvZ18QJdQPF2Fw5aEYE0L', 'LvZ18QJdQPF2Fw5aEYE0r']);
-    expect(ids(readTicketmasterStore(gl.query_key, gl.runs, gl.events, new Date('2026-12-16T11:59:59.999Z'), 'Europe/London')))
+    expect(ids(readTicketmasterStore(gl.query_key, gl.runs, gl.events, new Date('2026-12-16T12:59:59.999Z'), 'Europe/London')))
       .toEqual(['LvZ18QJdQPF2Fw5aEYE0L', 'LvZ18QJdQPF2Fw5aEYE0q', 'LvZ18QJdQPF2Fw5aEYE0r']);
+  });
+
+  it('an ongoing event with an end time is kept (Òran Mór ...0q at 12:30Z: started 12:00, ends 13:00)', () => {
+    const read = readTicketmasterStore(gl.query_key, gl.runs, gl.events, new Date('2026-12-16T12:30:00Z'), 'Europe/London');
+    expect(ids(read)).toEqual(['LvZ18QJdQPF2Fw5aEYE0L', 'LvZ18QJdQPF2Fw5aEYE0q', 'LvZ18QJdQPF2Fw5aEYE0r']);
+    expect(read.summary).not.toMatch(/already over/);
+  });
+
+  it('Scrooge (no end): the 13:30 matinee is hidden at its start, so the 18:00 BSL/CAP show leads the run (Tonight strip)', () => {
+    const sc = fx.scrooge_glasgow.events;
+    const at = (iso: string) => ids(readTicketmasterStore(gl.query_key, gl.runs, sc, new Date(iso), 'Europe/London'));
+    expect(at('2026-12-16T13:29:59.999Z')).toEqual(['1AdbZbUGkmi06LN', '1AdbZbUGkmiNML-']);
+    expect(at('2026-12-16T13:30:00Z')).toEqual(['1AdbZbUGkmi06LN']);
+    // BUILD_NOW of the 16 Dec api vs db comparison: the API still had the matinee; db now does not, and the run's primary is 18:00.
+    const read = readTicketmasterStore(gl.query_key, gl.runs, sc, new Date('2026-12-16T17:25:00Z'), 'Europe/London');
+    const entries = collapseMarqueeRuns(rankTicketmasterEvents(normalizeTicketmasterRaw(read.raw, { includeSports: true }), 'glasgow'));
+    expect(entries).toHaveLength(1);
+    expect(entries[0].primary.ticketmasterEvent.id).toBe('1AdbZbUGkmi06LN');
+    expect(entries[0].members).toHaveLength(1);
   });
 
   it('date-only (The Cowboy, 17 Dec Denver): shown all of 17 Dec local time, gone at local midnight', () => {

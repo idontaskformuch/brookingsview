@@ -157,7 +157,8 @@ export interface RawTicketmasterEvent {
   url?: string;
   images?: { url: string; width: number; height: number; ratio?: string; fallback?: boolean }[];
   /** noSpecificTime/timeTBA/dateTBA: Ticketmaster's own no-time flags (a date-only listing has no dateTime and no localTime). */
-  dates?: { start?: { dateTime?: string; localDate?: string; localTime?: string; noSpecificTime?: boolean; timeTBA?: boolean; dateTBA?: boolean } };
+  /** end: present on some listings (e.g. Òran Mór panto sessions), absent on most (e.g. the SEC Scrooge run); only end.dateTime is read. */
+  dates?: { start?: { dateTime?: string; localDate?: string; localTime?: string; noSpecificTime?: boolean; timeTBA?: boolean; dateTBA?: boolean }; end?: { dateTime?: string; localDate?: string; localTime?: string } };
   priceRanges?: { min?: number; max?: number; currency?: string }[];
   /** When the public sale opens (`sales.public.startDateTime`, UTC ISO): the Offer's validFrom (owner 2026-11-26). */
   sales?: { public?: { startDateTime?: string; startTBD?: boolean } };
