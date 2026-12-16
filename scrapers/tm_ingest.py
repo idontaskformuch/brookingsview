@@ -33,7 +33,9 @@ from db import db
 REPO_ROOT = Path(__file__).resolve().parent.parent
 FILE_VERSION = 1
 OUTCOMES = ("complete", "partial", "failed")
-STOP_REASONS = ("429", "5xx", "network", "quota", "capped", "other")
+STOP_REASONS = ("429", "5xx", "network", "quota", "capped", "short", "other")
+# Recorded as designed, the build keeps serving earlier runs past covered_until: a warning, not a failed step.
+WARN_ONLY_STOP_REASONS = ("capped", "short")
 WRITTEN_STATUSES = ("complete", "capped")
 EVENT_RETENTION_DAYS = 30
 RUN_RETENTION_DAYS = 90
@@ -160,7 +162,9 @@ def write(conn, run: dict, events: list[dict]) -> dict:
 def exit_code(run: dict) -> int:
     if run["outcome"] == "complete":
         return 0
-    return 0 if run["stop_reason"] == "capped" else 1
+    if run["outcome"] == "failed":
+        return 1  # nothing written at all: red, whatever the reason
+    return 0 if run["stop_reason"] in WARN_ONLY_STOP_REASONS else 1
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -181,6 +185,9 @@ def main(argv: list[str] | None = None) -> int:
     code = exit_code(run)
     if run["stop_reason"] == "capped":
         print(f"::warning::[tm_ingest] {run['town_id']}: {run['capped_windows']} capped window(s); coverage stops at the first one.")
+    elif run["stop_reason"] == "short" and not code:
+        print(f"::warning::[tm_ingest] {run['town_id']}: run {counts['run_id']} had a window that arrived short of the API's total "
+              f"(T4-SW); nothing written from it, coverage stops at its start -- the build keeps serving earlier runs for those dates.")
     elif code:
         print(f"::error::[tm_ingest] {run['town_id']}: run {counts['run_id']} stopped early ({run['outcome']}, {run['stop_reason']}); "
               f"recorded -- the build keeps serving earlier runs for the dates this one did not cover.", file=sys.stderr)

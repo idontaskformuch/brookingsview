@@ -132,10 +132,21 @@ def test_a_failed_run_is_recorded_with_no_events():
 
 @pytest.mark.parametrize("outcome,reason,code", [
     ("complete", None, 0), ("partial", "capped", 0), ("partial", "5xx", 1), ("partial", "network", 1), ("partial", "quota", 1),
-    ("failed", "429", 1), ("failed", "other", 1),
+    ("failed", "429", 1), ("failed", "other", 1), ("partial", "short", 0), ("failed", "short", 1),
 ])
 def test_exit_code(outcome, reason, code):
     assert tm_ingest.exit_code({"outcome": outcome, "stop_reason": reason}) == code
+
+
+def test_a_short_window_is_accepted_and_writes_nothing():
+    """T4-SW (owner 2026-12-16): tm-fetch records a window that arrived short of page.totalElements as failed, stop_reason "short".
+    Before the fix parse_file refused the stop reason. Changed field: id (second window)."""
+    run, events = tm_ingest.parse_file(fetch_file([
+        window("complete", [row()]),
+        window("failed", [row(id="short-1")], frm="2027-01-01T00:00:00.000Z"),
+    ], outcome="partial", stop_reason="short", covered_until="2027-01-01T00:00:00.000Z"))
+    assert run["stop_reason"] == "short" and run["outcome"] == "partial"
+    assert [e["tm_id"] for e in events] == ["Z7r9jZ1A70S3p"]
 
 
 @pytest.mark.parametrize("change", [

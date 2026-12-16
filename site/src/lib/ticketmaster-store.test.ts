@@ -7,7 +7,7 @@ import {
   type TmEventRow, type TmRunRow,
 } from './ticketmaster-store';
 import {
-  fetchTicketmasterRaw, getTicketmasterEventsForTown, normalizeTicketmasterRaw, ticketmasterQueryKey, discoveryDateTime,
+  fetchTicketmasterRaw, getTicketmasterEventsForTown, normalizeTicketmasterRaw, ticketmasterQueryKey, discoveryDateTime, tmWindowShort,
   _resetTicketmasterCacheForTests, _resetTicketmasterLimiterForTests, DAILY_CALL_LIMIT, TICKETMASTER_HORIZON_DAYS,
   type RawTicketmasterEvent,
 } from './ticketmaster';
@@ -295,6 +295,99 @@ describe('fetchTicketmasterRaw in ingest mode: windows, coverage and outcomes (n
     expect(r.coveredUntil).toBe(r.windowResults[cappedIdx].from);
     expect(new Date(r.coveredUntil!) < new Date('2027-09-01T03:00:00Z')).toBe(true);
     expect([r.outcome, r.stopReason]).toEqual(['partial', 'capped']);
+  });
+});
+
+// T4-SW (owner 2026-12-16, prerequisite for Glasgow's T4): a leaf window whose pages fall short of its own page.totalElements by more
+// than max(5, 1%) is not complete. Born from Glasgow run 13 (tm_fetch_runs id 13, 15 Dec 11:01:27.960Z, query 55.8642,-4.2518,15,365):
+// outcome complete, 3 windows, 11 calls, raw_count 1516, api_total 1532. Control: run 17 (15 Dec 23:01:27.460Z, same query): complete,
+// 3 windows, 11 calls, raw_count 1538, api_total 1539 (one event on a window boundary, counted in both windows, stored once).
+// Not stored for either run: how the API total split over the 3 windows, nor which events were missing (the fetch file is not kept).
+// The fixtures below match every stored number; the split (700 / 400 / 432, which gives 11 calls at 200 a page) and the place of the 16
+// missing events (all in the last window) are the assumed fields. Every event is realRow() with only id and dates changed.
+describe('T4-SW: a window short of its own totalElements is not complete', () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+  const quiet = () => { vi.spyOn(console, 'warn').mockImplementation(() => {}); vi.spyOn(console, 'error').mockImplementation(() => {}); vi.spyOn(console, 'log').mockImplementation(() => {}); };
+
+  it('tmWindowShort: short by more than max(5, 1% of the total); exactly at the tolerance is still complete', () => {
+    expect(tmWindowShort(1532, 1532)).toBe(false);
+    expect(tmWindowShort(427, 432)).toBe(false); // 432 - 5
+    expect(tmWindowShort(426, 432)).toBe(true);
+    expect(tmWindowShort(693, 700)).toBe(false); // 700 - 7 (1%)
+    expect(tmWindowShort(692, 700)).toBe(true);
+    expect(tmWindowShort(0, 5)).toBe(false);     // a window of 5 or fewer is never short
+    expect(tmWindowShort(0, null)).toBe(false);  // no total from the API: nothing to compare
+  });
+
+  /** The two windows' split points exactly as fetchWindow computes them for a year from `now`. */
+  function splits(now: Date) {
+    const end = now.getTime() + 365 * 86_400_000;
+    const mid = Math.floor((now.getTime() + (end - now.getTime()) / 2) / 1000) * 1000;
+    const q = Math.floor((now.getTime() + (mid - now.getTime()) / 2) / 1000) * 1000;
+    return { q, mid, end };
+  }
+  /** n events strictly inside (a, b), whole seconds. */
+  function inside(prefix: string, n: number, a: number, b: number): RawTicketmasterEvent[] {
+    return Array.from({ length: n }, (_, i) => {
+      const t = new Date(Math.floor((a + ((i + 1) * (b - a)) / (n + 1)) / 1000) * 1000);
+      return realRow({ id: `${prefix}${i}`, dates: { start: { localDate: t.toISOString().slice(0, 10), dateTime: discoveryDateTime(t) } } });
+    });
+  }
+  /** Discovery as the fake A2 API (both window ends inclusive), except that `lost` ids count in totalElements but never arrive. */
+  function api(all: RawTicketmasterEvent[], lost: Set<string>) {
+    vi.stubGlobal('fetch', vi.fn(async (u: string) => {
+      const url = new URL(u);
+      const from = url.searchParams.get('startDateTime');
+      const to = url.searchParams.get('endDateTime')!;
+      const size = Number(url.searchParams.get('size'));
+      const page = Number(url.searchParams.get('page'));
+      const inW = all.filter((e) => (!from || e.dates!.start!.dateTime! >= from) && e.dates!.start!.dateTime! <= to);
+      const events = inW.slice(size * page, size * (page + 1)).filter((e) => !lost.has(e.id!));
+      return { ok: true, status: 200, json: async () => ({ _embedded: { events }, page: { totalElements: inW.length, totalPages: Math.ceil(inW.length / size), number: page } }) };
+    }));
+  }
+  function run13() {
+    const now = new Date('2026-12-15T11:01:27.960Z');
+    const { q, mid, end } = splits(now);
+    const last = inside('w3-', 432, mid, end);
+    const all = [...inside('w1-', 700, now.getTime(), q), ...inside('w2-', 400, q, mid), ...last];
+    api(all, new Set(last.slice(100, 116).map((e) => e.id!)));
+    return now;
+  }
+
+  it('Glasgow run 13 (1516 of 1532): partial, stop reason short, coverage stops at the short window; it writes nothing', async () => {
+    quiet();
+    const now = run13();
+    const r = await fetchTicketmasterRaw(55.8642, -4.2518, 15, { apiKey: 'fake-key-for-test', mode: 'ingest', now, horizonDays: 365 });
+    // the stored numbers of run 13
+    expect([r.windows, r.calls, r.apiTotal, r.all.length, r.cappedWindows]).toEqual([3, 11, 1532, 1516, 0]);
+    // before T4-SW: outcome complete, covered to the horizon (2027-12-15T11:01:27.960Z), every window written
+    expect(r.windowResults.map((w) => [w.status, w.total, w.events.length])).toEqual([['complete', 700, 700], ['complete', 400, 400], ['failed', 432, 416]]);
+    expect([r.outcome, r.stopReason]).toEqual(['partial', 'short']);
+    expect(r.coveredUntil).toBe(r.windowResults[2].from);
+    expect(r.coveredUntil! < r.horizonEnd).toBe(true);
+    expect(r.horizon.complete).toBe(false);
+  });
+
+  it('the api path (build mode) keeps every event that arrived, but its horizon line says INCOMPLETE', async () => {
+    quiet();
+    const now = run13();
+    const r = await fetchTicketmasterRaw(55.8642, -4.2518, 15, { apiKey: 'fake-key-for-test', mode: 'build', now, horizonDays: 365 });
+    expect(r.all.length).toBe(1516);
+    expect(r.horizon.complete).toBe(false);
+  });
+
+  it('Glasgow run 17 (1538 of 1539, one boundary event in two windows): stays complete', async () => {
+    quiet();
+    const now = new Date('2026-12-15T23:01:27.460Z');
+    const { q, mid, end } = splits(now);
+    const atMid = new Date(mid);
+    const boundary = realRow({ id: 'boundary', dates: { start: { localDate: atMid.toISOString().slice(0, 10), dateTime: discoveryDateTime(atMid) } } });
+    api([...inside('w1-', 700, now.getTime(), q), ...inside('w2-', 399, q, mid), boundary, ...inside('w3-', 438, mid, end)], new Set());
+    const r = await fetchTicketmasterRaw(55.8642, -4.2518, 15, { apiKey: 'fake-key-for-test', mode: 'ingest', now, horizonDays: 365 });
+    expect([r.windows, r.calls, r.apiTotal, r.all.length]).toEqual([3, 11, 1539, 1538]);
+    expect(r.windowResults.map((w) => w.status)).toEqual(['complete', 'complete', 'complete']);
+    expect([r.outcome, r.stopReason, r.coveredUntil]).toEqual(['complete', null, r.horizonEnd]);
   });
 });
 

@@ -572,12 +572,20 @@ export function normalizeTicketmasterRaw(raw: RawTicketmasterEvent[], opts: { in
 }
 
 /** One leaf window of a query (tm_events T2). `complete`: every page arrived and the API total is under the cap. `capped`: every page
- *  arrived but the window still reaches the deep-paging cap. `failed`: a page did not arrive; its `events` are what earlier pages of the
- *  window returned (the build keeps them as before; the ingest never writes them). `from` null = the first window ("now"). */
+ *  arrived but the window still reaches the deep-paging cap. `failed`: a page did not arrive, or (T4-SW) the pages arrived short of
+ *  page.totalElements (tmWindowShort); its `events` are what the window's pages returned (the build keeps them as before; the ingest never writes them). `from` null = the first window ("now"). */
 export interface TmWindowResult { from: string | null; to: string; status: 'complete' | 'capped' | 'failed'; total: number | null; events: RawTicketmasterEvent[] }
 
 export type TmRunOutcome = 'complete' | 'partial' | 'failed';
-export type TmStopReason = '429' | '5xx' | 'network' | 'quota' | 'capped' | 'other';
+export type TmStopReason = '429' | '5xx' | 'network' | 'quota' | 'capped' | 'short' | 'other';
+
+/** T4-SW (owner 2026-12-16): a leaf window whose pages delivered fewer events than its own page.totalElements by more than
+ *  max(5, 1 % of totalElements) did not arrive whole. Glasgow run 13 (15 Dec 11:00) stored 1516 of 1532 and was marked complete:
+ *  events that never arrived would have read as cancelled. `received` counts every event the window's pages returned. */
+export function tmWindowShort(received: number, total: number | null): boolean {
+  if (total === null) return false;
+  return received < total - Math.max(5, total * 0.01);
+}
 
 /** What one Discovery query returned, per window, with the run's coverage (design: .claude/specs/tm-events-design.md). */
 export interface TmRawRun {
@@ -624,14 +632,14 @@ export async function fetchTicketmasterRaw(
   const horizonEnd = new Date(now.getTime() + horizonDays * DAY_MS);
   const callsBefore = processCalls;
   const byId = new Map<string, RawTicketmasterEvent>();
-  const stats = { raw: 0, total: 0, windows: 0, cappedWindows: 0 };
+  const stats = { raw: 0, total: 0, windows: 0, cappedWindows: 0, shortWindows: 0 };
   const leaves: TmWindowResult[] = [];
   let complete = true;
   let stopReason: TmStopReason | null = null;
   /** The window start of the request in flight: where the run stopped if it stops. undefined = no request yet. */
   let currentFrom: Date | null | undefined;
   const horizonOf = (raw: RawTicketmasterEvent[], total: number | null) =>
-    ticketmasterHorizon(geoLabel, raw, total, { windows: stats.windows, cappedWindows: stats.cappedWindows, calls: processCalls - callsBefore, horizonDays, horizonEnd, complete });
+    ticketmasterHorizon(geoLabel, raw, total, { windows: stats.windows, cappedWindows: stats.cappedWindows, calls: processCalls - callsBefore, horizonDays, horizonEnd, complete: complete && stats.shortWindows === 0 });
 
   /** A 5xx/network error before any event arrived (owner 2026-12-12): the query would end with zero events because of an error, and
    *  publishing empty event pages is worse than serving yesterday's build -- fail the build, the previous deploy stays live. In the ingest
@@ -787,6 +795,12 @@ export async function fetchTicketmasterRaw(
       stats.cappedWindows++;
       leaf.status = 'capped';
       console.warn(`::warning::[ticketmaster] ${geoLabel}: window ${from ? discoveryDateTime(from) : 'now'}..${discoveryDateTime(to)} still has ${total} events at the API and cannot be split further (${got} received)`);
+    } else if (tmWindowShort(got, total)) {
+      // T4-SW: the window is not complete (design rule 1: the ingest writes nothing from it, coverage stops at its start). The build
+      // (source "api") keeps what arrived, as for any failed window, and the horizon line says INCOMPLETE.
+      stats.shortWindows++;
+      leaf.status = 'failed';
+      console.warn(`::warning::[ticketmaster] ${geoLabel}: window ${from ? discoveryDateTime(from) : 'now'}..${discoveryDateTime(to)} delivered ${got} of the ${total} events the API counts (short by more than max(5, 1%)) -- not complete; ${mode === 'ingest' ? 'nothing written from it, coverage stops at its start' : 'the build keeps what arrived'}`);
     } else {
       leaf.status = 'complete';
     }
@@ -827,11 +841,12 @@ export async function fetchTicketmasterRaw(
   if (gapFrom === undefined && !complete) gapFrom = currentFrom === undefined || currentFrom === null ? null : currentFrom.toISOString();
   const coveredUntil = gapFrom === undefined ? horizonEnd.toISOString() : gapFrom;
   const written = leaves.some((l) => l.status !== 'failed');
-  const outcome: TmRunOutcome = !complete && !written ? 'failed' : !complete || stats.cappedWindows > 0 ? 'partial' : 'complete';
+  const incomplete = !complete || stats.shortWindows > 0;
+  const outcome: TmRunOutcome = incomplete && !written ? 'failed' : incomplete || stats.cappedWindows > 0 ? 'partial' : 'complete';
   const all = [...byId.values()];
   return {
     startedAt, finishedAt: buildNow().toISOString(), horizonDays, horizonEnd: horizonEnd.toISOString(), coveredUntil, outcome,
-    stopReason: stopReason ?? (stats.cappedWindows > 0 ? 'capped' : null),
+    stopReason: stopReason ?? (stats.cappedWindows > 0 ? 'capped' : stats.shortWindows > 0 ? 'short' : null),
     windows: stats.windows, cappedWindows: stats.cappedWindows, calls: processCalls - callsBefore,
     apiTotal: complete || stats.windows > 0 ? stats.total : null,
     all, rawReceived: stats.raw, windowResults: leaves,
