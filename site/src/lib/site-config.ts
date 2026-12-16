@@ -576,7 +576,8 @@ const CITIES: Record<string, SiteConfig> = {
     // actually unmapped -- confirmed via isVenueCurated(), not the naive
     // tier===default comparison). No change from the original Radius Fix.
     townCenter: { lat: 44.3114, lon: -96.7984 },
-    ticketmaster: { enabled: true, latitude: 44.3114, longitude: -96.7984, radiusMiles: 75 },
+    // tm_events T4 (owner 2026-12-16): Brookings first on source "db" -- the build reads the scrape-time ingest, makes no TM call.
+    ticketmaster: { enabled: true, latitude: 44.3114, longitude: -96.7984, radiusMiles: 75, source: 'db' },
     // Phase 7: enabled for real. Brookings' venues are curated and
     // human-reviewed across every What's On phase -- Moreno Valley and
     // Broomfield needed their own venue-curation pass first (see their own

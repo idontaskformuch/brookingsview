@@ -297,3 +297,13 @@ describe('fetchTicketmasterRaw in ingest mode: windows, coverage and outcomes (n
     expect([r.outcome, r.stopReason]).toEqual(['partial', 'capped']);
   });
 });
+
+// tm_events T4 (owner 2026-12-16): one site at a time to source "db". Brookings first (local builds 16 Dec: api and db identical
+// apart from build times, db build 145 of 145 stored events, no Discovery call); the other three stay on "api" until their own yes.
+describe('T4: which town reads Ticketmaster from the store', () => {
+  it('brookings_sd is on source "db"; broomfield_co, moreno_valley_ca and glasgow still on "api"', async () => {
+    const { ALL_CONFIGS } = await import('./site-config');
+    const src = Object.fromEntries(ALL_CONFIGS.filter((c) => c.ticketmaster?.enabled).map((c) => [c.townId, c.ticketmaster!.source ?? 'api']));
+    expect(src).toMatchObject({ brookings_sd: 'db', broomfield_co: 'api', moreno_valley_ca: 'api', glasgow: 'api' });
+  });
+});

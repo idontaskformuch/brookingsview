@@ -702,13 +702,15 @@ describe('getTicketmasterEventsForTown', () => {
 
   it('is genuinely enabled against the REAL production Brookings config (site-config.ts) as of Phase 7, not just a synthetic test object', async () => {
     expect(siteConfig.townId).toBe('brookings_sd');
-    expect(siteConfig.ticketmaster).toEqual({ enabled: true, latitude: 44.3114, longitude: -96.7984, radiusMiles: 75 });
+    // tm_events T4 (owner 2026-12-16): Brookings' build reads the store (source "db"); the ingest still sends this same query, so
+    // the real config is checked here with source "api" forced on a copy.
+    expect(siteConfig.ticketmaster).toEqual({ enabled: true, latitude: 44.3114, longitude: -96.7984, radiusMiles: 75, source: 'db' });
     vi.stubEnv('TICKETMASTER_API_KEY', 'fake-key-for-test');
     const fetchSpy = vi.fn().mockResolvedValue({
       ok: true, json: async () => ({ _embedded: { events: [] }, page: { totalPages: 1, number: 0 } }),
     });
     vi.stubGlobal('fetch', fetchSpy);
-    await getTicketmasterEventsForTown(siteConfig);
+    await getTicketmasterEventsForTown({ ...siteConfig, ticketmaster: { ...siteConfig.ticketmaster!, source: 'api' } });
     expect(fetchSpy).toHaveBeenCalled();
     const calledUrl = new URL(fetchSpy.mock.calls[0][0]);
     expect(calledUrl.searchParams.get('latlong')).toBe('44.3114,-96.7984');
