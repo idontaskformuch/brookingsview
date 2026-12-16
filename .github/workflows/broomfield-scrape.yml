@@ -91,7 +91,6 @@ jobs:
           # zero events despite a green build (fetchTicketmasterEvents()
           # returns [] rather than crashing on a missing key -- see Part 4's
           # new build-log warning for making that failure mode visible).
-          TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
         run: bash ../scripts/build_verify.sh broomfield_co
       - name: Deploy to Cloudflare Workers (Broomfield)
         # deploy only ever from main: a dispatch on another branch builds and checks but never deploys (owner 3 dec (8))

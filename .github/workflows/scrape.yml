@@ -140,7 +140,6 @@ jobs:
           # lib/ticketmaster.ts's own module comment. Harmless either way:
           # fetchTicketmasterEvents() itself never crashes a build on a
           # missing/invalid key.
-          TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
         run: bash ../scripts/build_verify.sh brookings_sd
       - name: Deploy to Cloudflare Workers (Brookings)
         # deploy only ever from main: a dispatch on another branch builds and checks but never deploys (owner 3 dec (8))

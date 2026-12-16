@@ -74,7 +74,6 @@ jobs:
           # overwrote it back -- the same short-lived-empty-page symptom as
           # the competing-deploy race (see NEEDS-HUMAN-REVIEW.md #38), just
           # on a different schedule and a different cause.
-          TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
         run: npx astro build
       - name: Deploy to Cloudflare Workers (Brookings)
         working-directory: site

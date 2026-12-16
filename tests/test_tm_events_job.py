@@ -118,3 +118,57 @@ def test_tm_events_job_has_tm_key(wf):
     js = jobs((ROOT / ".github" / "workflows" / wf).read_text(encoding="utf-8"))
     tm = [n for n, body in js.items() if INGEST in body]
     assert len(tm) == 1 and KEY_ENV in js[tm[0]]
+
+
+# T4-KEY step 2 (owner 16 Dec): the key leaves the 13 other Build steps too (scrape jobs, sports, digests, roundups,
+# closure-watch). Rule over EVERY workflow: outside comments, the key may appear only inside a tm-events job, i.e. a
+# job that runs scripts/tm-fetch.ts. Comments are ignored (scrape.yml's history note names the key).
+def _uncommented(line: str) -> str:
+    return "" if line.lstrip().startswith("#") else re.split(r"\s#", line, maxsplit=1)[0]
+
+
+def key_outside_tm_job(text: str) -> list[str]:
+    text = text.replace("\r\n", "\n")
+    hits = [n for n, body in jobs(text).items() if FETCH not in body
+            and any("TICKETMASTER_API_KEY" in _uncommented(l) for l in body.split("\n"))]
+    head = text.split("\njobs:\n", 1)[0] if "\njobs:\n" in text else ""  # a workflow-level env: reaches every job
+    if any("TICKETMASTER_API_KEY" in _uncommented(l) for l in head.split("\n")):
+        hits.append("<workflow level>")
+    return hits
+
+
+@pytest.mark.parametrize("wf", sorted(p.name for p in (ROOT / ".github" / "workflows").glob("*.yml")))
+def test_tm_key_only_in_tm_events_job(wf):
+    assert key_outside_tm_job((ROOT / ".github" / "workflows" / wf).read_text(encoding="utf-8")) == []
+
+
+# Fixture: the real Build step of brookings-sports.yml at 1cfc4b92 (before T4-KEY step 2); the other steps are cut.
+_SPORTS_BUILD = """on:
+  workflow_dispatch: {}
+
+jobs:
+  sports:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Build (Brookings)
+        if: steps.changed.outputs.changed == 'true'
+        working-directory: site
+        env:
+          SITE_CITY: brookings_sd
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          IMAGE_HISTORY_WRITE: '1'  # production build: may record this week's image (site/src/lib/db.ts)
+          TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
+        run: bash ../scripts/build_retry.sh
+"""
+_KEY_LINE = "          TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}\n"
+
+
+def test_key_rule_fixtures():
+    assert key_outside_tm_job(_SPORTS_BUILD) == ["sports"]                       # before step 2: caught
+    after = _SPORTS_BUILD.replace(_KEY_LINE, "")
+    assert key_outside_tm_job(after) == []
+    assert key_outside_tm_job(after.replace("    steps:\n", "    steps:\n      # (saknade TICKETMASTER_API_KEY)\n")) == []
+    tm_with_key = _TM.replace("          SITE_CITY: glasgow\n", "          SITE_CITY: glasgow\n" + _KEY_LINE)
+    assert key_outside_tm_job(_BEFORE + tm_with_key) == []                       # the tm-events job may hold it
+    assert key_outside_tm_job(after.replace("jobs:\n", "env:\n  TICKETMASTER_API_KEY: x\n\njobs:\n")) == ["<workflow level>"]
