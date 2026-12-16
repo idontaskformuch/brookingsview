@@ -87,6 +87,12 @@
 
 18. Före varje commit som rör site/: kör astro check och standard-layout-testet.
 
+19. Never wait for, poll or re-arm watches on scheduled runs (cron, scrape
+    rounds, deploys not triggered by this session). Write the check into
+    state.md as the next session's task and stop. Waiting on runs this
+    session itself started (battery, a deploy from its own push) is fine,
+    in the foreground only.
+
 ## Redaktionell grundregel
 
 Varje sida ska hjälpa en invånare att förstå eller göra något. Listor och
