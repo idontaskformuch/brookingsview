@@ -5,8 +5,10 @@
  *  Order: H1 -> your bin day (the council's own finder, a link only) -> council meetings (next, then recent) -> events in the area ->
  *  places in the area -> other areas (2+ only). Every block is left out when it has no rows (empty-state rule); no "nothing here".
  *  With areas.lookup the bin block is the postcode lookup + council list (components/areas/CouncilLookup.astro, A7b). Rules and words: lib/areas.ts; data: lib/areas-data.ts (one load per build).
- *  Indexing: lib/areas.ts hubIndexDecision (site flag, owner-verified meetings source, a meeting in 120 days or a new scrape after a
- *  drop, thin-page rule). The built page's robots tag is the sitemap's answer too (lib/index-decision.mjs). */
+ *  Council meetings: the rows when the council's agendas are scraped, and/or the council's own meetings page as a plain link
+ *  (AreaRecord.meetingsUrl, M1: never fetched). A link alone is not a block with rows.
+ *  Indexing: lib/areas.ts hubIndexDecision (D6 amended 16 Dec: site flag + thin-page rule; a verified source gone quiet only alerts).
+ *  The built page's robots tag is the sitemap's answer too (lib/index-decision.mjs). */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SectionRule from '../../components/SectionRule.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
@@ -17,7 +19,7 @@ import CouncilLookup from '../../components/areas/CouncilLookup.astro';
 import { siteConfig } from '../../lib/site-config';
 import { FACILITY_CATEGORY_LABELS } from '../../lib/db';
 import { loadAreas, type AreaHubData } from '../../lib/areas-data';
-import { areasAZ, hubLead, hubTitle, AREA_BLOCK_MAX } from '../../lib/areas';
+import { areasAZ, hubLead, hubLinkOnlySourcesLine, hubMeetingsLink, hubTitle, AREA_BLOCK_MAX } from '../../lib/areas';
 import { buildBreadcrumbJsonLd, type BreadcrumbEntry } from '../../lib/article-jsonld';
 
 export async function getStaticPaths() {
@@ -33,6 +35,9 @@ const label = data.areas.label;
 const hasMeetings = upcoming.length + recent.length > 0;
 const hasEvents = eventDays.length > 0;
 const binFinder = area.binFinder ?? null;
+const meetingsLink = hubMeetingsLink(area);
+// A link-only hub names its links in "About this page"; with meeting rows (Glasgow) the A7a sentence below, unchanged byte for byte.
+const linkOnlySources = hubLinkOnlySourcesLine(area, { hasMeetings, binFinder: !!binFinder });
 const title = hubTitle(area, { meetings: hasMeetings, binFinder: !!binFinder, events: hasEvents });
 const lead = hubLead(area, { comingUp: hasMeetings || hasEvents, binFinder: !!binFinder });
 // A7b: with a lookup the bin block is the lookup + the whole council list (this area first), so no separate sibling strip.
@@ -67,9 +72,9 @@ const trail: BreadcrumbEntry[] = [
     </section>
   )}
 
-  {hasMeetings && (
+  {(hasMeetings || meetingsLink) && (
     <section class="area-block">
-      <SectionRule label="Council meetings" href="/city-hall/" />
+      <SectionRule label="Council meetings" href="/city-hall/" />{!hasMeetings && meetingsLink && <p class="area-note">{area.council} publishes its meeting dates, agendas and minutes on its own website.</p>}
       {upcoming.length > 0 && (
         <Fragment>
           <h3 class="area-sub">Coming up</h3>
@@ -81,7 +86,7 @@ const trail: BreadcrumbEntry[] = [
           <h3 class="area-sub">Recent</h3>
           <ul class="area-rows">{recent.map((r) => <MeetingRow r={r} />)}</ul>
         </Fragment>
-      )}
+      )}{meetingsLink && <p class="area-note"><a href={meetingsLink.href} rel="noopener">{meetingsLink.text}</a></p>}
     </section>
   )}
 
@@ -121,7 +126,7 @@ const trail: BreadcrumbEntry[] = [
       (postcode data from postcodes.io: Ordnance Survey, Royal Mail and ONS), or when its address names {siteConfig.cityName} and
       its postcode is not on record.</p>
     )}
-    <p>Meetings come from the council's own published agendas{binFinder ? "; the bin-day link goes to the council's own page, which we do not copy" : ''}.</p>
+    <p>{linkOnlySources ?? <Fragment>Meetings come from the council's own published agendas{binFinder ? "; the bin-day link goes to the council's own page, which we do not copy" : ''}.</Fragment>}</p>
   </AboutThisPage>
 </BaseLayout>
 

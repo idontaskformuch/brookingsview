@@ -38,7 +38,11 @@ export interface AreaRecord {
   gss?: string;
   /** link only, never fetched (D10) */
   binFinder?: BinFinder;
-  /** ISO date the owner said yes to this authority's meetings source (D6). Absent = the hub is noindex. */
+  /** The council's own meetings page (M1): https only, a plain link on the hub, NEVER fetched (D10; link-only launch, owner 16 Dec).
+   *  Not a block with rows: it never lifts a thin hub into the index (D6 amended). */
+  meetingsUrl?: string;
+  /** ISO date the owner said yes to this authority's meetings source. Since D6 was amended (owner 16 Dec 2026) it does not gate
+   *  indexing: it switches on the ::error:: alert when that source goes quiet (lib/areas.ts quietSourceAlert). */
   meetingsVerifiedOn?: string;
 }
 

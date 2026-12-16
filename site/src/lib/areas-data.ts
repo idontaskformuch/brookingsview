@@ -20,7 +20,7 @@ import { townGeo } from './place-locality';
 import { buildNow, buildNowMs } from './build-clock.mjs';
 import { todayInTown } from './meetings-data';
 import {
-  AREA_BLOCK_MAX, areaMeetingStats, areaOfPlace, hubIndexDecision, meetingInArea, type HubIndexDecision,
+  AREA_BLOCK_MAX, areaMeetingStats, areaOfPlace, areasProblems, hubIndexDecision, meetingInArea, type HubIndexDecision,
 } from './areas';
 
 export interface AreaHubData {
@@ -46,6 +46,8 @@ export function loadAreas(): Promise<AreasData | null> {
 async function load(): Promise<AreasData | null> {
   const areas = siteConfig.areas;
   if (!areas || areas.list.length === 0) return null;
+  const problems = areasProblems(areas, siteConfig.inTown.authorities);
+  if (problems.length) throw new Error(`[area] ${siteConfig.townId}: invalid SiteConfig.areas: ${problems.join('; ')}`);
   const cfg = MEETINGS_TOWNS[siteConfig.townId] ?? null;
   const todayYmd = todayInTown();
   const geo = townGeo({ townId: siteConfig.townId, cityName: siteConfig.cityName });

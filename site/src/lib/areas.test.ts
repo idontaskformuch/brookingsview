@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-  AREA_STALE_DAYS, areaMeetingStats, areaOfPlace, areasAZ, daysBetween, hubIndexDecision, hubLead, hubTitle, indexPageIndexable,
-  meetingInArea, type AuthorityMeetingStats,
+  AREA_STALE_DAYS, areaMeetingStats, areaOfPlace, areasAZ, areasProblems, daysBetween, hubIndexDecision, hubLead, hubLinkOnlySourcesLine,
+  hubMeetingsLink, hubTitle, indexPageIndexable, meetingInArea, type AuthorityMeetingStats,
 } from './areas';
 import { ALL_CONFIGS, type AreasConfig } from './site-config';
 import { townGeo } from './place-locality';
-import { areasInNav } from './nav-sections';
+import { areasInNav, enabledSections } from './nav-sections';
 
 // Glasgow's real record (site-config.ts, A7a) and real rows. CLAUDE.md 15: an edge case without a real row is a real row with ONE
 // field changed, named in the test.
@@ -32,21 +32,30 @@ const MULTI: AreasConfig = {
   ],
 };
 
-describe('config', () => {
-  it("inTown.authorities is the areas' GSS list (one source of truth)", () => {
-    for (const c of ALL_CONFIGS.filter((x) => x.areas)) {
-      const gss = c.areas!.list.map((a) => a.gss).filter(Boolean).sort();
-      expect([...(c.inTown.authorities ?? [])].sort(), c.townId).toEqual(gss);
-    }
+describe('config: per-site invariants (M1; every site with areas, and the multi-area test config)', () => {
+  it('every site with areas passes areasProblems (the build runs the same check and fails on a problem)', () => {
+    const sites = ALL_CONFIGS.filter((x) => x.areas);
+    expect(sites.length).toBeGreaterThan(0);
+    for (const c of sites) expect(areasProblems(c.areas!, c.inTown.authorities), c.townId).toEqual([]);
   });
-  it('slugs are unique and URL-safe; Glasgow is noindex for good (decision 1)', () => {
-    for (const c of ALL_CONFIGS.filter((x) => x.areas)) {
-      const slugs = c.areas!.list.map((a) => a.slug);
-      expect(new Set(slugs).size, c.townId).toBe(slugs.length);
-      for (const s of slugs) expect(s).toMatch(/^[a-z0-9-]+$/);
-    }
+  it('the multi-area test config passes too (Renfrewshire with a meetings link)', () => {
+    const multi = { ...MULTI, list: MULTI.list.map((a, i) => (i === 1 ? { ...a, meetingsUrl: 'https://www.renfrewshire.gov.uk/' } : a)) };
+    expect(areasProblems(multi, MULTI.list.map((a) => a.gss!))).toEqual([]);
+  });
+  it('each broken invariant is named (MULTI with ONE field changed per case)', () => {
+    const gss = MULTI.list.map((a) => a.gss!);
+    const one = (i: number, patch: object): AreasConfig => ({ ...MULTI, list: MULTI.list.map((a, j) => (j === i ? { ...a, ...patch } : a)) });
+    expect(areasProblems(MULTI, gss.slice(1))).toEqual([`inTown.authorities [${[...gss.slice(1)].sort().join(', ')}] is not the areas' GSS list [${[...gss].sort().join(', ')}]`]);
+    expect(areasProblems(one(1, { slug: 'glasgow' }), gss)).toEqual(['area slug "glasgow" is listed twice']);
+    expect(areasProblems(one(1, { slug: 'Renfrew shire' }), gss)).toEqual(['area slug "Renfrew shire" is not URL-safe']);
+    expect(areasProblems(one(1, { binFinder: undefined }), gss)).toEqual(['renfrewshire: no binFinder']);
+    expect(areasProblems(one(1, { meetingsUrl: 'http://www.renfrewshire.gov.uk/' }), gss)).toEqual(['renfrewshire: meetingsUrl is not https']);
+    expect(areasProblems(one(1, { meetingsUrl: 'renfrewshire.gov.uk' }), gss)).toEqual(['renfrewshire: meetingsUrl is not https']);
+  });
+  it('Glasgow is noindex for good (decision 1) and has no meetings link yet', () => {
     expect(AREAS.indexable).toBe(false);
     expect(GLA.meetingsVerifiedOn).toBeUndefined();
+    expect(GLA.meetingsUrl).toBeUndefined();
   });
   it('the bin finder is the same link the Christmas page uses', () => {
     expect(GLA.binFinder?.url).toBe('https://www.glasgow.gov.uk/article/1524/Bin-Collection-Days');
@@ -90,36 +99,46 @@ describe('meetings per area', () => {
   });
 });
 
-describe('hubIndexDecision (D6, D3, decision 4: 120 days, back only after a new scrape)', () => {
+describe('hubIndexDecision (D6 AMENDED 16 Dec: indexable on the A5 thin-page rule; verified meetings not required)', () => {
   const verified = MULTI.list[0];
+  const unverified = MULTI.list[1];
   const base = { areas: MULTI, area: verified, stats: GLASGOW_STATS, blocksWithRows: 3 };
+  const noMeetings: AuthorityMeetingStats = { authorityId: null, meetings: 0, lastHeldYmd: null, newestScrapedYmd: null };
   it('the site flag wins: Glasgow is noindex whatever the data says', () => {
     expect(hubIndexDecision({ ...base, areas: AREAS, area: GLA, todayYmd: '2026-12-13' })).toEqual({ indexable: false, reason: 'site-noindex', alert: null });
   });
-  it('unverified -> noindex, no alert', () => {
-    expect(hubIndexDecision({ ...base, area: MULTI.list[1], todayYmd: '2026-12-13' }).reason).toBe('unverified');
+  // Fail before M1: the old rule answered 'unverified' / 'no-meetings' / 'stale' for these.
+  it('unverified, no meetings, events + places (2 blocks) -> indexable, no alert (link-only launch)', () => {
+    expect(hubIndexDecision({ ...base, area: unverified, stats: noMeetings, blocksWithRows: 2, todayYmd: '2026-12-13' }))
+      .toEqual({ indexable: true, reason: 'indexable', alert: null });
   });
-  it('verified, a meeting 3 days ago -> indexable', () => {
+  it('a meetings LINK is not a block with rows: 1 block + meetingsUrl -> thin (Renfrewshire, meetingsUrl added)', () => {
+    const withLink = { ...unverified, meetingsUrl: 'https://www.renfrewshire.gov.uk/' };
+    expect(hubIndexDecision({ ...base, area: withLink, stats: noMeetings, blocksWithRows: 1, todayYmd: '2026-12-13' }))
+      .toEqual({ indexable: false, reason: 'thin', alert: null });
+  });
+  it('verified, a meeting 3 days ago -> indexable, no alert', () => {
     expect(hubIndexDecision({ ...base, todayYmd: '2026-12-13' })).toEqual({ indexable: true, reason: 'indexable', alert: null });
   });
-  it('a summer recess: day 120 still indexable, day 121 drops with an alert', () => {
+  it('a verified source gone quiet keeps its ::error:: alert but no longer decides indexing (day 120 / 121)', () => {
     expect(daysBetween('2026-12-10', '2027-04-09')).toBe(AREA_STALE_DAYS);
-    expect(hubIndexDecision({ ...base, todayYmd: '2027-04-09' }).indexable).toBe(true);
-    const dropped = hubIndexDecision({ ...base, todayYmd: '2027-04-10' });
-    expect(dropped.indexable).toBe(false);
-    expect(dropped.reason).toBe('stale');
-    expect(dropped.alert).toContain('no meeting since 2026-12-10');
+    expect(hubIndexDecision({ ...base, todayYmd: '2027-04-09' }).alert).toBeNull();
+    const quiet = hubIndexDecision({ ...base, todayYmd: '2027-04-10' });
+    expect(quiet.indexable).toBe(true);
+    expect(quiet.reason).toBe('indexable');
+    expect(quiet.alert).toContain('no meeting since 2026-12-10');
   });
-  it('after the drop, an old upcoming row does not bring it back; a NEW scrape does (newestScrapedYmd changed)', () => {
+  it('after the drop day only a NEW scrape clears the alert (newestScrapedYmd changed)', () => {
     const scrapedBeforeDrop = { ...GLASGOW_STATS, newestScrapedYmd: '2027-04-09' };
-    expect(hubIndexDecision({ ...base, stats: scrapedBeforeDrop, todayYmd: '2027-05-01' }).indexable).toBe(false);
+    expect(hubIndexDecision({ ...base, stats: scrapedBeforeDrop, todayYmd: '2027-05-01' }).alert).not.toBeNull();
     const scrapedAfterDrop = { ...GLASGOW_STATS, newestScrapedYmd: '2027-04-11' };
     expect(hubIndexDecision({ ...base, stats: scrapedAfterDrop, todayYmd: '2027-05-01' })).toEqual({ indexable: true, reason: 'indexable', alert: null });
   });
-  it('verified with no meetings at all -> noindex with an alert', () => {
-    const d = hubIndexDecision({ ...base, stats: { authorityId: null, meetings: 0, lastHeldYmd: null, newestScrapedYmd: null }, todayYmd: '2026-12-13' });
-    expect(d.reason).toBe('no-meetings');
-    expect(d.alert).not.toBeNull();
+  it('verified with no meetings at all -> alert; indexing still on the thin rule', () => {
+    const d = hubIndexDecision({ ...base, stats: noMeetings, blocksWithRows: 2, todayYmd: '2026-12-13' });
+    expect(d.indexable).toBe(true);
+    expect(d.alert).toContain('has no meetings');
+    expect(hubIndexDecision({ ...base, stats: noMeetings, blocksWithRows: 1, todayYmd: '2026-12-13' }).reason).toBe('thin');
   });
   it('thin: fewer than 2 blocks with rows -> noindex, no alert', () => {
     expect(hubIndexDecision({ ...base, blocksWithRows: 1, todayYmd: '2026-12-13' })).toEqual({ indexable: false, reason: 'thin', alert: null });
@@ -127,6 +146,25 @@ describe('hubIndexDecision (D6, D3, decision 4: 120 days, back only after a new 
   it('the /area/ index is indexable only when a hub is', () => {
     expect(indexPageIndexable([{ indexable: false, reason: 'site-noindex', alert: null }])).toBe(false);
     expect(indexPageIndexable([{ indexable: false, reason: 'thin', alert: null }, { indexable: true, reason: 'indexable', alert: null }])).toBe(true);
+  });
+});
+
+describe('meetings link (link only, never fetched; M1)', () => {
+  const RENF = { ...MULTI.list[1], meetingsUrl: 'https://www.renfrewshire.gov.uk/' };  // Renfrewshire test record, meetingsUrl added
+  it('no meetingsUrl -> no link (Glasgow today)', () => {
+    expect(hubMeetingsLink(GLA)).toBeNull();
+  });
+  it('the link names the council and goes to its own page', () => {
+    expect(hubMeetingsLink(RENF)).toEqual({ href: 'https://www.renfrewshire.gov.uk/', text: 'Renfrewshire Council meetings, agendas and minutes' });
+  });
+  it("'About this page' source line: only a link-only hub gets one (else the A7a sentence in the template)", () => {
+    expect(hubLinkOnlySourcesLine(GLA, { hasMeetings: true, binFinder: true })).toBeNull();
+    expect(hubLinkOnlySourcesLine(GLA, { hasMeetings: false, binFinder: true })).toBeNull();
+    expect(hubLinkOnlySourcesLine(RENF, { hasMeetings: true, binFinder: true })).toBeNull();
+    expect(hubLinkOnlySourcesLine(RENF, { hasMeetings: false, binFinder: true }))
+      .toBe("The meetings and bin-day links go to the council's own pages, which we do not copy.");
+    expect(hubLinkOnlySourcesLine(RENF, { hasMeetings: false, binFinder: false }))
+      .toBe("The meetings link goes to the council's own page, which we do not copy.");
   });
 });
 
@@ -149,6 +187,10 @@ describe('template strings', () => {
     expect(areasInNav({ areas: MULTI })).toBe(true);
     expect(areasInNav({ areas: undefined })).toBe(false);
   });
+  it("2+ areas: the nav entry carries the config's label (Glasgow's real config, areas swapped for the test config)", () => {
+    expect(enabledSections({ ...GLASGOW, areas: MULTI }).find((s) => s.id === 'areas')?.label).toBe('Councils');
+    expect(enabledSections(GLASGOW).find((s) => s.id === 'areas')).toBeUndefined();
+  });
 });
 
 // Owner 13 Dec (change 6): a site without areas has no /area/ at all -- a real 404, not a 302 to the front page (a redirect for a
@@ -166,8 +208,5 @@ describe('/area/ on a site without areas', () => {
     const src = readFileSync(new URL('[area].astro', pages), 'utf8');
     expect(src).toContain("(await loadAreas()) ? [{ params: { area: 'area' } }] : []");
     expect(src).not.toMatch(/Astro\.redirect/);
-  });
-  it('only Glasgow has areas', () => {
-    expect(ALL_CONFIGS.filter((c) => c.areas).map((c) => c.townId)).toEqual(['glasgow']);
   });
 });

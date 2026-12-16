@@ -43,6 +43,9 @@ export interface NavSection {
   label: string;
   /** Footer keeps the label it always had where it differs from the nav label. */
   footerLabel?: string;
+  /** Label from the town's config, where the section names itself per site (areas: SiteConfig.areas.label, "Councils"; M1).
+   *  navLabels still wins. */
+  labelOf?: (c: NavGate) => string | undefined;
   enabled: (c: NavGate) => boolean;
 }
 
@@ -72,7 +75,7 @@ export const SECTIONS: NavSection[] = [
   { id: 'help', href: '/help/', label: 'Food & help', enabled: (c) => !!c.help?.enabled },
   { id: 'facilities', href: '/facilities/', label: 'Facilities', enabled: (c) => isSectionBuilt('facilities', c) },
   // Area hubs (A7a, owner 13 Dec 2026): the All sheet only, never a tab, and only on a site with 2+ areas.
-  { id: 'areas', href: '/area/', label: 'Areas', enabled: areasInNav },
+  { id: 'areas', href: '/area/', label: 'Areas', labelOf: (c) => c.areas?.label, enabled: areasInNav },
   { id: 'farm', href: '/farm-report/', label: 'Farm Report', footerLabel: 'Farm report', enabled: townPage('farm-report') },
   { id: 'month', href: '/month/', label: 'Month in review', enabled: townPage('month') },
   { id: 'sports', href: '/sports/', label: 'Sports', enabled: (c) => isSectionBuilt('sports', c) },
@@ -116,7 +119,7 @@ const hrefOf = (s: NavSection, c: NavGate) => (typeof s.href === 'function' ? s.
 
 /** Enabled sections of a town in registry order, as the footer/legacy nav list them. */
 export function enabledSections(c: NavGate): ResolvedSection[] {
-  return SECTIONS.filter((s) => isOn(s, c)).map((s) => ({ id: s.id, href: hrefOf(s, c), label: c.navLabels?.[s.id] ?? s.footerLabel ?? s.label }));
+  return SECTIONS.filter((s) => isOn(s, c)).map((s) => ({ id: s.id, href: hrefOf(s, c), label: c.navLabels?.[s.id] ?? s.labelOf?.(c) ?? s.footerLabel ?? s.label }));
 }
 
 /** Validate a town's nav config against the registry and the town's gating; throws on any problem. */
@@ -160,7 +163,7 @@ export function resolveNav(navConfig: NavConfig, c: NavGate): ResolvedNav {
 
   const resolve = (id: string): ResolvedSection => {
     const s = byId.get(id)!;
-    return { id, href: hrefOf(s, c), label: c.navLabels?.[id] ?? s.label };
+    return { id, href: hrefOf(s, c), label: c.navLabels?.[id] ?? s.labelOf?.(c) ?? s.label };
   };
   const desktopIds = [...new Set([...cfg.tabs, ...(cfg.desktop ?? []), ...allGrouped])];
   return {

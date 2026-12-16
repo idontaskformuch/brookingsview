@@ -68,7 +68,7 @@ const ymdMs = (ymd: string) => Date.UTC(+ymd.slice(0, 4), +ymd.slice(5, 7) - 1, 
 export const daysBetween = (fromYmd: string, toYmd: string) => Math.round((ymdMs(toYmd) - ymdMs(fromYmd)) / DAY_MS);
 const addDays = (ymd: string, n: number) => new Date(ymdMs(ymd) + n * DAY_MS).toISOString().slice(0, 10);
 
-export type HubIndexReason = 'site-noindex' | 'unverified' | 'no-meetings' | 'stale' | 'thin' | 'indexable';
+export type HubIndexReason = 'site-noindex' | 'thin' | 'indexable';
 export interface HubIndexDecision {
   indexable: boolean;
   reason: HubIndexReason;
@@ -76,34 +76,68 @@ export interface HubIndexDecision {
   alert: string | null;
 }
 
-/** D6 + D3 + decision 4 (owner 13 Dec). A hub is indexable only when
+/** The ::error:: alert for an owner-verified meetings source (meetingsVerifiedOn) that has gone quiet, else null (decision 4):
+ *  no meetings at all, or no meeting held in the last AREA_STALE_DAYS days and -- once past the drop day (last held +
+ *  AREA_STALE_DAYS) -- no meeting row SCRAPED after it. A row stored before the drop (a far-future date scraped long ago) never
+ *  clears it: only a new scrape does. Stateless: the drop day follows from the data, so every build reaches the same answer. */
+function quietSourceAlert(area: AreaRecord, stats: AuthorityMeetingStats, todayYmd: string): string | null {
+  if (!area.meetingsVerifiedOn) return null;
+  if (stats.meetings === 0) return `[area] ${area.slug}: verified meetings source (${area.authorityId}) has no meetings`;
+  const recent = stats.lastHeldYmd == null || daysBetween(stats.lastHeldYmd, todayYmd) <= AREA_STALE_DAYS;
+  const rescraped = stats.lastHeldYmd != null && stats.newestScrapedYmd != null
+    && stats.newestScrapedYmd > addDays(stats.lastHeldYmd, AREA_STALE_DAYS);
+  if (recent || rescraped) return null;
+  return `[area] ${area.slug}: verified meetings source (${area.authorityId}) has no meeting since ${stats.lastHeldYmd} (over ${AREA_STALE_DAYS} days); check the scraper`;
+}
+
+/** D6 AMENDED (owner 16 Dec 2026, specs/tm-rollout-and-multi-council-plan.md M0 decision 2): a hub is indexable when
  *   - the site's hubs may be indexed at all (areas.indexable; false for a single-area site, decision 1),
- *   - the owner has verified the authority's meetings source (meetingsVerifiedOn),
- *   - the source is alive: a meeting held in the last AREA_STALE_DAYS days, OR -- once it has dropped -- a meeting row SCRAPED after
- *     the drop day (last held + AREA_STALE_DAYS). A row stored before the drop (a far-future date scraped long ago) never brings it
- *     back: only a new scrape does. Stateless: the drop day follows from the data, so every build reaches the same answer.
- *   - and the page is not thin (AREA_HUB_MIN_BLOCKS blocks with rows).
- *  A verified source that is not alive sets `alert`. */
+ *   - and the page passes the A5 thin-page rule: AREA_HUB_MIN_BLOCKS of its blocks (meetings, events, facilities) have rows.
+ *  Verified meetings are NOT required (link-only launch: the hub's events and places carry it). A meetings LINK (meetingsUrl) is not
+ *  a block with rows, so it never lifts a thin hub. A verified source gone quiet only sets `alert` (quietSourceAlert); it no longer
+ *  takes the hub out of the index. */
 export function hubIndexDecision(input: {
   areas: AreasConfig; area: AreaRecord; stats: AuthorityMeetingStats; todayYmd: string; blocksWithRows: number;
 }): HubIndexDecision {
   const { areas, area, stats, todayYmd, blocksWithRows } = input;
   if (!areas.indexable) return { indexable: false, reason: 'site-noindex', alert: null };
-  if (!area.meetingsVerifiedOn) return { indexable: false, reason: 'unverified', alert: null };
-  if (stats.meetings === 0) {
-    return { indexable: false, reason: 'no-meetings', alert: `[area] ${area.slug}: verified meetings source (${area.authorityId}) has no meetings; hub is noindex` };
+  const alert = quietSourceAlert(area, stats, todayYmd);
+  if (blocksWithRows < AREA_HUB_MIN_BLOCKS) return { indexable: false, reason: 'thin', alert };
+  return { indexable: true, reason: 'indexable', alert };
+}
+
+/** The per-site invariants of an areas config (M1), [] when it is sound. The build fails on any (lib/areas-data.ts), the tests run
+ *  it on every site and on a multi-area test config. inTownAuthorities: SiteConfig.inTown.authorities (one source of truth with the
+ *  areas' GSS codes). */
+export function areasProblems(areas: AreasConfig, inTownAuthorities: readonly string[] | undefined): string[] {
+  const problems: string[] = [];
+  const gss = areas.list.map((a) => a.gss).filter((g): g is string => !!g).sort();
+  const auth = [...(inTownAuthorities ?? [])].sort();
+  if (auth.join(',') !== gss.join(',')) problems.push(`inTown.authorities [${auth.join(', ')}] is not the areas' GSS list [${gss.join(', ')}]`);
+  const seen = new Set<string>();
+  for (const a of areas.list) {
+    if (seen.has(a.slug)) problems.push(`area slug "${a.slug}" is listed twice`);
+    seen.add(a.slug);
+    if (!/^[a-z0-9-]+$/.test(a.slug)) problems.push(`area slug "${a.slug}" is not URL-safe`);
+    if (!a.binFinder) problems.push(`${a.slug}: no binFinder`);
+    if (a.meetingsUrl !== undefined && !/^https:\/\/[^\s/]+\.[^\s]+$/.test(a.meetingsUrl)) problems.push(`${a.slug}: meetingsUrl is not https`);
   }
-  const recent = stats.lastHeldYmd == null || daysBetween(stats.lastHeldYmd, todayYmd) <= AREA_STALE_DAYS;
-  const rescraped = stats.lastHeldYmd != null && stats.newestScrapedYmd != null
-    && stats.newestScrapedYmd > addDays(stats.lastHeldYmd, AREA_STALE_DAYS);
-  if (!recent && !rescraped) {
-    return {
-      indexable: false, reason: 'stale',
-      alert: `[area] ${area.slug}: verified meetings source (${area.authorityId}) has no meeting since ${stats.lastHeldYmd} (over ${AREA_STALE_DAYS} days); hub is noindex until a new meeting is scraped`,
-    };
-  }
-  if (blocksWithRows < AREA_HUB_MIN_BLOCKS) return { indexable: false, reason: 'thin', alert: null };
-  return { indexable: true, reason: 'indexable', alert: null };
+  return problems;
+}
+
+/** The council's own meetings page as a plain link (M1; link only, never fetched, D10), or null without meetingsUrl. */
+export function hubMeetingsLink(area: AreaRecord): { href: string; text: string } | null {
+  return area.meetingsUrl ? { href: area.meetingsUrl, text: `${area.council} meetings, agendas and minutes` } : null;
+}
+
+/** The source line in a LINK-ONLY hub's "About this page" (a meetings link, no meeting rows): it names its links, since nothing on
+ *  it comes from the council's agendas. null otherwise: the page keeps the A7a sentence ("Meetings come from the council's own
+ *  published agendas..."), written in the template so Glasgow's HTML stays byte-identical. */
+export function hubLinkOnlySourcesLine(area: AreaRecord, has: { hasMeetings: boolean; binFinder: boolean }): string | null {
+  if (has.hasMeetings || !area.meetingsUrl) return null;
+  return has.binFinder
+    ? "The meetings and bin-day links go to the council's own pages, which we do not copy."
+    : "The meetings link goes to the council's own page, which we do not copy.";
 }
 
 /** The /area/ index: indexable when at least one hub is (it lists them); never on a site whose hubs are all noindex. */
