@@ -162,7 +162,7 @@ describe('/school-holidays/ next break in title, description, H1 and first line 
       expect(m.title, d).not.toMatch(/ to .*(break up|back)|(break up|back).* to /);
       if (/Christmas|Spring|Summer/.test(m.title)) expect(m.title, d).toMatch(/^Glasgow school holidays: (Christmas|Spring|Summer), break up .+, back .+$/);
     }
-  });
+  }, 20_000); // loops every day of both school years: ~1.2 s alone, 5.5-6.5 s under the full battery (owner 2026-12-16)
   it('every title and description fits (65 / 155) on every day of both school years; no break left = the standing title and plain H1', () => {
     for (let t = Date.parse('2026-08-01T00:00:00Z'); t <= Date.parse('2028-07-01T00:00:00Z'); t += 86_400_000) {
       const d = new Date(t).toISOString().slice(0, 10);
@@ -177,7 +177,7 @@ describe('/school-holidays/ next break in title, description, H1 and first line 
       h1: 'Glasgow school holidays',
       firstLine: null,
     });
-  });
+  }, 20_000); // same: every day of both school years (owner 2026-12-16)
   it('every date in title, description, H1 and first line is a row of the data (no calendar arithmetic)', () => {
     const rows = new Set(data.years.flatMap((y) => y.entries.flatMap((e) => [e.start, e.end])));
     for (const b of schoolBreaks(data)) for (const iso of [b.first, b.last, b.close?.start, b.back?.start]) if (iso) expect(rows.has(iso), iso).toBe(true);
