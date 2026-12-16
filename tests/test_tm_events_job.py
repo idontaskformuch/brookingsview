@@ -100,3 +100,21 @@ def test_fixture_shapes():
     assert problems(_BEFORE + _TM.replace("group: tm-glasgow", "group: tm-broomfield_co"), "glasgow") != []
     assert problems(_BEFORE + _TM.replace("    concurrency:\n      group: tm-glasgow\n      cancel-in-progress: false\n", ""),
                     "glasgow") != []
+
+
+# T4-KEY (owner 16 Dec): every town reads What's On from tm_events (source "db"), so the site build no longer calls Discovery.
+# The key leaves the four deploy workflows; only the scrape workflows' tm-events job (scripts/tm-fetch.ts) still needs it.
+DEPLOYS = ("deploy.yml", "broomfield-deploy.yml", "moval-deploy.yml", "glasgow-deploy.yml")
+KEY_ENV = "TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}"
+
+
+@pytest.mark.parametrize("wf", DEPLOYS)
+def test_deploy_workflow_has_no_tm_key(wf):
+    assert "TICKETMASTER_API_KEY" not in (ROOT / ".github" / "workflows" / wf).read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("wf", sorted(WORKFLOWS))
+def test_tm_events_job_has_tm_key(wf):
+    js = jobs((ROOT / ".github" / "workflows" / wf).read_text(encoding="utf-8"))
+    tm = [n for n, body in js.items() if INGEST in body]
+    assert len(tm) == 1 and KEY_ENV in js[tm[0]]
