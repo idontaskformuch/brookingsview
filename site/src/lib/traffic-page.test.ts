@@ -17,6 +17,13 @@ vi.mock('./traffic-verdict', async (orig) => ({
   ...(await orig<typeof import('./traffic-verdict')>()),
   trafficIndexingForTown: vi.fn(async () => ({ indexable: true })),
 }));
+// The layout's evening block asks Ticketmaster; this test is about /traffic/. Since T4-BF (owner 2026-12-16) Broomfield reads the
+// tm_events store, which the mocked database leaves empty (the build guard then throws "no tm_fetch_runs row"): no events here,
+// whatever the town's source.
+vi.mock('./ticketmaster', async (orig) => ({
+  ...(await orig<typeof import('./ticketmaster')>()),
+  getTicketmasterEventsForTown: vi.fn(async () => []),
+}));
 vi.mock('./build-checks', async (orig) => ({ ...(await orig<typeof import('./build-checks')>()), runBuildTimeChecks: vi.fn(async () => {}) }));
 afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); });
 
