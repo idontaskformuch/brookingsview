@@ -108,7 +108,7 @@ WATCH_CALLER=0
 LOG="$(cd "$ROOT" && mkdir -p "${1:-scratch_tmp/battery}" && cd "${1:-scratch_tmp/battery}" && pwd)"
 CHECK_CITY="${CHECK_CITY:-brookings_sd}"
 TOWNS="brookings_sd moreno_valley_ca broomfield_co glasgow"
-NET_ERR='fetch failed|ECONNRESET|ETIMEDOUT|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|socket hang up|Connection terminated unexpectedly'
+NET_ERR='fetch failed|ECONNRESET|ETIMEDOUT|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|socket hang up|Connection terminated unexpectedly|other side closed'
 failed=()
 
 # ---- Resultatfilen (ägaren 2026-12-11) ----
