@@ -23,6 +23,8 @@ if [ "$town" = "glasgow" ]; then check holiday-season node "$here/verify_holiday
 check content-first node "$here/verify_content_first.mjs" "$dist"
 check page-css node "$here/verify_page_css.mjs" "$dist"
 check internal-notes node "$here/verify_no_internal_notes.mjs" "$dist"
+# QA build.cf-web-analytics-beacon (owner 2026-12-16): Cloudflare injects the Web Analytics beacon; a hand-added one displaces it.
+check no-manual-cwa-beacon node "$here/verify_no_manual_cwa_beacon.mjs" "$dist"
 check election-pages node "$here/verify_election_pages.mjs" "$dist"
 check town-games node "$here/verify_town_games.mjs" "$dist" "$town"
 check sportmonks-town node "$here/verify_sportmonks_town.mjs" "$dist" "$town"

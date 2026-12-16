@@ -1,15 +1,5 @@
-# gitleaks config for the pre-commit hook (.githooks/pre-commit). Keeps every default rule; adds ONE narrow allowlist.
+# gitleaks config for the pre-commit hook (.githooks/pre-commit). Keeps every default rule.
+# The allowlist for the four public Web Analytics beacon tokens (owner 2026-12-14) is gone with the tokens themselves
+# (owner 2026-12-16: Cloudflare injects the beacon; no token in the code).
 [extend]
 useDefault = true
-
-# Public Cloudflare Web Analytics beacon tokens (site-config cfWebAnalyticsToken), printed in every page: not secrets.
-# Exactly these four values, nothing broader (owner 2026-12-14). A new town's token is added here by its exact value.
-[[allowlists]]
-description = "Public Cloudflare Web Analytics beacon tokens, printed in every page"
-regexTarget = "secret"
-regexes = [
-  '''^cc7ca9ebb0064c03a1abbc4f4dc8e65a$''', # brookingsview.com
-  '''^fcbff1d0837c40a0b610d714924a3b57$''', # morenovalleyview.com
-  '''^339e6592f3cd4f48a1735406dbb7b2b5$''', # broomfieldview.com
-  '''^8222409ddaad4228bd41065d3476fa8e$''', # glasgowloop.co.uk
-]

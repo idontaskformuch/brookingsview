@@ -146,11 +146,10 @@ export interface SiteConfig {
    *  rule as every other optional field here. Never hardcode an ID in the
    *  layout itself; this is the only place one is allowed to live. */
   ga4MeasurementId?: string;
-  /** Cloudflare Web Analytics site token (owner 2026-12-14). Automatic setup does not inject the beacon into the Worker-served
-   *  pages (live HTML checked 14 Dec, 30-310 page loads in 30 days per site), so BaseLayout adds it by hand. Only for a town whose
-   *  zone has a Web Analytics site (account rum/site_info); unset = no beacon. Cookieless, so not consent-gated. The token is
-   *  public by design (it is printed in every page). */
-  cfWebAnalyticsToken?: string;
+  /** The town's zone has a Cloudflare Web Analytics site with automatic setup (account rum/site_info), so Cloudflare injects the
+   *  cookieless beacon at the edge. Drives only the privacy/cookies texts that describe it; the layout adds NO beacon and holds no
+   *  token (owner 2026-12-16: the manual snippet of 14 Dec displaced the working automatic one; QA build.cf-web-analytics-beacon). */
+  cfWebAnalytics?: boolean;
   /** IANA-tidszon för datumraden */
   timezone: string;
   /** Har stadens `meetings`-källa ett RIKTIGT klockslag per möte (eSCRIBE/
@@ -604,7 +603,7 @@ const CITIES: Record<string, SiteConfig> = {
     brandLead: 'Brookings',
     brandTail: 'View',
     ga4MeasurementId: 'G-0K3RL2H501',
-    cfWebAnalyticsToken: 'cc7ca9ebb0064c03a1abbc4f4dc8e65a', // Web Analytics site brookingsview.com
+    cfWebAnalytics: true, // Web Analytics site brookingsview.com (automatic setup)
     // Legistar's EventDate has no time component (EventTime not fetched
     // yet, see legistar_v1.py) -- meeting_date is a bare calendar date.
     meetingsHaveTime: false,
@@ -750,7 +749,7 @@ const CITIES: Record<string, SiteConfig> = {
     brandLead: 'Moreno Valley',
     brandTail: 'View',
     ga4MeasurementId: 'G-5KH1S9H8SB',
-    cfWebAnalyticsToken: 'fcbff1d0837c40a0b610d714924a3b57', // Web Analytics site morenovalleyview.com
+    cfWebAnalytics: true, // Web Analytics site morenovalleyview.com (automatic setup)
     // eSCRIBE's StartDate is a real per-meeting clock time (see
     // escribe_v1.py's _parse_escribe_date()), localized to this zone at
     // scrape time as of the 2026-09-30 timezone fix.
@@ -898,7 +897,7 @@ const CITIES: Record<string, SiteConfig> = {
     brandLead: 'Broomfield',
     brandTail: 'View',
     ga4MeasurementId: 'G-L7JGXKQVNV',
-    cfWebAnalyticsToken: '339e6592f3cd4f48a1735406dbb7b2b5', // Web Analytics site broomfieldview.com
+    cfWebAnalytics: true, // Web Analytics site broomfieldview.com (automatic setup)
     // AgendaLink's own `scheduleIso` field is a real, correct UTC instant
     // -- verified DIRECTLY against broomfield.org's own CivicEngage
     // calendar (independent of AgendaLink), not just cross-checked against
@@ -983,7 +982,7 @@ const CITIES: Record<string, SiteConfig> = {
     // GA4 (owner 2026-11-24): Glasgow's own property. Opt-in for every visitor: BaseLayout loads it only after "Accept" (lib/ga4.ts),
     // "Cookie settings" in the footer and on /cookies/ opens the banner again.
     ga4MeasurementId: 'G-FHNM6DZ8PQ',
-    cfWebAnalyticsToken: '8222409ddaad4228bd41065d3476fa8e', // Web Analytics site glasgowloop.co.uk
+    cfWebAnalytics: true, // Web Analytics site glasgowloop.co.uk (automatic setup)
     // What's On (owner 2026-10-28): Ticketmaster GB within 15 miles of the centre; venue tiers in lib/venue-tiers.ts. Mirrors configs/glasgow.json.
     hasWhatsOn: true,
     ticketmaster: { enabled: true, latitude: 55.8642, longitude: -4.2518, radiusMiles: 15 },

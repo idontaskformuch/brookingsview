@@ -8,7 +8,7 @@ import { siteConfig } from '../../../lib/site-config';
 ---
 <article class="prose">
   <h1>Cookies</h1>
-  <p><em>Last updated {siteConfig.cfWebAnalyticsToken ? 'December' : siteConfig.ga4MeasurementId ? 'November' : 'October'} 2026.</em></p>
+  <p><em>Last updated {siteConfig.cfWebAnalytics ? 'December' : siteConfig.ga4MeasurementId ? 'November' : 'October'} 2026.</em></p>
 
   {siteConfig.ga4MeasurementId ? (
     <>
@@ -28,7 +28,7 @@ import { siteConfig } from '../../../lib/site-config';
     nothing for you to accept or refuse.</p>
   )}
 
-  {siteConfig.cfWebAnalyticsToken && (
+  {siteConfig.cfWebAnalytics && (
     <>
       <h2>Analytics that set no cookies</h2>
       <p><strong>Cloudflare Web Analytics.</strong> We use Cloudflare Web Analytics to count page views. It does not set cookies or

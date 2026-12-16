@@ -120,7 +120,7 @@ failed=()
 RESULT="$LOG/result.txt"
 STEPS="$LOG/steps.tsv"
 FIXED_STEPS=5    # pytest, cron-dispatcher, vitest, template-comments, check
-TOWN_STEPS=21    # build + 20 kontroller per stad (snapshot räknas för sig)
+TOWN_STEPS=22    # build + 21 kontroller per stad (snapshot räknas för sig)
 set -- $TOWNS; TOTAL_STEPS=$((FIXED_STEPS + TOWN_STEPS * $#)); [ -n "$DIST_SNAPSHOT" ] && TOTAL_STEPS=$((TOTAL_STEPS + $#)); set --
 TOTAL_STEPS="${BATTERY_TOTAL_STEPS:-$TOTAL_STEPS}"  # bara för testerna (BATTERY_BODY)
 HEAD_AT_START="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || echo okänd)"
@@ -215,6 +215,7 @@ for t in $TOWNS; do
   node ../scripts/verify_content_first.mjs dist 2>&1 | tail -1; step "content-first $t" "${PIPESTATUS[0]}"
   node ../scripts/verify_page_css.mjs dist 2>&1 | tail -3; step "page-css $t" "${PIPESTATUS[0]}"
   node ../scripts/verify_no_internal_notes.mjs dist 2>&1 | tail -5; step "internal-notes $t" "${PIPESTATUS[0]}"
+  node ../scripts/verify_no_manual_cwa_beacon.mjs dist 2>&1 | tail -5; step "no-manual-cwa-beacon $t" "${PIPESTATUS[0]}"
   node ../scripts/verify_town_games.mjs dist "$t"; step "town-games $t" $?
   node ../scripts/verify_sportmonks_town.mjs dist "$t"; step "sportmonks-town $t" $?
   node ../scripts/verify_sports_hub.mjs dist; step "sports-hub $t" $?

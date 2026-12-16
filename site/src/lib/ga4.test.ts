@@ -24,9 +24,10 @@ describe('ga4GuardProblem', () => {
 describe('gb legal texts match what the site does (owner 2026-11-24)', () => {
   const privacyGb = readFileSync(new URL('../components/legal/gb/PrivacyBody.astro', import.meta.url), 'utf8');
   // Cloudflare Web Analytics: gone 3 Dec (owner 3 dec (10), no beacon live), REVERSED 14 Dec (owner 2026-12-14): the beacon is in
-  // BaseLayout (cf-web-analytics.test.ts), so the texts MUST describe it, in the owner's wording, gated on the same token.
+  // BaseLayout (cf-web-analytics.test.ts), so the texts MUST describe it, in the owner's wording. Since 16 Dec Cloudflare injects
+  // it (no token in the code); the texts stay, gated on site-config cfWebAnalytics (owner 2026-12-16: same service).
   it('cookies page: Cloudflare Web Analytics listed as analytics that set no cookies, GA4 only after Accept, change via Cookie settings, the _ga cookies named', () => {
-    expect(cookiesGb).toContain('{siteConfig.cfWebAnalyticsToken && (');
+    expect(cookiesGb).toContain('{siteConfig.cfWebAnalytics && (');
     expect(cookiesGb).toContain('<h2>Analytics that set no cookies</h2>');
     expect(cookiesGb).toContain('<strong>Cloudflare Web Analytics.</strong> We use Cloudflare Web Analytics to count page views.');
     expect(cookiesGb).toContain('our legitimate interest in understanding how the site is used.');
@@ -46,7 +47,7 @@ describe('gb legal texts match what the site does (owner 2026-11-24)', () => {
       + 'does not follow you across other websites. It records which page was visited, the referring page, browser and device type, '
       + 'and country. Cloudflare processes this for us as our service provider.';
     for (const [name, src] of [['gb', privacyGb], ['us', privacyUs]] as const) {
-      expect(src, name).toContain('{siteConfig.cfWebAnalyticsToken && (');
+      expect(src, name).toContain('{siteConfig.cfWebAnalytics && (');
       expect(flat(src), name).toContain(wording);
     }
     expect(flat(privacyGb)).toContain('We rely on our legitimate interest in understanding how the site is used.');

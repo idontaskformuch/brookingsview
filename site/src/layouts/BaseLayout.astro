@@ -252,9 +252,9 @@ const footerGroups = FOOTER_GROUPS
 //           the always-visible nav bar).
 // [at: {(siteConfig.country !== 'gb' || !!siteConfig.ga4MeasurementId) && <CookieBanner optIn={ga]
 //   US towns: the banner as before. UK towns: only when GA4 is configured, and then it asks BEFORE anything loads, with equal Accept and Decline; no analytics = no banner (PECR).
-// [at: {siteConfig.cfWebAnalyticsToken && import.meta.env.PROD && (]
-//   Cloudflare Web Analytics by hand (owner 2026-12-14): automatic setup never reached the Worker-served pages. Cookieless, so it is
-//        outside every consent gate, in every town that has a token (site-config cfWebAnalyticsToken). QA runs abort it (qa/web/run.mjs).
+// Cloudflare Web Analytics: NO beacon in this layout (owner 2026-12-16, QA build.cf-web-analytics-beacon). Cloudflare's automatic setup
+//   injects it at the edge (it did reach the Worker-served pages: browsers posted to /cdn-cgi/rum 10-14 Dec); a manual snippet beside
+//   it took its place and reported to Cloudflare's own collector instead, and Web Analytics recorded ~0 page loads from 14 Dec 13:38Z.
 ---
 
 <!doctype html>
@@ -920,10 +920,6 @@ main { padding-block: 1.75rem 3.5rem; }
 </footer>
 
 {(siteConfig.country !== 'gb' || !!siteConfig.ga4MeasurementId) && <CookieBanner optIn={ga4OptIn} />}
-
-{siteConfig.cfWebAnalyticsToken && import.meta.env.PROD && (
-  <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: siteConfig.cfWebAnalyticsToken })}></script>
-)}
 
 <script is:inline>
 if ('serviceWorker' in navigator) {

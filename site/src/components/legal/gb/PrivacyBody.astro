@@ -3,7 +3,7 @@
  *  A separate file per country by owner decision (2026-10-22): the US page stays untouched.
  *  Written to describe only what the site does TODAY: Google Analytics after opt-in, no advertising, no accounts.
  *  Cloudflare Web Analytics: removed 3 Dec (no beacon in the live HTML), back 14 Dec with the beacon itself (owner 2026-12-14,
- *  same commit; owner's wording), shown only for a town with site-config cfWebAnalyticsToken.
+ *  same commit; owner's wording), shown only for a town with site-config cfWebAnalytics.
  *  Not legal advice -- the owner reviews this before the site is made indexable. */
 import { siteConfig } from '../../../lib/site-config';
 // "Postcode searches" (A7b, owner 13 Dec): one sentence for /help/, one for the council lookup (owner 13 Dec), the same facts for both.
@@ -12,7 +12,7 @@ const councilLookup = siteConfig.areas?.lookup === 'uk-postcode';
 ---
 <article class="prose">
   <h1>Privacy</h1>
-  <p><em>Last updated {(councilLookup || siteConfig.cfWebAnalyticsToken) ? 'December' : siteConfig.ga4MeasurementId ? 'November' : 'October'} 2026.</em></p>
+  <p><em>Last updated {(councilLookup || siteConfig.cfWebAnalytics) ? 'December' : siteConfig.ga4MeasurementId ? 'November' : 'October'} 2026.</em></p>
 
   <p>{siteConfig.siteName} is a simple website with no user accounts or logins.</p>
   <p>This page explains what personal data we handle, why, and what your rights are under UK data protection law
@@ -64,7 +64,7 @@ const councilLookup = siteConfig.areas?.lookup === 'uk-postcode';
       <a href="/cookies/">cookies page</a>; Google Analytics then stops loading from your next page view.</p>
     </>
   )}
-  {siteConfig.cfWebAnalyticsToken && (
+  {siteConfig.cfWebAnalytics && (
     <>
       <h3>Cloudflare Web Analytics</h3>
       <p>We use Cloudflare Web Analytics to count page views. It does not set cookies or store anything on your device, and it

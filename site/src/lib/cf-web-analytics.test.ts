@@ -1,45 +1,38 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ALL_CONFIGS } from './site-config';
+import { manualBeaconMarkers } from '../../../scripts/verify_no_manual_cwa_beacon.mjs';
 
-// Cloudflare Web Analytics by hand (owner 2026-12-14, QA check build.cf-web-analytics-beacon). Automatic setup was on for all four
-// towns but the beacon was in none of the live front pages (checked 14 Dec via PoliteFetcher), and Web Analytics recorded 30-310
-// page loads in 30 days per town. The tokens are the account's rum/site_info site_token per zone, read 14 Dec 2026.
+// QA build.cf-web-analytics-beacon, REVERSED (owner 2026-12-16). 14 Dec (9ab2cab9) added the Web Analytics beacon by hand because a
+// PoliteFetcher check from Sweden saw none in the live HTML; the sites' automatic setup excludes EU visitors (rum/site_info
+// ruleset.lite = true), so it was there for everyone else: browsers posted to each zone's /cdn-cgi/rum 10-14 Dec. The manual snippet
+// then took its place on every page, reported to cloudflareinsights.com, and Web Analytics recorded ~0 page loads from 14 Dec 13:38Z.
+// Rule now: no beacon and no token in the code; Cloudflare injects it. The privacy texts keep describing the same service.
 const layout = readFileSync(new URL('../layouts/BaseLayout.astro', import.meta.url), 'utf8');
+const configSrc = readFileSync(new URL('./site-config.ts', import.meta.url), 'utf8');
 const qaRun = readFileSync(new URL('../../../qa/web/run.mjs', import.meta.url), 'utf8');
 
-const TOKENS: Record<string, string> = {
-  brookings_sd: 'cc7ca9ebb0064c03a1abbc4f4dc8e65a',
-  moreno_valley_ca: 'fcbff1d0837c40a0b610d714924a3b57',
-  broomfield_co: '339e6592f3cd4f48a1735406dbb7b2b5',
-  glasgow: '8222409ddaad4228bd41065d3476fa8e',
-};
+/** The real tag from the live https://brookingsview.com/ front page, fetched 2026-12-16 ~04:05Z via PoliteFetcher (build
+ *  2026-12-15T23:02:40Z). The one changed field: the token value is replaced by a placeholder (rule 15). */
+const LIVE_TAG_16_DEC = '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="{&quot;token&quot;:&quot;TOKEN&quot;}"></script>';
 
-describe('Cloudflare Web Analytics beacon', () => {
-  it('every town with a Web Analytics site has its own token in config', () => {
-    for (const c of ALL_CONFIGS) {
-      if (!(c.townId in TOKENS)) continue;
-      expect(c.cfWebAnalyticsToken, c.townId).toBe(TOKENS[c.townId]);
-    }
-    expect(ALL_CONFIGS.filter((c) => c.cfWebAnalyticsToken).map((c) => c.townId).sort()).toEqual(Object.keys(TOKENS).sort());
+describe('Cloudflare Web Analytics: no hand-added beacon (Cloudflare injects it)', () => {
+  it('the built-page check flags the live tag of 16 Dec and passes a page without it', () => {
+    expect(manualBeaconMarkers(`<body><main></main>${LIVE_TAG_16_DEC}</body>`)).toEqual(['static.cloudflareinsights.com/beacon.min.js', 'data-cf-beacon']);
+    expect(manualBeaconMarkers('<body><main><a href="/privacy/">Privacy</a> Cloudflare Web Analytics</main></body>')).toEqual([]);
   });
 
-  it('the layout renders the official beacon with the town token, production only', () => {
-    expect(layout).toContain('{siteConfig.cfWebAnalyticsToken && import.meta.env.PROD && (');
-    expect(layout).toContain(
-      '<script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: siteConfig.cfWebAnalyticsToken })}></script>',
-    );
+  it('the layout renders no beacon', () => {
+    expect(layout).not.toMatch(/cloudflareinsights|data-cf-beacon/);
   });
 
-  it('is not consent-gated (cookieless): its block names no consent or GA4 condition', () => {
-    // lastIndexOf: the template's own line, not the frontmatter's "[at: ...]" comment that names it.
-    const start = layout.lastIndexOf('{siteConfig.cfWebAnalyticsToken && import.meta.env.PROD && (');
-    const block = layout.slice(start, layout.indexOf(')}', start));
-    expect(start).toBeGreaterThan(-1);
-    expect(block).not.toMatch(/bvConsent|ga4|consent|optIn/i);
+  it('no Web Analytics token in site-config; the four towns with a Web Analytics site carry the flag the privacy texts read', () => {
+    expect(configSrc).not.toMatch(/cfWebAnalyticsToken/);
+    expect(ALL_CONFIGS.filter((c) => c.cfWebAnalytics).map((c) => c.townId).sort())
+      .toEqual(['brookings_sd', 'broomfield_co', 'glasgow', 'moreno_valley_ca']);
   });
 
-  it('QA runs still abort the beacon, so QA traffic is never counted (CLAUDE.md 12)', () => {
+  it('QA runs still abort cloudflareinsights (the injected beacon loads from there too), so QA traffic is never counted (CLAUDE.md 12)', () => {
     expect(qaRun).toMatch(/BLOCKED = \/\([^)]*cloudflareinsights/);
   });
 });
