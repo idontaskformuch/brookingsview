@@ -31,7 +31,11 @@ describe('gb legal texts match what the site does (owner 2026-11-24)', () => {
     expect(cookiesGb).toContain('<h2>Analytics that set no cookies</h2>');
     expect(cookiesGb).toContain('<strong>Cloudflare Web Analytics.</strong> We use Cloudflare Web Analytics to count page views.');
     expect(cookiesGb).toContain('our legitimate interest in understanding how the site is used.');
-    expect(cookiesGb).toContain('switched off until you press <strong>Accept</strong>');
+    expect(cookiesGb).toContain('switched off until you press <strong>Accept analytics cookies</strong> in the cookie banner');
+    // Owner 2026-12-16: the page names the banner buttons as the banner does (build.gb-cookie-banner-wording).
+    expect(cookiesGb).toContain('press <strong>Reject analytics cookies</strong>, or do not answer');
+    expect(cookiesGb).toContain('change to <strong>Reject analytics cookies</strong>');
+    expect(cookiesGb).not.toMatch(/<strong>(Accept|Decline)<\/strong>|After Accept|change to Decline/);
     expect(cookiesGb).toContain('data-cookie-settings>Cookie settings</button>');
     expect(cookiesGb).toContain('<code>_ga</code>');
   });
