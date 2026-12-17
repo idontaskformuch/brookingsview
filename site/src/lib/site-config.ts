@@ -179,7 +179,9 @@ export interface SiteConfig {
   /** Meta description-standard, and the front page's fixed meta and og:description: one plain sentence on what the site offers
    *  (owner 11 dec; before that the front page used the day's lead item). */
   description: string;
-  removalEmail: string;
+  /** Public mailto address on /contact (and /about, gb privacy). null = form-only contact: the domain receives no mail
+   *  (Chicago, owner 17 Dec: null MX stays, no Email Routing). */
+  removalEmail: string | null;
   /** Verified local movie theaters, for Reviews' "showing locally" anchor
    *  (see NEEDS-HUMAN-REVIEW.md "3.3 Reviews" and "Review Writing Standard")
    *  -- names/address/phone/one practical detail, never showtimes (no
@@ -1055,8 +1057,8 @@ const CITIES: Record<string, SiteConfig> = {
     description: 'Meetings, events and local happenings in Chicago, Illinois, by neighborhood.',
     // Contact (owner 17 Dec): the Resend contact form as on the US sites, sending as contact@thechicagoview.com
     // (server/_shared.ts TOWN_SEND_DOMAIN); the form shows once the chicago Worker has its secrets (/api/contact-status).
-    // OPEN (owner): this address receives nothing while the apex keeps its null MX (zones.json mail "none").
-    removalEmail: 'hello@thechicagoview.com',
+    // Form-only (owner 17 Dec): no mailto address -- the apex keeps its null MX and gets no Email Routing.
+    removalEmail: null,
     content: { contactCoverage: "Chicago's 77 community areas, with the city's own sources being added one by one" },
   },
 };

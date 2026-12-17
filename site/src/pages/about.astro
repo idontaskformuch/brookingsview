@@ -48,7 +48,7 @@ const siblingSites = ALL_SITES.filter((s) => s.townId !== siteConfig.townId);
 
     <h2>Who built it</h2>
     {siteConfig.content?.aboutOperatorName && (
-      <p>{siteConfig.siteName} is run by {siteConfig.content.aboutOperatorName}. Email <a href={`mailto:${siteConfig.removalEmail}`}>{siteConfig.removalEmail}</a>.</p>
+      <p>{siteConfig.siteName} is run by {siteConfig.content.aboutOperatorName}.{siteConfig.removalEmail !== null && <> Email <a href={`mailto:${siteConfig.removalEmail}`}>{siteConfig.removalEmail}</a>.</>}{siteConfig.removalEmail === null && <> Use the <a href="/contact/">contact form</a>.</>}</p>
     )}
     <p>I'm one person, building this in my spare time outside a day job,
     because {siteConfig.cityName} didn't have a site like it. I'm not a

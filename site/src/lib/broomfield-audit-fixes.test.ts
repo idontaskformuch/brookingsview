@@ -41,3 +41,12 @@ describe('contact form gate on a pre-launch site (Chicago C2, owner 17 Dec)', ()
     expect(read('../pages/contact.astro')).toContain("const formGated = siteConfig.country === 'gb' || siteConfig.noindexSite === true;");
   });
 });
+
+describe('form-only contact on Chicago (owner 17 Dec: no hello@, null MX stays)', () => {
+  it('chicago_il has no removalEmail and /contact renders no mailto for a null address', () => {
+    expect(ALL_CONFIGS.find((c) => c.townId === 'chicago_il')?.removalEmail).toBeNull();
+    const page = read('../pages/contact.astro');
+    expect(page).toContain('siteConfig.removalEmail === null');
+    expect(page).toContain("siteConfig.removalEmail === null ? '#contact-form'");
+  });
+});

@@ -18,12 +18,15 @@ const TURNSTILE_SITE_KEY = '0x4AAAAAAEhMDgrHEob53wfv';
 // by itself once both secrets are set. US towns keep the always-visible form, except a pre-launch site (noindexSite, Chicago C2,
 // 2026-12-17): its Worker gets the secrets and its hostname the Turnstile widget after the code, so it uses the same gate.
 const formGated = siteConfig.country === 'gb' || siteConfig.noindexSite === true;
+// Form-only towns (removalEmail null, Chicago owner 17 Dec): no mailto anywhere on the page.
 ---
 <BaseLayout title={`Contact — ${siteConfig.siteName}`} description={metaDescription('contact', siteConfig)}>
   <article class="prose">
     <h1>Contact</h1>
     <p>Spotted a mistake, know about an event we're missing, or just want to
-    say hello? {formGated
+    say hello? {siteConfig.removalEmail === null
+      ? <>Use the form below.</>
+      : formGated
       ? <>Email <a href={`mailto:${siteConfig.removalEmail}`}>{siteConfig.removalEmail}</a>.</>
       : <>Use the form below, or email <a href={`mailto:${siteConfig.removalEmail}`}>{siteConfig.removalEmail}</a> directly.</>}</p>
 
@@ -52,7 +55,7 @@ const formGated = siteConfig.country === 'gb' || siteConfig.noindexSite === true
 
     <h2>Missing an event?</h2>
     <p>If your {forCountry(siteConfig.country, 'organization', 'organisation')} runs public events in {siteConfig.cityName} and you'd like them
-    included, <a href={`mailto:${siteConfig.removalEmail}`}>get in touch</a>. {forCountry(siteConfig.country,
+    included, <a href={siteConfig.removalEmail === null ? '#contact-form' : `mailto:${siteConfig.removalEmail}`}>get in touch</a>. {forCountry(siteConfig.country,
       `Right now the site covers ${siteConfig.content?.contactCoverage ?? 'the library, the city and county'} — we're always looking to add more.`,
       "Right now the site covers Glasgow City Council, Glasgow Life events and venues, Ticketmaster listings, and Met Office weather and warnings — we're always looking to add more.")}</p>
   </article>
