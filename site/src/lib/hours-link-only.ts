@@ -11,6 +11,12 @@ export const HOURS_LINK_ONLY: Record<string, Record<string, string>> = {
     'south-dakota-art-museum': "Hours on the South Dakota Art Museum's website",
     'south-dakota-agricultural-heritage-museum': "Hours on the Agricultural Heritage Museum's website",
   },
+  // Owner 2026-12-17 (specs/broomfield-manual-hours-2026-12-16.md, point 5): tools.usps.com serves a client-rendered placeholder,
+  // so the hours cannot be re-read; the link goes to each row's own USPS location page (source_url, places 163 and 164).
+  broomfield_co: {
+    'usps-broomfield': 'Hours on the USPS location page',
+    'usps-broomfield-eagle-view': 'Hours on the USPS location page',
+  },
 };
 
 /** The slugs in this town whose own hours the site must not show (lib/db.ts also leaves out their place_hours rows). */

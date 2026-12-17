@@ -3,7 +3,8 @@ name: facility-hours
 # dispatcher on the Monday 11:00 UTC scrape tick, or by hand. Every Monday: Briggs Library from LibCal (dated days; terms and
 # breaks change often). First Monday of a month (day 1-7): the Brookings facility catalog (Crawl-delay 10, robots.txt first), then
 # the re-verification of hours already on file (every town: places whose verification_method has a page reader, e.g. Glasgow
-# Life venue pages): same week -> verified_date updated; changed or unreadable -> nothing written, one alert (alert_state).
+# Life venue pages, and the Broomfield pages in facility_hours.PAGE_READERS): same week -> verified_date updated; changed or
+# unreadable -> nothing written, one alert (alert_state). broomfield.org/1452's holiday list adds exception rows for new dates.
 # Deterministic parsing only; neither source ever goes through a model (both name AI crawlers in robots.txt: llm_excluded).
 
 on:

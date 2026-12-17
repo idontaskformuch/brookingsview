@@ -94,9 +94,10 @@ export interface EffectiveHours {
 export function weekFromDatedRows(rows: PlaceHoursRow[], isoDate: string): PlaceHoursRow[] | null {
   const out: PlaceHoursRow[] = [];
   for (let n = 0; n < 7; n++) {
-    const { iso } = addDays(isoDate, n);
+    const { iso, weekday } = addDays(isoDate, n);
     for (const r of rows) {
-      if (r.valid_from && r.valid_from <= iso && (!r.valid_to || r.valid_to >= iso)) {
+      // the weekday too: a row dated over a range (broomfield-recycling-center, 2026-12-17) covers every date in it, not only its own day
+      if (r.day_of_week === weekday && r.valid_from && r.valid_from <= iso && (!r.valid_to || r.valid_to >= iso)) {
         out.push({ ...r, valid_from: null, valid_to: null });
       }
     }

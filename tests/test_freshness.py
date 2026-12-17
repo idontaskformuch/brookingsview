@@ -462,7 +462,9 @@ def test_link_only_places_are_skipped_by_both_hours_checks():
                ("brookings_sd", "south-dakota-agricultural-heritage-museum", date(2026, 10, 23), "manual")]
     link_only = cf.hours_link_only()
     assert {("brookings_sd", "mccrory-gardens"), ("brookings_sd", "childrens-museum-of-south-dakota"),
-            *[(t, s) for t, s, _, _ in museums]} == link_only
+            *[(t, s) for t, s, _, _ in museums],
+            # owner 2026-12-17: the two Broomfield post offices link to their USPS location pages (places 163, 164)
+            ("broomfield_co", "usps-broomfield"), ("broomfield_co", "usps-broomfield-eagle-view")} == link_only
     assert len(cf.manual_expiry_findings(museums, date(2026, 12, 1))) == 2                 # without the skip: two findings
     assert cf.manual_expiry_findings(museums, date(2026, 12, 1), cf.hours_skip()) == []
     assert cf.hours_findings(museums, date(2026, 12, 1), cf.hours_skip()) == []

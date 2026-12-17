@@ -132,6 +132,29 @@ describe('dated rows (brookings_sd/briggs-library from LibCal, order D 4)', () =
   });
 });
 
+describe('QA data.dated-week-range: rows dated over a range (broomfield_co/broomfield-recycling-center, 2026-12-17)', () => {
+  // place 165 as write C leaves it: 00:00-23:59 every day 2026-12-16..2027-01-10, then the page's week from 2027-01-11
+  // ("Monday-Thursday: 9 a.m.-4 p.m. Friday and Saturday: 9 a.m.-3 p.m. Sunday: closed", broomfield.org/310, read 2026-12-16).
+  const now = (d: number): PlaceHoursRow => ({ day_of_week: d, opens: '00:00:00', closes: '23:59:00', valid_from: '2026-12-16', valid_to: '2027-01-10' });
+  const later = (d: number, opens: string | null, closes: string | null): PlaceHoursRow => ({ day_of_week: d, opens, closes, valid_from: '2027-01-11', valid_to: null });
+  const RECYCLING = [0, 1, 2, 3, 4, 5, 6].map(now).concat([later(0, null, null), ...[1, 2, 3, 4].map((d) => later(d, '09:00:00', '16:00:00')),
+    later(5, '09:00:00', '15:00:00'), later(6, '09:00:00', '15:00:00')]);
+  it('each date gets only its own weekday\'s row, once', () => {
+    const eff = effectiveHours({ hours_structured: null }, RECYCLING, '2026-12-17')!;
+    expect(eff.rows).toHaveLength(7);
+    expect(eff.rows.map((r) => r.day_of_week).sort()).toEqual([0, 1, 2, 3, 4, 5, 6]);
+  });
+  it('a week over the change date takes each day from the rows in force that day', () => {
+    // 2027-01-08 (Fri) .. 2027-01-14 (Thu): Fri-Sun still 24 hours, Mon 11 Jan on the new hours
+    const eff = effectiveHours({ hours_structured: null }, RECYCLING, '2027-01-08')!;
+    const byDay = new Map(eff.rows.map((r) => [r.day_of_week, `${r.opens}-${r.closes}`]));
+    expect(eff.rows).toHaveLength(7);
+    expect(byDay.get(5)).toBe('00:00:00-23:59:00');
+    expect(byDay.get(1)).toBe('09:00:00-16:00:00');
+    expect(byDay.get(0)).toBe('00:00:00-23:59:00');
+  });
+});
+
 describe('QA data.facilities-hub-own-hours: a place with place_hours rows has hours on the hub', () => {
   it('broomfield_co/broomfield-court-services (split hours, entered 2026-11-13) gives a weekly line', () => {
     const rows: PlaceHoursRow[] = [1, 2, 3, 4, 5].flatMap((d) => [

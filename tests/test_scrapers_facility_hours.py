@@ -221,7 +221,7 @@ def _reverify(page_html, rows=MITCHELL_ROWS, refused=False):
         def fetchall(self):
             if "FROM places" in self.last:
                 return [(11, "glasgow", "the-mitchell-library", fh.GLASGOW_LIFE_METHOD, MITCHELL_URL)]
-            return [(11, *r) for r in rows]
+            return [(11, *r, None) for r in rows]  # valid_to
 
     class Conn:
         def cursor(self):

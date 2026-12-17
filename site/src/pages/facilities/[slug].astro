@@ -43,6 +43,7 @@ import { formatClock, isRoundTheClock } from '../../lib/facility-hours';
 import { buildPlaceOpeningHoursSpecification, isPastStalenessThreshold } from '../../lib/place-hours';
 import { effectiveHours, seasonRangeLabel } from '../../lib/hours-spec';
 import { PARK_HOURS, PARK_HOURS_LABEL } from '../../config/park-hours';
+import { hoursNotice } from '../../config/hours-notices';
 import { todayDate } from '../../lib/today-page';
 import { calendarDateIso } from '../../lib/calendar-date';
 import { buildFacilityLede, facilityTitleElements, facilityMapLink, summarizeHours } from '../../lib/facility-lede';
@@ -119,6 +120,8 @@ const parkRule = PARK_HOURS[siteConfig.townId] ?? null;
 const effective = effectiveHours(facility, placeHoursRows, todayDate(now, siteConfig.timezone).iso, parkRule);
 const fromParkRule = effective?.source === 'city-park-rule' ? parkRule : null;
 const hours = effective?.rows ?? [];
+// A line under the hours (config/hours-notices.ts, owner 2026-12-17): the city's holiday notice, or the Depot's "closed on holidays".
+const notice = hoursNotice(siteConfig.townId, facility.slug, todayDate(now, siteConfig.timezone).iso);
 const pillHours = effective?.pillRows ?? [];
 const hoursCaption = effective?.season ? `Weekly hours, ${seasonRangeLabel(effective.season)}`
   : effective?.dated ? 'Hours for the next seven days' : 'Weekly hours';
@@ -388,6 +391,10 @@ const breadcrumbTrail: BreadcrumbEntry[] = buildClusterBreadcrumbTrail('faciliti
 
     {!isGb && hours.length > 0 && facility.hours_text && facility.hours_text.length > 70 && (
       <p class="hours-note">{facility.hours_text}</p>
+    )}
+
+    {notice && (
+      <p class="hours-note" data-hours-notice>{notice.text}{notice.link && <> <a href={notice.link.url} rel="noopener">{notice.link.label}</a>.</>}</p>
     )}
 
     {exceptions.length > 0 && (

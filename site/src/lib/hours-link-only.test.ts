@@ -36,6 +36,15 @@ const agMuseum = {
   website: 'https://www.sdstate.edu/south-dakota-agricultural-heritage-museum',
 };
 
+// broomfield_co place 163 as it stands in the live DB 2026-12-17 (hours_structured shortened to a marker).
+const usps = {
+  slug: 'usps-broomfield',
+  hours_text: 'Mon-Fri 8am-6pm, Sat 9am-1pm',
+  hours_structured: { present: true },
+  source_url: 'https://tools.usps.com/locations/details/1356062',
+  website: 'https://www.usps.com',
+};
+
 describe('applyHoursLinkOnly', () => {
   it('drops our own hours (text and structure, so no open/closed pill) for both SDSU museums and links to their visit pages', () => {
     const art = applyHoursLinkOnly('brookings_sd', artMuseum);
@@ -68,7 +77,14 @@ describe('applyHoursLinkOnly', () => {
     const other = { ...mccrory, slug: 'rotary-park', hours_text: 'Sunrise to 11:00 p.m.' }; // rotary-park's catalog text, 2026-11-25
     expect(applyHoursLinkOnly('brookings_sd', other)).toEqual({ ...other, hours_link: null });
     expect(applyHoursLinkOnly('broomfield_co', mccrory)).toEqual({ ...mccrory, hours_link: null });
-    expect(hoursLinkOnlySlugs('broomfield_co')).toEqual([]);
+    expect(applyHoursLinkOnly('glasgow', usps)).toEqual({ ...usps, hours_link: null });
+  });
+
+  it('USPS Broomfield (owner 2026-12-17): no hours of our own, the link goes to its USPS location page, not usps.com', () => {
+    const f = applyHoursLinkOnly('broomfield_co', usps);
+    expect([f.hours_text, f.hours_structured]).toEqual([null, null]);
+    expect(f.hours_link).toEqual({ label: 'Hours on the USPS location page', url: 'https://tools.usps.com/locations/details/1356062' });
+    expect(hoursLinkOnlySlugs('broomfield_co')).toEqual(['usps-broomfield', 'usps-broomfield-eagle-view']);
   });
 
   it('is applied by both facility loaders and both place_hours readers in lib/db.ts', () => {

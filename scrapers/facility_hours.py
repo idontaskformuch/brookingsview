@@ -18,6 +18,10 @@ Sources:
     Read as dated place_hours rows (valid_from = valid_to = that date), so term breaks and holidays are exact.
   * Broomfield departments (police, court, Workforce Center, HHS, Auditorium): their place_hours rows were entered by hand on
     2026-11-13; this reads each page once and reports whether the "Hours" text on it still says the same.
+  * Broomfield pages re-verified by `reverify` (owner 2026-12-17, PAGE_READERS): eight broomfield.org department pages (one
+    anchor each, lunch breaks, the recycling center's announced week from a date, the skate park's seasons) and /1452 (the
+    Community Center and Paul Derda weeks, and its "Upcoming Closures and Holiday Hours" list, which fills place_hours_exceptions
+    for dates with no row; a date that differs from the row on file is an alert). The rows stay verification_method 'manual'.
 
 A catalog row only fills a place that has no hours of its own, or one this reader filled before (verification_method
 'facility_catalog'); a hand-verified row (city hall, library, Dakota Nature Park) is never overwritten, only reported when
@@ -29,7 +33,7 @@ import html as _html
 import json
 import re
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from urllib.parse import urljoin
 
@@ -383,27 +387,199 @@ def parse_glasgow_life_week(page_html: str) -> dict[int, tuple[str, str] | None]
     return week if len(week) == 7 else None
 
 
-REVERIFIERS = {GLASGOW_LIFE_METHOD: (parse_glasgow_life_week, GLASGOW_LIFE_DELAY_S)}
+Week = dict[int, tuple[tuple[str, str], ...]]  # day_of_week (0 = Sunday) -> its windows, () = closed; always all seven days
 
 
-def _week_line(week: dict[int, tuple[str, str] | None] | None) -> str:
+@dataclass
+class PageHours:
+    """What a reader got from one page: the week in force now, weeks the page announces from a later date, dated exceptions
+    (date, opens, closes; None/None = closed), and whether the city's "Holiday Adjusted Hours" banner is on the page."""
+    week: Week
+    changes: list[tuple[date, Week]] = field(default_factory=list)
+    exceptions: list[tuple[date, str | None, str | None]] = field(default_factory=list)
+    banner: bool = False
+
+
+def _from_plain(week: dict[int, tuple[str, str] | None] | None) -> PageHours | None:
+    return None if week is None else PageHours({d: () if w is None else (w,) for d, w in week.items()})
+
+
+def _glasgow_life_reader(page_html: str, today: date) -> PageHours | None:
+    return _from_plain(parse_glasgow_life_week(page_html))
+
+
+# --- broomfield.org pages (owner 2026-12-17, spec .claude/specs/broomfield-manual-hours-2026-12-16.md, readers 1 and 2) ----------
+# Each page states its hours in its own words, so each place has its own anchor (fixtures in tests/fixtures/facility_hours/,
+# read 2026-12-16). An anchor that no longer matches makes the page unreadable: one alert, nothing written.
+
+_MONTH_RE = "Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec"
+_LUNCH_RE = re.compile(r"\(?\s*closed (?:for lunch|from)\s+(.+?)\)?\s*$", re.I)
+_BANNER = "Holiday Adjusted Hours"
+_REC_NAMES = ("Broomfield Community Center", "Paul Derda Recreation Center")
+_HOLIDAY_REASONS = {(12, 24): "Christmas Eve", (12, 25): "Christmas Day", (12, 31): "New Year's Eve", (1, 1): "New Year's Day"}
+
+
+def _page_text(page_html: str) -> str:
+    return _text(re.sub(r"<(script|style)\b.*?</\1>", " ", page_html, flags=re.S | re.I))
+
+
+def _range(text: str) -> tuple[str, str] | None:
+    window = _parse_time_range(_normalize(text).rstrip(". "))
+    return None if window is None or window[0] == "sunrise" else window
+
+
+def week_from_text(text: str) -> Week | None:
+    """One week from a page's own hours sentence ("Monday–Friday, 7:30 a.m.–4:30 p.m. (closed for lunch 11:30 a.m.–12:30 p.m.)"):
+    the existing hours-text parser for the week, and a lunch break at the end ("closed for lunch X–Y", "Closed from noon to 1 p.m.")
+    splits every open day around it. None when the text is not one plain week, or the break is not inside an open day."""
+    lunch = None
+    m = _LUNCH_RE.search(text)
+    if m:
+        lunch = _range(m.group(1))
+        if lunch is None:
+            return None
+        text = text[:m.start()]
+    structured = parse_hours_text(re.sub(r"[(),]", " ", text)).structured
+    if structured is None or "seasons" in structured:
+        return None
+    week: Week = {}
+    for i, day in enumerate(DAYS):
+        w = structured.get(day)
+        if not w:
+            week[i] = ()
+        elif "sunrise" in w:
+            return None
+        elif lunch and w[0] < lunch[0] and lunch[1] < w[1]:
+            week[i] = ((w[0], lunch[0]), (lunch[1], w[1]))
+        else:
+            week[i] = ((w[0], w[1]),)
+    if lunch and not any(len(ws) == 2 for ws in week.values()):
+        return None
+    return week
+
+
+def _anchored(pattern: str, prefix: str = ""):
+    rx = re.compile(pattern, re.S)
+
+    def read(page_html: str, today: date) -> PageHours | None:
+        text = _page_text(page_html)
+        m = rx.search(text)
+        week = week_from_text(prefix + m.group(1)) if m else None
+        return None if week is None else PageHours(week, banner=_BANNER in text)
+    return read
+
+
+_RECYCLING_NOW_RE = re.compile(r"Details\s+Open 24 hours a day, 7 days a week")
+_RECYCLING_CHANGE_RE = re.compile(rf"will adjust starting ({_MONTH_RE})\.? (\d{{1,2}}) as follows:\s+(Monday.+?Sunday: (?:closed|.+?p\.m\.))")
+
+
+def read_broomfield_recycling(page_html: str, today: date) -> PageHours | None:
+    """"Open 24 hours a day, 7 days a week" (stored as 00:00-23:59 every day), and the announced week from a date
+    ("the hours of operations for the center will adjust starting Jan. 11 as follows: Monday-Thursday: ...")."""
+    text = _page_text(page_html)
+    if not _RECYCLING_NOW_RE.search(text):
+        return None
+    page = PageHours({d: (("00:00", "23:59"),) for d in range(7)}, banner=_BANNER in text)
+    for mon, day, week_text in _RECYCLING_CHANGE_RE.findall(text):
+        week = week_from_text(week_text)
+        if week is None:
+            return None
+        page.changes.append((_resolve_year(_MONTHS[mon.lower()], int(day), today), week))
+    return page
+
+
+def read_broomfield_skate_park(page_html: str, today: date) -> PageHours | None:
+    """The "Hours of Operation" table: one row per season ("Mar - Oct Mon - Sun 6 a.m. - 10 p.m."). Read as one week only while
+    every season has the same week; seasons that differ are not a week this reader stores (None, an alert)."""
+    text = _page_text(page_html)
+    m = re.search(r"Skate Park: Period Days Hours\s+(.+?)\s+All times", text, re.S)
+    if not m:
+        return None
+    seasons = re.findall(rf"(?:{_MONTH_RE}) - (?:{_MONTH_RE}) (.+?)(?=\s+(?:{_MONTH_RE}) - |$)", m.group(1))
+    weeks = [week_from_text(s) for s in seasons]
+    if not weeks or any(w is None or w != weeks[0] for w in weeks):
+        return None
+    return PageHours(weeks[0], banner=_BANNER in text)
+
+
+def _rec_center(name: str):
+    def read(page_html: str, today: date) -> PageHours | None:
+        """broomfield.org/1452: "<name> Hours Monday–Thursday: ... *" and the "Upcoming Closures and Holiday Hours" list
+        ("<name>: 12/24: 8 a.m. - 2 p.m.; 12/25: CLOSED; ..."). A date that does not read as CLOSED or one time range makes the
+        whole page unreadable, never a guessed exception."""
+        text = _page_text(page_html)
+        m = re.search(rf"{name} Hours\s+(Monday.+?)\s+\*", text, re.S)
+        week = week_from_text(m.group(1)) if m else None
+        if week is None:
+            return None
+        page = PageHours(week, banner=_BANNER in text)
+        block = re.search(r"Upcoming Closures and Holiday Hours\s+(.+?)\s+Please note", text, re.S)
+        others = "|".join(re.escape(n) for n in _REC_NAMES)
+        own = re.search(rf"{re.escape(name)}:\s+(.+?)(?=\s+(?:{others}):|$)", block.group(1), re.S) if block else None
+        if own:
+            for mon, day, value in re.findall(r"(\d{1,2})/(\d{1,2}):\s*(.+?)(?=;|\s+\d{1,2}/\d{1,2}:|$)", own.group(1)):
+                when = _resolve_year(int(mon), int(day), today)
+                if value.strip().upper() == "CLOSED":
+                    page.exceptions.append((when, None, None))
+                    continue
+                window = _range(value)
+                if window is None:
+                    return None
+                page.exceptions.append((when, *window))
+        return page
+    return read
+
+
+BF = "broomfield_co"
+BROOMFIELD_PAGE_DELAY_S = 2.0
+# (town, slug) -> reader, for places kept as verification_method 'manual': these pages are read by slug, the method is not changed.
+PAGE_READERS = {
+    (BF, "broomfield-court-services"): _anchored(r"Court Business Hours\s+(Monday.+?\))"),
+    (BF, "broomfield-health-human-services"): _anchored(r"Building Hours:\s+(Monday.+?\))"),
+    (BF, "broomfield-police-department"): _anchored(r"\bHours:\s+(Monday.+?p\.m\.)\s+Weekends and Holidays: Lobby closed"),
+    (BF, "broomfield-workforce-center"): _anchored(r"\bHours\s+(Monday.+?p\.m\.\s+Closed from .+?p\.m\.)"),
+    (BF, "library"): _anchored(r"Library Contacts Hours\s+(Monday.+?Sunday\s+\S+\s+p\.m\.)"),
+    (BF, "broomfield-depot-museum"): _anchored(r"\bHours\s+Saturday hours\s+(\d.+?p\.m\.)", prefix="Saturday "),
+    (BF, "broomfield-recycling-center"): read_broomfield_recycling,
+    (BF, "broomfield-skate-park"): read_broomfield_skate_park,
+    (BF, "broomfield-community-center"): _rec_center("Broomfield Community Center"),
+    (BF, "paul-derda-recreation-center"): _rec_center("Paul Derda Recreation Center"),
+}
+REVERIFIERS = {GLASGOW_LIFE_METHOD: (_glasgow_life_reader, GLASGOW_LIFE_DELAY_S)}
+
+
+def _reader(town: str, slug: str, method: str | None):
+    if (town, slug) in PAGE_READERS:
+        return PAGE_READERS[(town, slug)], BROOMFIELD_PAGE_DELAY_S
+    return REVERIFIERS[method]
+
+
+def _week_line(week: Week | None) -> str:
     if week is None:
         return "none"
-    return ", ".join(f"{DAYS[d][:3].capitalize()} {'closed' if w is None else f'{w[0]}-{w[1]}'}" for d, w in sorted(week.items()))
+    return ", ".join(f"{DAYS[d][:3].capitalize()} {'+'.join(f'{o}-{c}' for o, c in ws) or 'closed'}" for d, ws in sorted(week.items()))
 
 
-def _db_week(rows: list[tuple]) -> dict[int, tuple[str, str] | None] | None:
-    """place_hours rows (day_of_week, opens, closes, valid_from) as one plain week, or None when they are not one (dated rows,
-    two windows on a day, a missing day): such a place cannot be compared and is reported, never overwritten."""
-    week: dict[int, tuple[str, str] | None] = {}
-    for d, o, c, valid_from in rows:
-        if valid_from is not None or d in week:
-            return None
-        week[d] = None if o is None else (_hhmm(o), _hhmm(c))
-    return week if len(week) == 7 else None
+def db_week_on(rows: list[tuple], day: date) -> Week:
+    """place_hours rows (day_of_week, opens, closes, valid_from, valid_to) in force on `day` as one week. A weekday with no row
+    in force is closed (a weekly schedule states the whole week, migration 038's convention); a null/null row is closed too."""
+    week: dict[int, list[tuple[str, str]]] = {d: [] for d in range(7)}
+    for d, o, c, vf, vt in rows:
+        if (vf is not None and vf > day) or (vt is not None and vt < day) or o is None:
+            continue
+        week[d].append((_hhmm(o), _hhmm(c)))
+    return {d: tuple(sorted(ws)) for d, ws in week.items()}
+
+
+def _exception_line(e: tuple) -> str:
+    return f"{e[0].isoformat()} {'closed' if e[1] is None else f'{_hhmm(e[1])}-{_hhmm(e[2])}'}"
 
 
 def run_reverify(conn, apply: bool, today: date, make_fetcher=None, sleep=None, reconcile_fn=None, send=None) -> int:
+    """Places with a page reader: by verification_method (REVERIFIERS) or by town and slug (PAGE_READERS). Same week -> verified_date
+    = today. A different week, an announced change that place_hours does not hold, an exception on the page that differs from the
+    one on file, or a page that cannot be read -> one alert per place, nothing written for it. An exception on the page for a date
+    with no row on file is inserted (only from a reader that gives exceptions: broomfield.org/1452)."""
     import time
     from scrapers.alert_state import reconcile
     from scrapers.alerts import send_alert
@@ -413,22 +589,31 @@ def run_reverify(conn, apply: bool, today: date, make_fetcher=None, sleep=None, 
     send = send or send_alert
     cur = conn.cursor()
     cur.execute("SELECT id, town_id, slug, verification_method, source_url FROM places WHERE verification_method = ANY(%s) "
-                "ORDER BY town_id, slug", (list(REVERIFIERS),))
+                "OR town_id || '|' || slug = ANY(%s) ORDER BY town_id, slug",
+                (list(REVERIFIERS), [f"{t}|{s}" for t, s in PAGE_READERS]))
     places = cur.fetchall()
+    ids = [p[0] for p in places]
     # time_unknown rows (migration 079) would read as closed days in the week compared with the page: left out.
-    cur.execute("SELECT place_id, day_of_week, opens, closes, valid_from FROM place_hours WHERE place_id = ANY(%s) "
-                "AND NOT time_unknown ORDER BY place_id, day_of_week, opens", ([p[0] for p in places],))
+    cur.execute("SELECT place_id, day_of_week, opens, closes, valid_from, valid_to FROM place_hours WHERE place_id = ANY(%s) "
+                "AND NOT time_unknown ORDER BY place_id, day_of_week, opens", (ids,))
     rows: dict[int, list[tuple]] = {}
-    for pid, d, o, c, vf in cur.fetchall():
-        rows.setdefault(pid, []).append((d, o, c, vf))
+    for pid, *r in cur.fetchall():
+        rows.setdefault(pid, []).append(tuple(r))
+    on_file: dict[tuple[int, date], tuple] = {}
+    if any((t, s) in PAGE_READERS for _, t, s, _, _ in places):
+        cur.execute("SELECT place_id, date, opens, closes FROM place_hours_exceptions WHERE place_id = ANY(%s) AND date >= %s",
+                    (ids, today))
+        for pid, d, o, c in cur.fetchall():
+            on_file[(pid, d)] = (d, o, c)
     conn.commit()  # no transaction held open while the pages are read (2026-11-25, IdleInTransactionSessionTimeout)
     fetchers: dict[str, PoliteFetcher] = {}
     confirmed: list[int] = []
+    inserts: list[tuple] = []
     active: dict[str, str] = {}
     for i, (pid, town, slug, method, url) in enumerate(places):
-        parse, delay = REVERIFIERS[method]
+        read, delay = _reader(town, slug, method)
         key = f"{REVERIFY_SCOPE}{town}|{slug}"
-        ours = _db_week(rows.get(pid, []))
+        ours = db_week_on(rows.get(pid, []), today)
         if not url:
             active[key] = f"{town}/{slug}: no source_url to re-read"
             print(f"[unreadable] {town}/{slug}: no source_url")
@@ -443,22 +628,44 @@ def run_reverify(conn, apply: bool, today: date, make_fetcher=None, sleep=None, 
         elif got.status != 200:
             reason = f"HTTP {got.status}"
         else:
-            page = parse(got.text)
-            reason = "no opening-hours table that reads as one week" if page is None else ""
+            page = read(got.text, today)
+            reason = "no opening hours that read as one week" if page is None else ""
         if page is None:
             active[key] = f"{town}/{slug}: page could not be read ({reason}); ours {_week_line(ours)} -- {url}"
             print(f"[unreadable] {town}/{slug}: {reason}")
-        elif ours != page:
-            active[key] = f"{town}/{slug}: hours differ -- ours {_week_line(ours)} / page {_week_line(page)} -- {url}"
-            print(f"[DIFFERS] {town}/{slug}:\n    ours {_week_line(ours)}\n    page {_week_line(page)}")
+            continue
+        problems = []
+        if ours != page.week:
+            problems.append(f"hours differ -- ours {_week_line(ours)} / page {_week_line(page.week)}")
+        for when, week in page.changes:
+            if when > today and db_week_on(rows.get(pid, []), when) != week:
+                problems.append(f"page announces new hours from {when.isoformat()} -- ours then "
+                                f"{_week_line(db_week_on(rows.get(pid, []), when))} / page {_week_line(week)}")
+        for e in page.exceptions:
+            if e[0] < today:
+                continue
+            have = on_file.get((pid, e[0]))
+            if have is None:
+                inserts.append((pid, *e, _HOLIDAY_REASONS.get((e[0].month, e[0].day), "Holiday hours"), url))
+                print(f"[{'new exception' if apply else 'dry-run: new exception'}] {town}/{slug}: {_exception_line(e)}")
+            elif (_hhmm(have[1]), _hhmm(have[2])) != (e[1], e[2]):
+                problems.append(f"exception {e[0].isoformat()} differs -- ours {_exception_line(have)} / page {_exception_line(e)}")
+        banner = " (holiday banner on the page)" if page.banner else ""
+        if problems:
+            active[key] = f"{town}/{slug}: " + "; ".join(problems) + f" -- {url}"
+            print(f"[DIFFERS] {town}/{slug}{banner}:\n    " + "\n    ".join(problems))
         else:
             confirmed.append(pid)
-            print(f"[{'confirmed' if apply else 'dry-run: same'}] {town}/{slug}")
-    print(f"\n{len(confirmed)} same, {len(active)} to report{'' if apply else ' (dry run: nothing written, no alert)'}")
+            print(f"[{'confirmed' if apply else 'dry-run: same'}] {town}/{slug}{banner}")
+    print(f"\n{len(confirmed)} same, {len(active)} to report, {len(inserts)} new exceptions"
+          f"{'' if apply else ' (dry run: nothing written, no alert)'}")
     if not apply:
         return 0
     if confirmed:
         cur.execute("UPDATE places SET verified_date = %s WHERE id = ANY(%s)", (today, confirmed))
+    for pid, d, o, c, why, url in inserts:
+        cur.execute("INSERT INTO place_hours_exceptions (place_id, date, opens, closes, reason, source_url, last_verified_at) "
+                    "VALUES (%s, %s, %s, %s, %s, %s, now())", (pid, d, o, c, why, url))
     if reconcile_fn(conn, REVERIFY_SCOPE, active, title="[facility hours] re-verification: owner's yes needed") is None and active:
         send("\n".join(active[k] for k in sorted(active)), title="[facility hours] re-verification: owner's yes needed")
     return 0
