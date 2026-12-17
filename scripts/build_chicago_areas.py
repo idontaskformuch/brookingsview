@@ -21,8 +21,8 @@ import math
 import re
 from pathlib import Path
 
-from shapely.geometry import mapping, shape
-from shapely.ops import transform
+# shapely is imported inside the functions that need it: it is a local tool dependency, not in the project .venv / CI, so the
+# name/slug helpers (and their pytest) load without it.
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / ".claude" / "evidence" / "chicago-c0"
@@ -67,11 +67,13 @@ def _round(obj):
 
 
 def _simplified(geom) -> dict:
+    from shapely.geometry import mapping
     m = mapping(geom.simplify(SIMPLIFY_DEG, preserve_topology=True))
     return {"type": m["type"], "coordinates": _round(m["coordinates"])}
 
 
 def areas() -> list[dict]:
+    from shapely.geometry import shape
     out = []
     for f in _features("community-areas.geojson"):
         p = f["properties"]
@@ -83,6 +85,8 @@ def areas() -> list[dict]:
 
 
 def zip_table(ars: list[dict]) -> dict[str, list[list]]:
+    from shapely.geometry import shape
+    from shapely.ops import transform
     tr = _proj()
     proj = [(a["slug"], transform(tr, a["geom"])) for a in ars]
     table: dict[str, list[list]] = {}
