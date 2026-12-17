@@ -1,10 +1,11 @@
 name: facility-hours
 # Opening hours read from the towns' own pages (owner order D 4, 2026-11-25), scrapers/facility_hours.py. Started by the cron
 # dispatcher on the Monday 11:00 UTC scrape tick, or by hand. Every Monday: Briggs Library from LibCal (dated days; terms and
-# breaks change often). First Monday of a month (day 1-7): the Brookings facility catalog (Crawl-delay 10, robots.txt first), then
-# the re-verification of hours already on file (every town: places whose verification_method has a page reader, e.g. Glasgow
-# Life venue pages, and the Broomfield pages in facility_hours.PAGE_READERS): same week -> verified_date updated; changed or
-# unreadable -> nothing written, one alert (alert_state). broomfield.org/1452's holiday list adds exception rows for new dates.
+# breaks change often), and the Broomfield pages in facility_hours.PAGE_READERS (`reverify-pages`, owner 2026-12-17: one fetch
+# per page per week). First Monday of a month (day 1-7): the Brookings facility catalog (Crawl-delay 10, robots.txt first), then
+# the re-verification of hours already on file by page method (`reverify`: Glasgow Life venue pages). Both re-verifications:
+# same week -> verified_date updated; changed or unreadable -> nothing written, one alert (alert_state, separate key prefixes).
+# broomfield.org/1452's holiday list adds exception rows for new dates.
 # Deterministic parsing only; neither source ever goes through a model (both name AI crawlers in robots.txt: llm_excluded).
 
 on:
@@ -36,6 +37,9 @@ jobs:
         if: ${{ !inputs.catalog }}
         run: |
           if [ "$(date -u +%d)" -le 7 ]; then python -m scrapers.facility_hours brookings-catalog --apply; else echo "not the first week: catalog skipped"; fi
+      - name: Re-verify Broomfield pages (weekly)
+        if: ${{ !cancelled() }}  # also when a Briggs step failed
+        run: python -m scrapers.facility_hours reverify-pages --apply
       - name: Re-verify hours on file (with the catalog)
         if: ${{ !cancelled() && inputs.catalog }}  # also when a catalog step failed
         run: python -m scrapers.facility_hours reverify --apply

@@ -6,7 +6,8 @@ and libcal.sdstate.edu name AI crawlers in robots.txt (llm_excluded), and nothin
     python -m scrapers.facility_hours brookings-catalog --apply     # write (the facility-hours workflow, first Monday of a month)
     python -m scrapers.facility_hours briggs [--apply]              # Briggs Library from LibCal (the workflow, every Monday)
     python -m scrapers.facility_hours broomfield-departments        # one read per page, report only, never writes
-    python -m scrapers.facility_hours reverify [--apply]            # re-read hours on file (all towns, see run_reverify)
+    python -m scrapers.facility_hours reverify [--apply]            # re-read hours on file by page method (Glasgow Life; monthly)
+    python -m scrapers.facility_hours reverify-pages [--apply]      # re-read the PAGE_READERS pages (Broomfield; weekly)
 
 Sources:
   * Brookings facility catalog (CivicPlus, https://www.cityofbrookings-sd.gov/Facilities): every detail page has
@@ -22,6 +23,9 @@ Sources:
     anchor each, lunch breaks, the recycling center's announced week from a date, the skate park's seasons) and /1452 (the
     Community Center and Paul Derda weeks, and its "Upcoming Closures and Holiday Hours" list, which fills place_hours_exceptions
     for dates with no row; a date that differs from the row on file is an alert). The rows stay verification_method 'manual'.
+    Read weekly by `reverify-pages` (owner 2026-12-17: one fetch per page per week; /1452 serves two places, its second read in a
+    run is PoliteFetcher's saved copy). Its alerts have their own key prefix (PAGES_SCOPE), so a weekly run never resolves the
+    monthly run's open alerts, nor the other way round.
 
 A catalog row only fills a place that has no hours of its own, or one this reader filled before (verification_method
 'facility_catalog'); a hand-verified row (city hall, library, Dakota Nature Park) is never overwritten, only reported when
@@ -361,6 +365,7 @@ GLASGOW_LIFE_METHOD = "glasgow_life_page"
 # scrapers/glasgow_life_events.REQUEST_DELAY_SECONDS: the same pace as the events reader, on top of PoliteFetcher's own gap.
 GLASGOW_LIFE_DELAY_S = 2.0
 REVERIFY_SCOPE = "hours-reverify|"
+PAGES_SCOPE = "hours-reverify-pages|"  # reverify-pages (weekly); not a prefix of REVERIFY_SCOPE's keys, nor they of its
 _GL_TABLE_RE = re.compile(r'<table class="table table--opening-hours">(.*?)</table>', re.S)
 _GL_ROW_RE = re.compile(r'<th scope="row">\s*([A-Za-z]+)\s*</th>\s*<td>(.*?)</td>', re.S)
 
@@ -575,8 +580,10 @@ def _exception_line(e: tuple) -> str:
     return f"{e[0].isoformat()} {'closed' if e[1] is None else f'{_hhmm(e[1])}-{_hhmm(e[2])}'}"
 
 
-def run_reverify(conn, apply: bool, today: date, make_fetcher=None, sleep=None, reconcile_fn=None, send=None) -> int:
-    """Places with a page reader: by verification_method (REVERIFIERS) or by town and slug (PAGE_READERS). Same week -> verified_date
+def run_reverify(conn, apply: bool, today: date, make_fetcher=None, sleep=None, reconcile_fn=None, send=None,
+                 pages: bool = False) -> int:
+    """pages=False (`reverify`, monthly): places whose verification_method has a reader (REVERIFIERS), PAGE_READERS places left out.
+    pages=True (`reverify-pages`, weekly): only the PAGE_READERS places (by town and slug), alerts under PAGES_SCOPE. Same week -> verified_date
     = today. A different week, an announced change that place_hours does not hold, an exception on the page that differs from the
     one on file, or a page that cannot be read -> one alert per place, nothing written for it. An exception on the page for a date
     with no row on file is inserted (only from a reader that gives exceptions: broomfield.org/1452)."""
@@ -588,9 +595,14 @@ def run_reverify(conn, apply: bool, today: date, make_fetcher=None, sleep=None, 
     reconcile_fn = reconcile_fn or reconcile
     send = send or send_alert
     cur = conn.cursor()
-    cur.execute("SELECT id, town_id, slug, verification_method, source_url FROM places WHERE verification_method = ANY(%s) "
-                "OR town_id || '|' || slug = ANY(%s) ORDER BY town_id, slug",
-                (list(REVERIFIERS), [f"{t}|{s}" for t, s in PAGE_READERS]))
+    scope = PAGES_SCOPE if pages else REVERIFY_SCOPE
+    page_keys = [f"{t}|{s}" for t, s in PAGE_READERS]
+    if pages:
+        cur.execute("SELECT id, town_id, slug, verification_method, source_url FROM places WHERE town_id || '|' || slug = ANY(%s) "
+                    "ORDER BY town_id, slug", (page_keys,))
+    else:
+        cur.execute("SELECT id, town_id, slug, verification_method, source_url FROM places WHERE verification_method = ANY(%s) "
+                    "AND NOT town_id || '|' || slug = ANY(%s) ORDER BY town_id, slug", (list(REVERIFIERS), page_keys))
     places = cur.fetchall()
     ids = [p[0] for p in places]
     # time_unknown rows (migration 079) would read as closed days in the week compared with the page: left out.
@@ -612,7 +624,7 @@ def run_reverify(conn, apply: bool, today: date, make_fetcher=None, sleep=None, 
     active: dict[str, str] = {}
     for i, (pid, town, slug, method, url) in enumerate(places):
         read, delay = _reader(town, slug, method)
-        key = f"{REVERIFY_SCOPE}{town}|{slug}"
+        key = f"{scope}{town}|{slug}"
         ours = db_week_on(rows.get(pid, []), today)
         if not url:
             active[key] = f"{town}/{slug}: no source_url to re-read"
@@ -666,7 +678,7 @@ def run_reverify(conn, apply: bool, today: date, make_fetcher=None, sleep=None, 
     for pid, d, o, c, why, url in inserts:
         cur.execute("INSERT INTO place_hours_exceptions (place_id, date, opens, closes, reason, source_url, last_verified_at) "
                     "VALUES (%s, %s, %s, %s, %s, %s, now())", (pid, d, o, c, why, url))
-    if reconcile_fn(conn, REVERIFY_SCOPE, active, title="[facility hours] re-verification: owner's yes needed") is None and active:
+    if reconcile_fn(conn, scope, active, title="[facility hours] re-verification: owner's yes needed") is None and active:
         send("\n".join(active[k] for k in sorted(active)), title="[facility hours] re-verification: owner's yes needed")
     return 0
 
@@ -675,15 +687,15 @@ def main(argv: list[str]) -> int:
     import argparse
     from db.db import get_conn  # reads --prod from sys.argv (the write guard); argv here is a copy that still holds it
     ap = argparse.ArgumentParser(prog="python -m scrapers.facility_hours")
-    ap.add_argument("job", choices=("brookings-catalog", "briggs", "broomfield-departments", "reverify"))
+    ap.add_argument("job", choices=("brookings-catalog", "briggs", "broomfield-departments", "reverify", "reverify-pages"))
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--all-pages", action="store_true", help="brookings-catalog: every list page via the POST search (owner 2026-11-25)")
     ap.add_argument("--only", nargs="+", metavar="SLUG", help="brookings-catalog: only these rows' own Details pages")
     args = ap.parse_args([a for a in argv if a != "--prod"])
     today = date.today()
-    if args.job == "reverify":
+    if args.job in ("reverify", "reverify-pages"):
         with get_conn() as conn:
-            return run_reverify(conn, args.apply, today)
+            return run_reverify(conn, args.apply, today, pages=args.job == "reverify-pages")
     town = "broomfield_co" if args.job == "broomfield-departments" else "brookings_sd"
     fetcher = PoliteFetcher("register", town)
     with get_conn() as conn:

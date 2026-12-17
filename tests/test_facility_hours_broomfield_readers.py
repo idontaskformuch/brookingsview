@@ -129,7 +129,7 @@ CC_EXCEPTIONS = [(date(2026, 12, 24), "08:00:00", "14:00:00"), (date(2026, 12, 2
 
 def _run(page_html, rows=CC_ROWS, exceptions=CC_EXCEPTIONS, slug="broomfield-community-center", url=CC_URL):
     from scrapers.polite_fetch import Fetched
-    log = {"sql": [], "reconciled": None}
+    log = {"sql": [], "reconciled": None, "scope": None}
 
     class Cur:
         last = ""
@@ -158,11 +158,13 @@ def _run(page_html, rows=CC_ROWS, exceptions=CC_EXCEPTIONS, slug="broomfield-com
             return Fetched(u, u, 200, page_html.encode())
 
     def reconcile(conn, scope, active, title, **k):
-        log["reconciled"] = active
+        log["reconciled"], log["scope"] = active, scope
         return {"new": list(active), "reminder": [], "resolved": []}
 
+    # The PAGE_READERS places are read by the weekly `reverify-pages` (owner 2026-12-17).
     assert fh.run_reverify(Conn(), True, TODAY, make_fetcher=lambda t: F(), sleep=lambda s: None, reconcile_fn=reconcile,
-                           send=lambda m, **k: None) == 0
+                           send=lambda m, **k: None, pages=True) == 0
+    assert log["scope"] == fh.PAGES_SCOPE
     return log
 
 
@@ -183,7 +185,7 @@ def test_reverify_1452_exception_that_differs_alerts_and_writes_nothing():
     changed = CC_EXCEPTIONS[:2] + [(date(2026, 12, 31), "07:00:00", "13:00:00")] + CC_EXCEPTIONS[3:]
     log = _run(_read("broomfield-1452-rec-hours.html"), exceptions=changed)
     assert log["sql"] == []
-    msg = log["reconciled"]["hours-reverify|broomfield_co|broomfield-community-center"]
+    msg = log["reconciled"]["hours-reverify-pages|broomfield_co|broomfield-community-center"]
     assert "exception 2026-12-31 differs" in msg and "07:00-13:00" in msg and "07:00-12:00" in msg
 
 
@@ -192,7 +194,7 @@ def test_reverify_recycling_change_not_on_file_alerts():
     log = _run(_read("broomfield-recycling-hours.html"), rows=rows, exceptions=[], slug="broomfield-recycling-center",
                url="https://www.broomfield.org/310/Recycling-Center")
     assert log["sql"] == []
-    assert "new hours from 2027-01-11" in log["reconciled"]["hours-reverify|broomfield_co|broomfield-recycling-center"]
+    assert "new hours from 2027-01-11" in log["reconciled"]["hours-reverify-pages|broomfield_co|broomfield-recycling-center"]
 
 
 def test_reverify_recycling_with_the_dated_rows_on_file_confirms():
@@ -203,3 +205,60 @@ def test_reverify_recycling_with_the_dated_rows_on_file_confirms():
                url="https://www.broomfield.org/310/Recycling-Center")
     assert log["sql"] == [("UPDATE", (TODAY, [148]))]
     assert log["reconciled"] == {}
+
+
+# --- weekly reverify-pages vs monthly reverify (owner 2026-12-17: one fetch per page per week) ------------------------------------
+
+def _selected(pages: bool) -> tuple[str, tuple]:
+    """The places SELECT run_reverify sends, with its parameters (no place found, so nothing is fetched)."""
+    seen = []
+
+    class Cur:
+        def execute(self, sql, params=None):
+            if "FROM places" in sql:
+                seen.append((sql, params))
+
+        def fetchall(self):
+            return []
+
+    class Conn:
+        def cursor(self):
+            return Cur()
+
+        def commit(self):
+            pass
+
+    fh.run_reverify(Conn(), False, TODAY, make_fetcher=lambda t: None, sleep=lambda s: None, reconcile_fn=lambda *a, **k: {},
+                    send=lambda m, **k: None, pages=pages)
+    assert len(seen) == 1
+    return seen[0]
+
+
+def test_reverify_pages_selects_only_the_page_reader_places():
+    sql, params = _selected(pages=True)
+    assert "verification_method" not in sql.split("WHERE", 1)[1]
+    assert params == ([f"{t}|{s}" for t, s in fh.PAGE_READERS],)
+    assert "broomfield_co|broomfield-recycling-center" in params[0]
+
+
+def test_monthly_reverify_leaves_the_page_reader_places_out():
+    sql, params = _selected(pages=False)
+    assert "AND NOT town_id || '|' || slug = ANY(%s)" in sql
+    assert params == (list(fh.REVERIFIERS), [f"{t}|{s}" for t, s in fh.PAGE_READERS])
+
+
+def test_weekly_and_monthly_alert_prefixes_never_match_each_others_keys():
+    # reconcile() resolves every open alert under its prefix that a run did not report: a shared prefix would let the weekly
+    # Broomfield run resolve the monthly Glasgow alerts.
+    assert not fh.PAGES_SCOPE.startswith(fh.REVERIFY_SCOPE) and not fh.REVERIFY_SCOPE.startswith(fh.PAGES_SCOPE)
+
+
+def test_workflow_runs_reverify_pages_every_monday_and_reverify_monthly():
+    yml = (Path(__file__).parents[1] / ".github" / "workflows" / "facility-hours.yml").read_text(encoding="utf-8")
+    steps = yml.split("      - name: ")
+    weekly = [st for st in steps if "facility_hours reverify-pages" in st]
+    assert len(weekly) == 1, "reverify-pages runs in exactly one step (one fetch per page per run)"
+    assert "date -u +%d" not in weekly[0] and "inputs.catalog" not in weekly[0]
+    monthly = [st for st in steps if "facility_hours reverify --apply" in st]
+    assert len(monthly) == 2 and all("inputs.catalog" in st for st in monthly)
+    assert any('[ "$(date -u +%d)" -le 7 ]' in st for st in monthly)
