@@ -15,8 +15,9 @@ import { forCountry } from '../lib/country-profile';
 const TURNSTILE_SITE_KEY = '0x4AAAAAAEhMDgrHEob53wfv';
 // Glasgow (owner 2026-10-23): until the Resend + Turnstile secrets exist on its Worker the form is hidden and the
 // email address is the contact route. The page asks /api/contact-status and reveals the form (and loads Turnstile)
-// by itself once both secrets are set. US towns keep the always-visible form.
-const formGated = siteConfig.country === 'gb';
+// by itself once both secrets are set. US towns keep the always-visible form, except a pre-launch site (noindexSite, Chicago C2,
+// 2026-12-17): its Worker gets the secrets and its hostname the Turnstile widget after the code, so it uses the same gate.
+const formGated = siteConfig.country === 'gb' || siteConfig.noindexSite === true;
 ---
 <BaseLayout title={`Contact — ${siteConfig.siteName}`} description={metaDescription('contact', siteConfig)}>
   <article class="prose">

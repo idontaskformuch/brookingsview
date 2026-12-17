@@ -102,8 +102,9 @@ def _deploying_workflows() -> list[Path]:
     return sorted(p for p in WF_DIR.glob("*.yml") if "wrangler_deploy_retry.sh" in p.read_text(encoding="utf-8"))
 
 
-def test_seventeen_deploying_workflows():
-    assert len(_deploying_workflows()) == 17  # a new one must get the ping step too (and this number)
+def test_eighteen_deploying_workflows():
+    # 18 since Chicago C2 (chicago-deploy.yml, 2026-12-17). A new one must get the ping step too (and this number).
+    assert len(_deploying_workflows()) == 18
 
 
 @pytest.mark.parametrize("wf", _deploying_workflows(), ids=lambda p: p.name)

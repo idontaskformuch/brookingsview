@@ -44,6 +44,7 @@ SITES = {
     "moreno_valley": "https://morenovalleyview.com",
     "broomfield": "https://broomfieldview.com",
     "glasgow": "https://glasgowloop.co.uk",
+    "chicago": "https://thechicagoview.com",
 }
 
 _STRIP = [re.compile(p, re.I | re.S) for p in (r"<script\b.*?</script>", r"<style\b.*?</style>", r"<!--.*?-->", r"<meta name=\"build-sha\"[^>]*>", r"<meta name=\"data-built-at\"[^>]*>")]

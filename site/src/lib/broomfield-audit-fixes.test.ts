@@ -35,3 +35,9 @@ describe('Broomfield audit fixes', () => {
     for (const c of ALL_CONFIGS) expect(c.contentTrackRetired, c.townId).toBe(true);
   });
 });
+
+describe('contact form gate on a pre-launch site (Chicago C2, owner 17 Dec)', () => {
+  it('the form waits for /api/contact-status on gb and noindexSite towns; launched US towns keep it visible', () => {
+    expect(read('../pages/contact.astro')).toContain("const formGated = siteConfig.country === 'gb' || siteConfig.noindexSite === true;");
+  });
+});

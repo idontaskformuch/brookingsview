@@ -1053,8 +1053,11 @@ const CITIES: Record<string, SiteConfig> = {
     meetingsHaveTime: true,
     meetingDecisionsTracked: false,
     description: 'Meetings, events and local happenings in Chicago, Illinois, by neighborhood.',
-    // Contact address not decided yet (owner, before C3); the site is noindex and has no contact form secrets.
+    // Contact (owner 17 Dec): the Resend contact form as on the US sites, sending as contact@thechicagoview.com
+    // (server/_shared.ts TOWN_SEND_DOMAIN); the form shows once the chicago Worker has its secrets (/api/contact-status).
+    // OPEN (owner): this address receives nothing while the apex keeps its null MX (zones.json mail "none").
     removalEmail: 'hello@thechicagoview.com',
+    content: { contactCoverage: "Chicago's 77 community areas, with the city's own sources being added one by one" },
   },
 };
 

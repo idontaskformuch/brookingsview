@@ -101,7 +101,12 @@
         "SE"
       ],
       "mail": "none",
-      "www": "redirect"
+      "www": "redirect",
+      "resend": {
+        "region": "eu-west-1",
+        "dkim": null
+      },
+      "_resend_note": "Contact form (owner 17 Dec): sends as contact@thechicagoview.com through Resend, like the three US sites (same region, eu-west-1). Records at resend._domainkey and send.; the apex null MX stays (Resend needs no apex MX). dkim: paste the p=... value Resend shows for the domain."
     },
     {
       "name": "earlywatt.com",

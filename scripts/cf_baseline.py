@@ -143,6 +143,24 @@ def country_subs(base: dict, zone: dict) -> dict:
             "EXACT_PATHS": q(base["country_challenge_exact_paths"] + zone.get("extra_exempt_paths", []))}
 
 
+def resend_records(zone: dict) -> list[dict]:
+    """The contact form's sending domain (Resend, the pattern of the three US zones: DKIM at resend._domainkey.<apex>, bounce MX + SPF
+    at send.<apex>; Chicago C2, owner 17 Dec). zones.json "resend": {"region": ..., "dkim": <the p=... value Resend shows> | null}.
+    The apex MX/SPF are untouched: Resend needs no apex MX, so a null-MX zone keeps it. dkim null = the record is shown but blocked
+    (_blocked) until the value from the Resend dashboard is in zones.json; it is per domain and never guessed."""
+    rs = zone.get("resend")
+    if not rs:
+        return []
+    name, sub = zone["name"], f"send.{zone['name']}"
+    dkim = rs.get("dkim")
+    return [
+        {"type": "MX", "name": sub, "content": f"feedback-smtp.{rs['region']}.amazonses.com", "priority": 10, "proxied": False, "ttl": 1},
+        {"type": "TXT", "name": sub, "content": "v=spf1 include:amazonses.com ~all", "proxied": False, "ttl": 1},
+        {"type": "TXT", "name": f"resend._domainkey.{name}", "content": dkim or "<DKIM value from the Resend dashboard>", "proxied": False,
+         "ttl": 1, **({} if dkim else {"_blocked": "zones.json resend.dkim not set: add the domain in Resend, copy its DKIM value there"})},
+    ]
+
+
 def desired_state(base: dict, zone: dict, all_zones: list[dict]) -> dict:
     role, name = zone["role"], zone["name"]
     s = base["settings"]
@@ -177,6 +195,7 @@ def desired_state(base: dict, zone: dict, all_zones: list[dict]) -> dict:
         primary = next(z for z in all_zones if z["name"] == zone["alias_of"])
         add("vm-alias-redirect", PRIMARY=primary["name"])
         dns += [{"type": "A", "name": n, "content": ip, "proxied": True} for n in (name, f"www.{name}")]
+    dns += resend_records(zone)
     mail = None if zone.get("mail", "untouched") == "untouched" else dict(base["mail"][zone["mail"]], kind=zone["mail"])
     return {"settings": settings, "dnssec": base["dnssec"], "dns": dns, "mail": mail,
             "rules": rules if role in ("primary", "alias") else None,
@@ -193,6 +212,11 @@ class Change:
     op: dict = field(default_factory=dict)   # what apply sends
     blocked: str | None = None               # shown, never applied
     note: str | None = None
+
+
+def _unquote(s: str | None) -> str:
+    s = (s or "").strip()
+    return s[1:-1] if len(s) >= 2 and s[0] == s[-1] == '"' else s
 
 
 def _norm_expr(e: str | None) -> str:
@@ -280,14 +304,17 @@ def diff_zone(zone: dict, state: dict, want: dict, secrets: dict | None = None) 
         ch.append(Change("dnssec", "status", state["dnssec"], "active", op={"dnssec": "active"}))
     dns = state["dns"]
     for d in want["dns"]:
+        d = dict(d)
+        pre_blocked = d.pop("_blocked", None)
         same = [r for r in dns if r["name"] == d["name"]]
-        hit = [r for r in same if r["type"] == d["type"] and r["content"] == d["content"]]
+        # TXT content comes back quoted from records made in the dashboard ("v=spf1 ..."), unquoted from the API (Resend, 17 Dec)
+        hit = [r for r in same if r["type"] == d["type"] and _unquote(r["content"]) == _unquote(d["content"])]
         if hit:
-            if hit[0].get("proxied") != d["proxied"]:
+            if bool(hit[0].get("proxied")) != bool(d["proxied"]):
                 ch.append(Change("dns", f"{d['type']} {d['name']}", hit[0], d, op={"dns_update": hit[0]["id"], "record": d}))
             continue
         clash = [r for r in same if r["type"] in ("A", "AAAA", "CNAME")]
-        note, blocked = None, None
+        note, blocked = None, pre_blocked
         if any((r.get("meta") or {}).get("read_only") for r in clash):
             # 13 Dec, glasgowloop.uk: POST answered 81062 "A DNS record managed by Workers already exists on that host".
             blocked = "a Workers custom domain owns this name: detach it first (dashboard), then re-run"

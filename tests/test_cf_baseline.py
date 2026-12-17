@@ -180,3 +180,32 @@ def test_two_applies_the_same_day_keep_both_backups():
     a = backup_path("glasgowloop.uk", datetime(2026, 12, 13, 20, 31, 5))
     b = backup_path("glasgowloop.uk", datetime(2026, 12, 13, 21, 44, 0))
     assert a != b and a.name.startswith("2026-12-13_203105_")
+
+
+def test_chicago_resend_records_dkim_blocked_until_set():
+    """Chicago C2 (owner 17 Dec): the contact form sends through Resend like the US sites. Records: MX + SPF at send., DKIM at
+    resend._domainkey (blocked until its value from the Resend dashboard is in zones.json). The apex null MX stays."""
+    ch = {c.key: c for c in run("thechicagoview.com")}
+    mx = ch["MX send.thechicagoview.com"]
+    assert mx.op["dns_create"]["content"] == "feedback-smtp.eu-west-1.amazonses.com" and mx.op["dns_create"]["priority"] == 10
+    assert not mx.blocked
+    assert ch["TXT send.thechicagoview.com"].op["dns_create"]["content"] == "v=spf1 include:amazonses.com ~all"
+    dk = ch["TXT resend._domainkey.thechicagoview.com"]
+    assert dk.blocked and "_blocked" not in dk.op["dns_create"]
+    # the apex keeps the null MX (the fixture is the 13 Dec snapshot from before the apply that created it)
+    assert [k for k in ch if k.startswith("MX thechicagoview.com")] == ["MX thechicagoview.com (null MX)"]
+    done = run("thechicagoview.com", resend={"region": "eu-west-1", "dkim": "p=REALVALUE"})
+    assert not next(c for c in done if c.key == "TXT resend._domainkey.thechicagoview.com").blocked
+
+
+def test_resend_records_match_quoted_txt_as_on_the_us_zones():
+    """brookingsview.com's live Resend TXT records come back quoted (dashboard-made); the same value unquoted is no change."""
+    z = zone("brookingsview.com", resend={"region": "eu-west-1", "dkim": "p=ABC"})
+    st = copy.deepcopy(state("brookingsview.com"))
+    st["dns"] += [
+        {"id": "a", "type": "MX", "name": "send.brookingsview.com", "content": "feedback-smtp.eu-west-1.amazonses.com", "priority": 10, "proxied": False},
+        {"id": "b", "type": "TXT", "name": "send.brookingsview.com", "content": '"v=spf1 include:amazonses.com ~all"', "proxied": False},
+        {"id": "c", "type": "TXT", "name": "resend._domainkey.brookingsview.com", "content": '"p=ABC"', "proxied": False},
+    ]
+    left = [c.key for c in diff_zone(z, st, desired_state(BASE, z, ZONES)) if "send." in c.key or "resend." in c.key]
+    assert left == []
