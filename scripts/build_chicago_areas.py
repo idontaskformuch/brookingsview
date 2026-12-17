@@ -1,0 +1,138 @@
+"""Chicago (A9 C1): the 77 community areas and the ZIP -> area table, built from the City of Chicago Data Portal files saved in C0.
+
+  python -m scripts.build_chicago_areas                # writes the two data files below
+  python -m scripts.build_chicago_areas --compare      # prints the 1 % / 5 % ZIP coverage comparison only
+
+Inputs (fetched 17 Dec 2026 through PoliteFetcher, evidence in the notes repo .claude/evidence/chicago-c0/):
+  community-areas.geojson  "Boundaries - Community Areas" igwz-8jzy, City of Chicago (77 features, field `community`, `area_numbe`)
+  zip-codes.geojson        "Boundaries - ZIP Codes" unjd-c2ca, City of Chicago (59 features, field `zip`)
+Outputs:
+  site/src/data/area-boundaries/chicago_il.json  FeatureCollection, one feature per area {slug, name, number}, simplified
+  site/src/data/area-zips/chicago_il.json         {zip: [[slug, share], ...]} every area covering >= MIN_SHARE_STORED of the ZIP
+
+Nothing is fetched here; the files are re-made only from the saved copies. Shares are computed in a local equirectangular
+projection at the city's latitude (an area ratio inside one ZIP, so the projection's scale cancels out).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import re
+from pathlib import Path
+
+from shapely.geometry import mapping, shape
+from shapely.ops import transform
+
+ROOT = Path(__file__).resolve().parents[1]
+EVIDENCE = ROOT / ".claude" / "evidence" / "chicago-c0"
+OUT_BOUNDARIES = ROOT / "site" / "src" / "data" / "area-boundaries" / "chicago_il.json"
+OUT_ZIPS = ROOT / "site" / "src" / "data" / "area-zips" / "chicago_il.json"
+
+# Douglas-Peucker tolerance in degrees (~5 m). Boundaries follow street centre lines; a venue's own coordinates sit on its parcel,
+# further from the line than this, so tagging is unchanged in practice and the file is small enough for "Use my location".
+SIMPLIFY_DEG = 0.00005
+ROUND = 5  # ~1 m
+MIN_SHARE_STORED = 0.01  # the table keeps every area from 1 %; the lookup's own threshold (owner decision) filters on top
+
+# Display names: the portal spells them in capitals. Title case, with these exceptions (the portal's own field cannot carry them).
+NAME_EXCEPTIONS = {"OHARE": "O'Hare", "MCKINLEY PARK": "McKinley Park"}
+
+
+def display_name(raw: str) -> str:
+    raw = raw.strip().upper()
+    return NAME_EXCEPTIONS.get(raw) or " ".join(w.capitalize() for w in raw.split())
+
+
+def slugify(name: str) -> str:
+    """C-5: lowercase, apostrophe dropped, spaces -> '-'."""
+    return re.sub(r"[^a-z0-9]+", "-", name.lower().replace("'", "")).strip("-")
+
+
+def _features(name: str) -> list[dict]:
+    return json.loads((EVIDENCE / name).read_text(encoding="utf-8"))["features"]
+
+
+def _proj():
+    kx, ky = 111_320 * math.cos(math.radians(41.84)), 110_540
+    return lambda x, y, z=None: (x * kx, y * ky)
+
+
+def _round(obj):
+    if isinstance(obj, (list, tuple)):
+        if obj and isinstance(obj[0], (int, float)):
+            return [round(obj[0], ROUND), round(obj[1], ROUND)]
+        return [_round(o) for o in obj]
+    return obj
+
+
+def _simplified(geom) -> dict:
+    m = mapping(geom.simplify(SIMPLIFY_DEG, preserve_topology=True))
+    return {"type": m["type"], "coordinates": _round(m["coordinates"])}
+
+
+def areas() -> list[dict]:
+    out = []
+    for f in _features("community-areas.geojson"):
+        p = f["properties"]
+        name = display_name(p["community"])
+        out.append({"slug": slugify(name), "name": name, "number": int(float(p["area_numbe"])),
+                    "geom": shape(f["geometry"]).buffer(0)})
+    out.sort(key=lambda a: a["number"])
+    return out
+
+
+def zip_table(ars: list[dict]) -> dict[str, list[list]]:
+    tr = _proj()
+    proj = [(a["slug"], transform(tr, a["geom"])) for a in ars]
+    table: dict[str, list[list]] = {}
+    for f in _features("zip-codes.geojson"):
+        z = str(f["properties"]["zip"]).strip()
+        g = transform(tr, shape(f["geometry"]).buffer(0))
+        hits = [[slug, round(g.intersection(a).area / g.area, 3)] for slug, a in proj if g.intersects(a)]
+        hits = sorted((h for h in hits if h[1] >= MIN_SHARE_STORED), key=lambda h: (-h[1], h[0]))
+        if z in table:
+            raise SystemExit(f"ZIP {z} twice in the portal file")
+        table[z] = hits
+    return dict(sorted(table.items()))
+
+
+def compare(table: dict[str, list[list]]) -> str:
+    lines = []
+    for t in (0.01, 0.05):
+        dist: dict[int, int] = {}
+        for hits in table.values():
+            n = sum(1 for _, s in hits if s >= t)
+            dist[n] = dist.get(n, 0) + 1
+        multi = sum(v for k, v in dist.items() if k >= 2)
+        lines.append(f"threshold {t:.0%}: areas per ZIP {dict(sorted(dist.items()))}; single answer {dist.get(1, 0)}, "
+                     f"pick-list {multi}, max {max(dist)}")
+    return "\n".join(lines)
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--compare", action="store_true")
+    a = ap.parse_args(argv)
+    ars = areas()
+    table = zip_table(ars)
+    print(compare(table))
+    if a.compare:
+        return 0
+    fc = {"type": "FeatureCollection",
+          "source": "City of Chicago Data Portal, Boundaries - Community Areas (igwz-8jzy), saved 2026-12-17; simplified "
+                    f"{SIMPLIFY_DEG} deg (scripts/build_chicago_areas.py)",
+          "features": [{"type": "Feature", "properties": {"slug": x["slug"], "name": x["name"], "number": x["number"]},
+                        "geometry": _simplified(x["geom"])} for x in ars]}
+    zips = {"source": "City of Chicago Data Portal, Boundaries - ZIP Codes (unjd-c2ca) x Community Areas (igwz-8jzy), saved "
+                      "2026-12-17; share = part of the ZIP's area inside the community area (scripts/build_chicago_areas.py)",
+            "minShareStored": MIN_SHARE_STORED, "zips": table}
+    for path, obj in ((OUT_BOUNDARIES, fc), (OUT_ZIPS, zips)):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(obj, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+        print(f"wrote {path.relative_to(ROOT)} ({path.stat().st_size:,} bytes)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

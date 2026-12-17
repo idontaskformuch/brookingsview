@@ -1,0 +1,4 @@
+{
+  "_doc": "C-3 (owner 17 Dec 2026): informal neighborhood names per community-area slug, shown in the area's title and first line, e.g. \"West Town (Wicker Park, Ukrainian Village)\". No alias pages. Every entry needs `source`: where the alias -> area link is published. EMPTY until a source is verified: the portal's Neighborhoods layer (bbvz-uum9 / y6yq-dbs2) gave no data on 17 Dec (empty export, then 503). Test: site/src/lib/chicago-areas.test.ts.",
+  "aliases": {}
+}

@@ -1,0 +1,61 @@
+---
+/** Chicago neighborhood lookup + the A-Z list of the 77 community areas (A7c / A9 C1; C-8 + owner amendment 17 Dec).
+ *  Resident question: "Which neighborhood am I in, and what is happening there?"
+ *  The A-Z list is ALWAYS in the HTML, so with no JavaScript, an unknown ZIP or a denied location the visitor still picks.
+ *  The form and the location button stay hidden until lib/client/area-lookup-us.ts shows them (areas.lookup 'us-chicago' only).
+ *  current: the hub this sits on -- its row comes first and does not link to itself. */
+import type { AreasConfig } from '../../lib/site-config';
+import { areasAZ } from '../../lib/areas';
+
+interface Props { areas: AreasConfig; current?: string }
+const { areas, current } = Astro.props;
+const az = areasAZ(areas);
+const list = current ? [...az.filter((a) => a.slug === current), ...az.filter((a) => a.slug !== current)] : az;
+const withForm = areas.lookup === 'us-chicago';
+---
+<div class="nl" data-neighborhood-lookup data-current={current}>
+  {withForm && (
+    <form class="nl-form" data-nl-form hidden>
+      <label for="nl-zip">Your ZIP code</label>
+      <input id="nl-zip" autocomplete="postal-code" inputmode="numeric" maxlength="10" spellcheck="false" />
+      <button type="submit">Find my neighborhood</button>
+      <button type="button" class="nl-locate" data-nl-locate hidden>Use my location</button>
+    </form>
+  )}
+  {withForm && <div class="nl-result" data-nl-result aria-live="polite"></div>}
+  <ul class="nl-list" data-nl-list>
+    {list.map((a) => (
+      <li class="nl-row" data-nl-row data-slug={a.slug} data-name={a.name}>
+        {a.slug === current ? <span class="nl-name">{a.name}</span> : <a class="nl-name" href={`/area/${a.slug}/`}>{a.name}</a>}
+      </li>
+    ))}
+  </ul>
+</div>
+
+{withForm && (
+  <script>
+    import { init } from '../../lib/client/area-lookup-us';
+    init();
+  </script>
+)}
+
+<style>
+.nl-form { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-2) var(--ui-3); margin: 0 0 var(--ui-3); font-family: var(--font-ui); }
+.nl-form[hidden], .nl-locate[hidden] { display: none; }
+.nl-form label { font-weight: 600; }
+.nl-form input { width: 7rem; padding: 0.45rem 0.6rem; border: 1px solid var(--rule); border-radius: 6px; font: inherit; }
+.nl-form button { padding: 0.45rem 0.9rem; border: 1px solid var(--accent); border-radius: 6px; background: transparent; color: var(--accent);
+  font: inherit; font-weight: 600; cursor: pointer; }
+.nl-result:empty { display: none; }
+.nl-result { margin: 0 0 var(--ui-3); }
+.nl-result :global(p) { margin: 0 0 var(--ui-2); }
+.nl-result :global(.nl-head) { font-weight: 700; }
+.nl-result :global(.nl-line) { color: var(--ink-soft); font-family: var(--font-ui); }
+.nl-result :global(.nl-pick) { margin: 0; padding-left: 1.2rem; }
+.nl-result :global(.nl-pick li) { padding: 0.35rem 0; }
+.nl-result :global(.nl-hub) { font-family: var(--font-ui); }
+.nl-list { list-style: none; margin: 0; padding: 0; columns: 2 14rem; column-gap: var(--ui-4); }
+.nl-row { break-inside: avoid; padding: 0.55rem 0; border-bottom: 1px solid var(--rule); }
+.nl-row.is-match { background: var(--navy-tint, transparent); }
+.nl-name { font-weight: 600; }
+</style>
