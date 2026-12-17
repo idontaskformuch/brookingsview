@@ -44,6 +44,19 @@ describe('chicago community areas', () => {
     }
   });
 
+  it('aliases from the city Neighborhoods layer (y6yq-dbs2, 17 Dec): real rows land on their area, landmarks do not', () => {
+    const on = (slug: string) => (chicagoAliases[slug] ?? []).map((a) => a.name);
+    expect(on('west-town')).toEqual(['Wicker Park', 'Ukrainian Village', 'East Village']); // pri_neigh rows, 100 % in West Town
+    expect(on('lake-view')).toContain('Wrigleyville');
+    expect(on('near-west-side')).toContain('Little Italy'); // layer row "Little Italy, UIC": the campus part dropped
+    expect(on('lincoln-park')).toContain('Old Town'); // layer row Old Town: 52.7 % Lincoln Park, 47.3 % Near North Side
+    expect(on('near-north-side')).toContain('Old Town');
+    const all = Object.values(chicagoAliases).flat().map((a) => a.name);
+    for (const place of ['Grant Park', 'Millenium Park', 'Museum Campus', 'Jackson Park', 'Magnificent Mile', 'United Center']) {
+      expect(all).not.toContain(place);
+    }
+  });
+
   it('title and first line carry the aliases (C-3 amendment), the bare name without', () => {
     expect(nameWithAliases('West Town', [{ name: 'Wicker Park', source: 's' }, { name: 'Ukrainian Village', source: 's' }]))
       .toBe('West Town (Wicker Park, Ukrainian Village)');

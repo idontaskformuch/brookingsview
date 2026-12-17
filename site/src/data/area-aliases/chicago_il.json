@@ -1,4 +1,136 @@
 {
-  "_doc": "C-3 (owner 17 Dec 2026): informal neighborhood names per community-area slug, shown in the area's title and first line, e.g. \"West Town (Wicker Park, Ukrainian Village)\". No alias pages. Every entry needs `source`: where the alias -> area link is published. EMPTY until a source is verified: the portal's Neighborhoods layer (bbvz-uum9 / y6yq-dbs2) gave no data on 17 Dec (empty export, then 503). Test: site/src/lib/chicago-areas.test.ts.",
-  "aliases": {}
+  "_doc": "C-3 (owner 17 Dec 2026): informal neighborhood names per community-area slug, shown in the area's title and first line, e.g. \"West Town (Wicker Park, Ukrainian Village)\". No alias pages. Every entry needs `source`: where the alias -> area link is published. Made by scripts/build_chicago_areas.py --aliases (rule, exclusions and renames there).",
+  "attribution": "Neighborhood names: City of Chicago Data Portal (data.cityofchicago.org), Boundaries - Neighborhoods, Office of Tourism; the city notes the boundaries are approximate and the names not official.",
+  "aliases": {
+    "armour-square": [
+      {
+        "name": "Chinatown",
+        "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon"
+      }
+    ],
+    "austin": [
+      {
+        "name": "Galewood",
+        "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon"
+      }
+    ],
+    "east-garfield-park": [
+      {
+        "name": "Garfield Park",
+        "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon"
+      }
+    ],
+    "edgewater": [
+      {
+        "name": "Andersonville",
+        "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon"
+      }
+    ],
+    "forest-glen": [
+      {
+        "name": "Sauganash",
+        "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon"
+      }
+    ],
+    "greater-grand-crossing": [
+      {
+        "name": "Grand Crossing",
+        "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon"
+      }
+    ],
+    "lake-view": [
+      {
+        "name": "Wrigleyville",
+        "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon"
+      },
+      {
+        "name": "Boystown",
+        "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon"
+      }
+    ],
+    "lincoln-park": [
+      {
+        "name": "Old Town",
+        "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon"
+      },
+      {
+        "name": "Sheffield & DePaul",
+        "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon"
+      }
+    ],
+    "logan-square": [
+      {
+        "name": "Bucktown",
+        "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon"
+      }
+    ],
+    "loop": [
+      {
+        "name": "Printers Row",
+        "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon"
+      }
+    ],
+    "near-north-side": [
+      {
+        "name": "River North",
+        "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon"
+      },
+      {
+        "name": "Old Town",
+        "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon"
+      },
+      {
+        "name": "Streeterville",
+        "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon"
+      },
+      {
+        "name": "Gold Coast",
+        "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon"
+      },
+      {
+        "name": "Rush & Division",
+        "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon"
+      }
+    ],
+    "near-west-side": [
+      {
+        "name": "Little Italy",
+        "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon"
+      },
+      {
+        "name": "West Loop",
+        "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon"
+      },
+      {
+        "name": "Greektown",
+        "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon"
+      }
+    ],
+    "south-lawndale": [
+      {
+        "name": "Little Village",
+        "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon"
+      }
+    ],
+    "west-garfield-park": [
+      {
+        "name": "Garfield Park",
+        "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon"
+      }
+    ],
+    "west-town": [
+      {
+        "name": "Wicker Park",
+        "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon"
+      },
+      {
+        "name": "Ukrainian Village",
+        "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon"
+      },
+      {
+        "name": "East Village",
+        "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon"
+      }
+    ]
+  }
 }

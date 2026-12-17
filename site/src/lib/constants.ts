@@ -362,7 +362,7 @@ export const WHATS_ON_ENDED_AFTER_MS = 3 * 3_600_000;
 // ---- lib/client/area-lookup-us.ts (Chicago A9 C1) ----
 /** A ZIP lists every community area holding at least this share of its area (owner 17 Dec: a ZIP spanning several areas gives a
  *  pick-list, never one guess). 1 %: 7 of 59 ZIPs give one answer, 52 a pick-list (max 8); 5 %: 13 and 46 (max 6).
- *  PENDING the owner's choice between 0.01 and 0.05 (plan "C1"). The table itself keeps every area from 1 %. */
+ *  Owner chose 1 % on 17 Dec 2026. The table itself keeps every area from 1 %. */
 export const CHICAGO_ZIP_MIN_SHARE = 0.01;
 
 // ---- lib/status-tokens.mjs (defined there: plain Node loads it) ----

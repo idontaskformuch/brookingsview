@@ -2,10 +2,16 @@
 
   python -m scripts.build_chicago_areas                # writes the two data files below
   python -m scripts.build_chicago_areas --compare      # prints the 1 % / 5 % ZIP coverage comparison only
+  python -m scripts.build_chicago_areas --check-names  # the 77 display names against the city's mixed-case list, nothing written
+  python -m scripts.build_chicago_areas --aliases      # writes the alias file (C-3) from the city's Neighborhoods layer
 
 Inputs (fetched 17 Dec 2026 through PoliteFetcher, evidence in the notes repo .claude/evidence/chicago-c0/):
   community-areas.geojson  "Boundaries - Community Areas" igwz-8jzy, City of Chicago (77 features, field `community`, `area_numbe`)
   zip-codes.geojson        "Boundaries - ZIP Codes" unjd-c2ca, City of Chicago (59 features, field `zip`)
+  community-area-names-ccvi-xhc6-88s9.json  "Chicago COVID-19 Community Vulnerability Index (CCVI)" xhc6-88s9, City of Chicago:
+                           the 77 names in mixed case by area number (read 17 Dec 2026; two carry a footnote '*', stripped)
+  neighborhoods-y6yq-dbs2.geojson  "Boundaries - Neighborhoods" (bbvz-uum9, data y6yq-dbs2), City of Chicago, Office of Tourism,
+                           98 features, `pri_neigh`, geometry simplified 0.0001 deg by the portal (read 17 Dec 2026)
 Outputs:
   site/src/data/area-boundaries/chicago_il.json  FeatureCollection, one feature per area {slug, name, number}, simplified
   site/src/data/area-zips/chicago_il.json         {zip: [[slug, share], ...]} every area covering >= MIN_SHARE_STORED of the ZIP
@@ -28,6 +34,7 @@ ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / ".claude" / "evidence" / "chicago-c0"
 OUT_BOUNDARIES = ROOT / "site" / "src" / "data" / "area-boundaries" / "chicago_il.json"
 OUT_ZIPS = ROOT / "site" / "src" / "data" / "area-zips" / "chicago_il.json"
+OUT_ALIASES = ROOT / "site" / "src" / "data" / "area-aliases" / "chicago_il.json"
 
 # Douglas-Peucker tolerance in degrees (~5 m). Boundaries follow street centre lines; a venue's own coordinates sit on its parcel,
 # further from the line than this, so tagging is unchanged in practice and the file is small enough for "Use my location".
@@ -36,6 +43,7 @@ ROUND = 5  # ~1 m
 MIN_SHARE_STORED = 0.01  # the table keeps every area from 1 %; the lookup's own threshold (owner decision) filters on top
 
 # Display names: the portal spells them in capitals. Title case, with these exceptions (the portal's own field cannot carry them).
+# Checked 17 Dec 2026 against the city's mixed-case list (CCVI, xhc6-88s9): 77 of 77 equal (--check-names); owner confirmed both.
 NAME_EXCEPTIONS = {"OHARE": "O'Hare", "MCKINLEY PARK": "McKinley Park"}
 
 
@@ -114,11 +122,68 @@ def compare(table: dict[str, list[list]]) -> str:
     return "\n".join(lines)
 
 
+# C-3 aliases (owner 17 Dec 2026): a Neighborhoods-layer name that is not itself a community area becomes an alias of every area
+# holding at least ALIAS_MIN_SHARE of its polygon. Parks, landmarks, a venue and a campus are places, not what a resident calls
+# where they live: left out (listed for the owner). Two names in the layer join two places with a comma: only the neighborhood kept.
+ALIAS_MIN_SHARE = 0.25
+ALIAS_EXCLUDED = {"Grant Park", "Millenium Park", "Museum Campus", "Jackson Park", "Magnificent Mile", "United Center"}
+ALIAS_RENAMED = {"Little Italy, UIC": "Little Italy", "Sauganash,Forest Glen": "Sauganash"}
+ALIAS_SOURCE = ("City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, "
+                "pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon")
+
+
+def check_names(ars: list[dict]) -> list[str]:
+    """Every display name against the city's own mixed-case list; returns the differences (empty = all 77 equal)."""
+    rows = json.loads((EVIDENCE / "community-area-names-ccvi-xhc6-88s9.json").read_text(encoding="utf-8"))
+    city = {int(r["community_area_or_zip"]): r["community_area_name"].rstrip("*").strip() for r in rows}
+    diffs = [f"{a['number']}: ours {a['name']!r}, city {city.get(a['number'])!r}" for a in ars if city.get(a["number"]) != a["name"]]
+    if len(city) != 77:
+        diffs.append(f"city list has {len(city)} areas, not 77")
+    return diffs
+
+
+def alias_table(ars: list[dict]) -> dict[str, list[dict]]:
+    from shapely.geometry import shape
+    from shapely.ops import transform
+    tr = _proj()
+    proj = [(a["slug"], transform(tr, a["geom"])) for a in ars]
+    area_names = {a["name"].lower() for a in ars}
+    found: dict[str, list[tuple[float, str]]] = {}
+    for f in _features("neighborhoods-y6yq-dbs2.geojson"):
+        raw = f["properties"]["pri_neigh"].strip()
+        if raw.lower() in area_names or raw in ALIAS_EXCLUDED:
+            continue
+        name = ALIAS_RENAMED.get(raw, raw)
+        g = transform(tr, shape(f["geometry"]).buffer(0))
+        for slug, a in proj:
+            if g.intersects(a) and g.intersection(a).area / g.area >= ALIAS_MIN_SHARE:
+                found.setdefault(slug, []).append((g.area, name))
+    # largest neighborhood first: the name most residents of the area use
+    return {slug: [{"name": n, "source": ALIAS_SOURCE} for _, n in sorted(v, key=lambda t: (-t[0], t[1]))]
+            for slug, v in sorted(found.items())}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--compare", action="store_true")
+    ap.add_argument("--check-names", action="store_true")
+    ap.add_argument("--aliases", action="store_true")
     a = ap.parse_args(argv)
     ars = areas()
+    diffs = check_names(ars)
+    print("names vs city list (CCVI xhc6-88s9):", "77 of 77 equal" if not diffs else "\n  " + "\n  ".join(diffs))
+    if a.check_names:
+        return 1 if diffs else 0
+    if a.aliases:
+        doc = json.loads(OUT_ALIASES.read_text(encoding="utf-8"))["_doc"].split(" EMPTY until")[0]
+        out = {"_doc": doc + " Made by scripts/build_chicago_areas.py --aliases (rule, exclusions and renames there).",
+               "attribution": "Neighborhood names: City of Chicago Data Portal (data.cityofchicago.org), Boundaries - Neighborhoods, "
+                              "Office of Tourism; the city notes the boundaries are approximate and the names not official.",
+               "aliases": alias_table(ars)}
+        OUT_ALIASES.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+        n = sum(len(v) for v in out["aliases"].values())
+        print(f"wrote {OUT_ALIASES.relative_to(ROOT)}: {n} aliases on {len(out['aliases'])} areas")
+        return 0
     table = zip_table(ars)
     print(compare(table))
     if a.compare:
