@@ -31,6 +31,7 @@ _STATE_BBOX = {
     "SD": {"lat": (42.4, 45.95), "lon": (-104.1, -96.35)},
     "CA": {"lat": (32.4, 42.1), "lon": (-124.5, -114.0)},
     "CO": {"lat": (36.9, 41.05), "lon": (-109.15, -101.95)},
+    "IL": {"lat": (36.9, 42.55), "lon": (-91.55, -87.0)},
     # Non-US towns have a nation instead of a state (config/country_profile.py).
     "scotland": {"lat": (54.6, 60.9), "lon": (-8.7, -0.7)},
 }

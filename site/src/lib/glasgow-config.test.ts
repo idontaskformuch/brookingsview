@@ -7,6 +7,7 @@ import { assertAccentContrast } from './accent-contrast';
 import { validatePlaceConfig, placeLabel, countryProfile } from './country-profile';
 import { aboutSourcesFor } from './about-sources';
 import { findSpellingViolations } from './spelling-gate';
+import { TOWN_REGISTRY } from './town-registry.mjs';
 
 const glasgow = ALL_CONFIGS.find((c) => c.townId === 'glasgow')!;
 const read = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf-8');
@@ -88,7 +89,12 @@ describe('Glasgow skeleton config', () => {
     expect(cfg).toContain("glasgow: 'https://glasgowloop.co.uk'");
     expect(cfg).toContain(`glasgow: { accent: '${glasgow.brand!.accent}', accentInk: '${glasgow.brand!.accentInk}', accentDark: '${glasgow.brand!.accentDark}', accentInkDark: '${glasgow.brand!.accentInkDark}' }`);
     expect(cfg).toContain("glasgow: 'Europe/London'");
-    expect(cfg).toContain('NOINDEX_SITE_TOWNS = new Set([])');
+    // Glasgow launched (not in the set); the set mirrors town-registry.mjs noindexSite (Chicago C2: chicago_il until C4).
+    const m = cfg.match(/NOINDEX_SITE_TOWNS = new Set\((\[[^\]]*\])\)/);
+    expect(m).not.toBeNull();
+    const set = (Function(`return ${m![1]}`)() as string[]).sort();
+    expect(set).not.toContain('glasgow');
+    expect(set).toEqual(Object.values(TOWN_REGISTRY).filter((t) => t.noindexSite).map((t) => t.townId).sort());
   });
 
   it('gb legal/about components are British-spelled', () => {

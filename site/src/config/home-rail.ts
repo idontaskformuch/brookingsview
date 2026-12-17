@@ -37,6 +37,8 @@ export const HOME_RAIL_BY_TOWN: Record<string, RailConfig> = {
   // Owner 4 dec (1), point 3: the Workplace Watch hiring-mover module (Adzuna postings) is removed.
   broomfield_co: { modules: [...SPEC_ORDER, 'traffic'], reserve: ['meetings_more'], adSlot: { afterModule: 2 } },
   glasgow: { modules: [...SPEC_ORDER, 'traffic'], reserve: ['meetings_more'], adSlot: { afterModule: 2 } },
+  // Chicago C2 skeleton: the spec order; a module without data is not shown. No ad slot (ads off, pre-launch).
+  chicago_il: { modules: [...SPEC_ORDER], reserve: ['meetings_more'] },
 };
 
 export function homeRailFor(townId: string): RailConfig {

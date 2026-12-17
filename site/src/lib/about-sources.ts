@@ -321,10 +321,12 @@ export function blurbProblems(config: any, bodies: BlurbBody[]): string[] {
   return problems;
 }
 
-/** "<Site> gathers public information from A, B, and C." -- only bodies with a running source. */
+/** "<Site> gathers public information from A, B, and C." -- only bodies with a running source. '' when none runs (a pre-launch
+ *  skeleton, Chicago C2): the sentence is left out, never "gathers public information from ." */
 export function sourceBlurbFor(townId: string, siteName: string): string {
   const entry = CURATED_BY_TOWN[townId];
   const bodies = (BLURB_BODIES[townId] ?? []).filter((b) => entry && b.refs.some((r) => refStatus(entry.config, r) === 'live'));
+  if (bodies.length === 0) return '';
   return `${siteName} gathers public information from ${joinList(bodies.map((b) => b.label))}.`;
 }
 

@@ -52,6 +52,14 @@ describe('config: per-site invariants (M1; every site with areas, and the multi-
     expect(areasProblems(one(1, { meetingsUrl: 'http://www.renfrewshire.gov.uk/' }), gss)).toEqual(['renfrewshire: meetingsUrl is not https']);
     expect(areasProblems(one(1, { meetingsUrl: 'renfrewshire.gov.uk' }), gss)).toEqual(['renfrewshire: meetingsUrl is not https']);
   });
+  it('a US community area (no gss) needs no binFinder; a UK council area still does (Chicago C2)', () => {
+    const us: AreasConfig = { label: 'Neighborhoods', lookup: 'us-chicago', indexable: false, list: [
+      { slug: 'rogers-park', name: 'Rogers Park', council: 'the City of Chicago', authorityId: 'chi_city' },
+      { slug: 'west-ridge', name: 'West Ridge', council: 'the City of Chicago', authorityId: 'chi_city' },
+    ] };
+    expect(areasProblems(us, undefined)).toEqual([]);
+    expect(areasProblems(us, ['S12000049'])).toEqual(["inTown.authorities [S12000049] is not the areas' GSS list []"]);
+  });
   it('Glasgow is noindex for good (decision 1) and has no meetings link yet', () => {
     expect(AREAS.indexable).toBe(false);
     expect(GLA.meetingsVerifiedOn).toBeUndefined();

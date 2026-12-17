@@ -93,8 +93,15 @@
     },
     {
       "name": "thechicagoview.com",
-      "role": "parked",
-      "mail": "none"
+      "role": "primary",
+      "_note": "Chicago C2 (owner 17 Dec): parked -> primary, the US pattern (country challenge, www redirect). mail stays none (null MX) until the owner picks the contact address; then 'receive' or 'send'.",
+      "allowed_countries": [
+        "US",
+        "CA",
+        "SE"
+      ],
+      "mail": "none",
+      "www": "redirect"
     },
     {
       "name": "earlywatt.com",

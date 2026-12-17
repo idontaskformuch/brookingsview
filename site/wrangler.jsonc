@@ -124,6 +124,14 @@
         // glasgowloop.uk + www.glasgowloop.uk are NOT custom domains since 13 Dec (owner: .uk aliases -> redirect rules):
         // proxied A 192.0.2.1 + zone rule vm-alias-redirect 301 to glasgowloop.co.uk (infra/cloudflare/zones.json).
       ]
+    },
+    // The Chicago View (A9 C2 skeleton, 2026-12-17). Apex = Workers Custom Domain (wrangler creates it on the first deploy:
+    // the zone thechicagoview.com is in the account and has no apex A/AAAA/CNAME that would block it). www = the US pattern:
+    // proxied A 192.0.2.1 + vm-www-redirect (zones.json www "redirect", applied by scripts/cf_baseline.py). Secrets per env:
+    //   wrangler secret put <NAME> --env chicago
+    "chicago": {
+      "name": "thechicagoview",
+      "routes": [{ "pattern": "thechicagoview.com", "custom_domain": true }]
     }
   }
 }

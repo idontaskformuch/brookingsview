@@ -1,0 +1,85 @@
+name: chicago-deploy
+# The Chicago View (A9 C2 skeleton, 2026-12-17; plan .claude/specs/chicago-a9-plan.md). MANUAL ONLY on purpose (owner): the site is
+# noindex and nothing scrapes for chicago_il yet. Run it from the Actions tab (workflow_dispatch). Add the `push` trigger (copy
+# broomfield-deploy.yml's paths list, and tests/test_deploy_paths.py DEPLOYS) when the site is meant to deploy on every push (C4).
+# No IndexNow ping: every page is noindex until launch.
+# Needs: CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID (shared), CLOUDFLARE_ZONE_ID_CHICAGO (set 17 Dec), and the zone's vm-deploy-skip
+# rule (scripts/cf_baseline.py --apply --zone thechicagoview.com) for the deployed-content check below to get through the WAF.
+on:
+  workflow_dispatch: {}
+
+concurrency:
+  group: deploy-push-chicago_il
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      ALERT_WEBHOOK: ${{ secrets.ALERT_WEBHOOK }}
+    steps:
+      - name: Start time (run time in the verify-outcome artifact)
+        run: echo "RUN_T0=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version-file: .python-version
+      - run: pip install -r requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: site/.nvmrc  # 24.18.0; one pin for tests, deploy and scrape (Astro 7 needs node >=22.23.4)
+      - name: Install site deps
+        working-directory: site
+        run: npm ci
+      - name: Build (Chicago) + build checks (one rebuild on red; scripts/build_verify.sh)
+        working-directory: site
+        env:
+          VERIFY_OUTCOME_FILE: ${{ runner.temp }}/verify-outcome.jsonl  # green / green-after-rebuild / red-twice
+          SITE_CITY: chicago_il
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          IMAGE_HISTORY_WRITE: '1'  # production build: may record this week's image (site/src/lib/db.ts)
+        run: bash ../scripts/build_verify.sh chicago_il
+      - name: Meta descriptions are whole sentences (indexable pages)
+        run: node scripts/report_meta_descriptions.mjs site/dist "$RUNNER_TEMP/meta-descriptions.tsv"
+      # Same alert as the other deploys, own alert_state key build-verify|chicago_il|chicago-deploy.
+      - name: Build-check alert + run line
+        if: always()
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: >-
+          python -m scripts.verify_run_report --town chicago_il --workflow chicago-deploy
+          --outcome-file "$RUNNER_TEMP/verify-outcome.jsonl" --built true --job-status "${{ job.status }}"
+      - name: Keep the build-check outcome (green-after-rebuild counts as a flake)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-outcome-chicago_il-${{ github.run_id }}
+          path: ${{ runner.temp }}/verify-outcome.jsonl
+          if-no-files-found: ignore
+          retention-days: 90
+      - name: Deploy to Cloudflare Workers (Chicago)
+        # deploy only ever from main: a dispatch on another branch builds and checks but never deploys (owner 3 dec (8))
+        if: github.ref == 'refs/heads/main'
+        working-directory: site
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: bash ../scripts/wrangler_deploy_retry.sh --env chicago
+      # The first run here is also the purge-token scope test (plan "Owner decisions 17 Dec (third message)"): a failure shows the
+      # token does not cover thechicagoview.com. continue-on-error, as in the other deploys.
+      - name: Purge Cloudflare cache
+        if: success()
+        continue-on-error: true
+        env:
+          CLOUDFLARE_CACHE_PURGE_TOKEN: ${{ secrets.CLOUDFLARE_CACHE_PURGE_TOKEN }}
+          CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID_CHICAGO }}
+        run: python -m scripts.purge_cloudflare_cache --town chicago_il
+      - name: Kontrollera att den deployade sajten är rätt stad och färsk
+        if: success()
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          ALERT_WEBHOOK: ${{ secrets.ALERT_WEBHOOK }}
+          DEPLOY_CHECK_SECRET: ${{ secrets.DEPLOY_CHECK_SECRET }}
+        run: |
+          sleep 10
+          python -m scripts.check_deployed_content --config configs/chicago_il.json

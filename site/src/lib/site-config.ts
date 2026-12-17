@@ -24,6 +24,7 @@ import type { RestrictionSource } from './restrictions';
 import type { TownPageId } from './town-pages';
 import type { ImageCategory } from './images';
 import { GLASGOW_CITY_BINS, type BinFinder } from '../config/council-bins';
+import { chicagoAreaRecords } from './chicago-areas';
 
 /** One area of a multi-area site (A7): a council (UK) or a community area (Chicago). */
 export interface AreaRecord {
@@ -1015,6 +1016,45 @@ const CITIES: Record<string, SiteConfig> = {
     meetingDecisionsTracked: false,
     description: 'Council decisions, events and local happenings in Glasgow, Scotland, updated twice a day.',
     removalEmail: 'hello@glasgowloop.co.uk',
+  },
+
+  // The Chicago View (A9 C2 skeleton, 2026-12-17; plan .claude/specs/chicago-a9-plan.md). Everything is off: no source scrapes
+  // (configs/chicago_il.json), the whole site is noindex (noindexSite in town-registry.mjs) and not listed in the other towns'
+  // network disclosure. C3 turns sources on one by one, C4 launches. The 77 community areas come from C1 (lib/chicago-areas.ts).
+  chicago_il: {
+    ...TOWN_REGISTRY.chicago_il,
+    listedInNetwork: false,
+    inTown: { postalTowns: ['Chicago'] },
+    // C-1..C-11 (owner 17 Dec): one authority, the 77 community areas, label "Neighborhoods", ZIP pick-list lookup. Hubs stay noindex
+    // until C4's indexBatch (C-9); `indexable` is switched there, not here.
+    areas: { label: 'Neighborhoods', lookup: 'us-chicago', indexable: false, list: chicagoAreaRecords() },
+    nav: {
+      tabs: ['today', 'events', 'thisweek'],
+      groups: {
+        Now: ['today', 'thisweek', 'events'],
+        // holidays: once Chicago has holiday pages (config/holiday-pages, C3/C4).
+        City: ['cityhall'],
+      },
+    },
+    // No source behind these yet (C3); the content track is never built here. 'areas': the /area/ index is C4 (plan Part 4), so
+    // until then the 77 hubs are reachable by URL only (noindex) and the nav has no Neighborhoods entry.
+    disabledSections: ['areas', 'facilities', 'traffic', 'weather', 'advertising', 'reviews', 'recipes', 'editorials', 'columns'],
+    contentTrackRetired: true,
+    help: { enabled: false, foodTerm: 'Food pantries', postcodeSearch: false },
+    renderWindow: NO_RENDER_WINDOW,
+    ads: { enabled: false },
+    stateName: 'Illinois',
+    stateAbbr: 'IL',
+    // Boundary centroid (C0, 17 Dec); Ticketmaster (C3) uses it with 20 mi, source "db" from day one.
+    townCenter: { lat: 41.8372, lon: -87.686 },
+    statusModules: [],
+    brandLead: 'The Chicago',
+    brandTail: 'View',
+    meetingsHaveTime: true,
+    meetingDecisionsTracked: false,
+    description: 'Meetings, events and local happenings in Chicago, Illinois, by neighborhood.',
+    // Contact address not decided yet (owner, before C3); the site is noindex and has no contact form secrets.
+    removalEmail: 'hello@thechicagoview.com',
   },
 };
 

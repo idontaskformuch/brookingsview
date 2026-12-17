@@ -13,3 +13,9 @@ export function ga4GuardProblem(country: CountryId, id: string | undefined, optI
   if (country === 'gb' && id && !optIn) return 'a UK town has a GA4 id but its country profile is not in opt-in mode (GA4 would load before consent, PECR)';
   return null;
 }
+
+/** Whether the cookie banner shows (BaseLayout): a US town when it has something to consent to (GA4 or ads), a UK town only with GA4
+ *  (PECR). Chicago C2 (2026-12-17): the skeleton has neither, and the banner said "We use Google Analytics" anyway. */
+export function cookieBannerShown(c: { country: CountryId; ga4MeasurementId?: string; ads: { enabled: boolean } }): boolean {
+  return c.country !== 'gb' ? (!!c.ga4MeasurementId || c.ads.enabled) : !!c.ga4MeasurementId;
+}

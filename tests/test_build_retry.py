@@ -9,7 +9,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "build_retry.sh"
 BASH = shutil.which("bash")
-DEPLOYS = ["deploy.yml", "moval-deploy.yml", "broomfield-deploy.yml", "glasgow-deploy.yml"]
+DEPLOYS = ["deploy.yml", "moval-deploy.yml", "broomfield-deploy.yml", "glasgow-deploy.yml", "chicago-deploy.yml"]
 
 
 @pytest.mark.parametrize("wf", DEPLOYS)

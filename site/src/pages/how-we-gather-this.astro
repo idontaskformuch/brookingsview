@@ -34,6 +34,7 @@ import { pageExplainers } from '../lib/page-explainers';
 import { aiDisclosure } from '../lib/ai-disclosure';
 
 const sources = aboutSourcesFor(siteConfig.townId);
+const blurb = sourceBlurbFor(siteConfig.townId, siteConfig.siteName);
 const pages = pageExplainers(siteConfig);
 ---
 <BaseLayout title={`How we gather this — ${siteConfig.siteName}`}
@@ -46,15 +47,15 @@ const pages = pageExplainers(siteConfig);
     links. We don't write news stories. {aiDisclosure(siteConfig.country !== 'gb')} No person reviews an item before it appears; the checks
     described below run automatically.</p>
 
-    <h2>The sources</h2>
+    {(sources.length > 0 || blurb) && <h2>The sources</h2>}
     {sources.length > 0 ? (
       <ul class="sources">
         {sources.map((s) => (
           <li><a href={s.url} rel="nofollow noopener" target="_blank">{s.name}</a></li>
         ))}
       </ul>
-    ) : (
-      <p>{sourceBlurbFor(siteConfig.townId, siteConfig.siteName)}</p>
+    ) : blurb && (
+      <p>{blurb}</p>
     )}
     <p>This list is generated from the same configuration the collectors
     run from. If a source is switched off, it drops off this page on the next

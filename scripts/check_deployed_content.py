@@ -74,6 +74,7 @@ SITE_URLS = {
     "moreno_valley_ca": "https://morenovalleyview.com",
     "broomfield_co": "https://broomfieldview.com",
     "glasgow": "https://glasgowloop.co.uk",
+    "chicago_il": "https://thechicagoview.com",
 }
 
 
@@ -146,6 +147,10 @@ SIGNATURE_SECTIONS = {
     },
     "glasgow": {
         "path": "/events/",
+    },
+    # Chicago C2 skeleton: /city-hall/ is built in every town; the marker check proves the right town is served.
+    "chicago_il": {
+        "path": "/city-hall/",
     },
 }
 

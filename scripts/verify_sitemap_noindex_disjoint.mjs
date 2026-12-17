@@ -14,7 +14,7 @@
  * Exits 1 and prints every offending URL if any sitemap entry's own built
  * page carries noindex. Exits 0 (silently) if the sets are disjoint.
  */
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const distDir = process.argv[2];
@@ -25,7 +25,15 @@ if (!distDir) {
 
 const sitemapPath = join(distDir, 'sitemap-0.xml');
 if (!existsSync(sitemapPath)) {
-  console.error(`No sitemap found at ${sitemapPath} -- did the build run @astrojs/sitemap?`);
+  // A pre-launch site (SiteConfig.noindexSite, astro.config.mjs NOINDEX_SITE_TOWNS) writes no sitemap on purpose. That is only
+  // fine when EVERY built page carries noindex (Chicago C2, 2026-12-17); otherwise the sitemap is missing for real.
+  const pages = listHtml(distDir);
+  const indexable = pages.filter((f) => !/<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i.test(readFileSync(f, 'utf-8')));
+  if (pages.length > 0 && indexable.length === 0) {
+    console.log(`No sitemap and all ${pages.length} pages noindex (pre-launch site): disjoint by construction.`);
+    process.exit(0);
+  }
+  console.error(`No sitemap found at ${sitemapPath} -- did the build run @astrojs/sitemap? (${indexable.length} of ${pages.length} pages lack noindex)`);
   process.exit(2);
 }
 
@@ -56,3 +64,14 @@ if (offenders.length > 0) {
 }
 
 console.log(`OK: all ${urls.length} sitemap URLs are indexable and present on disk.`);
+
+/** Every .html file under dir (recursive). */
+function listHtml(dir) {
+  const out = [];
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) out.push(...listHtml(p));
+    else if (e.name.endsWith('.html')) out.push(p);
+  }
+  return out;
+}

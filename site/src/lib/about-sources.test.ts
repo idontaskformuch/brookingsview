@@ -184,3 +184,11 @@ describe('aboutSourcesFor', () => {
     expect(sources.some((s) => s.name.includes('Vail Resorts'))).toBe(false);
   });
 });
+
+describe('sourceBlurbFor with no running source (Chicago C2, 2026-12-17)', () => {
+  it('is empty, never "gathers public information from ." (the skeleton footer said exactly that)', async () => {
+    const { sourceBlurbFor } = await import('./about-sources');
+    expect(sourceBlurbFor('chicago_il', 'The Chicago View')).toBe('');
+    expect(sourceBlurbFor('broomfield_co', 'Broomfield View')).toMatch(/^Broomfield View gathers public information from \S/);
+  });
+});

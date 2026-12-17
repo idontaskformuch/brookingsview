@@ -36,7 +36,7 @@ def test_unknown_country_raises():
         load_country("xx")
 
 
-US_TOWNS = {"brookings_sd", "moreno_valley_ca", "broomfield_co"}
+US_TOWNS = {"brookings_sd", "moreno_valley_ca", "broomfield_co", "chicago_il"}
 
 
 def test_town_configs_declare_their_country_and_pass_the_gate():

@@ -68,4 +68,9 @@ export const FRONT_PAGE_BY_TOWN: Record<string, FrontPageConfig> = {
     guides: [FACILITIES_GUIDE, CITY_HALL_GUIDE, HOLIDAYS_GUIDE, TRAFFIC_GUIDE, EVENTS_GUIDE],
   },
   glasgow: GLASGOW_FRONT_PAGE,
+  // Chicago C2 skeleton: only pages every town builds; holidays/facilities/traffic join when their sources do (C3).
+  chicago_il: {
+    holiday: { ...HOLIDAY_WINDOW }, alerts: US_ALERTS, meeting: US_MEETING, minEvents: MIN_EVENTS, big: { sports: [], withinDays: BIG_WITHIN_DAYS },
+    guides: [CITY_HALL_GUIDE, EVENTS_GUIDE],
+  },
 };

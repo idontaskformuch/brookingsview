@@ -251,3 +251,26 @@ def test_local_anchor_passes_on_specific_date():
 def test_local_anchor_passes_on_named_civic_body():
     text = "The Planning Commission reviewed the application at its last meeting."
     assert has_local_anchor(text, MORENO_VALLEY_CFG) is True
+
+
+def test_derived_terms_false_keeps_display_name_and_county_out_of_other_towns_lists():
+    # Chicago C2 (2026-12-17): the skeleton config must not start quarantining the live towns' AI text that names Chicago
+    # (a band, a flight, a touring show). identity.derived_terms false = only the curated identity.terms are blocked.
+    from ai_pipeline.town_guard import _build_hard_blocklist
+    configs = {
+        "brookings_sd": {"display_name": "Brookings", "state": "SD"},
+        "big_city": {"display_name": "Big City", "county": "Big County", "state": "IL",
+                     "identity": {"terms": ["Unique Landmark"], "derived_terms": False}},
+    }
+    blocklist = _build_hard_blocklist(configs)
+    assert "Unique Landmark" in blocklist["brookings_sd"]
+    assert "Big City" not in blocklist["brookings_sd"]
+    assert "Big County" not in blocklist["brookings_sd"]
+    assert "Brookings" in blocklist["big_city"]
+
+
+def test_real_chicago_config_does_not_block_chicago_for_the_live_towns():
+    from ai_pipeline.town_guard import HARD_BLOCKLIST
+    for town_id in ("brookings_sd", "moreno_valley_ca", "broomfield_co", "glasgow"):
+        assert "Chicago" not in HARD_BLOCKLIST[town_id], town_id
+        assert "Cook County" not in HARD_BLOCKLIST[town_id], town_id

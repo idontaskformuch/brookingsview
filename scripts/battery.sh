@@ -107,7 +107,8 @@ WATCH_CALLER=0
 
 LOG="$(cd "$ROOT" && mkdir -p "${1:-scratch_tmp/battery}" && cd "${1:-scratch_tmp/battery}" && pwd)"
 CHECK_CITY="${CHECK_CITY:-brookings_sd}"
-TOWNS="brookings_sd moreno_valley_ca broomfield_co glasgow"
+# chicago_il since C2 (owner 17 Dec), the greater_manchester rule (M0 decision 4): a skeleton is built from its first commit.
+TOWNS="brookings_sd moreno_valley_ca broomfield_co glasgow chicago_il"
 NET_ERR='fetch failed|ECONNRESET|ETIMEDOUT|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|socket hang up|Connection terminated unexpectedly|other side closed'
 failed=()
 

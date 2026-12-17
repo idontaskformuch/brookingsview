@@ -950,7 +950,7 @@
     "area.hub-index-d6-amended": {
       "severity": "hard",
       "born_from": "Owner M0 decision 2, 16 Dec 2026 (specs/tm-rollout-and-multi-council-plan.md): D6 amended for the link-only launch -- an area hub is indexable when the site's hubs may be (areas.indexable) and it passes the A5 thin-page rule (AREA_HUB_MIN_BLOCKS blocks with rows); verified meetings are not required, a verified source gone quiet only raises the ::error:: alert, and a council's meetings link (AreaRecord.meetingsUrl, https only, never fetched) counts only as a link, never as a block. Built in M1, not born from a found fault. Fixtures: site/src/lib/areas.test.ts 'hubIndexDecision (D6 AMENDED ...)' (3 tests fail on the pre-M1 rule), 'config: per-site invariants' (areasProblems, also run by the build) and the nav-label test (fails on the pre-M1 nav).",
-      "what": "an area hub that passes the thin-page rule on an indexable areas site but is noindex because its meetings are unverified, missing or quiet; a hub lifted out of thin by a meetings link alone; a meetingsUrl that is not https or is fetched by any build or scraper; or a site whose areas config breaks the invariants (inTown.authorities = the areas' GSS list, unique URL-safe slugs, a binFinder per area) and still builds"
+      "what": "an area hub that passes the thin-page rule on an indexable areas site but is noindex because its meetings are unverified, missing or quiet; a hub lifted out of thin by a meetings link alone; a meetingsUrl that is not https or is fetched by any build or scraper; or a site whose areas config breaks the invariants (inTown.authorities = the areas' GSS list, unique URL-safe slugs, a binFinder per UK council area (gss set); since Chicago C2 a US community area needs none) and still builds"
     },
     "tm.same-order-api-db": {
       "severity": "hard",
@@ -1076,6 +1076,26 @@
       "severity": "hard",
       "born_from": "Owner 2026-12-16, found in the T4-GL api vs db comparison: lib/today-instants.ts (the header ticker's 'N events today' entries) took now from new Date() instead of BUILD_NOW, so two Glasgow builds of the same data with the same BUILD_NOW, 15 min apart, differed in 217 files; build-clock.test.ts had it on the client-only allowlist although it runs at build time. Fix: buildNow() in getTodayEntries; removed from the allowlist. Fixture: site/src/lib/today-instants.test.ts (real Brookings rows fixtures/events-brookings-2026-11-20.json, BUILD_NOW = fixture now, system clock faked to 2027-06-01; fails before the fix: 10 entries instead of 12) and build-clock.test.ts 'no bare new Date()' (flags today-instants.ts before the fix).",
       "what": "getTodayEntries (lib/today-instants.ts) computing its entries from any clock but BUILD_NOW, or a build-time lib file back on the build-clock allowlist (site/src/lib/today-instants.test.ts, build-clock.test.ts)"
+    },
+    "guard.city-name-not-blocked-for-other-towns": {
+      "severity": "hard",
+      "born_from": "Chicago C2, 17 Dec 2026 (found while adding configs/chicago_il.json): ai_pipeline/town_guard.py derives every town's display_name and county into the OTHER towns' hard blocklist, so the skeleton config alone would have quarantined Brookings/Moreno Valley/Broomfield/Glasgow AI text naming Chicago or Cook County (a touring band, a flight, a show). Fix: identity.derived_terms false in configs/chicago_il.json (only curated terms are blocked). Fixtures: tests/test_town_guard.py 'derived_terms false ...' and 'real Chicago config does not block Chicago for the live towns' (both fail before the fix).",
+      "what": "a live town's hard blocklist contains 'Chicago' or 'Cook County' (or any town's derived name where that town set identity.derived_terms false)"
+    },
+    "build.source-blurb-never-empty": {
+      "severity": "hard",
+      "born_from": "Chicago C2 skeleton build, 17 Dec 2026: the footer on every page read 'The Chicago View gathers public information from .' (no source runs yet). Fix: lib/about-sources.ts sourceBlurbFor returns '' when no body runs; /how-we-gather-this/ drops the heading and paragraph then. Fixture: site/src/lib/about-sources.test.ts 'sourceBlurbFor with no running source' (fails before the fix).",
+      "what": "a built page contains 'gathers public information from .' or 'gathers public information from  ' (an empty source list)"
+    },
+    "build.cookie-banner-needs-consent-reason": {
+      "severity": "hard",
+      "born_from": "Chicago C2 skeleton build, 17 Dec 2026: every page showed 'We use Google Analytics to see which pages people read' while chicago_il has no GA4 id and no ads (BaseLayout showed the banner in every US town). Fix: lib/ga4.ts cookieBannerShown (US: GA4 or ads; UK: GA4). The three live US towns all have GA4, unchanged. Fixture: site/src/lib/ga4.test.ts 'cookieBannerShown (Chicago C2 ...)' (fails before the fix).",
+      "what": "a town without ga4MeasurementId and without ads renders the cookie banner, or its text names Google Analytics"
+    },
+    "build.new-year-christmas-link": {
+      "severity": "hard",
+      "born_from": "Chicago C2 skeleton build, 17 Dec 2026: /new-year/ linked /christmas/ in every town; Chicago has no Christmas page, so verify_internal_links failed (/christmas/ missing, linked from /new-year/). Fix: the link is written only when holidayPageFor('christmas', town) exists. Fixture: site/src/lib/new-year.test.ts '/new-year/ links /christmas/ only where the town has one' (fails before the fix); the battery's internal-links step on the Chicago build.",
+      "what": "/new-year/ links /christmas/ in a town that builds no /christmas/ page"
     }
   }
 }

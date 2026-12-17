@@ -13,3 +13,12 @@ def test_slugs_c5():
     assert slugify("O'Hare") == "ohare"
     assert slugify("Near North Side") == "near-north-side"
     assert slugify("McKinley Park") == "mckinley-park"
+
+
+def test_alias_doc_tail_once():
+    # C2 (17 Dec 2026): each --aliases run appended the tail again; the committed file held it three times.
+    from scripts.build_chicago_areas import ALIAS_DOC_TAIL, alias_doc
+    once = "C-3 doc." + ALIAS_DOC_TAIL
+    assert alias_doc("C-3 doc.") == once
+    assert alias_doc(once) == once
+    assert alias_doc("C-3 doc." + ALIAS_DOC_TAIL * 3) == once

@@ -14,8 +14,14 @@ describe('editorial policy from config', () => {
       expect(p.sections).toEqual(enabledSections(c));
       expect(p.sources).toEqual(aboutSourcesFor(c.townId));
       expect(p.sections.length, c.townId).toBeGreaterThan(0);
-      expect(p.sources.length, c.townId).toBeGreaterThan(0);
+      if (!c.noindexSite) expect(p.sources.length, c.townId).toBeGreaterThan(0);
     }
+  });
+  it('an empty source list is a problem on a launched site, not on a pre-launch noindex skeleton (Chicago C2)', () => {
+    const chicago = ALL_CONFIGS.find((c) => c.townId === 'chicago_il')!;
+    const empty = { ...editorialPolicyFor(chicago), sources: [] };
+    expect(editorialPolicyProblems(chicago, empty)).toEqual([]);
+    expect(editorialPolicyProblems({ ...chicago, noindexSite: false }, empty)).toEqual(['chicago_il: no source to list']);
   });
   it('has no problem for any real town (the module throws on load otherwise)', () => {
     for (const c of ALL_CONFIGS) expect(editorialPolicyProblems(c), c.townId).toEqual([]);

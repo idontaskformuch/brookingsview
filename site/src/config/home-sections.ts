@@ -51,6 +51,11 @@ export const HOME_SECTIONS_BY_TOWN: Record<string, HomeSections> = {
     upper: ['tonight_weekend'], beside: ['cityhall', 'sports'], lower: ['guides', 'places', 'getting_around'],
     guides: [HOLIDAYS, FREE, FACILITIES],
   },
+  // Chicago C2 skeleton: no source runs yet, so only the blocks every town builds; C3/C4 adds the rest.
+  chicago_il: {
+    upper: [], beside: ['cityhall'], lower: [],
+    guides: [],
+  },
 };
 
 export function homeSectionsFor(townId: string): HomeSections {

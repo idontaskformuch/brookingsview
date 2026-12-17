@@ -48,7 +48,7 @@ describe('holidays per country', () => {
 
   it('townHolidays: every US town gets exactly HOLIDAYS (unchanged list and order)', () => {
     const us = ALL_CONFIGS.filter((c) => c.country === 'us');
-    expect(us.map((c) => c.townId).sort()).toEqual(['brookings_sd', 'broomfield_co', 'moreno_valley_ca']);
+    expect(us.map((c) => c.townId).sort()).toEqual(['brookings_sd', 'broomfield_co', 'chicago_il', 'moreno_valley_ca']);
     for (const c of us) expect(townHolidays(c.townId)).toEqual(HOLIDAYS);
   });
 

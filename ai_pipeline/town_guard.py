@@ -107,9 +107,12 @@ def _self_identity_terms(cfg: dict) -> list[str]:
     curated landmarks, which a different town's content essentially never
     has a legitimate reason to name)."""
     terms = list(cfg.get("identity", {}).get("terms", []))
-    if cfg.get("display_name"):
+    # identity.derived_terms false (Chicago C2, 2026-12-17): only the curated terms. A big city's name is a legitimate mention
+    # in the other towns' text (a touring band, a flight, a show), so auto-blocking it would quarantine real items there.
+    derived = cfg.get("identity", {}).get("derived_terms", True) is not False
+    if derived and cfg.get("display_name"):
         terms.append(cfg["display_name"])
-    if cfg.get("county"):
+    if derived and cfg.get("county"):
         terms.append(cfg["county"].split(" (")[0].strip())
     # dict.fromkeys: de-dup while preserving first-seen order (a curated
     # term and an auto-derived one can legitimately coincide, e.g. a town

@@ -1,0 +1,52 @@
+{
+  "town_id": "chicago_il",
+  "country": "us",
+  "display_name": "Chicago",
+  "state": "IL",
+  "county": "Cook County",
+  "population": 2746388,
+  "_population_note": "2020 Census (U.S. Census Bureau, decennial count for the City of Chicago). Not used in any published copy.",
+  "timezone": "America/Chicago",
+  "domain": "thechicagoview.com",
+  "coordinates": {
+    "lat": 41.8372,
+    "lon": -87.686
+  },
+  "_coordinates_note": "Centroid of the city boundary, computed in C0 (17 Dec 2026) from the Data Portal's community-area polygons (igwz-8jzy); the farthest boundary point is 17.4 mi away. Ticketmaster radius 20 mi from here (owner 17 Dec).",
+  "_status": "SKELETON (Chicago C2, 2026-12-17; plan .claude/specs/chicago-a9-plan.md): site-wide noindex ON, every data source and feature disabled. Nothing scrapes or publishes for this town yet. C3 adds sources one by one (Park District first, then CPL via the Data Portal), each behind its own enabled flag and its own yes.",
+  "identity": {
+    "terms": ["Wrigleyville", "Chicago Park District", "Chicago Public Library", "Chicago City Council"],
+    "derived_terms": false,
+    "_terms_note": "ai_pipeline/town_guard.py cross-site contamination guard: terms another town must never mention. derived_terms false (C2): 'Chicago' and 'Cook County' are NOT added automatically, because the live towns legitimately name Chicago (bands, flights, shows); only these curated, unambiguous terms are blocked. Owner to confirm the list."
+  },
+  "compliance": {
+    "publish_named_private_individuals": false,
+    "removal_contact_email": null,
+    "_note": "Contact address not decided yet (owner, needed before C3)."
+  },
+  "ai": {
+    "monthly_budget_usd": 12,
+    "_budget_note": "Plan Part 3 (A0 estimate $5-12/month); set explicitly. Nothing runs while every source is off."
+  },
+  "output": {
+    "prefer_digests_over_single_item_pages": true
+  },
+  "data_sources": {
+    "city_meetings": { "type": "chicago_elms", "enabled": false, "_notes": "C0: City Clerk eLMS API api.chicityclerkelms.chicago.gov/meeting, allowed (no robots.txt, 200 JSON). C3." },
+    "events": { "type": "multi", "enabled": false, "_notes": "C3 order (owner 17 Dec): Chicago Park District events first, then CPL events via the Data Portal (vsdy-d8k7). Ticketmaster: tm_events, source db, 41.8372,-87.686, 20 mi." },
+    "facilities": { "type": "data_portal", "enabled": false, "_notes": "C3: CPL branches x8fc-8rcq (82, lat/lon + usual hours). Park locations: checked under rule 13 at the start of C3." },
+    "transit_alerts": { "type": "cta_alerts", "enabled": false, "_notes": "C0: CTA alerts API allowed; terms: may cache, must not imply affiliation." },
+    "weather": { "type": "api", "enabled": false, "provider": "nws" },
+    "weather_alerts": { "type": "nws", "enabled": false }
+  },
+  "features": {
+    "closure_watch": { "enabled": false, "districts": [], "weather_zones": [] },
+    "new_in_town": { "enabled": false },
+    "housing_market": { "enabled": false, "sales_source": null },
+    "whats_on": { "enabled": false },
+    "workplace_watch": { "enabled": false },
+    "comments": { "enabled": false },
+    "games": { "enabled": false }
+  },
+  "local_theaters": []
+}

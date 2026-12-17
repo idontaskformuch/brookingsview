@@ -20,6 +20,7 @@ SITE_DOMAINS: dict[str, str] = {
     "moreno_valley_ca": "morenovalleyview.com",
     "broomfield_co": "broomfieldview.com",
     "glasgow": "glasgowloop.co.uk",
+    "chicago_il": "thechicagoview.com",
 }
 
 

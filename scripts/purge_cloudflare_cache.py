@@ -45,6 +45,7 @@ SITE_URLS = {
     "moreno_valley_ca": "https://morenovalleyview.com",
     "broomfield_co": "https://broomfieldview.com",
     "glasgow": "https://glasgowloop.co.uk",
+    "chicago_il": "https://thechicagoview.com",
 }
 
 

@@ -77,7 +77,9 @@ export function editorialPolicyProblems(c: SiteConfig, policy: EditorialPolicy =
   }
   for (const s of policy.sections) if (RETIRED_PATHS.includes(s.href)) problems.push(`${c.townId}: section list holds retired ${s.href}`);
   if (policy.sections.length === 0) problems.push(`${c.townId}: no section to list`);
-  if (policy.sources.length === 0) problems.push(`${c.townId}: no source to list`);
+  // A pre-launch skeleton (noindexSite: noindex everywhere, no scraper on; Chicago C2, 2026-12-17) has no running source to credit yet.
+  // The check re-arms by itself when the site launches (noindexSite off).
+  if (policy.sources.length === 0 && !c.noindexSite) problems.push(`${c.townId}: no source to list`);
   return problems;
 }
 

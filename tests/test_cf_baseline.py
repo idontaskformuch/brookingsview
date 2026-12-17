@@ -144,7 +144,7 @@ def test_deploy_check_value_never_printed():
 
 def test_qa_skip_on_city_zones_only():
     """Owner 13 Dec: QA bypass like the deploy skip, on every city zone; parked/alias/other zones get no custom rules."""
-    for name in ("glasgowloop.co.uk", "brookingsview.com", "broomfieldview.com", "morenovalleyview.com"):
+    for name in ("glasgowloop.co.uk", "brookingsview.com", "broomfieldview.com", "morenovalleyview.com", "thechicagoview.com"):
         refs = [r["ref"] for r in desired_state(BASE, zone(name), ZONES)["rules"]["http_request_firewall_custom"]]
         assert refs[:2] == ["vm-deploy-skip", "vm-qa-skip"], name
     qa = BASE["rules"]["vm-qa-skip"]

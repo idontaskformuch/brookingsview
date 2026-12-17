@@ -43,6 +43,16 @@ const towns = {
     nation: 'scotland',
     noindexSite: false,
   },
+  // Chicago C2 skeleton (2026-12-17, plan .claude/specs/chicago-a9-plan.md): noindex until C4 (launch checklist).
+  chicago_il: {
+    townId: 'chicago_il',
+    cityName: 'Chicago',
+    siteName: 'The Chicago View',
+    domain: 'thechicagoview.com',
+    timezone: 'America/Chicago',
+    country: 'us',
+    noindexSite: true,
+  },
 };
 
 /** siteUrl is always https:// + domain. */

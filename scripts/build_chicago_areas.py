@@ -203,6 +203,17 @@ def alias_table(ars: list[dict]) -> dict[str, list[dict]]:
             for slug, v in sorted(found.items())}
 
 
+ALIAS_DOC_TAIL = " Made by scripts/build_chicago_areas.py --aliases (rule, exclusions and renames there)."
+
+
+def alias_doc(existing: str) -> str:
+    """The alias file's _doc with the tail exactly once (C2, 17 Dec: each --aliases run appended it again; the file held it 3 times)."""
+    base = existing.split(" EMPTY until")[0]
+    while base.endswith(ALIAS_DOC_TAIL):
+        base = base[: -len(ALIAS_DOC_TAIL)]
+    return base + ALIAS_DOC_TAIL
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--compare", action="store_true")
@@ -215,8 +226,8 @@ def main(argv=None) -> int:
     if a.check_names:
         return 1 if diffs else 0
     if a.aliases:
-        doc = json.loads(OUT_ALIASES.read_text(encoding="utf-8"))["_doc"].split(" EMPTY until")[0]
-        out = {"_doc": doc + " Made by scripts/build_chicago_areas.py --aliases (rule, exclusions and renames there).",
+        doc = alias_doc(json.loads(OUT_ALIASES.read_text(encoding="utf-8"))["_doc"])
+        out = {"_doc": doc,
                "attribution": "Neighborhood names: City of Chicago Data Portal (data.cityofchicago.org), Boundaries - Neighborhoods, "
                               "Office of Tourism; the city notes the boundaries are approximate and the names not official.",
                "aliases": alias_table(ars)}

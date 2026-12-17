@@ -7,12 +7,14 @@ import brookingsConfig from '../../../configs/brookings_sd.json';
 import morenoValleyConfig from '../../../configs/moreno_valley_ca.json';
 import broomfieldConfig from '../../../configs/broomfield_co.json';
 import glasgowConfig from '../../../configs/glasgow.json';
+import chicagoConfig from '../../../configs/chicago_il.json';
 
 const JSON_CONFIGS: Record<string, any> = {
   brookings_sd: brookingsConfig,
   moreno_valley_ca: morenoValleyConfig,
   broomfield_co: broomfieldConfig,
   glasgow: glasgowConfig,
+  chicago_il: chicagoConfig,
 };
 
 describe('town registry vs configs/*.json', () => {

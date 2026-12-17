@@ -29,6 +29,8 @@ const words = newYearProfile(siteConfig.country, siteConfig.nation);
 const title = fillNewYear(words.title, city, season);
 const h1 = fillNewYear(words.h1, city, season);
 
+// A town without a Christmas page (Chicago C2 skeleton) gets no link to one (verify_internal_links).
+const hasChristmasPage = holidayPageFor('christmas', siteConfig.townId) != null;
 const entry = seasonEntry(holidayPageFor('christmas', siteConfig.townId), season);
 const page = entry?.page ?? null;
 const matrix = page ? newYearMatrix(holidayMatrix(page, page.season ? seasonClosureGrid(page) : closureGrid(page)), season.closures) : null;
@@ -46,7 +48,7 @@ const errands = seasonalErrandsFor(siteConfig.townId);
 ---
 <BaseLayout title={title} description={description} modified={page?.dataUpdatedOn}>
   <h1>{h1}</h1>
-  <p class="ny-dates">{rangeLabel(season.events.from, season.events.to, locale)} · <a href="/christmas/">Christmas in {city}</a> · <a href="/holidays/">Public holidays</a>{errands.map((e) => <> · <a href={e.href}>{e.label}</a></>)}</p>
+  <p class="ny-dates">{rangeLabel(season.events.from, season.events.to, locale)}{hasChristmasPage && <> · <a href="/christmas/">Christmas in {city}</a></>} · <a href="/holidays/">Public holidays</a>{errands.map((e) => <> · <a href={e.href}>{e.label}</a></>)}</p>
 
   {anyEvents && days.filter((d) => d.count > 0).map((d) => (
     <EveningDay id={`ny-${d.iso}`} heading={d.heading} dateLabel={d.dateLabel} highlights={d.highlights} groups={d.groups}

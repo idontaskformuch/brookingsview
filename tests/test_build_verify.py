@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "build_verify.sh"
 BASH = shutil.which("bash")
 DEPLOYS = {"deploy.yml": "brookings_sd", "moval-deploy.yml": "moreno_valley_ca", "broomfield-deploy.yml": "broomfield_co",
-           "glasgow-deploy.yml": "glasgow"}
+           "glasgow-deploy.yml": "glasgow", "chicago-deploy.yml": "chicago_il"}
 
 
 def _run(tmp_path, verify_reds: int, build_fails: int = 0):

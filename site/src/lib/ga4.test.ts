@@ -123,7 +123,8 @@ describe('BaseLayout wiring', () => {
     expect(layout).toContain('{ga4OptIn && siteConfig.ga4MeasurementId && <button');
   });
   it('a UK town without GA4 shows no banner (nothing needs consent)', () => {
-    expect(layout).toContain("(siteConfig.country !== 'gb' || !!siteConfig.ga4MeasurementId) && <CookieBanner");
+    // Since Chicago C2 the rule lives in cookieBannerShown (tested below); the layout calls it.
+    expect(layout).toContain('{cookieBannerShown(siteConfig) && <CookieBanner');
   });
 });
 
@@ -176,5 +177,19 @@ describe('the opt-in GA4 script, run for real', () => {
     b.fire('declined');
     expect(b.win['ga-disable-G-ABCDEFGH12']).toBe(true);
     expect(browser(rec('declined')).appended).toEqual([]); // the next page view, with the stored Decline
+  });
+});
+
+describe('cookieBannerShown (Chicago C2, 2026-12-17)', () => {
+  it('a US town with no GA4 and no ads gets no banner (the skeleton said "We use Google Analytics" without it)', async () => {
+    const { cookieBannerShown } = await import('./ga4');
+    const { ALL_CONFIGS } = await import('./site-config');
+    const chicago = ALL_CONFIGS.find((c) => c.townId === 'chicago_il')!;
+    expect(chicago.ga4MeasurementId).toBeUndefined();
+    expect(cookieBannerShown(chicago)).toBe(false);
+    // the live towns are unchanged: every one has GA4, so every one keeps its banner
+    for (const c of ALL_CONFIGS.filter((x) => x.townId !== 'chicago_il')) expect(cookieBannerShown(c), c.townId).toBe(true);
+    expect(cookieBannerShown({ country: 'us', ads: { enabled: true } })).toBe(true);
+    expect(cookieBannerShown({ country: 'gb', ads: { enabled: true } })).toBe(false);
   });
 });

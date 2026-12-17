@@ -144,3 +144,15 @@ describe('/christmas/ gets one link to /new-year/, nothing else changes there', 
     expect(page).not.toMatch(/\b(townId|country)\s*(===|!==)/);
   });
 });
+
+describe('/new-year/ links /christmas/ only where the town has one (Chicago C2, 2026-12-17)', () => {
+  it('Chicago has no Christmas page, and the page gates its Christmas link on one', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { holidayPageFor } = await import('../config/holiday-pages/registry');
+    expect(holidayPageFor('christmas', 'chicago_il') ?? null).toBeNull();
+    const src = readFileSync(new URL('../pages/new-year.astro', import.meta.url), 'utf8');
+    // before the fix: `· <a href="/christmas/">` written for every town (verify_internal_links: /christmas/ missing on the Chicago build)
+    expect(src).not.toMatch(/\)\} · <a href="\/christmas\/">/);
+    expect(src).toMatch(/\{hasChristmasPage && <> · <a href="\/christmas\/">/);
+  });
+});

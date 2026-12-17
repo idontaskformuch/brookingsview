@@ -119,7 +119,9 @@ export function areasProblems(areas: AreasConfig, inTownAuthorities: readonly st
     if (seen.has(a.slug)) problems.push(`area slug "${a.slug}" is listed twice`);
     seen.add(a.slug);
     if (!/^[a-z0-9-]+$/.test(a.slug)) problems.push(`area slug "${a.slug}" is not URL-safe`);
-    if (!a.binFinder) problems.push(`${a.slug}: no binFinder`);
+    // The bin-finder link is a UK council's (gss set). A US community area has none: Chicago's collection lookup is on chicago.gov,
+    // which answered 403 in C0 (rule 13), so no link is guessed (C2, 2026-12-17).
+    if (a.gss && !a.binFinder) problems.push(`${a.slug}: no binFinder`);
     if (a.meetingsUrl !== undefined && !/^https:\/\/[^\s/]+\.[^\s]+$/.test(a.meetingsUrl)) problems.push(`${a.slug}: meetingsUrl is not https`);
   }
   return problems;

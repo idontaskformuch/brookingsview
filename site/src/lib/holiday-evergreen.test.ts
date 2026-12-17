@@ -7,7 +7,7 @@ import { buildHolidayMeta, buildHolidayEventsJsonLd, hasConfirmedRow, DESCRIPTIO
 import { resolveNav, enabledSections } from './nav-sections';
 import { ALL_CONFIGS } from './site-config';
 import { HOLIDAY_PAGE_DEFS, holidayPageDef } from '../config/holiday-pages/calendar';
-import { holidayPageFor, holidayPagesForTown, holidayListing, activeHolidayCard } from '../config/holiday-pages/registry';
+import { holidayPageFor, holidayPagesForTown, holidayListing, activeHolidayCard, townHasHolidayPages } from '../config/holiday-pages/registry';
 import { holidayLastmodEntries, readDataUpdated } from '../config/holiday-pages/lastmod.mjs';
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
@@ -242,7 +242,7 @@ describe('/holidays/ listing and the single context card', () => {
 });
 
 describe('navigation: one entry in the All sheet, never a tab', () => {
-  const TABS_BEFORE: Record<string, number> = { brookings_sd: 3, moreno_valley_ca: 3, broomfield_co: 3, glasgow: 3 };
+  const TABS_BEFORE: Record<string, number> = { brookings_sd: 3, moreno_valley_ca: 3, broomfield_co: 3, glasgow: 3, chicago_il: 3 };
   it('the swipe row has the same number of tabs as before, with no holiday page in it', () => {
     for (const c of ALL_CONFIGS) {
       const r = resolveNav(c.nav, c);
@@ -252,7 +252,9 @@ describe('navigation: one entry in the All sheet, never a tab', () => {
     }
   });
   it('every town with a holiday page has Holidays once in a group of the sheet, linking to /holidays/', () => {
-    for (const c of ALL_CONFIGS) {
+    // Chicago C2 skeleton has no holiday page yet; every launched town does.
+    expect(ALL_CONFIGS.filter((c) => !townHasHolidayPages(c.townId)).map((c) => c.townId)).toEqual(['chicago_il']);
+    for (const c of ALL_CONFIGS.filter((x) => townHasHolidayPages(x.townId))) {
       const items = resolveNav(c.nav, c).groups.flatMap((g) => g.items);
       const holidays = items.filter((i) => i.id === 'holidays');
       expect(holidays, c.townId).toHaveLength(1);

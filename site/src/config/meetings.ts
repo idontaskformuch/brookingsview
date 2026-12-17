@@ -110,4 +110,19 @@ export const MEETINGS_TOWNS: Record<string, MeetingsTownConfig> = {
     extraLinks: [],
   },
   glasgow: GLASGOW_MEETINGS,
+  // Chicago C2 skeleton (2026-12-17): the City Clerk's eLMS meetings (C0: allowed) arrive in C3 with their bodies; no portal link
+  // until C3 reads the clerk's public meetings page (never a guessed URL).
+  chicago_il: {
+    bodies: {},
+    hidden: [],
+    groupRules: [],
+    collapsedGroups: [],
+    topicLabels: true,
+    locale: 'us',
+    comment: null,
+    place: { locality: 'Chicago', region: 'IL', country: 'US' },
+    authority: 'City of Chicago',
+    portal: null,
+    extraLinks: [],
+  },
 };

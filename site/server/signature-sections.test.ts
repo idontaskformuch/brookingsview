@@ -35,8 +35,8 @@ const SECTIONS = parseSignatureSections(readFileSync(join(ROOT, 'scripts', 'chec
 describe('signature sections (check_deployed_content.py)', () => {
   afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); });
 
-  it('lists all four towns', () => {
-    expect(Object.keys(SECTIONS).sort()).toEqual(['brookings_sd', 'broomfield_co', 'glasgow', 'moreno_valley_ca']);
+  it('lists all five towns', () => {
+    expect(Object.keys(SECTIONS).sort()).toEqual(['brookings_sd', 'broomfield_co', 'chicago_il', 'glasgow', 'moreno_valley_ca']);
     for (const town of Object.keys(SECTIONS)) expect(GONE_PREFIXES_BY_TOWN[town]).toBeDefined();
   });
 
