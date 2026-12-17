@@ -27,6 +27,9 @@ process.env.SITE_CITY ??= 'brookings_sd';
 export default getViteConfig({
   test: {
     environment: 'node',
+    // Owner 2026-12-17: the full suite under battery load pushed two unrelated tests past vitest's 5 s default (school-holidays
+    // day loops 5.5-6.5 s, section-hero month walk 5.9 s); alone they take ~1 s. Tests that need more still set their own.
+    testTimeout: 20_000,
     env: {
       DATABASE_URL: 'postgresql://test:test@localhost/test',
       SITE_CITY: process.env.SITE_CITY,
