@@ -130,6 +130,13 @@ ALIAS_EXCLUDED = {"Grant Park", "Millenium Park", "Museum Campus", "Jackson Park
 ALIAS_RENAMED = {"Little Italy, UIC": "Little Italy", "Sauganash,Forest Glen": "Sauganash"}
 ALIAS_SOURCE = ("City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, "
                 "pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon")
+# Group labels (owner 17 Dec 2026, second message): the layer's second name field `sec_neigh` groups rows under a wider name,
+# e.g. BRONZEVILLE over Grand Boulevard + Douglas. Each comma/"and" part that is neither an area name nor a pri_neigh name is a
+# label; its polygon is the union of the group's rows not named by another part ("MARQUETTE PARK,GAGE PARK" -> the Chicago Lawn
+# row). Same >= 25 % rule. An airport, a campus and the layer's misspelling "Belmont Craigin" (of Belmont Cragin) left out.
+SEC_EXCLUDED = {"midway airport", "uic", "belmont craigin"}
+SEC_SOURCE = ("City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, "
+              "sec_neigh group label), read 2026-12-17; area = community area holding >= 25 % of the group's polygon")
 
 
 def check_names(ars: list[dict]) -> list[str]:
@@ -142,24 +149,57 @@ def check_names(ars: list[dict]) -> list[str]:
     return diffs
 
 
+def _key(name: str) -> str:
+    return re.sub(r"[^a-z0-9&]+", " ", name.lower().replace("'", "")).strip()
+
+
+def _label_case(raw: str) -> str:
+    """'BACK OF THE YARDS' -> 'Back of the Yards' (the layer's sec_neigh is all capitals)."""
+    small = {"of", "the", "and"}
+    words = raw.lower().split()
+    return " ".join(w if (i and w in small) else w[:1].upper() + w[1:] for i, w in enumerate(words))
+
+
 def alias_table(ars: list[dict]) -> dict[str, list[dict]]:
     from shapely.geometry import shape
-    from shapely.ops import transform
+    from shapely.ops import transform, unary_union
     tr = _proj()
     proj = [(a["slug"], transform(tr, a["geom"])) for a in ars]
-    area_names = {a["name"].lower() for a in ars}
-    found: dict[str, list[tuple[float, str]]] = {}
-    for f in _features("neighborhoods-y6yq-dbs2.geojson"):
-        raw = f["properties"]["pri_neigh"].strip()
-        if raw.lower() in area_names or raw in ALIAS_EXCLUDED:
-            continue
-        name = ALIAS_RENAMED.get(raw, raw)
-        g = transform(tr, shape(f["geometry"]).buffer(0))
+    area_keys = {_key(a["name"]) for a in ars}
+    feats = _features("neighborhoods-y6yq-dbs2.geojson")
+    found: dict[str, dict[str, tuple[float, str]]] = {}
+
+    def place(name: str, g, source: str) -> None:
         for slug, a in proj:
-            if g.intersects(a) and g.intersection(a).area / g.area >= ALIAS_MIN_SHARE:
-                found.setdefault(slug, []).append((g.area, name))
-    # largest neighborhood first: the name most residents of the area use
-    return {slug: [{"name": n, "source": ALIAS_SOURCE} for _, n in sorted(v, key=lambda t: (-t[0], t[1]))]
+            if g.intersects(a):
+                overlap = g.intersection(a).area
+                if overlap / g.area >= ALIAS_MIN_SHARE and name not in found.get(slug, {}):
+                    found.setdefault(slug, {})[name] = (overlap, source)
+
+    pri_keys = set()
+    groups: dict[str, list[tuple[str, object]]] = {}
+    for f in feats:
+        raw = f["properties"]["pri_neigh"].strip()
+        g = transform(tr, shape(f["geometry"]).buffer(0))
+        groups.setdefault(f["properties"]["sec_neigh"].strip(), []).append((_key(raw), g))
+        name = ALIAS_RENAMED.get(raw, raw)
+        pri_keys.add(_key(raw))
+        pri_keys.add(_key(name))
+        if _key(raw) in area_keys or raw in ALIAS_EXCLUDED:
+            continue
+        place(name, g, ALIAS_SOURCE)
+    for sec, members in sorted(groups.items()):
+        parts = [p.strip() for p in re.split(r",| AND ", sec) if p.strip()]
+        for part in parts:
+            k = _key(part)
+            if k in area_keys or k in pri_keys or k in SEC_EXCLUDED:
+                continue
+            others = {_key(p) for p in parts if p is not part}
+            geoms = [g for mk, g in members if mk not in others]
+            if geoms:
+                place(_label_case(part), unary_union(geoms), SEC_SOURCE)
+    # largest overlap with the area first: the title shows the first ALIAS_TITLE_MAX (site/src/lib/chicago-areas.ts)
+    return {slug: [{"name": n, "source": src} for n, (_, src) in sorted(v.items(), key=lambda t: (-t[1][0], t[0]))]
             for slug, v in sorted(found.items())}
 
 

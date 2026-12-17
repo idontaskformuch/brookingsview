@@ -1,5 +1,5 @@
 {
-  "_doc": "C-3 (owner 17 Dec 2026): informal neighborhood names per community-area slug, shown in the area's title and first line, e.g. \"West Town (Wicker Park, Ukrainian Village)\". No alias pages. Every entry needs `source`: where the alias -> area link is published. Made by scripts/build_chicago_areas.py --aliases (rule, exclusions and renames there).",
+  "_doc": "C-3 (owner 17 Dec 2026): informal neighborhood names per community-area slug, shown in the area's title (at most 3, largest overlap first) and first line (all), e.g. \"West Town (Wicker Park, Ukrainian Village, East Village)\". Group labels from the layer's sec_neigh (Bronzeville etc.) under the same 25 % rule. No alias pages. Every entry needs `source`: where the alias -> area link is published. Made by scripts/build_chicago_areas.py --aliases (rule, exclusions and renames there). Made by scripts/build_chicago_areas.py --aliases (rule, exclusions and renames there). Made by scripts/build_chicago_areas.py --aliases (rule, exclusions and renames there).",
   "attribution": "Neighborhood names: City of Chicago Data Portal (data.cityofchicago.org), Boundaries - Neighborhoods, Office of Tourism; the city notes the boundaries are approximate and the names not official.",
   "aliases": {
     "armour-square": [
@@ -12,6 +12,18 @@
       {
         "name": "Galewood",
         "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon"
+      }
+    ],
+    "chicago-lawn": [
+      {
+        "name": "Marquette Park",
+        "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, sec_neigh group label), read 2026-12-17; area = community area holding >= 25 % of the group's polygon"
+      }
+    ],
+    "douglas": [
+      {
+        "name": "Bronzeville",
+        "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, sec_neigh group label), read 2026-12-17; area = community area holding >= 25 % of the group's polygon"
       }
     ],
     "east-garfield-park": [
@@ -32,10 +44,22 @@
         "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon"
       }
     ],
+    "grand-boulevard": [
+      {
+        "name": "Bronzeville",
+        "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, sec_neigh group label), read 2026-12-17; area = community area holding >= 25 % of the group's polygon"
+      }
+    ],
     "greater-grand-crossing": [
       {
         "name": "Grand Crossing",
         "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon"
+      }
+    ],
+    "hegewisch": [
+      {
+        "name": "Southeast Side",
+        "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, sec_neigh group label), read 2026-12-17; area = community area holding >= 25 % of the group's polygon"
       }
     ],
     "lake-view": [
@@ -50,11 +74,11 @@
     ],
     "lincoln-park": [
       {
-        "name": "Old Town",
+        "name": "Sheffield & DePaul",
         "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon"
       },
       {
-        "name": "Sheffield & DePaul",
+        "name": "Old Town",
         "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon"
       }
     ],
@@ -76,11 +100,11 @@
         "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon"
       },
       {
-        "name": "Old Town",
+        "name": "Streeterville",
         "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon"
       },
       {
-        "name": "Streeterville",
+        "name": "Old Town",
         "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon"
       },
       {
@@ -104,6 +128,18 @@
       {
         "name": "Greektown",
         "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, pri_neigh), read 2026-12-17; area = community area holding >= 25 % of the neighborhood polygon"
+      }
+    ],
+    "new-city": [
+      {
+        "name": "Back of the Yards",
+        "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, sec_neigh group label), read 2026-12-17; area = community area holding >= 25 % of the group's polygon"
+      }
+    ],
+    "south-deering": [
+      {
+        "name": "Southeast Side",
+        "source": "City of Chicago Data Portal, Boundaries - Neighborhoods (bbvz-uum9 / y6yq-dbs2, Office of Tourism, sec_neigh group label), read 2026-12-17; area = community area holding >= 25 % of the group's polygon"
       }
     ],
     "south-lawndale": [

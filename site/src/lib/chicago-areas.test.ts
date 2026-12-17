@@ -3,7 +3,7 @@
 import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { chicagoAliases, chicagoAreaRecords, nameWithAliases, CHICAGO_AUTHORITY_ID } from './chicago-areas';
+import { chicagoAliases, chicagoAreaRecords, nameWithAliases, titleWithAliases, CHICAGO_AUTHORITY_ID } from './chicago-areas';
 import boundaries from '../data/area-boundaries/chicago_il.json';
 
 const areas = chicagoAreaRecords();
@@ -62,5 +62,30 @@ describe('chicago community areas', () => {
       .toBe('West Town (Wicker Park, Ukrainian Village)');
     expect(nameWithAliases('West Town', [])).toBe('West Town');
     expect(nameWithAliases('West Town', undefined)).toBe('West Town');
+  });
+
+  it('title capped at 3 aliases, largest overlap first; the first line keeps all (owner 17 Dec, second message)', () => {
+    // real file rows: Near North Side holds 5 layer rows (pri_neigh), ordered by overlap area with the community area
+    const nns = chicagoAliases['near-north-side'];
+    expect(nns.map((a) => a.name)).toEqual(['River North', 'Streeterville', 'Old Town', 'Gold Coast', 'Rush & Division']);
+    expect(titleWithAliases('Near North Side', nns)).toBe('Near North Side (River North, Streeterville, Old Town)');
+    expect(nameWithAliases('Near North Side', nns))
+      .toBe('Near North Side (River North, Streeterville, Old Town, Gold Coast, Rush & Division)');
+    expect(titleWithAliases('West Town', chicagoAliases['west-town'])).toBe('West Town (Wicker Park, Ukrainian Village, East Village)');
+    // Old Town is 52.7 % Lincoln Park, so Sheffield & DePaul (wholly inside) overlaps more and comes first
+    expect(chicagoAliases['lincoln-park'].map((a) => a.name)).toEqual(['Sheffield & DePaul', 'Old Town']);
+  });
+
+  it('group labels from sec_neigh under the same 25 % rule (owner 17 Dec, second message)', () => {
+    const on = (slug: string) => (chicagoAliases[slug] ?? []).map((a) => a.name);
+    expect(on('grand-boulevard')).toContain('Bronzeville'); // sec_neigh BRONZEVILLE over pri Grand Boulevard + Douglas
+    expect(on('douglas')).toContain('Bronzeville');
+    expect(on('new-city')).toContain('Back of the Yards'); // sec_neigh BACK OF THE YARDS over New City + Fuller Park
+    expect(on('fuller-park')).not.toContain('Back of the Yards'); // under 25 % of the group's polygon
+    expect(on('chicago-lawn')).toEqual(['Marquette Park']); // "MARQUETTE PARK,GAGE PARK": the Chicago Lawn row
+    expect(on('gage-park')).not.toContain('Marquette Park');
+    const all = Object.values(chicagoAliases).flat();
+    for (const left of ['Midway Airport', 'Uic', 'Belmont Craigin']) expect(all.map((a) => a.name)).not.toContain(left);
+    for (const a of all.filter((x) => x.name === 'Bronzeville')) expect(a.source).toContain('sec_neigh');
   });
 });
