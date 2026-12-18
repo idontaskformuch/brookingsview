@@ -48,6 +48,23 @@ def _event_source_url(src: dict) -> str | None:
     return urls[0] if urls else None
 
 
+def _host(url) -> str:
+    return urlparse(str(url or "")).netloc.lower()
+
+
+def _previous_host(src: dict | None, row_url) -> str | None:
+    """A source that moved (config previous_urls, owner 2026-12-18: chamber from visitbrookingssd.com to growthalliance.org): a stored row
+    whose own url is on a previous source's host is judged by THAT source's fetch URL, as it was when it was read, never by the new one."""
+    host = _host(row_url)
+    if not src or not host or host == _host(_event_source_url(src) or src.get("url")):
+        return None
+    return host if any(_host(u) == host for u in src.get("previous_urls") or []) else None
+
+
+def _previous_url(src: dict | None, host: str) -> str | None:
+    return next((u for u in (src or {}).get("previous_urls") or [] if _host(u) == host), None)
+
+
 class LlmGate:
     def __init__(self, cfg: dict, *, fetcher=None, api_terms: list[dict] | None = None):
         self.cfg = cfg
@@ -57,14 +74,23 @@ class LlmGate:
         self._by_key: dict[str, str | None] = {}
 
     # --- registry: source key -> fetch URL ------------------------------------------------------------------------------------
+    def _event_src(self, name: str) -> dict | None:
+        ds = self.cfg.get("data_sources") or {}
+        return next((s for s in (ds.get("events") or {}).get("sources", []) if s.get("name") == name), None)
+
+    def _sport_src(self, program: str) -> dict | None:
+        return next((s for s in (self.cfg.get("sports") or {}).get("sources", []) if s.get("program") == program and s.get("url")), None)
+
     def source_url(self, key: str) -> str | None:
         kind, _, name = key.partition(":")
         ds = self.cfg.get("data_sources") or {}
+        if kind in ("events", "sport") and "@" in name:   # "<source>@<previous host>" (see _previous_host)
+            name, _, host = name.partition("@")
+            src = self._event_src(name) if kind == "events" else self._sport_src(name.partition(":")[2])
+            return _previous_url(src, host)
         if kind == "events":
-            for src in (ds.get("events") or {}).get("sources", []):
-                if src.get("name") == name:
-                    return _event_source_url(src)
-            return None
+            src = self._event_src(name)
+            return _event_source_url(src) if src else None
         if kind == "meetings":
             block = ds.get(name) or {}
             return next((block[f] for f in _MEETING_URL_FIELDS if isinstance(block.get(f), str) and block[f].startswith("http")), None)
@@ -86,7 +112,10 @@ class LlmGate:
     def key_for(self, table: str, row: dict) -> str | None:
         """The source key of a row, or None when the gate cannot place it (then the row is blocked)."""
         if table == "events":
-            return f"events:{row['source']}" if row.get("source") else None
+            if not row.get("source"):
+                return None
+            prev = _previous_host(self._event_src(row["source"]), row.get("url"))
+            return f"events:{row['source']}" + (f"@{prev}" if prev else "")
         if table == "meetings":
             raw = row.get("raw_data") if isinstance(row.get("raw_data"), dict) else {}
             ds = self.cfg.get("data_sources") or {}
@@ -95,7 +124,10 @@ class LlmGate:
                     and _MEETING_FORMAT_MARKERS.get(block.get("type", "")) in raw]
             return f"meetings:{hits[0]}" if len(hits) == 1 else None
         if table == "sport_events":
-            return f"sport:{row['source']}:{row.get('program_id') or ''}" if row.get("source") else None
+            if not row.get("source"):
+                return None
+            prev = _previous_host(self._sport_src(row.get("program_id") or ""), row.get("url"))
+            return f"sport:{row['source']}:{row.get('program_id') or ''}" + (f"@{prev}" if prev else "")
         if table == "sdsu_events":
             return "sdsu_events"
         if table in ("academic_calendar_dates", "places"):

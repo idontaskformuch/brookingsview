@@ -81,12 +81,17 @@ def parse_feed(ics_text: str, params: dict) -> list[NormalizedEvent]:
 
 
 def parse_jsonld(page: str, params: dict) -> list[NormalizedEvent]:
+    from scrapers.event_sources import _jsonld_nodes
+    return parse_jsonld_nodes(_jsonld_nodes(page.encode("utf-8")), params)
+
+
+def parse_jsonld_nodes(nodes: list[dict], params: dict) -> list[NormalizedEvent]:
     """The schema.org Event JSON-LD on /events/ page 1 -> the same rows parse_feed gives, read the same deterministic way as the events
     parser (scrapers/event_sources.py: same node reader, one node per (url, startDate), same occurrence-url rule). The page carries no
     CATEGORIES and no post id, so here the configured team's "X vs/at/@ Y" title alone selects a game (SDSU Football still never matches),
     and the uid is "visitbrookings:jsonld:<url without occurrence date>#<local day>"; sports/store.py adopt_stored_uids gives it the feed
     row's uid when that game is already stored. A node without a url, a name or a start time is skipped."""
-    from scrapers.event_sources import _jsonld_nodes, html_text, occurrence_url
+    from scrapers.event_sources import html_text, occurrence_url
 
     tz = params.get("tz", "America/Chicago")
     zone = ZoneInfo(tz)
@@ -94,7 +99,7 @@ def parse_jsonld(page: str, params: dict) -> list[NormalizedEvent]:
     program = params["program"]
     out: list[NormalizedEvent] = []
     seen: set[tuple] = set()
-    for n in _jsonld_nodes(page.encode("utf-8")):
+    for n in nodes:
         if n.get("@type") != "Event" or (n.get("url"), n.get("startDate")) in seen:
             continue
         seen.add((n.get("url"), n.get("startDate")))
@@ -121,6 +126,25 @@ def parse_jsonld(page: str, params: dict) -> list[NormalizedEvent]:
     return out
 
 
+def fetch_pages(params: dict, http, *, today=None) -> Fetched:
+    """params.format "jsonld_page" (owner 2026-12-18, scrapers/jsonld_pages.py): the listing's pages up to horizon_days ahead, the same
+    reader as the events parser's kind jsonld_page, jsonld_offset_is_local included. A refusal or failure on page 1 is the source's
+    SourceSkipped/error; a later page keeps what was read. `read_until`: games from the last start day on are not judged missing (the
+    list goes on past what was read), unless the whole list was read."""
+    from scrapers import jsonld_pages
+
+    tz = params.get("tz", "America/Chicago")
+    zone = ZoneInfo(tz)
+    log = params.get("_log") or (lambda line: None)
+    got = jsonld_pages.read_pages(params["url"], lambda u: http.get_text(u).encode("utf-8"),
+                                  horizon_days=int(params.get("horizon_days", jsonld_pages.HORIZON_DAYS)),
+                                  max_pages=int(params.get("max_pages", jsonld_pages.MAX_PAGES)), today=today, log=log)
+    log(f"{got.pages} page(s) read, last start {got.last_day}{' (whole list)' if got.complete else ''}")
+    nodes = jsonld_pages.localize(got.nodes(), tz, bool(params.get("jsonld_offset_is_local")))
+    until = None if got.complete or got.last_day is None else datetime.combine(got.last_day, datetime.min.time(), tzinfo=zone)
+    return Fetched(parse_jsonld_nodes(nodes, params), identity_by_url=True, read_until=until)
+
+
 def fetch(params: dict, http) -> list[NormalizedEvent]:
     """A 200 with an empty body (2026-11-26, Thanksgiving) is transient, not an error: every configured team counts as not read, so the
     runner keeps their rows as they are and records a success with a warning (sports/runner.py). Any other body that does not parse still raises.
@@ -131,6 +155,8 @@ def fetch(params: dict, http) -> list[NormalizedEvent]:
     or failure on the page leaves just the empty-feed warning (no second try)."""
     from scrapers.event_sources import _fallback_ok
 
+    if params.get("format") == "jsonld_page":
+        return fetch_pages(params, http)
     text = http.get_text(params["url"])
     if text.strip():
         return Fetched(parse_feed(text, params), identity_by_url=True)

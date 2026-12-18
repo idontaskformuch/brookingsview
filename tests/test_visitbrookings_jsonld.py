@@ -175,11 +175,13 @@ def test_the_runner_calls_before_upsert_between_parse_and_upsert():
     assert i_parse < i_hook < i_upsert
 
 
-def test_brookings_chamber_has_page_one_as_its_fallback():
+def test_the_previous_chamber_feed_had_page_one_as_its_fallback():
+    """Until 18 Dec 2026 chamber was ICAL + FALLBACK; it now reads growthalliance.org (tests/test_jsonld_pages.py) and names the old
+    feed in previous_urls for the model gate."""
     cfg = json.loads((Path(__file__).resolve().parent.parent / "configs" / "brookings_sd.json").read_text(encoding="utf-8"))
     chamber = next(s for s in cfg["data_sources"]["events"]["sources"] if s.get("name") == "chamber")
-    assert chamber["url"] == ICAL and chamber["jsonld_fallback_url"] == FALLBACK
-    assert es._fallback_ok(chamber["jsonld_fallback_url"], chamber["url"])
+    assert chamber["previous_urls"] == [ICAL] and "jsonld_fallback_url" not in chamber
+    assert es._fallback_ok(FALLBACK, ICAL)
 
 
 def test_the_same_occurrence_matches_with_or_without_the_urls_date_segment():

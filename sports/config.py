@@ -18,7 +18,8 @@ REGISTER_STATUSES = ("link", "awaiting_written_answer", "register_only")
 _REGISTER = {"id", "name", "sport", "gender", "group", "status", "link", "waiting_on", "home_venue", "note"}
 _VENUE = {"lat", "lon", "town", "source", "fetched"}
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-_SOURCE = {"adapter", "program", "sport", "level", "gender", "url", "params", "max_crawl_delay", "note"}
+_SOURCE = {"adapter", "program", "sport", "level", "gender", "url", "params", "max_crawl_delay", "note",
+           "previous_urls"}  # a moved source: rows on an earlier host keep that host's model-gate verdict (scrapers/llm_gate.py)
 _SLUG = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 _HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 

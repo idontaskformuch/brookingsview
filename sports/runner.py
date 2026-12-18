@@ -68,7 +68,8 @@ def run_source(cur, town_id: str, source: dict, *, http: PoliteHttp | None = Non
         now = datetime.now(timezone.utc)
         tz = (source.get("params") or {}).get("tz") or source.get("tz") or "UTC"
         kept = confirm.confirmed(known, list(getattr(rows, "confirm_only", [])), tz, now)  # confirms stored rows only, never creates one
-        decision = withdraw.plan(known, events, now, {(u["program"], u["sport"], u["gender"]) for u in unread}, {k.source_uid for k in kept})
+        decision = withdraw.plan(known, events, now, {(u["program"], u["sport"], u["gender"]) for u in unread}, {k.source_uid for k in kept},
+                                  until=getattr(rows, "read_until", None))
         decision.warnings += [f"{u.get('slug') or u['sport']}: not read ({u['reason'][:120]}); its rows were left as they were" for u in unread]
         withdraw.apply(cur, decision)
         store.confirm_rows(cur, [k.id for k in kept])

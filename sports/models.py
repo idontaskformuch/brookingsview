@@ -66,8 +66,11 @@ class Fetched(list):
     file it could not read this time, each with a short reason. The runner writes the events, warns about the unread scopes and leaves their
     rows exactly as they were (no missed_runs, no withdrawal; sports/withdraw.py). An adapter that reads nothing at all raises instead."""
 
-    def __init__(self, events=(), unread=(), *, identity_by_url: bool = False, confirm_only=()):
+    def __init__(self, events=(), unread=(), *, identity_by_url: bool = False, confirm_only=(), read_until=None):
         super().__init__(events)
+        # A listing read only part of the way (scrapers/jsonld_pages.py): stored games starting at or after this instant were not judged
+        # (no missed_runs, no withdrawal; sports/withdraw.py plan(until=...)). None = the whole list was read.
+        self.read_until = read_until
         self.unread: list[dict] = list(unread)
         # Descriptions that may only CONFIRM a stored row, never create one (sports/confirm.py; first user: clanihc's Next Game box).
         self.confirm_only: list[dict] = list(confirm_only)

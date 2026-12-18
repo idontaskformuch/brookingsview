@@ -94,8 +94,32 @@ THE_POGS = {
 
 # --- the gate ---------------------------------------------------------------------------------------------------------------------
 def test_chamber_feed_is_llm_excluded_by_gptbots_events_rule():
-    gate = LlmGate(_cfg("brookings_sd"), fetcher=FakeFetcher({"visitbrookingssd.com": "visitbrookings"}), api_terms=[])
-    assert gate.blocked_reason("events", ARTS_AT_THE_OSCAR) == "events:chamber: llm_excluded (gptbot: Disallow: /events/)"
+    """chamber moved to growthalliance.org on 18 Dec 2026; a stored visitbrookingssd.com row is still judged by that feed (previous_urls)."""
+    fetcher = FakeFetcher({"visitbrookingssd.com": "visitbrookings", "growthalliance.org": "growthalliance"})
+    gate = LlmGate(_cfg("brookings_sd"), fetcher=fetcher, api_terms=[])
+    assert gate.blocked_reason("events", ARTS_AT_THE_OSCAR) == "events:chamber@visitbrookingssd.com: llm_excluded (gptbot: Disallow: /events/)"
+    assert fetcher.calls == ["https://visitbrookingssd.com/events/?ical=1"]
+
+
+def test_a_growthalliance_chamber_row_is_judged_by_growthalliance():
+    """Real row from the page read 18 Dec 2026 (tests/fixtures/growthalliance/events_page1_2026-12-18.html): Winter Farmers Market.
+    growthalliance.org robots.txt (Yoast): `*` disallows nothing and names no AI crawler -> the model may see it."""
+    row = {**ARTS_AT_THE_OSCAR, "id": None, "title": "Winter Farmers Market", "url": "https://growthalliance.org/event/winter-farmers-market/"}
+    fetcher = FakeFetcher({"growthalliance.org": "growthalliance"})
+    gate = LlmGate(_cfg("brookings_sd"), fetcher=fetcher, api_terms=[])
+    assert gate.key_for("events", row) == "events:chamber"
+    assert gate.blocked_reason("events", row) is None and fetcher.calls == ["https://growthalliance.org/events/"]
+
+
+def test_a_club_hockey_row_on_the_old_host_keeps_the_old_verdict():
+    """Real stored row sport_events 209 (SDSU Club Hockey, 11 Nov 2026) came from the visitbrookingssd.com feed; 9482 from growthalliance."""
+    fetcher = FakeFetcher({"visitbrookingssd.com": "visitbrookings", "growthalliance.org": "growthalliance"})
+    gate = LlmGate(_cfg("brookings_sd"), fetcher=fetcher, api_terms=[])
+    old = {"source": "internal", "program_id": "sdsu-club-hockey", "url": "https://visitbrookingssd.com/event/jacks-club-hockey-vs-augustana-3/"}
+    new = {"source": "internal", "program_id": "sdsu-club-hockey", "url": "https://growthalliance.org/event/jacks-club-hockey-vs-jamestown/"}
+    assert gate.key_for("sport_events", old) == "sport:internal:sdsu-club-hockey@visitbrookingssd.com"
+    assert "llm_excluded" in gate.blocked_reason("sport_events", old)
+    assert gate.blocked_reason("sport_events", new) is None
 
 
 def test_an_allowed_source_passes_and_robots_is_read_once_per_source():
@@ -218,7 +242,7 @@ def test_llm_excluded_event_never_reaches_format_record(monkeypatch, capsys):
     out = publish.publish_table(conn, cfg, "events", slugs, gate=gate)
     assert calls == []
     assert out[0] == 1 and "event-330024" in slugs
-    assert "NO MODEL event-330024  (events:chamber: llm_excluded (gptbot: Disallow: /events/))" in capsys.readouterr().out
+    assert "NO MODEL event-330024  (events:chamber@visitbrookingssd.com: llm_excluded (gptbot: Disallow: /events/))" in capsys.readouterr().out
     insert = next(c for c in cur.execute.call_args_list if "INSERT INTO stories" in c.args[0])
     params = insert.args[1]
     assert "Arts at The Oscar at Oscar Larson Performing Arts Center, 1601 University Boulevard, Brookings, SD, 57007." in params

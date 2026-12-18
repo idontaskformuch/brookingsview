@@ -40,7 +40,7 @@ const terms = sportTerms(siteConfig.country);
 const events = await getSportEvents(PROGRAM, now);
 const groups = buildGroups(events, PROGRAM, now);
 const featured = nextUp(groups);
-// SDSU Club Hockey (Visit Brookings feed): its own section with a "Club" tag, never part of the Jackrabbits record or Next up.
+// SDSU Club Hockey (Visit Brookings events, growthalliance.org since 18 Dec 2026): its own section with a "Club" tag, never part of the Jackrabbits record or Next up.
 const CLUB_PROGRAM = 'sdsu-club-hockey';
 const club = await getClubGames(CLUB_PROGRAM, now);
 const clubList = club ? clubRows(club.games, CLUB_PROGRAM, now) : [];
@@ -86,7 +86,7 @@ const clubList = club ? clubRows(club.games, CLUB_PROGRAM, now) : [];
     );
   })}
 
-  {club && <ClubGames name={club.name} rows={clubList} terms={terms} sourceUrl="https://visitbrookingssd.com/events/" />}
+  {club && <ClubGames name={club.name} rows={clubList} terms={terms} sourceUrl="https://growthalliance.org/events/" />}
 
   <span data-sport-terms={JSON.stringify(terms)} hidden></span>
   <ClusterNav clusterLabel="Local life" items={clusterNavItems} />

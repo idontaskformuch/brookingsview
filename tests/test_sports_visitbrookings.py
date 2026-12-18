@@ -15,7 +15,12 @@ ROOT = Path(__file__).parent.parent
 FEED = (Path(__file__).parent / "fixtures" / "sports" / "visitbrookings_events_synthetic.ics").read_text(encoding="utf-8")
 ROBOTS = (Path(__file__).parent / "fixtures" / "robots" / "visitbrookings.txt").read_text(encoding="utf-8")
 CFG = json.loads((ROOT / "configs" / "brookings_sd.json").read_text(encoding="utf-8"))
-SOURCE = next(s for s in CFG["sports"]["sources"] if s["program"] == "sdsu-club-hockey")
+# The feed source as configured until 18 Dec 2026 (visitbrookingssd.com ?ical=1, now 410): the feed path and its JSON-LD fallback stay in
+# sports/adapters/visitbrookings.py for any The Events Calendar feed. The live config reads growthalliance.org pages (tests/test_jsonld_pages.py).
+SOURCE = {"adapter": "internal", "program": "sdsu-club-hockey", "level": "amateur", "url": "https://visitbrookingssd.com/events/?ical=1",
+          "params": {"provider": "visitbrookings", "category": "Sports", "jsonld_fallback_url": "https://visitbrookingssd.com/events/",
+                     "teams": [{"name": "Jacks Club Hockey", "sport": "hockey", "gender": None}]}}
+LIVE_SOURCE = next(s for s in CFG["sports"]["sources"] if s["program"] == "sdsu-club-hockey")
 
 
 class Net:

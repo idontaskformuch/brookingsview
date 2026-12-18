@@ -26,7 +26,7 @@ def test_registry_has_the_known_kinds():
     # the registry is even consulted -- see event_sources.py's own comment.
     assert set(EVENT_SOURCE_KINDS) == {"ical", "ical_civicplus", "html_listing_ics", "glasgow_life", "tribe_rest",
                                        "growthzone_public", "squarespace_events", "bso_concerts", "cpd_portal_events",
-                                       "cpl_portal_events"}
+                                       "cpl_portal_events", "jsonld_page"}
 
 
 def _tribe_blob() -> bytes:

@@ -10,6 +10,8 @@ One mapping per source format; a field the format does not carry, or that is emp
   tribe REST (tribe_rest):
     venue <- venue (events.venue), when <- start_date/end_date as above, cost <- cost (or the source's own **FREE** mark),
     registration <- website (raw_data.ticket_url)
+  JSON-LD pages (jsonld_page, owner 2026-12-18): venue and when as above. cost only for a row the source's earlier ICS feed wrote
+    (raw_data.via is not "jsonld"): a JSON-LD description is one collapsed line, so a "Cost:" label there has no line end.
 
 Values are copied as written; the same keys meta_only asks the model for, so the page reads them the same way.
 """
@@ -21,6 +23,7 @@ from zoneinfo import ZoneInfo
 
 ICS_KINDS = frozenset({"ical", "ical_civicplus", "html_listing_ics"})
 TRIBE_KINDS = frozenset({"tribe_rest"})
+JSONLD_KINDS = frozenset({"jsonld_page"})
 MAX_VALUE_CHARS = 200  # same cap as meta_only
 
 _COST_LINE_RE = re.compile(r"(?im)^[ \t]*(?:cost|price|prices|admission|tickets?|fees?)[ \t]*:[ \t]*(.+?)[ \t]*$")
@@ -85,7 +88,7 @@ def meta_from_source(row: dict, kind: str | None, tz: ZoneInfo) -> dict:
     """The meta a gated event row gets, from its own structured fields only."""
     raw = row.get("raw_data") if isinstance(row.get("raw_data"), dict) else {}
     meta: dict[str, str] = {}
-    if kind not in ICS_KINDS and kind not in TRIBE_KINDS:
+    if kind not in ICS_KINDS and kind not in TRIBE_KINDS and kind not in JSONLD_KINDS:
         return meta
     venue = _clip(row.get("venue"))
     if venue:
@@ -96,6 +99,8 @@ def meta_from_source(row: dict, kind: str | None, tz: ZoneInfo) -> dict:
             meta["when"] = when
     if kind in ICS_KINDS:
         cost = labelled_cost(raw.get("description"))
+    elif kind in JSONLD_KINDS:
+        cost = labelled_cost(raw.get("description")) if raw.get("via") != "jsonld" else None
     else:
         cost = _clip(raw.get("cost")) or ("Free" if raw.get("free") else None)
         registration = _clip(raw.get("ticket_url"))

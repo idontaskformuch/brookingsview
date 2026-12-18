@@ -77,13 +77,14 @@ def _event_key(e: NormalizedEvent) -> tuple:
 
 
 def plan(known: list[Known], returned: list[NormalizedEvent], now: datetime, unread: frozenset | set = frozenset(),
-         confirmed: frozenset | set = frozenset()) -> Plan:
+         confirmed: frozenset | set = frozenset(), until: datetime | None = None) -> Plan:
     """`unread`: scopes (program, sport, gender) the source could not read this run. They count as not read: no missed_runs, no withdrawal, no warning here.
-    `confirmed`: source_uids a confirm-only description matched (sports/confirm.py). They count as listed."""
+    `confirmed`: source_uids a confirm-only description matched (sports/confirm.py). They count as listed.
+    `until`: the source read its list only up to this instant (Fetched.read_until): later games are not judged."""
     out = Plan()
     seen = {e.source_uid for e in returned} | set(confirmed)
     table_uids = {k.source_uid for k in known}
-    candidates = [k for k in known if k.status == "scheduled" and not k.withdrawn and k.start_at > now]
+    candidates = [k for k in known if k.status == "scheduled" and not k.withdrawn and k.start_at > now and (until is None or k.start_at < until)]
     new_games = Counter(_event_key(e) for e in returned if e.source_uid not in table_uids)
     scopes: dict[tuple, list[Known]] = {}
     for k in candidates:

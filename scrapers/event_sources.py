@@ -240,6 +240,33 @@ def parse_events_jsonld(source_name: str, page: bytes, tzname: str) -> list[dict
     return events_from_jsonld_nodes(source_name, _jsonld_nodes(page), tzname)
 
 
+def _fetch_jsonld_page(source_cfg: dict, headers: dict) -> bytes | None:
+    """kind jsonld_page (scrapers/jsonld_pages.py): the listing's pages up to horizon_days ahead; the blob keeps only their ld+json blocks
+    and the source's jsonld_offset_is_local flag (parse gets no source config)."""
+    from scrapers import jsonld_pages
+    url = source_cfg.get("url")
+    if not url:
+        return None
+    fetcher = _fetcher(source_cfg, headers)
+    got = jsonld_pages.read_pages(url, lambda u: _get(fetcher, source_cfg, u),
+                                  horizon_days=int(source_cfg.get("horizon_days", jsonld_pages.HORIZON_DAYS)),
+                                  max_pages=int(source_cfg.get("max_pages", jsonld_pages.MAX_PAGES)),
+                                  log=lambda line: print(f"    [events:{source_cfg.get('name')}] {line}"))
+    if not got.pages:
+        return None
+    print(f"    [events:{source_cfg.get('name')}] {got.pages} page(s) read, last start {got.last_day}"
+          f"{' (whole list)' if got.complete else ''}")
+    return json.dumps({"offset_is_local": bool(source_cfg.get("jsonld_offset_is_local")), "pages": got.pages,
+                       "blocks": got.blocks}, ensure_ascii=False).encode("utf-8")
+
+
+def _parse_jsonld_page(source_name: str, blob: bytes, tzname: str) -> list[dict]:
+    from scrapers import jsonld_pages
+    data = json.loads(blob)
+    nodes = jsonld_pages.PagesRead(blocks=data["blocks"]).nodes()
+    return events_from_jsonld_nodes(source_name, jsonld_pages.localize(nodes, tzname, data["offset_is_local"]), tzname)
+
+
 def _fetch_ical(source_cfg: dict, headers: dict) -> bytes | None:
     url = source_cfg.get("url")
     if not url:
@@ -574,6 +601,8 @@ EVENT_SOURCE_KINDS: dict[str, EventSourceKind] = {
     "ical": EventSourceKind(fetch=_fetch_ical, parse=_parse_ical),
     "ical_civicplus": EventSourceKind(fetch=_fetch_ical, parse=_parse_ical_civicplus),
     "html_listing_ics": EventSourceKind(fetch=_fetch_html_listing_ical, parse=_parse_html_listing_ical),
+    # Brookings "chamber" since 18 Dec 2026 (scrapers/jsonld_pages.py): growthalliance.org/events/ pages, schema.org Event JSON-LD
+    "jsonld_page": EventSourceKind(fetch=_fetch_jsonld_page, parse=_parse_jsonld_page),
     # Glasgow Life what's-on cards (see scrapers/glasgow_life_events.py)
     "glasgow_life": EventSourceKind(fetch=glasgow_life_events.fetch_pages, parse=glasgow_life_events.parse_pages),
     # The Events Calendar REST API, one city's public events (Chipper's Lanes / 100 Nickel, Broomfield)

@@ -67,8 +67,8 @@ const BROOKINGS_CURATED: CuratedSource[] = [
   { refs: ['county_meetings'], name: 'Brookings County Commission agendas', url: 'https://www.brookingscountysd.gov/AgendaCenter' },
   { refs: ['events.library'], name: 'Brookings Public Library events calendar', url: 'https://www.brookingslibrary.org/' },
   // events.chamber_business: link-only since 2026-12-18 (GrowthZone bot challenge, rule 13), no longer fetched, so no credit row.
-  // The same Visit Brookings feed also carries Jacks Club Hockey (sports program sdsu-club-hockey).
-  { refs: ['events.chamber', 'sports.sdsu-club-hockey'], name: 'Visit Brookings events calendar', url: 'https://visitbrookingssd.com/events/' },
+  // Visit Brookings moved to growthalliance.org (owner 2026-12-18); the same pages also carry Jacks Club Hockey (sports program sdsu-club-hockey).
+  { refs: ['events.chamber', 'sports.sdsu-club-hockey'], name: 'Visit Brookings events calendar (Brookings Regional Growth Alliance)', url: 'https://growthalliance.org/events/' },
   { refs: ['sdsu_events'], name: 'SDSU campus events calendar', url: 'https://www.sdstate.edu/event-calendar' },
   { refs: ['sports.sdsu'], name: 'SDSU Jackrabbits athletics', url: 'https://gojacks.com' },
   // Owner 2026-12-02: the school closures/alerts feed was running uncredited. URL = config's own public_url.
