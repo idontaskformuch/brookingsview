@@ -1,33 +1,55 @@
 """scripts/refresh_osm_places.py: the weekly OpenStreetMap snapshot behind /tonight's "Open late" block."""
 from datetime import datetime, timedelta, timezone
 
-import pytest
-import requests
+import json
+import re
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
+import pytest
+
+from scrapers import polite_fetch as pf
 from scripts import refresh_osm_places as r
 
 NOW = datetime(2026, 11, 2, 11, 0, tzinfo=timezone.utc)
 TOWN = {"town_id": "glasgow", "lat": 55.8642, "lon": -4.2518, "radius_km": 5}
 
 
+MIRROR_ROBOTS = "https://overpass.kumi.systems/robots.txt"
+
+
 class FakeResponse:
     def __init__(self, status, body=None):
-        self.status_code, self._body = status, body or {}
-
-    def json(self):
-        return self._body
+        self.status_code, self.body = status, body or {}
 
 
 class FakeSession:
+    """PoliteFetcher's session. Answers in order; the mirror's robots.txt is 404 (no rules) and uses no answer. Records
+    (endpoint, query, headers) per Overpass request."""
     def __init__(self, *responses):
         self.responses, self.calls = list(responses), []
 
-    def post(self, url, data, headers, timeout):
-        self.calls.append((url, data, headers))
-        res = self.responses.pop(0)
-        if isinstance(res, Exception):
-            raise res
-        return res
+    def get(self, url, headers, timeout, allow_redirects, stream):
+        if url == MIRROR_ROBOTS:
+            status, content = 404, b""
+        else:
+            parts = urlparse(url)
+            self.calls.append((f"{parts.scheme}://{parts.netloc}{parts.path}", parse_qs(parts.query).get("data", [""])[0], headers))
+            res = self.responses.pop(0)
+            if isinstance(res, Exception):
+                raise res
+            status, content = res.status_code, json.dumps(res.body).encode()
+
+        class Res:
+            status_code = status
+            encoding, raw, headers = "utf-8", None, {}
+        Res.content, Res.url = content, url
+        return Res()
+
+
+def fetcher(session, ledger=None):
+    return pf.PoliteFetcher("source", TOWN["town_id"], session=session, ledger=ledger if ledger is not None else pf.MemoryLedger(),
+                            cache_dir=None, sleep=lambda s: None)
 
 
 def test_query_asks_for_named_places_with_hours_in_the_radius():
@@ -86,15 +108,16 @@ def test_only_towns_with_open_late_in_config_are_fetched():
 def test_fetch_identifies_as_viewmediabot_and_returns_slim_elements(monkeypatch):
     monkeypatch.delenv("USER_AGENT", raising=False)
     s = FakeSession(FakeResponse(200, {"elements": [{"type": "node", "id": 1, "tags": {"name": "A", "opening_hours": "24/7", "amenity": "bar"}}]}))
-    out = r.fetch(TOWN, session=s, sleep=lambda _: None)
+    out = r.fetch(TOWN, fetcher(s), sleep=lambda _: None)
     assert len(out) == 1
     assert s.calls[0][2]["User-Agent"].startswith("ViewMediaBot")
+    assert s.calls[0][1] == r.overpass_query(TOWN["lat"], TOWN["lon"], TOWN["radius_km"])
 
 
 def test_fetch_backs_off_and_switches_mirror_on_errors():
-    s = FakeSession(FakeResponse(429), requests.ConnectionError("down"), FakeResponse(200, {"elements": []}))
+    s = FakeSession(FakeResponse(429), ConnectionError("down"), FakeResponse(200, {"elements": []}))
     sleeps = []
-    assert r.fetch(TOWN, session=s, sleep=sleeps.append) == []
+    assert r.fetch(TOWN, fetcher(s), sleep=sleeps.append) == []
     assert [c[0] for c in s.calls] == [r.OVERPASS_ENDPOINTS[0], r.OVERPASS_ENDPOINTS[1], r.OVERPASS_ENDPOINTS[0]]
     assert sleeps == [30, 60]
 
@@ -102,7 +125,7 @@ def test_fetch_backs_off_and_switches_mirror_on_errors():
 def test_fetch_raises_after_three_failures_so_the_old_snapshot_stays():
     s = FakeSession(FakeResponse(502), FakeResponse(502), FakeResponse(502))
     with pytest.raises(RuntimeError):
-        r.fetch(TOWN, session=s, sleep=lambda _: None)
+        r.fetch(TOWN, fetcher(s), sleep=lambda _: None)
     assert len(s.calls) == 3
 
 
@@ -119,3 +142,36 @@ def test_slim_keeps_check_date_and_the_elements_last_edit():
     ])
     assert out[0]["timestamp"] == "2025-03-02T10:00:00Z" and out[0]["tags"]["check_date"] == "2025-01-10" and "phone" not in out[0]["tags"]
     assert "timestamp" not in out[1]  # never invented
+
+
+# ---- Through PoliteFetcher (owner 2026-12-18; QA ops.osm-polite-fetch) ---------------------------------------------------------
+# Born from osm-open-late run 50037393189 (17 Dec 2026): Overpass answered 502 for broomfield_co and moreno_valley_ca; the script
+# posted with requests itself, outside the fetch log and the 403 rule. These tests fail on 62f41cde.
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def test_no_own_http_client_in_refresh_osm_places():
+    src = (ROOT / "scripts" / "refresh_osm_places.py").read_text(encoding="utf-8")
+    assert not re.search(r"^\s*(import|from)\s+(requests|httpx|urllib3|aiohttp)", src, re.M)
+    assert not re.search(r"(requests|httpx)\.(get|post|request)\s*\(", src)
+    assert "PoliteFetcher(" in src
+
+
+def test_every_overpass_request_is_in_the_fetch_log_with_its_status():
+    ledger = pf.MemoryLedger()
+    s = FakeSession(FakeResponse(502), FakeResponse(502), FakeResponse(502))  # 17 Dec: 502 on every attempt
+    with pytest.raises(RuntimeError, match="answered 502"):
+        r.fetch(TOWN, fetcher(s, ledger), sleep=lambda _: None)
+    logged = [(urlparse(e["url"]).netloc, e["status"]) for e in ledger.entries() if e["purpose"] == "source"]
+    assert logged == [("overpass-api.de", 502), ("overpass.kumi.systems", 502), ("overpass-api.de", 502)]
+
+
+def test_a_403_is_link_only_and_the_host_is_not_asked_again():
+    s = FakeSession(FakeResponse(403), FakeResponse(200, {"elements": []}))
+    assert r.fetch(TOWN, fetcher(s), sleep=lambda _: None) == []
+    # attempt 1: overpass-api.de 403; attempt 2: the mirror answers; overpass-api.de is never asked a second time
+    assert [urlparse(c[0]).netloc for c in s.calls] == ["overpass-api.de", "overpass.kumi.systems"]
+    s2 = FakeSession(FakeResponse(403), FakeResponse(502))
+    with pytest.raises(RuntimeError, match="refused"):
+        r.fetch(TOWN, fetcher(s2), sleep=lambda _: None)
+    assert [urlparse(c[0]).netloc for c in s2.calls] == ["overpass-api.de", "overpass.kumi.systems"]

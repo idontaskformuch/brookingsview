@@ -6,7 +6,7 @@ that row and never calls Overpass itself (owner 2026-10-29); a missing row or on
 
 Overpass usage policy: identifiable User-Agent (ViewMediaBot, scrapers/user_agent.py), at most one run per town per week (a town whose
 snapshot is younger than MIN_DAYS_BETWEEN_RUNS is skipped unless --force), towns one after another with a pause, a 25 s server timeout,
-and a backoff when a mirror answers 429/5xx. Data (c) OpenStreetMap contributors, ODbL: the page credits it.
+and a backoff when a mirror answers 429/5xx. Every request goes through scrapers/polite_fetch.py (fetch()). Data (c) OpenStreetMap contributors, ODbL: the page credits it.
 A town that fails (both mirrors, ATTEMPTS each) gets one same-day retry: the cron dispatcher starts the workflow again at 12:00 UTC on
 the same Monday/Thursday (cron-dispatcher/src/schedule.ts OSM_RETRY_UTC_HOUR, owner 2026-12-18); this guard skips the towns 11:00
 refreshed, so only a failed town is asked again.
@@ -28,11 +28,10 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-import requests
 from psycopg.types.json import Jsonb
 
 from db.db import get_conn
-from scrapers.user_agent import user_agent
+from scrapers.polite_fetch import PoliteFetcher, Refused
 
 CONFIG_DIR = Path(__file__).resolve().parent.parent / "configs"
 OVERPASS_ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
@@ -93,22 +92,30 @@ def towns_with_open_late() -> list[dict[str, Any]]:
     return towns
 
 
-def fetch(town: dict[str, Any], session: requests.Session | None = None, sleep=time.sleep) -> list[dict[str, Any]]:
-    """Raises RuntimeError when every attempt fails; the caller leaves the previous snapshot in place."""
-    http = session or requests
-    headers = {"User-Agent": user_agent(town["town_id"])}
-    data = {"data": overpass_query(town["lat"], town["lon"], town["radius_km"])}
+def fetch(town: dict[str, Any], fetcher: PoliteFetcher | None = None, sleep=time.sleep) -> list[dict[str, Any]]:
+    """Raises RuntimeError when every attempt fails; the caller leaves the previous snapshot in place.
+
+    Every request through scrapers/polite_fetch.py (owner 2026-12-18, the Legistar pattern): the Overpass query as a GET with
+    ?data= (Overpass takes both; PoliteFetcher only POSTs to its allowlist), the fetch log, one UA, the API terms' 5 s gap on
+    overpass-api.de, robots.txt on the mirror, the 1.5 MB cap (a cut answer is a failed attempt, never parsed), and a
+    403/challenge = Refused, link only (CLAUDE.md 13): that host is not asked again."""
+    fetcher = fetcher or PoliteFetcher("source", town["town_id"])
+    params = {"data": overpass_query(town["lat"], town["lon"], town["radius_km"])}
     last = "no attempt made"
     for attempt in range(ATTEMPTS):
         endpoint = OVERPASS_ENDPOINTS[attempt % len(OVERPASS_ENDPOINTS)]
-        try:
-            res = http.post(endpoint, data=data, headers=headers, timeout=60)
-            if res.status_code == 200:
-                return slim_elements(res.json().get("elements", []))
-            last = f"{endpoint} answered {res.status_code}"
-        except (requests.RequestException, ValueError) as e:
-            last = f"{endpoint}: {e}"
-        sleep(30 * (attempt + 1))
+        got = fetcher.get(endpoint, params)
+        if isinstance(got, Refused):
+            last = f"{endpoint}: refused: {got.reason}"
+        elif got.status == 200 and not got.cut:
+            try:
+                return slim_elements(json.loads(got.body).get("elements", []))
+            except ValueError:
+                last = f"{endpoint}: answer is not JSON ({len(got.body)} bytes)"
+        else:
+            last = f"{endpoint} answered {got.status if got.status else 'nothing (no answer)'}" + (" (cut at the size cap)" if got.cut else "")
+        if attempt < ATTEMPTS - 1:
+            sleep(30 * (attempt + 1))
     raise RuntimeError(f"{town['town_id']}: Overpass unavailable ({last})")
 
 
