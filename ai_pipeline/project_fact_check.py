@@ -57,12 +57,13 @@ def _source_text_case_numbers(conn, town_id: str, case_numbers: list[str]) -> st
 def _source_text_legistar(cfg: dict, matter_ids: list[int]) -> str:
     if not matter_ids:
         return ""
-    from ai_pipeline.project_updates_legistar import fetch_matter  # live network call -- only imported if actually needed
+    from ai_pipeline.project_updates_legistar import fetch_matter, legistar_fetcher  # live network call -- only imported if needed
 
     client = council_meetings_cfg(cfg)["client_id"]
+    fetcher = legistar_fetcher(cfg.get("town_id"))  # one PoliteFetcher: a 403 stops the loop (fetch_matter raises)
     texts = []
     for matter_id in matter_ids:
-        matter = fetch_matter(client, matter_id)
+        matter = fetch_matter(client, matter_id, fetcher)
         if matter:
             texts.append(json.dumps(matter))
     return "\n".join(texts)

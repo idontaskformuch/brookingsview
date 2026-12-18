@@ -22,21 +22,21 @@ from __future__ import annotations
 import os
 
 import json
-import time
 from datetime import datetime, timedelta
-
-import requests
 
 from db.db import content_hash
 from scrapers.base_parser import BaseParser, FetchResult
+from scrapers.polite_fetch import PoliteFetcher, Refused, source_body
 from scrapers.user_agent import user_agent
 
 WEBAPI = "https://webapi.legistar.com/v1"
 
 # hur många möten vi hämtar dagordning för per körning. Varje möte = ett extra
 # HTTP-anrop, så vi håller det artigt mot Granicus servrar.
+# Every request goes through scrapers/polite_fetch.py (owner 2026-12-18, after ten daily 403s from webapi.legistar.com went
+# unnoticed by the 403 rule because this parser called requests itself): robots.txt, the fetch log, one UA, at least
+# polite_fetch.MIN_GAP_S between two requests, and a 403/challenge = Refused, link only, never retried (CLAUDE.md 13).
 MAX_AGENDA_FETCHES = 40
-FETCH_DELAY_SECONDS = 0.25
 
 MAX_AGENDA_TEXT_CHARS = 20_000
 
@@ -86,11 +86,11 @@ class LegistarParser(BaseParser):
             raise ValueError("legistar client_id saknas i config (verifiera i Stage 0)")
         return client
 
-    def _headers(self) -> dict:
-        return {
-            "Accept": "application/json",
-            "User-Agent": user_agent(self.town_id),
-        }
+    def _fetcher(self) -> PoliteFetcher:
+        import requests  # only the session object; every request goes through PoliteFetcher
+        session = requests.Session()
+        session.headers["Accept"] = "application/json"
+        return PoliteFetcher("source", self.town_id, session=session, ua=user_agent(self.town_id))
 
     # Phase 7 ("Decisions"): 30 dagar var för kort -- mätning mot
     # source_snapshots-historiken visade p95 outcome-lag ~607h (~25 dagar),
@@ -108,9 +108,9 @@ class LegistarParser(BaseParser):
             "$top": "50",
         }
         url = f"{WEBAPI}/{client}/events"
-        r = requests.get(url, params=params, timeout=30, headers=self._headers())
-        r.raise_for_status()
-        events = r.json()
+        fetcher = self._fetcher()
+        got = fetcher.get(url, params=params)
+        events = json.loads(source_body(got, "legistar events"))  # Refused (403/challenge) or non-200: the run fails, logged
 
         # hämta dagordningspunkter per möte -- det är där det faktiska innehållet finns.
         # docs_attempted/docs_failed: se FetchResult-fältens docstring --
@@ -119,21 +119,27 @@ class LegistarParser(BaseParser):
         docs_attempted = 0
         docs_failed = 0
         docs_last_error: str | None = None
+        refused: Refused | None = None
         for event in events[:MAX_AGENDA_FETCHES]:
+            if refused is not None and refused.link_only:  # a 403/challenge mid-run: no further request to the host
+                break
             event_id = event.get("EventId")
             if not event_id:
                 continue
             docs_attempted += 1
             try:
                 items_url = f"{WEBAPI}/{client}/events/{event_id}/eventitems"
-                ir = requests.get(items_url, params={"AgendaNote": "1"},
-                                  timeout=30, headers=self._headers())
-                if ir.status_code == 200:
-                    items = ir.json()
+                ir = fetcher.get(items_url, params={"AgendaNote": "1"})
+                if isinstance(ir, Refused):
+                    refused = ir
+                    docs_failed += 1
+                    docs_last_error = f"eventitems refused: {ir.reason} (event {event_id})"
+                elif ir.status == 200 and not ir.cut:
+                    items = json.loads(ir.body)
                     event["_agenda_items"] = items
                     votes_fetched = 0
                     for item in items:
-                        if votes_fetched >= MAX_VOTE_FETCHES_PER_MEETING:
+                        if votes_fetched >= MAX_VOTE_FETCHES_PER_MEETING or refused is not None:
                             break
                         if not item.get("EventItemMatterId") or not item.get("EventItemPassedFlagName"):
                             continue
@@ -141,33 +147,32 @@ class LegistarParser(BaseParser):
                         docs_attempted += 1
                         item_id = item.get("EventItemId")
                         try:
-                            vr = requests.get(
-                                f"{WEBAPI}/{client}/eventitems/{item_id}/votes",
-                                timeout=30, headers=self._headers(),
-                            )
-                            if vr.status_code == 200:
-                                item["_votes"] = vr.json()
+                            vr = fetcher.get(f"{WEBAPI}/{client}/eventitems/{item_id}/votes")
+                            if isinstance(vr, Refused):
+                                refused = vr
+                                docs_failed += 1
+                                docs_last_error = f"votes refused: {vr.reason} (item {item_id})"
+                            elif vr.status == 200 and not vr.cut:
+                                item["_votes"] = json.loads(vr.body)
                             else:
                                 docs_failed += 1
-                                docs_last_error = f"votes HTTP {vr.status_code} (item {item_id})"
+                                docs_last_error = f"votes HTTP {vr.status} (item {item_id})"
                         except Exception as exc:  # noqa: BLE001 -- en trasig röstlista ska inte fälla mötet
                             docs_failed += 1
                             docs_last_error = f"votes: {exc} (item {item_id})"
                             print(f"    [legistar] kunde inte hämta röster för item {item_id}: {exc}")
-                        time.sleep(FETCH_DELAY_SECONDS)
                 else:
                     docs_failed += 1
-                    docs_last_error = f"eventitems HTTP {ir.status_code} (event {event_id})"
+                    docs_last_error = f"eventitems HTTP {ir.status} (event {event_id})"
             except Exception as exc:  # noqa: BLE001 -- en trasig agenda ska inte fälla mötet
                 docs_failed += 1
                 docs_last_error = f"eventitems: {exc} (event {event_id})"
                 print(f"    [legistar] kunde inte hämta agenda för event {event_id}: {exc}")
-            time.sleep(FETCH_DELAY_SECONDS)
 
         self._events = events
         raw = json.dumps(events, default=str).encode("utf-8")
         return FetchResult(raw=raw, content_type="application/json",
-                           url=r.url, http_code=r.status_code,
+                           url=got.final_url, http_code=got.status,
                            docs_attempted=docs_attempted, docs_failed=docs_failed,
                            docs_last_error=docs_last_error)
 

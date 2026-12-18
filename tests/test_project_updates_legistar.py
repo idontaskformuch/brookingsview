@@ -91,3 +91,48 @@ def test_citation_url_uses_the_verified_gateway_pattern():
     url = matter_citation_url("cityofbrookings", 8570)
     assert url == "https://cityofbrookings.legistar.com/gateway.aspx?M=L&ID=8570"
     assert "LegislationDetail" not in url
+
+
+# ---- Through PoliteFetcher + the city_meetings pause (owner 2026-12-18; QA ops.legistar-polite-fetch) -------------------------
+# scrape.yml runs this module on every Brookings scrape with continue-on-error, so its requests.get calls kept asking the
+# 403-answering webapi.legistar.com while city_meetings was paused. Matter 8570 = the real project rti-llc-real-property-lease
+# (projects, legistar_matter_ids [8570, 9266]). Both tests fail on 00bbcde8.
+import json as _json
+import sys as _sys
+
+import pytest as _pytest
+
+import ai_pipeline.project_updates_legistar as pul
+from scrapers import polite_fetch as _pf
+
+
+def test_a_paused_city_meetings_source_fetches_nothing(monkeypatch, capsys):
+    monkeypatch.setattr(pul, "legistar_fetcher", lambda *a, **k: (_ for _ in ()).throw(AssertionError("fetched while paused")))
+    monkeypatch.setattr(_sys, "argv", ["x", "--config", "configs/brookings_sd.json"])  # the real config: paused since 2026-12-18
+    assert pul.main() == 0
+    assert "pausad sedan 2026-12-18" in capsys.readouterr().out
+
+
+class _Session403:
+    def __init__(self):
+        self.calls = []
+
+    def get(self, url, headers, timeout, allow_redirects, stream):
+        self.calls.append(url)
+
+        class R:
+            status_code = 404 if url.endswith("/robots.txt") else 403
+            encoding, raw, content, headers = "utf-8", None, b"", {}
+        R.url = url
+        return R()
+
+
+def test_a_matter_403_stops_the_run_instead_of_reading_as_a_missing_matter():
+    session = _Session403()
+    fetcher = _pf.PoliteFetcher("source", "brookings_sd", session=session, ledger=_pf.MemoryLedger(), cache_dir=None,
+                                sleep=lambda s: None)
+    with _pytest.raises(RuntimeError, match="refused"):
+        pul.fetch_matter("cityofbrookings", 8570, fetcher)
+    with _pytest.raises(RuntimeError, match="refused"):
+        pul.fetch_matter("cityofbrookings", 9266, fetcher)
+    assert [u for u in session.calls if not u.endswith("/robots.txt")] == ["https://webapi.legistar.com/v1/cityofbrookings/matters/8570"]

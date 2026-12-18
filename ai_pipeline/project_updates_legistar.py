@@ -31,7 +31,6 @@ import argparse
 import json
 import os
 import sys
-import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -42,34 +41,39 @@ load_dotenv()
 
 import psycopg
 from db.db import connect as db_connect
-import requests
-
 from ai_pipeline.project_registry import status_for_outcome
-from scrapers.user_agent import user_agent
+from scrapers.polite_fetch import PoliteFetcher, Refused, source_body
 from scrapers.meeting_sources import council_meetings_cfg
 
 WEBAPI = "https://webapi.legistar.com/v1"
-FETCH_DELAY_SECONDS = 0.25
 
 
-def _headers() -> dict:
-    return {
-        "Accept": "application/json",
-        "User-Agent": user_agent(),
-    }
+def legistar_fetcher(town_id: str | None = None) -> PoliteFetcher:
+    """Every Legistar request through scrapers/polite_fetch.py (owner 2026-12-18; this module called requests itself, so the
+    ten daily 403s from webapi.legistar.com since 8 Dec never met the 403 rule): robots.txt, fetch log, one UA, MIN_GAP_S,
+    and a 403/challenge = Refused, link only (CLAUDE.md 13)."""
+    import requests  # only the session object
+    session = requests.Session()
+    session.headers["Accept"] = "application/json"
+    return PoliteFetcher("source", town_id, session=session)
 
 
-def fetch_matter(client: str, matter_id: int) -> dict | None:
-    r = requests.get(f"{WEBAPI}/{client}/matters/{matter_id}", headers=_headers(), timeout=30)
-    if r.status_code != 200:
+def fetch_matter(client: str, matter_id: int, fetcher: PoliteFetcher | None = None) -> dict | None:
+    """The matter, or None when it answers something other than 200. A 403/challenge is not a missing matter: it raises, so
+    the run stops instead of asking the refusing host again for the next matter."""
+    got = (fetcher or legistar_fetcher()).get(f"{WEBAPI}/{client}/matters/{matter_id}")
+    if isinstance(got, Refused):
+        if got.link_only:
+            raise RuntimeError(f"legistar matter {matter_id}: polite_fetch refused: {got.reason}")
         return None
-    return r.json()
+    if got.status != 200 or got.cut:
+        return None
+    return json.loads(got.body)
 
 
-def fetch_matter_histories(client: str, matter_id: int) -> list[dict]:
-    r = requests.get(f"{WEBAPI}/{client}/matters/{matter_id}/histories", headers=_headers(), timeout=30)
-    r.raise_for_status()
-    return r.json() or []
+def fetch_matter_histories(client: str, matter_id: int, fetcher: PoliteFetcher | None = None) -> list[dict]:
+    got = (fetcher or legistar_fetcher()).get(f"{WEBAPI}/{client}/matters/{matter_id}/histories")
+    return json.loads(source_body(got, f"legistar matter {matter_id} histories")) or []
 
 
 def matter_citation_url(client: str, matter_id: int) -> str:
@@ -207,7 +211,14 @@ def main() -> int:
 
     cfg = json.loads(Path(args.config).read_text(encoding="utf-8"))
     town_id = cfg["town_id"]
-    client = council_meetings_cfg(cfg)["client_id"]
+    council = council_meetings_cfg(cfg)
+    client = council["client_id"]
+    if not council.get("enabled", False) or council.get("paused"):
+        # Same rule as scrapers/runner.py source_runs: a paused or disabled council source is not fetched by anything
+        # (owner 2026-12-18: Brookings city_meetings paused after the Legistar 403s).
+        p = council.get("paused") if isinstance(council.get("paused"), dict) else {}
+        print(f"  city_meetings pausad sedan {p.get('since')} -- ingen Legistar-hämtning")
+        return 0
 
     database_url = os.environ.get("DATABASE_URL")
     if not database_url:
@@ -228,16 +239,15 @@ def main() -> int:
         new_updates = 0
         touched_project_ids: set[int] = set()
 
+        fetcher = legistar_fetcher(town_id)
         for project in projects:
             for matter_id in project["matter_ids"]:
-                matter = fetch_matter(client, matter_id)
-                time.sleep(FETCH_DELAY_SECONDS)
+                matter = fetch_matter(client, matter_id, fetcher)
                 if matter is None:
                     print(f"  VARNING: matter {matter_id} ({project['slug']}) kunde inte hämtas -- hoppar över")
                     continue
 
-                histories = fetch_matter_histories(client, matter_id)
-                time.sleep(FETCH_DELAY_SECONDS)
+                histories = fetch_matter_histories(client, matter_id, fetcher)
                 citation_url = matter_citation_url(client, matter_id)
 
                 for h in histories:
