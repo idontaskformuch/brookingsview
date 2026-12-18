@@ -1,0 +1,36 @@
+name: chicago-scrape
+# The Chicago View, C3 (owner's yes 2026-12-18, .claude/specs/chicago-a9-plan.md): SCRAPE ONLY. The runner reads the sources that run in
+# configs/chicago_il.json (today only events.chicago_park_district, the City Data Portal's tn7v-6rnw) and writes them to the DB, including
+# the "gone from source" removal (scrapers/events_gone.py). Deliberately NO ai_pipeline.publish, NO build, NO deploy: no Chicago story is
+# published while the site is noindex, so the stored events show nowhere (owner 18 Dec). Publishing comes with the launch (C4).
+# GitHub's own schedule, once a day: the table is rebuilt daily (rowsUpdatedAt ~03:00Z) and a late start costs nothing here, so the
+# Cloudflare cron Worker (cron-dispatcher/, redeploy needs the owner's approval) is not involved. workflow_dispatch for a manual run.
+
+on:
+  schedule:
+    - cron: '17 12 * * *'
+  workflow_dispatch: {}
+
+concurrency:
+  group: scrape-chicago_il
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      USER_AGENT: "ViewMediaBot (+https://thechicagoview.com/contact)"
+      ALERT_WEBHOOK: ${{ secrets.ALERT_WEBHOOK }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version-file: .python-version
+      - run: pip install -r requirements.txt
+      # Same guard as chicago-deploy.yml: without the towns row every write fails on its foreign key (the Neon 400s, 18 Dec).
+      - name: towns row present
+        run: python -m scripts.check_town_row chicago_il
+      - name: Run scrapers (writes raw rows to the DB; no publish, no build)
+        run: python -m scrapers.runner --config configs/chicago_il.json

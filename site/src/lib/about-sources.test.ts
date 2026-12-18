@@ -187,8 +187,12 @@ describe('aboutSourcesFor', () => {
 
 describe('sourceBlurbFor with no running source (Chicago C2, 2026-12-17)', () => {
   it('is empty, never "gathers public information from ." (the skeleton footer said exactly that)', async () => {
-    const { sourceBlurbFor } = await import('./about-sources');
-    expect(sourceBlurbFor('chicago_il', 'The Chicago View')).toBe('');
+    const { sourceBlurbFor, sourceBlurbFrom } = await import('./about-sources');
+    // Chicago itself runs a source since C3 (18 Dec); the skeleton case is its config with every events source paused.
+    const chicago = (await import('../../../configs/chicago_il.json')).default as any;
+    const skeleton = { ...chicago, data_sources: { ...chicago.data_sources,
+      events: { ...chicago.data_sources.events, sources: chicago.data_sources.events.sources.map((x: any) => ({ ...x, paused: { since: '2026-12-18' } })) } } };
+    expect(sourceBlurbFrom(skeleton, [{ refs: ['events.chicago_park_district'], label: 'the Chicago Park District' }], 'The Chicago View')).toBe('');
     expect(sourceBlurbFor('broomfield_co', 'Broomfield View')).toMatch(/^Broomfield View gathers public information from \S/);
   });
 });

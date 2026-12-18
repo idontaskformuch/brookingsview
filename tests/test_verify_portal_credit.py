@@ -1,0 +1,77 @@
+"""QA build.portal-disclaimer-and-credit (owner 2026-12-18, City of Chicago Data Portal terms).
+
+Pages are built in tmp from the markup the components print (site/src/lib/data-portal.ts, EventRow.astro, BaseLayout footer); the event
+link is activity 628456 "Skate-N-Peace at Hamilton" from tests/fixtures/chicago_park_events/cpd_activities_events_2026-12-18.json
+(rule 15)."""
+import json
+import re
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SCRIPT = ROOT / "scripts" / "verify_portal_credit.mjs"
+FIXTURE = ROOT / "tests" / "fixtures" / "chicago_park_events" / "cpd_activities_events_2026-12-18.json"
+
+ROW = next(r for r in json.loads(FIXTURE.read_text(encoding="utf-8"))["rows"] if r["activity_id"] == "628456")
+URL = ROW["information_link"]["url"]
+DISCLAIMER = ("This site provides applications using data that has been modified for use from its original source, www.cityofchicago.org, "
+              "the official website of the City of Chicago. The City of Chicago makes no claims as to the content, accuracy, timeliness, or "
+              "completeness of any of the data provided at this site.")
+FOOTER = f'<div class="colophon__portal" data-portal-disclaimer><p class="data">{DISCLAIMER}</p></div>'
+ROW_HTML = (f'<article class="ev-row"><h3><a href="/s/event-1/">{ROW["title"]}</a></h3>'
+            f'<p class="ev-row__meta" data-portal-credit data-astro-cid-x>Listing: <a href="{URL}" rel="noopener">Chicago Park District</a></p></article>')
+
+
+def run(dist: Path, town: str = "chicago_il") -> subprocess.CompletedProcess:
+    return subprocess.run(["node", str(SCRIPT), str(dist), town], capture_output=True, text=True, encoding="utf-8")
+
+
+def page(dist: Path, path: str, body: str) -> None:
+    f = dist / path / "index.html"
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(f"<html><body>{body}</body></html>", encoding="utf-8")
+
+
+def chicago_runs() -> bool:
+    ev = json.loads((ROOT / "configs" / "chicago_il.json").read_text(encoding="utf-8"))["data_sources"]["events"]
+    return ev["enabled"] is True and not ev.get("paused") and any(
+        s["kind"] == "cpd_portal_events" and not s.get("paused") for s in ev["sources"])
+
+
+def test_credited_rows_with_the_footer_pass(tmp_path):
+    page(tmp_path, "events", ROW_HTML + FOOTER)
+    page(tmp_path, "about", FOOTER)
+    r = run(tmp_path)
+    assert r.returncode == 0, r.stderr
+
+
+def test_a_page_without_the_disclaimer_fails_while_the_source_runs(tmp_path):
+    assert chicago_runs()  # enabled 2026-12-18 (owner's yes)
+    page(tmp_path, "events", ROW_HTML + FOOTER)
+    page(tmp_path, "about", "<p>About</p>")
+    r = run(tmp_path)
+    assert r.returncode == 1 and "/about/index.html: no City Data Portal disclaimer" in r.stderr
+
+
+def test_an_uncredited_park_district_link_fails(tmp_path):
+    # The row as it rendered before the credit existed: the title links the Park District page, nothing names the publisher.
+    page(tmp_path, "events", f'<article class="ev-row"><h3><a href="{URL}" rel="noopener">{ROW["title"]}</a></h3></article>' + FOOTER)
+    r = run(tmp_path)
+    assert r.returncode == 1 and f'links {URL} without the "Chicago Park District" credit' in r.stderr
+
+
+def test_other_towns_need_no_disclaimer_but_never_an_uncredited_portal_link(tmp_path):
+    page(tmp_path, "events", "<p>Story Time</p>")
+    assert run(tmp_path, "broomfield_co").returncode == 0
+    page(tmp_path, "x", f'<a href="{URL}">x</a>')
+    r = run(tmp_path, "broomfield_co")
+    assert r.returncode == 1 and "has no City Data Portal disclaimer" in r.stderr
+
+
+def test_mirror_of_data_portal_ts():
+    ts = (ROOT / "site" / "src" / "lib" / "data-portal.ts").read_text(encoding="utf-8")
+    mjs = SCRIPT.read_text(encoding="utf-8")
+    assert re.findall(r"kind: '([a-z_]+)'", ts) == re.findall(r"PORTAL_KINDS = \['([a-z_]+)'\]", mjs)
+    assert re.findall(r"host: '([a-z.]+)'", ts) == ["chicagoparkdistrict.com"] and "chicagoparkdistrict\\.com" in mjs
+    flat = lambda s: re.sub(r"'\s*\+\s*'", "", s)  # noqa: E731
+    assert DISCLAIMER in flat(ts) and DISCLAIMER in flat(mjs)

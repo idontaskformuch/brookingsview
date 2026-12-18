@@ -15,6 +15,7 @@ import { relativeTime, dayTimeKicker, seriesKicker } from '../lib/time';
 import { teaser } from '../lib/teaser';
 import { publicBody, ownPageHref, linkTarget } from '../lib/ai-text';
 import { buildNow } from '../lib/build-clock.mjs';
+import { portalCredit } from '../lib/data-portal';
 
 // Dense card lists never render a per-item image (see NEEDS-HUMAN-REVIEW.md
 // "Venue & Category Image Identity", rendering-rules table) -- a small
@@ -73,6 +74,8 @@ interface Props {
 const {
   story, compact = false, href: hrefOverride, kicker: kickerOverride, facilities = [],
 } = Astro.props;
+// City Data Portal listing (owner 18 Dec 2026): the publisher, linked to the event's own page (lib/data-portal.ts).
+const credit = portalCredit(story.source_url);
 const ownPage = ownPageHref(story); // null when the story's text is withheld (lib/ai-text.ts): never link an empty page
 const href = hrefOverride ?? linkTarget(story);
 // Q3 calibration 2026-10-23: a list shows the START of the story (the detail page shows all of it), so a whole summary is not
@@ -228,6 +231,7 @@ const chip = kicker ? (CHIP[categoryForSourceType(story.source_type) as ImageCat
   <h3 class="item__title">{href ? <a href={href} rel={isExternal ? 'noopener' : undefined}>{displayTitle}</a> : displayTitle}</h3>
   {venue && <p class="item__venue data">{venue}</p>}
   {priceAge && <p class="item__price-age data">{priceAge}</p>}
+  {credit && <p class="item__price-age data" data-portal-credit>Listing: <a href={credit.url} rel="noopener">{credit.name}</a></p>}
   {!compact && <p class="item__body">{listBody}</p>}
   {!compact && hasByline && !isExternal && shareUrl && (
     <ShareButtons url={shareUrl} title={story.title} />

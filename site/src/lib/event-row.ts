@@ -9,6 +9,7 @@
 import { eventPriceAgeLine, type FeedItem } from './events';
 import type { DayRow, RowFacts } from './event-day-view';
 import { linkTarget } from './ai-text';
+import { portalCredit } from './data-portal';
 import { eventClock, seriesKicker } from './time';
 import { distanceLabel, type TicketmasterFeedItem } from './ticketmaster';
 import { ticketmasterHref, TICKET_LINK_REL } from './whats-on';
@@ -40,6 +41,8 @@ export interface EventRowData {
   /** In another town within the nearby radius (owner 2026-11-26 (9)): listed in the day's own Nearby block, never featured, counted
    *  apart in the digest. `city`: the venue's town as its source states it; `ticket`: a Ticketmaster listing (its rest goes to What's On). */
   nearby?: { city: string | null; ticket: boolean };
+  /** A City Data Portal listing (lib/data-portal.ts): the publisher, linked to the event's own page there (owner 18 Dec 2026). */
+  credit?: { name: string; url: string } | null;
 }
 
 export interface RowEnv {
@@ -117,6 +120,7 @@ export function rowFromFeedItem(item: FeedItem, env: RowEnv, facts: (item: FeedI
     extra: [series && when ? seriesKicker(s.meta?.recurrence, when, env.tz).replace(/ · \S+$/, '') : null, eventPriceAgeLine(s)]
       .filter((v): v is string => !!v),
     category: f.cat ?? null,
+    credit: portalCredit(s.source_url),
   };
 }
 

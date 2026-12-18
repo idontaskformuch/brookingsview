@@ -19,6 +19,7 @@ const meta = [...row.place, ...row.extra];
   )}
   <Title class="ev-feature__title">{row.href ? <a href={row.href} rel={row.rel ?? undefined}>{row.title}</a> : row.title}</Title>
   {meta.length > 0 && <p class="ev-feature__meta">{meta.join(' · ')}</p>}
+  {row.credit && <p class="ev-feature__meta" data-portal-credit>Listing: <a href={row.credit.url} rel="noopener">{row.credit.name}</a></p>}
 </article>
 <style is:global>
   .ev-feature { margin: 0.25rem 0 0.5rem; padding: 0.875rem 1rem; border-radius: var(--ui-radius); background: var(--ui-surface-2); border-top: 3px solid var(--accent); }

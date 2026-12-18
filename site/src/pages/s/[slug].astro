@@ -2,6 +2,7 @@
 /** Enskild story. Varje sida länkar tillbaka till sin primärkälla -- det är både
  *  hederligt mot läsaren och det som gör E-E-A-T-anspråket på metodsidan sant. */
 import { sourceCreditName } from '../../lib/source-credit';
+import { portalCredit } from '../../lib/data-portal';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ShareButtons from '../../components/ShareButtons.astro';
 import RelatedStories from '../../components/RelatedStories.astro';
@@ -602,7 +603,12 @@ const metaDescriptionText = displayBody.trim() || factsDescription(story, {
     {icsUrl && <p class="story__add-to-calendar"><a href={icsUrl} download>+ Add to calendar</a></p>}
 
     <footer class="story__source">
-      {story.source_url && !isSandboxUrl(story.source_url) ? (
+      {portalCredit(story.source_url) ? (
+        <p data-portal-credit>
+          Source: <a href={story.source_url} rel="noopener">{portalCredit(story.source_url)!.name}</a>, via the City of Chicago Data Portal.
+          Read the original listing if you need the full detail — this summary is deliberately short.
+        </p>
+      ) : story.source_url && !isSandboxUrl(story.source_url) ? (
         <p>
           Source: {sourceCreditName(story.source_url) && <>{sourceCreditName(story.source_url)} — </>}<a href={story.source_url} rel="noopener">the original {sourceCreditName(story.source_url) ? 'listing' : 'agenda or listing'}</a>.
           Read it if you need the full detail — this summary is deliberately short.

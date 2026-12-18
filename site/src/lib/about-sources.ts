@@ -39,6 +39,7 @@ import brookingsConfig from '../../../configs/brookings_sd.json';
 import morenoValleyConfig from '../../../configs/moreno_valley_ca.json';
 import broomfieldConfig from '../../../configs/broomfield_co.json';
 import glasgowConfig from '../../../configs/glasgow.json';
+import chicagoConfig from '../../../configs/chicago_il.json';
 
 export interface AboutSource { name: string; url: string; }
 
@@ -136,11 +137,19 @@ const GLASGOW_CURATED: CuratedSource[] = [
   { refs: ['sports.gladiators-men', 'sports.gladiators-women'], name: 'Caledonia Gladiators fixtures', url: 'https://www.caledoniagladiators.com/' },
 ];
 
+// Chicago C3 (owner 18 Dec 2026): the Park District's events via the City Data Portal (tn7v-6rnw). Name and link = the dataset's
+// attribution + attributionLink; the City's disclaimer and per-event credit: lib/data-portal.ts.
+const CHICAGO_CURATED: CuratedSource[] = [
+  { refs: ['events.chicago_park_district'], name: 'Chicago Park District events (via the City of Chicago Data Portal)',
+    url: 'https://www.chicagoparkdistrict.com/' },
+];
+
 const CURATED_BY_TOWN: Record<string, { config: any; curated: CuratedSource[] }> = {
   brookings_sd: { config: brookingsConfig, curated: BROOKINGS_CURATED },
   moreno_valley_ca: { config: morenoValleyConfig, curated: MORENO_VALLEY_CURATED },
   broomfield_co: { config: broomfieldConfig, curated: BROOMFIELD_CURATED },
   glasgow: { config: glasgowConfig, curated: GLASGOW_CURATED },
+  chicago_il: { config: chicagoConfig, curated: CHICAGO_CURATED },
 };
 
 // 'live' = runs; 'off' = disabled, stub or manual curation (a pre-written row may wait for it);
@@ -298,6 +307,9 @@ const BLURB_BODIES: Record<string, BlurbBody[]> = {
     { refs: ['events.glasgow_life'], label: 'Glasgow Life' },
     { refs: ['weather', 'weather_alerts'], label: 'the Met Office' },
   ],
+  chicago_il: [
+    { refs: ['events.chicago_park_district'], label: 'the Chicago Park District' },
+  ],
 };
 
 function joinList(items: string[]): string {
@@ -317,7 +329,11 @@ export function blurbProblems(config: any, bodies: BlurbBody[]): string[] {
       if (st === 'never_fetched') problems.push(`${town}: source sentence names "${b.label}" for blocked/unconfirmed source ${ref}`);
     }
   }
-  if (!bodies.some((b) => b.refs.some((r) => refStatus(config, r) === 'live'))) problems.push(`${town}: source sentence names no running source`);
+  // A town where nothing runs yet (a pre-launch skeleton) has no sentence at all (sourceBlurbFrom returns ''); once one source runs,
+  // the sentence must name it.
+  if (runningRefs(config).length > 0 && !bodies.some((b) => b.refs.some((r) => refStatus(config, r) === 'live'))) {
+    problems.push(`${town}: source sentence names no running source`);
+  }
   return problems;
 }
 
@@ -325,7 +341,12 @@ export function blurbProblems(config: any, bodies: BlurbBody[]): string[] {
  *  skeleton, Chicago C2): the sentence is left out, never "gathers public information from ." */
 export function sourceBlurbFor(townId: string, siteName: string): string {
   const entry = CURATED_BY_TOWN[townId];
-  const bodies = (BLURB_BODIES[townId] ?? []).filter((b) => entry && b.refs.some((r) => refStatus(entry.config, r) === 'live'));
+  return entry ? sourceBlurbFrom(entry.config, BLURB_BODIES[townId] ?? [], siteName) : '';
+}
+
+/** sourceBlurbFor on a given config (tests: a town with no running source). */
+export function sourceBlurbFrom(config: any, allBodies: BlurbBody[], siteName: string): string {
+  const bodies = allBodies.filter((b) => b.refs.some((r) => refStatus(config, r) === 'live'));
   if (bodies.length === 0) return '';
   return `${siteName} gathers public information from ${joinList(bodies.map((b) => b.label))}.`;
 }

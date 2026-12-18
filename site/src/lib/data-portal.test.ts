@@ -1,0 +1,85 @@
+/** City of Chicago Data Portal terms on the page (owner 18 Dec 2026; QA build.portal-disclaimer-and-credit).
+ *  Rows: tests/fixtures/chicago_park_events/cpd_activities_events_2026-12-18.json (rule 15), activity 628456
+ *  "Skate-N-Peace at Hamilton", Hamilton (Alexander) Park, 2026-12-18T19:00, its information_link below. */
+import { describe, expect, it } from 'vitest';
+import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import chicagoConfig from '../../../configs/chicago_il.json';
+import {
+  CITY_DATA_PORTAL_DISCLAIMER, portalCredit, portalFooterFor, portalSourceForUrl, runningPortalSources,
+} from './data-portal';
+import EventRow from '../components/ui/EventRow.astro';
+import EventFeature from '../components/ui/EventFeature.astro';
+import StoryCard from '../components/StoryCard.astro';
+import type { Story } from './db';
+
+const ROW_URL = 'https://www.chicagoparkdistrict.com/events/skate-n-peace-hamilton-18'; // activity 628456
+/** The credit as rendered (scoped components add their data-astro-cid attribute to the <a>). */
+const linked = /data-portal-credit[^>]*>Listing: <a href="https:\/\/www\.chicagoparkdistrict\.com\/events\/skate-n-peace-hamilton-18" rel="noopener"[^>]*>Chicago Park District<\/a>/;
+
+/** chicago_il.json with its Park District source set to `paused` (the one changed field). */
+function withPause(paused: unknown): any {
+  const c = chicagoConfig as any;
+  return { ...c, data_sources: { ...c.data_sources, events: { ...c.data_sources.events,
+    sources: c.data_sources.events.sources.map((s: any) => (s.name === 'chicago_park_district' ? { ...s, paused } : s)) } } };
+}
+const running = withPause(undefined);
+
+describe('the City disclaimer (verbatim, footer of every page while a portal source runs)', () => {
+  it('is the City\'s own wording, unchanged', () => {
+    expect(CITY_DATA_PORTAL_DISCLAIMER).toBe(
+      'This site provides applications using data that has been modified for use from its original source, www.cityofchicago.org, '
+      + 'the official website of the City of Chicago. The City of Chicago makes no claims as to the content, accuracy, timeliness, or '
+      + 'completeness of any of the data provided at this site.');
+  });
+  it('shows when the Park District source runs, with the linked attribution', () => {
+    const f = portalFooterFor('chicago_il', { chicago_il: running });
+    expect(f?.disclaimer).toBe(CITY_DATA_PORTAL_DISCLAIMER);
+    expect(f?.sources.map((s) => [s.name, s.homeUrl])).toEqual([['Chicago Park District', 'https://www.chicagoparkdistrict.com/']]);
+  });
+  it('is absent while the source is paused, and in towns without a portal source', () => {
+    expect(portalFooterFor('chicago_il', { chicago_il: withPause({ since: '2026-12-18' }) })).toBeNull();
+    expect(runningPortalSources({ ...running, data_sources: { ...running.data_sources,
+      events: { ...running.data_sources.events, enabled: false } } })).toEqual([]);
+    for (const town of ['brookings_sd', 'moreno_valley_ca', 'broomfield_co', 'glasgow']) expect(portalFooterFor(town)).toBeNull();
+  });
+  it('follows the committed chicago_il.json (shown exactly when the runner reads the source)', () => {
+    const block = (chicagoConfig as any).data_sources.events;
+    const src = block.sources.find((s: any) => s.name === 'chicago_park_district');
+    expect(portalFooterFor('chicago_il') !== null).toBe(block.enabled === true && !block.paused && !src.paused);
+  });
+});
+
+describe('per-event credit: "Chicago Park District", linked to the event\'s own Park District page', () => {
+  it('credits a Park District link, any subdomain, and nothing else', () => {
+    expect(portalCredit(ROW_URL)).toEqual({ name: 'Chicago Park District', url: ROW_URL });
+    expect(portalSourceForUrl('https://chicagoparkdistrict.com/events/skate-n-peace-hamilton-18')?.name).toBe('Chicago Park District');
+    expect(portalCredit('https://www.glasgowlife.org.uk/event/1')).toBeNull();
+    expect(portalCredit('https://notchicagoparkdistrict.com/x')).toBeNull();
+    expect(portalCredit(null)).toBeNull();
+  });
+
+  const row = { start: '2026-12-19T01:00:00.000Z', end: null, time: '7 PM', title: 'Skate-N-Peace at Hamilton', href: '/s/event-1',
+    rel: null, place: ['Hamilton (Alexander) Park'], extra: [], category: null, credit: portalCredit(ROW_URL) };
+
+  it('EventRow and EventFeature (/events, /this-week, area hubs, Today) print it linked', async () => {
+    const c = await AstroContainer.create();
+    for (const comp of [EventRow, EventFeature]) {
+      const html = await c.renderToString(comp, { props: { row } });
+      expect(html).toMatch(linked);
+      expect(html).toContain('data-portal-credit');
+      const plain = await c.renderToString(comp, { props: { row: { ...row, credit: null } } });
+      expect(plain).not.toContain('data-portal-credit');
+    }
+  });
+
+  it('StoryCard prints it for a story whose source_url is the Park District page', async () => {
+    const story = {
+      id: 1, title: 'Skate-N-Peace at Hamilton', slug: 'event-1', body: '', source_type: 'event', source_url: ROW_URL,
+      occurs_at: '2026-12-19T01:00:00Z', published_at: '2026-12-18T12:00:00Z', generated_by: 'template', byline: null,
+      image_path: null, image_alt: null, rating: null, ingredients: null, instructions: null,
+    } as unknown as Story;
+    const c = await AstroContainer.create();
+    const html = await c.renderToString(StoryCard, { props: { story } });
+    expect(html).toMatch(linked);
+  });
+});

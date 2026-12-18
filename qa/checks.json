@@ -1101,6 +1101,11 @@
       "severity": "hard",
       "born_from": "Chicago C2 skeleton build, 17 Dec 2026: /new-year/ linked /christmas/ in every town; Chicago has no Christmas page, so verify_internal_links failed (/christmas/ missing, linked from /new-year/). Fix: the link is written only when holidayPageFor('christmas', town) exists. Fixture: site/src/lib/new-year.test.ts '/new-year/ links /christmas/ only where the town has one' (fails before the fix); the battery's internal-links step on the Chicago build.",
       "what": "/new-year/ links /christmas/ in a town that builds no /christmas/ page"
+    },
+    "build.portal-disclaimer-and-credit": {
+      "severity": "hard",
+      "born_from": "Owner decision 18 Dec 2026 (.claude/specs/chicago-a9-plan.md \"Data Portal decision\"), before enabling chicago_park_district: the City of Chicago Data Portal events (tn7v-6rnw; next vsdy-d8k7) are used under the portal's Terms of Use, with the City's own disclaimer verbatim on every page using portal data and the attribution linked (\"Chicago Park District\", each event to its own Park District page). Build: site/src/lib/data-portal.ts (footer disclaimer while a portal source runs; credit on EventRow, EventFeature, StoryCard and /s/ pages). Check: scripts/verify_portal_credit.mjs in verify_dist.sh. Fixtures: tests/test_verify_portal_credit.py (an uncredited Park District link and a page without the disclaimer fail), site/src/lib/data-portal.test.ts; rows from tests/fixtures/chicago_park_events/cpd_activities_events_2026-12-18.json.",
+      "what": "a built page of a town whose portal events source runs lacks the City Data Portal disclaimer, or any page links a Park District event page without a data-portal-credit element linking that page"
     }
   }
 }

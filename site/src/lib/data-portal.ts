@@ -1,0 +1,83 @@
+/**
+ * City of Chicago Data Portal terms on the page (owner 18 Dec 2026, .claude/specs/chicago-a9-plan.md "Data Portal decision").
+ *
+ * Resident question: where do these listings come from, and who stands behind them?
+ *
+ * Two things, both derived from config or the row itself so they cannot drift:
+ *  - the City's own disclaimer, verbatim, on EVERY page of a town while one of its portal event sources runs (enabled, not paused):
+ *    portalDisclaimerFor(). BaseLayout prints it in the footer, so no page that shows portal data can be without it.
+ *  - the linked attribution per event: a story whose source_url is on a portal source's own site (each Park District row's url is
+ *    its information_link, the event's page on chicagoparkdistrict.com) credits that publisher, linked to that page: portalCredit().
+ *    The portal reader is the only way such a URL gets into an event (www.chicagoparkdistrict.com itself is never fetched).
+ *
+ * Adding CPL (vsdy-d8k7): one PORTAL_SOURCES entry (kind + host + name "Chicago Public Library", owner 18 Dec).
+ */
+import chicagoConfig from '../../../configs/chicago_il.json';
+import { TOWN_CONFIGS } from './town-sports-config';
+
+/** webapps1.chicago.gov/ChicagoTif/disclaimer.html, verbatim (owner 18 Dec). Never edited. */
+export const CITY_DATA_PORTAL_DISCLAIMER =
+  'This site provides applications using data that has been modified for use from its original source, www.cityofchicago.org, ' +
+  'the official website of the City of Chicago. The City of Chicago makes no claims as to the content, accuracy, timeliness, or ' +
+  'completeness of any of the data provided at this site.';
+
+export const CITY_DATA_PORTAL_URL = 'https://data.cityofchicago.org/';
+
+export interface PortalSource {
+  /** scrapers/event_sources.py kind. */
+  kind: string;
+  /** The publisher's own site: rows link their pages there. A host matches itself or any subdomain. */
+  host: string;
+  /** The dataset's attribution (portal metadata), as the owner set it. */
+  name: string;
+  /** The attribution link from the dataset's metadata. */
+  homeUrl: string;
+  /** The dataset on the portal. */
+  datasetUrl: string;
+}
+
+export const PORTAL_SOURCES: PortalSource[] = [
+  // tn7v-6rnw metadata (18 Dec): attribution "Chicago Park District", attributionLink http://www.chicagoparkdistrict.com/.
+  { kind: 'cpd_portal_events', host: 'chicagoparkdistrict.com', name: 'Chicago Park District',
+    homeUrl: 'https://www.chicagoparkdistrict.com/', datasetUrl: 'https://data.cityofchicago.org/d/tn7v-6rnw' },
+];
+
+const CONFIGS: Record<string, any> = { ...TOWN_CONFIGS, chicago_il: chicagoConfig };
+
+function hostOf(url: string | null | undefined): string | null {
+  if (!url) return null;
+  try {
+    return new URL(url).hostname.toLowerCase().replace(/^www\./, '');
+  } catch {
+    return null;
+  }
+}
+
+/** The portal source a link belongs to, by host; null for any other link. */
+export function portalSourceForUrl(url: string | null | undefined): PortalSource | null {
+  const host = hostOf(url);
+  if (!host) return null;
+  return PORTAL_SOURCES.find((p) => host === p.host || host.endsWith(`.${p.host}`)) ?? null;
+}
+
+/** "Chicago Park District", linked to the event's own page there. null when the link is not a portal source's. */
+export function portalCredit(url: string | null | undefined): { name: string; url: string } | null {
+  const p = portalSourceForUrl(url);
+  return p && url ? { name: p.name, url } : null;
+}
+
+/** The portal event sources that RUN in this config: events block enabled and not paused, the sub-source not paused
+ *  (the runner's and EventsParser's rule, as lib/about-sources.ts). */
+export function runningPortalSources(config: any): PortalSource[] {
+  const block = config?.data_sources?.events;
+  if (!block || block.enabled !== true || block.paused) return [];
+  const kinds = new Set<string>((block.sources ?? []).filter((s: any) => s && !s.paused).map((s: any) => s.kind));
+  return PORTAL_SOURCES.filter((p) => kinds.has(p.kind));
+}
+
+/** The footer note for a town: the disclaimer and who the portal listings come from, or null when no portal source runs there. */
+export function portalFooterFor(townId: string, configs: Record<string, any> = CONFIGS):
+  { disclaimer: string; sources: PortalSource[] } | null {
+  const sources = runningPortalSources(configs[townId]);
+  return sources.length > 0 ? { disclaimer: CITY_DATA_PORTAL_DISCLAIMER, sources } : null;
+}

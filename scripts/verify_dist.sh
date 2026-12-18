@@ -34,6 +34,7 @@ if [ "$town" != "glasgow" ]; then check local-images node "$here/verify_local_im
 check stub-redirects node "$here/verify_stub_redirects.mjs" "$dist" "$town"
 check nav-links node "$here/verify_nav_links.mjs" "$dist" "$town"
 check internal-links node "$here/verify_internal_links.mjs" "$dist"
+check portal-credit node "$here/verify_portal_credit.mjs" "$dist" "$town"
 check today-page node "$here/verify_today_page.mjs" "$dist" "$town"
 check hours-schema node "$here/verify_hours_schema_fresh.mjs" "$dist"
 check this-week-days node "$here/verify_this_week_days.mjs" "$dist"

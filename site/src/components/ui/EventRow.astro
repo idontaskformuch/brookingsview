@@ -21,6 +21,7 @@ const times = row.time.split(' & ').map((t, i, all) => (i < all.length - 1 ? `${
     {showCategory && row.category && <p class="ev-row__cat">{CATEGORY_LABEL[row.category]}</p>}
     <Title class="ev-row__title">{row.href ? <a href={row.href} rel={row.rel ?? undefined}>{row.title}</a> : row.title}</Title>
     {meta.length > 0 && <p class="ev-row__meta">{meta.join(' · ')}</p>}
+    {row.credit && <p class="ev-row__meta" data-portal-credit>Listing: <a href={row.credit.url} rel="noopener">{row.credit.name}</a></p>}
   </div>
 </article>
 <style is:global>

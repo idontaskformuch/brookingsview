@@ -24,6 +24,7 @@ import { cookieBannerShown, ga4GuardProblem, ga4NeedsOptIn } from '../lib/ga4';
 import { fitDescription, requireDescription } from '../lib/meta-description';
 import { placeLabel, countryProfile } from '../lib/country-profile';
 import { footerCredits } from '../lib/footer-credits';
+import { portalFooterFor } from '../lib/data-portal';
 import { sourceBlurbFor } from '../lib/about-sources';
 import { enabledSections, resolveNav } from '../lib/nav-sections';
 import { GIGS_TOWNS } from '../lib/gigs';
@@ -151,6 +152,8 @@ const FOOTER_GROUPS: { label: string; hrefs: string[] }[] = [
   { label: 'Read', hrefs: ['/weather/'] },
 ];
 const creditLines = footerCredits(siteConfig.townId);
+// City of Chicago Data Portal (owner 18 Dec 2026): the City's disclaimer on every page while a portal source runs (lib/data-portal.ts).
+const portalFooter = portalFooterFor(siteConfig.townId);
 const footerGroups = FOOTER_GROUPS
   .map((group) => ({ label: group.label, items: nav.filter((item) => group.hrefs.includes(item.href)) }))
   .filter((group) => group.items.length > 0);
@@ -917,6 +920,15 @@ main { padding-block: 1.75rem 3.5rem; }
       sources. <a href="/corrections/">Corrections are welcome</a>.
     </p>
     {creditLines.length > 0 && <p class="data" style="margin-top:0.75rem; font-size:0.75rem;">{creditLines.join(' · ')}</p>}
+    {portalFooter && (
+      <div class="colophon__portal" data-portal-disclaimer>
+        <p class="data" style="margin-top:0.75rem; font-size:0.75rem;">
+          Event listings from {portalFooter.sources.map((p, i) => <>{i > 0 && ', '}<a href={p.homeUrl} rel="noopener">{p.name}</a></>)},
+          via the <a href="https://data.cityofchicago.org/" rel="noopener">City of Chicago Data Portal</a>.
+        </p>
+        <p class="data" style="margin-top:0.25rem; font-size:0.75rem;">{portalFooter.disclaimer}</p>
+      </div>
+    )}
     <p class="data" style="margin-top:0.75rem; font-size:0.75rem;">&copy; {year} {siteConfig.siteName}</p>
   </div>
 </footer>
