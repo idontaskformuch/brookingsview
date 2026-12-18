@@ -55,7 +55,9 @@ def test_source_tables_only_covers_verified_mappings():
 import json
 from pathlib import Path
 
-from scrapers.staleness import all_sources_paused, check_all_sources, paused_names
+from scrapers.staleness import (
+    active_event_sources, all_sources_paused, check_all_sources, check_event_sources, event_source_threshold, paused_names,
+)
 
 PAUSED = {"since": "2026-11-13", "reason": "waiting for permission"}
 
@@ -95,24 +97,108 @@ def test_moreno_tockify_sources_are_paused_in_config_and_the_others_are_not():
     assert not all_sources_paused(_moreno_events_cfg())
 
 
-def test_paused_sources_are_left_out_of_the_freshness_query():
-    conn = _Conn(datetime.now(timezone.utc) - timedelta(days=10))
-    res = check_source_staleness(conn, "moreno_valley_ca", "events", _moreno_events_cfg())
-    sql, params = conn.log[0]
-    assert "source <> ALL" in sql and params == ("moreno_valley_ca", ["city_events", "library"])
-    # farm_house_collective is the only active source and posts rarely: the Moreno events block has staleness_days 21 (owner 2026-11-24)
-    assert res.threshold_days == 21 and not res.is_stale
-    stale = check_source_staleness(_Conn(datetime.now(timezone.utc) - timedelta(days=25)), "moreno_valley_ca", "events", _moreno_events_cfg())
-    assert stale.is_stale
+class _TableCur:
+    """Answers both the town-wide query (old check, meetings) and the per-source one from an in-memory events table."""
+    def __init__(self, conn):
+        self.conn = conn
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def execute(self, sql, params):
+        self.conn.log.append((sql, params))
+        rows = [(src, ts) for src, ts in self.conn.rows if params[0] == self.conn.town]
+        if "source = ANY" in sql:
+            rows = [r for r in rows if r[0] in params[1]]
+        elif "source <> ALL" in sql:
+            rows = [r for r in rows if r[0] not in params[1]]
+        self.rows = rows
+
+    def fetchone(self):
+        return (max((ts for _, ts in self.rows), default=None),)
+
+    def fetchall(self):
+        out = {}
+        for src, ts in self.rows:
+            out[src] = max(ts, out.get(src, ts))
+        return list(out.items())
+
+
+class _TableConn:
+    def __init__(self, town, rows):
+        self.town, self.rows, self.log = town, rows, []
+
+    def cursor(self):
+        return _TableCur(self)
+
+
+def _cfg(town):
+    return json.loads((Path(__file__).resolve().parent.parent / "configs" / f"{town}.json").read_text(encoding="utf-8"))
+
+
+# Broomfield as it stood at 2026-12-06 10:30Z, when the NWS alert row arrived: MAX(created_at) per events source, read from the live
+# table on 2026-12-18 (nws_alert 2026-12-06 10:30, four_noses_broomfield and broomfield_symphony 2026-12-03 11:01, chippers_100_nickel
+# 2026-11-25 23:01). The only change from the real rows: the timestamps are moved by the same amount, so 6 Dec 10:30Z is "now".
+_AS_OF = datetime(2026, 12, 6, 10, 30, tzinfo=timezone.utc)
+_BROOMFIELD_ROWS = [
+    ("nws_alert", datetime(2026, 12, 6, 10, 30, tzinfo=timezone.utc)),
+    ("four_noses_broomfield", datetime(2026, 12, 3, 11, 1, tzinfo=timezone.utc)),
+    ("broomfield_symphony", datetime(2026, 12, 3, 11, 1, tzinfo=timezone.utc)),
+    ("chippers_100_nickel", datetime(2026, 11, 25, 23, 1, tzinfo=timezone.utc)),
+]
+
+
+def _shifted(rows):
+    shift = datetime.now(timezone.utc) - _AS_OF
+    return [(src, ts + shift) for src, ts in rows]
+
+
+def test_a_weather_alert_no_longer_hides_a_quiet_event_source():
+    """Regression (owner 2026-12-18, option A): the town-wide MAX(created_at) counted the 6 Dec nws_alert row, so Broomfield's events
+    looked 0 days old while Chipper's had added nothing for 10.5 days. Fails on the old check, which reported nothing stale."""
+    results = {r.source_key: r for r in check_all_sources(_TableConn("broomfield_co", _shifted(_BROOMFIELD_ROWS)), _cfg("broomfield_co"))}
+    assert "events" not in results and not any("nws_alert" in k for k in results)
+    assert results["events/chippers_100_nickel"].is_stale and round(results["events/chippers_100_nickel"].age_days, 1) == 10.5
+    assert not results["events/four_noses_broomfield"].is_stale
+    assert not results["events/broomfield_symphony"].is_stale
+    assert {k for k, r in results.items() if r.is_stale} == {"events/chippers_100_nickel"}
+
+
+def test_only_fetched_sub_sources_are_measured():
+    # Broomfield: seven 'blocked' entries and the paused chamber are never fetched, so never measured
+    cfg = _cfg("broomfield_co")["data_sources"]["events"]
+    assert [s["name"] for s in active_event_sources(cfg)] == ["chippers_100_nickel", "four_noses_broomfield", "broomfield_symphony"]
+    # Moreno: the two paused Tockify feeds and the 'unconfirmed' / 'blocked' entries are left out
+    assert [s["name"] for s in active_event_sources(_cfg("moreno_valley_ca")["data_sources"]["events"])] == ["farm_house_collective", "berc"]
+
+
+def test_a_sub_source_without_rows_is_stale_and_one_query_serves_all():
+    conn = _TableConn("broomfield_co", _shifted(_BROOMFIELD_ROWS[:3]))  # chippers_100_nickel: no rows
+    res = {r.source_key: r for r in check_event_sources(conn, "broomfield_co", _cfg("broomfield_co")["data_sources"]["events"])}
+    assert res["events/chippers_100_nickel"].newest is None and res["events/chippers_100_nickel"].is_stale
+    assert len(conn.log) == 1 and conn.log[0][1][1] == ["chippers_100_nickel", "four_noses_broomfield", "broomfield_symphony"]
+
+
+def test_thresholds_sub_source_then_block_then_default():
+    bf = _cfg("broomfield_co")["data_sources"]["events"]
+    by_name = {s["name"]: s for s in bf["sources"]}
+    assert event_source_threshold(bf, by_name["broomfield_symphony"]) == 180  # a season list, owner 2026-12-18
+    assert event_source_threshold(bf, by_name["chippers_100_nickel"]) == DEFAULT_STALENESS_DAYS["events"] == 7
+    mv = _cfg("moreno_valley_ca")["data_sources"]["events"]  # the block's own 21 (owner 2026-11-24) is the default for its sources
+    assert event_source_threshold(mv, next(s for s in mv["sources"] if s["name"] == "berc")) == 21
 
 
 def test_a_block_with_every_source_paused_is_not_checked_and_never_stale():
-    cfg = {"enabled": True, "sources": [{"name": "city_events", "paused": PAUSED}, {"name": "library", "paused": PAUSED}]}
-    assert check_source_staleness(None, "moreno_valley_ca", "events", cfg) is None  # conn=None: no query is made
+    cfg = {"enabled": True, "sources": [{"name": "city_events", "kind": "ical", "paused": PAUSED},
+                                        {"name": "library", "kind": "ical", "paused": PAUSED}]}
+    assert check_event_sources(None, "moreno_valley_ca", cfg) == []  # conn=None: no query is made
     assert check_all_sources(None, {"town_id": "moreno_valley_ca", "data_sources": {"events": cfg}}) == []
 
 
-def test_unpaused_block_queries_the_whole_town_as_before():
-    conn = _Conn(datetime.now(timezone.utc) - timedelta(days=1))
-    res = check_source_staleness(conn, "brookings_sd", "events", {"sources": [{"name": "library"}]})
-    assert "source <>" not in conn.log[0][0] and not res.is_stale
+def test_meetings_stay_one_town_wide_check():
+    conn = _TableConn("brookings_sd", [("x", datetime.now(timezone.utc) - timedelta(days=1))])
+    res = check_source_staleness(conn, "brookings_sd", "city_meetings", {})
+    assert "source" not in conn.log[0][0] and res.threshold_days == 21 and not res.is_stale

@@ -136,6 +136,11 @@
       "born_from": "2026-11-26 (Thanksgiving): Brookings' chamber iCal feed answered 200 with an empty body; 715daa30 made it transient (rows kept, warning), but a feed that stays empty would only print a warning on every run while the other feeds keep the events run 'ok' and the per-town events staleness fresh",
       "what": "one events feed has answered an empty body in every 'ok' events run (scrape_runs.docs_last_error) for more than 3 days"
     },
+    "ops.source-staleness-per-source": {
+      "severity": "hard",
+      "born_from": "2026-12-18 (owner, option A): the events staleness check took one MAX(created_at) over the whole town, so Broomfield's NWS weather alert row (nws_alert, 6 Dec) kept events 'fresh' while none of its three venues had added anything since 3 Dec, and in Brookings the library feed hid that 'chamber' had redirected to growthalliance.org since 10 Dec and 'chamber_business' had answered a challenge for two months. Regression fixture: tests/test_staleness.py test_a_weather_alert_no_longer_hides_a_quiet_event_source (Broomfield's real per-source rows as of 6 Dec 10:30Z; the old check reports 'events 0.0d, ok')",
+      "what": "scripts/check_source_staleness.py measures an events block as one town-wide value, or counts a row from a source that is not an active (unpaused, fetchable kind) events sub-source, or a sub-source whose newest row is older than its own staleness_days (else the block's, else 7) is not reported stale (pytest tests/test_staleness.py)"
+    },
     "ops.weather-freshness": {
       "severity": "hard",
       "born_from": "2026-11-08: the cron-dispatcher's weather/warnings/sports jobs failed only in Cloudflare's logs, which nobody reads; scripts/check_freshness.py on GitHub's own schedule opens an issue instead",

@@ -304,6 +304,8 @@
         {
           "name": "broomfield_symphony",
           "kind": "bso_concerts",
+          "staleness_days": 180,
+          "_staleness_note": "Owner 2026-12-18 (option A: a source that genuinely publishes rarely gets its own threshold): the orchestra posts a whole season at once. All 5 rows arrived on 3 Dec (the first run), and the stored pages of 13 and 18 Dec list the same season, with the last concert on 22 May 2027. 180 days from 3 Dec is 1 Jun 2027: the check goes red if no new season has appeared by the time the current one is over.",
           "url": "https://broomfieldsymphony.org/",
           "venue_label": "Broomfield Auditorium, 3 Community Park Road, Broomfield, Colorado 80020",
           "_note": "Owner 2026-12-02 (yes, live): Broomfield Symphony Orchestra's concert list on its home page (WordPress). robots.txt (2 Dec) allows everything but /wp-admin/. No terms published. Each concert's SimpleTix ticket link is kept as raw_data.ticket_url, never fetched; the row links to broomfieldsymphony.org."
