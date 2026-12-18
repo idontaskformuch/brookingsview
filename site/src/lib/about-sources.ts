@@ -66,7 +66,7 @@ const BROOKINGS_CURATED: CuratedSource[] = [
   { refs: ['city_meetings'], name: 'City Council agendas (Legistar)', url: 'https://cityofbrookings.legistar.com' },
   { refs: ['county_meetings'], name: 'Brookings County Commission agendas', url: 'https://www.brookingscountysd.gov/AgendaCenter' },
   { refs: ['events.library'], name: 'Brookings Public Library events calendar', url: 'https://www.brookingslibrary.org/' },
-  { refs: ['events.chamber_business'], name: 'Brookings Area Chamber of Commerce events (GrowthZone)', url: 'https://brookingsareachamberofcommerce.growthzoneapp.com/events/Search' },
+  // events.chamber_business: link-only since 2026-12-18 (GrowthZone bot challenge, rule 13), no longer fetched, so no credit row.
   // The same Visit Brookings feed also carries Jacks Club Hockey (sports program sdsu-club-hockey).
   { refs: ['events.chamber', 'sports.sdsu-club-hockey'], name: 'Visit Brookings events calendar', url: 'https://visitbrookingssd.com/events/' },
   { refs: ['sdsu_events'], name: 'SDSU campus events calendar', url: 'https://www.sdstate.edu/event-calendar' },

@@ -62,9 +62,10 @@ describe('aboutSourcesFor', () => {
     }
   });
 
-  it('includes Brookings\' Chamber of Commerce / GrowthZone events source', () => {
+  // Owner 2026-12-18: GrowthZone answers a bot challenge, so events.chamber_business is link-only (rule 13) and never fetched.
+  it('does not credit Brookings\' Chamber of Commerce / GrowthZone events source, which is link-only and never fetched', () => {
     const sources = aboutSourcesFor('brookings_sd');
-    expect(sources.some((s) => s.name.includes('GrowthZone'))).toBe(true);
+    expect(sources.some((s) => s.name.includes('GrowthZone'))).toBe(false);
   });
 
   // Owner 2026-12-02: Broomfield's events credit named WebTrac, a blocked source that is never fetched.

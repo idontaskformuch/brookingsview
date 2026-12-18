@@ -156,10 +156,20 @@ def _shifted(rows):
     return [(src, ts + shift) for src, ts in rows]
 
 
+def _cfg_as_of_6_dec():
+    """Broomfield's config with the one change pointed out: the per-source staleness_days the owner set on 2026-12-18 for Chipper's
+    (30) and 4 Noses (21) did not exist on 6 Dec, so they are taken out and both sources fall back to the default 7 days."""
+    cfg = _cfg("broomfield_co")
+    for src in cfg["data_sources"]["events"]["sources"]:
+        if src["name"] in ("chippers_100_nickel", "four_noses_broomfield"):
+            src.pop("staleness_days")
+    return cfg
+
+
 def test_a_weather_alert_no_longer_hides_a_quiet_event_source():
     """Regression (owner 2026-12-18, option A): the town-wide MAX(created_at) counted the 6 Dec nws_alert row, so Broomfield's events
     looked 0 days old while Chipper's had added nothing for 10.5 days. Fails on the old check, which reported nothing stale."""
-    results = {r.source_key: r for r in check_all_sources(_TableConn("broomfield_co", _shifted(_BROOMFIELD_ROWS)), _cfg("broomfield_co"))}
+    results = {r.source_key: r for r in check_all_sources(_TableConn("broomfield_co", _shifted(_BROOMFIELD_ROWS)), _cfg_as_of_6_dec())}
     assert "events" not in results and not any("nws_alert" in k for k in results)
     assert results["events/chippers_100_nickel"].is_stale and round(results["events/chippers_100_nickel"].age_days, 1) == 10.5
     assert not results["events/four_noses_broomfield"].is_stale
@@ -173,6 +183,8 @@ def test_only_fetched_sub_sources_are_measured():
     assert [s["name"] for s in active_event_sources(cfg)] == ["chippers_100_nickel", "four_noses_broomfield", "broomfield_symphony"]
     # Moreno: the two paused Tockify feeds and the 'unconfirmed' / 'blocked' entries are left out
     assert [s["name"] for s in active_event_sources(_cfg("moreno_valley_ca")["data_sources"]["events"])] == ["farm_house_collective", "berc"]
+    # Brookings: chamber_business answers a bot challenge, link-only under rule 13 since 2026-12-18 (kind 'blocked'): never fetched
+    assert [s["name"] for s in active_event_sources(_cfg("brookings_sd")["data_sources"]["events"])] == ["library", "chamber"]
 
 
 def test_a_sub_source_without_rows_is_stale_and_one_query_serves_all():
@@ -186,7 +198,10 @@ def test_thresholds_sub_source_then_block_then_default():
     bf = _cfg("broomfield_co")["data_sources"]["events"]
     by_name = {s["name"]: s for s in bf["sources"]}
     assert event_source_threshold(bf, by_name["broomfield_symphony"]) == 180  # a season list, owner 2026-12-18
-    assert event_source_threshold(bf, by_name["chippers_100_nickel"]) == DEFAULT_STALENESS_DAYS["events"] == 7
+    assert event_source_threshold(bf, by_name["chippers_100_nickel"]) == 30  # adds Broomfield events in batches, owner 2026-12-18
+    assert event_source_threshold(bf, by_name["four_noses_broomfield"]) == 21  # seasonal lulls, owner 2026-12-18
+    no_own = {k: v for k, v in by_name["chippers_100_nickel"].items() if k != "staleness_days"}  # the one field taken out
+    assert event_source_threshold(bf, no_own) == DEFAULT_STALENESS_DAYS["events"] == 7
     mv = _cfg("moreno_valley_ca")["data_sources"]["events"]  # the block's own 21 (owner 2026-11-24) is the default for its sources
     assert event_source_threshold(mv, next(s for s in mv["sources"] if s["name"] == "berc")) == 21
 
