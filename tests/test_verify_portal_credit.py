@@ -75,3 +75,15 @@ def test_mirror_of_data_portal_ts():
     assert re.findall(r"host: '([a-z.]+)'", ts) == ["chicagoparkdistrict.com"] and "chicagoparkdistrict\\.com" in mjs
     flat = lambda s: re.sub(r"'\s*\+\s*'", "", s)  # noqa: E731
     assert DISCLAIMER in flat(ts) and DISCLAIMER in flat(mjs)
+
+
+def test_redirect_stubs_need_no_footer(tmp_path):
+    # The Chicago build of 381b6c1f (18 Dec): /weather/ etc. are Astro redirect stubs (no layout); 28 were flagged before this rule.
+    page(tmp_path, "events", ROW_HTML + FOOTER)
+    stub = (tmp_path / "weather" / "index.html")
+    stub.parent.mkdir(parents=True)
+    stub.write_text('<!doctype html><title>Redirecting to: /</title><meta http-equiv="refresh" content="2;url=/"><meta name="robots" '
+                    'content="noindex"><link rel="canonical" href="https://thechicagoview.com/"><body>	<a href="/">Redirecting from '
+                    '<code>/weather/</code> to <code>/</code></a></body>', encoding="utf-8")
+    r = run(tmp_path)
+    assert r.returncode == 0, r.stderr

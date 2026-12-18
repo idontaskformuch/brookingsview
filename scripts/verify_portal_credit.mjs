@@ -26,9 +26,15 @@ export function portalRuns(config) {
   return (block.sources ?? []).some((s) => s && !s.paused && PORTAL_KINDS.includes(s.kind));
 }
 
+// Astro's redirect stub for a section the town does not build (Astro.redirect('/'); the Worker redirects it, verify_stub_redirects.mjs):
+// no layout, no data, so no footer. Same pattern as verify_stub_redirects.mjs.
+const STUB = /<meta http-equiv="refresh" content="\d+;url=\/">/;
+
 /** Problems on one page's HTML. */
 export function pageProblems(html, mustHaveDisclaimer) {
   const out = [];
+  if (STUB.test(html) && !PORTAL_EVENT_LINK.test(html)) return out;
+  PORTAL_EVENT_LINK.lastIndex = 0;
   const hasDisclaimer = html.includes(DISCLAIMER);
   if (mustHaveDisclaimer && !hasDisclaimer) out.push('no City Data Portal disclaimer');
   const links = new Set([...html.matchAll(PORTAL_EVENT_LINK)].map((m) => m[1]));
