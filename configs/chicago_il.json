@@ -33,7 +33,17 @@
   },
   "data_sources": {
     "city_meetings": { "type": "chicago_elms", "enabled": false, "_notes": "C0: City Clerk eLMS API api.chicityclerkelms.chicago.gov/meeting, allowed (no robots.txt, 200 JSON). C3." },
-    "events": { "type": "multi", "enabled": false, "_notes": "C3 order (owner 17 Dec): Chicago Park District events first, then CPL events via the Data Portal (vsdy-d8k7). Ticketmaster: tm_events, source db, 41.8372,-87.686, 20 mi." },
+    "events": { "type": "multi", "enabled": false, "_notes": "C3 order (owner 17 Dec): Chicago Park District events first, then CPL events via the Data Portal (vsdy-d8k7). Ticketmaster: tm_events, source db, 41.8372,-87.686, 20 mi.",
+      "sources": [
+        {
+          "name": "chicago_park_district",
+          "kind": "cpd_portal_events",
+          "url": "https://data.cityofchicago.org/resource/tn7v-6rnw.json",
+          "paused": { "since": "2026-12-18", "reason": "C3 dry run only; enabling (scheduled scrapes + DB writes) needs the owner's own yes" },
+          "_note": "Chicago Park District Activities on the City Data Portal (data owner Chicago Park District), type 'Event' rows only. Not www.chicagoparkdistrict.com/events: its Terms of Use (read 18 Dec) forbid copying/displaying/retaining event information without written permission; those pages are only linked (each row's url), never fetched. Area by the park's coordinates (scrapers/area_lookup.py), no point = city-wide. Same title at the same park = one record with a date range (TM rule, owner 17 Dec). Dry run: python -m scripts.dry_run_event_source chicago_il chicago_park_district"
+        }
+      ]
+    },
     "facilities": { "type": "data_portal", "enabled": false, "_notes": "C3: CPL branches x8fc-8rcq (82, lat/lon + usual hours). Park locations: checked under rule 13 at the start of C3." },
     "transit_alerts": { "type": "cta_alerts", "enabled": false, "_notes": "C0: CTA alerts API allowed; terms: may cache, must not imply affiliation." },
     "weather": { "type": "api", "enabled": false, "provider": "nws" },

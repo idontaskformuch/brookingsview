@@ -1,0 +1,527 @@
+{
+ "today": "2026-12-18",
+ "source": "https://data.cityofchicago.org/resource/tn7v-6rnw.json (Chicago Park District Activities, type Event), read 2026-12-18 14:3xZ; rows verbatim, Socrata :@computed_region_* fields dropped",
+ "rows": [
+  {
+   "activity_id": "628456",
+   "type": "Event",
+   "title": "Skate-N-Peace at Hamilton",
+   "description": "Creating a safe space for youth ages 6-17 to skate and interact with each other. (Guardian must be present for consent).\n\nHosted by Think Outside Da Block. To learn more about Think Outside Da Block, please visit http://www.thinkoutsidedablock.org",
+   "start_date": "2026-12-18T19:00:00.000",
+   "end_date": "2026-12-18T21:00:00.000",
+   "season": "2026 Events",
+   "location_facility": "Hamilton (Alexander) Park",
+   "age_range": "At least 6 but less than 18",
+   "category": "Sports",
+   "fee": "0",
+   "information_link": {
+    "url": "https://www.chicagoparkdistrict.com/events/skate-n-peace-hamilton-18"
+   },
+   "registration_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/628456"
+   },
+   "event_cancelled": "N",
+   "address": "513 W. 72nd St.",
+   "zip": "60621",
+   "latitude": "41.7628279",
+   "longitude": "-87.6376924",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6376924,
+     41.7628279
+    ]
+   }
+  },
+  {
+   "activity_id": "628450",
+   "type": "Event",
+   "title": "Skate-N-Peace at Hamilton",
+   "description": "Creating a safe space for adults ages 18+ to skate and interact with each other.\n\nHosted by Think Outside Da Block. To learn more about Think Outside Da Block, please visit http://www.thinkoutsidedablock.org",
+   "start_date": "2026-12-18T21:00:00.000",
+   "end_date": "2026-12-18T23:00:00.000",
+   "season": "2026 Events",
+   "location_facility": "Hamilton (Alexander) Park",
+   "age_range": "18 and up",
+   "category": "Sports",
+   "fee": "0",
+   "information_link": {
+    "url": "https://www.chicagoparkdistrict.com/events/skate-n-peace-hamilton-12"
+   },
+   "registration_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/628450"
+   },
+   "event_cancelled": "N",
+   "address": "513 W. 72nd St.",
+   "zip": "60621",
+   "latitude": "41.7628279",
+   "longitude": "-87.6376924",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6376924,
+     41.7628279
+    ]
+   }
+  },
+  {
+   "activity_id": "628457",
+   "type": "Event",
+   "title": "Skate-N-Peace at Hamilton",
+   "description": "Creating a safe space for youth ages 6-17 to skate and interact with each other. (Guardian must be present for consent).\n\nHosted by Think Outside Da Block. To learn more about Think Outside Da Block, please visit http://www.thinkoutsidedablock.org",
+   "start_date": "2027-01-15T19:00:00.000",
+   "end_date": "2027-01-15T21:00:00.000",
+   "season": "2027 Events",
+   "location_facility": "Hamilton (Alexander) Park",
+   "age_range": "At least 6 but less than 18",
+   "category": "Sports",
+   "fee": "0",
+   "information_link": {
+    "url": "https://www.chicagoparkdistrict.com/events/skate-n-peace-hamilton-19"
+   },
+   "registration_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/628457"
+   },
+   "event_cancelled": "N",
+   "address": "513 W. 72nd St.",
+   "zip": "60621",
+   "latitude": "41.7628279",
+   "longitude": "-87.6376924",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6376924,
+     41.7628279
+    ]
+   }
+  },
+  {
+   "activity_id": "628451",
+   "type": "Event",
+   "title": "Skate-N-Peace at Hamilton",
+   "description": "Creating a safe space for adults ages 18+ to skate and interact with each other.\n\nHosted by Think Outside Da Block. To learn more about Think Outside Da Block, please visit http://www.thinkoutsidedablock.org",
+   "start_date": "2027-01-15T21:00:00.000",
+   "end_date": "2027-01-15T23:00:00.000",
+   "season": "2027 Events",
+   "location_facility": "Hamilton (Alexander) Park",
+   "age_range": "18 and up",
+   "category": "Sports",
+   "fee": "0",
+   "information_link": {
+    "url": "https://www.chicagoparkdistrict.com/events/skate-n-peace-hamilton-13"
+   },
+   "registration_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/628451"
+   },
+   "event_cancelled": "N",
+   "address": "513 W. 72nd St.",
+   "zip": "60621",
+   "latitude": "41.7628279",
+   "longitude": "-87.6376924",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6376924,
+     41.7628279
+    ]
+   }
+  },
+  {
+   "activity_id": "628458",
+   "type": "Event",
+   "title": "Skate-N-Peace at Hamilton",
+   "description": "Creating a safe space for youth ages 6-17 to skate and interact with each other. (Guardian must be present for consent).\n\nHosted by Think Outside Da Block. To learn more about Think Outside Da Block, please visit http://www.thinkoutsidedablock.org",
+   "start_date": "2027-02-19T19:00:00.000",
+   "end_date": "2027-02-19T21:00:00.000",
+   "season": "2027 Events",
+   "location_facility": "Hamilton (Alexander) Park",
+   "age_range": "At least 6 but less than 18",
+   "category": "Sports",
+   "fee": "0",
+   "information_link": {
+    "url": "https://www.chicagoparkdistrict.com/events/skate-n-peace-hamilton-20"
+   },
+   "registration_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/628458"
+   },
+   "event_cancelled": "N",
+   "address": "513 W. 72nd St.",
+   "zip": "60621",
+   "latitude": "41.7628279",
+   "longitude": "-87.6376924",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6376924,
+     41.7628279
+    ]
+   }
+  },
+  {
+   "activity_id": "628452",
+   "type": "Event",
+   "title": "Skate-N-Peace at Hamilton",
+   "description": "Creating a safe space for adults ages 18+ to skate and interact with each other.\n\nHosted by Think Outside Da Block. To learn more about Think Outside Da Block, please visit http://www.thinkoutsidedablock.org",
+   "start_date": "2027-02-19T21:00:00.000",
+   "end_date": "2027-02-19T23:00:00.000",
+   "season": "2027 Events",
+   "location_facility": "Hamilton (Alexander) Park",
+   "age_range": "18 and up",
+   "category": "Sports",
+   "fee": "0",
+   "information_link": {
+    "url": "https://www.chicagoparkdistrict.com/events/skate-n-peace-hamilton-14"
+   },
+   "registration_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/628452"
+   },
+   "event_cancelled": "N",
+   "address": "513 W. 72nd St.",
+   "zip": "60621",
+   "latitude": "41.7628279",
+   "longitude": "-87.6376924",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6376924,
+     41.7628279
+    ]
+   }
+  },
+  {
+   "activity_id": "628459",
+   "type": "Event",
+   "title": "Skate-N-Peace at Hamilton",
+   "description": "Creating a safe space for youth ages 6-17 to skate and interact with each other. (Guardian must be present for consent).\n\nHosted by Think Outside Da Block. To learn more about Think Outside Da Block, please visit http://www.thinkoutsidedablock.org",
+   "start_date": "2027-03-19T19:00:00.000",
+   "end_date": "2027-03-19T21:00:00.000",
+   "season": "2027 Events",
+   "location_facility": "Hamilton (Alexander) Park",
+   "age_range": "At least 6 but less than 18",
+   "category": "Sports",
+   "fee": "0",
+   "information_link": {
+    "url": "https://www.chicagoparkdistrict.com/events/skate-n-peace-hamilton-21"
+   },
+   "registration_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/628459"
+   },
+   "event_cancelled": "N",
+   "address": "513 W. 72nd St.",
+   "zip": "60621",
+   "latitude": "41.7628279",
+   "longitude": "-87.6376924",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6376924,
+     41.7628279
+    ]
+   }
+  },
+  {
+   "activity_id": "628453",
+   "type": "Event",
+   "title": "Skate-N-Peace at Hamilton",
+   "description": "Creating a safe space for adults ages 18+ to skate and interact with each other.\n\nHosted by Think Outside Da Block. To learn more about Think Outside Da Block, please visit http://www.thinkoutsidedablock.org",
+   "start_date": "2027-03-19T21:00:00.000",
+   "end_date": "2027-03-19T23:00:00.000",
+   "season": "2027 Events",
+   "location_facility": "Hamilton (Alexander) Park",
+   "age_range": "18 and up",
+   "category": "Sports",
+   "fee": "0",
+   "information_link": {
+    "url": "https://www.chicagoparkdistrict.com/events/skate-n-peace-hamilton-15"
+   },
+   "registration_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/628453"
+   },
+   "event_cancelled": "N",
+   "address": "513 W. 72nd St.",
+   "zip": "60621",
+   "latitude": "41.7628279",
+   "longitude": "-87.6376924",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6376924,
+     41.7628279
+    ]
+   }
+  },
+  {
+   "activity_id": "628460",
+   "type": "Event",
+   "title": "Skate-N-Peace at Hamilton",
+   "description": "Creating a safe space for youth ages 6-17 to skate and interact with each other. (Guardian must be present for consent).\n\nHosted by Think Outside Da Block. To learn more about Think Outside Da Block, please visit http://www.thinkoutsidedablock.org",
+   "start_date": "2027-04-16T19:00:00.000",
+   "end_date": "2027-04-16T21:00:00.000",
+   "season": "2027 Events",
+   "location_facility": "Hamilton (Alexander) Park",
+   "age_range": "At least 6 but less than 18",
+   "category": "Sports",
+   "fee": "0",
+   "information_link": {
+    "url": "https://www.chicagoparkdistrict.com/events/skate-n-peace-hamilton-22"
+   },
+   "registration_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/628460"
+   },
+   "event_cancelled": "N",
+   "address": "513 W. 72nd St.",
+   "zip": "60621",
+   "latitude": "41.7628279",
+   "longitude": "-87.6376924",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6376924,
+     41.7628279
+    ]
+   }
+  },
+  {
+   "activity_id": "628454",
+   "type": "Event",
+   "title": "Skate-N-Peace at Hamilton",
+   "description": "Creating a safe space for adults ages 18+ to skate and interact with each other.\n\nHosted by Think Outside Da Block. To learn more about Think Outside Da Block, please visit http://www.thinkoutsidedablock.org",
+   "start_date": "2027-04-16T21:00:00.000",
+   "end_date": "2027-04-16T23:00:00.000",
+   "season": "2027 Events",
+   "location_facility": "Hamilton (Alexander) Park",
+   "age_range": "18 and up",
+   "category": "Sports",
+   "fee": "0",
+   "information_link": {
+    "url": "https://www.chicagoparkdistrict.com/events/skate-n-peace-hamilton-16"
+   },
+   "registration_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/628454"
+   },
+   "event_cancelled": "N",
+   "address": "513 W. 72nd St.",
+   "zip": "60621",
+   "latitude": "41.7628279",
+   "longitude": "-87.6376924",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6376924,
+     41.7628279
+    ]
+   }
+  },
+  {
+   "activity_id": "630556",
+   "type": "Event",
+   "title": "Holiday Flower Show W at Garfield Conservatory",
+   "description": "This year’s Winter Flower Show, \"Oh Deer!,\" goes wild with green sculpture and its annual assembly of poinsettias.  Varieties this year include ‘Red Ribbons’, ‘Viking Cinnamon', ‘Sky Orange’, and ‘Supurba New Glitter’.  Other plants include favorites such as brightly colored Coleus, Snowbush, Rosemary, and Dusty Miller, along with freshly cut Frasier Fir trees adorned with LED lights.\n\n\nReserve your spot today!: https://garfieldconservatory.org/visit",
+   "start_date": "2026-11-25T10:00:00.000",
+   "end_date": "2027-01-06T20:00:00.000",
+   "season": "2026 Events",
+   "zone": "2026 Events: Night Out in the Parks",
+   "location_facility": "Garfield Park Conservatory",
+   "category": "Holidays, Night Out in the Parks, Flower Shows",
+   "fee": "0",
+   "image_link": {
+    "url": "https://files.chicagoparkdistrict.com/2026-11/Oh%20Deer%20flower%20show%20garfield%20park%20conservatory%20show%20750x500.png?VersionId=cD28RVPoj3UXrI4oxSsaJ10r88aaKt4s"
+   },
+   "information_link": {
+    "url": "https://www.chicagoparkdistrict.com/events/holiday-flower-show-w-garfield-conservatory-0"
+   },
+   "registration_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/630556"
+   },
+   "event_cancelled": "N",
+   "address": "300 N. Central Park Ave.",
+   "zip": "60624",
+   "latitude": "41.8862433921",
+   "longitude": "-87.7170673851",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.717067385092,
+     41.886243392068
+    ]
+   }
+  },
+  {
+   "activity_id": "630221",
+   "type": "Event",
+   "title": "Veterans Boccia Clinic and Tournament at McKinley",
+   "description": "Come learn the boccia basics or expand on your skills in a short clinic. A tournament to put your skills to the test will follow. Please contact Ricardo Lara (ricardo.lara@chicagoparkdistrict.com) for more information.",
+   "start_date": "2026-12-18T09:00:00.000",
+   "end_date": "2026-12-18T15:00:00.000",
+   "season": "2026 Events",
+   "location_facility": "McKinley (William) Park",
+   "age_range": "18 and up",
+   "category": "Sports",
+   "fee": "0",
+   "information_link": {
+    "url": "https://www.chicagoparkdistrict.com/events/veterans-boccia-clinic-and-tournament-mckinley-1"
+   },
+   "registration_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/630221"
+   },
+   "event_cancelled": "N",
+   "address": "2210 W. Pershing Rd.",
+   "zip": "60609",
+   "latitude": "41.8237382",
+   "longitude": "-87.6824446",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6824446,
+     41.8237382
+    ]
+   }
+  },
+  {
+   "activity_id": "630206",
+   "type": "Event",
+   "title": "Girls Day of P.L.A.Y. at Bosley",
+   "description": "The Chicago Park District is hosting a series of \"Girls Day of P.L.A.Y.\" at parks across the city.\n\nGirls Day of Play offers girls an opportunity to engage in sports, arts and crafts and fun. The interactive leisure and physical activities that will challenge participants for mental and physical growth helping create empowerment &amp; leaders. Because P.L.A.Y. stands for: positivity, leadership, Ambition, be You!\n\nEach participant should also pack a lunch and snack.\n\nSpace is limited, advance registration is recommended but not required.",
+   "start_date": "2027-01-29T10:00:00.000",
+   "end_date": "2027-01-29T13:00:00.000",
+   "season": "2027 Events",
+   "age_range": "At least 8 but less than 11",
+   "category": "Sports",
+   "fee": "0",
+   "information_link": {
+    "url": "https://www.chicagoparkdistrict.com/events/girls-day-play-bosley"
+   },
+   "registration_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/630206"
+   },
+   "event_cancelled": "N"
+  },
+  {
+   "activity_id": "633251",
+   "type": "Event",
+   "title": "Children's Theater Performance at Munroe",
+   "description": "Join the Children's Theater Performance for HIGH SCHOOL MUSICAL, JR.\n\nIt’s the first day after winter break at East High. The Jocks, Brainiacs, Thespians and Skater Dudes all find their cliques. Basketball team captain and resident jock, Troy, discovers that the brainy Gabriella, a girl he met singing karaoke on his ski trip, has just enrolled at East High. The couple cause an upheaval when they decide to audition for the high school musical. Although many students resent the threat posed to the \"status quo,\" Troy and Gabriella’s alliance might just open the door for others to shine as well.\n\nHouse opens 30 minutes prior to curtain. General Admission Seating.",
+   "start_date": "2026-12-18T19:00:00.000",
+   "end_date": "2026-12-18T21:00:00.000",
+   "season": "2026 Events",
+   "zone": "2026 Events: Night Out in the Parks",
+   "location_facility": "Munroe (Roy) Park",
+   "location_notes": "Ridge Park, 9625 S Longwood Dr, Chicago, IL 60643",
+   "category": "Theater, Night Out in the Parks",
+   "fee": "5",
+   "information_link": {
+    "url": "https://www.chicagoparkdistrict.com/events/childrens-theater-performance-munroe-8"
+   },
+   "registration_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/633251"
+   },
+   "event_cancelled": "N",
+   "address": "2617 W. 105th St.",
+   "zip": "60655",
+   "latitude": "41.7025493",
+   "longitude": "-87.687023",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.687023,
+     41.7025493
+    ]
+   }
+  },
+  {
+   "activity_id": "633252",
+   "type": "Event",
+   "title": "Children's Theater Performance at Munroe",
+   "description": "Join the Children's Theater Performance for HIGH SCHOOL MUSICAL, JR.\n\nIt’s the first day after winter break at East High. The Jocks, Brainiacs, Thespians and Skater Dudes all find their cliques. Basketball team captain and resident jock, Troy, discovers that the brainy Gabriella, a girl he met singing karaoke on his ski trip, has just enrolled at East High. The couple cause an upheaval when they decide to audition for the high school musical. Although many students resent the threat posed to the \"status quo,\" Troy and Gabriella’s alliance might just open the door for others to shine as well.\n\nHouse opens 30 minutes prior to curtain. General Admission Seating.",
+   "start_date": "2026-12-19T16:00:00.000",
+   "end_date": "2026-12-19T18:00:00.000",
+   "season": "2026 Events",
+   "zone": "2026 Events: Night Out in the Parks",
+   "location_facility": "Munroe (Roy) Park",
+   "location_notes": "Ridge Park, 9625 S Longwood Dr, Chicago, IL 60643",
+   "category": "Theater, Night Out in the Parks",
+   "fee": "5",
+   "information_link": {
+    "url": "https://www.chicagoparkdistrict.com/events/childrens-theater-performance-munroe-9"
+   },
+   "registration_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/633252"
+   },
+   "event_cancelled": "N",
+   "address": "2617 W. 105th St.",
+   "zip": "60655",
+   "latitude": "41.7025493",
+   "longitude": "-87.687023",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.687023,
+     41.7025493
+    ]
+   }
+  },
+  {
+   "activity_id": "633253",
+   "type": "Event",
+   "title": "Children's Theater Performance at Munroe",
+   "description": "Join the Children's Theater Performance for HIGH SCHOOL MUSICAL, JR.\n\nIt’s the first day after winter break at East High. The Jocks, Brainiacs, Thespians and Skater Dudes all find their cliques. Basketball team captain and resident jock, Troy, discovers that the brainy Gabriella, a girl he met singing karaoke on his ski trip, has just enrolled at East High. The couple cause an upheaval when they decide to audition for the high school musical. Although many students resent the threat posed to the \"status quo,\" Troy and Gabriella’s alliance might just open the door for others to shine as well.\n\nHouse opens 30 minutes prior to curtain. General Admission Seating.",
+   "start_date": "2026-12-19T19:00:00.000",
+   "end_date": "2026-12-19T21:00:00.000",
+   "season": "2026 Events",
+   "zone": "2026 Events: Night Out in the Parks",
+   "location_facility": "Munroe (Roy) Park",
+   "location_notes": "Ridge Park, 9625 S Longwood Dr, Chicago, IL 60643",
+   "category": "Theater, Night Out in the Parks",
+   "fee": "5",
+   "information_link": {
+    "url": "https://www.chicagoparkdistrict.com/events/childrens-theater-performance-munroe-10"
+   },
+   "registration_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/633253"
+   },
+   "event_cancelled": "N",
+   "address": "2617 W. 105th St.",
+   "zip": "60655",
+   "latitude": "41.7025493",
+   "longitude": "-87.687023",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.687023,
+     41.7025493
+    ]
+   }
+  },
+  {
+   "activity_id": "579498",
+   "type": "Event",
+   "title": "6th Ward Alderman Winter Wonderland at Hamilton",
+   "description": "This event has been rescheduled from Saturday, December 19th to Sunday, December 20th 10:00 am to 1:00 pm\n\nDuring the event, children will be able to receive free toys, enjoy light refreshments, and participate in a welcoming community atmosphere. We will also have a few community resources available for families to learn more about local services and support.\n\nThis event is sponsored by 6th Ward Alderman William Hall.",
+   "start_date": "2026-12-19T10:00:00.000",
+   "end_date": "2026-12-19T13:00:00.000",
+   "season": "2026 Events",
+   "zone": "2026 Events: Night Out in the Parks",
+   "location_facility": "Hamilton (Alexander) Park",
+   "category": "Holidays, Winter Holidays",
+   "fee": "0",
+   "information_link": {
+    "url": "https://www.chicagoparkdistrict.com/events/6th-ward-alderman-winter-wonderland-hamilton"
+   },
+   "registration_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/579498"
+   },
+   "event_cancelled": "Y",
+   "address": "513 W. 72nd St.",
+   "zip": "60621",
+   "latitude": "41.7628279",
+   "longitude": "-87.6376924",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6376924,
+     41.7628279
+    ]
+   }
+  }
+ ]
+}
