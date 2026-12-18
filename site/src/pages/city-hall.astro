@@ -7,7 +7,9 @@ import RelatedContent from '../components/RelatedContent.astro';
 import ClusterNav from '../components/ClusterNav.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import MeetingsUpcoming from '../components/meetings/MeetingsUpcoming.astro';
-import { getUpcomingStories, getPastStories, getProjects, formatMeetingDate, getStoryMeetings } from '../lib/db';
+import { getUpcomingStories, getPastStories, getProjects, formatMeetingDate, getStoryMeetings, getLastOkRun } from '../lib/db';
+import { pausedMeetingsNotice } from '../lib/meetings-paused';
+import { TOWN_CONFIGS } from '../lib/town-sports-config';
 import MeetingRow from '../components/meetings/MeetingRow.astro';
 import { archiveRow } from '../lib/meeting-rows';
 import { linkTarget } from '../lib/ai-text';
@@ -38,6 +40,12 @@ const recentRows = meetingsTown
       meetingDayKey(s.occurs_at, siteConfig.timezone, siteConfig.meetingsHaveTime)))
   : [];
 const projects = await getProjects();
+// Owner 2026-12-18: while the council source is paused (Brookings: Legistar answered 403) the list stops updating, so the page says
+// when it was last updated and links the City's own calendar (link only, never fetched). Null while the source runs.
+const townRawConfig = TOWN_CONFIGS[siteConfig.townId];
+const pausedNotice = townRawConfig?.data_sources?.city_meetings?.paused
+  ? pausedMeetingsNotice(townRawConfig, await getLastOkRun('city_meetings'), siteConfig.timezone)
+  : null;
 const canonicalUrl = new URL('/city-hall/', Astro.site ?? siteConfig.siteUrl).href;
 const breadcrumbTrail: BreadcrumbEntry[] = [
   { label: 'Home', href: '/' },
@@ -80,6 +88,13 @@ const eventJsonLd = meetingsTown
         <h1>{pageMeta.h1}</h1>
         <ShareButton title={pageMeta.title} />
       </header>
+
+      {pausedNotice && (
+        <p class="paused-source" data-paused-source="city_meetings">
+          {pausedNotice.lastUpdated && <>Our meeting list was last updated {pausedNotice.lastUpdated}. </>}For the current schedule and
+          agendas, see the <a href={pausedNotice.href} rel="noopener">{meetingsTown.authority} meeting calendar →</a>
+        </p>
+      )}
 
       <MeetingsUpcoming
         meetings={upcomingMeetings}
@@ -178,6 +193,14 @@ const eventJsonLd = meetingsTown
 .stack { display: grid; gap: 0.75rem; max-width: 44rem; }
 .all-past { margin: 0.875rem 0 0; font-weight: 600; }
 .recent { margin: 0; padding: 0; max-width: 44rem; border-bottom: 1px solid var(--rule); }
+.paused-source {
+  max-width: 44rem;
+  margin: 0.75rem 0 1.25rem;
+  padding: 0.625rem 0.875rem;
+  background: var(--navy-tint);
+  border-left: 4px solid var(--navy);
+  font-size: 0.9375rem;
+}
 .projects-teaser {
   margin: 0 0 1.25rem;
   padding: 0.625rem 0.875rem;

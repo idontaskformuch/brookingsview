@@ -1828,6 +1828,18 @@ export async function getTrafficLastChecked(): Promise<string | null> {
  *  finished_at) or one that failed is never the latest read. The page takes every time from this one row (lib/traffic-read.ts):
  *  started_at cuts the list and decides "out of date", finished_at is the clock shown. */
 export interface TrafficReadRun { status: string; started_at: string; finished_at: string | null }
+/** finished_at of a source's latest successful read (scrape_runs status ok), or null. /city-hall/ shows it while city_meetings
+ *  is paused (lib/meetings-paused.ts). */
+export async function getLastOkRun(sourceKey: string): Promise<string | null> {
+  const rows = await sql`
+    SELECT finished_at FROM scrape_runs
+     WHERE town_id = ${TOWN_ID} AND source_key = ${sourceKey} AND status = 'ok' AND finished_at IS NOT NULL
+     ORDER BY finished_at DESC LIMIT 1
+  `;
+  const at = (rows[0] as { finished_at: string | Date } | undefined)?.finished_at;
+  return at ? new Date(at).toISOString() : null;
+}
+
 export async function getTrafficLatestRead(): Promise<TrafficReadRun | null> {
   const rows = await sql`
     SELECT status, started_at, finished_at FROM scrape_runs
