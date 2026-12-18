@@ -102,9 +102,7 @@
       ],
       "mail": "none",
       "www": "redirect",
-      "_resend_note": "Owner 18 Dec: no Resend domain for thechicagoview.com; the form is to send from the shared verified sender (domain not yet named by the owner), send. MX+SPF deleted (backup .claude/backups/2026-12-18_140622_dns_delete_send_thechicagoview.json).",
-      "gsc_verification": null,
-      "_gsc_note": "Search Console domain property (owner 18 Dec): paste the google-site-verification=... TXT value Search Console shows. Apex TXT, added next to SPF; never deleted by the script."
+      "_resend_note": "Owner 18 Dec: no Resend domain for thechicagoview.com; the form is to send from the shared verified sender (domain not yet named by the owner), send. MX+SPF deleted (backup .claude/backups/2026-12-18_140622_dns_delete_send_thechicagoview.json)."
     },
     {
       "name": "earlywatt.com",

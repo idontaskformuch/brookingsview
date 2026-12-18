@@ -209,7 +209,10 @@ def test_chicago_gsc_verification_txt_blocked_until_set():
     """Search Console domain property (owner 18 Dec): apex TXT google-site-verification=..., blocked until zones.json has the value;
     the value works with or without the prefix, a dashboard-quoted live copy is no change, and other zones get no record."""
     key = "TXT thechicagoview.com"
-    g = next(c for c in run("thechicagoview.com") if c.key == key)
+    # Owner 18 Dec: thechicagoview.com was verified automatically through Cloudflare; the zone has no gsc_verification key -> no record.
+    assert "gsc_verification" not in zone("thechicagoview.com")
+    assert all(c.key != key for c in run("thechicagoview.com"))
+    g = next(c for c in run("thechicagoview.com", gsc_verification=None) if c.key == key)
     assert g.blocked and "_blocked" not in g.op["dns_create"]
     for v in ("google-site-verification=TOKEN123", "TOKEN123"):
         c = next(c for c in run("thechicagoview.com", gsc_verification=v) if c.key == key)
