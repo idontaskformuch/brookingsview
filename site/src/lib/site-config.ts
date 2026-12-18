@@ -1061,10 +1061,10 @@ const CITIES: Record<string, SiteConfig> = {
     townCenter: { lat: 41.8372, lon: -87.686 },
     // A9 C3 Ticketmaster (owner 18 Dec): one query from the centroid, 20 mi (the farthest boundary point is 17.4 mi); the city boundary
     // decides "in Chicago" (inTown.boundaryDecides), a venue's area is its point (areas.polygons); repeated slots group (groupRepeats).
-    // OFF until the owner's yes to enable: while false, chicago-scrape.yml's tm-events job fetches nothing and writes nothing
-    // (tm-fetch --skip-if-disabled) and the build reads no tm_events. ENABLE = this flag true, then dispatch chicago-scrape BEFORE the
-    // next chicago-deploy (a "db" build with no stored run fails on purpose: TicketmasterStoreMissing).
-    ticketmaster: { enabled: false, latitude: 41.8372, longitude: -87.686, radiusMiles: 20, source: 'db', groupRepeats: true },
+    // ON since the owner's yes of 19 Dec (was off from 18 Dec). Turning it off again: false makes chicago-scrape.yml's tm-events job
+    // fetch nothing (tm-fetch --skip-if-disabled) and the build read no tm_events. A "db" build with no stored run fails on purpose
+    // (TicketmasterStoreMissing): chicago-scrape runs BEFORE the first chicago-deploy after enabling.
+    ticketmaster: { enabled: true, latitude: 41.8372, longitude: -87.686, radiusMiles: 20, source: 'db', groupRepeats: true },
     statusModules: [],
     brandLead: 'The Chicago',
     brandTail: 'View',

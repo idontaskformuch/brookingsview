@@ -121,9 +121,9 @@ describe('C3: a venue\'s area is its point', () => {
   });
 });
 
-describe('C3 config: Chicago Ticketmaster is in place but OFF until the owner\'s yes', () => {
-  it('centroid, 20 mi, source db, grouping on, enabled false', () => {
-    expect(chicago.ticketmaster).toEqual({ enabled: false, latitude: 41.8372, longitude: -87.686, radiusMiles: 20, source: 'db', groupRepeats: true });
+describe('C3 config: Chicago Ticketmaster ON (owner 19 Dec)', () => {
+  it('centroid, 20 mi, source db, grouping on, enabled', () => {
+    expect(chicago.ticketmaster).toEqual({ enabled: true, latitude: 41.8372, longitude: -87.686, radiusMiles: 20, source: 'db', groupRepeats: true });
     expect(chicago.inTown.boundaryDecides).toBe(true);
   });
   it('no other town groups or lets the boundary override the address', () => {
