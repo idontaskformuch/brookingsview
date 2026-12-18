@@ -404,7 +404,8 @@ export function isSportsEvent(raw: RawTicketmasterEvent): boolean {
  *  data. */
 export function isNonEventListing(raw: RawTicketmasterEvent): boolean {
   const classification = raw.classifications?.find((c) => c.primary) ?? raw.classifications?.[0];
-  return classification?.type?.name === 'Upsell' || isUpgradeProductTitle(raw.name) || isVenueTourTitle(raw.name)
+  return classification?.type?.name === 'Upsell' || isUpgradeProductTitle(raw.name)
+    || isVenueTourTitle(raw.name, raw._embedded?.venues?.[0]?.name)
     || isPlaceholderTitle(raw.name) || Object.hasOwn(EXCLUDED_TICKETMASTER_IDS, raw.id);
 }
 
@@ -417,15 +418,32 @@ export const EXCLUDED_TICKETMASTER_IDS: Record<string, string> = {
 
 /** A placeholder listing titled exactly "Test" (OVO Hydro, 31 Dec 2026, ticketmaster.co.uk event 360064448B94348A, seen on /whats-on/
  *  and /new-year/ 2026-12-10). Whole title only, case-insensitive after trim: "Test Match" is a real event and stays (owner 2026-12-11). */
+/*  A9 C3 (owner 19 Dec, all cities): also a title made only of TBD/TBA placeholders: "TBD/TBD" (Kingston Mines, Chicago, 151 nightly
+ *  rows in the C3 dry run), "TBD", "TBA", "To be announced"; case-insensitive, spaces and slashes ignored. "Bands TBD" (The Arrow Room,
+ *  Moreno Valley) names something and stays. */
+const PLACEHOLDER_ONLY = /^(?:tbd|tba|tobeannounced)+$/;
 export function isPlaceholderTitle(title: string | null | undefined): boolean {
-  return !!title && title.trim().toLowerCase() === 'test';
+  if (!title) return false;
+  const t = title.trim().toLowerCase();
+  return t === 'test' || PLACEHOLDER_ONLY.test(t.replace(/[\s/]+/g, ''));
 }
 
 /** Guided building tours listed as if they were shows ("KSE Venue Ball Arena Tours" at Ball Arena, seen live 2026-10-29): a venue word
- *  followed by "Tours" (plural) at the end of the title. An artist's "The Eras Tour" has neither the venue word nor the plural. */
+ *  followed by "Tours" (plural) at the end of the title. An artist's "The Eras Tour" has neither the venue word nor the plural.
+ *  A9 C3 (owner 19 Dec, all cities): singular "Tour" / "Tour Experience" too, but only when it is a tour of the venue itself: the words
+ *  before it end with the venue's own name ("The Chicago Theatre Tour Experience" at The Chicago Theatre Tour Experience, 84 date-only
+ *  rows). A venue word alone is not enough there: "Garth Brooks - Blame It All On My Roots Arena Tour" (Denny Sanford PREMIER Center)
+ *  and "Slipknot: (sic)est Stadium Tour" are concert tours and stay. */
 const VENUE_TOUR = /\b(?:venue|arena|stadium|theat(?:re|er)|backstage|behind[- ]the[- ]scenes|facility|building)\s+tours\s*$/i;
-export function isVenueTourTitle(title: string | null | undefined): boolean {
-  return !!title && VENUE_TOUR.test(title.trim());
+const SINGULAR_TOUR = /\s+tour(?:\s+experience)?\s*$/i;
+const placeWords = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/^the /, '');
+export function isVenueTourTitle(title: string | null | undefined, venueName?: string | null): boolean {
+  if (!title) return false;
+  if (VENUE_TOUR.test(title.trim())) return true;
+  if (!venueName || !SINGULAR_TOUR.test(title)) return false;
+  const before = placeWords(title.replace(SINGULAR_TOUR, ''));
+  const venue = placeWords(venueName.replace(SINGULAR_TOUR, ''));
+  return !!venue && (before === venue || before.endsWith(` ${venue}`));
 }
 
 /** Seating/hospitality upgrades Ticketmaster lists as if they were shows: "Club Level Seating: Hilary Duff", "VIP Package: ...",
@@ -584,7 +602,52 @@ export function tmSeriesKey(e: Pick<TicketmasterEvent, 'title' | 'venueId' | 've
   return `${e.title.toLowerCase().replace(/\s+/g, ' ').trim()}::${e.venueId ?? e.venueName ?? ''}`;
 }
 
-/** A9 C3 grouping rule (owner 17 Dec, .claude/specs/chicago-a9-plan.md): repeated time slots of the same event name at the same venue
+/** The head of a title: the part before the first " | " or ":" ("Balloon Museum | EmotionAir - Art You Can Feel - Chicago" ->
+ *  "Balloon Museum"), case and spacing folded like tmSeriesKey. Null when the title has neither. */
+function titleHead(title: string): string | null {
+  const m = /^(.*?)(?:\s\|\s|:)/.exec(title);
+  const head = m?.[1].toLowerCase().replace(/\s+/g, ' ').trim();
+  return head ? head : null;
+}
+
+const norm = (s: string | null | undefined) => (s ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+/** One place, for the title fold (owner 19 Dec): the venue points are within ~100 m, OR the venue name + street line + postcode are the
+ *  same. The second half is for The Fields Studios: two venue ids, both "4120 W Diversey Ave, 60639", whose points Ticketmaster puts
+ *  2.5 km apart (KovZ917AV_N 41.9331,-87.7311; Z7r9jZakxm 41.9200,-87.7562). Not the venue id. */
+export function tmSamePlace(a: TicketmasterEvent, b: TicketmasterEvent): boolean {
+  if (a.venueLatitude != null && a.venueLongitude != null && b.venueLatitude != null && b.venueLongitude != null) {
+    const dy = (a.venueLatitude - b.venueLatitude) * 111_195;
+    const dx = (a.venueLongitude - b.venueLongitude) * 111_195 * Math.cos((a.venueLatitude * Math.PI) / 180);
+    if (Math.hypot(dx, dy) <= 100) return true;
+  }
+  return !!norm(a.venueName) && !!norm(a.venueAddress) && !!norm(a.venuePostalCode)
+    && norm(a.venueName) === norm(b.venueName) && norm(a.venueAddress) === norm(b.venueAddress)
+    && norm(a.venuePostalCode) === norm(b.venuePostalCode);
+}
+
+/** The title fold (A9 C3, owner 19 Dec): a series whose whole title is the head of a longer title (tmSeriesKey groups) at the same place
+ *  (tmSamePlace) folds into that longer series: plain "Balloon Museum" into "Balloon Museum | EmotionAir - Art You Can Feel - Chicago".
+ *  Only when exactly one longer title fits; two different longer titles leave the short one alone (no guess). Returns short key -> long key. */
+function foldShortTitles(groups: Map<string, TicketmasterFeedItem[]>): Map<string, string> {
+  const byHead = new Map<string, string[]>();
+  for (const [key, g] of groups) {
+    const head = titleHead(g[0].ticketmasterEvent.title);
+    if (head) (byHead.get(head) ?? byHead.set(head, []).get(head)!).push(key);
+  }
+  const out = new Map<string, string>();
+  for (const [key, g] of groups) {
+    const e = g[0].ticketmasterEvent;
+    const longs = (byHead.get(e.title.toLowerCase().replace(/\s+/g, ' ').trim()) ?? [])
+      .filter((k) => k !== key && tmSamePlace(e, groups.get(k)![0].ticketmasterEvent));
+    const titles = new Set(longs.map((k) => groups.get(k)![0].ticketmasterEvent.title.toLowerCase().replace(/\s+/g, ' ').trim()));
+    if (titles.size === 1) out.set(key, longs[0]);
+  }
+  for (const [short, long] of [...out]) if (out.has(long)) out.delete(short); // no chains: a target never folds itself
+  return out;
+}
+
+/** A9 C3 grouping rule (owner 17 Dec,.claude/specs/chicago-a9-plan.md): repeated time slots of the same event name at the same venue
  *  (tmSeriesKey) are ONE listing with a date range and a ticket link. First case: the Balloon Museum at The Fields Studios, ~32 timed-entry
  *  slots a day sold as separate Discovery events (1,134 of Chicago's 3,146 in-city listings, C0). The group is shown as its next slot
  *  (the soonest start: the listing's day, ticket link and position) with `run` set; every other slot is dropped from the list. A single
@@ -596,17 +659,21 @@ export function groupRepeatSlots(items: TicketmasterFeedItem[]): TicketmasterFee
     const key = tmSeriesKey(item.ticketmasterEvent);
     (groups.get(key) ?? groups.set(key, []).get(key)!).push(item);
   }
+  const folded = foldShortTitles(groups);
+  const keyOf = (item: TicketmasterFeedItem) => { const k = tmSeriesKey(item.ticketmasterEvent); return folded.get(k) ?? k; };
+  for (const [short, long] of folded) { groups.get(long)!.push(...groups.get(short)!); groups.delete(short); }
   const out: TicketmasterFeedItem[] = [];
   const done = new Set<string>();
   for (const item of items) {
-    const key = tmSeriesKey(item.ticketmasterEvent);
+    const key = keyOf(item);
     const group = groups.get(key)!;
     if (group.length < 2) { out.push(item); continue; }
     if (done.has(key)) continue;
     done.add(key);
     const at = (i: TicketmasterFeedItem) => i.occurs_at ?? (i.ticketmasterEvent.localDate ? `${i.ticketmasterEvent.localDate}T00:00:00Z` : '');
     const sorted = [...group].sort((a, b) => at(a).localeCompare(at(b)) || a.ticketmasterEvent.id.localeCompare(b.ticketmasterEvent.id));
-    const first = sorted[0], last = sorted[sorted.length - 1];
+    // A folded group is shown as the longer title's next slot (owner 19 Dec: the short title folds INTO the longer); every slot counts.
+    const first = sorted.find((i) => tmSeriesKey(i.ticketmasterEvent) === key) ?? sorted[0], last = sorted[sorted.length - 1];
     const days = new Set(sorted.map((i) => i.ticketmasterEvent.localDate ?? (i.occurs_at ?? '').slice(0, 10))).size;
     out.push({
       ...first,
