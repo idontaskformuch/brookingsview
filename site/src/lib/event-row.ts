@@ -96,7 +96,9 @@ export function rowFromFeedItem(item: FeedItem, env: RowEnv, facts: (item: FeedI
     // Day and clock as Ticketmaster lists them (localDate/localTime, owner 2026-11-20); title, venue and category from the facts. No price:
     // every town hides prices in its lists (eveningLayer.cards.hidePrice).
     const tm = rowFromTicketmaster(item, env);
-    return { ...tm, title: f.title, place: f.venue ? [f.venue] : [], extra: [], category: f.cat ?? null };
+    // A grouped listing keeps its range (A9 C3); the price never shows in a list.
+    const run = item.ticketmasterEvent.run ? tm.extra.filter((x) => x !== item.ticketmasterEvent.priceRangeText) : [];
+    return { ...tm, title: f.title, place: f.venue ? [f.venue] : [], extra: run, category: f.cat ?? null };
   }
   if (item.sourceKind === 'arts') {
     const href = item.event.event_url || null;
@@ -166,13 +168,24 @@ export function clockFromLocalTime(localTime: string | null | undefined, lowerCl
   return lowerClock ? `${h12}${mm}${hour < 12 ? 'am' : 'pm'}` : `${h12}${mm} ${hour < 12 ? 'AM' : 'PM'}`;
 }
 
-/** A What's On listing; a collapsed run (runSize > 1) keeps its first date as the row's day and says the run in `extra` (no single
+/** A What's On listing, or a grouped one (`ticketmasterEvent.run`); a collapsed run (runSize > 1) keeps its first date as the row's day and says the run in `extra` (no single
  *  time is claimed for a run). The day and time are the venue's own localDate/localTime; only a listing without them falls back to the
  *  UTC instant in the town's zone. A listing with no real time (local midnight) shows none. */
 export function rowFromTicketmaster(item: TicketmasterFeedItem, env: RowEnv, runSize = 1, lastOccursAt: string | null = null): EventRowData {
   const e = item.ticketmasterEvent;
+  // A grouped listing (A9 C3, lib/ticketmaster.ts groupRepeatSlots) says its own range: "35 dates, Sat, Dec 19 – Tue, Jan 19", or
+  // "6 shows on Sat, Dec 19" when every slot is on one day. No single time is claimed.
+  // A date-only listing (no dateTime: "The Chicago Theatre Tour Experience", noSpecificTime) has its range in local dates; noon UTC of
+  // a date is that same date in every US and UK zone.
+  const noonOf = (ymd: string | null | undefined) => (ymd ? `${ymd}T12:00:00Z` : null);
+  let firstAt = item.occurs_at;
+  if (e.run && runSize <= 1) {
+    runSize = e.run.days > 1 ? e.run.days : e.run.slots;
+    lastOccursAt = e.run.lastOccursAt ?? noonOf(e.run.lastLocalDate);
+    firstAt ??= noonOf(e.localDate);
+  }
   const href = ticketmasterHref(e);
-  const run = runSize > 1 && item.occurs_at && lastOccursAt ? runLabel(runSize, item.occurs_at, lastOccursAt, env.tz, env.now, env.country) : null;
+  const run = runSize > 1 && firstAt && lastOccursAt ? runLabel(runSize, firstAt, lastOccursAt, env.tz, env.now, env.country) : null;
   return {
     start: iso(item.occurs_at), end: null, day: e.localDate ?? null,
     time: run ? '' : e.localTime ? clockFromLocalTime(e.localTime, env.lowerClock)

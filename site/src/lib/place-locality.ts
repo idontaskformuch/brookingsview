@@ -59,7 +59,7 @@ export function postcodeAuthority(postcode: string | null, cache: Record<string,
 export interface TownGeo {
   townId: string;
   cityName: string;
-  inTown: { postalTowns: string[]; authorities?: string[] };
+  inTown: { postalTowns: string[]; authorities?: string[]; boundaryDecides?: boolean };
 }
 
 /** A place, facility or Ticketmaster venue. `town` = a town given as its own field (Ticketmaster's venue city); else the address's. */
@@ -119,6 +119,12 @@ export function inTownVerdict(
     }
   }
 
+  // SiteConfig.inTown.boundaryDecides (Chicago): the polygon's answer wins over the address; the address only speaks without one.
+  if (geo.inTown.boundaryDecides && geoKind === 'polygon') {
+    return geography === 'in'
+      ? { inTown: true, reason: 'polygon', address, geography, town: null }
+      : { inTown: false, reason: 'polygon', address, geography, town: address === 'out' ? addrTown : null };
+  }
   if (address === 'in') return { inTown: true, reason: 'address', address, geography, town: null };
   if (geography === 'in') return { inTown: true, reason: geoKind, address, geography, town: null };
   if (address === 'none' && geography === 'none') return { inTown: true, reason: 'none', address, geography, town: null };

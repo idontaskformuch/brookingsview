@@ -22,6 +22,7 @@
 import brookingsGeometry from '../data/town-boundaries/brookings_sd.json';
 import morenoValleyGeometry from '../data/town-boundaries/moreno_valley_ca.json';
 import broomfieldGeometry from '../data/town-boundaries/broomfield_co.json';
+import chicagoAreas from '../data/area-boundaries/chicago_il.json';
 import { EARTH_RADIUS_MILES } from './units';
 import { siteThresholds } from './thresholds.mjs';
 
@@ -30,10 +31,21 @@ export interface BoundaryGeometry {
   coordinates: number[][][] | number[][][][];
 }
 
+/** Chicago (A9 C3, owner 18 Dec: "the city boundary decides in Chicago"): the city is its 77 community areas (City of Chicago Data
+ *  Portal igwz-8jzy, data/area-boundaries/chicago_il.json, scripts/build_chicago_areas.py), so the boundary is every area's polygon
+ *  as one MultiPolygon. A point inside any area is inside the city; the areas tile the city, so no Census place file is needed. */
+function unionOfAreas(fc: { features: Array<{ geometry: { type: string; coordinates: unknown } }> }): BoundaryGeometry {
+  const parts = fc.features.flatMap((f) => (f.geometry.type === 'Polygon'
+    ? [f.geometry.coordinates as number[][][]]
+    : (f.geometry.coordinates as number[][][][])));
+  return { type: 'MultiPolygon', coordinates: parts };
+}
+
 const TOWN_BOUNDARIES: Record<string, BoundaryGeometry> = {
   brookings_sd: brookingsGeometry as BoundaryGeometry,
   moreno_valley_ca: morenoValleyGeometry as BoundaryGeometry,
   broomfield_co: broomfieldGeometry as BoundaryGeometry,
+  chicago_il: unionOfAreas(chicagoAreas as unknown as Parameters<typeof unionOfAreas>[0]),
 };
 
 export function getTownBoundary(townId: string): BoundaryGeometry | null {

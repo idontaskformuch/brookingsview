@@ -5,6 +5,7 @@
  *  Layout code: no town or country branches here (lib/ui/standard-layout.test.ts); every difference is SiteConfig.areas. */
 import type { AreaRecord, AreasConfig } from './site-config';
 import { DAY_MS } from './units';
+import { areaAt } from './client/area-lookup-us';
 import { inTownVerdict, normalizePostcode, postcodeAuthority, type PlaceLike, type PostcodeAuthority, type TownGeo } from './place-locality';
 
 /** Decision 4 (owner 13 Dec, changed from 60): a verified hub drops to noindex after this many days without a held meeting
@@ -21,10 +22,16 @@ export const AREA_BLOCK_MAX = 7;
  *  postal town.
  *  A single-area site: a place the in-town rule puts in town on a real signal (its address names the town, a postcode unknown to
  *  postcodes.io) is in the one area, as NULL = town-wide (migration 081). A place with no signal at all is in no area: never guessed.
- *  US community areas (point in polygon) come with A7c. */
+ *  US community areas (A9 C3, `areas.polygons`): the area whose polygon holds the place's coordinates; none without coordinates. */
 export function areaOfPlace(
   place: PlaceLike, areas: AreasConfig, geo: TownGeo, cache?: Record<string, PostcodeAuthority>,
 ): AreaRecord | null {
+  if (areas.polygons) {
+    // US community areas (A9 C3): the point decides; no coordinates, or a point outside every area = no area (never guessed).
+    if (place.lat == null || place.lon == null) return null;
+    const slug = areaAt(place.lat, place.lon, areas.polygons);
+    return slug ? areas.list.find((a) => a.slug === slug) ?? null : null;
+  }
   const auth = postcodeAuthority(normalizePostcode(place.postal_code) ?? normalizePostcode(place.address), cache);
   if (auth) return areas.list.find((a) => a.gss != null && a.gss === auth.gss) ?? null;
   if (areas.list.length === 1) {

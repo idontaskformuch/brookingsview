@@ -5,6 +5,7 @@
 import boundaries from '../data/area-boundaries/chicago_il.json';
 import aliasFile from '../data/area-aliases/chicago_il.json';
 import type { AreaRecord } from './site-config';
+import type { AreaFeatureCollection } from './client/area-lookup-us';
 
 export const CHICAGO_AUTHORITY_ID = 'chi_city';
 export const CHICAGO_COUNCIL = 'the City of Chicago';
@@ -28,6 +29,11 @@ export function chicagoAreaRecords(): AreaRecord[] {
     council: CHICAGO_COUNCIL,
     authorityId: CHICAGO_AUTHORITY_ID,
   }));
+}
+
+/** The same file as polygons (A9 C3): a venue's area by its coordinates (lib/areas.ts areaOfPlace). */
+export function chicagoAreaPolygons(): AreaFeatureCollection {
+  return boundaries as unknown as AreaFeatureCollection;
 }
 
 /** C-3 (owner 17 Dec, second message): the title carries at most this many aliases; the alias file lists them largest overlap first. */

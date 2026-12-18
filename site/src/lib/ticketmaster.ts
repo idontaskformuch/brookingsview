@@ -308,6 +308,9 @@ export interface TicketmasterEvent {
   onSaleFrom?: string | null;
   /** Discovery's promoter name; null when none. Optional: older fixtures lack it. */
   promoterName?: string | null;
+  /** Set only on a listing that stands for several time slots (groupRepeatSlots, A9 C3): this event is the next slot, `slots` the
+   *  folded listings, `days` their distinct local dates, `lastOccursAt` / `lastLocalDate` the last slot's. Absent = one listing. */
+  run?: { slots: number; days: number; lastOccursAt: string | null; lastLocalDate: string | null };
 }
 
 function parseCoordinate(value: string | undefined): number | null {
@@ -573,6 +576,47 @@ function compareTicketmasterRaw(a: RawTicketmasterEvent, b: RawTicketmasterEvent
   const ka = k(a), kb = k(b);
   for (let i = 0; i < ka.length; i++) if (ka[i] !== kb[i]) return ka[i] < kb[i] ? -1 : 1;
   return 0;
+}
+
+/** One series of Ticketmaster listings: the same title (case and spacing folded) at the same venue (its id, else its name). Shared by
+ *  What's On's "Also on" fold (lib/whats-on.ts collapseSeriesRows) and the C3 slot grouping below, so both name the same series. */
+export function tmSeriesKey(e: Pick<TicketmasterEvent, 'title' | 'venueId' | 'venueName'>): string {
+  return `${e.title.toLowerCase().replace(/\s+/g, ' ').trim()}::${e.venueId ?? e.venueName ?? ''}`;
+}
+
+/** A9 C3 grouping rule (owner 17 Dec, .claude/specs/chicago-a9-plan.md): repeated time slots of the same event name at the same venue
+ *  (tmSeriesKey) are ONE listing with a date range and a ticket link. First case: the Balloon Museum at The Fields Studios, ~32 timed-entry
+ *  slots a day sold as separate Discovery events (1,134 of Chicago's 3,146 in-city listings, C0). The group is shown as its next slot
+ *  (the soonest start: the listing's day, ticket link and position) with `run` set; every other slot is dropped from the list. A single
+ *  listing passes through untouched. Expects ended listings already gone (the store's read rule does that), so the range is what is
+ *  still to come. Order: the input's, at each group's first member. */
+export function groupRepeatSlots(items: TicketmasterFeedItem[]): TicketmasterFeedItem[] {
+  const groups = new Map<string, TicketmasterFeedItem[]>();
+  for (const item of items) {
+    const key = tmSeriesKey(item.ticketmasterEvent);
+    (groups.get(key) ?? groups.set(key, []).get(key)!).push(item);
+  }
+  const out: TicketmasterFeedItem[] = [];
+  const done = new Set<string>();
+  for (const item of items) {
+    const key = tmSeriesKey(item.ticketmasterEvent);
+    const group = groups.get(key)!;
+    if (group.length < 2) { out.push(item); continue; }
+    if (done.has(key)) continue;
+    done.add(key);
+    const at = (i: TicketmasterFeedItem) => i.occurs_at ?? (i.ticketmasterEvent.localDate ? `${i.ticketmasterEvent.localDate}T00:00:00Z` : '');
+    const sorted = [...group].sort((a, b) => at(a).localeCompare(at(b)) || a.ticketmasterEvent.id.localeCompare(b.ticketmasterEvent.id));
+    const first = sorted[0], last = sorted[sorted.length - 1];
+    const days = new Set(sorted.map((i) => i.ticketmasterEvent.localDate ?? (i.occurs_at ?? '').slice(0, 10))).size;
+    out.push({
+      ...first,
+      ticketmasterEvent: {
+        ...first.ticketmasterEvent,
+        run: { slots: sorted.length, days, lastOccursAt: last.occurs_at, lastLocalDate: last.ticketmasterEvent.localDate ?? null },
+      },
+    });
+  }
+  return out;
 }
 
 /** Filters and normalizes raw Discovery events (tm_events T2): the same step whether the raw rows came from the API in this build
@@ -1005,7 +1049,7 @@ export function _resetTicketmasterCacheForTests(): void {
 type TownTicketmasterConfig = {
   /** The town's IANA zone: source "db" needs it for date-only events (shown all of their local day); every SiteConfig has one. */
   timezone?: string;
-  ticketmaster?: { enabled: boolean; latitude: number; longitude: number; radiusMiles: number; source?: 'api' | 'db' };
+  ticketmaster?: { enabled: boolean; latitude: number; longitude: number; radiusMiles: number; source?: 'api' | 'db'; groupRepeats?: boolean };
   bigShows?: { enabled: boolean; maxMiles: number };
 };
 
@@ -1040,8 +1084,15 @@ export async function getTicketmasterEventsForTown(
     const items = siteConfig.ticketmaster.source === 'db'
       ? readTicketmasterFromStore(cacheKey, siteConfig.timezone, inner)
       : fetchTicketmasterEvents(latitude, longitude, fetchRadius, { includeSports: true, countWithinMiles: inner });
+    const group = siteConfig.ticketmaster.groupRepeats === true;
     cached = items
-      .then((items) => { reportUncachedVenuePostcodes(items); return dropMisplacedVenues(items, { latitude, longitude }, fetchRadius); });
+      .then((items) => { reportUncachedVenuePostcodes(items); return dropMisplacedVenues(items, { latitude, longitude }, fetchRadius); })
+      .then((items) => {
+        if (!group) return items;
+        const grouped = groupRepeatSlots(items);
+        console.log(`[ticketmaster] groupRepeats: ${items.length} listing(s) -> ${grouped.length} (A9 C3: same title at the same venue = one listing)`);
+        return grouped;
+      });
     _eventsCache.set(cacheKey, cached);
   }
   const all = await cached;

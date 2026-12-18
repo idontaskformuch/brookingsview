@@ -22,7 +22,7 @@
  *  and scripts/dump-event-ranking.ts's "unmapped venues" section for how
  *  that's now surfaced at review time instead of staying invisible. */
 import { venueTierFor, venueTierRank } from './venue-tiers';
-import type { TicketmasterFeedItem, TicketmasterEvent } from './ticketmaster';
+import { tmSeriesKey, type TicketmasterFeedItem, type TicketmasterEvent } from './ticketmaster';
 import type { ResolvableStory } from './images';
 import { WHATS_ON_ENDED_AFTER_MS as ENDED_AFTER_MS } from './constants';
 import { siteThresholds } from './thresholds.mjs';
@@ -229,8 +229,7 @@ export interface SeriesRow {
   members: TicketmasterFeedItem[];
 }
 
-const seriesKey = (e: TicketmasterEvent): string =>
-  `${e.title.toLowerCase().replace(/\s+/g, ' ').trim()}::${e.venueId ?? e.venueName ?? ''}`;
+const seriesKey = (e: TicketmasterEvent): string => tmSeriesKey(e);
 
 /** Folds daily and repeated rows (Glasgow 2026-10-28: "The Irn-Bru Carnival" 22 days in a row, a Christmas panto 65 times, ...) into one
  *  row each: title, venue, the first-to-last date range and the next date. Same title AND same venue, `minRun` or more members;

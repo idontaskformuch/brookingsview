@@ -9,7 +9,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 WORKFLOWS = {"scrape.yml": "brookings_sd", "glasgow-scrape.yml": "glasgow", "broomfield-scrape.yml": "broomfield_co",
-             "moval-scrape.yml": "moreno_valley_ca"}
+             "moval-scrape.yml": "moreno_valley_ca", "chicago-scrape.yml": "chicago_il"}
 INGEST = "python -m scrapers.tm_ingest"
 FETCH = "scripts/tm-fetch.ts"
 

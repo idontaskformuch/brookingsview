@@ -4,7 +4,8 @@
  *  `python -m scrapers.tm_ingest <file>`, writes the file in one transaction through db/db.py.
  *
  *  Usage (from site/):
- *    SITE_CITY=<town> npx vite-node --config vite-node.config.ts scripts/tm-fetch.ts --town <town> --out <file>
+ *    SITE_CITY=<town> npx vite-node --config vite-node.config.ts scripts/tm-fetch.ts --town <town> --out <file> [--skip-if-disabled]
+ *  --skip-if-disabled: a town with ticketmaster.enabled false exits 0 without a call or a file (the job is in place, the source is off).
  *  Exit 0 when the file was written (whatever the outcome: the ingest records it and decides its own exit code); 1 when there is
  *  nothing to fetch (Ticketmaster disabled, no API key) or the file could not be written; 2 on wrong arguments. */
 import { writeFileSync } from 'node:fs';
@@ -29,6 +30,11 @@ if (town !== siteConfig.townId) {
   process.exit(2);
 }
 const tm = siteConfig.ticketmaster;
+if (!tm?.enabled && process.argv.includes('--skip-if-disabled')) {
+  // A town whose job is in place before the owner's yes to enable (Chicago, A9 C3): no call, no file, so the ingest step writes nothing.
+  console.log(`::notice::[tm-fetch] ${town}: ticketmaster.enabled is false in site-config.ts -- skipped (no call, no file, no DB write).`);
+  process.exit(0);
+}
 if (!tm?.enabled) {
   console.error(`::error::[tm-fetch] ${town}: ticketmaster is not enabled in site-config.ts -- nothing to fetch.`);
   process.exit(1);

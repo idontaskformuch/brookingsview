@@ -24,7 +24,8 @@ import type { RestrictionSource } from './restrictions';
 import type { TownPageId } from './town-pages';
 import type { ImageCategory } from './images';
 import { GLASGOW_CITY_BINS, type BinFinder } from '../config/council-bins';
-import { chicagoAreaRecords } from './chicago-areas';
+import { chicagoAreaRecords, chicagoAreaPolygons } from './chicago-areas';
+import type { AreaFeatureCollection } from './client/area-lookup-us';
 
 /** One area of a multi-area site (A7): a council (UK) or a community area (Chicago). */
 export interface AreaRecord {
@@ -55,6 +56,9 @@ export interface AreasConfig {
   /** false = every hub is noindex for good (a single-area site: the hub repeats the front page and /city-hall/; decision 1). */
   indexable: boolean;
   list: AreaRecord[];
+  /** US community areas (A9 C3): each area's polygon, `properties.slug` = an AreaRecord slug. A place with coordinates belongs to the
+   *  area its point falls in (lib/areas.ts areaOfPlace, the same areaAt as the visitor lookup); outside every polygon = no area. */
+  polygons?: AreaFeatureCollection;
 }
 
 export interface SiteConfig {
@@ -446,7 +450,9 @@ export interface SiteConfig {
    *
    *  `source` (tm_events T2, owner 13 Dec): "api" (default, also when absent) = the build calls the Discovery API itself, as before;
    *  "db" = the build reads tm_events/tm_fetch_runs, written at scrape time (lib/ticketmaster-store.ts has the read rule). */
-  ticketmaster?: { enabled: boolean; latitude: number; longitude: number; radiusMiles: number; source?: 'api' | 'db' };
+  ticketmaster?: { enabled: boolean; latitude: number; longitude: number; radiusMiles: number; source?: 'api' | 'db';
+    /** A9 C3 (owner 17 Dec): fold repeated time slots of one event at one venue into one listing (lib/ticketmaster.ts groupRepeatSlots). */
+    groupRepeats?: boolean };
   /** "Big shows nearby" (owner 2026-11-06): a separate Ticketmaster module on /events/, never mixed into the town's own events, and on /tonight the
    *  Ticketmaster rows are kept out of the "N things on tonight" count (a "+ N big shows nearby" line instead). Requires `ticketmaster.enabled`.
    *  maxMiles = straight-line miles from townCenter; the horizon is bigShows.horizonDays in lib/thresholds.mjs. See lib/big-shows.ts. */
@@ -454,8 +460,10 @@ export interface SiteConfig {
   /** The in-town rule (multi-authority A4, owner 2026-12-12; lib/in-town.ts): a place is in town when its address names one of
    *  `postalTowns` (cityName is always one) OR geography says so -- a UK postcode whose local authority (GSS code, postcodes.io via
    *  scripts/refresh_postcode_authorities.py) is in `authorities`, or US coordinates inside the town's Census polygon
-   *  (lib/town-boundary.ts). Out of town only when both say out. */
-  inTown: { postalTowns: string[]; authorities?: string[] };
+   *  (lib/town-boundary.ts). Out of town only when both say out.
+   *  `boundaryDecides` (Chicago, owner 18 Dec): when the coordinates give an answer, the polygon alone decides; the address counts only
+   *  for a place without coordinates (a venue in Evanston or Cicero with a "Chicago" mailing city stays out). */
+  inTown: { postalTowns: string[]; authorities?: string[]; boundaryDecides?: boolean };
   /** Phase 2 (2026-10-08), "In <Town> vs Nearby": the town's own centroid,
    *  for lib/town-boundary.ts's distance-from-center fallback when a venue
    *  resolves OUTSIDE the town's Census boundary polygon. Same real
@@ -1027,10 +1035,11 @@ const CITIES: Record<string, SiteConfig> = {
   chicago_il: {
     ...TOWN_REGISTRY.chicago_il,
     listedInNetwork: false,
-    inTown: { postalTowns: ['Chicago'] },
+    // A9 C3 (owner 18 Dec): the city boundary (the 77 community areas, lib/town-boundary.ts) decides "in Chicago".
+    inTown: { postalTowns: ['Chicago'], boundaryDecides: true },
     // C-1..C-11 (owner 17 Dec): one authority, the 77 community areas, label "Neighborhoods", ZIP pick-list lookup. Hubs stay noindex
     // until C4's indexBatch (C-9); `indexable` is switched there, not here.
-    areas: { label: 'Neighborhoods', lookup: 'us-chicago', indexable: false, list: chicagoAreaRecords() },
+    areas: { label: 'Neighborhoods', lookup: 'us-chicago', indexable: false, list: chicagoAreaRecords(), polygons: chicagoAreaPolygons() },
     nav: {
       tabs: ['today', 'events', 'thisweek'],
       groups: {
@@ -1050,6 +1059,12 @@ const CITIES: Record<string, SiteConfig> = {
     stateAbbr: 'IL',
     // Boundary centroid (C0, 17 Dec); Ticketmaster (C3) uses it with 20 mi, source "db" from day one.
     townCenter: { lat: 41.8372, lon: -87.686 },
+    // A9 C3 Ticketmaster (owner 18 Dec): one query from the centroid, 20 mi (the farthest boundary point is 17.4 mi); the city boundary
+    // decides "in Chicago" (inTown.boundaryDecides), a venue's area is its point (areas.polygons); repeated slots group (groupRepeats).
+    // OFF until the owner's yes to enable: while false, chicago-scrape.yml's tm-events job fetches nothing and writes nothing
+    // (tm-fetch --skip-if-disabled) and the build reads no tm_events. ENABLE = this flag true, then dispatch chicago-scrape BEFORE the
+    // next chicago-deploy (a "db" build with no stored run fails on purpose: TicketmasterStoreMissing).
+    ticketmaster: { enabled: false, latitude: 41.8372, longitude: -87.686, radiusMiles: 20, source: 'db', groupRepeats: true },
     statusModules: [],
     brandLead: 'The Chicago',
     brandTail: 'View',
