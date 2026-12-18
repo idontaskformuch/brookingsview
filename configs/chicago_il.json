@@ -41,6 +41,13 @@
           "url": "https://data.cityofchicago.org/resource/tn7v-6rnw.json",
           "_enabled": "2026-12-18, owner's yes: scheduled scrapes (.github/workflows/chicago-scrape.yml, scrape only) write to the DB; no story is published for Chicago while the site is noindex, so nothing shows. City disclaimer + linked attribution: site/src/lib/data-portal.ts.",
           "_note": "Chicago Park District Activities on the City Data Portal (data owner Chicago Park District), type 'Event' rows only. Not www.chicagoparkdistrict.com/events: its Terms of Use (read 18 Dec) forbid copying/displaying/retaining event information without written permission; those pages are only linked (each row's url), never fetched. Area by the park's coordinates (scrapers/area_lookup.py), no point = city-wide. Same title at the same park = one record with a date range (TM rule, owner 17 Dec). Dry run: python -m scripts.dry_run_event_source chicago_il chicago_park_district"
+        },
+        {
+          "name": "chicago_public_library",
+          "kind": "cpl_portal_events",
+          "url": "https://data.cityofchicago.org/resource/vsdy-d8k7.json",
+          "paused": { "since": "2026-12-18", "reason": "C3 dry run only; enabling (scheduled scrapes + DB writes) needs the owner's own yes" },
+          "_note": "Chicago Public Library Events on the City Data Portal (data owner Chicago Public Libraries; attribution on the site 'Chicago Public Library', owner 18 Dec). Not chipublib.org / bibliocommons: bot challenge 17 Dec, never fetched; each row's event_page is only linked. Area by the branch's point, no point = city-wide; 'Library Closures' rows left out; same title at the same location = one record with a date range. Dry run: python -m scripts.dry_run_event_source chicago_il chicago_public_library"
         }
       ]
     },

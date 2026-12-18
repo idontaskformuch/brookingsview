@@ -36,7 +36,7 @@ from urllib.parse import parse_qs, urlparse
 from zoneinfo import ZoneInfo
 
 from db.db import content_hash
-from scrapers import chicago_park_events, event_sources_html, glasgow_life_events
+from scrapers import chicago_library_events, chicago_park_events, event_sources_html, glasgow_life_events
 from scrapers.polite_fetch import PoliteFetcher, Refused
 from scrapers.user_agent import SITE_DOMAINS
 from scrapers.text_sanity import is_suspicious
@@ -585,4 +585,7 @@ EVENT_SOURCE_KINDS: dict[str, EventSourceKind] = {
     # Chicago C3 (scrapers/chicago_park_events.py): Park District events from the City Data Portal (tn7v-6rnw), area by coordinates
     "cpd_portal_events": EventSourceKind(fetch=chicago_park_events.fetch_cpd_events, parse=chicago_park_events.parse_cpd_events,
                                          listed_from=chicago_park_events.listed_from),
+    # Chicago C3 (scrapers/chicago_library_events.py): CPL events from the City Data Portal (vsdy-d8k7), same rules and removal
+    "cpl_portal_events": EventSourceKind(fetch=chicago_library_events.fetch_cpl_events, parse=chicago_library_events.parse_cpl_events,
+                                         listed_from=chicago_library_events.listed_from),
 }

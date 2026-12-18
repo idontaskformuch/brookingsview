@@ -30,12 +30,13 @@ def records(blob) -> dict[str, dict]:
     return {r["title"]: r for r in rows}
 
 
-def test_kind_is_registered_and_config_entry_is_paused():
+def test_kind_is_registered_and_config_entry_is_enabled():
     assert EVENT_SOURCE_KINDS["cpd_portal_events"].parse is cpd.parse_cpd_events
     cfg = json.loads(Path("configs/chicago_il.json").read_text(encoding="utf-8"))
     ev = cfg["data_sources"]["events"]
     src = next(s for s in ev["sources"] if s["name"] == "chicago_park_district")
-    assert ev["enabled"] is False and src["paused"], "enabling the source needs the owner's own yes"
+    # Enabled on the owner's yes 2026-12-18 (scrape only: .github/workflows/chicago-scrape.yml has no publish step).
+    assert ev["enabled"] is True and not src.get("paused")
     assert src["url"].startswith("https://data.cityofchicago.org/"), "portal, never www.chicagoparkdistrict.com (its terms)"
 
 

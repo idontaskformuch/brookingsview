@@ -1,0 +1,228 @@
+{
+ "today": "2026-12-18",
+ "rows": [
+  {
+   "title": "Creating Better Resumes",
+   "description": "<p>Interested in creating a stronger, more effective resume? Learn how to use tools to highlight your skills, experience, and accomplishments. Explore ways to improve your wording, tailor your resume to specific job opportunities, and make your application stand out.&nbsp;</p>",
+   "event_types": "Computers and Technology",
+   "event_audiences": "Adults (Adults: 18 and up)",
+   "event_languages": "English",
+   "event_page": {
+    "url": "https://chipublib.bibliocommons.com/events/6b0f3d42821b6e002c0d82a5",
+    "description": "Event Page: Creating Better Resumes"
+   },
+   "location_name": "West Englewood",
+   "start": "2026-12-18T13:00:00.000",
+   "end": "2026-12-18T14:00:00.000",
+   "featured": false,
+   "cancelled": false,
+   "recurring": true,
+   "registration_closed": false,
+   "registration_status": "NOT REQUIRED",
+   "location_address": "1745 W. 63rd Street",
+   "location_zip": "60636",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.668264,
+     41.779263
+    ]
+   },
+   "day_of_the_week": "Friday",
+   "event_id": "6b0f3d42821b6e002c0d82a5"
+  },
+  {
+   "title": "Creating Better Resumes",
+   "description": "<p>Interested in creating a stronger, more effective resume? Learn how to use tools to highlight your skills, experience, and accomplishments. Explore ways to improve your wording, tailor your resume to specific job opportunities, and make your application stand out.</p>",
+   "event_types": "Computers and Technology | Jobs and Careers",
+   "event_audiences": "Adults (Adults: 18 and up)",
+   "event_languages": "English",
+   "event_page": {
+    "url": "https://chipublib.bibliocommons.com/events/6b21ac3412cb5700450efbf5",
+    "description": "Event Page: Creating Better Resumes"
+   },
+   "location_name": "West Englewood",
+   "start": "2027-01-04T13:30:00.000",
+   "end": "2027-01-04T14:30:00.000",
+   "featured": false,
+   "cancelled": false,
+   "recurring": true,
+   "registration_closed": false,
+   "registration_status": "NOT REQUIRED",
+   "location_address": "1745 W. 63rd Street",
+   "location_zip": "60636",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.668264,
+     41.779263
+    ]
+   },
+   "day_of_the_week": "Monday",
+   "event_id": "6b21ac3412cb5700450efbf5"
+  },
+  {
+   "title": "Creating Better Resumes",
+   "description": "<p>Interested in creating a stronger, more effective resume? Learn how to use tools to highlight your skills, experience, and accomplishments. Explore ways to improve your wording, tailor your resume to specific job opportunities, and make your application stand out.</p>",
+   "event_types": "Computers and Technology | Jobs and Careers",
+   "event_audiences": "Adults (Adults: 18 and up)",
+   "event_languages": "English",
+   "event_page": {
+    "url": "https://chipublib.bibliocommons.com/events/6b21ac3412cb5700450efbf6",
+    "description": "Event Page: Creating Better Resumes"
+   },
+   "location_name": "West Englewood",
+   "start": "2027-01-11T13:30:00.000",
+   "end": "2027-01-11T14:30:00.000",
+   "featured": false,
+   "cancelled": false,
+   "recurring": true,
+   "registration_closed": false,
+   "registration_status": "NOT REQUIRED",
+   "location_address": "1745 W. 63rd Street",
+   "location_zip": "60636",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.668264,
+     41.779263
+    ]
+   },
+   "day_of_the_week": "Monday",
+   "event_id": "6b21ac3412cb5700450efbf6"
+  },
+  {
+   "title": "Holiday Ornament Painting",
+   "description": "<p><strong>Create. Paint. Personalize!</strong></p>\n<p><strong></strong>Join us for a fun, hands‑on crafting program where you’ll design and paint your own wooden ornament. No experience needed—just bring your creativity!</p>\n<p><strong>Registration is required; all materials provided.</strong></p>\n<p><strong><strong>Accessibility</strong></strong><br>Need sign language interpretation or other accessibility assistance for this event? Please call (312) 747-8184 or email <a href=\"mailto:access@chipublib.org\">access@chipublib.org</a> to request accommodations. Requests must be made at least 14 business days before the event.<br></p>",
+   "event_types": "Art, Music and Performances",
+   "event_audiences": "Adults (Adults: 18 and up)",
+   "event_languages": "English",
+   "event_page": {
+    "url": "https://chipublib.bibliocommons.com/events/6b0f0568821b6e002c0d70bd",
+    "description": "Event Page: Holiday Ornament Painting"
+   },
+   "location_name": "Oriole Park",
+   "location_details": "Community Room",
+   "start": "2026-12-18T10:00:00.000",
+   "end": "2026-12-18T11:00:00.000",
+   "featured": false,
+   "cancelled": false,
+   "recurring": false,
+   "registration_ends": "2026-12-17T00:00:00.000",
+   "registration_closed": true,
+   "registration_status": "ENDED",
+   "location_address": "7454 W. Balmoral Avenue",
+   "location_zip": "60656",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.813665,
+     41.978137
+    ]
+   },
+   "day_of_the_week": "Friday",
+   "event_id": "6b0f0568821b6e002c0d70bd"
+  },
+  {
+   "title": "Stitch Your Stash",
+   "description": "<p>Do you have a secret yarn stash? So do we! Join Legler Regional Library staff as we craft our way through our own stash. Fiber artists of all abilities are welcome to meet and work on projects -- bring your own project or work on one as a group. Share pattern ideas and favorite needlework books as well as explore yarn types and techniques.</p>\n<p><strong>How to Attend</strong><br>This event takes place on Zoom. Only one registration per household is needed. You’ll receive an email with a link to the secure Zoom meeting about 24 hours before the meeting. Automatic transcription is included in all CPL events using Zoom.</p>\n<p><strong>Accessibility</strong><br>Need sign language interpretation or other accessibility assistance for this event? Please call (312) 747-8184 or email <a href=\"mailto:access@chipublib.org\">access@chipublib.org</a> to request accommodations. Requests must be made at least 14 business days before the event.</p>\n<p><strong>Attending CPL Online Events</strong><br>Questions about attending online events? Check out our <a href=\"https://www.chipublib.org/faq/services/#events-2\">Events FAQs</a>.<br></p>",
+   "event_types": "Crafts, Games and Play",
+   "event_audiences": "Adults (Adults: 18 and up) | Teens (Teens: 13 to 19 years)",
+   "event_languages": "English",
+   "event_page": {
+    "url": "https://chipublib.bibliocommons.com/events/6a860184d4b10d0030079e2a",
+    "description": "Event Page: Stitch Your Stash"
+   },
+   "start": "2026-12-21T18:00:00.000",
+   "end": "2026-12-21T19:00:00.000",
+   "featured": false,
+   "cancelled": false,
+   "recurring": true,
+   "registration_ends": "2026-12-28T18:00:00.000",
+   "registration_closed": false,
+   "registration_status": "ACTIVE",
+   "day_of_the_week": "Monday",
+   "event_id": "6a860184d4b10d0030079e2a"
+  },
+  {
+   "title": "Stitch Your Stash",
+   "description": "<p>Do you have a secret yarn stash? So do we! Join Legler Regional Library staff as we craft our way through our own stash. Fiber artists of all abilities are welcome to meet and work on projects -- bring your own project or work on one as a group. Share pattern ideas and favorite needlework books as well as explore yarn types and techniques.</p>\n<p><strong>How to Attend</strong><br>This event takes place on Zoom. Only one registration per household is needed. You’ll receive an email with a link to the secure Zoom meeting about 24 hours before the meeting. Automatic transcription is included in all CPL events using Zoom.</p>\n<p><strong>Accessibility</strong><br>Need sign language interpretation or other accessibility assistance for this event? Please call (312) 747-8184 or email <a href=\"mailto:access@chipublib.org\">access@chipublib.org</a> to request accommodations. Requests must be made at least 14 business days before the event.</p>\n<p><strong>Attending CPL Online Events</strong><br>Questions about attending online events? Check out our <a href=\"https://www.chipublib.org/faq/services/#events-2\">Events FAQs</a>.<br></p>",
+   "event_types": "Crafts, Games and Play",
+   "event_audiences": "Adults (Adults: 18 and up) | Teens (Teens: 13 to 19 years)",
+   "event_languages": "English",
+   "event_page": {
+    "url": "https://chipublib.bibliocommons.com/events/6a860184d4b10d0030079e2b",
+    "description": "Event Page: Stitch Your Stash"
+   },
+   "start": "2026-12-28T18:00:00.000",
+   "end": "2026-12-28T19:00:00.000",
+   "featured": false,
+   "cancelled": false,
+   "recurring": true,
+   "registration_ends": "2026-12-28T18:00:00.000",
+   "registration_closed": false,
+   "registration_status": "ACTIVE",
+   "day_of_the_week": "Monday",
+   "event_id": "6a860184d4b10d0030079e2b"
+  },
+  {
+   "title": "Zumba Go Chair Fitness",
+   "description": "<p>Join&nbsp;licensed instructor, Dena Taylor, for Chair Zumba - a modified Zumba workout using a chair. Move your body to the rhythm of the beat while sitting down! You will also learn a line dance or two. Standing is optional. Please bring water, a towel, and dress comfortably.</p><p><strong>Accessibility</strong><br>Need sign language interpretation or other accessibility assistance for this event? Please call (312) 747-8184 or email <a href=\"mailto:access@chipublib.org\" target=\"_blank\" rel=\"noreferrer noopener\">access@chipublib.org</a> to request accommodations. Requests must be made at least 14 business days before the event.<br></p>",
+   "event_types": "Health and Science",
+   "event_audiences": "Adults (Adults: 18 and up) | Seniors (Seniors: 55 and up)",
+   "event_languages": "English",
+   "event_page": {
+    "url": "https://chipublib.bibliocommons.com/events/693b1ab67ed7c62f00aa04eb",
+    "description": "Event Page: Zumba Go Chair Fitness"
+   },
+   "location_name": "North Austin",
+   "start": "2026-12-18T15:00:00.000",
+   "end": "2026-12-18T16:00:00.000",
+   "featured": false,
+   "cancelled": true,
+   "recurring": true,
+   "registration_ends": "2026-12-18T15:00:00.000",
+   "registration_closed": false,
+   "registration_status": "ACTIVE",
+   "location_address": "5724 W. North Avenue",
+   "location_zip": "60639",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.768889,
+     41.909437
+    ]
+   },
+   "day_of_the_week": "Friday",
+   "event_id": "693b1ab67ed7c62f00aa04eb"
+  },
+  {
+   "title": "All CPL Locations Closed Friday, December 25",
+   "description": "<p>All CPL locations are closed Friday, December 25 for Christmas Day.</p>",
+   "event_types": "Library Closures",
+   "event_audiences": "Adults (Adults: 18 and up) | Babies (Babies: 0 to 18 months) | Kids (Kids: 6 to 13 years) | Preschoolers (Preschoolers: 3 to 5 years) | Seniors (Seniors: 55 and up) | Teens (Teens: 13 to 19 years) | Toddlers (Toddlers: 18 to 36 months) | Tweens (Tweens: 10 to 13 years)",
+   "event_languages": "English",
+   "event_page": {
+    "url": "https://chipublib.bibliocommons.com/events/6900d76c831f063d005414a5",
+    "description": "Event Page: All CPL Locations Closed Friday, December 25"
+   },
+   "location_name": "All CPL Locations",
+   "start": "2026-12-25T00:00:00.000",
+   "end": "2026-12-25T23:59:00.000",
+   "featured": false,
+   "cancelled": false,
+   "recurring": false,
+   "registration_closed": false,
+   "registration_status": "NOT REQUIRED",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6297982,
+     41.8781136
+    ]
+   },
+   "day_of_the_week": "Friday",
+   "event_id": "6900d76c831f063d005414a5"
+  }
+ ]
+}
