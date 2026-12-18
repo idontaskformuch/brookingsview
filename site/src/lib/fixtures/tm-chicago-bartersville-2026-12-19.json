@@ -1,0 +1,1171 @@
+{
+ "source": "tm_events town_id chicago_il, raw ->> 'name' = 'Reunion in Bartersville' (63 rows, read 2026-12-19 read-only); 4 rows verbatim: first + last date on each venue id",
+ "events": [
+  {
+   "id": "Z7r9jZ1A70PZo",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1A70PZo",
+   "name": "Reunion in Bartersville",
+   "test": false,
+   "type": "event",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-04-11T19:00:00Z",
+     "localDate": "2027-04-11",
+     "localTime": "14:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "spanMultipleDays": false
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2027-04-11T19:00:00Z",
+     "startDateTime": "1900-01-01T18:00:00Z"
+    }
+   },
+   "units": "MILES",
+   "_links": {
+    "self": {
+     "href": "/discovery/v2/events/Z7r9jZ1A70PZo?locale=en-us"
+    },
+    "venues": [
+     {
+      "href": "/discovery/v2/venues/ZFr9jZFvkk?locale=en-us"
+     }
+    ],
+    "attractions": [
+     {
+      "href": "/discovery/v2/attractions/Z7r9jZ177E8Z?locale=en-us"
+     }
+    ]
+   },
+   "images": [
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_TABLET_LANDSCAPE_16_9.jpg",
+     "ratio": "16_9",
+     "width": 1024,
+     "height": 576,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_RETINA_PORTRAIT_16_9.jpg",
+     "ratio": "16_9",
+     "width": 640,
+     "height": 360,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_RETINA_LANDSCAPE_16_9.jpg",
+     "ratio": "16_9",
+     "width": 1136,
+     "height": 639,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_ARTIST_PAGE_3_2.jpg",
+     "ratio": "3_2",
+     "width": 305,
+     "height": 203,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_RECOMENDATION_16_9.jpg",
+     "ratio": "16_9",
+     "width": 100,
+     "height": 56,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_EVENT_DETAIL_PAGE_16_9.jpg",
+     "ratio": "16_9",
+     "width": 205,
+     "height": 115,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+     "ratio": "16_9",
+     "width": 2048,
+     "height": 1152,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_CUSTOM.jpg",
+     "ratio": "4_3",
+     "width": 305,
+     "height": 225,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_RETINA_PORTRAIT_3_2.jpg",
+     "ratio": "3_2",
+     "width": 640,
+     "height": 427,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_TABLET_LANDSCAPE_3_2.jpg",
+     "ratio": "3_2",
+     "width": 1024,
+     "height": 683,
+     "fallback": true
+    }
+   ],
+   "locale": "en-us",
+   "outlets": [
+    {
+     "url": "https://www.chicagoshakes.com/",
+     "type": "venueBoxOffice"
+    },
+    {
+     "url": "https://www.ticketmaster.com/event/Z7r9jZ1A70PZo",
+     "type": "tmMarketPlace"
+    }
+   ],
+   "distance": 5.27,
+   "_embedded": {
+    "venues": [
+     {
+      "id": "ZFr9jZFvkk",
+      "city": {
+       "name": "Chicago"
+      },
+      "dmas": [
+       {
+        "id": 249
+       }
+      ],
+      "name": "Chicago Shakespeare Theater",
+      "test": false,
+      "type": "venue",
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "units": "MILES",
+      "_links": {
+       "self": {
+        "href": "/discovery/v2/venues/ZFr9jZFvkk?locale=en-us"
+       }
+      },
+      "locale": "en-us",
+      "address": {
+       "line1": "800 East Grand Avenue on Navy Pier"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "distance": 5.27,
+      "location": {
+       "latitude": "41.894600000",
+       "longitude": "-87.618698000"
+      },
+      "timezone": "America/Chicago",
+      "postalCode": "60611",
+      "upcomingEvents": {
+       "tmr": 118,
+       "_total": 118,
+       "_filtered": 0
+      }
+     }
+    ],
+    "attractions": [
+     {
+      "id": "Z7r9jZ177E8Z",
+      "name": "Reunion in Bartersville",
+      "test": false,
+      "type": "attraction",
+      "_links": {
+       "self": {
+        "href": "/discovery/v2/attractions/Z7r9jZ177E8Z?locale=en-us"
+       }
+      },
+      "images": [
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_TABLET_LANDSCAPE_16_9.jpg",
+        "ratio": "16_9",
+        "width": 1024,
+        "height": 576,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_RETINA_PORTRAIT_16_9.jpg",
+        "ratio": "16_9",
+        "width": 640,
+        "height": 360,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_RETINA_LANDSCAPE_16_9.jpg",
+        "ratio": "16_9",
+        "width": 1136,
+        "height": 639,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_ARTIST_PAGE_3_2.jpg",
+        "ratio": "3_2",
+        "width": 305,
+        "height": 203,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_RECOMENDATION_16_9.jpg",
+        "ratio": "16_9",
+        "width": 100,
+        "height": 56,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_EVENT_DETAIL_PAGE_16_9.jpg",
+        "ratio": "16_9",
+        "width": 205,
+        "height": 115,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+        "ratio": "16_9",
+        "width": 2048,
+        "height": 1152,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_CUSTOM.jpg",
+        "ratio": "4_3",
+        "width": 305,
+        "height": 225,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_RETINA_PORTRAIT_3_2.jpg",
+        "ratio": "3_2",
+        "width": 640,
+        "height": 427,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_TABLET_LANDSCAPE_3_2.jpg",
+        "ratio": "3_2",
+        "width": 1024,
+        "height": 683,
+        "fallback": true
+       }
+      ],
+      "locale": "en-us",
+      "upcomingEvents": {
+       "tmr": 63,
+       "_total": 63,
+       "_filtered": 0
+      },
+      "classifications": [
+       {
+        "family": false,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7nl",
+         "name": "Undefined"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "ticketing": {
+    "allInclusivePricing": {
+     "enabled": true
+    }
+   },
+   "nameOrigin": "custom",
+   "classifications": [
+    {
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7nl",
+      "name": "Undefined"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Z7r9jZ1AAZKxF",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAZKxF",
+   "name": "Reunion in Bartersville",
+   "test": false,
+   "type": "event",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-04-11T19:00:00Z",
+     "localDate": "2027-04-11",
+     "localTime": "14:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "spanMultipleDays": false
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2027-04-11T19:00:00Z",
+     "startDateTime": "1900-01-01T06:00:00Z"
+    }
+   },
+   "units": "MILES",
+   "_links": {
+    "self": {
+     "href": "/discovery/v2/events/Z7r9jZ1AAZKxF?locale=en-us"
+    },
+    "venues": [
+     {
+      "href": "/discovery/v2/venues/Z7r9jZadzo?locale=en-us"
+     }
+    ],
+    "attractions": [
+     {
+      "href": "/discovery/v2/attractions/Z7r9jZ177E8Z?locale=en-us"
+     }
+    ]
+   },
+   "images": [
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_TABLET_LANDSCAPE_16_9.jpg",
+     "ratio": "16_9",
+     "width": 1024,
+     "height": 576,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_RETINA_PORTRAIT_16_9.jpg",
+     "ratio": "16_9",
+     "width": 640,
+     "height": 360,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_RETINA_LANDSCAPE_16_9.jpg",
+     "ratio": "16_9",
+     "width": 1136,
+     "height": 639,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_ARTIST_PAGE_3_2.jpg",
+     "ratio": "3_2",
+     "width": 305,
+     "height": 203,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_RECOMENDATION_16_9.jpg",
+     "ratio": "16_9",
+     "width": 100,
+     "height": 56,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_EVENT_DETAIL_PAGE_16_9.jpg",
+     "ratio": "16_9",
+     "width": 205,
+     "height": 115,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+     "ratio": "16_9",
+     "width": 2048,
+     "height": 1152,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_CUSTOM.jpg",
+     "ratio": "4_3",
+     "width": 305,
+     "height": 225,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_RETINA_PORTRAIT_3_2.jpg",
+     "ratio": "3_2",
+     "width": 640,
+     "height": 427,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_TABLET_LANDSCAPE_3_2.jpg",
+     "ratio": "3_2",
+     "width": 1024,
+     "height": 683,
+     "fallback": true
+    }
+   ],
+   "locale": "en-us",
+   "outlets": [
+    {
+     "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAZKxF",
+     "type": "tmMarketPlace"
+    }
+   ],
+   "distance": 5.27,
+   "_embedded": {
+    "venues": [
+     {
+      "id": "Z7r9jZadzo",
+      "city": {
+       "name": "Chicago"
+      },
+      "dmas": [
+       {
+        "id": 249
+       }
+      ],
+      "name": "The Yard at Chicago Shakespeare",
+      "test": false,
+      "type": "venue",
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "units": "MILES",
+      "_links": {
+       "self": {
+        "href": "/discovery/v2/venues/Z7r9jZadzo?locale=en-us"
+       }
+      },
+      "locale": "en-us",
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "distance": 5.27,
+      "location": {
+       "latitude": "41.894600000",
+       "longitude": "-87.618698000"
+      },
+      "timezone": "America/Chicago",
+      "postalCode": "60611",
+      "upcomingEvents": {
+       "tmr": 32,
+       "_total": 32,
+       "_filtered": 0
+      }
+     }
+    ],
+    "attractions": [
+     {
+      "id": "Z7r9jZ177E8Z",
+      "name": "Reunion in Bartersville",
+      "test": false,
+      "type": "attraction",
+      "_links": {
+       "self": {
+        "href": "/discovery/v2/attractions/Z7r9jZ177E8Z?locale=en-us"
+       }
+      },
+      "images": [
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_TABLET_LANDSCAPE_16_9.jpg",
+        "ratio": "16_9",
+        "width": 1024,
+        "height": 576,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_RETINA_PORTRAIT_16_9.jpg",
+        "ratio": "16_9",
+        "width": 640,
+        "height": 360,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_RETINA_LANDSCAPE_16_9.jpg",
+        "ratio": "16_9",
+        "width": 1136,
+        "height": 639,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_ARTIST_PAGE_3_2.jpg",
+        "ratio": "3_2",
+        "width": 305,
+        "height": 203,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_RECOMENDATION_16_9.jpg",
+        "ratio": "16_9",
+        "width": 100,
+        "height": 56,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_EVENT_DETAIL_PAGE_16_9.jpg",
+        "ratio": "16_9",
+        "width": 205,
+        "height": 115,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+        "ratio": "16_9",
+        "width": 2048,
+        "height": 1152,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_CUSTOM.jpg",
+        "ratio": "4_3",
+        "width": 305,
+        "height": 225,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_RETINA_PORTRAIT_3_2.jpg",
+        "ratio": "3_2",
+        "width": 640,
+        "height": 427,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_TABLET_LANDSCAPE_3_2.jpg",
+        "ratio": "3_2",
+        "width": 1024,
+        "height": 683,
+        "fallback": true
+       }
+      ],
+      "locale": "en-us",
+      "upcomingEvents": {
+       "tmr": 63,
+       "_total": 63,
+       "_filtered": 0
+      },
+      "classifications": [
+       {
+        "family": false,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7nl",
+         "name": "Undefined"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "ticketing": {
+    "allInclusivePricing": {
+     "enabled": true
+    }
+   },
+   "nameOrigin": "custom",
+   "classifications": [
+    {
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7nl",
+      "name": "Undefined"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Z7r9jZ1A70P7Z",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1A70P7Z",
+   "name": "Reunion in Bartersville",
+   "test": false,
+   "type": "event",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-05-09T19:00:00Z",
+     "localDate": "2027-05-09",
+     "localTime": "14:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "spanMultipleDays": false
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2027-05-09T19:00:00Z",
+     "startDateTime": "1900-01-01T18:00:00Z"
+    }
+   },
+   "units": "MILES",
+   "_links": {
+    "self": {
+     "href": "/discovery/v2/events/Z7r9jZ1A70P7Z?locale=en-us"
+    },
+    "venues": [
+     {
+      "href": "/discovery/v2/venues/ZFr9jZFvkk?locale=en-us"
+     }
+    ],
+    "attractions": [
+     {
+      "href": "/discovery/v2/attractions/Z7r9jZ177E8Z?locale=en-us"
+     }
+    ]
+   },
+   "images": [
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_TABLET_LANDSCAPE_16_9.jpg",
+     "ratio": "16_9",
+     "width": 1024,
+     "height": 576,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_RETINA_PORTRAIT_16_9.jpg",
+     "ratio": "16_9",
+     "width": 640,
+     "height": 360,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_RETINA_LANDSCAPE_16_9.jpg",
+     "ratio": "16_9",
+     "width": 1136,
+     "height": 639,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_ARTIST_PAGE_3_2.jpg",
+     "ratio": "3_2",
+     "width": 305,
+     "height": 203,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_RECOMENDATION_16_9.jpg",
+     "ratio": "16_9",
+     "width": 100,
+     "height": 56,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_EVENT_DETAIL_PAGE_16_9.jpg",
+     "ratio": "16_9",
+     "width": 205,
+     "height": 115,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+     "ratio": "16_9",
+     "width": 2048,
+     "height": 1152,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_CUSTOM.jpg",
+     "ratio": "4_3",
+     "width": 305,
+     "height": 225,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_RETINA_PORTRAIT_3_2.jpg",
+     "ratio": "3_2",
+     "width": 640,
+     "height": 427,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_TABLET_LANDSCAPE_3_2.jpg",
+     "ratio": "3_2",
+     "width": 1024,
+     "height": 683,
+     "fallback": true
+    }
+   ],
+   "locale": "en-us",
+   "outlets": [
+    {
+     "url": "https://www.chicagoshakes.com/",
+     "type": "venueBoxOffice"
+    },
+    {
+     "url": "https://www.ticketmaster.com/event/Z7r9jZ1A70P7Z",
+     "type": "tmMarketPlace"
+    }
+   ],
+   "distance": 5.27,
+   "_embedded": {
+    "venues": [
+     {
+      "id": "ZFr9jZFvkk",
+      "city": {
+       "name": "Chicago"
+      },
+      "dmas": [
+       {
+        "id": 249
+       }
+      ],
+      "name": "Chicago Shakespeare Theater",
+      "test": false,
+      "type": "venue",
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "units": "MILES",
+      "_links": {
+       "self": {
+        "href": "/discovery/v2/venues/ZFr9jZFvkk?locale=en-us"
+       }
+      },
+      "locale": "en-us",
+      "address": {
+       "line1": "800 East Grand Avenue on Navy Pier"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "distance": 5.27,
+      "location": {
+       "latitude": "41.894600000",
+       "longitude": "-87.618698000"
+      },
+      "timezone": "America/Chicago",
+      "postalCode": "60611",
+      "upcomingEvents": {
+       "tmr": 118,
+       "_total": 118,
+       "_filtered": 0
+      }
+     }
+    ],
+    "attractions": [
+     {
+      "id": "Z7r9jZ177E8Z",
+      "name": "Reunion in Bartersville",
+      "test": false,
+      "type": "attraction",
+      "_links": {
+       "self": {
+        "href": "/discovery/v2/attractions/Z7r9jZ177E8Z?locale=en-us"
+       }
+      },
+      "images": [
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_TABLET_LANDSCAPE_16_9.jpg",
+        "ratio": "16_9",
+        "width": 1024,
+        "height": 576,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_RETINA_PORTRAIT_16_9.jpg",
+        "ratio": "16_9",
+        "width": 640,
+        "height": 360,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_RETINA_LANDSCAPE_16_9.jpg",
+        "ratio": "16_9",
+        "width": 1136,
+        "height": 639,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_ARTIST_PAGE_3_2.jpg",
+        "ratio": "3_2",
+        "width": 305,
+        "height": 203,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_RECOMENDATION_16_9.jpg",
+        "ratio": "16_9",
+        "width": 100,
+        "height": 56,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_EVENT_DETAIL_PAGE_16_9.jpg",
+        "ratio": "16_9",
+        "width": 205,
+        "height": 115,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+        "ratio": "16_9",
+        "width": 2048,
+        "height": 1152,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_CUSTOM.jpg",
+        "ratio": "4_3",
+        "width": 305,
+        "height": 225,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_RETINA_PORTRAIT_3_2.jpg",
+        "ratio": "3_2",
+        "width": 640,
+        "height": 427,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_TABLET_LANDSCAPE_3_2.jpg",
+        "ratio": "3_2",
+        "width": 1024,
+        "height": 683,
+        "fallback": true
+       }
+      ],
+      "locale": "en-us",
+      "upcomingEvents": {
+       "tmr": 63,
+       "_total": 63,
+       "_filtered": 0
+      },
+      "classifications": [
+       {
+        "family": false,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7nl",
+         "name": "Undefined"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "ticketing": {
+    "allInclusivePricing": {
+     "enabled": true
+    }
+   },
+   "nameOrigin": "custom",
+   "classifications": [
+    {
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7nl",
+      "name": "Undefined"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Z7r9jZ1AAZK0F",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAZK0F",
+   "name": "Reunion in Bartersville",
+   "test": false,
+   "type": "event",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-05-09T19:00:00Z",
+     "localDate": "2027-05-09",
+     "localTime": "14:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "spanMultipleDays": false
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2027-05-09T19:00:00Z",
+     "startDateTime": "1900-01-01T06:00:00Z"
+    }
+   },
+   "units": "MILES",
+   "_links": {
+    "self": {
+     "href": "/discovery/v2/events/Z7r9jZ1AAZK0F?locale=en-us"
+    },
+    "venues": [
+     {
+      "href": "/discovery/v2/venues/Z7r9jZadzo?locale=en-us"
+     }
+    ],
+    "attractions": [
+     {
+      "href": "/discovery/v2/attractions/Z7r9jZ177E8Z?locale=en-us"
+     }
+    ]
+   },
+   "images": [
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_TABLET_LANDSCAPE_16_9.jpg",
+     "ratio": "16_9",
+     "width": 1024,
+     "height": 576,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_RETINA_PORTRAIT_16_9.jpg",
+     "ratio": "16_9",
+     "width": 640,
+     "height": 360,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_RETINA_LANDSCAPE_16_9.jpg",
+     "ratio": "16_9",
+     "width": 1136,
+     "height": 639,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_ARTIST_PAGE_3_2.jpg",
+     "ratio": "3_2",
+     "width": 305,
+     "height": 203,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_RECOMENDATION_16_9.jpg",
+     "ratio": "16_9",
+     "width": 100,
+     "height": 56,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_EVENT_DETAIL_PAGE_16_9.jpg",
+     "ratio": "16_9",
+     "width": 205,
+     "height": 115,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+     "ratio": "16_9",
+     "width": 2048,
+     "height": 1152,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_CUSTOM.jpg",
+     "ratio": "4_3",
+     "width": 305,
+     "height": 225,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_RETINA_PORTRAIT_3_2.jpg",
+     "ratio": "3_2",
+     "width": 640,
+     "height": 427,
+     "fallback": true
+    },
+    {
+     "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_TABLET_LANDSCAPE_3_2.jpg",
+     "ratio": "3_2",
+     "width": 1024,
+     "height": 683,
+     "fallback": true
+    }
+   ],
+   "locale": "en-us",
+   "outlets": [
+    {
+     "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAZK0F",
+     "type": "tmMarketPlace"
+    }
+   ],
+   "distance": 5.27,
+   "_embedded": {
+    "venues": [
+     {
+      "id": "Z7r9jZadzo",
+      "city": {
+       "name": "Chicago"
+      },
+      "dmas": [
+       {
+        "id": 249
+       }
+      ],
+      "name": "The Yard at Chicago Shakespeare",
+      "test": false,
+      "type": "venue",
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "units": "MILES",
+      "_links": {
+       "self": {
+        "href": "/discovery/v2/venues/Z7r9jZadzo?locale=en-us"
+       }
+      },
+      "locale": "en-us",
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "distance": 5.27,
+      "location": {
+       "latitude": "41.894600000",
+       "longitude": "-87.618698000"
+      },
+      "timezone": "America/Chicago",
+      "postalCode": "60611",
+      "upcomingEvents": {
+       "tmr": 32,
+       "_total": 32,
+       "_filtered": 0
+      }
+     }
+    ],
+    "attractions": [
+     {
+      "id": "Z7r9jZ177E8Z",
+      "name": "Reunion in Bartersville",
+      "test": false,
+      "type": "attraction",
+      "_links": {
+       "self": {
+        "href": "/discovery/v2/attractions/Z7r9jZ177E8Z?locale=en-us"
+       }
+      },
+      "images": [
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_TABLET_LANDSCAPE_16_9.jpg",
+        "ratio": "16_9",
+        "width": 1024,
+        "height": 576,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_RETINA_PORTRAIT_16_9.jpg",
+        "ratio": "16_9",
+        "width": 640,
+        "height": 360,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_RETINA_LANDSCAPE_16_9.jpg",
+        "ratio": "16_9",
+        "width": 1136,
+        "height": 639,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_ARTIST_PAGE_3_2.jpg",
+        "ratio": "3_2",
+        "width": 305,
+        "height": 203,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_RECOMENDATION_16_9.jpg",
+        "ratio": "16_9",
+        "width": 100,
+        "height": 56,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_EVENT_DETAIL_PAGE_16_9.jpg",
+        "ratio": "16_9",
+        "width": 205,
+        "height": 115,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+        "ratio": "16_9",
+        "width": 2048,
+        "height": 1152,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_CUSTOM.jpg",
+        "ratio": "4_3",
+        "width": 305,
+        "height": 225,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_RETINA_PORTRAIT_3_2.jpg",
+        "ratio": "3_2",
+        "width": 640,
+        "height": 427,
+        "fallback": true
+       },
+       {
+        "url": "https://s1.ticketm.net/dam/c/8cf/a6653880-7899-4f67-8067-1f95f4d158cf_124761_TABLET_LANDSCAPE_3_2.jpg",
+        "ratio": "3_2",
+        "width": 1024,
+        "height": 683,
+        "fallback": true
+       }
+      ],
+      "locale": "en-us",
+      "upcomingEvents": {
+       "tmr": 63,
+       "_total": 63,
+       "_filtered": 0
+      },
+      "classifications": [
+       {
+        "family": false,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7nl",
+         "name": "Undefined"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "ticketing": {
+    "allInclusivePricing": {
+     "enabled": true
+    }
+   },
+   "nameOrigin": "custom",
+   "classifications": [
+    {
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7nl",
+      "name": "Undefined"
+     }
+    }
+   ]
+  }
+ ]
+}

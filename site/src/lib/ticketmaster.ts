@@ -626,6 +626,40 @@ export function tmSamePlace(a: TicketmasterEvent, b: TicketmasterEvent): boolean
     && norm(a.venuePostalCode) === norm(b.venuePostalCode);
 }
 
+const foldTitle = (t: string) => t.toLowerCase().replace(/\s+/g, ' ').trim();
+
+/** The same title under two venue ids at one place (owner 19 Dec, second message): the series merge (tmSamePlace, the fold's rule).
+ *  "Reunion in Bartersville" is sold under Chicago Shakespeare Theater (ZFr9jZFvkk) AND The Yard at Chicago Shakespeare (Z7r9jZadzo),
+ *  both at 41.8946,-87.6187: one listing. Mutates `groups` (the later group's rows move into the first-seen one); returns merged key ->
+ *  kept key. Transitive within one title (A~B, B~C: one listing). */
+function mergeSameTitleAcrossVenues(groups: Map<string, TicketmasterFeedItem[]>): Map<string, string> {
+  const byTitle = new Map<string, string[]>();
+  for (const [key, g] of groups) {
+    const t = foldTitle(g[0].ticketmasterEvent.title);
+    (byTitle.get(t) ?? byTitle.set(t, []).get(t)!).push(key);
+  }
+  const out = new Map<string, string>();
+  for (const keys of byTitle.values()) {
+    if (keys.length < 2) continue;
+    const parent = keys.map((_, i) => i);
+    const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])));
+    for (let i = 0; i < keys.length; i++) for (let j = i + 1; j < keys.length; j++) {
+      if (tmSamePlace(groups.get(keys[i])![0].ticketmasterEvent, groups.get(keys[j])![0].ticketmasterEvent)) {
+        const a = find(i), b = find(j);
+        if (a !== b) parent[Math.max(a, b)] = Math.min(a, b);
+      }
+    }
+    for (let i = 0; i < keys.length; i++) {
+      const r = find(i);
+      if (r === i) continue;
+      groups.get(keys[r])!.push(...groups.get(keys[i])!);
+      groups.delete(keys[i]);
+      out.set(keys[i], keys[r]);
+    }
+  }
+  return out;
+}
+
 /** The title fold (A9 C3, owner 19 Dec): a series whose whole title is the head of a longer title (tmSeriesKey groups) at the same place
  *  (tmSamePlace) folds into that longer series: plain "Balloon Museum" into "Balloon Museum | EmotionAir - Art You Can Feel - Chicago".
  *  Only when exactly one longer title fits; two different longer titles leave the short one alone (no guess). Returns short key -> long key. */
@@ -659,8 +693,9 @@ export function groupRepeatSlots(items: TicketmasterFeedItem[]): TicketmasterFee
     const key = tmSeriesKey(item.ticketmasterEvent);
     (groups.get(key) ?? groups.set(key, []).get(key)!).push(item);
   }
+  const merged = mergeSameTitleAcrossVenues(groups);
   const folded = foldShortTitles(groups);
-  const keyOf = (item: TicketmasterFeedItem) => { const k = tmSeriesKey(item.ticketmasterEvent); return folded.get(k) ?? k; };
+  const keyOf = (item: TicketmasterFeedItem) => { const k = tmSeriesKey(item.ticketmasterEvent); const m = merged.get(k) ?? k; return folded.get(m) ?? m; };
   for (const [short, long] of folded) { groups.get(long)!.push(...groups.get(short)!); groups.delete(short); }
   const out: TicketmasterFeedItem[] = [];
   const done = new Set<string>();
@@ -673,7 +708,8 @@ export function groupRepeatSlots(items: TicketmasterFeedItem[]): TicketmasterFee
     const at = (i: TicketmasterFeedItem) => i.occurs_at ?? (i.ticketmasterEvent.localDate ? `${i.ticketmasterEvent.localDate}T00:00:00Z` : '');
     const sorted = [...group].sort((a, b) => at(a).localeCompare(at(b)) || a.ticketmasterEvent.id.localeCompare(b.ticketmasterEvent.id));
     // A folded group is shown as the longer title's next slot (owner 19 Dec: the short title folds INTO the longer); every slot counts.
-    const first = sorted.find((i) => tmSeriesKey(i.ticketmasterEvent) === key) ?? sorted[0], last = sorted[sorted.length - 1];
+    const title = groups.get(key)!.find((i) => tmSeriesKey(i.ticketmasterEvent) === key)?.ticketmasterEvent.title ?? '';
+    const first = sorted.find((i) => foldTitle(i.ticketmasterEvent.title) === foldTitle(title)) ?? sorted[0], last = sorted[sorted.length - 1];
     const days = new Set(sorted.map((i) => i.ticketmasterEvent.localDate ?? (i.occurs_at ?? '').slice(0, 10))).size;
     out.push({
       ...first,
