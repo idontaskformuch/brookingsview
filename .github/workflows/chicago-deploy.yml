@@ -26,6 +26,10 @@ jobs:
         with:
           python-version-file: .python-version
       - run: pip install -r requirements.txt
+      - name: towns row exists (else every crawler hit's ai_crawler_hits insert fails its FK with Neon 400; 18 Dec)
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python -m scripts.check_town_row chicago_il
       - uses: actions/setup-node@v4
         with:
           node-version-file: site/.nvmrc  # 24.18.0; one pin for tests, deploy and scrape (Astro 7 needs node >=22.23.4)

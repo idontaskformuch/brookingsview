@@ -1,6 +1,11 @@
 {
   "_doc": "Registry of QA checks. severity: hard = files a GitHub issue (once QA_REPORT_ONLY is off), soft = weekly summary only. born_from = the real incident that created the check (rule: every manually found defect becomes a check + a fixture, see CLAUDE.md).",
   "checks": {
+    "logic.town-row-exists": {
+      "severity": "hard",
+      "born_from": "Chicago, 18 Dec 2026: every Neon call from the chicago Worker answered HTTP 400 (168 on 17-18 Dec; the other zones 200). Cause: no chicago_il row in towns (only scrapers/runner.py db.ensure_town creates it, and every Chicago source is off), so the Worker's ai_crawler_hits insert for each Googlebot/GPTBot/Bingbot request failed its FK and logAiCrawlerHit swallowed the error. Check: scripts/check_town_row.py, a step in chicago-deploy before the deploy (fails the deploy while the row is missing). Regression fixture: tests/test_check_town_row.py with the real towns table of 18 Dec (4 rows, no chicago_il; fails before: no check existed).",
+      "what": "a deploying town has no row in towns (every FK insert from its Worker fails)"
+    },
     "web.status": {
       "severity": "hard",
       "born_from": "Q0 baseline: any sitemap URL or internal link that is not a clean 200 (the 'unpublish never gated the site' class, 2026-09-03)",

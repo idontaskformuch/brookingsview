@@ -50,3 +50,13 @@ describe('form-only contact on Chicago (owner 17 Dec: no hello@, null MX stays)'
     expect(page).toContain("siteConfig.removalEmail === null ? '#contact-form'");
   });
 });
+
+describe('form-only contact on Glasgow (owner 18 Dec, like Chicago)', () => {
+  it('glasgow has no removalEmail and the gb privacy page renders no mailto for a null address', () => {
+    expect(ALL_CONFIGS.find((c) => c.townId === 'glasgow')?.removalEmail).toBeNull();
+    const privacy = read('../components/legal/gb/PrivacyBody.astro');
+    // Both controller-contact spots fall back to the form; before the fix each was a bare mailto:${removalEmail} (mailto:null).
+    expect(privacy.match(/siteConfig\.removalEmail === null\s*\? <>[Uu]se the <a href="\/contact\/">contact form<\/a><\/>/g)?.length).toBe(2);
+    expect(privacy).not.toMatch(/^\s*(For anything on this page, contact|You can also ask for it in a portable format\. Email)\s*$/m);
+  });
+});

@@ -102,11 +102,7 @@
       ],
       "mail": "none",
       "www": "redirect",
-      "resend": {
-        "region": "eu-west-1",
-        "dkim": null
-      },
-      "_resend_note": "Contact form (owner 17 Dec): sends as contact@thechicagoview.com through Resend, like the three US sites (same region, eu-west-1). Records at resend._domainkey and send.; the apex null MX stays (Resend needs no apex MX). dkim: paste the p=... value Resend shows for the domain.",
+      "_resend_note": "Owner 18 Dec: no Resend domain for thechicagoview.com; the form is to send from the shared verified sender (domain not yet named by the owner), send. MX+SPF deleted (backup .claude/backups/2026-12-18_140622_dns_delete_send_thechicagoview.json).",
       "gsc_verification": null,
       "_gsc_note": "Search Console domain property (owner 18 Dec): paste the google-site-verification=... TXT value Search Console shows. Apex TXT, added next to SPF; never deleted by the script."
     },

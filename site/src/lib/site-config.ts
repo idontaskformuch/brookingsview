@@ -1017,7 +1017,8 @@ const CITIES: Record<string, SiteConfig> = {
     meetingsHaveTime: true,
     meetingDecisionsTracked: false,
     description: 'Council decisions, events and local happenings in Glasgow, Scotland, updated twice a day.',
-    removalEmail: 'hello@glasgowloop.co.uk',
+    // Form-only (owner 18 Dec, like Chicago): no mailto; /contact's form shows once the glasgow Worker has its secrets.
+    removalEmail: null,
   },
 
   // The Chicago View (A9 C2 skeleton, 2026-12-17; plan .claude/specs/chicago-a9-plan.md). Everything is off: no source scrapes

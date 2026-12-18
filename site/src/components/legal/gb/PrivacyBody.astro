@@ -21,7 +21,9 @@ const councilLookup = siteConfig.areas?.lookup === 'uk-postcode';
   <h2>Who is responsible</h2>
   <p>{siteConfig.siteName} is run by Claudio Fransson, an individual based in Sweden (see <a href="/about/">about</a>).</p>
   <p>Claudio Fransson is the data controller: the controller decides how the data described here is used.
-  For anything on this page, contact <a href={`mailto:${siteConfig.removalEmail}`}>{siteConfig.removalEmail}</a>.</p>
+  For anything on this page, {siteConfig.removalEmail === null
+    ? <>use the <a href="/contact/">contact form</a></>
+    : <>contact <a href={`mailto:${siteConfig.removalEmail}`}>{siteConfig.removalEmail}</a></>}.</p>
 
   <h2>What we collect, and why</h2>
   <h3>Server logs</h3>
@@ -92,8 +94,9 @@ const councilLookup = siteConfig.areas?.lookup === 'uk-postcode';
     <li>restrict how we use it</li>
     <li>stop using it for legitimate interests</li>
   </ul>
-  <p>You can also ask for it in a portable format. Email
-  <a href={`mailto:${siteConfig.removalEmail}`}>{siteConfig.removalEmail}</a> and we will reply within one month.</p>
+  <p>You can also ask for it in a portable format. {siteConfig.removalEmail === null
+    ? <>Use the <a href="/contact/">contact form</a></>
+    : <>Email <a href={`mailto:${siteConfig.removalEmail}`}>{siteConfig.removalEmail}</a></>} and we will reply within one month.</p>
   <h3>Complaints</h3>
   <p>If you are unhappy with how we handle your data, you have the right to complain to the Information
   Commissioner's Office: <a href="https://ico.org.uk/make-a-complaint/" rel="noopener">ico.org.uk</a>.</p>

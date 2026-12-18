@@ -182,10 +182,10 @@ def test_two_applies_the_same_day_keep_both_backups():
     assert a != b and a.name.startswith("2026-12-13_203105_")
 
 
-def test_chicago_resend_records_dkim_blocked_until_set():
-    """Chicago C2 (owner 17 Dec): the contact form sends through Resend like the US sites. Records: MX + SPF at send., DKIM at
-    resend._domainkey (blocked until its value from the Resend dashboard is in zones.json). The apex null MX stays."""
-    ch = {c.key: c for c in run("thechicagoview.com")}
+def test_resend_records_dkim_blocked_until_set():
+    """The resend block (Chicago C2 pattern, 17 Dec): MX + SPF at send., DKIM at resend._domainkey (blocked until its value from the
+    Resend dashboard is in zones.json). The apex null MX stays. Tested on Chicago's zone with the block added back."""
+    ch = {c.key: c for c in run("thechicagoview.com", resend={"region": "eu-west-1", "dkim": None})}
     mx = ch["MX send.thechicagoview.com"]
     assert mx.op["dns_create"]["content"] == "feedback-smtp.eu-west-1.amazonses.com" and mx.op["dns_create"]["priority"] == 10
     assert not mx.blocked
@@ -196,6 +196,13 @@ def test_chicago_resend_records_dkim_blocked_until_set():
     assert [k for k in ch if k.startswith("MX thechicagoview.com")] == ["MX thechicagoview.com (null MX)"]
     done = run("thechicagoview.com", resend={"region": "eu-west-1", "dkim": "p=REALVALUE"})
     assert not next(c for c in done if c.key == "TXT resend._domainkey.thechicagoview.com").blocked
+
+
+def test_chicago_has_no_resend_records_after_18_dec():
+    """Owner 18 Dec: Chicago sends from the shared verified sender; send.thechicagoview.com MX+TXT deleted. The zone must not
+    recreate them (before: zones.json still had the resend block and --apply would have put both back)."""
+    assert "resend" not in zone("thechicagoview.com")
+    assert not [c.key for c in run("thechicagoview.com") if "send." in c.key or "resend." in c.key]
 
 
 def test_chicago_gsc_verification_txt_blocked_until_set():
