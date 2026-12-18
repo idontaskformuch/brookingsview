@@ -923,7 +923,7 @@ main { padding-block: 1.75rem 3.5rem; }
     {portalFooter && (
       <div class="colophon__portal" data-portal-disclaimer>
         <p class="data" style="margin-top:0.75rem; font-size:0.75rem;">
-          Event listings from {portalFooter.sources.map((p, i) => <>{i > 0 && ', '}<a href={p.homeUrl} rel="noopener">{p.name}</a></>)},
+          Event listings from {portalFooter.sources.map((p, i, all) => <>{i > 0 && (i === all.length - 1 ? ' and ' : ', ')}<a href={p.homeUrl} rel="noopener">{p.name}</a></>)},
           via the <a href="https://data.cityofchicago.org/" rel="noopener">City of Chicago Data Portal</a>.
         </p>
         <p class="data" style="margin-top:0.25rem; font-size:0.75rem;">{portalFooter.disclaimer}</p>

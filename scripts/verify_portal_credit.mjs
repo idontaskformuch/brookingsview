@@ -4,8 +4,8 @@
  * QA build.portal-disclaimer-and-credit). Reads a town's real dist/ and fails when:
  *  - one of the town's portal event sources runs (configs/<town>.json: events enabled, not paused, the sub-source not paused) and a page
  *    lacks the City's disclaimer, verbatim (site/src/lib/data-portal.ts prints it in the footer of every page);
- *  - a page links an event page of a portal publisher (www.chicagoparkdistrict.com/events/...) without the disclaimer, or without a
- *    data-portal-credit element linking that same page (the per-event attribution).
+ *  - a page links an event page of a portal publisher (www.chicagoparkdistrict.com/events/..., chipublib.bibliocommons.com/events/...)
+ *    without the disclaimer, or without a data-portal-credit element linking that same page (the per-event attribution).
  * PORTAL_KINDS / PORTAL_EVENT_LINK mirror lib/data-portal.ts PORTAL_SOURCES; tests/test_verify_portal_credit.py holds them together.
  *
  * Usage: node scripts/verify_portal_credit.mjs <dist-dir> <town_id>
@@ -14,8 +14,9 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const PORTAL_KINDS = ['cpd_portal_events'];
-export const PORTAL_EVENT_LINK = /href="(https?:\/\/(?:[a-z0-9-]+\.)*chicagoparkdistrict\.com\/events\/[^"]+)"/gi;
+export const PORTAL_KINDS = ['cpd_portal_events', 'cpl_portal_events'];
+export const PORTAL_EVENT_LINK =
+  /href="(https?:\/\/(?:(?:[a-z0-9-]+\.)*chicagoparkdistrict\.com|chipublib\.bibliocommons\.com)\/events\/[^"]+)"/gi;
 export const DISCLAIMER = 'This site provides applications using data that has been modified for use from its original source, '
   + 'www.cityofchicago.org, the official website of the City of Chicago. The City of Chicago makes no claims as to the content, '
   + 'accuracy, timeliness, or completeness of any of the data provided at this site.';
@@ -41,8 +42,12 @@ export function pageProblems(html, mustHaveDisclaimer) {
   if (links.size > 0 && !hasDisclaimer) out.push('links a portal event page but has no City Data Portal disclaimer');
   const credited = new Set();
   for (const m of html.matchAll(/data-portal-credit[^>]*>[^<]*<a href="([^"]+)"/g)) credited.add(m[1]);
-  for (const url of links) if (!credited.has(url)) out.push(`links ${url} without the "Chicago Park District" credit`);
+  for (const url of links) if (!credited.has(url)) out.push(`links ${url} without the "${creditName(url)}" credit`);
   return out;
+}
+
+function creditName(url) {
+  return /chipublib\.bibliocommons\.com/i.test(url) ? 'Chicago Public Library' : 'Chicago Park District';
 }
 
 function htmlFiles(dir) {

@@ -1,8 +1,9 @@
 """"Gone from source" removal for event sources whose reply is the COMPLETE list of their events from a given day on (Chicago C3,
 owner 2026-12-18: an event that disappears from the dataset, or is flagged cancelled, after we stored it is removed on the next run).
 
-Only a kind that declares `listed_from` in scrapers/event_sources.EVENT_SOURCE_KINDS takes part (today: cpd_portal_events, the Park
-District's portal table, "Only activities that have not yet ended", read with end_date >= the reply's own `today`). Feeds that list a
+Only a kind that declares `listed_from` in scrapers/event_sources.EVENT_SOURCE_KINDS takes part (cpd_portal_events, the Park
+District's portal table, "Only activities that have not yet ended", read with end_date >= the reply's own `today`; cpl_portal_events,
+the library's, end >= `today`, same guards). Feeds that list a
 window or a page of events (iCal, GrowthZone, ...) never do: a row missing there says nothing.
 
 A stored row of that source is a candidate when its last day (raw_data.date_range.last for a grouped record, else its end or start,

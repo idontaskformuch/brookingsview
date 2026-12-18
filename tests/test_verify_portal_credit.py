@@ -71,8 +71,10 @@ def test_other_towns_need_no_disclaimer_but_never_an_uncredited_portal_link(tmp_
 def test_mirror_of_data_portal_ts():
     ts = (ROOT / "site" / "src" / "lib" / "data-portal.ts").read_text(encoding="utf-8")
     mjs = SCRIPT.read_text(encoding="utf-8")
-    assert re.findall(r"kind: '([a-z_]+)'", ts) == re.findall(r"PORTAL_KINDS = \['([a-z_]+)'\]", mjs)
-    assert re.findall(r"host: '([a-z.]+)'", ts) == ["chicagoparkdistrict.com"] and "chicagoparkdistrict\\.com" in mjs
+    kinds = re.search(r"PORTAL_KINDS = \[([^\]]*)\]", mjs).group(1)
+    assert re.findall(r"kind: '([a-z_]+)'", ts) == re.findall(r"'([a-z_]+)'", kinds)
+    assert re.findall(r"host: '([a-z.]+)'", ts) == ["chicagoparkdistrict.com", "chipublib.bibliocommons.com"]
+    assert "chicagoparkdistrict\\.com" in mjs and "chipublib\\.bibliocommons\\.com" in mjs
     flat = lambda s: re.sub(r"'\s*\+\s*'", "", s)  # noqa: E731
     assert DISCLAIMER in flat(ts) and DISCLAIMER in flat(mjs)
 

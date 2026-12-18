@@ -113,3 +113,86 @@ def test_a_page_still_cut_at_the_smallest_size_fails_the_run(blob, monkeypatch):
     monkeypatch.setattr("scrapers.event_sources._fetcher", lambda *_: f)
     with pytest.raises(RuntimeError, match="size cap"):
         cpl.fetch_cpl_events({"name": "chicago_public_library", "url": "u"}, {}, today=date(2026, 12, 18))
+
+
+# --- Owner 19 Dec: grouping rule + "gone from source" guards on CPL rows ---------------------------------------------------------------
+# Second fixture, rows verbatim from the reply read 2026-12-18 (rule 15, :@computed_region_* dropped): both "A Stitch in Time Crochet Club
+# / Club de Tejer" rows (6a99be22be148200298c4298/-99) and the first two "A Stitch in Time Crochet Club | Club de Tejer" (6b0f3f47bc2a
+# 23003352632c/-2d), all Back of the Yards, plus the first row of 10 other titles with a point (Seed Library: Seeds Available ...
+# Holiday Ornament Painting).
+GROUPING = Path("tests/fixtures/chicago_library_events/cpl_grouping_2026-12-18.json")
+
+
+@pytest.fixture(scope="module")
+def grouping() -> dict:
+    return json.loads(GROUPING.read_text(encoding="utf-8"))
+
+
+def _parse(blob: dict) -> list[dict]:
+    return cpl.parse_cpl_events("chicago_public_library", json.dumps(blob).encode(), TZ)
+
+
+def _stored(records: list[dict]) -> list[dict]:
+    return [{"id": i, "content_hash": r["content_hash"], "title": r["title"], "starts_at": r["starts_at"], "ends_at": r["ends_at"],
+             "raw_data": r["raw_data"]} for i, r in enumerate(records, 1)]
+
+
+def test_one_identity_is_one_record(grouping):
+    # " / " and " | " give the same uid slug: before 19 Dec they were two records with ONE content_hash (the upsert keeps one).
+    recs = _parse(grouping)
+    assert len({r["content_hash"] for r in recs}) == len(recs) == 11
+    club = [r for r in recs if r["raw_data"]["uid"] == "cpl:a-stitch-in-time-crochet-club-club-de-tejer@back-of-the-yards"]
+    assert len(club) == 1 and club[0]["raw_data"]["grouped"] == 4
+    assert club[0]["starts_at"] == "2026-12-22T18:00:00-06:00"  # the next date, under its own title
+    assert club[0]["raw_data"]["date_range"] == {"first": "2026-12-22", "last": "2027-01-12"}
+
+
+def test_same_title_two_location_names_one_place_is_one_record(blob):
+    # The one changed field: location_name of 6b21ac3412cb5700450efbf6 ("Creating Better Resumes", West Englewood) is
+    # "West Englewood Branch"; same point. Same title at the same place = one record, identity of the smallest place key.
+    later = {**blob, "rows": [{**r, "location_name": "West Englewood Branch"} if r["event_id"] == "6b21ac3412cb5700450efbf6" else r
+                              for r in blob["rows"]]}
+    recs = [r for r in _parse(later) if r["title"] == "Creating Better Resumes"]
+    assert len(recs) == 1 and recs[0]["raw_data"]["grouped"] == 3
+    assert recs[0]["raw_data"]["uid"] == "cpl:creating-better-resumes@west-englewood"
+
+
+def test_same_title_another_place_stays_apart(blob):
+    # EDGE, two changed fields on 6b21ac3412cb5700450efbf6: location_name "Elsewhere" and the point moved +0.01 lat (~1.1 km).
+    def moved(r):
+        lon, lat = r["location"]["coordinates"]
+        return {**r, "location_name": "Elsewhere", "location": {**r["location"], "coordinates": [lon, lat + 0.01]}}
+    later = {**blob, "rows": [moved(r) if r["event_id"] == "6b21ac3412cb5700450efbf6" else r for r in blob["rows"]]}
+    assert len([r for r in _parse(later) if r["title"] == "Creating Better Resumes"]) == 2
+
+
+def test_gone_from_source_removes_a_missing_title(grouping):
+    before = _parse(grouping)
+    later = {**grouping, "rows": [r for r in grouping["rows"] if r["event_id"] != "6b0f0568821b6e002c0d70bd"]}
+    raw = json.dumps(later).encode()
+    plan = plan_gone("chicago_public_library", _stored(before), {r["content_hash"] for r in _parse(later)}, cpl.listed_from(raw), TZ)
+    assert plan.removed_titles == ["Holiday Ornament Painting"] and not plan.warnings
+
+
+def test_gone_guard_an_empty_reply_removes_nothing(grouping):
+    raw = json.dumps({**grouping, "rows": []}).encode()
+    plan = plan_gone("chicago_public_library", _stored(_parse(grouping)), set(), cpl.listed_from(raw), TZ)
+    assert plan.remove == [] and "the reply had no events" in plan.warnings[0]
+
+
+def test_gone_guard_more_than_half_missing_removes_nothing(grouping):
+    # 11 current records; a reply with only the first 4 rows (the crochet club) lists 1 of them: 10 of 11 missing at once.
+    later = {**grouping, "rows": grouping["rows"][:4]}
+    raw = json.dumps(later).encode()
+    plan = plan_gone("chicago_public_library", _stored(_parse(grouping)), {r["content_hash"] for r in _parse(later)},
+                     cpl.listed_from(raw), TZ)
+    assert plan.remove == [] and "10 of 11 current rows are missing at once" in plan.warnings[0]
+
+
+def test_a_record_that_ended_on_its_own_is_never_removed(grouping):
+    # The reply of a later day (its own `today` 2026-12-23) no longer lists Holiday Ornament Painting: it ended (18 Dec) = history.
+    before = _parse(grouping)
+    later = {**grouping, "today": "2026-12-23"}
+    raw = json.dumps(later).encode()
+    plan = plan_gone("chicago_public_library", _stored(before), {r["content_hash"] for r in _parse(later)}, cpl.listed_from(raw), TZ)
+    assert "Holiday Ornament Painting" not in plan.removed_titles

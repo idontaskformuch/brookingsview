@@ -10,7 +10,7 @@
  *    its information_link, the event's page on chicagoparkdistrict.com) credits that publisher, linked to that page: portalCredit().
  *    The portal reader is the only way such a URL gets into an event (www.chicagoparkdistrict.com itself is never fetched).
  *
- * Adding CPL (vsdy-d8k7): one PORTAL_SOURCES entry (kind + host + name "Chicago Public Library", owner 18 Dec).
+ * CPL (vsdy-d8k7) added 19 Dec: shows only once its source runs (runningPortalSources); the enable is the owner's own yes.
  */
 import chicagoConfig from '../../../configs/chicago_il.json';
 import { TOWN_CONFIGS } from './town-sports-config';
@@ -40,6 +40,10 @@ export const PORTAL_SOURCES: PortalSource[] = [
   // tn7v-6rnw metadata (18 Dec): attribution "Chicago Park District", attributionLink http://www.chicagoparkdistrict.com/.
   { kind: 'cpd_portal_events', host: 'chicagoparkdistrict.com', name: 'Chicago Park District',
     homeUrl: 'https://www.chicagoparkdistrict.com/', datasetUrl: 'https://data.cityofchicago.org/d/tn7v-6rnw' },
+  // vsdy-d8k7 (owner 18 + 19 Dec): name "Chicago Public Library" (the metadata's attribution field says "City of Chicago"), link the
+  // metadata's attributionLink https://www.chipublib.org. Each row links its BiblioCommons event page (event_page.url), never fetched.
+  { kind: 'cpl_portal_events', host: 'chipublib.bibliocommons.com', name: 'Chicago Public Library',
+    homeUrl: 'https://www.chipublib.org/', datasetUrl: 'https://data.cityofchicago.org/d/vsdy-d8k7' },
 ];
 
 const CONFIGS: Record<string, any> = { ...TOWN_CONFIGS, chicago_il: chicagoConfig };

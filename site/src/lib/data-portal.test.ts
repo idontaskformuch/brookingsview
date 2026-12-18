@@ -83,3 +83,37 @@ describe('per-event credit: "Chicago Park District", linked to the event\'s own 
     expect(html).toMatch(linked);
   });
 });
+
+/** CPL (owner 19 Dec): row 6b0f3d42821b6e002c0d82a5 "Creating Better Resumes", West Englewood, 2026-12-18T13:00, from
+ *  tests/fixtures/chicago_library_events/cpl_events_2026-12-18.json (rule 15); its event_page.url below. */
+describe('Chicago Public Library (vsdy-d8k7): credited the same way, shown only while its source runs', () => {
+  const CPL_URL = 'https://chipublib.bibliocommons.com/events/6b0f3d42821b6e002c0d82a5';
+  /** chicago_il.json with BOTH portal sources running (the changed fields: the two `paused`). */
+  const both = (() => {
+    const c = chicagoConfig as any;
+    return { ...c, data_sources: { ...c.data_sources, events: { ...c.data_sources.events,
+      sources: c.data_sources.events.sources.map((s: any) => ({ ...s, paused: undefined })) } } };
+  })();
+
+  it('credits a BiblioCommons event link as "Chicago Public Library", linked to that page', () => {
+    expect(portalCredit(CPL_URL)).toEqual({ name: 'Chicago Public Library', url: CPL_URL });
+    expect(portalCredit('https://www.chipublib.org/events/')).toBeNull(); // only the event pages the rows link
+  });
+
+  it('footer: both publishers, linked, with the one City disclaimer; CPL absent while paused (committed config)', () => {
+    const f = portalFooterFor('chicago_il', { chicago_il: both });
+    expect(f?.sources.map((s) => [s.name, s.homeUrl])).toEqual([
+      ['Chicago Park District', 'https://www.chicagoparkdistrict.com/'], ['Chicago Public Library', 'https://www.chipublib.org/']]);
+    expect(f?.disclaimer).toBe(CITY_DATA_PORTAL_DISCLAIMER);
+    const cpl = (chicagoConfig as any).data_sources.events.sources.find((s: any) => s.name === 'chicago_public_library');
+    expect(portalFooterFor('chicago_il')?.sources.some((s) => s.kind === 'cpl_portal_events') ?? false).toBe(!cpl.paused);
+  });
+
+  it('EventRow prints "Listing: Chicago Public Library" linked to the row\'s own page', async () => {
+    const c = await AstroContainer.create();
+    const row = { start: '2026-12-18T19:00:00.000Z', end: '2026-12-18T20:00:00.000Z', time: '1 PM', title: 'Creating Better Resumes',
+      href: '/s/event-2', rel: null, place: ['West Englewood'], extra: [], category: null, credit: portalCredit(CPL_URL) };
+    const html = await c.renderToString(EventRow, { props: { row } });
+    expect(html).toMatch(/data-portal-credit[^>]*>Listing: <a href="https:\/\/chipublib\.bibliocommons\.com\/events\/6b0f3d42821b6e002c0d82a5" rel="noopener"[^>]*>Chicago Public Library<\/a>/);
+  });
+});
