@@ -177,4 +177,25 @@ class EventsParser(BaseParser):
                 own = r["raw_data"].get("uid")
                 r["raw_data"] = {**r["raw_data"], "uid": uid, ("page_uid" if r["raw_data"].get("via") == "jsonld" else "feed_uid"): own}
                 r["content_hash"] = chash
+        self._listed = {}
+        for r in records:
+            self._listed.setdefault(r.get("source"), set()).add(r["content_hash"])
         return records
+
+    def after_upsert(self, conn) -> None:
+        """"Gone from source" removal (scrapers/events_gone.py, owner 2026-12-18) for each source READ this run whose kind declares
+        listed_from (its reply is the complete list from that day). A source that was paused, failed or not fetched is never touched."""
+        from scrapers.events_gone import remove_gone
+        sources_by_name = {src.get("name"): src for src in self.source_cfg.get("sources", [])}
+        listed = getattr(self, "_listed", {})
+        for name, blob in getattr(self, "_blobs", {}).items():
+            kind = EVENT_SOURCE_KINDS.get(sources_by_name.get(name, {}).get("kind"))
+            if kind is None or kind.listed_from is None:
+                continue
+            with conn.transaction():
+                plan = remove_gone(conn, self.town_id, name, listed.get(name, set()), kind.listed_from(blob), self.cfg["timezone"])
+            for warning in plan.warnings:
+                print(f"    [events:{name}] VARNING: {warning}")
+            if plan.remove:
+                print(f"    [events:{name}] {len(plan.remove)} borta ur källan, borttagna: "
+                      + "; ".join(f"{i} {t}" for i, t in zip(plan.remove, plan.removed_titles)))

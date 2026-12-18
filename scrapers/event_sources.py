@@ -30,7 +30,7 @@ import json
 import re
 import time
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Callable
 from urllib.parse import parse_qs, urlparse
 from zoneinfo import ZoneInfo
@@ -560,6 +560,9 @@ class EventSourceKind:
     """
     fetch: Callable[[dict, dict], bytes | None]
     parse: Callable[[str, bytes, str], list[dict]]
+    # listed_from(raw_bytes) -> the day from which this reply is the COMPLETE list of the source's events, for a kind whose reply is
+    # the whole table (not a window or a page). Only such a kind takes part in "gone from source" removal (scrapers/events_gone.py).
+    listed_from: Callable[[bytes], date] | None = None
 
 
 # "blocked" (policy-blocked, e.g. a robots.txt disallow) and "unconfirmed"
@@ -580,5 +583,6 @@ EVENT_SOURCE_KINDS: dict[str, EventSourceKind] = {
     "squarespace_events": EventSourceKind(fetch=event_sources_html.fetch_squarespace, parse=event_sources_html.parse_squarespace),
     "bso_concerts": EventSourceKind(fetch=event_sources_html.fetch_bso, parse=event_sources_html.parse_bso),
     # Chicago C3 (scrapers/chicago_park_events.py): Park District events from the City Data Portal (tn7v-6rnw), area by coordinates
-    "cpd_portal_events": EventSourceKind(fetch=chicago_park_events.fetch_cpd_events, parse=chicago_park_events.parse_cpd_events),
+    "cpd_portal_events": EventSourceKind(fetch=chicago_park_events.fetch_cpd_events, parse=chicago_park_events.parse_cpd_events,
+                                         listed_from=chicago_park_events.listed_from),
 }

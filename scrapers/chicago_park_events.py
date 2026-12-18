@@ -15,6 +15,8 @@ None, citywide True), never a guess. Cancelled rows (event_cancelled 'Y') are le
 with the same title at the same park collapse into ONE record with a date range and every occurrence in raw_data.occurrences;
 starts_at/ends_at are the next occurrence's, so tonight/this-weekend lists see the next slot. Identity is title + park, so a one-off
 that gains a second date stays the same row. Deterministic: no text goes to a model.
+Gone from source (owner 18 Dec): a stored row still current that a later reply no longer lists, or lists as cancelled, is removed on
+that run (listed_from + scrapers/events_gone.py).
 """
 from __future__ import annotations
 
@@ -43,6 +45,12 @@ def fetch_cpd_events(source_cfg: dict, headers: dict, *, today: date | None = No
     if len(rows) >= ROW_LIMIT:
         raise RuntimeError(f"{source_cfg['url']}: {len(rows)} rows = the limit, the reply may be cut")
     return json.dumps({"today": today.isoformat(), "rows": rows}, ensure_ascii=False).encode("utf-8")
+
+
+def listed_from(raw: bytes) -> date:
+    """The reply holds every Event row with end_date >= its own `today` (fetch_cpd_events' $where): complete from that day on, so a
+    stored row still current then and missing here is gone from the source (scrapers/events_gone.py, owner 2026-12-18)."""
+    return date.fromisoformat(json.loads(raw)["today"])
 
 
 def _clean(value) -> str:
