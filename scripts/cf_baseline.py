@@ -161,6 +161,23 @@ def resend_records(zone: dict) -> list[dict]:
     ]
 
 
+GSC_PREFIX = "google-site-verification="
+
+
+def gsc_records(zone: dict) -> list[dict]:
+    """Search Console domain property (Chicago, owner 18 Dec): one apex TXT google-site-verification=<token>. zones.json
+    "gsc_verification": the value Search Console shows (with or without the prefix) | null = shown but blocked until it is there.
+    Key absent = no record. Never deleted here: an older verification TXT at the apex stays (Search Console accepts several)."""
+    if "gsc_verification" not in zone:
+        return []
+    v = (zone["gsc_verification"] or "").strip().strip('"')
+    if v and not v.startswith(GSC_PREFIX):
+        v = GSC_PREFIX + v
+    return [{"type": "TXT", "name": zone["name"], "content": v or GSC_PREFIX + "<value from Search Console>", "proxied": False,
+             "ttl": 1, **({} if v else {"_blocked": "zones.json gsc_verification not set: add the domain property in Search Console, "
+                                                  "copy its TXT value there"})}]
+
+
 def desired_state(base: dict, zone: dict, all_zones: list[dict]) -> dict:
     role, name = zone["role"], zone["name"]
     s = base["settings"]
@@ -196,6 +213,7 @@ def desired_state(base: dict, zone: dict, all_zones: list[dict]) -> dict:
         add("vm-alias-redirect", PRIMARY=primary["name"])
         dns += [{"type": "A", "name": n, "content": ip, "proxied": True} for n in (name, f"www.{name}")]
     dns += resend_records(zone)
+    dns += gsc_records(zone)
     mail = None if zone.get("mail", "untouched") == "untouched" else dict(base["mail"][zone["mail"]], kind=zone["mail"])
     return {"settings": settings, "dnssec": base["dnssec"], "dns": dns, "mail": mail,
             "rules": rules if role in ("primary", "alias") else None,
@@ -313,7 +331,8 @@ def diff_zone(zone: dict, state: dict, want: dict, secrets: dict | None = None) 
             if bool(hit[0].get("proxied")) != bool(d["proxied"]):
                 ch.append(Change("dns", f"{d['type']} {d['name']}", hit[0], d, op={"dns_update": hit[0]["id"], "record": d}))
             continue
-        clash = [r for r in same if r["type"] in ("A", "AAAA", "CNAME")]
+        # only an address record clashes with an address record; a TXT next to a Workers custom domain's AAAA is fine (GSC, 18 Dec)
+        clash = [r for r in same if r["type"] in ("A", "AAAA", "CNAME")] if d["type"] in ("A", "AAAA", "CNAME") else []
         note, blocked = None, pre_blocked
         if any((r.get("meta") or {}).get("read_only") for r in clash):
             # 13 Dec, glasgowloop.uk: POST answered 81062 "A DNS record managed by Workers already exists on that host".

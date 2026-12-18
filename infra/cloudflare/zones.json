@@ -106,7 +106,9 @@
         "region": "eu-west-1",
         "dkim": null
       },
-      "_resend_note": "Contact form (owner 17 Dec): sends as contact@thechicagoview.com through Resend, like the three US sites (same region, eu-west-1). Records at resend._domainkey and send.; the apex null MX stays (Resend needs no apex MX). dkim: paste the p=... value Resend shows for the domain."
+      "_resend_note": "Contact form (owner 17 Dec): sends as contact@thechicagoview.com through Resend, like the three US sites (same region, eu-west-1). Records at resend._domainkey and send.; the apex null MX stays (Resend needs no apex MX). dkim: paste the p=... value Resend shows for the domain.",
+      "gsc_verification": null,
+      "_gsc_note": "Search Console domain property (owner 18 Dec): paste the google-site-verification=... TXT value Search Console shows. Apex TXT, added next to SPF; never deleted by the script."
     },
     {
       "name": "earlywatt.com",

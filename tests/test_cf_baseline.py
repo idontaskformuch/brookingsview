@@ -198,6 +198,31 @@ def test_chicago_resend_records_dkim_blocked_until_set():
     assert not next(c for c in done if c.key == "TXT resend._domainkey.thechicagoview.com").blocked
 
 
+def test_chicago_gsc_verification_txt_blocked_until_set():
+    """Search Console domain property (owner 18 Dec): apex TXT google-site-verification=..., blocked until zones.json has the value;
+    the value works with or without the prefix, a dashboard-quoted live copy is no change, and other zones get no record."""
+    key = "TXT thechicagoview.com"
+    g = next(c for c in run("thechicagoview.com") if c.key == key)
+    assert g.blocked and "_blocked" not in g.op["dns_create"]
+    for v in ("google-site-verification=TOKEN123", "TOKEN123"):
+        c = next(c for c in run("thechicagoview.com", gsc_verification=v) if c.key == key)
+        assert not c.blocked and c.op["dns_create"]["content"] == "google-site-verification=TOKEN123"
+    z = zone("thechicagoview.com", gsc_verification="TOKEN123")
+    st = copy.deepcopy(state("thechicagoview.com"))
+    st["dns"].append({"id": "g", "type": "TXT", "name": "thechicagoview.com", "content": '"google-site-verification=TOKEN123"', "proxied": False})
+    assert key not in [c.key for c in diff_zone(z, st, desired_state(BASE, z, ZONES))]
+    assert all(c.key != "TXT brookingsview.com" for c in run("brookingsview.com"))
+
+
+def test_apex_txt_is_not_blocked_by_the_workers_custom_domain_aaaa():
+    """18 Dec dry run: the live apex holds the Worker's read-only AAAA 100::; a TXT there is no clash (only A/AAAA/CNAME are)."""
+    z = zone("thechicagoview.com", gsc_verification="TOKEN123")
+    st = copy.deepcopy(state("thechicagoview.com"))
+    st["dns"].append({"id": "w", "type": "AAAA", "name": "thechicagoview.com", "content": "100::", "proxied": True, "meta": {"read_only": True}})
+    c = next(c for c in diff_zone(z, st, desired_state(BASE, z, ZONES)) if c.key == "TXT thechicagoview.com")
+    assert not c.blocked and c.note is None and c.current is None
+
+
 def test_resend_records_match_quoted_txt_as_on_the_us_zones():
     """brookingsview.com's live Resend TXT records come back quoted (dashboard-made); the same value unquoted is no change."""
     z = zone("brookingsview.com", resend={"region": "eu-west-1", "dkim": "p=ABC"})
