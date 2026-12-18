@@ -97,7 +97,8 @@ describe('aboutSourcesFor', () => {
   // Owner 2026-12-02: the footer's source sentence is derived from config by the same rule as /about.
   it('derives the footer source sentence from config for every town (Moreno no longer names the paused library)', () => {
     const blurb = (t: string) => sourceBlurbFor(t, ALL_CONFIGS.find((c) => c.townId === t)!.siteName);
-    expect(blurb('brookings_sd')).toBe('Brookings View gathers public information from the City of Brookings, Brookings County, South Dakota State University, the Brookings School District, and Brookings Public Library.');
+    // city_meetings paused 2026-12-18 (Legistar 403): the City is named again when the pause is lifted.
+    expect(blurb('brookings_sd')).toBe('Brookings View gathers public information from Brookings County, South Dakota State University, the Brookings School District, and Brookings Public Library.');
     expect(blurb('moreno_valley_ca')).toBe('Moreno Valley View gathers public information from the City of Moreno Valley and Riverside County.');
     expect(blurb('broomfield_co')).toBe('Broomfield View gathers public information from the City and County of Broomfield, the National Weather Service, and the Colorado Department of Transportation.');
     expect(blurb('glasgow')).toBe('Glasgow Loop gathers public information from Glasgow City Council, Glasgow Life, and the Met Office.');

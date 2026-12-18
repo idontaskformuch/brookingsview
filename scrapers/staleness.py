@@ -176,6 +176,10 @@ def check_all_sources(conn, cfg: dict) -> list[StalenessResult]:
     for source_key, source_cfg in cfg.get("data_sources", {}).items():
         if not source_cfg.get("enabled", False):
             continue
+        if source_cfg.get("paused"):  # the whole block, as runner.py source_runs(): not fetched, so not checked
+            p = source_cfg["paused"] if isinstance(source_cfg["paused"], dict) else {}
+            print(f"  [staleness] {source_key}: paused since {p.get('since')} ({p.get('reason', '')[:80]}) -- not checked")
+            continue
         for name in paused_names(source_cfg):
             p = next(s["paused"] for s in source_cfg["sources"] if s.get("name") == name)
             print(f"  [staleness] {source_key}/{name}: paused since {p.get('since')} ({p.get('reason')}) -- not checked")

@@ -213,6 +213,13 @@ def test_a_block_with_every_source_paused_is_not_checked_and_never_stale():
     assert check_all_sources(None, {"town_id": "moreno_valley_ca", "data_sources": {"events": cfg}}) == []
 
 
+def test_a_paused_block_is_not_checked_and_never_stale():
+    # The real Brookings city_meetings block (Legistar 403, paused by the owner 2026-12-18): no query, no alert.
+    real = _cfg("brookings_sd")["data_sources"]["city_meetings"]
+    assert real["enabled"] is True and real["paused"]["since"] == "2026-12-18"
+    assert check_all_sources(None, {"town_id": "brookings_sd", "data_sources": {"city_meetings": real}}) == []  # conn=None: no query
+
+
 def test_meetings_stay_one_town_wide_check():
     conn = _TableConn("brookings_sd", [("x", datetime.now(timezone.utc) - timedelta(days=1))])
     res = check_source_staleness(conn, "brookings_sd", "city_meetings", {})

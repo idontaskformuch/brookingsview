@@ -193,6 +193,7 @@
       "type": "legistar",
       "meetings_have_time": false,
       "enabled": true,
+      "paused": {"since": "2026-12-18", "reason": "owner 2026-12-18: webapi.legistar.com answers 403 to the scrape since 2026-12-08 23:01 UTC (10 runs in a row; 500 on 7 Dec; last 200 on 2026-12-05 23:01 UTC, 46 meetings). cityofbrookings.legistar.com/robots.txt was 404 (open) on 13 and 26 Nov and answered 403 on 18 Dec (.claude/evidence/brookings-legistar-2026-12-18). A 403 is a no (CLAUDE.md 13): no other UA, headers or route. Paused, not blocked: the owner chooses between asking the City for an API token, the Legistar RSS feed, or link-only. legistar_v1.py fetches with requests directly, not through PoliteFetcher, so nothing stopped the daily retries."},
       "client_id": "cityofbrookings",
       "base_url": "https://cityofbrookings.legistar.com",
       "prefer_api": "https://webapi.legistar.com/v1/cityofbrookings",
