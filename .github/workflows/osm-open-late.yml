@@ -2,6 +2,12 @@ name: osm-open-late
 # Weekly OpenStreetMap snapshot for /tonight's "Open late" block. Started by the cron dispatcher on Mondays and Thursdays (11:00 UTC tick), or by hand.
 # Writes osm_places only; the site builds read that row and never call Overpass. One Overpass request per town per week
 # (scripts/refresh_osm_places.py skips a town whose snapshot is younger than 6 days unless --force).
+# One same-day retry (owner 2026-12-18): the dispatcher starts this workflow again at 12:00 UTC on the same Monday/Thursday; the 6-day
+# guard skips the towns 11:00 refreshed, so only a town that failed is asked again. After that, the next scheduled run.
+
+concurrency:
+  group: osm-open-late
+  cancel-in-progress: false
 
 on:
   workflow_dispatch:

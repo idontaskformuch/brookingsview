@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ALERTS_CRON } from '../src/alerts/towns';
-import { FACILITY_HOURS_WORKFLOW, GLASGOW_SPORTS_WORKFLOW, MORNING_BUILDS, MORNING_CRON, OSM_WORKFLOW, REGISTER_WORKFLOW, SCRAPE_CRON, SCRAPE_WORKFLOWS, SPORTS_UTC_HOUR, SPORTS_WORKFLOW, TRAFFIC_UTC_HOURS, TRAFFIC_WORKFLOW, QA_DAILY_WORKFLOW, QA_DAILY_UTC_HOUR, dueWorkflows } from '../src/schedule';
+import { FACILITY_HOURS_WORKFLOW, GLASGOW_SPORTS_WORKFLOW, MORNING_BUILDS, MORNING_CRON, OSM_RETRY_UTC_HOUR, OSM_WORKFLOW, REGISTER_WORKFLOW, SCRAPE_CRON, SCRAPE_WORKFLOWS, SPORTS_UTC_HOUR, SPORTS_WORKFLOW, TRAFFIC_UTC_HOURS, TRAFFIC_WORKFLOW, QA_DAILY_WORKFLOW, QA_DAILY_UTC_HOUR, dueWorkflows } from '../src/schedule';
 
 const dueWorkflowsAll = dueWorkflows;
 
@@ -130,7 +130,7 @@ describe('Brookings sports fetch', () => {
   it('fires once a day, on the first alerts tick of 17:00 UTC', () => {
     const fired = [];
     for (let h = 0; h < 24; h++) for (const m of ['00', '15', '30', '45']) fired.push(...dueWorkflows(ALERTS_CRON, at(`2026-11-09T${String(h).padStart(2, '0')}:${m}:00Z`)));
-    expect(fired.filter((w) => w !== TRAFFIC_WORKFLOW && w !== QA_DAILY_WORKFLOW)).toEqual([SPORTS_WORKFLOW, GLASGOW_SPORTS_WORKFLOW]);
+    expect(fired.filter((w) => w !== TRAFFIC_WORKFLOW && w !== QA_DAILY_WORKFLOW && w !== OSM_WORKFLOW)).toEqual([SPORTS_WORKFLOW, GLASGOW_SPORTS_WORKFLOW]);
     expect(dueWorkflows(ALERTS_CRON, at('2026-11-09T17:00:00Z'))).toEqual([SPORTS_WORKFLOW, GLASGOW_SPORTS_WORKFLOW, TRAFFIC_WORKFLOW]);
   });
   it('never shares an hour with the scrape ticks (a sports run never overlaps a scrape)', () => {
@@ -175,6 +175,30 @@ describe('Traffic read (owner Beslut 10, 2026-11-19)', () => {
     expect(yml).toContain('town: broomfield_co');
     expect(yml).not.toMatch(/ai_pipeline|astro build|wrangler|npm ci/);
     expect(yml).not.toMatch(/run:[^\n]*\$\{\{\s*secrets/);
+  });
+});
+
+describe('OpenStreetMap same-day retry (owner 2026-12-18; Overpass 502 for broomfield_co + moreno_valley_ca, run 50037393189)', () => {
+  const firedOn = (day: string) => {
+    const fired: string[] = [];
+    for (let h = 0; h < 24; h++) for (const m of ['00', '15', '30', '45']) {
+      const ts = at(`${day}T${String(h).padStart(2, '0')}:${m}:00Z`);
+      if (dueWorkflows(ALERTS_CRON, ts).includes(OSM_WORKFLOW)) fired.push(`alerts ${h}:${m}`);
+      if (m === '00' && [11, 23].includes(h) && dueWorkflows(SCRAPE_CRON, ts).includes(OSM_WORKFLOW)) fired.push(`scrape ${h}:${m}`);
+    }
+    return fired;
+  };
+  it('Thursday 17 Dec 2026 (the failed day): the 11:00 run, then exactly one retry at 12:00, nothing after', () => {
+    expect(firedOn('2026-12-17')).toEqual(['scrape 11:00', 'alerts 12:00']);
+    expect(OSM_RETRY_UTC_HOUR).toBe(12);
+  });
+  it('Monday likewise; never on the other days', () => {
+    expect(firedOn('2026-12-21')).toEqual(['scrape 11:00', 'alerts 12:00']);
+    for (const d of ['2026-12-15', '2026-12-16', '2026-12-18', '2026-12-19', '2026-12-20']) expect(firedOn(d)).toEqual([]);
+  });
+  it('the workflow queues a second run instead of overlapping (one request per town even if 11:00 is slow)', () => {
+    const yml = readFileSync(new URL(`../../.github/workflows/${OSM_WORKFLOW}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    expect(yml).toMatch(/concurrency:\n  group: osm-open-late\n  cancel-in-progress: false/);
   });
 });
 

@@ -29,6 +29,12 @@ export const SCRAPE_WORKFLOWS = [
 // extra cron trigger is needed (Cloudflare's free plan caps them). Overpass policy: one run per town per week -- the script's 6-day guard
 // skips a town on Thursday unless Monday missed it (owner 2026-11-12: one failed Monday must not age a snapshot past the 14-day limit).
 export const OSM_WORKFLOW = 'osm-open-late.yml';
+// One same-day retry (owner 2026-12-18, after Overpass answered 502 for Broomfield and Moreno Valley on 17 Dec): the first alerts tick of
+// 12:00 UTC on the same Monday/Thursday dispatches the workflow once more. The script's 6-day guard skips every town the 11:00 run
+// refreshed, so only a town that failed is asked again; nothing later that day, the next try is the next scheduled run.
+// osm-open-late.yml's concurrency group makes the retry wait if the 11:00 run is still going.
+export const OSM_RETRY_UTC_HOUR = 12;
+export const OSM_UTC_DAYS = [1, 4]; // Monday, Thursday
 
 // Curated venue register for /tonight (steg 6): same Monday 11:00 UTC tick, one fetch per venue per week.
 export const REGISTER_WORKFLOW = 'evening-register.yml';
@@ -98,8 +104,8 @@ export function dueWorkflows(cron: string, scheduledTime: number): string[] {
   if (cron === SCRAPE_CRON) {
     const at = new Date(scheduledTime);
     const morning = at.getUTCHours() === 11;
-    if (morning && at.getUTCDay() === 1) return [...SCRAPE_WORKFLOWS, OSM_WORKFLOW, REGISTER_WORKFLOW, FACILITY_HOURS_WORKFLOW];
-    if (morning && at.getUTCDay() === 4) return [...SCRAPE_WORKFLOWS, OSM_WORKFLOW];
+    if (morning && at.getUTCDay() === OSM_UTC_DAYS[0]) return [...SCRAPE_WORKFLOWS, OSM_WORKFLOW, REGISTER_WORKFLOW, FACILITY_HOURS_WORKFLOW];
+    if (morning && at.getUTCDay() === OSM_UTC_DAYS[1]) return [...SCRAPE_WORKFLOWS, OSM_WORKFLOW];
     return [...SCRAPE_WORKFLOWS];
   }
   if (cron === MORNING_CRON) {
@@ -126,6 +132,7 @@ export function dueWorkflows(cron: string, scheduledTime: number): string[] {
       ...(hour === SPORTS_UTC_HOUR ? [SPORTS_WORKFLOW, GLASGOW_SPORTS_WORKFLOW] : []),
       ...(TRAFFIC_UTC_HOURS.includes(hour) ? [TRAFFIC_WORKFLOW] : []),
       ...(hour === QA_DAILY_UTC_HOUR ? [QA_DAILY_WORKFLOW] : []),
+      ...(hour === OSM_RETRY_UTC_HOUR && OSM_UTC_DAYS.includes(at.getUTCDay()) ? [OSM_WORKFLOW] : []),
     ];
   }
   return [];

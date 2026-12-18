@@ -7,6 +7,9 @@ that row and never calls Overpass itself (owner 2026-10-29); a missing row or on
 Overpass usage policy: identifiable User-Agent (ViewMediaBot, scrapers/user_agent.py), at most one run per town per week (a town whose
 snapshot is younger than MIN_DAYS_BETWEEN_RUNS is skipped unless --force), towns one after another with a pause, a 25 s server timeout,
 and a backoff when a mirror answers 429/5xx. Data (c) OpenStreetMap contributors, ODbL: the page credits it.
+A town that fails (both mirrors, ATTEMPTS each) gets one same-day retry: the cron dispatcher starts the workflow again at 12:00 UTC on
+the same Monday/Thursday (cron-dispatcher/src/schedule.ts OSM_RETRY_UTC_HOUR, owner 2026-12-18); this guard skips the towns 11:00
+refreshed, so only a failed town is asked again.
 
     python -m scripts.refresh_osm_places            # dry run: fetch and report, write nothing
     python -m scripts.refresh_osm_places --apply    # write (what the osm-open-late workflow runs)
