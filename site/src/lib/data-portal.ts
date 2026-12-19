@@ -46,6 +46,27 @@ export const PORTAL_SOURCES: PortalSource[] = [
     homeUrl: 'https://www.chipublib.org/', datasetUrl: 'https://data.cityofchicago.org/d/vsdy-d8k7' },
 ];
 
+/** Place datasets on the portal (owner 19 Dec 2026): a place whose source_url is one of these datasets credits its publisher
+ *  the same way the events do, plus the portal. CPL branches (x8fc-8rcq, scrapers/chicago_library_branches.py SOURCE_URL). */
+export interface PortalPlaceDataset { datasetUrl: string; name: string; homeUrl: string; siteHost: string }
+export const PORTAL_PLACE_DATASETS: PortalPlaceDataset[] = [
+  { datasetUrl: 'https://data.cityofchicago.org/d/x8fc-8rcq', name: 'Chicago Public Library', homeUrl: 'https://www.chipublib.org/',
+    siteHost: 'chipublib.org' },
+];
+
+/** "Chicago Public Library" linked to the branch's own page on its site (the place's website when it is there, else the
+ *  publisher's home), and the dataset as "City of Chicago Data Portal". null for any other source_url. */
+export function portalPlaceCredit(sourceUrl: string | null | undefined, website: string | null | undefined):
+  { name: string; url: string; portalUrl: string } | null {
+  if (!sourceUrl) return null;
+  const norm = (u: string) => u.replace(/^http:/, 'https:').replace(/\/+$/, '').toLowerCase();
+  const d = PORTAL_PLACE_DATASETS.find((x) => norm(x.datasetUrl) === norm(sourceUrl));
+  if (!d) return null;
+  const wh = hostOf(website);
+  const own = wh && (wh === d.siteHost || wh.endsWith(`.${d.siteHost}`)) ? website! : d.homeUrl;
+  return { name: d.name, url: own, portalUrl: d.datasetUrl };
+}
+
 const CONFIGS: Record<string, any> = { ...TOWN_CONFIGS, chicago_il: chicagoConfig };
 
 function hostOf(url: string | null | undefined): string | null {

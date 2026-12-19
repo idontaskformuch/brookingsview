@@ -75,6 +75,7 @@ def test_mirror_of_data_portal_ts():
     assert re.findall(r"kind: '([a-z_]+)'", ts) == re.findall(r"'([a-z_]+)'", kinds)
     assert re.findall(r"host: '([a-z.]+)'", ts) == ["chicagoparkdistrict.com", "chipublib.bibliocommons.com"]
     assert "chicagoparkdistrict\\.com" in mjs and "chipublib\\.bibliocommons\\.com" in mjs
+    assert re.findall(r"datasetUrl: '(https://data\.cityofchicago\.org/d/[a-z0-9-]+)', name: 'Chicago Public Library'", ts) ==         re.findall(r"\['(https://data\.cityofchicago\.org/d/[a-z0-9-]+)', 'Chicago Public Library'\]", mjs) == [BRANCH_SRC]
     flat = lambda s: re.sub(r"'\s*\+\s*'", "", s)  # noqa: E731
     assert DISCLAIMER in flat(ts) and DISCLAIMER in flat(mjs)
 
@@ -87,5 +88,27 @@ def test_redirect_stubs_need_no_footer(tmp_path):
     stub.write_text('<!doctype html><title>Redirecting to: /</title><meta http-equiv="refresh" content="2;url=/"><meta name="robots" '
                     'content="noindex"><link rel="canonical" href="https://thechicagoview.com/"><body>	<a href="/">Redirecting from '
                     '<code>/weather/</code> to <code>/</code></a></body>', encoding="utf-8")
+    r = run(tmp_path)
+    assert r.returncode == 0, r.stderr
+
+
+# QA build.portal-place-credit (owner 19 Dec, fourth message). Row: places cpl-albany-park (source x8fc-8rcq, website its branch page).
+BRANCH_SRC = "https://data.cityofchicago.org/d/x8fc-8rcq"
+BRANCH_SITE = "https://www.chipublib.org/locations/3/"
+
+
+def test_a_branch_page_with_the_bare_dataset_host_fails(tmp_path):
+    # As the branch pages rendered before 19 Dec: "Source: data.cityofchicago.org".
+    page(tmp_path, "facilities/cpl-albany-park",
+         f'<dt>Source</dt><dd><a href="{BRANCH_SRC}" rel="noopener" data-astro-cid-x>data.cityofchicago.org</a></dd>' + FOOTER)
+    r = run(tmp_path)
+    assert r.returncode == 1 and f'links {BRANCH_SRC} without the linked "Chicago Public Library" credit' in r.stderr
+
+
+def test_a_branch_page_with_the_linked_credit_passes(tmp_path):
+    page(tmp_path, "facilities/cpl-albany-park",
+         f'<dt>Source</dt><dd><span data-portal-credit data-astro-cid-x><a href="{BRANCH_SITE}" rel="noopener" data-astro-cid-x>'
+         f'Chicago Public Library</a>, via the <a href="{BRANCH_SRC}" rel="noopener" data-astro-cid-x>City of Chicago Data Portal</a></span></dd>'
+         + FOOTER)
     r = run(tmp_path)
     assert r.returncode == 0, r.stderr

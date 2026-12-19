@@ -1,0 +1,15 @@
+---
+/** A facility page's "Source" value. A City Data Portal place dataset (lib/data-portal.ts portalPlaceCredit, owner 19 Dec 2026)
+ *  credits its publisher linked, "via the City of Chicago Data Portal" linked to the dataset; any other source keeps the
+ *  site-owner label (lib/source-credit.ts). */
+import { portalPlaceCredit } from '../../lib/data-portal';
+import { sourceOwnerLabel } from '../../lib/source-credit';
+interface Props { sourceUrl: string | null; website: string | null }
+const { sourceUrl, website } = Astro.props;
+const credit = portalPlaceCredit(sourceUrl, website);
+---
+{credit ? (
+  <span data-portal-credit><a href={credit.url} rel="noopener">{credit.name}</a>, via the <a href={credit.portalUrl} rel="noopener">City of Chicago Data Portal</a></span>
+) : sourceUrl ? (
+  <a href={sourceUrl} rel="noopener">{sourceOwnerLabel(sourceUrl)}</a>
+) : null}

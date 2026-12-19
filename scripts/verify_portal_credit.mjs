@@ -14,6 +14,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+export const PORTAL_PLACE_DATASETS = [['https://data.cityofchicago.org/d/x8fc-8rcq', 'Chicago Public Library']];
 export const PORTAL_KINDS = ['cpd_portal_events', 'cpl_portal_events'];
 export const PORTAL_EVENT_LINK =
   /href="(https?:\/\/(?:(?:[a-z0-9-]+\.)*chicagoparkdistrict\.com|chipublib\.bibliocommons\.com)\/events\/[^"]+)"/gi;
@@ -43,6 +44,13 @@ export function pageProblems(html, mustHaveDisclaimer) {
   const credited = new Set();
   for (const m of html.matchAll(/data-portal-credit[^>]*>[^<]*<a href="([^"]+)"/g)) credited.add(m[1]);
   for (const url of links) if (!credited.has(url)) out.push(`links ${url} without the "${creditName(url)}" credit`);
+  // A portal place dataset (CPL branches x8fc-8rcq, owner 19 Dec; lib/data-portal.ts PORTAL_PLACE_DATASETS) is shown only inside the
+  // linked publisher credit: "Chicago Public Library, via the City of Chicago Data Portal".
+  for (const [ds, name] of PORTAL_PLACE_DATASETS) {
+    if (!html.includes(`href="${ds}"`)) continue;
+    const ok = new RegExp(`data-portal-credit[^>]*><a href="[^"]+"[^>]*>${name}</a>, via the <a href="${ds.replace(/[.]/g, '\\.')}"`).test(html);
+    if (!ok) out.push(`links ${ds} without the linked "${name}" credit`);
+  }
   return out;
 }
 

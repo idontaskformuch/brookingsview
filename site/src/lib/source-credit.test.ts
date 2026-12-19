@@ -40,6 +40,9 @@ describe('QA web.place-source-owner: the Source link names who owns the linked s
   it('the facility page no longer hard-codes the town as the source owner', () => {
     const page = readFileSync(fileURLToPath(new URL('../pages/facilities/[slug].astro', import.meta.url)), 'utf8');
     expect(page).not.toMatch(/cityName\}\s*official site/);
-    expect(page).toContain('sourceOwnerLabel(facility.source_url)');
+    // Since 19 Dec the Source value is components/ui/PlaceSourceCredit.astro (portal places credit their publisher; others the owner).
+    expect(page).toContain('<PlaceSourceCredit sourceUrl={facility.source_url}');
+    const comp = readFileSync(fileURLToPath(new URL('../components/ui/PlaceSourceCredit.astro', import.meta.url)), 'utf8');
+    expect(comp).toContain('sourceOwnerLabel(sourceUrl)');
   });
 });

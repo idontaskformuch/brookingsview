@@ -5,11 +5,12 @@ import { describe, expect, it } from 'vitest';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import chicagoConfig from '../../../configs/chicago_il.json';
 import {
-  CITY_DATA_PORTAL_DISCLAIMER, portalCredit, portalFooterFor, portalSourceForUrl, runningPortalSources,
+  CITY_DATA_PORTAL_DISCLAIMER, portalCredit, portalPlaceCredit, portalFooterFor, portalSourceForUrl, runningPortalSources,
 } from './data-portal';
 import EventRow from '../components/ui/EventRow.astro';
 import EventFeature from '../components/ui/EventFeature.astro';
 import StoryCard from '../components/StoryCard.astro';
+import PlaceSourceCredit from '../components/ui/PlaceSourceCredit.astro';
 import type { Story } from './db';
 
 const ROW_URL = 'https://www.chicagoparkdistrict.com/events/skate-n-peace-hamilton-18'; // activity 628456
@@ -118,5 +119,26 @@ describe('Chicago Public Library (vsdy-d8k7): credited the same way, shown only 
       href: '/s/event-2', rel: null, place: ['West Englewood'], extra: [], category: null, credit: portalCredit(CPL_URL) };
     const html = await c.renderToString(EventRow, { props: { row } });
     expect(html).toMatch(/data-portal-credit[^>]*>Listing: <a href="https:\/\/chipublib\.bibliocommons\.com\/events\/6b0f3d42821b6e002c0d82a5" rel="noopener"[^>]*>Chicago Public Library<\/a>/);
+  });
+});
+
+/** Branch pages (owner 19 Dec, fourth message; QA build.portal-place-credit). Row: places cpl-albany-park (written 19 Dec, backup
+ *  .claude/backups/2026-12-19_chicago_library_branches.json): source_url the x8fc-8rcq dataset, website its branch page. */
+describe('CPL branch pages: "Chicago Public Library" linked, via the City of Chicago Data Portal', () => {
+  const SRC = 'https://data.cityofchicago.org/d/x8fc-8rcq';
+  const SITE = 'https://www.chipublib.org/locations/3/';
+  it('credits the dataset to its publisher, linked to the branch page; other sources are not portal places', () => {
+    expect(portalPlaceCredit(SRC, SITE)).toEqual({ name: 'Chicago Public Library', url: SITE, portalUrl: SRC });
+    expect(portalPlaceCredit(SRC, null)?.url).toBe('https://www.chipublib.org/');
+    expect(portalPlaceCredit('https://www.broomfield.org/1452/x', SITE)).toBeNull();
+    expect(portalPlaceCredit(null, SITE)).toBeNull();
+  });
+  it('the Source value prints both links (was the bare host "data.cityofchicago.org")', async () => {
+    const c = await AstroContainer.create();
+    const html = await c.renderToString(PlaceSourceCredit, { props: { sourceUrl: SRC, website: SITE } });
+    expect(html).toMatch(/data-portal-credit[^>]*><a href="https:\/\/www\.chipublib\.org\/locations\/3\/" rel="noopener"[^>]*>Chicago Public Library<\/a>, via the <a href="https:\/\/data\.cityofchicago\.org\/d\/x8fc-8rcq" rel="noopener"[^>]*>City of Chicago Data Portal<\/a>/);
+    expect(html).not.toMatch(/>data\.cityofchicago\.org</);
+    const other = await c.renderToString(PlaceSourceCredit, { props: { sourceUrl: 'https://www.broomfield.org/1452/x', website: null } });
+    expect(other).toContain('City and County of Broomfield website');
   });
 });

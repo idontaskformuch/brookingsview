@@ -1151,6 +1151,11 @@
       "severity": "hard",
       "born_from": "Brookings, 18 Dec 2026: Visit Brookings moved to growthalliance.org (?ical=1 410 on both domains). Its WordPress is set to UTC+0 while organisers type local time, so the schema.org Event JSON-LD says +00:00 for the local wall clock: read as UTC, 'Winter Farmers Market' (9:00 am on the page) became 3:00 am, and the six SDSU Club Hockey games written 10 Dec from the UTC+0 feed (sport_events 9482-9487) are stored six hours early (e.g. 9482: 19:30 UTC = 1:30 pm CST, the page says 7:30 pm). Fix: kind jsonld_page + jsonld_offset_is_local (scrapers/jsonld_pages.py; sports provider visitbrookings format jsonld_page), the town zone's offset for each date (CST/CDT), all-day 00:00-23:59:59 ends at the next local midnight; read up to 30 days ahead via the page's rel=next. Fixture: tests/test_jsonld_pages.py on the real pages read 18 Dec (tests/fixtures/growthalliance/), incl. a SYNTHETIC July date (CDT) and stored row 9482 adopted and corrected (fail before the fix).",
       "what": "a source with jsonld_offset_is_local stores a time that differs from the page's own wall clock in the town zone, or a stored sdsu-club-hockey game from growthalliance.org has a local start that is not the page's time"
+    },
+    "build.portal-place-credit": {
+      "severity": "hard",
+      "born_from": "Owner 19 Dec 2026 (fourth message, .claude/specs/chicago-a9-plan.md): the CPL branch pages (/facilities/cpl-*, places written 19 Dec from x8fc-8rcq) said 'Source: data.cityofchicago.org' with no publisher; they must carry the same linked 'Chicago Public Library' credit as the events plus the Data Portal. Build: site/src/lib/data-portal.ts portalPlaceCredit + components/ui/PlaceSourceCredit.astro. Check: scripts/verify_portal_credit.mjs (PORTAL_PLACE_DATASETS). Fixtures: tests/test_verify_portal_credit.py 'bare dataset host fails' (the pre-fix markup, fails the check) and site/src/lib/data-portal.test.ts, row places cpl-albany-park.",
+      "what": "a built page links a portal place dataset (x8fc-8rcq) without the linked 'Chicago Public Library, via the City of Chicago Data Portal' credit"
     }
   }
 }
