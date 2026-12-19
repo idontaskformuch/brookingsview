@@ -67,7 +67,7 @@ export function titleWithoutVenue(title: string, venue: string | null): string {
   return head && suffixRepeatsVenue(tail, venue) ? head : title;
 }
 
-function metres(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
+function meters(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
   const rad = Math.PI / 180;
   const x = (b.lon - a.lon) * rad * Math.cos(((a.lat + b.lat) / 2) * rad);
   const y = (b.lat - a.lat) * rad;
@@ -88,7 +88,7 @@ export function branchOf(venue: string | null, point: { lat: number; lon: number
   let bestM = Infinity;
   for (const b of branches) {
     if (b.lat == null || b.lon == null) continue;
-    const m = metres(point, { lat: b.lat, lon: b.lon });
+    const m = meters(point, { lat: b.lat, lon: b.lon });
     if (m < bestM) { bestM = m; best = b; }
   }
   return bestM <= BRANCH_RADIUS_M ? best : null;
