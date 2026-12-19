@@ -4079,10 +4079,14 @@ async function loadPortalEventStories(): Promise<Story[]> {
        AND starts_at < ${until.toISOString()}::timestamptz
        AND COALESCE((raw_data->'date_range'->>'last')::date + 1, ends_at, starts_at) >= ${from.toISOString()}::timestamptz
   `) as PortalEventRecord[];
+  // Every CPL branch (a branch with no closure day has an empty set): the match also names the branch on its feed items, so the
+  // branch's own page can list them (owner 19 Dec 2026, batch 2 prep). Closure drops are unchanged (an empty set drops nothing).
   const closures = cpl ? (await sql`
-    SELECT p.name, p.lat, p.lon, array_agg(to_char(e.date, 'YYYY-MM-DD')) AS dates
-      FROM places p JOIN place_hours_exceptions e ON e.place_id = p.id AND e.opens IS NULL
-     WHERE p.town_id = ${TOWN_ID} AND p.verification_method = 'cpl_portal' AND e.date >= ${from.toISOString()}::date
+    SELECT p.name, p.lat, p.lon,
+           coalesce(array_agg(to_char(e.date, 'YYYY-MM-DD')) FILTER (WHERE e.date IS NOT NULL), '{}') AS dates
+      FROM places p LEFT JOIN place_hours_exceptions e
+        ON e.place_id = p.id AND e.opens IS NULL AND e.date >= ${from.toISOString()}::date
+     WHERE p.town_id = ${TOWN_ID} AND p.verification_method = 'cpl_portal'
      GROUP BY p.name, p.lat, p.lon
   `) as { name: string; lat: number | null; lon: number | null; dates: string[] }[] : [];
   const branches: BranchClosures[] = closures.map((b) => ({

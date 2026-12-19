@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import {
-  audienceOf, branchOf, isPortalStory, portalStories, titleWithoutVenue, type BranchClosures, type PortalEventRecord,
+  audienceOf, branchListings, branchOf, isPortalStory, portalStories, titleWithoutVenue, type BranchClosures, type PortalEventRecord,
 } from './portal-events';
 import { linkTarget, ownPageHref } from './ai-text';
 import { rowFromFeedItem, rowEnvFor } from './event-row';
@@ -127,5 +127,19 @@ describe('Event JSON-LD on /events/ only for rows with their own page (owner 19 
   it('the same row with its own /s/ page (only generated_by changed) gets JSON-LD; with withheld AI text it links off-site, none', () => {
     expect(hasOwnEventPage(item({ ...story, generated_by: 'template' }))).toBe(true);
     expect(hasOwnEventPage(item({ ...story, generated_by: 'ai:claude' }))).toBe(false);
+  });
+});
+
+describe('a CPL branch page lists its own listings (owner 19 Dec 2026, batch 2 prep)', () => {
+  it('Seed Library (338782) is tagged with Woodson Regional and listed on that branch only; Map Room (339744) has no branch', () => {
+    const { stories } = build([rec(338782), rec(339744)]);
+    const woodson = 'Woodson Regional Library, Chicago Public Library';
+    const mine = branchListings(stories, woodson, 5);
+    expect(mine.length).toBeGreaterThan(0);
+    expect(mine.every((s) => s.title === titleWithoutVenue(rec(338782).title!, rec(338782).venue))).toBe(true);
+    expect(mine.map((s) => s.occurs_at)).toEqual([...mine.map((s) => s.occurs_at)].sort()); // soonest first
+    expect(branchListings(stories, 'Daley, Richard J. Branch, Chicago Public Library', 5)).toEqual([]);
+    expect(stories.filter((s) => s.title.includes('Map Room') || (s.meta as any)?.venue === 'Map Room').every((s) => !(s.meta as any)?.cplBranch)).toBe(true);
+    expect(branchListings(stories, woodson, 2)).toHaveLength(Math.min(2, mine.length));
   });
 });

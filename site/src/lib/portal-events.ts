@@ -115,6 +115,12 @@ export function audienceOf(raw: Record<string, any>): string | null {
 
 export interface PortalBuildResult { stories: Story[]; closedDropped: number; closedRecords: number }
 
+/** A CPL branch page's own upcoming listings (owner 19 Dec 2026, batch 2 prep): the feed items matched to that branch, soonest
+ *  first (portalStories sorts), at most `max`. */
+export function branchListings(stories: Story[], branchName: string, max: number): Story[] {
+  return stories.filter((s) => (s.meta as Record<string, unknown> | null | undefined)?.cplBranch === branchName).slice(0, max);
+}
+
 /** The feed items of the stored portal records: one per occurrence starting at or after `from`. `cplSource` names the CPL source
  *  (events.source) whose occurrences are checked against branch closures. */
 export function portalStories(
@@ -144,6 +150,8 @@ export function portalStories(
         meta: {
           ...(venue ? { venue } : {}), ...(raw.address ? { address: raw.address } : {}), ...(audience ? { audience } : {}),
           ...(point ? { lat: point.lat, lon: point.lon } : {}),
+          // The CPL branch the record is held at (branchOf: its name or within BRANCH_RADIUS_M), so the branch page lists it.
+          ...(branch ? { cplBranch: branch.name } : {}),
         },
       } as Story);
     });

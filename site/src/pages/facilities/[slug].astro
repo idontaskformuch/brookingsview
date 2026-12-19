@@ -28,7 +28,7 @@ import ImageAttribution from '../../components/ImageAttribution.astro';
 import { assertImageExists } from '../../lib/images';
 import PlaceSourceCredit from '../../components/ui/PlaceSourceCredit.astro';
 import {
-  getFacilities, getFacilityBySlug, getPlaceHours, getUpcomingPlaceHoursExceptions, isPublicPlace,
+  getFacilities, getFacilityBySlug, getPlaceHours, getPortalEventStories, getUpcomingPlaceHoursExceptions, isPublicPlace,
   FACILITY_CATEGORY_LABELS, FACILITY_SCHEMA_TYPE,
   formatCalendarDate, formatFullCalendarDate, getUpcomingStories, formatOccursAt,
 } from '../../lib/db';
@@ -50,6 +50,7 @@ import { buildFacilityLede, facilityTitleElements, facilityMapLink, summarizeHou
 import { resolvePageMeta } from '../../lib/page-meta';
 import { linkTarget } from '../../lib/ai-text';
 import { THIN_FACILITY_MIN_OWN_WORDS } from '../../lib/noindex';
+import { branchListings } from '../../lib/portal-events';
 import { otherTownOf } from '../../lib/place-locality';
 import { buildNow } from '../../lib/build-clock.mjs';
 import { holidayGuardDates } from '../../lib/public-holidays';
@@ -91,7 +92,11 @@ const allUpcoming = await getUpcomingStories(['event'], 200);
 // lib/events.ts:eventsAtVenue()'s own doc comment) -- one resolveVenue()
 // filter, not two. Capped at 5 (was 8) to match the phase spec's own
 // "next 5 events ... plus a link to more" wording.
-const upcomingHere = eventsAtVenue(allUpcoming, await getFacilities(), facility.slug, undefined, 5);
+// A CPL branch (places from the Data Portal, verification_method cpl_portal): its own CPL listings, matched by lib/portal-events.ts
+// branchOf (owner 19 Dec 2026, batch 2 prep). Every other place: the venue registry as before.
+const upcomingHere = facility.verification_method === 'cpl_portal'
+  ? branchListings(await getPortalEventStories(), facility.name, 5)
+  : eventsAtVenue(allUpcoming, await getFacilities(), facility.slug, undefined, 5);
 
 const hasFullAddress = Boolean(facility.street_address && facility.postal_code);
 
