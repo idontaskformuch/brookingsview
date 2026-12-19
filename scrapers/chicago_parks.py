@@ -195,7 +195,7 @@ def report(rows: list[dict], places: list[dict]) -> str:
     no_area = [p["label"] for p in places if not p["area_id"]]
     areas = Counter(p["area_id"] for p in places if p["area_id"])
     with_am = [p for p in places if p["services"]]
-    lines = [f"rows read: {len(rows)}; kept: {n} (left out: {len(rows) - n} unimproved/pending/nameless)",
+    lines = [f"rows read: {len(rows)}; kept: {n} (left out: {len(rows) - n}: unimproved, pending, nameless or in no area)",
              f"in an area: {n - len(no_area)}/{n}; areas with a park: {len(areas)}; no area: {no_area or 'none'}",
              f"with an amenity line: {len(with_am)}/{n}",
              "amenity counts: " + ", ".join(f"{a} {c}" for a, c in Counter(s for p in places for s in p["services"]).most_common())]
