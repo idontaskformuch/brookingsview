@@ -31,10 +31,31 @@ describe('new-indexable guard', () => {
     expect(checkNewIndexable([...many(200), '/new/'], many(200), undefined).count).toBe(1);
   });
   it('an unreadable live sitemap is null (the guard only warns), a readable one is flattened', async () => {
-    expect(await fetchLiveSitemapPaths('https://x.test', (async () => new Response('', { status: 404 })) as typeof fetch)).toBeNull();
+    expect(await fetchLiveSitemapPaths('https://x.test', (async () => new Response('', { status: 503 })) as typeof fetch)).toBeNull();
     expect(await fetchLiveSitemapPaths('https://x.test', (async () => { throw new Error('offline'); }) as typeof fetch)).toBeNull();
     const fetcher = (async (u: any) => new Response(String(u).endsWith('sitemap-index.xml')
       ? '<sitemapindex><sitemap><loc>https://x.test/sitemap-0.xml</loc></sitemap></sitemapindex>' : xml(['/a/', '/b/']))) as typeof fetch;
     expect(await fetchLiveSitemapPaths('https://x.test', fetcher)).toEqual(['/a/', '/b/']);
+  });
+  // The Chicago case (owner 19 Dec 2026, eighteenth message): https://thechicagoview.com/sitemap-index.xml answered 404 on 19 Dec
+  // (PoliteFetcher). Before, a 404 was "unreadable" -> warn only -> the first indexed deploy could advertise 95 pages unchecked.
+  it('no live sitemap (404/410) = 0 live pages: a first indexed deploy over 30 fails', async () => {
+    const none = (async () => new Response('Not found', { status: 404 })) as typeof fetch;
+    const live = await fetchLiveSitemapPaths('https://thechicagoview.com', none);
+    expect(live).toEqual([]);
+    expect(await fetchLiveSitemapPaths('https://thechicagoview.com', (async () => new Response('', { status: 410 })) as typeof fetch)).toEqual([]);
+    // the 19 Dec test build without the allowlist: 17 site pages + 78 CPL branch pages = 95
+    const cpl = Array.from({ length: 78 }, (_, i) => `/facilities/cpl-branch-${i}/`);
+    const site17 = ['/', '/today/', '/events/', '/city-hall/', '/city-hall/archive/', '/traffic/', '/facilities/', '/holidays/', '/new-year/',
+      '/about/', '/contact/', '/privacy/', '/cookies/', '/terms/', '/corrections/', '/editorial-policy/', '/how-we-gather-this/'];
+    const r = checkNewIndexable([...site17, ...cpl], live, undefined);
+    expect(r.ok).toBe(false);
+    expect(r.count).toBe(95);
+  });
+  it('batch 1 (30 pages) against no live sitemap passes', async () => {
+    const { LAUNCH_ALLOWLIST } = await import('../config/launch-allowlist.mjs');
+    const live = await fetchLiveSitemapPaths('https://thechicagoview.com', (async () => new Response('', { status: 404 })) as typeof fetch);
+    const r = checkNewIndexable(LAUNCH_ALLOWLIST.chicago_il, live!, undefined);
+    expect(r).toMatchObject({ ok: true, count: 30 });
   });
 });

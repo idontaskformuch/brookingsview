@@ -896,7 +896,8 @@ export default defineConfig({
     {
       // Build guard (owner 2026-10-28): at most 30 NEW indexable pages compared with the live sitemap, unless
       // ALLOW_NEW_INDEXABLE_PAGES=yes. Runs after the sitemap integration has written dist/sitemap-0.xml. A site with no sitemap yet
-      // (noindexSite) has nothing to check; an unreadable live sitemap only warns.
+      // (noindexSite) has nothing to check. A live site with NO sitemap (404/410) counts as 0 live pages (owner 19 Dec 2026), so
+      // a first indexed deploy adds at most 30; only an unknown live state (network error, 5xx) warns.
       name: 'new-indexable-guard',
       hooks: {
         'astro:build:done': async ({ dir }) => {

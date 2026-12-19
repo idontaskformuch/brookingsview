@@ -39,10 +39,14 @@ export function checkNewIndexable(builtPaths, livePaths, allow, max = MAX_NEW_IN
   };
 }
 
-/** Live sitemap paths for a site URL, or null when they cannot be read (a young or offline site: the guard then only warns). */
+/** Live sitemap paths for a site URL. NO live sitemap (the index answers 404/410: a site that has never been indexed, e.g. Chicago
+ *  before its launch) = [] = 0 live pages, so its first indexed deploy may add at most MAX_NEW_INDEXABLE (owner 19 Dec 2026,
+ *  eighteenth message). null only when the live state is unknown (network error, 5xx, a child sitemap that fails): the guard then
+ *  warns, because failing an established town's deploy on a network blip is not the guard's job. */
 export async function fetchLiveSitemapPaths(siteUrl, fetcher = fetch) {
   try {
     const res = await fetcher(new URL('/sitemap-index.xml', siteUrl), { headers: UA });
+    if (res.status === 404 || res.status === 410) return [];
     if (!res.ok) return null;
     const out = [];
     for (const child of childSitemaps(await res.text())) {

@@ -1186,6 +1186,11 @@
       "severity": "hard",
       "born_from": "Owner 19 Dec 2026 (fifteenth + eighteenth messages, .claude/specs/chicago-a9-plan.md): Chicago launches with batch 1 only (17 site pages + /area/ + 12 hubs, the Loop instead of New City = 30); the 19 Dec test build with noindex off advertised 95 pages (17 + 78 CPL branch pages) and would add /area/ + 71 hubs. Mechanism: site/src/config/launch-allowlist.mjs, read by BaseLayout (robots noindex) and the astro.config.mjs sitemap filter. Fixture: site/src/config/launch-allowlist.test.ts (exactly 30, the Loop in, New City out, every hub a real area); the launch test build compares the sitemap with the list. Not a manually found bug, a launch rule: no pre-fix failing fixture.",
       "what": "a town with a launch allowlist has a page in its sitemap (or without noindex) that is not on the list, or the Chicago list is not exactly the approved batch 1"
+    },
+    "build.new-indexable-no-live-sitemap": {
+      "severity": "hard",
+      "born_from": "19 Dec 2026 Chicago test build (plan 'Seventeenth-message results', blocker 2): https://thechicagoview.com/sitemap-index.xml answers 404 (PoliteFetcher 19 Dec), fetchLiveSitemapPaths returned null for a 404, so the guard only warned ('live sitemap unreadable, 95 indexable page(s) built') and a first indexed deploy would have added 95 pages unchecked. Fix: 404/410 = [] (0 live pages); null only for network errors/5xx. Fixture: site/src/lib/new-indexable.test.ts 'no live sitemap (404/410) = 0 live pages' (fails on the pre-fix code, which returned null).",
+      "what": "a site with no live sitemap (404/410) can deploy more than 30 new indexable pages without ALLOW_NEW_INDEXABLE_PAGES=yes"
     }
   }
 }
