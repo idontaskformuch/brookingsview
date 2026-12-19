@@ -1161,6 +1161,16 @@
       "severity": "hard",
       "born_from": "Owner 19 Dec 2026 (fourth message, .claude/specs/chicago-a9-plan.md): Chicago's Park District and CPL records are listed as rows only (/events/, /today, /this-week, area hubs), no /s/ story page, each linking the publisher's own event page with the per-event credit (as TM cards); no price unless the dataset tells 0 from empty (the Park District fee has 0 nulls in 8,502 rows -> never 'Free'); CPL occurrences on a branch Library Closures day dropped; a trailing ' at <place>' that repeats the venue dropped; area by the record's map point. Build: site/src/lib/portal-events.ts + db.ts getPortalEventStories. Checks: verify_portal_credit.mjs (every portal link credited, incl. the /this-week carousel) and verify_internal_links (no /s/portal-* page exists, so a link to one fails). Fixture: site/src/lib/portal-events.test.ts on real rows tests/fixtures/chicago_portal_events/portal_events_2026-12-19.json (ids per test).",
       "what": "a Park District or CPL record is linked to an /s/ page, a listing lacks its linked publisher credit, a Park District or CPL listing shows a price or 'Free', or a CPL listing falls on its branch's closure day"
+    },
+    "build.events-page-weight": {
+      "severity": "hard",
+      "born_from": "Owner 19 Dec 2026 (fifth message, .claude/specs/chicago-a9-plan.md): Chicago's /events/ was 1,205 KB (about 900 rows: 30 days of Park District + CPL listings printed under 'Further out'). /events/ lists the next 7 days in full; with siteConfig.eventsWeekPages (Chicago) the later days are on /events/week/<iso-week>/ (noindex, out of the sitemap), linked from /events/. Build: site/src/lib/events-page.ts + pages/events/week/[week].astro. Sixth message: the limit is 100 KB gzipped with 650 KB raw as a backstop (300 KB raw was the wrong measure), and Event JSON-LD in the ItemList only for rows with their own page here (lib/events.ts hasOwnEventPage; Ticketmaster, City Data Portal and SDSU arts rows link off-site and get none). Check: scripts/verify_events_weight.mjs (battery, every town). Fixture: tests/test_verify_events_weight.py on one real row (record 339139, the pre-fix page's markup), 'pre-fix page fails'; site/src/lib/events-page.test.ts (ISO weeks incl. 2026-w53); site/src/lib/portal-events.test.ts (record 339139: no JSON-LD as a portal row).",
+      "what": "/events/ is over 100 KB gzipped or 650 KB raw, a /events/week/<w>/ page is indexable or not linked from /events/, or /events/ links a week page that is not built"
+    },
+    "build.area-events-horizon": {
+      "severity": "soft",
+      "born_from": "Owner 19 Dec 2026 (fifth message): area hubs took events only from the /events/ 7-day window, so Chicago areas with listings later in the month (Bridgeport, North Center) showed none. A hub now lists the next 7 listings within 30 days from any source (Ticketmaster after the window included). Build: lib/areas.ts areaEventCandidates + lib/events-town-view.ts furtherOutAll. Fixture: site/src/lib/events-page.test.ts on real record 339139 (Make a Thank You Card, Daley Richard J.-Bridgeport, Sat 26 Dec = day 7, outside the old window).",
+      "what": "an area hub's events block leaves out a listing within 30 days that falls after the /events/ days, or takes one beyond 30 days"
     }
   }
 }

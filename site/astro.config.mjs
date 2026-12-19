@@ -852,6 +852,8 @@ export default defineConfig({
         if (own !== null) return own;
         // The noindex /whats-on/<slug>/ detail pages are no longer built (SPEC Fas 13a); the guard stays so one can never reach the sitemap.
         const isWhatsOnDetailPage = pathname.startsWith('/whats-on/') && pathname !== '/whats-on/';
+        // /events/week/<iso-week>/ (siteConfig.eventsWeekPages, owner 19 Dec 2026): always noindex in the page itself.
+        const isEventsWeekPage = pathname.startsWith('/events/week/');
         // Phase 4, "Add to calendar" (2026-10-09): per-event .ics files
         // (site/src/pages/s/[slug].ics.ts) are a download, not a page --
         // keep them out of the sitemap the same way the HTML event pages
@@ -870,6 +872,7 @@ export default defineConfig({
           && !noindexThinPageUrls.has(pathname)
           && !crossCanonicalStoryUrls.has(pathname)
           && !isWhatsOnDetailPage
+          && !isEventsWeekPage
           && !isArchivePageN
           && !isIcsFile;
       },

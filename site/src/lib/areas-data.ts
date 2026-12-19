@@ -20,14 +20,14 @@ import { townGeo } from './place-locality';
 import { buildNow, buildNowMs } from './build-clock.mjs';
 import { todayInTown } from './meetings-data';
 import {
-  AREA_BLOCK_MAX, areaMeetingStats, areaOfPlace, areasProblems, hubIndexDecision, meetingInArea, type HubIndexDecision,
+  AREA_BLOCK_MAX, areaEventCandidates, areaMeetingStats, areaOfPlace, areasProblems, hubIndexDecision, meetingInArea, type HubIndexDecision,
 } from './areas';
 
 export interface AreaHubData {
   area: AreaRecord;
   upcoming: MeetingRowData[];
   recent: MeetingRowData[];
-  /** upcoming events in the area, a DayGroup per day, at most AREA_BLOCK_MAX rows in all */
+  /** upcoming events in the area within AREA_EVENTS_HORIZON_DAYS, a DayGroup per day, at most AREA_BLOCK_MAX rows in all */
   eventDays: DayGroupData<EventRowData>[];
   facilities: Facility[];
   decision: HubIndexDecision;
@@ -66,7 +66,7 @@ async function load(): Promise<AreasData | null> {
   // Events: the in-town days of the /events/ pipeline (lib/events-town-view.ts), each row placed by its venue's postcode / address.
   const now = buildNow();
   // City Data Portal listings (owner 19 Dec 2026) are rows here too, placed by the record's own point (below).
-  const { view } = buildTownEventsView([...stories, ...(await getPortalEventStories())], arts, allFacilities, now, ticketmaster);
+  const { view, furtherOutAll } = buildTownEventsView([...stories, ...(await getPortalEventStories())], arts, allFacilities, now, ticketmaster);
   const venueIndex = buildVenueIndex(allFacilities);
   const areaOfItem = (item: FeedItem): AreaRecord | null => {
     if (item.sourceKind === 'ticketmaster') {
@@ -83,7 +83,9 @@ async function load(): Promise<AreasData | null> {
     }
     return null;
   };
-  const dayRows: DayRow[] = view.days.flatMap((d) => d.rows);
+  // The next AREA_BLOCK_MAX listings within AREA_EVENTS_HORIZON_DAYS, any source (owner 19 Dec 2026: only the /events/ days left most
+  // Chicago areas empty, e.g. Bridgeport and North Center). furtherOutAll is already in start order.
+  const dayRows: DayRow[] = areaEventCandidates(view.days.flatMap((d) => d.rows), furtherOutAll);
   const rowArea = new Map(dayRows.map((r) => [r.item, areaOfItem(r.item)?.slug ?? null]));
   const rowEnv = rowEnvFor(siteConfig, now);
   const rowFacts = makeRowFacts({ cityName: siteConfig.cityName, facilities: allFacilities, areas: neighborhoodsFor(siteConfig.townId) });

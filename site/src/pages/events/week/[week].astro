@@ -1,0 +1,71 @@
+---
+/** /events/week/<iso-week>/: the days after /events/'s own DAY_WINDOW, one page per ISO week (owner 19 Dec 2026, fifth message (2)).
+ *  Built only where siteConfig.eventsWeekPages is on (Chicago); /events/ links each week under "Further out".
+ *
+ *  Resident question: "What is on in town the week after next, and on which day?"
+ *  The rows are exactly the rows /events/ used to print under "Further out" (lib/events-page.ts, one load per build), as day blocks.
+ *  noindex and out of the sitemap (astro.config.mjs, /events/week/ prefix): the page moves with the build's date, and a week whose days
+ *  have all reached /events/ is no longer built. */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import EventDays from '../../../components/events/EventDays.astro';
+import AboutThisPage from '../../../components/ui/AboutThisPage.astro';
+import { siteConfig } from '../../../lib/site-config';
+import { loadEventsPageLists, groupsByWeek, weekLabel, type EventsWeek } from '../../../lib/events-page';
+import { buildBreadcrumbJsonLd, type BreadcrumbEntry } from '../../../lib/article-jsonld';
+import { forCountry } from '../../../lib/country-profile';
+import type { DayGroupData, EventRowData } from '../../../lib/event-row';
+
+export async function getStaticPaths() {
+  if (siteConfig.eventsWeekPages !== true) return [];
+  const { laterAll, showCategory } = await loadEventsPageLists();
+  const weeks = groupsByWeek(laterAll);
+  return weeks.map((week, i) => ({
+    params: { week: week.slug },
+    props: { week, prev: weeks[i - 1] ?? null, next: weeks[i + 1] ?? null, showCategory },
+  }));
+}
+
+type Week = EventsWeek<DayGroupData<EventRowData>>;
+const { week, prev, next, showCategory } = Astro.props as { week: Week; prev: Week | null; next: Week | null; showCategory: boolean };
+const label = weekLabel(week.first, week.last, siteConfig.country);
+const title = `Events in ${siteConfig.cityName}, ${label}`;
+const canonicalUrl = new URL(`/events/week/${week.slug}/`, Astro.site ?? siteConfig.siteUrl).href;
+const breadcrumbTrail: BreadcrumbEntry[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Events', href: new URL('/events/', Astro.site ?? siteConfig.siteUrl).href },
+  { label, href: canonicalUrl },
+];
+const topPatterns = (siteConfig.topEvents?.patterns ?? []).map((p) => p.toLowerCase());
+const isTop = (r: EventRowData) => topPatterns.some((p) => r.title.toLowerCase().includes(p));
+const moreNearbyHref = siteConfig.hasWhatsOn ? '/whats-on/' : null;
+---
+<BaseLayout title={title} wide ogSlug="section-events" noindex
+  description={`${week.rows} event listings in and around ${siteConfig.cityName}, ${label}, day by day.`}>
+  <Breadcrumbs trail={breadcrumbTrail} />
+  <header class="wk-head">
+    <h1>{title}</h1>
+  </header>
+  <nav class="wk-nav" aria-label="Weeks">
+    <a href="/events/">The next 7 days</a>
+    {prev && <a href={`/events/week/${prev.slug}/`}>← {weekLabel(prev.first, prev.last, siteConfig.country)}</a>}
+    {next && <a href={`/events/week/${next.slug}/`}>{weekLabel(next.first, next.last, siteConfig.country)} →</a>}
+  </nav>
+
+  <EventDays groups={week.groups} tz={siteConfig.timezone} isTop={isTop} showCategory={showCategory} moreNearbyHref={moreNearbyHref} />
+
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(buildBreadcrumbJsonLd(breadcrumbTrail, canonicalUrl))} />
+
+  <AboutThisPage slot="about">
+    <p>Events in and around {siteConfig.cityName} from {label}, soonest first, with the date, time and venue as the {forCountry(siteConfig.country, 'organizer', 'organiser')} published them. The next seven days are on <a href="/events/">the events page</a>.</p>
+    <p>Follow a listing to the {forCountry(siteConfig.country, 'organizer', 'organiser')} for registration or changes. Times can change: check with them before you go. Updated daily. <a href="/how-we-gather-this/">How we gather this</a>.</p>
+  </AboutThisPage>
+</BaseLayout>
+
+<style>
+.wk-head { margin: var(--ui-3) 0; }
+.wk-head h1 { margin: 0; }
+.wk-nav { display: flex; flex-wrap: wrap; gap: var(--ui-2); margin: var(--ui-3) 0 var(--ui-4); }
+.wk-nav a { font-family: var(--font-ui); font-size: var(--ui-meta); font-weight: 600; color: var(--navy); background: var(--navy-tint); border-radius: 999px; padding: 0.35rem 0.8rem; min-height: 44px; display: inline-flex; align-items: center; }
+.wk-nav a:hover, .wk-nav a:focus-visible { background: var(--navy); color: var(--surface); }
+</style>

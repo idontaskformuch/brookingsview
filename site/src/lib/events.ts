@@ -29,7 +29,7 @@
  */
 import type { Story, SdsuEvent, Facility } from './db';
 import { siteConfig } from './site-config';
-import { linkTarget } from './ai-text';
+import { linkTarget, ownPageHref } from './ai-text';
 import { tidyCost } from './text-hygiene';
 import { buildVenueIndex, resolveVenue, isVirtualVenue } from './db';
 import { classifyLocalityByCoords, classifyLocalityByText, haversineMiles, NEARBY_RADIUS_MILES, type LocalityResult, type LocalityMethod } from './town-boundary';
@@ -71,6 +71,13 @@ import { buildNow } from './build-clock.mjs';
 export function itemLink(item: FeedItem): string | null {
   if (item.sourceKind === 'ticketmaster') return ticketmasterHref(item.ticketmasterEvent);
   return item.sourceKind === 'arts' ? item.event.event_url : linkTarget(item.story);
+}
+
+/** Whether the row's event has its own page on this site (/s/<slug>, lib/ai-text.ts ownPageHref). Only those get Event JSON-LD on
+ *  /events/ (owner 19 Dec 2026, sixth message): a row that links off-site (Ticketmaster, City Data Portal, SDSU arts, a story whose
+ *  text is withheld) describes the publisher's page, and its markup is the publisher's to give. QA build.events-page-weight. */
+export function hasOwnEventPage(item: FeedItem): boolean {
+  return item.sourceKind === 'story' && ownPageHref(item.story) != null;
 }
 
 

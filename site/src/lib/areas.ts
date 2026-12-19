@@ -15,6 +15,14 @@ export const AREA_STALE_DAYS = 120;
 export const AREA_HUB_MIN_BLOCKS = 2;
 /** Rows per block before "See all" (principle 10). */
 export const AREA_BLOCK_MAX = 7;
+/** How far ahead an area hub's events block looks (owner 19 Dec 2026): the next AREA_BLOCK_MAX listings within 30 days. */
+export const AREA_EVENTS_HORIZON_DAYS = 30;
+
+/** The rows an area hub's events block takes from (owner 19 Dec 2026): the /events/ days, then every later row within
+ *  AREA_EVENTS_HORIZON_DAYS from any source, soonest first. The hub keeps its own area's first AREA_BLOCK_MAX. */
+export function areaEventCandidates<R extends { offset: number }>(windowRows: R[], laterRows: R[]): R[] {
+  return [...windowRows, ...laterRows.filter((r) => r.offset < AREA_EVENTS_HORIZON_DAYS)];
+}
 
 /** The area a place lies in, or null when nothing places it in one.
  *  UK: the place's postcode -> its council (GSS) in the cache (data/postcodes/authorities.json, postcodes.io) -> the area with that GSS.

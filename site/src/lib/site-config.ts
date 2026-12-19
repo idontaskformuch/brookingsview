@@ -293,6 +293,10 @@ export interface SiteConfig {
    *  the same "enabled: false everywhere" convention as siteConfig.
    *  ticketmaster.enabled and every other What's On phase before this. */
   hasWhatsOn?: boolean;
+  /** /events/ lists the next DAY_WINDOW days in full and links one page per ISO week (/events/week/<iso-week>/, noindex) for the later
+   *  days, instead of printing them under "Further out" (owner 19 Dec 2026: Chicago's /events/ was 1.2 MB with 30 days of City Data
+   *  Portal rows; target under ~300 KB). Off: the page is unchanged. lib/events-page.ts. */
+  eventsWeekPages?: boolean;
   /** Whether this town has at least one ENABLED events source in
    *  configs/<town_id>.json's data_sources.events (see scrapers/
    *  event_sources.py's registry) -- gates CityStatus's `events_today`
@@ -1066,6 +1070,8 @@ const CITIES: Record<string, SiteConfig> = {
     // fetch nothing (tm-fetch --skip-if-disabled) and the build read no tm_events. A "db" build with no stored run fails on purpose
     // (TicketmasterStoreMissing): chicago-scrape runs BEFORE the first chicago-deploy after enabling.
     ticketmaster: { enabled: true, latitude: 41.8372, longitude: -87.686, radiusMiles: 20, source: 'db', groupRepeats: true },
+    // 30 days of Park District + CPL rows (lib/portal-events.ts) made /events/ 1.2 MB: later days go to week pages (owner 19 Dec).
+    eventsWeekPages: true,
     statusModules: [],
     // CPL branches (owner 19 Dec): verification_method 'cpl_portal', verified_date re-set by every daily read, so 45 days never hides one.
     hasPlaces: true,

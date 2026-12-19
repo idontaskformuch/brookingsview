@@ -11,7 +11,7 @@ import {
 import { linkTarget, ownPageHref } from './ai-text';
 import { rowFromFeedItem, rowEnvFor } from './event-row';
 import { makeRowFacts } from './event-row-facts';
-import { isFreeEvent, type FeedItem } from './events';
+import { hasOwnEventPage, isFreeEvent, type FeedItem } from './events';
 import EventRow from '../components/ui/EventRow.astro';
 
 const FIX = JSON.parse(readFileSync(fileURLToPath(new URL(
@@ -114,5 +114,18 @@ describe('audience from the record\'s own fields', () => {
     expect(audienceOf({ audiences: ['Adults (Adults: 18 and up)'] })).toBe('Adults');
     expect(audienceOf(rec(338347).raw_data!)).toBe('Ages 1–12'); // "At least 1 but less than 13"
     expect(audienceOf({ age_range: '18 and up' })).toBe('Ages 18+');
+  });
+});
+
+describe('Event JSON-LD on /events/ only for rows with their own page (owner 19 Dec 2026, sixth message)', () => {
+  // Record 339139 "Make a Thank You Card" (Daley, Richard J.-Bridgeport): a portal row links CPL's page, so it gets no markup.
+  const story = build([rec(339139)]).stories[0];
+  const item = (s: typeof story): FeedItem => ({ sourceKind: 'story', occurs_at: s.occurs_at, story: s });
+  it('a City Data Portal row has no own page and no JSON-LD', () => {
+    expect(hasOwnEventPage(item(story))).toBe(false);
+  });
+  it('the same row with its own /s/ page (only generated_by changed) gets JSON-LD; with withheld AI text it links off-site, none', () => {
+    expect(hasOwnEventPage(item({ ...story, generated_by: 'template' }))).toBe(true);
+    expect(hasOwnEventPage(item({ ...story, generated_by: 'ai:claude' }))).toBe(false);
   });
 });

@@ -24,6 +24,9 @@ export function ticketmasterForTown(items: TicketmasterFeedItem[], now: Date): T
 
 export interface TownEventsView {
   view: EventsView;
+  /** the in-town rows after DAY_WINDOW from every source, Ticketmaster included (view.furtherOut keeps Ticketmaster to the window);
+   *  the area hubs read these (lib/areas-data.ts, owner 19 Dec 2026) */
+  furtherOutAll: DayRow[];
   nearbyRows: DayRow[];
   /** miles for a row's item, nearby rows only */
   distanceOf: Map<FeedItem, number | null>;
@@ -85,7 +88,7 @@ export function buildTownEventsView(stories: Story[], arts: SdsuEvent[], facilit
   const nearbyView = buildEventsView(t.nearby, opts);
   const nearbyRows = [...nearbyView.days.flatMap((d) => d.rows), ...nearbyView.furtherOut].filter(inWindow);
   return {
-    view, nearbyRows, alsoListedBy: t.alsoListedBy,
+    view, furtherOutAll: allView.furtherOut, nearbyRows, alsoListedBy: t.alsoListedBy,
     distanceOf: t.distanceOf,
     displayed: [...view.days.flatMap((d) => d.rows.map((r) => r.item)), ...view.furtherOut.map((r) => r.item), ...nearbyRows.map((r) => r.item)],
     today: countEventsToday(countableEntries(t), now, siteConfig.timezone),

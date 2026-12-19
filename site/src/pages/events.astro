@@ -8,10 +8,10 @@ import StoryCard from '../components/StoryCard.astro';
 import RelatedContent from '../components/RelatedContent.astro';
 import ShareButton from '../components/ShareButton.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
-import { getPortalEventStories, getUpcomingStories, getPastStories, getUpcomingArtsEvents, getRegionalSports, getFacilities, calendarDateParts } from '../lib/db';
+import { getPastStories, getRegionalSports, calendarDateParts } from '../lib/db';
 import {
   artsEventAsStory, localDateParts, utcMidnight,
-  TOWN_EVENT_KICKER, itemLink, itemTitle, ownVenueCity,
+  TOWN_EVENT_KICKER, itemLink, hasOwnEventPage,
   type FeedItem, type OwnFeedItem,
 } from '../lib/events';
 import { siteConfig, isQuietSection } from '../lib/site-config';
@@ -27,15 +27,8 @@ import { resolvePageMeta } from '../lib/page-meta';
 import { resolveHubNavItems } from '../lib/clusters';
 import ClusterNav from '../components/ClusterNav.astro';
 import HolidayContextCard from '../components/HolidayContextCard.astro';
-import { buildTownEventsView } from '../lib/events-town-view';
-import { getTicketmasterEventsForTown } from '../lib/ticketmaster';
-import { cleanCity } from '../lib/evening-items';
-import { buildTicketmasterEventJsonLd } from '../lib/ticketmaster-jsonld';
-import { groupRowsByDay } from '../lib/pop-days';
-import { rowEnvFor, rowFromDayRow, labelOfDay, mixedCategories, type DayGroupData, type EventRowData } from '../lib/event-row';
-import { makeRowFacts } from '../lib/event-row-facts';
-import { neighborhoodsFor } from '../lib/neighborhoods';
-import type { DayRow } from '../lib/event-day-view';
+import type { EventRowData } from '../lib/event-row';
+import { loadEventsPageLists, groupsByWeek, weekLabel } from '../lib/events-page';
 import { aboutSourcesFor } from '../lib/about-sources';
 import { buildNow } from '../lib/build-clock.mjs';
 
@@ -52,18 +45,9 @@ const clusterNavItems = resolveHubNavItems('events', siteConfig);
 // gb: no override, so StoryCard shows the story's own category (meta.category) and falls back to "Around Town" itself.
 const townwideKicker = siteConfig.country === 'gb' ? undefined : TOWN_EVENT_KICKER;
 
-const [upcoming, past, artsEvents, facilities] = await Promise.all([
-  getUpcomingStories(['event'], 120),
-  getPastStories(['event'], 12, 14), // "Recently" = the last 14 days; /events/past/ is the archive
-  // Brookings-specifikt (SDSU) -- tom lista för andra orter, samma
-  // ofarliga "town-scoped, naturally empty elsewhere"-mönster som
-  // getNextRegionalGame/getUpcomingSdsuEvents. Musik/Special Events/
-  // Theatre-Dance från SDSU:s kalender taggas "Arts & Culture" här i
-  // stället för att visas på /university, se
-  // scrapers/parsers/sdsu_events_v1.py:s "EDITORIAL-OMORGANISERING".
-  getUpcomingArtsEvents(40),
-  getFacilities(),
-]);
+// The day lists (and the stories, SDSU arts events, Ticketmaster and City Data Portal rows behind them) come from lib/events-page.ts,
+// which /events/week/<w>/ reads too. SDSU "Arts & Culture" (Brookings only, empty elsewhere): scrapers/parsers/sdsu_events_v1.py.
+const past = await getPastStories(['event'], 12, 14); // "Recently" = the last 14 days; /events/past/ is the archive
 
 // FAS 2: en primary-lags (66ers) HEMMAmatch idag hör hemma i "Today"-bucketen
 // -- den fanns tidigare bara på /sports, aldrig cross-linkad härifrån.
@@ -80,10 +64,15 @@ const regionalGames = isSectionBuilt('sports', siteConfig) ? await getRegionalSp
  *  (qa/checks.json events.text-names-utc-day). */
 // Ticketmaster listings join the lists (owner 2026-11-26 (8): Broomfield's page was empty while What's On had 114 shows): same dedup,
 // same in-town / nearby rule, same category; never in the counts (EventsGlance, lib/event-day-view.ts isOwnEvent).
-const ticketmaster = await getTicketmasterEventsForTown(siteConfig, { includeSports: true });
-// City Data Portal listings (Park District, CPL; owner 19 Dec 2026): rows linking the publisher's page, no /s/ page (lib/portal-events.ts).
-const withPortal = [...upcoming, ...(await getPortalEventStories())];
-const { view, nearbyRows, distanceOf, displayed: allDisplayedItems } = buildTownEventsView(withPortal, artsEvents, facilities, buildNow(), ticketmaster);
+const { view, nearbyRows, facilities, displayed, busyGroups, laterAll, showCategory } = await loadEventsPageLists();
+// Week pages (siteConfig.eventsWeekPages, owner 19 Dec 2026): /events/ lists the next DAY_WINDOW days in full and links one page per
+// ISO week for the later days, instead of printing them under "Further out" (Chicago's /events/ was 1.2 MB with 30 days of rows).
+const weekPages = siteConfig.eventsWeekPages === true;
+const laterWeeks = weekPages ? groupsByWeek(laterAll) : [];
+const windowDayKeys = new Set(view.days.map((d) => d.dayKey));
+const allDisplayedItems: FeedItem[] = weekPages
+  ? [...view.days.flatMap((d) => d.rows.map((r) => r.item)), ...nearbyRows.filter((r) => windowDayKeys.has(r.dayKey)).map((r) => r.item)]
+  : displayed;
 
 const today = utcMidnight(localDateParts(buildNow(), siteConfig.timezone));
 const todaysHomeGame = regionalGames.find((g) => {
@@ -110,35 +99,11 @@ const calendarLinks = [siteConfig.eventCalendars?.city, siteConfig.eventCalendar
 
 // Designsystem Fas 4 (owner 2026-11-21): one DayGroup per day with EventRows under it; the date is the heading, never on a row, and no
 // "Today" on each card. The rows are the same DayRows as before (one pipeline with the front page), only printed as EventRows.
-const rowEnv = rowEnvFor(siteConfig, buildNow());
-const rowFacts = makeRowFacts({ cityName: siteConfig.cityName, facilities, areas: neighborhoodsFor(siteConfig.townId) });
-const asGroups = (days: { dayKey: string; rows: DayRow[] }[], placeOf?: (r: DayRow) => string | null): DayGroupData<EventRowData>[] =>
-  days.map((d) => ({ key: d.dayKey, label: labelOfDay(d.dayKey, rowEnv.now, rowEnv.country, rowEnv.tz), rows: d.rows.map((r) => rowFromDayRow(r, rowEnv, rowFacts, placeOf?.(r))) }));
-const nearbyPlace = (r: DayRow) => { const m = distanceOf.get(r.item); return m != null ? `${Math.round(m)} mi away` : null; };
-// Nearby is no longer a section of its own (owner 2026-11-26 (9)): each day lists the town first, then its own Nearby block, last.
-const nearbyCity = (item: FeedItem): string | null => (item.sourceKind === 'ticketmaster'
-  ? cleanCity(item.ticketmasterEvent.venueCity) : ownVenueCity(item, facilities));
-const nearbyByDay = new Map<string, EventRowData[]>();
-for (const r of nearbyRows) {
-  const row = { ...rowFromDayRow(r, rowEnv, rowFacts, nearbyPlace(r)), nearby: { city: nearbyCity(r.item), ticket: r.item.sourceKind === 'ticketmaster' } };
-  nearbyByDay.set(r.dayKey, [...(nearbyByDay.get(r.dayKey) ?? []), row]);
-}
-const withNearby = (groups: DayGroupData<EventRowData>[], keys: Set<string>): DayGroupData<EventRowData>[] => {
-  const byKey = new Map(groups.map((g) => [g.key, g]));
-  for (const k of keys) if (!byKey.has(k) && nearbyByDay.has(k)) byKey.set(k, { key: k, label: labelOfDay(k, rowEnv.now, rowEnv.country, rowEnv.tz), rows: [] });
-  return [...byKey.values()].sort((a, b) => a.key.localeCompare(b.key)).map((g) => ({ ...g, nearby: nearbyByDay.get(g.key) ?? [] }));
-};
-const windowKeys = new Set(view.days.map((d) => d.dayKey));
-const busyGroups = withNearby(asGroups(busyDays), new Set([...nearbyByDay.keys()].filter((k) => windowKeys.has(k))));
-const laterKeys = [...new Set([...view.furtherOut.map((r) => r.dayKey), ...[...nearbyByDay.keys()].filter((k) => !windowKeys.has(k))])].sort();
-const laterAll = withNearby(asGroups(groupRowsByDay(view.furtherOut)), new Set(laterKeys));
 // "Further out": the first FOLD rows (town and nearby) open, the rest behind "N more".
 let seen = 0;
 const laterGroups = laterAll.filter((g) => { const open = seen < FOLD; seen += g.rows.length + (g.nearby?.length ?? 0); return open; });
 const laterMoreGroups = laterAll.slice(laterGroups.length);
 const laterMoreCount = laterMoreGroups.reduce((n, g) => n + g.rows.length + (g.nearby?.length ?? 0), 0);
-// Category on a row only when the page's lists mix them (as on Today).
-const showCategory = mixedCategories([...busyGroups, ...laterAll].flatMap((g) => [...g.rows, ...(g.nearby ?? [])]));
 const moreNearbyHref = siteConfig.hasWhatsOn ? '/whats-on/' : null;
 // The town's top events (siteConfig.topEvents, e.g. Hobo Day) are the day's featured card first (lib/day-digest.ts).
 const topPatterns = (siteConfig.topEvents?.patterns ?? []).map((p) => p.toLowerCase());
@@ -157,16 +122,14 @@ function displayItemUrl(item: FeedItem): string {
   return new URL(itemLink(item) ?? '/events/', Astro.site ?? siteConfig.siteUrl).href;
 }
 
-const itemListJsonLd = allDisplayedItems.length > 0 ? {
+// Event JSON-LD only for rows with their own page here (owner 19 Dec 2026, sixth message, lib/events.ts hasOwnEventPage): a row
+// linking off-site (Ticketmaster, City Data Portal, SDSU arts) is listed but not marked up. What's On keeps its Ticketmaster markup.
+const ownPageItems = allDisplayedItems.filter(hasOwnEventPage) as OwnFeedItem[];
+const itemListJsonLd = ownPageItems.length > 0 ? {
   '@context': 'https://schema.org',
   '@type': 'ItemList',
   name: pageMeta.title,
-  itemListElement: allDisplayedItems.map((item, i) => {
-    // A Ticketmaster listing: its own builder (real venue fields only, lib/ticketmaster-jsonld.ts), as on What's On.
-    if (item.sourceKind === 'ticketmaster') {
-      const tmLd = buildTicketmasterEventJsonLd(item, canonicalUrl);
-      return { '@type': 'ListItem', position: i + 1, url: displayItemUrl(item), name: itemTitle(item), ...(tmLd ? { item: tmLd } : {}) };
-    }
+  itemListElement: ownPageItems.map((item, i) => {
     const asStory = asStoryShape(item);
     const itemUrl = displayItemUrl(item);
     const heroUrl = new URL(asStory.image_path ?? `/og/${asStory.slug}.png`, Astro.site ?? siteConfig.siteUrl).href;
@@ -251,7 +214,17 @@ const webPageJsonLd = dateModified ? {
     </nav>
   )}
 
-  {laterAll.length > 0 && (
+  {weekPages && laterWeeks.length > 0 && (
+    <section class="ev-day" aria-labelledby="h-later">
+      <h2 class="ev-day__h" id="h-later">Further out</h2>
+      <nav class="facet-nav" aria-label="Later weeks">
+        {laterWeeks.map((w) => (
+          <a href={`/events/week/${w.slug}/`}>{weekLabel(w.first, w.last, siteConfig.country)} · {w.rows} {w.rows === 1 ? 'listing' : 'listings'}</a>
+        ))}
+      </nav>
+    </section>
+  )}
+  {!weekPages && laterAll.length > 0 && (
     <section class="ev-day" aria-labelledby="h-later">
       <h2 class="ev-day__h" id="h-later">Further out</h2>
       <EventDays groups={laterGroups} tz={siteConfig.timezone} isTop={isTop} idPrefix="later" level={3} showCategory={showCategory} moreNearbyHref={moreNearbyHref} />

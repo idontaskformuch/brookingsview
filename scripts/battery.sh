@@ -121,7 +121,7 @@ failed=()
 RESULT="$LOG/result.txt"
 STEPS="$LOG/steps.tsv"
 FIXED_STEPS=5    # pytest, cron-dispatcher, vitest, template-comments, check
-TOWN_STEPS=22    # build + 21 kontroller per stad (snapshot räknas för sig)
+TOWN_STEPS=23    # build + 22 kontroller per stad (snapshot räknas för sig)
 set -- $TOWNS; TOTAL_STEPS=$((FIXED_STEPS + TOWN_STEPS * $#)); [ -n "$DIST_SNAPSHOT" ] && TOTAL_STEPS=$((TOTAL_STEPS + $#)); set --
 TOTAL_STEPS="${BATTERY_TOTAL_STEPS:-$TOTAL_STEPS}"  # bara för testerna (BATTERY_BODY)
 HEAD_AT_START="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || echo okänd)"
@@ -230,6 +230,7 @@ for t in $TOWNS; do
   node ../scripts/verify_today_page.mjs dist "$t"; step "today-page $t" $?
   node ../scripts/verify_hours_schema_fresh.mjs dist; step "hours-schema $t" $?
   node ../scripts/verify_this_week_days.mjs dist; step "this-week-days $t" $?
+  node ../scripts/verify_events_weight.mjs dist; step "events-weight $t" $?
   node ../scripts/verify_description_days.mjs dist 2>&1 | tail -12; step "description-days $t" "${PIPESTATUS[0]}"
   node ../scripts/verify_description_venue.mjs dist 2>&1 | tail -12; step "description-venue $t" "${PIPESTATUS[0]}"
   node ../scripts/verify_election_pages.mjs dist; step "election-pages $t" $?
