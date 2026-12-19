@@ -31,6 +31,8 @@ import { llmsAboutLines } from '../lib/llms-about';
 import { computeTownGraph } from '../lib/clusters';
 import { HUB_HREF, HUB_NAV_COPY, SPOKE_NAV_COPY } from '../config/clusters';
 import { getFacilities, isPublicPlace, FACILITY_CATEGORY_LABELS } from '../lib/db';
+import { loadAreas } from '../lib/areas-data';
+import { llmsAreaLines } from '../lib/llms-areas';
 
 function interpolate(text: string): string {
   return text.replaceAll('{Town}', siteConfig.cityName);
@@ -99,6 +101,14 @@ export const GET: APIRoute = async () => {
       lines.push(`- [${copy.label}](${absoluteUrl(copy.href)}): ${copy.description}`);
     }
   }
+
+  const areaData = await loadAreas();
+  lines.push(...llmsAreaLines(
+    siteConfig.areas,
+    (areaData?.hubs ?? []).map((h) => ({ slug: h.area.slug, name: h.area.name, indexable: h.decision.indexable })),
+    siteConfig.cityName,
+    absoluteUrl,
+  ));
 
   lines.push(
     '', '## Optional', '',

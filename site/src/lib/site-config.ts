@@ -1117,6 +1117,7 @@ const CITIES: Record<string, SiteConfig> = {
     // GA4 (owner 19 Dec 2026): property "The Chicago View" (America/Chicago, USD). US = the opt-out gate (lib/ga4.ts), loads on the
     // first page, as the other US sites. Live with the C4 launch deploy.
     ga4MeasurementId: 'G-TKS4R7JNZX',
+    cfWebAnalytics: true, // Web Analytics site thechicagoview.com (automatic setup; owner 19 Dec 2026, launch)
     brandLead: 'The Chicago',
     brandTail: 'View',
     // Chicago publishes no /s/ stories (every source lists or links out), so the news sitemap is always empty: robots.txt does not
