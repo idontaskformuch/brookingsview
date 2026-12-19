@@ -59,6 +59,12 @@ export interface AreasConfig {
   /** US community areas (A9 C3): each area's polygon, `properties.slug` = an AreaRecord slug. A place with coordinates belongs to the
    *  area its point falls in (lib/areas.ts areaOfPlace, the same areaAt as the visitor lookup); outside every polygon = no area. */
   polygons?: AreaFeatureCollection;
+  /** C-10 (Chicago, owner 17 + 19 Dec 2026): one council for every area, so each hub shows the next council and committee meetings
+   *  as a shared city-wide list, NOT as the area's own block (it never counts toward the A5 thin-page rule: the same rows on every hub). */
+  cityWideMeetings?: boolean;
+  /** The city's own garbage/recycling page, a plain link on every hub (never fetched; owner 17 Dec, Chicago C3). `source` names where
+   *  the URL was found (a City-published record), since the page itself is not read. */
+  wasteLink?: { href: string; label: string; note: string; source: string };
 }
 
 export interface SiteConfig {
@@ -214,6 +220,11 @@ export interface SiteConfig {
    *  always indexed; 'inertia' = the page is often empty, an indexed page goes noindex only after >= 72 h and >= 3 empty reads.
    *  heroScope: what the source covers, in the hero's "on <heroScope> in and near <town>" (lib/traffic-hero.ts). */
   trafficSource?: { name: string; url: string; scopeNote: string; heroScope: string; indexing: TrafficIndexingRule };
+  /** Transit service alerts on /traffic/ for a town with no road source (Chicago C3, owner 19 Dec 2026: CTA alerts API,
+   *  scrapers/parsers/cta_alerts_v1.py -> traffic_incidents incident_type 'transit_alert', page pages/[transit].astro). `credit` is the
+   *  operator's own suggested credit wording; `notAffiliated` the sentence that says we are not them (CTA licence: never imply
+   *  affiliation). sourceKey: the data_sources key whose scrape_runs give the read time. */
+  transitAlerts?: { operator: string; url: string; credit: string; notAffiliated: string; sourceKey: string };
   /** Traffic Phase 5 (2026-10-09): named highways that count as an
    *  "approach corridor" into this town, e.g. I-215 and SR-60 for Moreno
    *  Valley -- confirmed against real stored incidents, not every highway
@@ -1043,19 +1054,37 @@ const CITIES: Record<string, SiteConfig> = {
     inTown: { postalTowns: ['Chicago'], boundaryDecides: true },
     // C-1..C-11 (owner 17 Dec): one authority, the 77 community areas, label "Neighborhoods", ZIP pick-list lookup. Hubs stay noindex
     // until C4's indexBatch (C-9); `indexable` is switched there, not here.
-    areas: { label: 'Neighborhoods', lookup: 'us-chicago', indexable: false, list: chicagoAreaRecords(), polygons: chicagoAreaPolygons() },
+    areas: {
+      label: 'Neighborhoods', lookup: 'us-chicago', indexable: false, list: chicagoAreaRecords(), polygons: chicagoAreaPolygons(),
+      cityWideMeetings: true,
+      // Owner 17 Dec (C3 TODO): link only. www.chicago.gov answers 403 to our fetcher (C0), so the URL is the one the City itself
+      // publishes for the Department of Streets and Sanitation in its Data Portal metadata, never a guessed path.
+      wasteLink: {
+        href: 'http://www.cityofchicago.org/content/city/en/depts/streets.html',
+        label: 'Garbage and recycling on the City of Chicago website',
+        note: "Collection is run by the City's Department of Streets and Sanitation.",
+        source: 'Data Portal dataset rccf-5427 (311 Service Requests - Sanitation Code Complaints), City of Chicago, metadata 2025-01-28',
+      },
+    },
     nav: {
       tabs: ['today', 'events', 'thisweek'],
       groups: {
         Now: ['today', 'thisweek', 'events'],
         // holidays: once Chicago has holiday pages (config/holiday-pages, C3/C4).
-        City: ['cityhall', 'facilities'],
+        City: ['cityhall', 'traffic', 'facilities'],
       },
     },
+    navLabels: { traffic: 'Transit alerts' },
     // No source behind these yet (C3); the content track is never built here. 'areas': the /area/ index is C4 (plan Part 4), so
     // until then the 77 hubs are reachable by URL only (noindex) and the nav has no Neighborhoods entry. 'facilities' is on since the
     // CPL branches (owner's yes 19 Dec, scrapers/chicago_library_branches.py, re-read daily by chicago-scrape.yml).
-    disabledSections: ['areas', 'traffic', 'weather', 'advertising', 'reviews', 'recipes', 'editorials', 'columns'],
+    disabledSections: ['areas', 'weather', 'advertising', 'reviews', 'recipes', 'editorials', 'columns'],
+    // /traffic/ = CTA bus and train alerts (owner 19 Dec); no road-incident source for Chicago.
+    transitAlerts: {
+      operator: 'CTA', url: 'https://www.transitchicago.com/alerts/', credit: 'Data provided by CTA.',
+      notAffiliated: 'The Chicago View is not affiliated with, endorsed by or sponsored by the Chicago Transit Authority.',
+      sourceKey: 'transit_alerts',
+    },
     contentTrackRetired: true,
     help: { enabled: false, foodTerm: 'Food pantries', postcodeSearch: false },
     renderWindow: NO_RENDER_WINDOW,

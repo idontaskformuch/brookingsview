@@ -1,0 +1,110 @@
+---
+/** /traffic/ for a town with transit alerts and no road source (Chicago C3, owner 19 Dec 2026). Rules and words: lib/transit-alerts.ts;
+ *  rows: scrapers/parsers/cta_alerts_v1.py via db.getTransitAlertsListedAt (latest finished read only). pages/[traffic].astro builds
+ *  /traffic/ only where a road source exists, so the two never build the same path.
+ *  Resident question: "Is my bus or train affected, since when and until when, and where do I check the details?"
+ *  Licence (CTA): credit line, a sentence saying we are not affiliated, no CTA logo or brand colours, an old read lists nothing. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AboutThisPage from '../components/ui/AboutThisPage.astro';
+import InsightLine from '../components/ui/InsightLine.astro';
+import ShareButton from '../components/ShareButton.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ClusterNav from '../components/ClusterNav.astro';
+import { siteConfig } from '../lib/site-config';
+import { isSectionBuilt } from '../lib/sections';
+import { getLatestOkRead, getTransitAlertsListedAt, formatTimeWithZone } from '../lib/db';
+import { transitHeadline, transitReadState, transitSections } from '../lib/transit-alerts';
+import { buildBreadcrumbJsonLd, type BreadcrumbEntry } from '../lib/article-jsonld';
+import { resolveHubNavItems } from '../lib/clusters';
+import { buildNowMs } from '../lib/build-clock.mjs';
+
+export function getStaticPaths() {
+  return isSectionBuilt('traffic', siteConfig) && siteConfig.transitAlerts && !siteConfig.trafficSource ? [{ params: { transit: 'traffic' } }] : [];
+}
+
+const t = siteConfig.transitAlerts!;
+const nowMs = buildNowMs();
+const read = transitReadState(await getLatestOkRead(t.sourceKey), nowMs);
+const rows = read.kind === 'fresh' ? await getTransitAlertsListedAt(read.start) : [];
+const sections = transitSections(rows, nowMs, siteConfig.timezone);
+const headline = transitHeadline(sections);
+const title = `${siteConfig.cityName} bus and train alerts`;
+const description = `Reroutes, stop changes, elevator outages and planned work on ${siteConfig.cityName}'s buses and trains, with dates and a link to each alert. ${t.credit}`;
+const clusterNavItems = resolveHubNavItems('traffic', siteConfig);
+const canonicalUrl = new URL('/traffic/', Astro.site ?? siteConfig.siteUrl).href;
+const trail: BreadcrumbEntry[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Transit alerts', href: canonicalUrl },
+];
+---
+<BaseLayout title={title} wide ogSlug="section-traffic" noindex={read.kind !== 'fresh' || sections.length === 0} description={description}>
+  <Breadcrumbs trail={trail} />
+  <header class="lede">
+    <h1>Bus and train alerts</h1>
+    <ShareButton title={title} />
+  </header>
+
+  {read.kind === 'fresh' && (
+    <section class="answer" data-transit-headline>
+      <InsightLine>{headline ?? 'No alerts in effect right now.'} Listed as of {formatTimeWithZone(read.finish)}.</InsightLine>
+    </section>
+  )}
+  {read.kind !== 'fresh' && (
+    <section class="answer" data-transit-stale>
+      <InsightLine>{read.kind === 'stale' ? `Our list was last read ${formatTimeWithZone(read.finish)}, too long ago to show. ` : ''}For current
+        alerts, see <a href={t.url} rel="noopener">{t.operator}'s own alerts page</a>.</InsightLine>
+    </section>
+  )}
+
+  {sections.map((s) => (
+    <section class="tr-section" aria-labelledby={`tr-${s.key}`} data-transit-section={s.key}>
+      <h2 id={`tr-${s.key}`}>{s.label}</h2>
+      {([['train', 'Trains', s.train], ['bus', 'Buses', s.bus]] as const).map(([mode, label, list]) => list.length > 0 && (
+        <Fragment>
+          <h3 class="tr-mode">{label} <span class="tr-count">{list.length}</span></h3>
+          <ul class="tr-list">
+            {list.map((a) => (
+              <li class="tr-alert" data-transit-mode={mode}>
+                <p class="tr-head">
+                  {a.major && <span class="tr-major">Major</span>}
+                  <span class="tr-title">{a.headline}</span>{a.impact && a.impact !== a.headline && <span class="tr-impact"> · {a.impact}</span>}
+                </p>
+                {a.services.length > 0 && <p class="tr-services">{a.services.join(' · ')}</p>}
+                {a.summary && <p class="tr-summary">{a.summary}</p>}
+                <p class="tr-when">{a.when}{a.url && <Fragment> · <a href={a.url} rel="noopener">Details from {t.operator}</a></Fragment>}</p>
+              </li>
+            ))}
+          </ul>
+        </Fragment>
+      ))}
+    </section>
+  ))}
+
+  {read.kind === 'fresh' && (
+    <p class="source">Later planned work and the full text of each alert: <a href={t.url} rel="noopener">{t.operator} alerts</a>. {t.credit} {t.notAffiliated}</p>
+  )}
+
+  <ClusterNav clusterLabel="Getting around" items={clusterNavItems} />
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(buildBreadcrumbJsonLd(trail, canonicalUrl))} />
+  <AboutThisPage slot="about">
+    <p>Service alerts for buses and trains in {siteConfig.cityName}, read from the transit agency's public alerts feed once a day and listed as
+    the latest read gave them. We show each alert's short summary and dates and link the agency's own page for the details. {t.credit} {t.notAffiliated}</p>
+  </AboutThisPage>
+</BaseLayout>
+
+<style>
+.tr-section { margin: 1.75rem 0 2rem; }
+.tr-mode { margin: var(--ui-4) 0 var(--ui-2); font-family: var(--font-ui); font-size: max(13px, 0.875rem); font-weight: 600; color: var(--ink-soft); }
+.tr-count { font-weight: 400; }
+.tr-list { list-style: none; margin: 0; padding: 0; }
+.tr-alert { padding: 0.7rem 0; border-bottom: 1px solid var(--rule); max-width: 44rem; }
+.tr-head { margin: 0; }
+.tr-title { font-weight: 600; }
+.tr-impact, .tr-services, .tr-when { color: var(--ink-soft); font-family: var(--font-ui); font-size: max(13px, 0.875rem); }
+.tr-services { margin: 0.2rem 0 0; font-weight: 600; }
+.tr-summary { margin: 0.3rem 0 0; }
+.tr-when { margin: 0.3rem 0 0; }
+.tr-major { margin-right: 0.4rem; padding: 0.05rem 0.4rem; border-radius: 4px; background: var(--accent); color: var(--paper);
+  font-family: var(--font-ui); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+.source { margin-top: 1.5rem; color: var(--ink-soft); font-size: 0.9375rem; }
+</style>

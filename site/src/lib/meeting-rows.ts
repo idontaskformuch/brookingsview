@@ -49,6 +49,7 @@ export function upcomingRow(m: MeetingView, locale: 'us' | 'gb', portal: { href:
   if (m.agendaUrl) chips.push({ label: isPdf(m.agendaUrl) ? 'Agenda (PDF)' : 'Agenda', href: m.agendaUrl, external: true });
   else if (portal && !m.closed && m.items.length > 0) chips.push({ label: portal.label, href: portal.href, external: true });
   if (m.minutesUrl) chips.push({ label: 'Minutes', href: m.minutesUrl, external: true });
+  if (m.meetingPage) chips.push({ label: m.meetingPage.label, href: m.meetingPage.href, external: true });
   if (m.storySlug) chips.push({ label: 'Summary', href: summaryHref(m.storySlug), external: false });
   return {
     id: `meeting-${m.id}`, href: null, organ: m.bodyLabel, pills, ...dayParts(m.ymd, locale), time: m.time, location: m.location,

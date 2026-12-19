@@ -32,7 +32,7 @@
     "prefer_digests_over_single_item_pages": true
   },
   "data_sources": {
-    "city_meetings": { "type": "chicago_elms", "enabled": false, "_notes": "C0: City Clerk eLMS API api.chicityclerkelms.chicago.gov/meeting, allowed (no robots.txt, 200 JSON). C3." },
+    "city_meetings": { "type": "chicago_elms", "enabled": true, "meetings_have_time": true, "_notes": "C3 (owner 19 Dec): City Council + committees from the City Clerk's eLMS API (scrapers/parsers/chicago_elms_v1.py), 14 days back to 90 ahead. LINK-ONLY: when, body, place, status and the clerk's own meeting page; agendas, attachments and video links are never stored or shown. City-wide (C-10): meetings.authority_id stays NULL, so no hub counts them as its own block; hubs show them as a shared city-wide list." },
     "events": { "type": "multi", "enabled": true, "_notes": "C3 order (owner 17 Dec): Chicago Park District events first, then CPL events via the Data Portal (vsdy-d8k7). Ticketmaster: tm_events, source db, 41.8372,-87.686, 20 mi.",
       "sources": [
         {
@@ -51,7 +51,7 @@
       ]
     },
     "facilities": { "type": "data_portal", "enabled": false, "_notes": "Not run by scrapers.runner (enabled stays false here). CPL branches x8fc-8rcq (82, lat/lon + usual hours) + 'Library Closures' rows of vsdy-d8k7 as place_hours_exceptions: scrapers/chicago_library_branches.py --apply, its own step in chicago-scrape.yml (daily), first written 19 Dec (owner's yes). Park locations: not yet." },
-    "transit_alerts": { "type": "cta_alerts", "enabled": false, "_notes": "C0: CTA alerts API allowed; terms: may cache, must not imply affiliation." },
+    "transit_alerts": { "type": "cta_alerts", "enabled": true, "_notes": "C3 (owner 19 Dec): CTA service alerts (scrapers/parsers/cta_alerts_v1.py) into traffic_incidents (incident_type transit_alert), shown on /traffic/ (pages/[transit].astro). CTA Developer License: may cache with reasonable efforts to keep current; credit 'Data provided by CTA'; never imply affiliation, no CTA brand assets." },
     "weather": { "type": "api", "enabled": false, "provider": "nws" },
     "weather_alerts": { "type": "nws", "enabled": false }
   },

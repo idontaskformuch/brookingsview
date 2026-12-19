@@ -62,6 +62,26 @@ const MORENO_BODIES: Record<string, BodyInfo> = {
   'Planning Commission': { key: 'planning-commission', label: 'Planning Commission', tone: 'planning' },
 };
 
+/* --------------------------------------------------------------- Chicago */
+
+// The organ strings the City Clerk's eLMS API used Sep-Dec 2026 (evidence .claude/evidence/chicago-c0/clerk-elms-meeting.json, 100 rows),
+// verbatim; a new committee falls back to its own name (QA meetings.unknown-organ lists it).
+const chicagoCommittee = (name: string, tone: BodyInfo['tone'] = 'other'): [string, BodyInfo] => [name, { key: slug(name), label: name, tone }];
+const CHICAGO_BODIES: Record<string, BodyInfo> = Object.fromEntries([
+  ['City Council', { key: 'city-council', label: 'City Council', tone: 'council' }],
+  chicagoCommittee('Committee on Zoning, Landmarks and Building Standards', 'planning'),
+  ...[
+    'Committee on Aviation', 'Committee on Budget and Government Operations', 'Committee on Contracting Oversight and Equity',
+    'Committee on Economic, Capital and Technology Development', 'Committee on Education and Child Development',
+    'Committee on Environmental Protection and Energy', 'Committee on Ethics and Government Oversight', 'Committee on Finance',
+    'Committee on Health and Human Relations', 'Committee on Housing and Real Estate', 'Committee on Immigrant and Refugee Rights',
+    'Committee on License and Consumer Protection', 'Committee on Pedestrian and Traffic Safety', 'Committee on Police and Fire',
+    'Committee on Public Safety', 'Committee on Special Events, Cultural Affairs and Recreation', 'Committee on Transportation and Public Way',
+    'Committee on Workforce Development', 'Joint Committee: License and Consumer Protection; Workforce Development',
+    'Joint Committee: Public Safety; Police and Fire',
+  ].map((n) => chicagoCommittee(n)),
+]);
+
 /* ---------------------------------------------------------------- towns */
 
 export const MEETINGS_TOWNS: Record<string, MeetingsTownConfig> = {
@@ -110,10 +130,11 @@ export const MEETINGS_TOWNS: Record<string, MeetingsTownConfig> = {
     extraLinks: [],
   },
   glasgow: GLASGOW_MEETINGS,
-  // Chicago C2 skeleton (2026-12-17): the City Clerk's eLMS meetings (C0: allowed) arrive in C3 with their bodies; no portal link
-  // until C3 reads the clerk's public meetings page (never a guessed URL).
+  // Chicago C3 (owner 19 Dec 2026): City Council + committees from the City Clerk's eLMS API (scrapers/parsers/chicago_elms_v1.py), LINK-ONLY:
+  // each meeting links its own page on the clerk's site; agendas are never stored or shown. Portal = the clerk's public meetings page
+  // (read 19 Dec, evidence .claude/evidence/chicago-c3-meetings/elms-meetings.html).
   chicago_il: {
-    bodies: {},
+    bodies: CHICAGO_BODIES,
     hidden: [],
     groupRules: [],
     collapsedGroups: [],
@@ -122,7 +143,8 @@ export const MEETINGS_TOWNS: Record<string, MeetingsTownConfig> = {
     comment: null,
     place: { locality: 'Chicago', region: 'IL', country: 'US' },
     authority: 'City of Chicago',
-    portal: null,
+    meetingPageLabel: "Meeting page on the City Clerk's site",
+    portal: { href: 'https://chicityclerkelms.chicago.gov/Meetings/', label: "All meetings on the City Clerk's site" },
     extraLinks: [],
   },
 };

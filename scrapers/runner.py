@@ -57,6 +57,8 @@ REGISTRY: dict[str, str] = {
     # stubbar (väntar på Stage 0-verifiering av källstruktur)
     "smartgov":        "scrapers.parsers.smartgov_v1:SmartGovParser",
     "civicengage_agenda_center": "scrapers.parsers.civicengage_pdf_v1:CivicEngageParser",
+    "chicago_elms":    "scrapers.parsers.chicago_elms_v1:ChicagoElmsParser",
+    "cta_alerts":      "scrapers.parsers.cta_alerts_v1:CtaAlertsParser",
     "sd_dot_511":      "scrapers.parsers.sd511:SD511Parser",
     "county_alerts":   "scrapers.parsers.county_alerts:CountyAlertsParser",
     "events":          "scrapers.parsers.events:EventsParser",

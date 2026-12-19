@@ -63,6 +63,9 @@ export interface MeetingsTownConfig {
   place: { locality: string; region: string; country: string };
   /** the public body that holds the meetings (Event JSON-LD organizer) */
   authority: string;
+  /** Link-only meetings source (Chicago City Clerk eLMS, owner 19 Dec 2026): each meeting links its own page on the source's site under
+   *  this label; no agenda is stored or shown. Absent = no per-meeting page link (every other town, HTML unchanged). */
+  meetingPageLabel?: string;
   /** The town's own public page for agendas. Linked when a meeting has no agenda link of its own. */
   portal: { href: string; label: string } | null;
   /** Plain links under "About this page" that only this town has a page for. */
@@ -267,7 +270,7 @@ export function topicsFor(titles: string[]): string[] {
 
 /* ------------------------------------------------------------ the view */
 
-export type MeetingSource = 'legistar' | 'county' | 'agendalink' | 'escribe' | 'coins';
+export type MeetingSource = 'legistar' | 'county' | 'agendalink' | 'escribe' | 'coins' | 'elms';
 
 export interface MeetingView {
   id: number;
@@ -294,6 +297,8 @@ export interface MeetingView {
   minutesUrl: string | null;
   videoUrl: string | null;
   detailUrl: string | null;
+  /** the meeting's own page on a link-only source (cfg.meetingPageLabel), else null */
+  meetingPage: { href: string; label: string } | null;
   storySlug: string | null;
   /** substantive agenda titles, verbatim */
   items: string[];
@@ -348,6 +353,7 @@ export function sourceOf(r: MeetingRow): MeetingSource {
   if ('MeetingName' in raw && 'StartDate' in raw) return 'escribe';
   if ('clientId' in raw && 'scheduleIso' in raw) return 'agendalink';
   if ('body_id' in raw && 'local_date' in raw) return 'coins';
+  if ('meetingId' in raw && 'bodyId' in raw) return 'elms';
   return 'county';
 }
 
@@ -418,7 +424,11 @@ function toView(r: MeetingRow, tz: string, hasTime: boolean, cfg: MeetingsTownCo
     detailUrl = safeUrl(raw.committee_url);
     const p = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(raw.agenda_published ?? ''));
     agendaPublished = p ? `${p[3]}-${p[2]}-${p[1]}` : null;
+  } else if (source === 'elms') {
+    location = cleanLocation(raw.location);
   }
+  const pageHref = source === 'elms' ? safeUrl(raw.meeting_url) : null;
+  const meetingPage = pageHref && cfg.meetingPageLabel ? { href: pageHref, label: cfg.meetingPageLabel } : null;
 
   let items = substantiveItems(rawAgendaTitles(r.raw_data), cfg);
   if (cfg.locale === 'gb') items = items.filter((t) => !ukTitleHeld(t));
@@ -431,7 +441,7 @@ function toView(r: MeetingRow, tz: string, hasTime: boolean, cfg: MeetingsTownCo
     chipLabel: b.group ?? b.label,
     collapsedGroup: b.group && cfg.collapsedGroups.includes(b.group) ? b.group : null,
     ymd: when.ymd, dateLabel: formatYmd(when.ymd, false, cfg.locale), time: when.time, startMs: when.startMs,
-    location, agendaUrl, minutesUrl, videoUrl, detailUrl,
+    location, agendaUrl, minutesUrl, videoUrl, detailUrl, meetingPage,
     storySlug: r.story_slug ?? null,
     items: b.closed || isCancelled(r.raw_data) || isPostponed(r.raw_data) ? [] : items,
     topics: [],

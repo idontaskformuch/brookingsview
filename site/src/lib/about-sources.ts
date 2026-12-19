@@ -53,6 +53,7 @@ export const RUNNER_KEYS = [
   'noaa', 'nws', 'met_office_warnings', 'met_office_datahub', 'legistar', 'escribe', 'agendalink', 'coins', 'jobs',
   'rivco_assessor', 'pro_sports', 'school_alerts', 'sdsu_events', 'traffic', 'cdot', 'vail_news', 'usda',
   'alert_center_restrictions', 'capital_projects', 'smartgov', 'civicengage_agenda_center', 'sd_dot_511', 'county_alerts',
+  'chicago_elms', 'cta_alerts',
   'events',
 ];
 export const STUB_RUNNER_KEYS = ['sd_dot_511', 'smartgov'];
@@ -144,6 +145,11 @@ const CHICAGO_CURATED: CuratedSource[] = [
     url: 'https://www.chicagoparkdistrict.com/' },
   { refs: ['events.chicago_public_library'], name: 'Chicago Public Library events (via the City of Chicago Data Portal)',
     url: 'https://www.chipublib.org/' },
+  { refs: ['city_meetings'], name: "City Council and committee meetings (Office of the City Clerk, eLMS)",
+    url: 'https://chicityclerkelms.chicago.gov/Meetings/' },
+  // CTA Developer License (owner 19 Dec): their suggested credit wording; no logo, no wording that suggests affiliation.
+  { refs: ['transit_alerts'], name: 'Bus and train service alerts: data provided by CTA',
+    url: 'https://www.transitchicago.com/' },
 ];
 
 const CURATED_BY_TOWN: Record<string, { config: any; curated: CuratedSource[] }> = {
@@ -312,6 +318,8 @@ const BLURB_BODIES: Record<string, BlurbBody[]> = {
   chicago_il: [
     { refs: ['events.chicago_park_district'], label: 'the Chicago Park District' },
     { refs: ['events.chicago_public_library'], label: 'the Chicago Public Library' },
+    { refs: ['city_meetings'], label: 'the Office of the City Clerk' },
+    { refs: ['transit_alerts'], label: 'the Chicago Transit Authority' },
   ],
 };
 

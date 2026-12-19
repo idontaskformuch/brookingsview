@@ -33,7 +33,8 @@ export interface AreaHubData {
   decision: HubIndexDecision;
 }
 
-export interface AreasData { areas: AreasConfig; hubs: AreaHubData[] }
+/** cityWideMeetings: the next council/committee meetings every hub shows as one shared list (AreasConfig.cityWideMeetings), [] else. */
+export interface AreasData { areas: AreasConfig; hubs: AreaHubData[]; cityWideMeetings: MeetingRowData[] }
 
 let cached: Promise<AreasData | null> | null = null;
 
@@ -42,6 +43,8 @@ export function loadAreas(): Promise<AreasData | null> {
   cached ??= load();
   return cached;
 }
+
+export const CITY_WIDE_MEETINGS_MAX = 3;
 
 async function load(): Promise<AreasData | null> {
   const areas = siteConfig.areas;
@@ -107,5 +110,11 @@ async function load(): Promise<AreasData | null> {
     console.log(`[area] ${siteConfig.townId} /area/${area.slug}/: ${decision.reason} (meetings ${upcoming.length}+${recent.length}, events ${mine.length}, facilities ${facs.length})`);
     return { area, upcoming, recent, eventDays, facilities: facs, decision };
   });
-  return { areas, hubs };
+  // C-10: the whole council's next meetings, the same on every hub; not part of any hub's blocksWithRows above.
+  const cityWideMeetings = areas.cityWideMeetings && cfg
+    ? buildMeetings(upcomingRows, siteConfig.timezone, siteConfig.meetingsHaveTime, undefined, cfg)
+      .filter((m) => isUpcoming(m, buildNowMs(), todayYmd) && !m.cancelled && !m.postponed && !m.quorumNotice)
+      .slice(0, CITY_WIDE_MEETINGS_MAX).map(asRow)
+    : [];
+  return { areas, hubs, cityWideMeetings };
 }

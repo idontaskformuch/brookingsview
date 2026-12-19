@@ -44,6 +44,10 @@ const lead = hubLead(area, { comingUp: hasMeetings || hasEvents, binFinder: !!bi
 const withLookup = data.areas.lookup === 'uk-postcode';
 const siblings = withLookup ? [] : areasAZ(data.areas).filter((a) => a.slug !== area.slug);
 const shownFacilities = facilities.slice(0, AREA_BLOCK_MAX);
+// C-10 (Chicago): the council's next meetings, one city-wide list shared by every hub (not this area's own block); the City's
+// garbage/recycling page as a plain link (never fetched).
+const cityWide = data.cityWideMeetings;
+const wasteLink = data.areas.wasteLink ?? null;
 
 const canonicalUrl = new URL(`/area/${area.slug}/`, Astro.site ?? siteConfig.siteUrl).href;
 const trail: BreadcrumbEntry[] = [
@@ -69,6 +73,22 @@ const trail: BreadcrumbEntry[] = [
       <h2 id="area-bins" class="area-h2">Your bin day</h2>
       <p class="area-note">Enter your address on {area.council}'s own page to see your collection days.</p>
       <a class="area-bin" href={binFinder.url} rel="noopener">Check your bin day</a>
+    </section>
+  )}
+
+  {wasteLink && (
+    <section class="area-block" aria-labelledby="area-waste">
+      <h2 id="area-waste" class="area-h2">Garbage and recycling</h2>
+      <p class="area-note">{wasteLink.note}</p>
+      <a class="area-bin" href={wasteLink.href} rel="noopener">{wasteLink.label}</a>
+    </section>
+  )}
+
+  {cityWide.length > 0 && (
+    <section class="area-block" data-city-wide-meetings>
+      <SectionRule label="City Council and committees" href="/city-hall/" />
+      <p class="area-note">These meetings are for all of {siteConfig.cityName}, not only {area.name}.</p>
+      <ul class="area-rows">{cityWide.map((r) => <MeetingRow r={r} />)}</ul>
     </section>
   )}
 
@@ -126,7 +146,10 @@ const trail: BreadcrumbEntry[] = [
       (postcode data from postcodes.io: Ordnance Survey, Royal Mail and ONS), or when its address names {siteConfig.cityName} and
       its postcode is not on record.</p>
     )}
-    <p>{linkOnlySources ?? <Fragment>Meetings come from the council's own published agendas{binFinder ? "; the bin-day link goes to the council's own page, which we do not copy" : ''}.</Fragment>}</p>
+    {data.areas.cityWideMeetings ? (
+      <p>City Council and committee meetings come from the City Clerk's published meeting list; each links to the clerk's own page,
+      and we do not copy agendas.{wasteLink && " The garbage and recycling link goes to the City's own page, which we do not copy."}</p>
+    ) : <p>{linkOnlySources ?? <Fragment>Meetings come from the council's own published agendas{binFinder ? "; the bin-day link goes to the council's own page, which we do not copy" : ''}.</Fragment>}</p>}
   </AboutThisPage>
 </BaseLayout>
 

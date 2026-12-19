@@ -59,6 +59,7 @@ const portalLink = !m.agendaUrl && !m.closed && m.items.length > 0 ? portal : nu
     <p class="mtg__links">
       {m.agendaUrl && <a class="mtg__btn" href={m.agendaUrl} rel="noopener">Agenda{isPdf ? ' (PDF)' : ''}</a>}
       {portalLink && <a class="mtg__btn" href={portalLink.href} rel="noopener">{portalLink.label}</a>}
+      {m.meetingPage && <a class="mtg__btn" href={m.meetingPage.href} rel="noopener">{m.meetingPage.label}</a>}
       {m.videoUrl && <a class="mtg__btn" href={m.videoUrl} rel="noopener">Watch live</a>}
       {commentHref && <a class="mtg__btn" href={commentHref}>How to comment</a>}
       {canCalendar(m) && <a class="mtg__btn" href={`/city-hall/calendar/${m.id}.ics`} download>Add to calendar</a>}

@@ -10,7 +10,7 @@ import { isSportsHub } from './sports-hub';
 import { townSportsBlock } from './town-sports-config';
 import { hasTownPage } from './town-pages';
 
-export type SectionGate = Pick<SiteConfig, 'townId' | 'disabledSections' | 'trafficSource' | 'townPages'>;
+export type SectionGate = Pick<SiteConfig, 'townId' | 'disabledSections' | 'trafficSource' | 'townPages'> & Partial<Pick<SiteConfig, 'transitAlerts'>>;
 
 /** Each section's own town gate, before disabledSections. */
 const GATES = {
@@ -18,7 +18,8 @@ const GATES = {
   weather: () => true,
   facilities: () => true,
   // [traffic].astro builds no path without a source (owner 2026-11-07).
-  traffic: (c: SectionGate) => !!c.trafficSource,
+  // Or transit alerts for a town without a road source (Chicago: pages/[transit].astro builds /traffic/ instead).
+  traffic: (c: SectionGate) => !!c.trafficSource || !!c.transitAlerts,
   // Each town's own local-life hub (SiteConfig.townPages, the same gate as its page).
   jackrabbits: (c: SectionGate) => hasTownPage(c, 'jackrabbits'),
   // Moreno Valley's regional page, or a town whose sports config is a hub (lib/sports-hub.ts: enabled, register, teams with a group;

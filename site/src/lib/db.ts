@@ -1805,7 +1805,7 @@ export async function getActiveTrafficIncidents(maxAgeHours = 3): Promise<Traffi
   return (await sql`
     SELECT incident_type, title, description, road, severity, lat, lon, ends_at, last_seen_at
       FROM traffic_incidents
-     WHERE town_id = ${TOWN_ID}
+     WHERE town_id = ${TOWN_ID} AND incident_type <> 'transit_alert' -- road incidents only (transit: getTransitAlertsListedAt)
        AND (ends_at IS NULL OR ends_at >= COALESCE(${pinnedNowIso()}::timestamptz, now()))
        AND last_seen_at >= COALESCE(${pinnedNowIso()}::timestamptz, now()) - (${maxAgeHours} || ' hours')::interval
      ORDER BY
@@ -1824,7 +1824,7 @@ export async function getActiveTrafficIncidents(maxAgeHours = 3): Promise<Traffi
  *  this town has never stored a single incident. */
 export async function getTrafficLastChecked(): Promise<string | null> {
   const rows = await sql`
-    SELECT MAX(last_seen_at) AS last_checked FROM traffic_incidents WHERE town_id = ${TOWN_ID}
+    SELECT MAX(last_seen_at) AS last_checked FROM traffic_incidents WHERE town_id = ${TOWN_ID} AND incident_type <> 'transit_alert'
   `;
   return (rows[0] as { last_checked: string | null })?.last_checked ?? null;
 }
@@ -1845,6 +1845,28 @@ export async function getLastOkRun(sourceKey: string): Promise<string | null> {
   return at ? new Date(at).toISOString() : null;
 }
 
+/** /traffic/ for a transit-alerts town (pages/[transit].astro): the latest finished ok read of `sourceKey`, the same rule as below. */
+export async function getLatestOkRead(sourceKey: string): Promise<TrafficReadRun | null> {
+  const rows = await sql`
+    SELECT status, started_at, finished_at FROM scrape_runs
+     WHERE town_id = ${TOWN_ID} AND source_key = ${sourceKey} AND status = 'ok' AND finished_at IS NOT NULL
+     ORDER BY started_at DESC LIMIT 1
+  `;
+  return (rows[0] as TrafficReadRun | undefined) ?? null;
+}
+
+/** The transit alerts the read that started at `readStart` listed (cta_alerts_v1 stamps last_seen_at per read), not yet ended. */
+export async function getTransitAlertsListedAt(readStart: string): Promise<import('./transit-alerts').TransitAlertRow[]> {
+  return (await sql`
+    SELECT external_incident_id, title, description, road, starts_at, ends_at, last_seen_at, raw_data
+      FROM traffic_incidents
+     WHERE town_id = ${TOWN_ID} AND incident_type = 'transit_alert'
+       AND last_seen_at >= ${readStart}
+       AND (ends_at IS NULL OR ends_at >= COALESCE(${pinnedNowIso()}::timestamptz, now()))
+     ORDER BY starts_at ASC NULLS FIRST, external_incident_id
+  `) as import('./transit-alerts').TransitAlertRow[];
+}
+
 export async function getTrafficLatestRead(): Promise<TrafficReadRun | null> {
   const rows = await sql`
     SELECT status, started_at, finished_at FROM scrape_runs
@@ -1862,7 +1884,7 @@ export async function getTrafficIncidentsListedAt(readStart: string): Promise<Tr
   return (await sql`
     SELECT incident_type, title, description, road, severity, lat, lon, ends_at, last_seen_at
       FROM traffic_incidents
-     WHERE town_id = ${TOWN_ID}
+     WHERE town_id = ${TOWN_ID} AND incident_type <> 'transit_alert' -- road incidents only (transit: getTransitAlertsListedAt)
        AND last_seen_at >= ${readStart}
        AND (ends_at IS NULL OR ends_at >= COALESCE(${pinnedNowIso()}::timestamptz, now()))
      ORDER BY
@@ -1877,7 +1899,7 @@ export async function getTrafficIncidentsStartedSince(days: number): Promise<Tra
   return (await sql`
     SELECT incident_type, title, description, road, severity, lat, lon, starts_at, ends_at, last_seen_at, created_at
       FROM traffic_incidents
-     WHERE town_id = ${TOWN_ID}
+     WHERE town_id = ${TOWN_ID} AND incident_type <> 'transit_alert' -- road incidents only (transit: getTransitAlertsListedAt)
        AND COALESCE(starts_at, created_at) >= COALESCE(${pinnedNowIso()}::timestamptz, now()) - (${days} || ' days')::interval
   `) as TrafficIncident[];
 }
@@ -1893,7 +1915,7 @@ export async function getTrafficIncidentsFirstSeenInMonth(start: Date, end: Date
   return (await sql`
     SELECT incident_type, title, description, road, severity, lat, lon, ends_at, last_seen_at, created_at
       FROM traffic_incidents
-     WHERE town_id = ${TOWN_ID}
+     WHERE town_id = ${TOWN_ID} AND incident_type <> 'transit_alert' -- road incidents only (transit: getTransitAlertsListedAt)
        AND created_at >= ${start.toISOString()} AND created_at < ${end.toISOString()}
   `) as TrafficIncident[];
 }
@@ -1904,7 +1926,7 @@ export async function getTrafficIncidentsFirstSeenInMonth(start: Date, end: Date
  *  (this is the very month the scraper started) or NONE (before that). */
 export async function getTrafficIncidentsFirstEverSeen(): Promise<string | null> {
   const rows = await sql`
-    SELECT MIN(created_at) AS first_seen FROM traffic_incidents WHERE town_id = ${TOWN_ID}
+    SELECT MIN(created_at) AS first_seen FROM traffic_incidents WHERE town_id = ${TOWN_ID} AND incident_type <> 'transit_alert'
   `;
   return (rows[0] as { first_seen: string | null })?.first_seen ?? null;
 }

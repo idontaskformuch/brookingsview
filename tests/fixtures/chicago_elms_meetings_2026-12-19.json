@@ -1,0 +1,54 @@
+[
+ {
+  "meetingId": "93D04C47-98C8-F111-AAAE-001DD803847B",
+  "status": "Cancelled",
+  "bodyId": "BAA9B630-573B-EC11-B6E5-001DD804D4DD",
+  "body": "City Council",
+  "comment": "",
+  "bodyAbbreviation": "City Council",
+  "location": "City Council Chamber, 2nd Floor, City Hall, 121 North LaSalle Street - Chicago, IL 60602",
+  "videoLink": "",
+  "transcriptLink": "",
+  "date": "2026-12-09T16:00:00+00:00",
+  "lastPublicationDate": "2026-12-08T21:25:02+00:00",
+  "files": [
+   {
+    "path": "https://occprodstoragev1.blob.core.usgovcloudapi.net/meetingattachmentspublic/b91b6df2-4cf3-f111-84eb-001dd80aa3cc.pdf",
+    "fileName": "M26-0001626-Notice-10/15/2026 8:00 AM",
+    "attachmentType": "Notice",
+    "sort": 101
+   },
+   {
+    "path": "https://occprodstoragev1.blob.core.usgovcloudapi.net/meetingattachmentspublic/b2b5ee50-4df3-f111-84eb-001dd80efcf5.pdf",
+    "fileName": "M26-0001626-Notice-Cancelled-12/8/2026 3:20 PM",
+    "attachmentType": "Notice",
+    "sort": 102
+   }
+  ],
+  "agenda": null,
+  "attendance": null
+ },
+ {
+  "meetingId": "9C1F24CE-7DF9-F111-A2CE-001DD800DBB0",
+  "status": "Scheduled & Published",
+  "bodyId": "BAA9B630-573B-EC11-B6E5-001DD804D4DD",
+  "body": "City Council",
+  "comment": "",
+  "bodyAbbreviation": "City Council",
+  "location": "City Council Chamber, 2nd Floor, City Hall, 121 North LaSalle Street - Chicago, IL 60602",
+  "videoLink": "",
+  "transcriptLink": "",
+  "date": "2026-12-29T16:00:00+00:00",
+  "lastPublicationDate": "2026-12-16T18:45:00+00:00",
+  "files": [
+   {
+    "path": "https://occprodstoragev1.blob.core.usgovcloudapi.net/meetingattachmentspublic/a061e507-80f9-f111-a2d0-001dd803894a.pdf",
+    "fileName": "M26-0001689-Notice-12/16/2026 12:23 PM",
+    "attachmentType": "Notice",
+    "sort": 100
+   }
+  ],
+  "agenda": null,
+  "attendance": null
+ }
+]

@@ -24,7 +24,8 @@ import { siteConfig, isQuietSection } from '../lib/site-config';
 import { isSectionBuilt } from '../lib/sections';
 
 export function getStaticPaths() {
-  return isSectionBuilt('traffic', siteConfig) ? [{ params: { traffic: 'traffic' } }] : [];
+  // A town with transit alerts and no road source gets /traffic/ from pages/[transit].astro instead.
+  return isSectionBuilt('traffic', siteConfig) && siteConfig.trafficSource ? [{ params: { traffic: 'traffic' } }] : [];
 }
 import { metaDescription } from '../lib/meta-description';
 import { placeAbbr } from '../lib/country-profile';
