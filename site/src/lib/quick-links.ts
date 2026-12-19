@@ -45,6 +45,7 @@ const THINGS_TO_DO: QuickLinkCandidate = { label: 'Things to do', route: '/event
 
 const CANDIDATES: Record<Town, QuickLinkCandidate[]> = {
   glasgow: [],
+  chicago_il: [], // same as before Chicago joined the Town type (the `?? []` fallback)
   brookings_sd: [
     THINGS_TO_DO,
     { label: 'Free', route: '/events/free/', check: 'hasFree' },
