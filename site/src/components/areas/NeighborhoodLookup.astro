@@ -12,6 +12,8 @@ const { areas, current } = Astro.props;
 const az = areasAZ(areas);
 const list = current ? [...az.filter((a) => a.slug === current), ...az.filter((a) => a.slug !== current)] : az;
 const withForm = areas.lookup === 'us-chicago';
+// C-3: what residents call parts of the area ("Wicker Park" under West Town), only where the config has them (cited, alias file).
+const aka = (slug: string) => (areas.aliases?.[slug] ?? []).map((a) => a.name);
 ---
 <div class="nl" data-neighborhood-lookup data-current={current}>
   {withForm && (
@@ -27,6 +29,7 @@ const withForm = areas.lookup === 'us-chicago';
     {list.map((a) => (
       <li class="nl-row" data-nl-row data-slug={a.slug} data-name={a.name}>
         {a.slug === current ? <span class="nl-name">{a.name}</span> : <a class="nl-name" href={`/area/${a.slug}/`}>{a.name}</a>}
+        {aka(a.slug).length > 0 && <span class="nl-aka">{aka(a.slug).join(', ')}</span>}
       </li>
     ))}
   </ul>
@@ -58,4 +61,5 @@ const withForm = areas.lookup === 'us-chicago';
 .nl-row { break-inside: avoid; padding: 0.55rem 0; border-bottom: 1px solid var(--rule); }
 .nl-row.is-match { background: var(--navy-tint, transparent); }
 .nl-name { font-weight: 600; }
+.nl-aka { display: block; color: var(--ink-soft); font-family: var(--font-ui); font-size: max(13px, 0.875rem); }
 </style>

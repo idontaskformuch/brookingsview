@@ -1171,6 +1171,11 @@
       "severity": "soft",
       "born_from": "Owner 19 Dec 2026 (fifth message): area hubs took events only from the /events/ 7-day window, so Chicago areas with listings later in the month (Bridgeport, North Center) showed none. A hub now lists the next 7 listings within 30 days from any source (Ticketmaster after the window included). Build: lib/areas.ts areaEventCandidates + lib/events-town-view.ts furtherOutAll. Fixture: site/src/lib/events-page.test.ts on real record 339139 (Make a Thank You Card, Daley Richard J.-Bridgeport, Sat 26 Dec = day 7, outside the old window).",
       "what": "an area hub's events block leaves out a listing within 30 days that falls after the /events/ days, or takes one beyond 30 days"
+    },
+    "build.disabled-pages-mirror": {
+      "severity": "hard",
+      "born_from": "Chicago C4 checklist, 19 Dec 2026 (.claude/specs/chicago-a9-plan.md 'C4 launch checklist' item 5): astro.config.mjs DISABLED_PAGES.chicago_il still listed /facilities/ and /traffic/ after both sections were switched on (CPL branches, CTA alerts); src/lib/disabled-sections-sitemap.test.ts compared Glasgow's entry only, so at launch both section pages would have been indexable but left out of the sitemap. Check + fixture: the same test, now one case per town in ALL_CONFIGS (the chicago_il case fails on the pre-fix mirror).",
+      "what": "a town's DISABLED_PAGES entry in astro.config.mjs differs from the pages of its SiteConfig.disabledSections"
     }
   }
 }

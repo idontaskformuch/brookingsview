@@ -407,10 +407,14 @@ async function buildLastmodMap(townId, databaseUrl) {
   const QUIET_PAGES = { brookings_sd: ['/traffic/'], broomfield_co: ['/events/'] };
   for (const p of QUIET_PAGES[townId] ?? []) noindexThinPageUrls.add(p);
   // Sections a town has switched off (SiteConfig.disabledSections) still build a stub page that redirects home and carries noindex;
-  // keep those out of the sitemap. Mirrors site-config.ts by hand; src/lib/disabled-sections-sitemap.test.ts fails if the two disagree.
+  // keep those out of the sitemap. Mirrors site-config.ts by hand for EVERY town; src/lib/disabled-sections-sitemap.test.ts fails if
+  // any town's entry disagrees (19 Dec 2026: chicago_il still listed /facilities/ and /traffic/ after both were switched on).
   const DISABLED_PAGES = {
+    brookings_sd: ['/reviews/', '/recipes/', '/editorials/', '/columns/'],
+    moreno_valley_ca: ['/reviews/', '/recipes/', '/editorials/', '/columns/'],
+    broomfield_co: ['/reviews/', '/recipes/', '/editorials/', '/columns/'],
     glasgow: ['/traffic/', '/advertising/', '/reviews/', '/recipes/', '/editorials/', '/columns/'],
-    chicago_il: ['/facilities/', '/traffic/', '/weather/', '/advertising/', '/reviews/', '/recipes/', '/editorials/', '/columns/'],
+    chicago_il: ['/weather/', '/advertising/', '/reviews/', '/recipes/', '/editorials/', '/columns/'],
   };
   for (const p of DISABLED_PAGES[townId] ?? []) noindexThinPageUrls.add(p);
   // /safety/ exists only where siteConfig.safetyNotices is set (mirror, checked by src/lib/safety-view.test.ts); elsewhere it is a redirect stub and stays out of the sitemap.

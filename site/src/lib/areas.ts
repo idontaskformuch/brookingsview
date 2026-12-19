@@ -206,5 +206,13 @@ export function hubTitle(area: AreaRecord, has: { meetings: boolean; binFinder: 
 }
 
 /** Areas A-Z for the index and the sibling strip. */
+/** The Chicago /area/ index's lead (pages/[area].astro): the count is the configured list's, never typed. "Find your neighborhood by ZIP code or location, or
+ *  pick it from Chicago's 77 community areas." */
+export function areaIndexLead(areas: AreasConfig, cityName: string): string {
+  const unit = areas.lookup === 'us-chicago' ? 'community areas' : areas.label.toLowerCase();
+  const how = areas.lookup === 'us-chicago' ? 'by ZIP code or location, or pick it' : areas.lookup === 'uk-postcode' ? 'by postcode, or pick it' : 'and pick it';
+  return `Find your ${areas.label === 'Neighborhoods' ? 'neighborhood' : 'area'} ${how} from ${cityName}'s ${areas.list.length} ${unit}.`;
+}
+
 export const areasAZ = (areas: AreasConfig): AreaRecord[] => [...areas.list].sort((a, b) => a.name.localeCompare(b.name, 'en'));
 

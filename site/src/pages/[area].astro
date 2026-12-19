@@ -5,14 +5,19 @@
  *  real 404 (as /traffic/ does), not a redirect that reads as a soft 404. A root [area] route because only a dynamic route can be left
  *  unbuilt; /area/<slug>/ stays in pages/area/[slug].astro. Never in the sitemap unless indexable, which it is only when at least
  *  one hub is (lib/areas.ts indexPageIndexable). No nav entry below 2 areas (lib/nav-sections.ts areasInNav).
- *  The list + postcode lookup: components/areas/CouncilLookup.astro (A7b). */
+ *  The list + postcode lookup: components/areas/CouncilLookup.astro (A7b).
+ *  Chicago (areas.lookup 'us-chicago', C4, owner 19 Dec 2026): "Which neighborhood am I in, and where is its page?" -> the lead (the
+ *  count from the config, lib/areas.ts areaIndexLead), the ZIP / location lookup and the A-Z list of the 77 community areas with what
+ *  residents call parts of them (C-3 aliases, cited), components/areas/NeighborhoodLookup.astro. No bin-day or council wording: one
+ *  city, and the City's collection page is a plain link on each hub. The UK branch below is unchanged. */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import AboutThisPage from '../components/ui/AboutThisPage.astro';
 import CouncilLookup from '../components/areas/CouncilLookup.astro';
+import NeighborhoodLookup from '../components/areas/NeighborhoodLookup.astro';
 import { siteConfig } from '../lib/site-config';
 import { loadAreas } from '../lib/areas-data';
-import { areasAZ, indexPageIndexable } from '../lib/areas';
+import { areaIndexLead, areasAZ, indexPageIndexable } from '../lib/areas';
 import { buildBreadcrumbJsonLd, type BreadcrumbEntry } from '../lib/article-jsonld';
 
 export async function getStaticPaths() {
@@ -26,7 +31,28 @@ const indexable = indexPageIndexable(data.hubs.map((h) => h.decision));
 const canonicalUrl = new URL('/area/', Astro.site ?? siteConfig.siteUrl).href;
 const trail: BreadcrumbEntry[] = [{ label: 'Home', href: '/' }, { label, href: canonicalUrl }];
 const h1 = list.length === 1 ? `Your council in ${siteConfig.cityName}` : `${label} in ${siteConfig.cityName}`;
+const us = data.areas.lookup === 'us-chicago';
+const usLead = us ? areaIndexLead(data.areas, siteConfig.cityName) : null;
+const hasAliases = Object.keys(data.areas.aliases ?? {}).length > 0;
 ---
+{us ? (
+<BaseLayout title={h1} description={usLead!} noindex={!indexable}>
+  <Breadcrumbs trail={trail} />
+  <header class="lede"><h1>{h1}</h1><p>{usLead}</p></header>
+  <NeighborhoodLookup areas={data.areas} />
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(buildBreadcrumbJsonLd(trail, canonicalUrl))} />
+  <AboutThisPage slot="about">
+    <p>The {list.length} community areas are the City of Chicago's official areas (Boundaries - Community Areas on the City of Chicago
+    Data Portal). Each area's page lists what is coming up there and the places in it.</p>
+    <p>The ZIP code answer comes from a table built into this page; a ZIP that spans several areas gives a short list to pick from.
+    "Use my location" tests your position against the area boundaries in your browser. Neither is sent to us or stored.</p>
+    {hasAliases && (
+      <p>The names under an area come from the City of Chicago Data Portal's Boundaries - Neighborhoods (Office of Tourism); the city
+      notes those boundaries are approximate and the names are not official.</p>
+    )}
+  </AboutThisPage>
+</BaseLayout>
+) : (
 <BaseLayout title={h1} description={`${list.map((a) => a.name).join(', ')}: who runs each area, council meetings and where to check your bin day.`} noindex={!indexable}>
   <Breadcrumbs trail={trail} />
   <header class="lede"><h1>{h1}</h1></header>
@@ -36,3 +62,4 @@ const h1 = list.length === 1 ? `Your council in ${siteConfig.cityName}` : `${lab
     <p>Each area is run by its own council. The bin-day links go to each council's own page, which we do not copy.</p>
   </AboutThisPage>
 </BaseLayout>
+)}

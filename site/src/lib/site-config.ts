@@ -24,7 +24,7 @@ import type { RestrictionSource } from './restrictions';
 import type { TownPageId } from './town-pages';
 import type { ImageCategory } from './images';
 import { GLASGOW_CITY_BINS, type BinFinder } from '../config/council-bins';
-import { chicagoAreaRecords, chicagoAreaPolygons } from './chicago-areas';
+import { chicagoAreaRecords, chicagoAreaPolygons, chicagoAliases, type AreaAlias } from './chicago-areas';
 import type { AreaFeatureCollection } from './client/area-lookup-us';
 
 /** One area of a multi-area site (A7): a council (UK) or a community area (Chicago). */
@@ -53,6 +53,9 @@ export interface AreasConfig {
   label: 'Areas' | 'Council' | 'Councils' | 'Neighborhoods' | 'Boroughs';
   /** the visitor lookup on the hubs (A7b UK, A7c Chicago); null = none */
   lookup: 'uk-postcode' | 'us-chicago' | null;
+  /** C-3 (Chicago): what residents call parts of an area, per area slug, each with its cited source (data/area-aliases/<town>.json).
+   *  The /area/ index shows them under the area's name (pages/[area].astro). Unset = none. */
+  aliases?: Readonly<Record<string, readonly AreaAlias[]>>;
   /** false = every hub is noindex for good (a single-area site: the hub repeats the front page and /city-hall/; decision 1). */
   indexable: boolean;
   list: AreaRecord[];
@@ -88,6 +91,9 @@ export interface SiteConfig {
   /** Site-wide noindex until the town has real data (Glasgow Phase 2): every page carries
    *  noindex, robots.txt advertises no sitemap, and the sitemap is empty. */
   noindexSite?: boolean;
+  /** false = robots.txt does not advertise /news-sitemap.xml (the file is still built). For a town that publishes no /s/ stories, so
+   *  the news sitemap is always empty (Chicago, owner 19 Dec 2026). Unset = advertised. */
+  advertiseNewsSitemap?: boolean;
   /** The AI content track (recipes, reviews, editorials, columns, essays) is retired for this town (owner 2026-11-04, Broomfield): its stories are
    *  not built (no /s/ page, 404), not listed on the front page, and the pages that described the track as live drop that text. Rows stay in the database. */
   contentTrackRetired?: boolean;
@@ -1056,6 +1062,7 @@ const CITIES: Record<string, SiteConfig> = {
     // until C4's indexBatch (C-9); `indexable` is switched there, not here.
     areas: {
       label: 'Neighborhoods', lookup: 'us-chicago', indexable: false, list: chicagoAreaRecords(), polygons: chicagoAreaPolygons(),
+      aliases: chicagoAliases,
       cityWideMeetings: true,
       // Owner 17 Dec (C3 TODO): link only, never fetched (www.chicago.gov answers 403 to our fetcher, C0). URL given by the owner 19 Dec
       // (eighth message), the https chicago.gov form of the Streets and Sanitation page the Data Portal metadata (rccf-5427) names.
@@ -1071,14 +1078,14 @@ const CITIES: Record<string, SiteConfig> = {
       groups: {
         Now: ['today', 'thisweek', 'events'],
         // holidays: once Chicago has holiday pages (config/holiday-pages, C3/C4).
-        City: ['cityhall', 'traffic', 'facilities'],
+        City: ['areas', 'cityhall', 'traffic', 'facilities'],
       },
     },
     navLabels: { traffic: 'Transit alerts' },
-    // No source behind these yet (C3); the content track is never built here. 'areas': the /area/ index is C4 (plan Part 4), so
-    // until then the 77 hubs are reachable by URL only (noindex) and the nav has no Neighborhoods entry. 'facilities' is on since the
-    // CPL branches (owner's yes 19 Dec, scrapers/chicago_library_branches.py, re-read daily by chicago-scrape.yml).
-    disabledSections: ['areas', 'weather', 'advertising', 'reviews', 'recipes', 'editorials', 'columns'],
+    // No source behind these yet (C3); the content track is never built here. 'areas' is on since C4 (owner 19 Dec, eleventh message):
+    // the /area/ index (pages/[area].astro) + "Neighborhoods" in the nav. 'facilities' is on since the CPL branches (owner's yes
+    // 19 Dec, scrapers/chicago_library_branches.py, re-read daily by chicago-scrape.yml).
+    disabledSections: ['weather', 'advertising', 'reviews', 'recipes', 'editorials', 'columns'],
     // /traffic/ = CTA bus and train alerts (owner 19 Dec); no road-incident source for Chicago.
     transitAlerts: {
       operator: 'CTA', url: 'https://www.transitchicago.com/alerts/', credit: 'Data provided by CTA.',
@@ -1107,6 +1114,9 @@ const CITIES: Record<string, SiteConfig> = {
     placeStaleness: { hoursDays: 45, addressPhoneDays: 180 },
     brandLead: 'The Chicago',
     brandTail: 'View',
+    // Chicago publishes no /s/ stories (every source lists or links out), so the news sitemap is always empty: robots.txt does not
+    // advertise it (owner 19 Dec 2026, C4). Remove this line once Chicago publishes stories.
+    advertiseNewsSitemap: false,
     meetingsHaveTime: true,
     meetingDecisionsTracked: false,
     description: 'Meetings, events and local happenings in Chicago, Illinois, by neighborhood.',

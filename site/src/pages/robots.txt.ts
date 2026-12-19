@@ -6,14 +6,13 @@
  */
 import type { APIRoute } from 'astro';
 import { siteConfig } from '../lib/site-config';
+import { robotsSitemapLines } from '../lib/robots-txt';
 
 export const GET: APIRoute = ({ site }) => {
   const siteUrl = (site?.href ?? siteConfig.siteUrl).replace(/\/$/, '');
-  // Pre-launch towns (SiteConfig.noindexSite): crawlable (so the noindex tag is seen) but no sitemap advertised.
-  const sitemaps = siteConfig.noindexSite ? '' : `
-Sitemap: ${siteUrl}/sitemap-index.xml
-Sitemap: ${siteUrl}/news-sitemap.xml
-`;
+  // Pre-launch towns (SiteConfig.noindexSite): crawlable (so the noindex tag is seen) but no sitemap advertised (lib/robots-txt.ts).
+  const lines = robotsSitemapLines(siteUrl, siteConfig);
+  const sitemaps = lines.length ? `\n${lines.join('\n')}\n` : '';
   const body = `# ${siteConfig.siteName} — ${siteConfig.domain}
 # All content is intended to be indexed. The site aggregates public information
 # and always links back to the primary source.
