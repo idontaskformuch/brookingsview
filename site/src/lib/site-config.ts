@@ -1057,13 +1057,13 @@ const CITIES: Record<string, SiteConfig> = {
     areas: {
       label: 'Neighborhoods', lookup: 'us-chicago', indexable: false, list: chicagoAreaRecords(), polygons: chicagoAreaPolygons(),
       cityWideMeetings: true,
-      // Owner 17 Dec (C3 TODO): link only. www.chicago.gov answers 403 to our fetcher (C0), so the URL is the one the City itself
-      // publishes for the Department of Streets and Sanitation in its Data Portal metadata, never a guessed path.
+      // Owner 17 Dec (C3 TODO): link only, never fetched (www.chicago.gov answers 403 to our fetcher, C0). URL given by the owner 19 Dec
+      // (eighth message), the https chicago.gov form of the Streets and Sanitation page the Data Portal metadata (rccf-5427) names.
       wasteLink: {
-        href: 'http://www.cityofchicago.org/content/city/en/depts/streets.html',
+        href: 'https://www.chicago.gov/city/en/depts/streets.html',
         label: 'Garbage and recycling on the City of Chicago website',
         note: "Collection is run by the City's Department of Streets and Sanitation.",
-        source: 'Data Portal dataset rccf-5427 (311 Service Requests - Sanitation Code Complaints), City of Chicago, metadata 2025-01-28',
+        source: 'Owner 19 Dec 2026; same department page as Data Portal dataset rccf-5427 metadata (2025-01-28)',
       },
     },
     nav: {

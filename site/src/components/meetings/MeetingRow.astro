@@ -21,6 +21,7 @@ const n = r.items.length;
       {r.pills.map((p) => <Pill tone={p.tone}>{p.text}</Pill>)}
     </span>
     {r.location && <span class="mrow__where">{r.location}</span>}
+    {r.deadline && <span class="mrow__deadline">{r.deadline}</span>}
     {r.chips.length > 0 && (
       <span class="mrow__chips">
         {r.chips.map((c) => <a class="mrow__chip" href={c.href} rel={c.external ? 'noopener' : undefined}>{c.label}</a>)}
@@ -47,6 +48,7 @@ const n = r.items.length;
   .mrow__organ { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-1) var(--ui-2); font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
   .mrow__organ a { color: inherit; }
   .mrow__where { font-size: var(--ui-meta); color: var(--ink-soft); }
+  .mrow__deadline { font-size: var(--ui-meta); font-weight: 600; color: var(--ink); }
   .mrow__chips { display: flex; flex-wrap: wrap; gap: var(--ui-2); }
   .mrow__chip { display: inline-flex; align-items: center; min-height: 2rem; padding: 0 0.7rem; border-radius: 999px; font-size: var(--ui-meta); font-weight: 600;
     color: var(--accent); background: var(--ui-surface-2); text-decoration: none; }

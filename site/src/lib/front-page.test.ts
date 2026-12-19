@@ -29,7 +29,7 @@ const entry = (id: string, title: string, start: string, venue: string | null = 
 const meeting = (o: Partial<MeetingView>): MeetingView => ({
   id: 1, source: 'legistar', bodyKey: 'city-council', bodyLabel: 'City Council', tone: 'civic' as any, typeLabel: null, closed: false, unknownOrgan: false,
   chipLabel: 'City Council', collapsedGroup: null, ymd: '2026-11-10', dateLabel: 'Tue, Nov 10', time: '6:00 PM', startMs: null, location: null,
-  agendaUrl: null, minutesUrl: null, videoUrl: null, detailUrl: null, meetingPage: null, storySlug: null, items: ['Water rate study', 'Budget amendment'], topics: [],
+  agendaUrl: null, minutesUrl: null, videoUrl: null, detailUrl: null, meetingPage: null, commentDeadline: null, storySlug: null, items: ['Water rate study', 'Budget amendment'], topics: [],
   jointWith: null, quorumNotice: false, cancelled: false, postponed: false, firstSeen: null, agendaPublished: null, ...o,
 } as MeetingView);
 
