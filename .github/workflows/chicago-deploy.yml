@@ -1,13 +1,19 @@
 name: chicago-deploy
-# The Chicago View (A9 C2 skeleton, 2026-12-17; plan .claude/specs/chicago-a9-plan.md). MANUAL ONLY on purpose (owner): the site is
-# noindex and nothing scrapes for chicago_il yet. Run it from the Actions tab (workflow_dispatch). Add the `push` trigger (copy
+# The Chicago View (A9 C2 skeleton, 2026-12-17; plan .claude/specs/chicago-a9-plan.md). Manual (workflow_dispatch) and, since 19 Dec
+# 2026, after each successful chicago-scrape (workflow_run, below). Add the `push` trigger (copy
 # broomfield-deploy.yml's paths list, and tests/test_deploy_paths.py DEPLOYS) when the site is meant to deploy on every push (C4).
 # IndexNow: the last step, as in every deploying workflow; it submits only sitemap URLs, and a noindex site has none, so it pings
 # nothing until launch.
 # Needs: CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID (shared), CLOUDFLARE_ZONE_ID_CHICAGO (set 17 Dec), and the zone's vm-deploy-skip
 # rule (scripts/cf_baseline.py --apply --zone thechicagoview.com) for the deployed-content check below to get through the WAF.
+# Scheduled deploy (owner's yes 19 Dec 2026, plan "C4 proposal" option A): also runs after every chicago-scrape that SUCCEEDED, so new
+# rows and the CTA alerts (dropped from /traffic/ when the build's read is > 26 h old) reach the site without a manual dispatch. A failed
+# scrape = no deploy; the site keeps the last build. Only a scrape run on main counts (a workflow_run event always runs this file from main).
 on:
   workflow_dispatch: {}
+  workflow_run:
+    workflows: [chicago-scrape]
+    types: [completed]
 
 concurrency:
   group: deploy-push-chicago_il
@@ -15,6 +21,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
     env:
       ALERT_WEBHOOK: ${{ secrets.ALERT_WEBHOOK }}

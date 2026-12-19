@@ -1,0 +1,241 @@
+"""Chicago Park District parks as places, from the City Data Portal (Chicago C4, owner's yes 19 Dec 2026, plan "C4 parks as places").
+
+Dataset ejsh-fztr "CPD_Parks" (owner/author CPD GIS, Data Owner "Chicago Park District", attribution link
+https://www.chicagoparkdistrict.com/parks-facilities, licence PUBLIC DOMAIN; boundaries "as of November 4, 2016", rows updated 2022).
+One request through PoliteFetcher, geometry simplified server-side (simplify_preserve_topology 0.0002) so the reply stays small.
+
+Resident question: "Which parks are in my neighborhood, and what is there (a playground, a pool)?" -> the "Places in <area>" block on
+/area/<slug>/. NO /facilities/<slug>/ page per park (owner 19 Dec): verification_method 'cpd_portal' is left out of every facility
+reader on the site (lib/db.ts AREA_ONLY_PLACE_METHODS).
+
+Left out (owner 19 Dec): park_class UNIMPROVED PARK and PENDING (unbuilt/planned), the nameless "Park NNN" labels, and a park whose
+point is in no community area (no area page can list it): 553 of 617 kept on 19 Dec. The point is shapely's representative_point (always inside the polygon); its community area is scrapers/area_lookup.area_at.
+Amenities: the dataset's per-park counts, as a short line ("Playground · Outdoor pool"), stored in places.services in AMENITIES order.
+Only columns whose meaning the name states are read; the truncated pairs (playground/playgrou_1, basketball/basketba_1, ...) count as
+one amenity; columns whose meaning is unclear (community_, artificial, gisobjid, ...) are not read.
+
+    python -m scrapers.chicago_parks                         # dry run: one read, report only, never writes
+    python -m scrapers.chicago_parks --apply [--if-due 28]   # write places (chicago-scrape.yml; --if-due: monthly re-read, owner)
+
+Writing: one places row per park (town chicago_il, slug cpd-<label>, category park, no hours: the data has none). Every applied read
+re-sets verified_date to today. A park gone from the dataset is reported, never deleted.
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from collections import Counter
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
+
+from scrapers.area_lookup import area_at
+from scrapers.chicago_park_events import _slug
+
+TOWN = "chicago_il"
+DATASET_URL = "https://data.cityofchicago.org/resource/ejsh-fztr.json"
+SOURCE_URL = "https://data.cityofchicago.org/d/ejsh-fztr"
+METHOD = "cpd_portal"
+ROW_LIMIT = 2000
+LEFT_OUT_CLASSES = {"UNIMPROVED PARK", "PENDING"}  # the dataset's park_class values
+_NAMELESS_RE = re.compile(r"^park\s*#?\s*\d+$", re.I)
+# The dataset's label abbreviations, written out for the page ("Armour Sq" -> "Armour Square"; the park column says SQUARE etc.).
+_ABBREV = [(re.compile(r"\bSq\b"), "Square"), (re.compile(r"\bCtr\b"), "Center"), (re.compile(r"\bPkwy\b\.?"), "Parkway"),
+           (re.compile(r"\bComm\.(?=\s|$)"), "Community"), (re.compile(r"\bCC$"), "Community Center")]
+
+
+def display_name(label: str) -> str:
+    name = re.sub(r"\s+", " ", label).strip()
+    for pat, full in _ABBREV:
+        name = pat.sub(full, name)
+    return name
+
+# (label, dataset columns). Order = the order on the page (what a resident looks for first). A park shows at most AMENITY_MAX.
+AMENITIES: list[tuple[str, tuple[str, ...]]] = [
+    ("Playground", ("playground", "playgrou_1")),
+    ("Outdoor pool", ("pool_outdo",)),
+    ("Indoor pool", ("pool_indoo",)),
+    ("Spray feature", ("spray_feat",)),
+    ("Water playground", ("water_play",)),
+    ("Beach", ("beach",)),
+    ("Dog-friendly area", ("dog_friend",)),
+    ("Gymnasium", ("gymnasium",)),
+    ("Fitness center", ("fitness_ce",)),
+    ("Ice skating", ("iceskating",)),
+    ("Sled hill", ("sled_hill",)),
+    ("Skate park", ("skate_park",)),
+    ("Basketball", ("basketball", "basketba_1")),
+    ("Tennis", ("tennis_cou",)),
+    ("Baseball", ("baseball_b", "baseball_j", "baseball_s")),
+    ("Volleyball", ("volleyball", "volleyba_1")),
+    ("Track", ("track",)),
+    ("Nature center", ("nature_cen",)),
+    ("Garden", ("garden",)),
+    ("Golf course", ("golf_cours",)),
+    ("Senior center", ("senior_cen",)),
+    ("Cultural center", ("cultural_c",)),
+    ("Conservatory", ("conservato",)),
+    ("Zoo", ("zoo",)),
+    ("Harbor", ("harbor",)),
+    ("Boat launch", ("boat_launc", "boat_lau_1")),
+]
+AMENITY_MAX = 4
+_COLUMNS = sorted({c for _, cols in AMENITIES for c in cols})
+
+
+def _count(v) -> float:
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def amenities(row: dict) -> list[str]:
+    """The amenity labels a row's counts say the park has, in AMENITIES order, at most AMENITY_MAX."""
+    return [label for label, cols in AMENITIES if any(_count(row.get(c)) > 0 for c in cols)][:AMENITY_MAX]
+
+
+def kept(row: dict) -> bool:
+    label = (row.get("label") or "").strip()
+    return bool(label) and not _NAMELESS_RE.match(label) and (row.get("park_class") or "").strip().upper() not in LEFT_OUT_CLASSES
+
+
+def _point(geom) -> tuple[float | None, float | None]:
+    from shapely.geometry import shape  # lazy: only this reader and the area lookup need shapely
+    if isinstance(geom, str):
+        geom = json.loads(geom)
+    if not geom:
+        return None, None
+    p = shape(geom).representative_point()
+    return round(p.y, 6), round(p.x, 6)
+
+
+def park_places(rows: list[dict]) -> list[dict]:
+    out = []
+    for r in rows:
+        if not kept(r):
+            continue
+        label = re.sub(r"\s+", " ", r["label"]).strip()
+        lat, lon = _point(r.get("geom"))
+        area = area_at(lat, lon, TOWN)
+        if not area:  # outside the 77 areas (19 Dec: Fargo Beach, on the city line): no area page can list it
+            continue
+        street = re.sub(r"\s+", " ", r.get("location") or "").strip() or None
+        zip_ = (r.get("zip") or "").strip() or None
+        out.append({
+            "label": label, "name": display_name(label), "slug": f"cpd-{_slug(label)}", "park_no": r.get("park_no"),
+            "park_class": (r.get("park_class") or "").strip(), "acres": _count(r.get("acres")),
+            "street_address": street, "postal_code": zip_,
+            "address": ", ".join(x for x in (street, f"Chicago, IL {zip_ or ''}".strip()) if x),
+            "lat": lat, "lon": lon, "area_id": area["slug"] if area else None, "area_name": area["name"] if area else None,
+            "services": amenities(r), "raw": {k: v for k, v in r.items() if k != "geom"},
+        })
+    # Two parks with one label (none on 19 Dec): the park number tells them apart, never a silent overwrite.
+    dup = {s for s, c in Counter(p["slug"] for p in out).items() if c > 1}
+    for p in out:
+        if p["slug"] in dup:
+            p["slug"] = f"{p['slug']}-{_slug(str(p['park_no']).removesuffix('.0'))}"
+    return out
+
+
+def fetch_rows(purpose: str = "dryrun") -> list[dict]:
+    from scrapers.polite_fetch import PoliteFetcher, Refused
+    select = ",".join(["park_no", "park", "label", "location", "zip", "acres", "park_class", *_COLUMNS,
+                       "simplify_preserve_topology(the_geom, 0.0002) AS geom"])
+    got = PoliteFetcher(purpose, TOWN).get(DATASET_URL, params={"$select": select, "$order": "park_no", "$limit": str(ROW_LIMIT)})
+    if isinstance(got, Refused):
+        raise RuntimeError(f"{DATASET_URL}: refused ({got.reason})")
+    if got.status != 200:
+        raise RuntimeError(f"{DATASET_URL} answered {got.status}")
+    rows = json.loads(got.body)
+    if len(rows) >= ROW_LIMIT:
+        raise RuntimeError(f"{len(rows)} rows = the limit, the reply may be cut")
+    return rows
+
+
+def place_hash(p: dict) -> str:
+    from db.db import content_hash
+    return content_hash(TOWN, p["slug"], p["name"], p["address"], " · ".join(p["services"]))
+
+
+def apply(conn, places: list[dict], today: date) -> dict:
+    """Write in the caller's transaction."""
+    cur = conn.cursor()
+    stats = Counter()
+    cur.execute("SELECT id, slug FROM places WHERE town_id = %s AND verification_method = %s", (TOWN, METHOD))
+    on_file = {slug: pid for pid, slug in cur.fetchall()}
+    cur.execute("SELECT slug FROM places WHERE town_id = %s AND verification_method IS DISTINCT FROM %s", (TOWN, METHOD))
+    others = {s for (s,) in cur.fetchall()}
+    for p in places:
+        if p["slug"] in others:  # never take over a place another source wrote
+            stats["slug taken by another source, skipped"] += 1
+            print(f"  SKIPPED {p['slug']}: the slug belongs to another place")
+            continue
+        cols = dict(town_id=TOWN, slug=p["slug"], name=p["name"], category="park", address=p["address"],
+                    street_address=p["street_address"], postal_code=p["postal_code"], lat=p["lat"], lon=p["lon"],
+                    services=p["services"], source_url=SOURCE_URL, raw_data=json.dumps(p["raw"], ensure_ascii=False),
+                    content_hash=place_hash(p), verification_method=METHOD, verified_date=today)
+        if p["slug"] in on_file:
+            keys = [k for k in cols if k not in ("town_id", "slug")]
+            cur.execute(f"UPDATE places SET {', '.join(f'{k} = %s' for k in keys)}, updated_at = now() WHERE id = %s",
+                        (*[cols[k] for k in keys], on_file[p["slug"]]))
+            stats["places updated"] += 1
+        else:
+            cur.execute(f"INSERT INTO places ({', '.join(cols)}) VALUES ({', '.join(['%s'] * len(cols))})", tuple(cols.values()))
+            stats["places inserted"] += 1
+    gone = sorted(set(on_file) - {p["slug"] for p in places})
+    for slug in gone:
+        print(f"  GONE from the dataset (kept, not re-verified): {slug}")
+    stats["gone from dataset"] = len(gone)
+    return dict(stats)
+
+
+def report(rows: list[dict], places: list[dict]) -> str:
+    n = len(places)
+    no_area = [p["label"] for p in places if not p["area_id"]]
+    areas = Counter(p["area_id"] for p in places if p["area_id"])
+    with_am = [p for p in places if p["services"]]
+    lines = [f"rows read: {len(rows)}; kept: {n} (left out: {len(rows) - n} unimproved/pending/nameless)",
+             f"in an area: {n - len(no_area)}/{n}; areas with a park: {len(areas)}; no area: {no_area or 'none'}",
+             f"with an amenity line: {len(with_am)}/{n}",
+             "amenity counts: " + ", ".join(f"{a} {c}" for a, c in Counter(s for p in places for s in p["services"]).most_common())]
+    for p in places[:5]:
+        lines.append(f"  e.g. {p['slug']}: {p['name']} ({p['area_name']}) {' · '.join(p['services']) or '-'}")
+    slugs = Counter(p["slug"] for p in places)
+    lines.append(f"slug collisions: {[s for s, c in slugs.items() if c > 1] or 'none'}")
+    return "\n".join(lines)
+
+
+def _due(days: int) -> bool:
+    from db.db import get_conn
+    with get_conn() as conn, conn.cursor() as cur:
+        cur.execute("SELECT max(verified_date) FROM places WHERE town_id = %s AND verification_method = %s", (TOWN, METHOD))
+        last = cur.fetchone()[0]
+    today = datetime.now(ZoneInfo("America/Chicago")).date()
+    if last and today - last < timedelta(days=days):
+        print(f"parks: last read {last}, next due {last + timedelta(days=days)}; nothing read")
+        return False
+    return True
+
+
+def main(argv: list[str]) -> int:
+    if "--apply" not in argv:
+        rows = fetch_rows()
+        print(report(rows, park_places(rows)))
+        return 0
+    if "--if-due" in argv and not _due(int(argv[argv.index("--if-due") + 1])):
+        return 0
+    from db.db import get_conn  # reads --prod from sys.argv (the write guard)
+    today = datetime.now(ZoneInfo("America/Chicago")).date()
+    rows = fetch_rows("register")
+    places = park_places(rows)
+    print(report(rows, places))
+    with get_conn() as conn:
+        stats = apply(conn, places, today)
+        conn.commit()
+    print(f"applied {today}: {stats}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

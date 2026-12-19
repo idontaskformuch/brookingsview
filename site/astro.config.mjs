@@ -542,10 +542,13 @@ async function buildLastmodMap(townId, databaseUrl) {
 
   // Mirrors HELP_CATEGORIES (lib/db.ts, db/help_places.py; tests/test_help_places.py): no /facilities/ page, so never in the sitemap.
   const HELP_CATEGORIES = ['food_pantry', 'meal_program', 'warm_space', 'assistance_program', 'free_clinic'];
+  // Mirrors AREA_ONLY_PLACE_METHODS (lib/db.ts; src/lib/area-parks.test.ts): parks listed on area pages only, no /facilities/ page.
+  const AREA_ONLY_PLACE_METHODS = ['cpd_portal'];
   const facilities = await sql`
     SELECT slug, verified_date FROM places
      WHERE town_id = ${townId} AND verified_date IS NOT NULL
        AND NOT (category = ANY(${HELP_CATEGORIES}::text[]))
+       AND NOT (coalesce(verification_method, '') = ANY(${AREA_ONLY_PLACE_METHODS}::text[]))
   `;
   for (const f of facilities) map.set(`/facilities/${f.slug}/`, f.verified_date);
 
@@ -571,6 +574,7 @@ async function buildLastmodMap(townId, databaseUrl) {
       FROM places p
      WHERE p.town_id = ${townId}
        AND NOT (p.category = ANY(${HELP_CATEGORIES}::text[]))
+       AND NOT (coalesce(p.verification_method, '') = ANY(${AREA_ONLY_PLACE_METHODS}::text[]))
   `;
   for (const f of thinFacilities) {
     if (VENUE_CATEGORIES.includes(f.category)) noindexThinPageUrls.add(`/facilities/${f.slug}/`);
@@ -699,6 +703,7 @@ async function buildLastmodMap(townId, databaseUrl) {
   const KIDS_RE_MIRROR = /\b(kids?|children|childrens?|toddler|preschool|storytime|story time|famil(?:y|ies)|youth|teens?|tween)\b/i;
   const facilityVenues = await sql`
     SELECT name, aliases, category FROM places WHERE town_id = ${townId} AND category IN ('library', 'park')
+       AND NOT (coalesce(verification_method, '') = ANY(${AREA_ONLY_PLACE_METHODS}::text[]))
   `;
   const normalizeVenueMirror = (raw) => {
     if (!raw || !raw.trim()) return null;

@@ -18,6 +18,25 @@ export const AREA_BLOCK_MAX = 7;
 /** How far ahead an area hub's events block looks (owner 19 Dec 2026): the next AREA_BLOCK_MAX listings within 30 days. */
 export const AREA_EVENTS_HORIZON_DAYS = 30;
 
+/** One row of an area hub's "Places in <area>" block: a facility links to its /facilities/ page; an area-only place (a Chicago Park
+ *  District park, owner 19 Dec 2026) has no page, so no link, and its amenity line ("Playground · Outdoor pool") from places.services. */
+export interface AreaPlaceRow { key: string; name: string; href: string | null; kind: string; detail: string | null }
+
+/** Facilities first (they have a page), then the area-only places (largest first, as read), AREA_BLOCK_MAX in all. */
+export function areaPlaceRows(
+  facilities: { slug: string; name: string; category: string }[],
+  parks: { slug: string; name: string; category: string; services: string[] | null }[],
+  labels: Record<string, string>,
+): AreaPlaceRow[] {
+  const rows: AreaPlaceRow[] = [
+    ...facilities.map((f) => ({ key: f.slug, name: f.name, href: `/facilities/${f.slug}/`, kind: labels[f.category] ?? f.category, detail: null })),
+    // One park per row, and its name often does not say "park" ("McGuane"): the singular, not the /facilities/ group heading "Parks".
+    ...parks.map((p) => ({ key: p.slug, name: p.name, href: null, kind: p.category === 'park' ? 'Park' : labels[p.category] ?? p.category,
+      detail: p.services && p.services.length > 0 ? p.services.join(' · ') : null })),
+  ];
+  return rows.slice(0, AREA_BLOCK_MAX);
+}
+
 /** The rows an area hub's events block takes from (owner 19 Dec 2026): the /events/ days, then every later row within
  *  AREA_EVENTS_HORIZON_DAYS from any source, soonest first. The hub keeps its own area's first AREA_BLOCK_MAX. */
 export function areaEventCandidates<R extends { offset: number }>(windowRows: R[], laterRows: R[]): R[] {

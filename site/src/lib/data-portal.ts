@@ -54,6 +54,13 @@ export const PORTAL_PLACE_DATASETS: PortalPlaceDataset[] = [
     siteHost: 'chipublib.org' },
 ];
 
+/** Chicago Park District parks (ejsh-fztr "CPD_Parks", scrapers/chicago_parks.py), listed on the area pages only (owner 19 Dec 2026):
+ *  credit "Chicago Park District" linked to the metadata's attributionLink, the dataset's licence (Public Domain) said, and the portal. */
+export const CPD_PARKS_CREDIT = {
+  name: 'Chicago Park District', url: 'https://www.chicagoparkdistrict.com/parks-facilities', licence: 'Public Domain',
+  datasetUrl: 'https://data.cityofchicago.org/d/ejsh-fztr',
+} as const;
+
 /** "Chicago Public Library" linked to the branch's own page on its site (the place's website when it is there, else the
  *  publisher's home), and the dataset as "City of Chicago Data Portal". null for any other source_url. */
 export function portalPlaceCredit(sourceUrl: string | null | undefined, website: string | null | undefined):

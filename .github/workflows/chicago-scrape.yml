@@ -1,17 +1,20 @@
 name: chicago-scrape
 # The Chicago View, C3 (owner's yes 2026-12-18, .claude/specs/chicago-a9-plan.md): SCRAPE ONLY. The runner reads the sources that run in
-# configs/chicago_il.json (today only events.chicago_park_district, the City Data Portal's tn7v-6rnw) and writes them to the DB, including
-# the "gone from source" removal (scrapers/events_gone.py). Deliberately NO ai_pipeline.publish, NO build, NO deploy: no Chicago story is
-# published while the site is noindex, so the stored events show nowhere (owner 18 Dec). Publishing comes with the launch (C4).
-# GitHub's own schedule, once a day: the table is rebuilt daily (rowsUpdatedAt ~03:00Z) and a late start costs nothing here, so the
+# configs/chicago_il.json and writes them to the DB, including the "gone from source" removal (scrapers/events_gone.py). No
+# ai_pipeline.publish and no build here: the site reads the stored rows itself, and chicago-deploy.yml builds + deploys after each
+# successful run of this workflow (workflow_run, owner 19 Dec 2026).
+# GitHub's own schedule, twice a day: the portal tables are rebuilt daily (rowsUpdatedAt ~03:00Z) and a late start costs nothing, so the
 # Cloudflare cron Worker (cron-dispatcher/, redeploy needs the owner's approval) is not involved. workflow_dispatch for a manual run.
 # tm-events (A9 C3, tm_events design): the Ticketmaster fetch + ingest as its own job like the other four towns. While site-config.ts
 # chicago_il.ticketmaster.enabled is false (until the owner's yes) tm-fetch --skip-if-disabled makes no call and writes no file, and the
 # ingest step only runs when the file exists: nothing reaches the DB.
 
+# Twice a day since 19 Dec 2026 (owner): 12:17Z and 00:17Z, so the CTA alerts are never near /traffic/'s 26 h cut. Each successful run
+# starts chicago-deploy.yml (its workflow_run trigger).
 on:
   schedule:
     - cron: '17 12 * * *'
+    - cron: '17 0 * * *'
   workflow_dispatch: {}
 
 concurrency:
@@ -43,6 +46,11 @@ jobs:
       - name: CPL branches + closures (places, place_hours, place_hours_exceptions)
         if: always()
         run: python -m scrapers.chicago_library_branches --apply
+      # Chicago Park District parks (ejsh-fztr, Public Domain) as places listed on the area pages only (owner's yes 19 Dec 2026).
+      # Re-read MONTHLY (owner): --if-due 28 reads nothing while the last read is younger than 28 days.
+      - name: Park District parks (places, monthly)
+        if: always()
+        run: python -m scrapers.chicago_parks --apply --if-due 28
 
   tm-events:
     runs-on: ubuntu-latest

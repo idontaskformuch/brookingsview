@@ -19,7 +19,8 @@ import CouncilLookup from '../../components/areas/CouncilLookup.astro';
 import { siteConfig } from '../../lib/site-config';
 import { FACILITY_CATEGORY_LABELS } from '../../lib/db';
 import { loadAreas, type AreaHubData } from '../../lib/areas-data';
-import { areasAZ, hubLead, hubLinkOnlySourcesLine, hubMeetingsLink, hubTitle, AREA_BLOCK_MAX } from '../../lib/areas';
+import { areaPlaceRows, areasAZ, hubLead, hubLinkOnlySourcesLine, hubMeetingsLink, hubTitle } from '../../lib/areas';
+import { CPD_PARKS_CREDIT } from '../../lib/data-portal';
 import { buildBreadcrumbJsonLd, type BreadcrumbEntry } from '../../lib/article-jsonld';
 
 export async function getStaticPaths() {
@@ -30,7 +31,7 @@ export async function getStaticPaths() {
 interface Props { hub: AreaHubData }
 const { hub } = Astro.props;
 const data = (await loadAreas())!;
-const { area, upcoming, recent, eventDays, facilities, decision } = hub;
+const { area, upcoming, recent, eventDays, facilities, parks, decision } = hub;
 const label = data.areas.label;
 const hasMeetings = upcoming.length + recent.length > 0;
 const hasEvents = eventDays.length > 0;
@@ -43,7 +44,9 @@ const lead = hubLead(area, { comingUp: hasMeetings || hasEvents, binFinder: !!bi
 // A7b: with a lookup the bin block is the lookup + the whole council list (this area first), so no separate sibling strip.
 const withLookup = data.areas.lookup === 'uk-postcode';
 const siblings = withLookup ? [] : areasAZ(data.areas).filter((a) => a.slug !== area.slug);
-const shownFacilities = facilities.slice(0, AREA_BLOCK_MAX);
+const placeRows = areaPlaceRows(facilities, parks, FACILITY_CATEGORY_LABELS);
+// The Park District credit only when a park row is on the page (owner 19 Dec 2026: "Chicago Park District", linked, Public Domain).
+const showsPark = placeRows.some((r) => r.href === null);
 // C-10 (Chicago): the council's next meetings, one city-wide list shared by every hub (not this area's own block); the City's
 // garbage/recycling page as a plain link (never fetched).
 const cityWide = data.cityWideMeetings;
@@ -117,17 +120,21 @@ const trail: BreadcrumbEntry[] = [
     </section>
   )}
 
-  {shownFacilities.length > 0 && (
+  {placeRows.length > 0 && (
     <section class="area-block">
-      <SectionRule label={`Places in ${area.name}`} href="/facilities/" />
+      <SectionRule label={`Places in ${area.name}`} href={facilities.length > 0 ? '/facilities/' : undefined} />
       <ul class="area-places">
-        {shownFacilities.map((f) => (
+        {placeRows.map((r) => (
           <li class="area-place">
-            <a href={`/facilities/${f.slug}/`}>{f.name}</a>
-            <span class="area-place__kind">{FACILITY_CATEGORY_LABELS[f.category] ?? f.category}</span>
+            {r.href ? <a href={r.href}>{r.name}</a> : <span class="area-place__name">{r.name}</span>}
+            <span class="area-place__kind">{r.kind}</span>
+            {r.detail && <span class="area-place__detail">{r.detail}</span>}
           </li>
         ))}
       </ul>
+      {showsPark && (
+        <p class="area-credit">Parks: <a href={CPD_PARKS_CREDIT.url}>{CPD_PARKS_CREDIT.name}</a> ({CPD_PARKS_CREDIT.licence}), via the <a href={CPD_PARKS_CREDIT.datasetUrl}>City of Chicago Data Portal</a>.</p>
+      )}
     </section>
   )}
 
@@ -163,7 +170,9 @@ const trail: BreadcrumbEntry[] = [
 .area-sub { margin: var(--ui-4) 0 var(--ui-2); font-family: var(--font-ui); font-size: max(13px, 0.875rem); font-weight: 600; color: var(--ink-soft); }
 .area-rows, .area-places, .area-siblings { list-style: none; margin: 0; padding: 0; }
 .area-place { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.6rem; padding: 0.6rem 0; border-bottom: 1px solid var(--rule); }
-.area-place a { font-weight: 600; }
+.area-place a, .area-place__name { font-weight: 600; }
+.area-place__detail { flex-basis: 100%; color: var(--ink-soft); font-family: var(--font-ui); font-size: max(13px, 0.875rem); }
+.area-credit { margin: var(--ui-2) 0 0; color: var(--ink-soft); font-family: var(--font-ui); font-size: max(13px, 0.875rem); }
 .area-place__kind { color: var(--ink-soft); font-family: var(--font-ui); font-size: max(13px, 0.875rem); }
 .area-siblings { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
 </style>

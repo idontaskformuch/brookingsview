@@ -3,8 +3,8 @@
  *  and the same pipelines /city-hall/, /events/ and /facilities/ use; derived at build time, no area_id writes (decision 5). */
 import { siteConfig, type AreaRecord, type AreasConfig } from './site-config';
 import {
-  getMeetingRowsForView, getRecentMeetingRows, getMeetingAuthorityStats, getFacilities, isPublicPlace, getUpcomingStories, getPortalEventStories,
-  getUpcomingArtsEvents, buildVenueIndex, resolveVenue, type Facility,
+  getMeetingRowsForView, getRecentMeetingRows, getMeetingAuthorityStats, getFacilities, getAreaListedPlaces, isPublicPlace, getUpcomingStories, getPortalEventStories,
+  getUpcomingArtsEvents, buildVenueIndex, resolveVenue, type Facility, type AreaListedPlace,
 } from './db';
 import { MEETINGS_TOWNS, buildMeetings, isUpcoming, type MeetingRow, type MeetingView } from './meetings-view';
 import { upcomingRow, type MeetingRowData } from './meeting-rows';
@@ -30,6 +30,9 @@ export interface AreaHubData {
   /** upcoming events in the area within AREA_EVENTS_HORIZON_DAYS, a DayGroup per day, at most AREA_BLOCK_MAX rows in all */
   eventDays: DayGroupData<EventRowData>[];
   facilities: Facility[];
+  /** area-only places in the area (Chicago Park District parks, lib/db.ts AREA_ONLY_PLACE_METHODS): listed, never linked to a page.
+   *  The places block shows facilities first, then these, AREA_BLOCK_MAX in all (lib/areas.ts areaPlaceRows). */
+  parks: AreaListedPlace[];
   decision: HubIndexDecision;
 }
 
@@ -55,10 +58,10 @@ async function load(): Promise<AreasData | null> {
   const todayYmd = todayInTown();
   const geo = townGeo({ townId: siteConfig.townId, cityName: siteConfig.cityName });
 
-  const [upcomingRows, recentRows, stats, allFacilities, stories, arts, ticketmaster] = await Promise.all([
+  const [upcomingRows, recentRows, stats, allFacilities, stories, arts, ticketmaster, areaListed] = await Promise.all([
     getMeetingRowsForView(), getRecentMeetingRows(60), getMeetingAuthorityStats(), getFacilities(),
     getUpcomingStories(['event'], 120), getUpcomingArtsEvents(40),
-    getTicketmasterEventsForTown(siteConfig, { includeSports: true }),
+    getTicketmasterEventsForTown(siteConfig, { includeSports: true }), getAreaListedPlaces(),
   ]);
   const facilities = allFacilities.filter(isPublicPlace);
 
@@ -104,11 +107,12 @@ async function load(): Promise<AreasData | null> {
       g.rows.push(rowFromDayRow(r, rowEnv, rowFacts));
     }
     const facs = facilities.filter((f) => areaOfPlace(f, areas, geo)?.slug === area.slug);
-    const blocksWithRows = [upcoming.length + recent.length > 0, mine.length > 0, facs.length > 0].filter(Boolean).length;
+    const parks = areaListed.filter((p) => areaOfPlace({ town: null, postal_code: null, lat: p.lat, lon: p.lon }, areas, geo)?.slug === area.slug);
+    const blocksWithRows = [upcoming.length + recent.length > 0, mine.length > 0, facs.length + parks.length > 0].filter(Boolean).length;
     const decision = hubIndexDecision({ areas, area, stats: areaMeetingStats(stats, area, areas), todayYmd, blocksWithRows });
     if (decision.alert) console.error(`::error::${decision.alert}`);
-    console.log(`[area] ${siteConfig.townId} /area/${area.slug}/: ${decision.reason} (meetings ${upcoming.length}+${recent.length}, events ${mine.length}, facilities ${facs.length})`);
-    return { area, upcoming, recent, eventDays, facilities: facs, decision };
+    console.log(`[area] ${siteConfig.townId} /area/${area.slug}/: ${decision.reason} (meetings ${upcoming.length}+${recent.length}, events ${mine.length}, facilities ${facs.length}, parks ${parks.length})`);
+    return { area, upcoming, recent, eventDays, facilities: facs, parks, decision };
   });
   // C-10: the whole council's next meetings, the same on every hub; not part of any hub's blocksWithRows above.
   const cityWideMeetings = areas.cityWideMeetings && cfg

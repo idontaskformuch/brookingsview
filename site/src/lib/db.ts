@@ -2455,6 +2455,7 @@ export async function getFacilities(): Promise<Facility[]> {
       FROM places
      WHERE town_id = ${TOWN_ID}
        AND NOT (category = ANY(${[...HELP_CATEGORIES]}::text[]))
+       AND NOT (coalesce(verification_method, '') = ANY(${[...AREA_ONLY_PLACE_METHODS]}::text[]))
      ORDER BY category, name
   `) as Facility[]).map((f) => applyHoursLinkOnly(TOWN_ID, f));
 }
@@ -2576,6 +2577,7 @@ const facilitiesBySlug = perBuild(async () => {
       FROM places
      WHERE town_id = ${TOWN_ID}
        AND NOT (category = ANY(${[...HELP_CATEGORIES]}::text[]))
+       AND NOT (coalesce(verification_method, '') = ANY(${[...AREA_ONLY_PLACE_METHODS]}::text[]))
   `) as Facility[];
   return new Map(rows.map((r) => [r.slug, r]));
 });
@@ -2613,6 +2615,7 @@ export async function getAllPlaceHoursForTown(): Promise<(PlaceHoursRow & { plac
      WHERE p.town_id = ${TOWN_ID}
        AND NOT (p.slug = ANY(${[...unconfirmedHoursSlugs(TOWN_ID), ...hoursLinkOnlySlugs(TOWN_ID)]}::text[]))
        AND NOT (p.category = ANY(${[...HELP_CATEGORIES]}::text[]))
+       AND NOT (coalesce(p.verification_method, '') = ANY(${[...AREA_ONLY_PLACE_METHODS]}::text[]))
        AND NOT ph.time_unknown
   `) as (PlaceHoursRow & { place_id: number })[];
 }
@@ -2691,6 +2694,7 @@ export async function getPlaceGuardrailData(): Promise<PlaceGuardrailRow[]> {
       LEFT JOIN place_hours ph ON ph.place_id = p.id AND NOT ph.time_unknown
      WHERE p.town_id = ${TOWN_ID}
        AND NOT (p.category = ANY(${[...HELP_CATEGORIES]}::text[]))
+       AND NOT (coalesce(p.verification_method, '') = ANY(${[...AREA_ONLY_PLACE_METHODS]}::text[]))
      GROUP BY p.slug, p.source_url, p.verified_date, p.hours_confidence
   `) as PlaceGuardrailRow[];
 }
@@ -2745,6 +2749,26 @@ export const VENUE_CATEGORIES: ReadonlySet<string> = new Set(['bar_brewery', 'mu
  *  /facilities/<slug>/ page, are not in the hub, Today, llms.txt, event venue matching or the sitemap. Mirrors
  *  db/help_places.py HELP_CATEGORIES and astro.config.mjs (tests/test_help_places.py fails if they disagree). */
 export const HELP_CATEGORIES: ReadonlySet<string> = new Set(['food_pantry', 'meal_program', 'warm_space', 'assistance_program', 'free_clinic']);
+
+/** Places listed ONLY on the area pages: no /facilities/<slug>/ page, not in /facilities/, the sitemap, event venue matching or the
+ *  hours readers. Chicago Park District parks (scrapers/chicago_parks.py, owner 19 Dec 2026: "listed on area pages only, no
+ *  /facilities/ pages"). Mirrored in astro.config.mjs (src/lib/area-parks.test.ts fails if they disagree). */
+export const AREA_ONLY_PLACE_METHODS: ReadonlySet<string> = new Set(['cpd_portal']);
+
+/** One park as the area page lists it: the name, the amenity line's parts (places.services), and its point for the area. */
+export interface AreaListedPlace { slug: string; name: string; category: string; services: string[] | null; lat: number | null; lon: number | null; acres: number | null }
+
+/** Every area-only place of this town (AREA_ONLY_PLACE_METHODS), largest first (the dataset's acres), then by name. */
+export async function getAreaListedPlaces(): Promise<AreaListedPlace[]> {
+  const rows = (await sql`
+    SELECT slug, name, category, services, lat, lon, nullif(raw_data->>'acres', '')::float8 AS acres
+      FROM places
+     WHERE town_id = ${TOWN_ID}
+       AND verification_method = ANY(${[...AREA_ONLY_PLACE_METHODS]}::text[])
+     ORDER BY nullif(raw_data->>'acres', '')::float8 DESC NULLS LAST, name
+  `) as AreaListedPlace[];
+  return rows.map((r) => ({ ...r, lat: r.lat == null ? null : Number(r.lat), lon: r.lon == null ? null : Number(r.lon) }));
+}
 
 /** One /help/ entry as stored: a help place, or a role (warm_space) on a place we already have (then `role` is set, the address
  *  and name are the host place's, and the times are the role's own schedule_text verbatim). Visibility is decided by
