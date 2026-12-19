@@ -8,8 +8,11 @@ Resident question: "Which parks are in my neighborhood, and what is there (a pla
 /area/<slug>/. NO /facilities/<slug>/ page per park (owner 19 Dec): verification_method 'cpd_portal' is left out of every facility
 reader on the site (lib/db.ts AREA_ONLY_PLACE_METHODS).
 
-Left out (owner 19 Dec): park_class UNIMPROVED PARK and PENDING (unbuilt/planned), the nameless "Park NNN" labels, and a park whose
-point is in no community area (no area page can list it): 553 of 617 kept on 19 Dec. The point is shapely's representative_point (always inside the polygon); its community area is scrapers/area_lookup.area_at.
+Left out (owner 19 Dec): park_class UNIMPROVED PARK and PENDING (unbuilt/planned), the nameless "Park NNN" labels, and a park that
+lies in no community area at all (no area page can list it). First write 19 Dec: 553 rows, points by shapely (local only). Since
+then the area is the one holding the largest share of the park (_place, no shapely: CI has none), which keeps Fargo Beach (part of
+it in Rogers Park) -> 554, and moves 8 parks that cross an area line (Lincoln Park -> Uptown) at the next read. Lookup:
+scrapers/area_lookup.area_at.
 Amenities: the dataset's per-park counts, as a short line ("Playground · Outdoor pool"), stored in places.services in AMENITIES order.
 Only columns whose meaning the name states are read; the truncated pairs (playground/playgrou_1, basketball/basketba_1, ...) count as
 one amenity; columns whose meaning is unclear (community_, artificial, gisobjid, ...) are not read.
@@ -100,14 +103,106 @@ def kept(row: dict) -> bool:
     return bool(label) and not _NAMELESS_RE.match(label) and (row.get("park_class") or "").strip().upper() not in LEFT_OUT_CLASSES
 
 
-def _point(geom) -> tuple[float | None, float | None]:
-    from shapely.geometry import shape  # lazy: only this reader and the area lookup need shapely
+def _polygons(geom: dict) -> list[list[list[list[float]]]]:
+    if geom.get("type") == "Polygon":
+        return [geom["coordinates"]]
+    if geom.get("type") == "MultiPolygon":
+        return list(geom["coordinates"])
+    return []
+
+
+def _ring_area(ring: list[list[float]]) -> float:
+    return abs(sum(ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1] for i in range(len(ring) - 1))) / 2
+
+
+def _centroid(polys) -> tuple[float, float] | None:
+    """The area-weighted centroid of the outer rings (lat, lon); None when there is no area."""
+    tot = cx = cy = 0.0
+    for rings in polys:
+        r = rings[0]
+        for (x1, y1), (x2, y2) in zip(r, r[1:]):
+            cr = x1 * y2 - x2 * y1
+            tot += cr
+            cx += (x1 + x2) * cr
+            cy += (y1 + y2) * cr
+    if abs(tot) < 1e-15:
+        return None
+    return round(cy / (3 * tot), 6), round(cx / (3 * tot), 6)
+
+
+def _inside(x: float, y: float, rings) -> bool:
+    """Even-odd rule over the outer ring and its holes."""
+    n = 0
+    for ring in rings:
+        for (x1, y1), (x2, y2) in zip(ring, ring[1:]):
+            if (y1 <= y) != (y2 <= y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+                n += 1
+    return n % 2 == 1
+
+
+_LEVELS = (0.5, 0.25, 0.75, 0.125, 0.375, 0.625, 0.875)
+
+
+def _points(geom) -> list[tuple[float, float]]:
+    """Points always inside the park, best first (no shapely: CI has none, scrapers/area_lookup.py). The park's centroid when it is
+    inside the park (what a reader calls the park's place: Grant Park in the Loop); then per polygon, largest first, and
+    per horizontal line through its bounding box (the middle first, then _LEVELS): the line crosses the rings (holes included) at sorted
+    x's; the pairs (0-1, 2-3, ...) are the stretches inside, and the point is the middle of the widest stretch. The caller takes the
+    first point that is in a community area."""
     if isinstance(geom, str):
         geom = json.loads(geom)
-    if not geom:
-        return None, None
-    p = shape(geom).representative_point()
-    return round(p.y, 6), round(p.x, 6)
+    out = []
+    c = _centroid(_polygons(geom or {}))
+    if c and any(_inside(c[1], c[0], rings) for rings in _polygons(geom or {})):
+        out.append(c)
+    for poly in sorted(_polygons(geom or {}), key=lambda rings: -_ring_area(rings[0])):
+        ys = [pt[1] for pt in poly[0]]
+        for level in _LEVELS:
+            y = min(ys) + (max(ys) - min(ys)) * level
+            xs = sorted(x1 + (y - y1) * (x2 - x1) / (y2 - y1)
+                        for ring in poly for (x1, y1), (x2, y2) in zip(ring, ring[1:])
+                        if (y1 <= y) != (y2 <= y))  # the edge crosses the line (half-open: a vertex on it counts once)
+            spans = [(xs[i], xs[i + 1]) for i in range(0, len(xs) - 1, 2)]
+            if spans:
+                a, b = max(spans, key=lambda ab: ab[1] - ab[0])
+                out.append((round(y, 6), round((a + b) / 2, 6)))
+    return out
+
+
+GRID = 24
+
+
+def _place(geom) -> tuple[float | None, float | None, dict | None]:
+    """(lat, lon, area) of a park. The area holds the largest share of the park: a GRID x GRID lattice over the park's bounding box,
+    the lattice points inside the park counted per community area (Lincoln Park runs through four areas; 19 Dec). A park too small for
+    the lattice falls back to _points. lat/lon = the first of _points in that area, else the first lattice point there (both inside the park)."""
+    if isinstance(geom, str):
+        geom = json.loads(geom)
+    polys = _polygons(geom or {})
+    pts = [pt for rings in polys for pt in rings[0]]
+    votes: Counter = Counter()
+    names: dict[str, dict] = {}
+    if pts:
+        x0, x1 = min(p[0] for p in pts), max(p[0] for p in pts)
+        y0, y1 = min(p[1] for p in pts), max(p[1] for p in pts)
+        for i in range(GRID):
+            for j in range(GRID):
+                x, y = x0 + (x1 - x0) * (i + 0.5) / GRID, y0 + (y1 - y0) * (j + 0.5) / GRID
+                if any(_inside(x, y, rings) for rings in polys) and (a := area_at(y, x, TOWN)):
+                    votes[a["slug"]] += 1
+                    names.setdefault(a["slug"], {**a, "_pt": (round(y, 6), round(x, 6))})
+    candidates = [(pt, area_at(pt[0], pt[1], TOWN)) for pt in _points(geom)]
+    if not votes:
+        for pt, a in candidates:
+            if a:
+                return pt[0], pt[1], a
+        return None, None, None
+    best = max(votes, key=lambda slug: (votes[slug], slug))
+    for pt, a in candidates:
+        if a and a["slug"] == best:
+            return pt[0], pt[1], a
+    a = names[best]  # no candidate point in that area (Fargo Beach, 19 Dec): the first lattice point there
+    return a["_pt"][0], a["_pt"][1], {"slug": a["slug"], "name": a["name"]}
 
 
 def park_places(rows: list[dict]) -> list[dict]:
@@ -116,9 +211,8 @@ def park_places(rows: list[dict]) -> list[dict]:
         if not kept(r):
             continue
         label = re.sub(r"\s+", " ", r["label"]).strip()
-        lat, lon = _point(r.get("geom"))
-        area = area_at(lat, lon, TOWN)
-        if not area:  # outside the 77 areas (19 Dec: Fargo Beach, on the city line): no area page can list it
+        lat, lon, area = _place(r.get("geom"))
+        if not area:  # no part of the park in any of the 77 areas: no area page can list it
             continue
         street = re.sub(r"\s+", " ", r.get("location") or "").strip() or None
         zip_ = (r.get("zip") or "").strip() or None

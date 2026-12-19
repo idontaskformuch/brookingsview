@@ -4,6 +4,7 @@ Every row is verbatim from the ejsh-fztr read of 19 Dec 2026 (.claude/evidence/c
 park_no named); that read selected no amenity columns, so the amenity counts below are the ones the dry run of 19 Dec read for
 McGuane (Playground, Indoor pool, Spray feature, Gymnasium), the only fields added.
 """
+from scrapers.area_lookup import area_at
 from scrapers.chicago_parks import amenities, display_name, kept, park_places
 
 MCGUANE_GEOM = {"type": "MultiPolygon", "coordinates": [[[[-87.64817638699884, 41.83972833212458], [-87.64957676550993, 41.84134250991335],
@@ -39,8 +40,12 @@ def test_a_kept_park_becomes_a_place_in_its_area_with_an_amenity_line():
     assert "geom" not in p["raw"]
 
 
-def test_a_park_in_no_community_area_is_left_out():
-    assert park_places([FARGO]) == []  # on the city line / the lake (19 Dec)
+def test_a_park_on_the_city_line_goes_to_the_area_holding_part_of_it():
+    # Fargo Beach: its middle is on the lake, outside every area; part of it is in Rogers Park (the lattice finds it). The first draft
+    # (one point only) left it out.
+    [p] = park_places([FARGO])
+    assert p["area_id"] == "rogers-park" and p["lat"] is not None
+    assert area_at(p["lat"], p["lon"], "chicago_il")["slug"] == "rogers-park"
 
 
 def test_amenities_count_truncated_pairs_once_and_stop_at_four():

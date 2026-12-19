@@ -22,11 +22,32 @@ def _features(town_id: str) -> tuple[dict, ...]:
     return tuple(data["features"])
 
 
+def _coords(obj):
+    if isinstance(obj, (list, tuple)) and obj and isinstance(obj[0], (int, float)):
+        yield obj
+    elif isinstance(obj, (list, tuple)):
+        for o in obj:
+            yield from _coords(o)
+
+
+@lru_cache(maxsize=None)
+def _boxes(town_id: str) -> tuple[tuple[float, float, float, float], ...]:
+    """Each feature's bounding box (min lon, min lat, max lon, max lat): a point outside it cannot be in the area (speed only)."""
+    out = []
+    for f in _features(town_id):
+        pts = list(_coords((f.get("geometry") or {}).get("coordinates") or []))
+        out.append((min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)) if pts
+                   else (float("inf"), float("inf"), float("-inf"), float("-inf")))
+    return tuple(out)
+
+
 def area_at(lat: float | None, lon: float | None, town_id: str) -> dict | None:
     """{"slug", "name"} of the area holding (lat, lon), or None (no point, or outside every area)."""
     if lat is None or lon is None:
         return None
-    for f in _features(town_id):
+    for f, (x0, y0, x1, y1) in zip(_features(town_id), _boxes(town_id)):
+        if not (x0 <= lon <= x1 and y0 <= lat <= y1):
+            continue
         if point_in_geometry(lon, lat, f.get("geometry")):
             p = f["properties"]
             return {"slug": p["slug"], "name": p["name"]}
