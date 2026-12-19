@@ -113,18 +113,28 @@ const KNOWN_SANDBOX_URL_GAP_EXPIRY = '2026-10-31';
  *  2026-08-28), but a future town could in principle be title-prefix-only
  *  and still legitimately pass zero venue_raw. Revisit if that ever
  *  actually happens, not speculatively now. */
+/** A rule, not a dated exception (owner 19 Dec 2026): a town where NO story has a venue has nothing for venue
+ *  matching to match, so the check is skipped (warned), not failed. Chicago: 0 stories, CPL/Park District listings
+ *  are portal records, not stories. Facilities without aliases while stories DO carry a venue still fail. */
+export function venueMatchingVerdict(f: { facilities: number; anyAliased: boolean; hasVenueRaw: boolean }): 'ok' | 'skip-no-venues' | 'problems' {
+  if (f.facilities === 0) return 'ok'; // nothing seeded yet -- not this check's job
+  if (!f.hasVenueRaw) return 'skip-no-venues';
+  return f.anyAliased ? 'ok' : 'problems';
+}
+
 async function assertVenueMatchingReachable(): Promise<void> {
   const facilities = await getFacilities();
-  if (facilities.length === 0) return; // nothing seeded yet -- not this check's job
-
   const anyAliased = facilities.some((f) => f.name_aliases.length > 0);
-  const hasVenueRaw = await hasAnyStoryWithVenueRaw();
+  const hasVenueRaw = facilities.length > 0 && await hasAnyStoryWithVenueRaw();
 
-  const problems: string[] = [];
-  if (!anyAliased) problems.push('all facilities have zero name_aliases');
-  if (!hasVenueRaw) problems.push('no story has a non-empty venue_raw (the alias-matching input signal itself is missing)');
+  const verdict = venueMatchingVerdict({ facilities: facilities.length, anyAliased, hasVenueRaw });
+  if (verdict === 'ok') return;
+  if (verdict === 'skip-no-venues') {
+    console.warn(`[build-checks] ${TOWN_ID}: no story has a venue -- skipping venue-image matching check (nothing to match).`);
+    return;
+  }
 
-  if (problems.length === 0) return;
+  const problems = ['all facilities have zero name_aliases'];
 
   const message = `venue-based image matching is structurally dead for "${TOWN_ID}" -- ${problems.join('; ')}.`;
   const expiry = KNOWN_VENUE_MATCHING_GAPS[TOWN_ID];

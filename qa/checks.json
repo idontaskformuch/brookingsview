@@ -1176,6 +1176,11 @@
       "severity": "hard",
       "born_from": "Chicago C4 checklist, 19 Dec 2026 (.claude/specs/chicago-a9-plan.md 'C4 launch checklist' item 5): astro.config.mjs DISABLED_PAGES.chicago_il still listed /facilities/ and /traffic/ after both sections were switched on (CPL branches, CTA alerts); src/lib/disabled-sections-sitemap.test.ts compared Glasgow's entry only, so at launch both section pages would have been indexable but left out of the sitemap. Check + fixture: the same test, now one case per town in ALL_CONFIGS (the chicago_il case fails on the pre-fix mirror).",
       "what": "a town's DISABLED_PAGES entry in astro.config.mjs differs from the pages of its SiteConfig.disabledSections"
+    },
+    "build.venue-matching-no-venues-rule": {
+      "severity": "soft",
+      "born_from": "Owner 19 Dec 2026 (sixteenth message, item 3): the venue-image matching check is skipped for a town where no story has a venue (a rule, not a dated exception like KNOWN_VENUE_MATCHING_GAPS). Chicago has 0 stories (its listings are CPL/Park District portal records), so the check would fail at launch with nothing to match. Fixture: src/lib/venue-matching-rule.test.ts (venueMatchingVerdict in lib/build-checks.ts). Not a manually found bug, so no pre-fix failing fixture; the test pins the rule both ways (skip with zero venues, still fail when stories carry a venue and no facility has an alias).",
+      "what": "the build fails venue-image matching for a town whose stories carry no venue at all, or skips it for a town whose stories do carry venues"
     }
   }
 }
