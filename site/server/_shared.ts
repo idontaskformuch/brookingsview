@@ -48,20 +48,26 @@ export interface Env {
   TICKETMASTER_PURGE_SECRET?: string;
 }
 
-/** The domain Resend sends contact-form notifications FROM -- always the
- *  town's own website domain (the one actually verified in Resend), NEVER
- *  derived from CONTACT_TO_ADDRESS's own domain. Found live 2026-08-30:
- *  CONTACT_TO_ADDRESS points at a Proton Mail inbox for at least one
- *  town, and an earlier version of contact.ts derived the send-from
- *  domain from that address's domain instead -- silently failing every
- *  send, since proton.me was never a domain anyone verified in Resend. */
-export const TOWN_SEND_DOMAIN: Record<string, string> = {
-  brookings_sd: 'brookingsview.com',
-  moreno_valley_ca: 'morenovalleyview.com',
-  broomfield_co: 'broomfieldview.com',
-  glasgow: 'glasgowloop.co.uk',
-  chicago_il: 'thechicagoview.com',
+/** Who Resend sends a town's contact-form notification FROM, per site: a domain verified in Resend for THAT town's key, and the
+ *  display name. NEVER derived from CONTACT_TO_ADDRESS's own domain. Found live 2026-08-30: CONTACT_TO_ADDRESS points at a Proton
+ *  Mail inbox for at least one town, and an earlier version of contact.ts derived the send-from domain from that address's domain
+ *  instead -- silently failing every send, since proton.me was never a domain anyone verified in Resend.
+ *  The three US sites send from their own verified domains with their own keys. Chicago and Glasgow (owner 19 Dec 2026): their own
+ *  domains are not verified; their new key may send from every verified domain, so they send from broomfieldview.com under their
+ *  own site's name. Reply-To is always the visitor (contact.ts). */
+export const TOWN_CONTACT_SENDER: Record<string, { domain: string; name: string }> = {
+  brookings_sd: { domain: 'brookingsview.com', name: 'Contact form' },
+  moreno_valley_ca: { domain: 'morenovalleyview.com', name: 'Contact form' },
+  broomfield_co: { domain: 'broomfieldview.com', name: 'Contact form' },
+  glasgow: { domain: 'broomfieldview.com', name: 'Glasgow Loop contact form' },
+  chicago_il: { domain: 'broomfieldview.com', name: 'The Chicago View contact form' },
 };
+
+/** The From header of a town's contact-form notification ("The Chicago View contact form <contact@broomfieldview.com>"). */
+export function contactFrom(townId: string): string {
+  const s = TOWN_CONTACT_SENDER[townId];
+  return `${s.name} <contact@${s.domain}>`;
+}
 
 const TOWN_HOSTNAMES: Record<string, string> = {
   'morenovalleyview.com': 'moreno_valley_ca',

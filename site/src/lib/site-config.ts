@@ -1123,8 +1123,8 @@ const CITIES: Record<string, SiteConfig> = {
     meetingsHaveTime: true,
     meetingDecisionsTracked: false,
     description: 'Meetings, events and local happenings in Chicago, Illinois, by neighborhood.',
-    // Contact (owner 17 Dec): the Resend contact form as on the US sites, sending as contact@thechicagoview.com
-    // (server/_shared.ts TOWN_SEND_DOMAIN); the form shows once the chicago Worker has its secrets (/api/contact-status).
+    // Contact (owner 17 Dec): the Resend contact form as on the US sites; sends as "The Chicago View contact form
+    // <contact@broomfieldview.com>" (owner 19 Dec, server/_shared.ts TOWN_CONTACT_SENDER); the form shows once the chicago Worker has its secrets (/api/contact-status).
     // Form-only (owner 17 Dec): no mailto address -- the apex keeps its null MX and gets no Email Routing.
     removalEmail: null,
     content: { contactCoverage: "Chicago's 77 community areas, with the city's own sources being added one by one" },

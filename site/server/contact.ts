@@ -9,7 +9,7 @@
 // docstring): this runs inside worker.ts, the single Worker entry Cloudflare
 // actually invokes in production.
 import { neon } from '@neondatabase/serverless';
-import { type Env, townFromHostname, sha256Hex, jsonResponse, TOWN_SEND_DOMAIN } from './_shared';
+import { type Env, townFromHostname, sha256Hex, jsonResponse, contactFrom } from './_shared';
 
 const MAX_MESSAGE_LEN = 4000;
 const MIN_MESSAGE_LEN = 3;
@@ -39,13 +39,12 @@ async function verifyTurnstile(token: string, secret: string, ip: string): Promi
 async function sendNotificationEmail(
   townId: string, to: string, name: string | null, email: string | null, message: string, apiKey: string,
 ): Promise<'sent' | 'failed'> {
-  const sendDomain = TOWN_SEND_DOMAIN[townId];
   try {
     const resp = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}` },
       body: JSON.stringify({
-        from: `Contact form <contact@${sendDomain}>`,
+        from: contactFrom(townId),
         to: [to],
         reply_to: email || undefined,
         subject: `New contact form message${name ? ` from ${name}` : ''}`,

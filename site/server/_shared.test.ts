@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { answerPagesFor } from '../src/config/city-answers';
 import {
   isoWeekSlugForInstant, previousIsoWeekSlug, timezoneForTown, townFromHostname,
-  resolveStaticGateRedirect, isGoneSection, isGone, resolveRetiredDigestRedirect, resolveWhatsOnDetailRedirect,
+  resolveStaticGateRedirect, contactFrom, TOWN_CONTACT_SENDER, isGoneSection, isGone, resolveRetiredDigestRedirect, resolveWhatsOnDetailRedirect,
 } from './_shared';
 
 // Mirrors site/src/lib/this-week.test.ts's own isoWeekInfo coverage --
@@ -317,5 +317,20 @@ describe('resolveWhatsOnDetailRedirect (SPEC Fas 13a)', () => {
     expect(resolveWhatsOnDetailRedirect('/whats-on')).toBeNull();
     expect(resolveWhatsOnDetailRedirect('/whats-on/a/b/')).toBeNull();
     expect(resolveWhatsOnDetailRedirect('/events/')).toBeNull();
+  });
+});
+
+describe('contact-form sender per site (owner 19 Dec 2026)', () => {
+  it('the three US sites are unchanged: "Contact form" from their own verified domains', () => {
+    expect(contactFrom('brookings_sd')).toBe('Contact form <contact@brookingsview.com>');
+    expect(contactFrom('moreno_valley_ca')).toBe('Contact form <contact@morenovalleyview.com>');
+    expect(contactFrom('broomfield_co')).toBe('Contact form <contact@broomfieldview.com>');
+  });
+  it('Chicago and Glasgow send from the verified broomfieldview.com under their own site name (their domains are not verified)', () => {
+    expect(contactFrom('chicago_il')).toBe('The Chicago View contact form <contact@broomfieldview.com>');
+    expect(contactFrom('glasgow')).toBe('Glasgow Loop contact form <contact@broomfieldview.com>');
+  });
+  it('every town has a sender (no town falls through to undefined)', () => {
+    expect(Object.keys(TOWN_CONTACT_SENDER).sort()).toEqual(['brookings_sd', 'broomfield_co', 'chicago_il', 'glasgow', 'moreno_valley_ca']);
   });
 });
