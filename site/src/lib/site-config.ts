@@ -1055,7 +1055,9 @@ const CITIES: Record<string, SiteConfig> = {
   // network disclosure. C3 turns sources on one by one, C4 launches. The 77 community areas come from C1 (lib/chicago-areas.ts).
   chicago_il: {
     ...TOWN_REGISTRY.chicago_il,
-    listedInNetwork: false,
+    // Listed in the other towns' network disclosure from the launch on (owner 19 Dec 2026, eleventh + eighteenth messages:
+    // a separate commit that goes in only with the launch).
+    listedInNetwork: true,
     // A9 C3 (owner 18 Dec): the city boundary (the 77 community areas, lib/town-boundary.ts) decides "in Chicago".
     inTown: { postalTowns: ['Chicago'], boundaryDecides: true },
     // C-1..C-11 (owner 17 Dec): one authority, the 77 community areas, label "Neighborhoods", ZIP pick-list lookup. Hubs follow their
