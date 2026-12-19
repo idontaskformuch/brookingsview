@@ -1112,6 +1112,9 @@ const CITIES: Record<string, SiteConfig> = {
     // CPL branches (owner 19 Dec): verification_method 'cpl_portal', verified_date re-set by every daily read, so 45 days never hides one.
     hasPlaces: true,
     placeStaleness: { hoursDays: 45, addressPhoneDays: 180 },
+    // GA4 (owner 19 Dec 2026): property "The Chicago View" (America/Chicago, USD). US = the opt-out gate (lib/ga4.ts), loads on the
+    // first page, as the other US sites. Live with the C4 launch deploy.
+    ga4MeasurementId: 'G-TKS4R7JNZX',
     brandLead: 'The Chicago',
     brandTail: 'View',
     // Chicago publishes no /s/ stories (every source lists or links out), so the news sitemap is always empty: robots.txt does not

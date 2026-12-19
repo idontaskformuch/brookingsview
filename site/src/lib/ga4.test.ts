@@ -185,10 +185,13 @@ describe('cookieBannerShown (Chicago C2, 2026-12-17)', () => {
     const { cookieBannerShown } = await import('./ga4');
     const { ALL_CONFIGS } = await import('./site-config');
     const chicago = ALL_CONFIGS.find((c) => c.townId === 'chicago_il')!;
-    expect(chicago.ga4MeasurementId).toBeUndefined();
-    expect(cookieBannerShown(chicago)).toBe(false);
-    // the live towns are unchanged: every one has GA4, so every one keeps its banner
-    for (const c of ALL_CONFIGS.filter((x) => x.townId !== 'chicago_il')) expect(cookieBannerShown(c), c.townId).toBe(true);
+    // Chicago has had GA4 since 19 Dec 2026 (owner, G-TKS4R7JNZX, opt-out like the other US sites): the C2 rule is tested on its row
+    // with only the id removed.
+    expect(cookieBannerShown({ ...chicago, ga4MeasurementId: undefined })).toBe(false);
+    expect(chicago.ga4MeasurementId).toBe('G-TKS4R7JNZX');
+    expect(ga4NeedsOptIn(chicago.country)).toBe(false);
+    // every town has GA4 now, so every one shows its banner
+    for (const c of ALL_CONFIGS) expect(cookieBannerShown(c), c.townId).toBe(true);
     expect(cookieBannerShown({ country: 'us', ads: { enabled: true } })).toBe(true);
     expect(cookieBannerShown({ country: 'gb', ads: { enabled: true } })).toBe(false);
   });
