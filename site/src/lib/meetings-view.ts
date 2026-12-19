@@ -178,15 +178,17 @@ function ymdInTz(d: Date, tz: string): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
 }
 
-/** The written public-comment deadline in a Chicago City Clerk eLMS `comment` (free text the clerk types; formats seen Sep-Dec 2026:
+/** The public-comment deadline in a Chicago City Clerk eLMS `comment` (free text the clerk types; formats seen Sep-Dec 2026:
  *  "Written Public Comment Deadline: December 18, 2026, 11:00 AM", "Written public comment deadline is December 14, 2026, 9:00 AM",
  *  "Written Public Comment Deadline: December 14th at 10:30 AM", "Public Written Comment Deadline:  November 11, 2026, 12 PM",
- *  "Written Comments due October 7, 2026 at 1:00 PM", "September 14. 2026, 12:00 Noon"). Only a phrase that says "written" and is
- *  followed by a month, a day and a clock time counts; anything else (a "Direct Introduction Deadline", "deadline also extended 15
- *  minutes") is null. A missing year is the meeting's year (the year before when the month is later than the meeting's). */
-export function writtenCommentDeadline(comment: unknown, meetingYmd: string): { ymd: string; time: string } | null {
+ *  "Written Comments due October 7, 2026 at 1:00 PM", "September 14. 2026, 12:00 Noon", "Public Comment Deadline: December 2, 2026,
+ *  12:30 PM"). Only a "public comment" / "written comment" deadline (or "due") followed by a month, a day and a clock time counts;
+ *  `written` says whether the clerk's phrase says "written" (owner 19 Dec: both are shown, labelled as the clerk wrote it). Anything
+ *  else (a "Direct Introduction Deadline", "deadline also extended 15 minutes") is null. A missing year is the meeting's year (the
+ *  year before when the month is later than the meeting's). */
+export function publicCommentDeadline(comment: unknown, meetingYmd: string): { ymd: string; time: string; written: boolean } | null {
   const text = String(comment ?? '').replace(/\s+/g, ' ');
-  const lead = /(?:written\s+public\s+comments?|public\s+written\s+comments?|written\s+comments?)\s+(?:deadline|due)\s*(?:is\b|:)?\s*/i.exec(text);
+  const lead = /(?:written\s+public\s+comments?|public\s+written\s+comments?|written\s+comments?|public\s+comments?)\s+(?:deadline|due)\s*(?:is\b|:)?\s*/i.exec(text);
   if (!lead) return null;
   const m = /^([A-Za-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?[.,]?\s*(?:(\d{4})[.,]?\s*)?(?:at\s+)?(\d{1,2})(?::(\d{2}))?\s*(AM|PM|Noon)\b/i
     .exec(text.slice(lead.index + lead[0].length));
@@ -203,7 +205,7 @@ export function writtenCommentDeadline(comment: unknown, meetingYmd: string): { 
   const ampm = /noon/i.test(m[6]) ? 'PM' : m[6].toUpperCase();
   if (/noon/i.test(m[6]) && hour !== 12) return null;
   const ymd = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-  return { ymd, time: `${hour}:${String(minute).padStart(2, '0')} ${ampm}` };
+  return { ymd, time: `${hour}:${String(minute).padStart(2, '0')} ${ampm}`, written: /written/i.test(lead[0]) };
 }
 
 /** Whole calendar days from `todayYmd` to `ymd`. */
@@ -333,7 +335,8 @@ export interface MeetingView {
   detailUrl: string | null;
   /** the meeting's own page on a link-only source (cfg.meetingPageLabel), else null */
   meetingPage: { href: string; label: string } | null;
-  /** The written public-comment deadline the source publishes (eLMS `comment`, owner 19 Dec 2026), as "Fri, Dec 18, 9:00 AM"; null when
+  /** The public-comment deadline the source publishes (eLMS `comment`, owner 19 Dec 2026), as "Written public comment deadline: Fri, Dec 18,
+   *  9:00 AM" or, when the clerk's phrase lacks "written", "Public comment deadline: Wed, Dec 2, 12:30 PM"; null when
    *  none is published, the text cannot be read as a date and a time, the meeting is cancelled/postponed, or the day has passed at build. */
   commentDeadline: string | null;
   storySlug: string | null;
@@ -466,8 +469,9 @@ function toView(r: MeetingRow, tz: string, hasTime: boolean, cfg: MeetingsTownCo
   }
   const pageHref = source === 'elms' ? safeUrl(raw.meeting_url) : null;
   const meetingPage = pageHref && cfg.meetingPageLabel ? { href: pageHref, label: cfg.meetingPageLabel } : null;
-  const deadline = source === 'elms' && !isCancelled(r.raw_data) && !isPostponed(r.raw_data) ? writtenCommentDeadline(raw.comment, when.ymd) : null;
-  const commentDeadline = deadline && deadline.ymd >= ymdInTz(buildNow(), tz) ? `${formatYmd(deadline.ymd, false, cfg.locale)}, ${deadline.time}` : null;
+  const deadline = source === 'elms' && !isCancelled(r.raw_data) && !isPostponed(r.raw_data) ? publicCommentDeadline(raw.comment, when.ymd) : null;
+  const commentDeadline = deadline && deadline.ymd >= ymdInTz(buildNow(), tz)
+    ? `${deadline.written ? 'Written public' : 'Public'} comment deadline: ${formatYmd(deadline.ymd, false, cfg.locale)}, ${deadline.time}` : null;
 
   let items = substantiveItems(rawAgendaTitles(r.raw_data), cfg);
   if (cfg.locale === 'gb') items = items.filter((t) => !ukTitleHeld(t));

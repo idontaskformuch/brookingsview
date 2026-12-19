@@ -53,7 +53,7 @@ const portalLink = !m.agendaUrl && !m.closed && m.items.length > 0 ? portal : nu
         )}
       </>
     )}
-    {m.commentDeadline && <p class="mtg__deadline">Written public comment deadline: {m.commentDeadline}</p>}
+    {m.commentDeadline && <p class="mtg__deadline">{m.commentDeadline}</p>}
     {note && <p class="mtg__note">{note}</p>}
     {m.topics.length > 0 && <p class="mtg__topics" aria-label="Topics on the agenda">{m.topics.join(' · ')}</p>}
 

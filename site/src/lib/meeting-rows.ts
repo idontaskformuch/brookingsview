@@ -21,7 +21,7 @@ export interface MeetingRowData {
   weekday: string;
   time: string | null;
   location: string | null;
-  /** "Written public comment deadline: Fri, Dec 18, 9:00 AM" (MeetingView.commentDeadline), else null */
+  /** "Written public comment deadline: Fri, Dec 18, 9:00 AM" or "Public comment deadline: …" (MeetingView.commentDeadline), else null */
   deadline?: string | null;
   chips: RowChip[];
   /** Agenda titles, verbatim (behind a tap). */
@@ -55,7 +55,7 @@ export function upcomingRow(m: MeetingView, locale: 'us' | 'gb', portal: { href:
   if (m.storySlug) chips.push({ label: 'Summary', href: summaryHref(m.storySlug), external: false });
   return {
     id: `meeting-${m.id}`, href: null, organ: m.bodyLabel, pills, ...dayParts(m.ymd, locale), time: m.time, location: m.location,
-    deadline: m.commentDeadline ? `Written public comment deadline: ${m.commentDeadline}` : null, chips, items: m.items, organKey: m.chipLabel, ymd: m.ymd, endMs: m.startMs != null ? m.startMs + 3 * 3_600_000 : null,
+    deadline: m.commentDeadline, chips, items: m.items, organKey: m.chipLabel, ymd: m.ymd, endMs: m.startMs != null ? m.startMs + 3 * 3_600_000 : null,
   };
 }
 
