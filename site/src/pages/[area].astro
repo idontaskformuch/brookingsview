@@ -6,8 +6,9 @@
  *  unbuilt; /area/<slug>/ stays in pages/area/[slug].astro. Never in the sitemap unless indexable, which it is only when at least
  *  one hub is (lib/areas.ts indexPageIndexable). No nav entry below 2 areas (lib/nav-sections.ts areasInNav).
  *  The list + postcode lookup: components/areas/CouncilLookup.astro (A7b).
- *  Chicago (areas.lookup 'us-chicago', C4, owner 19 Dec 2026): "Which neighborhood am I in, and where is its page?" -> the lead (the
- *  count from the config, lib/areas.ts areaIndexLead), the ZIP / location lookup and the A-Z list of the 77 community areas with what
+ *  Chicago (areas.lookup 'us-chicago', C4, owner 19 Dec 2026): "Which neighborhood am I in, and where is its page?" -> H1, then straight
+ *  to the ZIP / location lookup (content first, owner rule 2026-11-11: no text between H1 and content; the lead, lib/areas.ts
+ *  areaIndexLead, is the meta description only) and the A-Z list of the 77 community areas with what
  *  residents call parts of them (C-3 aliases, cited), components/areas/NeighborhoodLookup.astro. No bin-day or council wording: one
  *  city, and the City's collection page is a plain link on each hub. The UK branch below is unchanged. */
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -38,7 +39,7 @@ const hasAliases = Object.keys(data.areas.aliases ?? {}).length > 0;
 {us ? (
 <BaseLayout title={h1} description={usLead!} noindex={!indexable}>
   <Breadcrumbs trail={trail} />
-  <header class="lede"><h1>{h1}</h1><p>{usLead}</p></header>
+  <header class="lede"><h1>{h1}</h1></header>
   <NeighborhoodLookup areas={data.areas} />
   <script type="application/ld+json" is:inline set:html={JSON.stringify(buildBreadcrumbJsonLd(trail, canonicalUrl))} />
   <AboutThisPage slot="about">
