@@ -1045,12 +1045,13 @@ const CITIES: Record<string, SiteConfig> = {
       groups: {
         Now: ['today', 'thisweek', 'events'],
         // holidays: once Chicago has holiday pages (config/holiday-pages, C3/C4).
-        City: ['cityhall'],
+        City: ['cityhall', 'facilities'],
       },
     },
     // No source behind these yet (C3); the content track is never built here. 'areas': the /area/ index is C4 (plan Part 4), so
-    // until then the 77 hubs are reachable by URL only (noindex) and the nav has no Neighborhoods entry.
-    disabledSections: ['areas', 'facilities', 'traffic', 'weather', 'advertising', 'reviews', 'recipes', 'editorials', 'columns'],
+    // until then the 77 hubs are reachable by URL only (noindex) and the nav has no Neighborhoods entry. 'facilities' is on since the
+    // CPL branches (owner's yes 19 Dec, scrapers/chicago_library_branches.py, re-read daily by chicago-scrape.yml).
+    disabledSections: ['areas', 'traffic', 'weather', 'advertising', 'reviews', 'recipes', 'editorials', 'columns'],
     contentTrackRetired: true,
     help: { enabled: false, foodTerm: 'Food pantries', postcodeSearch: false },
     renderWindow: NO_RENDER_WINDOW,
@@ -1066,6 +1067,9 @@ const CITIES: Record<string, SiteConfig> = {
     // (TicketmasterStoreMissing): chicago-scrape runs BEFORE the first chicago-deploy after enabling.
     ticketmaster: { enabled: true, latitude: 41.8372, longitude: -87.686, radiusMiles: 20, source: 'db', groupRepeats: true },
     statusModules: [],
+    // CPL branches (owner 19 Dec): verification_method 'cpl_portal', verified_date re-set by every daily read, so 45 days never hides one.
+    hasPlaces: true,
+    placeStaleness: { hoursDays: 45, addressPhoneDays: 180 },
     brandLead: 'The Chicago',
     brandTail: 'View',
     meetingsHaveTime: true,

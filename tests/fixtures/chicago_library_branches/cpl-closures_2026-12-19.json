@@ -1,0 +1,506 @@
+[
+ {
+  "title": "All CPL Locations Closed Friday, December 25",
+  "description": "<p>All CPL locations are closed Friday, December 25 for Christmas Day.</p>",
+  "event_types": "Library Closures",
+  "event_audiences": "Adults (Adults: 18 and up) | Babies (Babies: 0 to 18 months) | Kids (Kids: 6 to 13 years) | Preschoolers (Preschoolers: 3 to 5 years) | Seniors (Seniors: 55 and up) | Teens (Teens: 13 to 19 years) | Toddlers (Toddlers: 18 to 36 months) | Tweens (Tweens: 10 to 13 years)",
+  "event_languages": "English",
+  "event_page": {
+   "url": "https://chipublib.bibliocommons.com/events/6900d76c831f063d005414a5",
+   "description": "Event Page: All CPL Locations Closed Friday, December 25"
+  },
+  "location_name": "All CPL Locations",
+  "start": "2026-12-25T00:00:00.000",
+  "end": "2026-12-25T23:59:00.000",
+  "featured": false,
+  "cancelled": false,
+  "recurring": false,
+  "registration_closed": false,
+  "registration_status": "NOT REQUIRED",
+  "location": {
+   "type": "Point",
+   "coordinates": [
+    -87.6297982,
+    41.8781136
+   ]
+  },
+  "day_of_the_week": "Friday",
+  "event_id": "6900d76c831f063d005414a5"
+ },
+ {
+  "title": "All CPL Locations Closed Friday, January 1",
+  "description": "<p>All CPL locations are closed Friday, January 1&nbsp;for New Year's&nbsp;Day.</p>",
+  "event_types": "Library Closures",
+  "event_audiences": "Adults (Adults: 18 and up) | Babies (Babies: 0 to 18 months) | Kids (Kids: 6 to 13 years) | Preschoolers (Preschoolers: 3 to 5 years) | Seniors (Seniors: 55 and up) | Teens (Teens: 13 to 19 years) | Toddlers (Toddlers: 18 to 36 months) | Tweens (Tweens: 10 to 13 years)",
+  "event_languages": "English",
+  "event_page": {
+   "url": "https://chipublib.bibliocommons.com/events/6b1c64013b82b33b662049a3",
+   "description": "Event Page: All CPL Locations Closed Friday, January 1"
+  },
+  "location_name": "All CPL Locations",
+  "start": "2027-01-01T00:00:00.000",
+  "end": "2027-01-01T23:59:00.000",
+  "featured": false,
+  "cancelled": false,
+  "recurring": false,
+  "registration_closed": false,
+  "registration_status": "NOT REQUIRED",
+  "location": {
+   "type": "Point",
+   "coordinates": [
+    -87.6297982,
+    41.8781136
+   ]
+  },
+  "day_of_the_week": "Friday",
+  "event_id": "6b1c64013b82b33b662049a3"
+ },
+ {
+  "title": "All CPL Locations Closed Monday, January 18",
+  "description": "<p>All CPL locations are closed Monday, January 18 for Martin Luther King, Jr. Day.</p>",
+  "event_types": "Library Closures",
+  "event_audiences": "Adults (Adults: 18 and up) | Babies (Babies: 0 to 18 months) | Kids (Kids: 6 to 13 years) | Preschoolers (Preschoolers: 3 to 5 years) | Seniors (Seniors: 55 and up) | Teens (Teens: 13 to 19 years) | Toddlers (Toddlers: 18 to 36 months) | Tweens (Tweens: 10 to 13 years)",
+  "event_languages": "English",
+  "event_page": {
+   "url": "https://chipublib.bibliocommons.com/events/6b1c6477c6bedf2beeeec248",
+   "description": "Event Page: All CPL Locations Closed Monday, January 18"
+  },
+  "location_name": "All CPL Locations",
+  "start": "2027-01-18T00:00:00.000",
+  "end": "2027-01-18T23:59:00.000",
+  "featured": false,
+  "cancelled": false,
+  "recurring": false,
+  "registration_closed": false,
+  "registration_status": "NOT REQUIRED",
+  "location": {
+   "type": "Point",
+   "coordinates": [
+    -87.6297982,
+    41.8781136
+   ]
+  },
+  "day_of_the_week": "Monday",
+  "event_id": "6b1c6477c6bedf2beeeec248"
+ },
+ {
+  "title": "All CPL Locations Closed Friday, February 12",
+  "description": "<p>All CPL locations are closed Friday, February 12 for Lincoln's Birthday.</p>",
+  "event_types": "Library Closures",
+  "event_audiences": "Adults (Adults: 18 and up) | Babies (Babies: 0 to 18 months) | Kids (Kids: 6 to 13 years) | Preschoolers (Preschoolers: 3 to 5 years) | Seniors (Seniors: 55 and up) | Teens (Teens: 13 to 19 years) | Toddlers (Toddlers: 18 to 36 months) | Tweens (Tweens: 10 to 13 years)",
+  "event_languages": "English",
+  "event_page": {
+   "url": "https://chipublib.bibliocommons.com/events/6b1c65dbcc30623a212fea55",
+   "description": "Event Page: All CPL Locations Closed Friday, February 12"
+  },
+  "location_name": "All CPL Locations",
+  "start": "2027-02-12T00:00:00.000",
+  "end": "2027-02-12T23:59:00.000",
+  "featured": false,
+  "cancelled": false,
+  "recurring": false,
+  "registration_closed": false,
+  "registration_status": "NOT REQUIRED",
+  "location": {
+   "type": "Point",
+   "coordinates": [
+    -87.6297982,
+    41.8781136
+   ]
+  },
+  "day_of_the_week": "Friday",
+  "event_id": "6b1c65dbcc30623a212fea55"
+ },
+ {
+  "title": "All CPL Locations Closed Monday, February 15",
+  "description": "<p>All CPL locations are closed Monday, February 15 for Washington's Birthday.</p>",
+  "event_types": "Library Closures",
+  "event_audiences": "Adults (Adults: 18 and up) | Babies (Babies: 0 to 18 months) | Kids (Kids: 6 to 13 years) | Preschoolers (Preschoolers: 3 to 5 years) | Seniors (Seniors: 55 and up) | Teens (Teens: 13 to 19 years) | Toddlers (Toddlers: 18 to 36 months) | Tweens (Tweens: 10 to 13 years)",
+  "event_languages": "English",
+  "event_page": {
+   "url": "https://chipublib.bibliocommons.com/events/6b1c666523be962fea18f84f",
+   "description": "Event Page: All CPL Locations Closed Monday, February 15"
+  },
+  "location_name": "All CPL Locations",
+  "start": "2027-02-15T00:00:00.000",
+  "end": "2027-02-15T23:59:00.000",
+  "featured": false,
+  "cancelled": false,
+  "recurring": false,
+  "registration_closed": false,
+  "registration_status": "NOT REQUIRED",
+  "location": {
+   "type": "Point",
+   "coordinates": [
+    -87.6297982,
+    41.8781136
+   ]
+  },
+  "day_of_the_week": "Monday",
+  "event_id": "6b1c666523be962fea18f84f"
+ },
+ {
+  "title": "All CPL Locations Closed Monday, March 1",
+  "description": "<p>All CPL locations are closed Monday, March 1 for Pulaski Day.</p>",
+  "event_types": "Library Closures",
+  "event_audiences": "Adults (Adults: 18 and up) | Babies (Babies: 0 to 18 months) | Kids (Kids: 6 to 13 years) | Preschoolers (Preschoolers: 3 to 5 years) | Seniors (Seniors: 55 and up) | Teens (Teens: 13 to 19 years) | Toddlers (Toddlers: 18 to 36 months) | Tweens (Tweens: 10 to 13 years)",
+  "event_languages": "English",
+  "event_page": {
+   "url": "https://chipublib.bibliocommons.com/events/6b1c66a716790829eb8b86e0",
+   "description": "Event Page: All CPL Locations Closed Monday, March 1"
+  },
+  "location_name": "All CPL Locations",
+  "start": "2027-03-01T00:00:00.000",
+  "end": "2027-03-01T23:59:00.000",
+  "featured": false,
+  "cancelled": false,
+  "recurring": false,
+  "registration_closed": false,
+  "registration_status": "NOT REQUIRED",
+  "location": {
+   "type": "Point",
+   "coordinates": [
+    -87.6297982,
+    41.8781136
+   ]
+  },
+  "day_of_the_week": "Monday",
+  "event_id": "6b1c66a716790829eb8b86e0"
+ },
+ {
+  "title": "All CPL Locations Closed Sunday, March 28",
+  "description": "<p>All CPL locations are closed Sunday, March 28 for Easter.</p>",
+  "event_types": "Library Closures",
+  "event_audiences": "Adults (Adults: 18 and up) | Babies (Babies: 0 to 18 months) | Kids (Kids: 6 to 13 years) | Preschoolers (Preschoolers: 3 to 5 years) | Seniors (Seniors: 55 and up) | Teens (Teens: 13 to 19 years) | Toddlers (Toddlers: 18 to 36 months) | Tweens (Tweens: 10 to 13 years)",
+  "event_languages": "English",
+  "event_page": {
+   "url": "https://chipublib.bibliocommons.com/events/6b1c678116b9173d3a5aae53",
+   "description": "Event Page: All CPL Locations Closed Sunday, March 28"
+  },
+  "location_name": "All CPL Locations",
+  "start": "2027-03-28T00:00:00.000",
+  "end": "2027-03-28T23:59:00.000",
+  "featured": false,
+  "cancelled": false,
+  "recurring": false,
+  "registration_closed": false,
+  "registration_status": "NOT REQUIRED",
+  "location": {
+   "type": "Point",
+   "coordinates": [
+    -87.6297982,
+    41.8781136
+   ]
+  },
+  "day_of_the_week": "Sunday",
+  "event_id": "6b1c678116b9173d3a5aae53"
+ },
+ {
+  "title": "All CPL Locations Closed Monday, May 31",
+  "description": "<p>All CPL locations are closed Monday, May 31 for Memorial Day.</p>",
+  "event_types": "Library Closures",
+  "event_audiences": "Adults (Adults: 18 and up) | Babies (Babies: 0 to 18 months) | Kids (Kids: 6 to 13 years) | Preschoolers (Preschoolers: 3 to 5 years) | Seniors (Seniors: 55 and up) | Teens (Teens: 13 to 19 years) | Toddlers (Toddlers: 18 to 36 months) | Tweens (Tweens: 10 to 13 years)",
+  "event_languages": "English",
+  "event_page": {
+   "url": "https://chipublib.bibliocommons.com/events/6b1c66eccc30623a212fea61",
+   "description": "Event Page: All CPL Locations Closed Monday, May 31"
+  },
+  "location_name": "All CPL Locations",
+  "start": "2027-05-31T00:00:00.000",
+  "end": "2027-05-31T23:59:00.000",
+  "featured": false,
+  "cancelled": false,
+  "recurring": false,
+  "registration_closed": false,
+  "registration_status": "NOT REQUIRED",
+  "location": {
+   "type": "Point",
+   "coordinates": [
+    -87.6297982,
+    41.8781136
+   ]
+  },
+  "day_of_the_week": "Monday",
+  "event_id": "6b1c66eccc30623a212fea61"
+ },
+ {
+  "title": "All CPL Locations Closed Friday, June 18",
+  "description": "<p>All CPL locations are closed Friday, June 18 for Juneteenth Day.</p>",
+  "event_types": "Library Closures",
+  "event_audiences": "Adults (Adults: 18 and up) | Babies (Babies: 0 to 18 months) | Kids (Kids: 6 to 13 years) | Preschoolers (Preschoolers: 3 to 5 years) | Seniors (Seniors: 55 and up) | Teens (Teens: 13 to 19 years) | Toddlers (Toddlers: 18 to 36 months) | Tweens (Tweens: 10 to 13 years)",
+  "event_languages": "English",
+  "event_page": {
+   "url": "https://chipublib.bibliocommons.com/events/6b1c680c1fec783a22f27efb",
+   "description": "Event Page: All CPL Locations Closed Friday, June 18"
+  },
+  "location_name": "All CPL Locations",
+  "start": "2027-06-18T00:00:00.000",
+  "end": "2027-06-18T23:59:00.000",
+  "featured": false,
+  "cancelled": false,
+  "recurring": false,
+  "registration_closed": false,
+  "registration_status": "NOT REQUIRED",
+  "location": {
+   "type": "Point",
+   "coordinates": [
+    -87.6297982,
+    41.8781136
+   ]
+  },
+  "day_of_the_week": "Friday",
+  "event_id": "6b1c680c1fec783a22f27efb"
+ },
+ {
+  "title": "All CPL Locations Closed Saturday, June 19",
+  "description": "<p>All CPL locations are closed Saturday, June 19 for Juneteenth Day.</p>",
+  "event_types": "Library Closures",
+  "event_audiences": "Adults (Adults: 18 and up) | Babies (Babies: 0 to 18 months) | Kids (Kids: 6 to 13 years) | Preschoolers (Preschoolers: 3 to 5 years) | Seniors (Seniors: 55 and up) | Teens (Teens: 13 to 19 years) | Toddlers (Toddlers: 18 to 36 months) | Tweens (Tweens: 10 to 13 years)",
+  "event_languages": "English",
+  "event_page": {
+   "url": "https://chipublib.bibliocommons.com/events/6b1c683d16790829eb8b8733",
+   "description": "Event Page: All CPL Locations Closed Saturday, June 19"
+  },
+  "location_name": "All CPL Locations",
+  "start": "2027-06-19T00:00:00.000",
+  "end": "2027-06-19T23:59:00.000",
+  "featured": false,
+  "cancelled": false,
+  "recurring": false,
+  "registration_closed": false,
+  "registration_status": "NOT REQUIRED",
+  "location": {
+   "type": "Point",
+   "coordinates": [
+    -87.6297982,
+    41.8781136
+   ]
+  },
+  "day_of_the_week": "Saturday",
+  "event_id": "6b1c683d16790829eb8b8733"
+ },
+ {
+  "title": "All CPL Locations Closed Sunday, July 4",
+  "description": "<p>All CPL locations are closed Sunday, July 4 for Independence&nbsp;Day.</p>",
+  "event_types": "Library Closures",
+  "event_audiences": "Adults (Adults: 18 and up) | Babies (Babies: 0 to 18 months) | Kids (Kids: 6 to 13 years) | Preschoolers (Preschoolers: 3 to 5 years) | Seniors (Seniors: 55 and up) | Teens (Teens: 13 to 19 years) | Toddlers (Toddlers: 18 to 36 months) | Tweens (Tweens: 10 to 13 years)",
+  "event_languages": "English",
+  "event_page": {
+   "url": "https://chipublib.bibliocommons.com/events/6b1c688f16790829eb8b8738",
+   "description": "Event Page: All CPL Locations Closed Sunday, July 4"
+  },
+  "location_name": "All CPL Locations",
+  "start": "2027-07-04T00:00:00.000",
+  "end": "2027-07-04T23:59:00.000",
+  "featured": false,
+  "cancelled": false,
+  "recurring": false,
+  "registration_closed": false,
+  "registration_status": "NOT REQUIRED",
+  "location": {
+   "type": "Point",
+   "coordinates": [
+    -87.6297982,
+    41.8781136
+   ]
+  },
+  "day_of_the_week": "Sunday",
+  "event_id": "6b1c688f16790829eb8b8738"
+ },
+ {
+  "title": "All CPL Locations Closed Monday, July 5",
+  "description": "<p>All CPL locations are closed Monday, July 5 for Independence&nbsp;Day.</p>",
+  "event_types": "Library Closures",
+  "event_audiences": "Adults (Adults: 18 and up) | Babies (Babies: 0 to 18 months) | Kids (Kids: 6 to 13 years) | Preschoolers (Preschoolers: 3 to 5 years) | Seniors (Seniors: 55 and up) | Teens (Teens: 13 to 19 years) | Toddlers (Toddlers: 18 to 36 months) | Tweens (Tweens: 10 to 13 years)",
+  "event_languages": "English",
+  "event_page": {
+   "url": "https://chipublib.bibliocommons.com/events/6b1c68adc6bedf2beeeec288",
+   "description": "Event Page: All CPL Locations Closed Monday, July 5"
+  },
+  "location_name": "All CPL Locations",
+  "start": "2027-07-05T00:00:00.000",
+  "end": "2027-07-05T23:59:00.000",
+  "featured": false,
+  "cancelled": false,
+  "recurring": false,
+  "registration_closed": false,
+  "registration_status": "NOT REQUIRED",
+  "location": {
+   "type": "Point",
+   "coordinates": [
+    -87.6297982,
+    41.8781136
+   ]
+  },
+  "day_of_the_week": "Monday",
+  "event_id": "6b1c68adc6bedf2beeeec288"
+ },
+ {
+  "title": "All CPL Locations Closed Monday, September 6",
+  "description": "<p>All CPL locations are closed Monday, September 6&nbsp;for Labor Day.</p>",
+  "event_types": "Library Closures",
+  "event_audiences": "Adults (Adults: 18 and up) | Babies (Babies: 0 to 18 months) | Kids (Kids: 6 to 13 years) | Preschoolers (Preschoolers: 3 to 5 years) | Seniors (Seniors: 55 and up) | Teens (Teens: 13 to 19 years) | Toddlers (Toddlers: 18 to 36 months) | Tweens (Tweens: 10 to 13 years)",
+  "event_languages": "English",
+  "event_page": {
+   "url": "https://chipublib.bibliocommons.com/events/6b1c68f7b934482c609b0b73",
+   "description": "Event Page: All CPL Locations Closed Monday, September 6"
+  },
+  "location_name": "All CPL Locations",
+  "start": "2027-09-06T00:00:00.000",
+  "end": "2027-09-06T23:59:00.000",
+  "featured": false,
+  "cancelled": false,
+  "recurring": false,
+  "registration_closed": false,
+  "registration_status": "NOT REQUIRED",
+  "location": {
+   "type": "Point",
+   "coordinates": [
+    -87.6297982,
+    41.8781136
+   ]
+  },
+  "day_of_the_week": "Monday",
+  "event_id": "6b1c68f7b934482c609b0b73"
+ },
+ {
+  "title": "All CPL Locations Closed Thursday, November 25",
+  "description": "<p>All CPL locations are closed Thursday, November 25 for Thanksgiving Day.</p>",
+  "event_types": "Library Closures",
+  "event_audiences": "Adults (Adults: 18 and up) | Babies (Babies: 0 to 18 months) | Kids (Kids: 6 to 13 years) | Preschoolers (Preschoolers: 3 to 5 years) | Seniors (Seniors: 55 and up) | Teens (Teens: 13 to 19 years) | Toddlers (Toddlers: 18 to 36 months) | Tweens (Tweens: 10 to 13 years)",
+  "event_languages": "English",
+  "event_page": {
+   "url": "https://chipublib.bibliocommons.com/events/6b1c694916790829eb8b875e",
+   "description": "Event Page: All CPL Locations Closed Thursday, November 25"
+  },
+  "location_name": "All CPL Locations",
+  "start": "2027-11-25T00:00:00.000",
+  "end": "2027-11-25T23:59:00.000",
+  "featured": false,
+  "cancelled": false,
+  "recurring": false,
+  "registration_closed": false,
+  "registration_status": "NOT REQUIRED",
+  "location": {
+   "type": "Point",
+   "coordinates": [
+    -87.6297982,
+    41.8781136
+   ]
+  },
+  "day_of_the_week": "Thursday",
+  "event_id": "6b1c694916790829eb8b875e"
+ },
+ {
+  "title": "All CPL Locations Closed Friday, December 24",
+  "description": "<p>All CPL locations are closed Friday, December 24 for Christmas Eve.</p>",
+  "event_types": "Library Closures",
+  "event_audiences": "Adults (Adults: 18 and up) | Babies (Babies: 0 to 18 months) | Kids (Kids: 6 to 13 years) | Preschoolers (Preschoolers: 3 to 5 years) | Seniors (Seniors: 55 and up) | Teens (Teens: 13 to 19 years) | Toddlers (Toddlers: 18 to 36 months) | Tweens (Tweens: 10 to 13 years)",
+  "event_languages": "English",
+  "event_page": {
+   "url": "https://chipublib.bibliocommons.com/events/6b1c699c23be962fea18f8a1",
+   "description": "Event Page: All CPL Locations Closed Friday, December 24"
+  },
+  "location_name": "All CPL Locations",
+  "start": "2027-12-24T00:00:00.000",
+  "end": "2027-12-24T23:59:00.000",
+  "featured": false,
+  "cancelled": false,
+  "recurring": false,
+  "registration_closed": false,
+  "registration_status": "NOT REQUIRED",
+  "location": {
+   "type": "Point",
+   "coordinates": [
+    -87.6297982,
+    41.8781136
+   ]
+  },
+  "day_of_the_week": "Friday",
+  "event_id": "6b1c699c23be962fea18f8a1"
+ },
+ {
+  "title": "All CPL Locations Closed Saturday, December 25",
+  "description": "<p>All CPL locations are closed Saturday, December 25 for Christmas Day.</p>",
+  "event_types": "Library Closures",
+  "event_audiences": "Adults (Adults: 18 and up) | Babies (Babies: 0 to 18 months) | Kids (Kids: 6 to 13 years) | Preschoolers (Preschoolers: 3 to 5 years) | Seniors (Seniors: 55 and up) | Teens (Teens: 13 to 19 years) | Toddlers (Toddlers: 18 to 36 months) | Tweens (Tweens: 10 to 13 years)",
+  "event_languages": "English",
+  "event_page": {
+   "url": "https://chipublib.bibliocommons.com/events/6b1c69c11fec783a22f28023",
+   "description": "Event Page: All CPL Locations Closed Saturday, December 25"
+  },
+  "location_name": "All CPL Locations",
+  "start": "2027-12-25T00:00:00.000",
+  "end": "2027-12-25T23:59:00.000",
+  "featured": false,
+  "cancelled": false,
+  "recurring": false,
+  "registration_closed": false,
+  "registration_status": "NOT REQUIRED",
+  "location": {
+   "type": "Point",
+   "coordinates": [
+    -87.6297982,
+    41.8781136
+   ]
+  },
+  "day_of_the_week": "Saturday",
+  "event_id": "6b1c69c11fec783a22f28023"
+ },
+ {
+  "title": "All CPL Locations Closed Friday, December 31",
+  "description": "<p>All CPL locations are closed Friday, December 31 for New Year's Eve.</p>",
+  "event_types": "Library Closures",
+  "event_audiences": "Adults (Adults: 18 and up) | Babies (Babies: 0 to 18 months) | Kids (Kids: 6 to 13 years) | Preschoolers (Preschoolers: 3 to 5 years) | Seniors (Seniors: 55 and up) | Teens (Teens: 13 to 19 years) | Toddlers (Toddlers: 18 to 36 months) | Tweens (Tweens: 10 to 13 years)",
+  "event_languages": "English",
+  "event_page": {
+   "url": "https://chipublib.bibliocommons.com/events/6b1c6a34cc30623a212feab6",
+   "description": "Event Page: All CPL Locations Closed Friday, December 31"
+  },
+  "location_name": "All CPL Locations",
+  "start": "2027-12-31T00:00:00.000",
+  "end": "2027-12-31T23:59:00.000",
+  "featured": false,
+  "cancelled": false,
+  "recurring": false,
+  "registration_closed": false,
+  "registration_status": "NOT REQUIRED",
+  "location": {
+   "type": "Point",
+   "coordinates": [
+    -87.6297982,
+    41.8781136
+   ]
+  },
+  "day_of_the_week": "Friday",
+  "event_id": "6b1c6a34cc30623a212feab6"
+ },
+ {
+  "title": "All CPL Locations Closed Saturday, January 1",
+  "description": "<p>All CPL locations are closed Saturday, January 1&nbsp;for New Year's&nbsp;Day.</p>",
+  "event_types": "Library Closures",
+  "event_audiences": "Adults (Adults: 18 and up) | Babies (Babies: 0 to 18 months) | Kids (Kids: 6 to 13 years) | Preschoolers (Preschoolers: 3 to 5 years) | Seniors (Seniors: 55 and up) | Teens (Teens: 13 to 19 years) | Toddlers (Toddlers: 18 to 36 months) | Tweens (Tweens: 10 to 13 years)",
+  "event_languages": "English",
+  "event_page": {
+   "url": "https://chipublib.bibliocommons.com/events/6b1c69facc30623a212feab1",
+   "description": "Event Page: All CPL Locations Closed Saturday, January 1"
+  },
+  "location_name": "All CPL Locations",
+  "start": "2028-01-01T00:00:00.000",
+  "end": "2028-01-01T23:59:00.000",
+  "featured": false,
+  "cancelled": false,
+  "recurring": false,
+  "registration_closed": false,
+  "registration_status": "NOT REQUIRED",
+  "location": {
+   "type": "Point",
+   "coordinates": [
+    -87.6297982,
+    41.8781136
+   ]
+  },
+  "day_of_the_week": "Saturday",
+  "event_id": "6b1c69facc30623a212feab1"
+ }
+]

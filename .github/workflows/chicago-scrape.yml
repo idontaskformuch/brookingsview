@@ -37,6 +37,12 @@ jobs:
         run: python -m scripts.check_town_row chicago_il
       - name: Run scrapers (writes raw rows to the DB; no publish, no build)
         run: python -m scrapers.runner --config configs/chicago_il.json
+      # CPL branches + usual hours (x8fc-8rcq) and the "Library Closures" rows (vsdy-d8k7) as place_hours_exceptions (owner's yes 19 Dec).
+      # Two portal reads a day; every branch whose week still reads gets verified_date = today, so the 45-day hours staleness never hides
+      # a branch the dataset still lists. A week that stops parsing, or a closure no branch matches, fails this step (rows on file kept).
+      - name: CPL branches + closures (places, place_hours, place_hours_exceptions)
+        if: always()
+        run: python -m scrapers.chicago_library_branches --apply
 
   tm-events:
     runs-on: ubuntu-latest

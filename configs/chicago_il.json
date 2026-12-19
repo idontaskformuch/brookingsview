@@ -50,7 +50,7 @@
         }
       ]
     },
-    "facilities": { "type": "data_portal", "enabled": false, "_notes": "C3: CPL branches x8fc-8rcq (82, lat/lon + usual hours). Park locations: checked under rule 13 at the start of C3." },
+    "facilities": { "type": "data_portal", "enabled": false, "_notes": "Not run by scrapers.runner (enabled stays false here). CPL branches x8fc-8rcq (82, lat/lon + usual hours) + 'Library Closures' rows of vsdy-d8k7 as place_hours_exceptions: scrapers/chicago_library_branches.py --apply, its own step in chicago-scrape.yml (daily), first written 19 Dec (owner's yes). Park locations: not yet." },
     "transit_alerts": { "type": "cta_alerts", "enabled": false, "_notes": "C0: CTA alerts API allowed; terms: may cache, must not imply affiliation." },
     "weather": { "type": "api", "enabled": false, "provider": "nws" },
     "weather_alerts": { "type": "nws", "enabled": false }
