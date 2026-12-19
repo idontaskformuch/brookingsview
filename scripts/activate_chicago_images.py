@@ -1,8 +1,11 @@
 """Activate APPROVED Chicago photos (owner approves ids; data/chicago_image_candidates.json, approved = the date).
 
 Same shape as scripts/activate_glasgow_images.py, but every download goes through PoliteFetcher (CLAUDE.md rule 13, owner
-2026-11-19: no other fetch path): a Commons rendition via Special:FilePath?width=N (N wide enough that the 3:2 crop is at
-least 1200x800), center-cropped to 3:2 and saved as a 1200x800 JPEG under site/public/assets/images/{this-week|categories}/.
+2026-11-19: no other fetch path). Route approved by the owner 19 Dec: the Commons API (action=query, prop=imageinfo,
+iiurlwidth=N, N wide enough that the 3:2 crop is at least 1200x800) gives a resized copy's thumburl on Wikimedia's media host
+(thumb.wikimedia.org / upload.wikimedia.org); that URL, and only that URL, is downloaded. Never Special:FilePath (Commons
+robots.txt disallows it for us). Serial requests with a pause between files (Wikimedia UA policy + API etiquette). The copy is
+center-cropped to 3:2 (never upscaled) and saved as a 1200x800 JPEG under site/public/assets/images/{this-week|categories}/.
 The pool entries (photographer, licence, link to the Commons page) go into site/src/config/chicago-images.ts.
 
     python -m scripts.activate_chicago_images --ids "ch-a, ev-c"            # dry run
@@ -17,8 +20,9 @@ import io
 import json
 import math
 import re
+import time
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import urlsplit
 
 from PIL import Image
 
@@ -33,6 +37,9 @@ W, H = 1200, 800
 COMMONS_OFFSET = 1_000_000_000  # same offset as Glasgow: keeps Commons-sourced ids apart from Pexels photo ids
 FOLDER = {"season": "this-week", "category": "categories"}
 ARRAY = {"season": "CHICAGO_THIS_WEEK_IMAGES", "category": "CHICAGO_CATEGORY_IMAGES"}
+MEDIA_HOSTS = ("thumb.wikimedia.org", "upload.wikimedia.org")
+PAUSE_S = 3.0  # between files, on top of PoliteFetcher's per-host gap
+MAX_IMAGE_BYTES = 6_000_000
 
 
 def ids_from(arg: str) -> list[str]:
@@ -62,6 +69,8 @@ def crop_to_pool(raw: bytes) -> bytes:
     else:
         nh = round(w * H / W)
         img = img.crop((0, (h - nh) // 2, w, (h - nh) // 2 + nh))
+    if img.size[0] < W or img.size[1] < H:
+        raise ValueError(f"3:2 crop {img.size[0]}x{img.size[1]} is below {W}x{H}: would upscale")
     img = img.resize((W, H), Image.LANCZOS)
     out = io.BytesIO()
     img.save(out, "JPEG", quality=82, optimize=True, progressive=True)
@@ -75,11 +84,19 @@ def entry_line(kind: str, entry_id: str, rel: str, c: dict, pageid: int | None) 
     return f"  {{ id: {ts_string(entry_id)}, {common}, seasons: ['{c['name']}'], town_ids: ['{TOWN}'], sourcePhotoId: {pageid} }},"
 
 
-def commons_pageid(fetcher: PoliteFetcher, title: str) -> int:
-    got = fetcher.get("https://commons.wikimedia.org/w/api.php", params={"action": "query", "format": "json", "titles": title})
-    if isinstance(got, Refused) or got.status != 200:
-        raise SystemExit(f"page id lookup refused for {title}: {getattr(got, 'reason', getattr(got, 'status', None))}")
-    return int(next(iter(json.loads(got.text)["query"]["pages"])))
+def imageinfo_params(c: dict) -> dict:
+    return {"action": "query", "format": "json", "formatversion": "2", "maxlag": "5", "prop": "imageinfo", "iiprop": "url|size",
+            "iiurlwidth": str(render_width(c)), "titles": c["title"]}
+
+
+def thumb_from(api_text: str, title: str) -> tuple[str, int]:
+    """(thumburl, pageid) from an imageinfo answer; SystemExit unless the URL is on Wikimedia's media host."""
+    page = json.loads(api_text)["query"]["pages"][0]
+    info = (page.get("imageinfo") or [{}])[0]
+    url = info.get("thumburl")
+    if not url or urlsplit(url).scheme != "https" or urlsplit(url).hostname not in MEDIA_HOSTS:
+        raise SystemExit(f"{title}: no thumburl on {MEDIA_HOSTS} in the API answer ({url!r}); nothing written for it")
+    return url, int(page["pageid"])
 
 
 def main() -> None:
@@ -112,14 +129,22 @@ def main() -> None:
         print(f"{cid} -> {kind} '{c['name']}' as {entry_id} ({credit(c)}), rendition {render_width(c)} px")
         pageid = None
         if args.apply:
-            got = fetcher.get(f"https://commons.wikimedia.org/wiki/Special:FilePath/{quote(c['title'][5:])}?width={render_width(c)}")
+            api = fetcher.get("https://commons.wikimedia.org/w/api.php", params=imageinfo_params(c))
+            if isinstance(api, Refused) or api.status != 200:
+                raise SystemExit(f"{cid}: imageinfo refused ({getattr(api, 'reason', getattr(api, 'status', None))}); nothing written for it")
+            url, page_id = thumb_from(api.text, c["title"])
+            got = fetcher.get(url, max_bytes=MAX_IMAGE_BYTES)
             if isinstance(got, Refused) or got.status != 200 or got.cut:
                 raise SystemExit(f"{cid}: download refused or cut ({getattr(got, 'reason', getattr(got, 'status', None))}); nothing written for it")
             dest = PUBLIC / FOLDER[kind] / f"{entry_id}.jpg"
             dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_bytes(crop_to_pool(got.body))
+            try:
+                dest.write_bytes(crop_to_pool(got.body))
+            except ValueError as e:
+                raise SystemExit(f"{cid}: {e}; nothing written for it")
             if kind == "season":
-                pageid = commons_pageid(fetcher, c["title"]) + COMMONS_OFFSET
+                pageid = page_id + COMMONS_OFFSET
+            time.sleep(PAUSE_S)
         lines[kind].append(entry_line(kind, entry_id, rel, c, pageid))
 
     if not args.apply:

@@ -41,7 +41,7 @@
    "w": 3375,
    "h": 2250,
    "alt": "The Lakefront Trail at Montrose Avenue with patches of snow in February.",
-   "approved": null
+   "approved": "2026-12-19"
   },
   {
    "id": "wi-b",
@@ -55,7 +55,7 @@
    "w": 4404,
    "h": 2798,
    "alt": "The Chicago skyline at night seen across Montrose Harbor in February.",
-   "approved": null
+   "approved": "2026-12-19"
   },
   {
    "id": "wi-c",
@@ -69,7 +69,7 @@
    "w": 2592,
    "h": 1944,
    "alt": "Cars covered in snow on a Chicago street after a February storm.",
-   "approved": null
+   "approved": "2026-12-19"
   },
   {
    "id": "wi-e",
@@ -83,7 +83,7 @@
    "w": 3375,
    "h": 2250,
    "alt": "The Lakefront Trail passing under a stone bridge at Wilson Drive, with snow on the grass.",
-   "approved": null
+   "approved": "2026-12-19"
   },
   {
    "id": "wi-i",
@@ -97,7 +97,7 @@
    "w": 6000,
    "h": 4000,
    "alt": "Red berries on a snow-covered branch in Chicago.",
-   "approved": null
+   "approved": "2026-12-19"
   },
   {
    "id": "wi-j",
@@ -111,7 +111,7 @@
    "w": 6000,
    "h": 4000,
    "alt": "A snowy sidewalk past porches and tall trees on a Chicago residential street.",
-   "approved": null
+   "approved": "2026-12-19"
   },
   {
    "id": "wi-k",
@@ -125,7 +125,7 @@
    "w": 4288,
    "h": 2848,
    "alt": "Snow sculptures in a Chicago park on a sunny winter day.",
-   "approved": null
+   "approved": "2026-12-19"
   },
   {
    "id": "wi-l",
@@ -139,7 +139,7 @@
    "w": 4288,
    "h": 2848,
    "alt": "A large snow sculpture among bare trees in a Chicago park.",
-   "approved": null
+   "approved": "2026-12-19"
   },
   {
    "id": "wi-n",
@@ -153,7 +153,7 @@
    "w": 3904,
    "h": 2853,
    "alt": "Fresh snow on a hill beside Lake Shore Drive, with high-rises behind.",
-   "approved": null
+   "approved": "2026-12-19"
   },
   {
    "id": "wi-o",
@@ -167,7 +167,8 @@
    "w": 5447,
    "h": 3631,
    "alt": "Downtown towers at dusk above the Chicago River, with snow along the banks.",
-   "approved": null
+   "approved": null,
+   "struck": "2026-12-19 (owner: winter #10 / autumn #6 struck)"
   },
   {
    "id": "sp-a",
@@ -181,7 +182,7 @@
    "w": 4000,
    "h": 3000,
    "alt": "Green lawns and trees in Jackson Park in May.",
-   "approved": null
+   "approved": "2026-12-19"
   },
   {
    "id": "sp-b",
@@ -195,7 +196,7 @@
    "w": 5472,
    "h": 3648,
    "alt": "The Chicago skyline from the Lakefront Trail at Northerly Island in spring.",
-   "approved": null
+   "approved": "2026-12-19"
   },
   {
    "id": "sp-c",
@@ -209,7 +210,7 @@
    "w": 4000,
    "h": 3000,
    "alt": "An aerial view of the Humboldt Park boathouse and lagoon in April.",
-   "approved": null
+   "approved": "2026-12-19"
   },
   {
    "id": "sp-d",
@@ -223,7 +224,7 @@
    "w": 4000,
    "h": 3000,
    "alt": "A wide green meadow under a blue sky in Jackson Park in May.",
-   "approved": null
+   "approved": "2026-12-19"
   },
   {
    "id": "sp-e",
@@ -237,7 +238,7 @@
    "w": 4000,
    "h": 3000,
    "alt": "A lagoon in Jackson Park framed by fresh green trees in May.",
-   "approved": null
+   "approved": "2026-12-19"
   },
   {
    "id": "sp-f",
@@ -251,7 +252,7 @@
    "w": 4000,
    "h": 3000,
    "alt": "A fallen tree reflected in a quiet Jackson Park lagoon in spring.",
-   "approved": null
+   "approved": "2026-12-19"
   },
   {
    "id": "sp-g",
@@ -265,7 +266,7 @@
    "w": 4000,
    "h": 3000,
    "alt": "Yellow wildflowers on the bank of a Jackson Park lagoon in May.",
-   "approved": null
+   "approved": "2026-12-19"
   },
   {
    "id": "sp-m",
@@ -279,7 +280,7 @@
    "w": 4000,
    "h": 3000,
    "alt": "An aerial view of new green growth in West Humboldt Park, with the city beyond.",
-   "approved": null
+   "approved": "2026-12-19"
   },
   {
    "id": "sp-n",
@@ -293,7 +294,7 @@
    "w": 2560,
    "h": 1706,
    "alt": "The pavilion at the Alfred Caldwell Lily Pool in Lincoln Park, with a redbud in bloom.",
-   "approved": null
+   "approved": "2026-12-19"
   },
   {
    "id": "su-a",
@@ -307,7 +308,7 @@
    "w": 5410,
    "h": 3606,
    "alt": "Cyclists on the Lakefront Trail in front of Indian Village on a summer morning.",
-   "approved": null
+   "approved": "2026-12-19"
   },
   {
    "id": "su-b",
@@ -321,7 +322,7 @@
    "w": 5555,
    "h": 3703,
    "alt": "The downtown skyline on a summer morning from the Lakefront Trail near Morgan Point.",
-   "approved": null
+   "approved": "2026-12-19"
   },
   {
    "id": "su-c",
@@ -335,7 +336,7 @@
    "w": 7159,
    "h": 4124,
    "alt": "Sailboats moored in Montrose Harbor in July.",
-   "approved": null
+   "approved": "2026-12-19"
   },
   {
    "id": "su-d",
@@ -349,7 +350,7 @@
    "w": 3719,
    "h": 2787,
    "alt": "Cyclists on the Lakefront Trail by Oak Street Beach, with the skyline behind.",
-   "approved": null
+   "approved": "2026-12-19"
   },
   {
    "id": "su-e",
@@ -363,7 +364,7 @@
    "w": 4000,
    "h": 3000,
    "alt": "A shaded path through Lincoln Park in July.",
-   "approved": null
+   "approved": "2026-12-19"
   },
   {
    "id": "su-i",
@@ -377,7 +378,7 @@
    "w": 3375,
    "h": 2250,
    "alt": "Leafy trees at the southern end of the Lakefront Trail in June.",
-   "approved": null
+   "approved": "2026-12-19"
   },
   {
    "id": "su-j",
@@ -391,7 +392,7 @@
    "w": 4128,
    "h": 2322,
    "alt": "The Humboldt Park field house and refectory across the lagoon in summer.",
-   "approved": null
+   "approved": "2026-12-19"
   },
   {
    "id": "su-k",
@@ -405,7 +406,7 @@
    "w": 4032,
    "h": 3024,
    "alt": "An aerial view of Jackson Park and the Museum of Science and Industry in August.",
-   "approved": null
+   "approved": "2026-12-19"
   },
   {
    "id": "su-m",
@@ -419,7 +420,7 @@
    "w": 4000,
    "h": 3000,
    "alt": "Cyclists on the Lakefront Trail in Lincoln Park under a clear summer sky.",
-   "approved": null
+   "approved": "2026-12-19"
   },
   {
    "id": "au-a",
@@ -433,7 +434,7 @@
    "w": 6000,
    "h": 4000,
    "alt": "The Humboldt Park boathouse among autumn trees.",
-   "approved": null
+   "approved": "2026-12-19"
   },
   {
    "id": "au-b",
@@ -447,7 +448,7 @@
    "w": 3072,
    "h": 2304,
    "alt": "The Humboldt Park lagoon in October.",
-   "approved": null
+   "approved": "2026-12-19"
   },
   {
    "id": "au-c",
@@ -461,7 +462,7 @@
    "w": 9418,
    "h": 3782,
    "alt": "The Lakefront Trail along Lake Michigan in September.",
-   "approved": null
+   "approved": "2026-12-19"
   },
   {
    "id": "au-g",
@@ -475,7 +476,7 @@
    "w": 3853,
    "h": 2889,
    "alt": "Gold Coast high-rises and autumn trees seen from the Lakefront Trail in November.",
-   "approved": null
+   "approved": "2026-12-19"
   },
   {
    "id": "au-i",
@@ -489,7 +490,7 @@
    "w": 4032,
    "h": 1960,
    "alt": "A Jackson Park lagoon at dusk, with fall colors on the trees.",
-   "approved": null
+   "approved": "2026-12-19"
   },
   {
    "id": "au-l",
@@ -503,7 +504,8 @@
    "w": 3648,
    "h": 2736,
    "alt": "The Midway Plaisance lawn and bare trees in late November.",
-   "approved": null
+   "approved": null,
+   "struck": "2026-12-19 (owner: winter #10 / autumn #6 struck)"
   },
   {
    "id": "au-m",
@@ -517,7 +519,7 @@
    "w": 2784,
    "h": 1856,
    "alt": "Trees in fall colors on the University of Illinois Chicago campus.",
-   "approved": null
+   "approved": "2026-12-19"
   },
   {
    "id": "au-q",
@@ -531,7 +533,7 @@
    "w": 3731,
    "h": 1858,
    "alt": "The Alfred Caldwell Lily Pool pavilion among yellow autumn leaves.",
-   "approved": null
+   "approved": "2026-12-19"
   },
   {
    "id": "au-r",
@@ -545,7 +547,7 @@
    "w": 3972,
    "h": 2962,
    "alt": "The Alfred Caldwell Lily Pool in October, with red and orange trees.",
-   "approved": null
+   "approved": "2026-12-19"
   },
   {
    "id": "au-s",
@@ -559,7 +561,7 @@
    "w": 5789,
    "h": 3859,
    "alt": "The Alfred Caldwell Lily Pool on a November afternoon, with golden trees.",
-   "approved": null
+   "approved": "2026-12-19"
   }
  ]
 }
