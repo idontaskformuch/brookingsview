@@ -5,6 +5,7 @@
  *  Layout code: no town or country branches here (lib/ui/standard-layout.test.ts); every difference is SiteConfig.areas. */
 import type { AreaRecord, AreasConfig } from './site-config';
 import { DAY_MS } from './units';
+import { nameWithAliases, titleWithAliases, type AreaAlias } from './chicago-areas';
 import { areaAt } from './client/area-lookup-us';
 import { inTownVerdict, normalizePostcode, postcodeAuthority, type PlaceLike, type PostcodeAuthority, type TownGeo } from './place-locality';
 
@@ -197,12 +198,20 @@ export function hubLead(area: AreaRecord, has: { comingUp: boolean; binFinder: b
   return parts.length ? `${first} Here is ${parts.join(' and ')}.` : first;
 }
 
-/** The hub's <title>: the area and what the page actually offers. */
-export function hubTitle(area: AreaRecord, has: { meetings: boolean; binFinder: boolean; events: boolean }): string {
+/** The hub's <title>: the area and what the page actually offers. With C-3 aliases (Chicago, owner 17 Dec 2026) the name carries
+ *  the first ALIAS_TITLE_MAX of them, largest overlap first: "West Town (Wicker Park, Ukrainian Village, East Village): events". */
+export function hubTitle(area: AreaRecord, has: { meetings: boolean; binFinder: boolean; events: boolean }, aliases?: readonly AreaAlias[]): string {
+  const name = titleWithAliases(area.name, aliases);
   const offers = [has.meetings ? 'council meetings' : null, has.binFinder ? 'bin day' : null, has.events ? 'events' : null].filter(Boolean) as string[];
-  if (offers.length === 0) return area.name;
+  if (offers.length === 0) return name;
   const list = offers.length === 1 ? offers[0] : `${offers.slice(0, -1).join(', ')} and ${offers[offers.length - 1]}`;
-  return `${area.name}: ${list}`;
+  return `${name}: ${list}`;
+}
+
+/** The hub's first line (H1): the area with EVERY C-3 alias, "Near North Side (River North, Streeterville, Old Town, Gold Coast,
+ *  Rush & Division)"; the plain name where there are none (every UK hub). */
+export function hubHeading(area: AreaRecord, aliases?: readonly AreaAlias[]): string {
+  return nameWithAliases(area.name, aliases);
 }
 
 /** Areas A-Z for the index and the sibling strip. */

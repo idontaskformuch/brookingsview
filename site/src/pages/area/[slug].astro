@@ -19,7 +19,7 @@ import CouncilLookup from '../../components/areas/CouncilLookup.astro';
 import { siteConfig } from '../../lib/site-config';
 import { FACILITY_CATEGORY_LABELS } from '../../lib/db';
 import { loadAreas, type AreaHubData } from '../../lib/areas-data';
-import { areaPlaceRows, areasAZ, hubLead, hubLinkOnlySourcesLine, hubMeetingsLink, hubTitle } from '../../lib/areas';
+import { areaPlaceRows, areasAZ, hubHeading, hubLead, hubLinkOnlySourcesLine, hubMeetingsLink, hubTitle } from '../../lib/areas';
 import { CPD_PARKS_CREDIT } from '../../lib/data-portal';
 import { buildBreadcrumbJsonLd, type BreadcrumbEntry } from '../../lib/article-jsonld';
 
@@ -39,7 +39,10 @@ const binFinder = area.binFinder ?? null;
 const meetingsLink = hubMeetingsLink(area);
 // A link-only hub names its links in "About this page"; with meeting rows (Glasgow) the A7a sentence below, unchanged byte for byte.
 const linkOnlySources = hubLinkOnlySourcesLine(area, { hasMeetings, binFinder: !!binFinder });
-const title = hubTitle(area, { meetings: hasMeetings, binFinder: !!binFinder, events: hasEvents });
+// C-3 (owner 17 Dec, again 19 Dec): the aliases in the title (at most 3, largest overlap first) and in the first line (all).
+const aliases = data.areas.aliases?.[area.slug];
+const title = hubTitle(area, { meetings: hasMeetings, binFinder: !!binFinder, events: hasEvents }, aliases);
+const heading = hubHeading(area, aliases);
 const lead = hubLead(area, { comingUp: hasMeetings || hasEvents, binFinder: !!binFinder });
 // A7b: with a lookup the bin block is the lookup + the whole council list (this area first), so no separate sibling strip.
 const withLookup = data.areas.lookup === 'uk-postcode';
@@ -62,7 +65,7 @@ const trail: BreadcrumbEntry[] = [
 <BaseLayout title={title} description={lead} noindex={!decision.indexable}>
   <Breadcrumbs trail={trail} />
   <header class="lede">
-    <h1>{area.name}</h1>
+    <h1>{heading}</h1>
   </header>
 
   {withLookup ? (
