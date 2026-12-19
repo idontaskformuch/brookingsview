@@ -49,7 +49,7 @@ import { calendarDateIso } from '../../lib/calendar-date';
 import { buildFacilityLede, facilityTitleElements, facilityMapLink, summarizeHours } from '../../lib/facility-lede';
 import { resolvePageMeta } from '../../lib/page-meta';
 import { linkTarget } from '../../lib/ai-text';
-import { THIN_FACILITY_MIN_OWN_WORDS } from '../../lib/noindex';
+import { THIN_FACILITY_MIN_OWN_WORDS, cplBranchListedEnough } from '../../lib/noindex';
 import { branchListings } from '../../lib/portal-events';
 import { otherTownOf } from '../../lib/place-locality';
 import { buildNow } from '../../lib/build-clock.mjs';
@@ -183,7 +183,13 @@ const isThinFacility = (!facility.address && !facility.phone && !facility.hours_
 // (THIN_FACILITY_MIN_OWN_WORDS, owner B9 2026-11-16); mirrored in astro.config.mjs.
 const wordsIn = (text: string) => text.split(/\s+/).filter(Boolean).length;
 const ownWords = wordsIn(facility.description ?? '') + wordsIn((facility.services ?? []).join(' '));
+// A CPL branch with its own listed events + hours + street address is not text-thin (owner 19 Dec 2026, option (a); lib/noindex.ts).
 const isTextThinFacility = ownWords < THIN_FACILITY_MIN_OWN_WORDS;
+// A CPL branch page with listed events, hours and a street address is not thin (owner 19 Dec, option (a)).
+const cplListedEnough = cplBranchListedEnough({
+  verificationMethod: facility.verification_method, listings: upcomingHere.length,
+  hasHours: Boolean(facility.hours_text) || placeHoursRows.length > 0, hasStreetAddress: Boolean(facility.street_address),
+});
 // A bar, music venue or shop is built (regular nights, events here, hours) but never indexed (owner 2026-11-13; mirrored in astro.config.mjs).
 const isVenue = !isPublicPlace(facility);
 // Phase 2, item 2f, part 2 (2026-10-09): the title names only the real
@@ -284,7 +290,7 @@ const breadcrumbTrail: BreadcrumbEntry[] = buildClusterBreadcrumbTrail('faciliti
 // [at: <script type="application/json" id="open-status-data" is:inline set:html={JSON.stringify({]
 //   one thing NOT embedded here.
 ---
-<BaseLayout title={structuredMeta.title} description={description} ogSlug={`facility-${facility.slug}`} noindex={isThinFacility || isTextThinFacility || isVenue}>
+<BaseLayout title={structuredMeta.title} description={description} ogSlug={`facility-${facility.slug}`} noindex={isThinFacility || (isTextThinFacility && !cplListedEnough) || isVenue}>
   <Breadcrumbs trail={breadcrumbTrail} />
   <article class="facility">
     <p class="kind data">{otherTown ? `Nearby · ${otherTown}` : categoryLabel}</p>

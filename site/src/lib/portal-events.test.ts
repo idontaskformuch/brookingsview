@@ -143,3 +143,16 @@ describe('a CPL branch page lists its own listings (owner 19 Dec 2026, batch 2 p
     expect(branchListings(stories, woodson, 2)).toHaveLength(Math.min(2, mine.length));
   });
 });
+
+describe('CPL branch page thin rule, option (a) (owner 19 Dec 2026)', () => {
+  it('listed events + hours + street address = not thin; any one missing, or not a CPL branch = the word rule decides', async () => {
+    const { cplBranchListedEnough } = await import('./noindex');
+    // cpl-albany-park (places, 19 Dec): cpl_portal, street address and place_hours rows; 5 listings in the 19 Dec build
+    const albany = { verificationMethod: 'cpl_portal', listings: 5, hasHours: true, hasStreetAddress: true };
+    expect(cplBranchListedEnough(albany)).toBe(true);
+    expect(cplBranchListedEnough({ ...albany, listings: 0 })).toBe(false); // only listings changed
+    expect(cplBranchListedEnough({ ...albany, hasHours: false })).toBe(false); // only hours changed
+    expect(cplBranchListedEnough({ ...albany, hasStreetAddress: false })).toBe(false); // only address changed
+    expect(cplBranchListedEnough({ ...albany, verificationMethod: 'cpd_portal' })).toBe(false); // a park, not a branch
+  });
+});

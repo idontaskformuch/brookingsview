@@ -130,3 +130,12 @@ export function shouldNoindexStory(
   }
   return isThinType || isThinByWordCount || isUnpublished || isAiText(story);
 }
+
+/** A Chicago Public Library branch page is not text-thin when it lists the branch's own upcoming events AND has its hours AND its
+ *  street address (owner 19 Dec 2026, option (a)): the page then answers "when is it open, where is it, what is on there" from the
+ *  source's own data, though the branch has no description or services of its own. Only cpl_portal places (Data Portal branches);
+ *  every other facility keeps THIN_FACILITY_MIN_OWN_WORDS alone. The sitemap follows the built page (lib/index-decision.mjs); the
+ *  database mirror in astro.config.mjs stays the stricter fallback for an URL with no built page. */
+export function cplBranchListedEnough(f: { verificationMethod: string | null; listings: number; hasHours: boolean; hasStreetAddress: boolean }): boolean {
+  return f.verificationMethod === 'cpl_portal' && f.listings > 0 && f.hasHours && f.hasStreetAddress;
+}
