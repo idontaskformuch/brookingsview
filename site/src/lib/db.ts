@@ -2755,13 +2755,16 @@ export const HELP_CATEGORIES: ReadonlySet<string> = new Set(['food_pantry', 'mea
  *  /facilities/ pages"). Mirrored in astro.config.mjs (src/lib/area-parks.test.ts fails if they disagree). */
 export const AREA_ONLY_PLACE_METHODS: ReadonlySet<string> = new Set(['cpd_portal']);
 
-/** One park as the area page lists it: the name, the amenity line's parts (places.services), and its point for the area. */
-export interface AreaListedPlace { slug: string; name: string; category: string; services: string[] | null; lat: number | null; lon: number | null; acres: number | null }
+/** One park as the area page lists it: the name, the amenity line's parts (places.services), its point, and the areas it is listed in
+ *  (raw_data.areas_by_share, scrapers/chicago_parks.py: every area holding >= 10 % of the park, largest first; owner 19 Dec 2026).
+ *  areas null = a row written before that list existed: lib/areas.ts areaListedIn falls back to the point. */
+export interface AreaListedPlace { slug: string; name: string; category: string; services: string[] | null; lat: number | null; lon: number | null; acres: number | null; areas: string[] | null }
 
 /** Every area-only place of this town (AREA_ONLY_PLACE_METHODS), largest first (the dataset's acres), then by name. */
 export async function getAreaListedPlaces(): Promise<AreaListedPlace[]> {
   const rows = (await sql`
-    SELECT slug, name, category, services, lat, lon, nullif(raw_data->>'acres', '')::float8 AS acres
+    SELECT slug, name, category, services, lat, lon, nullif(raw_data->>'acres', '')::float8 AS acres,
+           CASE WHEN jsonb_typeof(raw_data::jsonb->'areas_by_share') = 'array' THEN raw_data::jsonb->'areas_by_share' END AS areas
       FROM places
      WHERE town_id = ${TOWN_ID}
        AND verification_method = ANY(${[...AREA_ONLY_PLACE_METHODS]}::text[])

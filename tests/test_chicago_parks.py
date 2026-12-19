@@ -4,8 +4,16 @@ Every row is verbatim from the ejsh-fztr read of 19 Dec 2026 (.claude/evidence/c
 park_no named); that read selected no amenity columns, so the amenity counts below are the ones the dry run of 19 Dec read for
 McGuane (Playground, Indoor pool, Spray feature, Gymnasium), the only fields added.
 """
+import json
+from collections import Counter
+from pathlib import Path
+
 from scrapers.area_lookup import area_at
-from scrapers.chicago_parks import amenities, display_name, kept, park_places
+from scrapers.chicago_parks import _shares, amenities, display_name, kept, park_places
+
+# Lincoln Park (park_no 100.0) and Fargo Beach (park_no 1253.0) verbatim from the same 19 Dec read, full simplified geometry.
+_REAL = {r["label"]: r for r in json.loads((Path(__file__).parent / "fixtures" / "chicago_parks"
+                                             / "ejsh-fztr-lincoln-fargo-2026-12-19.json").read_text(encoding="utf-8"))}
 
 MCGUANE_GEOM = {"type": "MultiPolygon", "coordinates": [[[[-87.64817638699884, 41.83972833212458], [-87.64957676550993, 41.84134250991335],
                 [-87.64647036348437, 41.841564764689494], [-87.64642631299859, 41.8399371288746], [-87.64817638699884, 41.83972833212458]]]]}
@@ -62,3 +70,23 @@ def test_display_name_writes_out_the_labels_abbreviations():
     assert display_name("Kinzie Pkwy") == "Kinzie Parkway"
     assert display_name("North Park Nature Ctr") == "North Park Nature Center"
     assert display_name("Park-View") == "Park-View"
+
+
+def test_a_park_is_listed_in_every_area_holding_a_tenth_of_it_largest_first():
+    # owner 19 Dec, option (b). Lincoln Park runs through Lincoln Park, Lake View, Uptown, Edgewater and the Near North Side;
+    # the first three each hold >= 10 % of it. Before: one area only (lat/lon -> the area page), so Lake View never listed it.
+    [p] = park_places([_REAL["Lincoln"]])
+    assert p["areas"][:3] == ["lincoln-park", "uptown", "lake-view"] and len(p["areas"]) == 3
+    assert p["area_id"] == "lincoln-park" and area_at(p["lat"], p["lon"], "chicago_il")["slug"] == "lincoln-park"
+
+
+def test_fargo_beach_counts_only_the_part_inside_an_area():
+    # Most of Fargo Beach's box is lake (outside every area): the share is of the part in an area, so 100 % Rogers Park.
+    [p] = park_places([_REAL["Fargo Beach"]])
+    assert p["areas"] == ["rogers-park"] and p["area_id"] == "rogers-park"
+
+
+def test_shares_keep_the_largest_even_below_the_minimum_and_drop_small_slivers():
+    assert _shares(Counter({"a": 5, "b": 5, "c": 5, "d": 5, "e": 5, "f": 5, "g": 5, "h": 5, "i": 5, "j": 5, "k": 5})) == ["a"]
+    assert _shares(Counter({"x": 90, "y": 10})) == ["x", "y"]
+    assert _shares(Counter({"x": 91, "y": 9})) == ["x"]

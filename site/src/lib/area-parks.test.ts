@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { AREA_ONLY_PLACE_METHODS, FACILITY_CATEGORY_LABELS } from './db';
-import { areaPlaceRows, AREA_BLOCK_MAX } from './areas';
+import { areaListedIn, areaPlaceRows, AREA_BLOCK_MAX } from './areas';
 import { CPD_PARKS_CREDIT } from './data-portal';
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -28,6 +28,18 @@ describe('Chicago Park District parks: area pages only (owner 19 Dec 2026)', () 
     expect(areaPlaceRows([], [bare], FACILITY_CATEGORY_LABELS)[0].detail).toBeNull();
     const many = Array.from({ length: AREA_BLOCK_MAX + 3 }, (_, i) => ({ ...mcguane, slug: `${mcguane.slug}-${i}` }));
     expect(areaPlaceRows([albany], many, FACILITY_CATEGORY_LABELS)).toHaveLength(AREA_BLOCK_MAX);
+  });
+
+  it('a park is listed in every area of its stored list (Lincoln Park, owner 19 Dec option b); no list = the area of its point', () => {
+    // areas_by_share as scrapers/chicago_parks.py computes it from the 19 Dec read of park_no 100.0 "Lincoln"
+    // (tests/test_chicago_parks.py, fixture ejsh-fztr-lincoln-fargo-2026-12-19.json).
+    const lincoln = { areas: ['lincoln-park', 'uptown', 'lake-view'] };
+    const point = () => 'uptown'; // never asked while the list exists
+    expect(['lincoln-park', 'lake-view', 'uptown', 'edgewater'].map((a) => areaListedIn(lincoln, a, point))).toEqual([true, true, true, false]);
+    // A row written before the list existed (the 553 rows of 19 Dec; only areas changed): its point decides, one area.
+    expect(areaListedIn({ areas: null }, 'lincoln-park', () => 'lincoln-park')).toBe(true);
+    expect(areaListedIn({ areas: null }, 'lake-view', () => 'lincoln-park')).toBe(false);
+    expect(areaListedIn({ areas: [] }, 'lake-view', () => 'lake-view')).toBe(true);
   });
 
   it('credit: Chicago Park District linked, Public Domain, the dataset on the portal', () => {

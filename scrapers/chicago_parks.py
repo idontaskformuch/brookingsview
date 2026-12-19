@@ -9,10 +9,12 @@ Resident question: "Which parks are in my neighborhood, and what is there (a pla
 reader on the site (lib/db.ts AREA_ONLY_PLACE_METHODS).
 
 Left out (owner 19 Dec): park_class UNIMPROVED PARK and PENDING (unbuilt/planned), the nameless "Park NNN" labels, and a park that
-lies in no community area at all (no area page can list it). First write 19 Dec: 553 rows, points by shapely (local only). Since
-then the area is the one holding the largest share of the park (_place, no shapely: CI has none), which keeps Fargo Beach (part of
-it in Rogers Park) -> 554, and moves 8 parks that cross an area line (Lincoln Park -> Uptown) at the next read. Lookup:
-scrapers/area_lookup.area_at.
+lies in no community area at all (no area page can list it). First write 19 Dec: 553 rows, points by shapely (local only).
+Areas (owner 19 Dec, option b): a park is listed on the page of EVERY area holding >= AREA_SHARE_MIN of it (Lincoln Park: Lincoln
+Park, Uptown, Lake View), the largest share first; stored per park in places.raw_data["areas_by_share"] (the site reads it,
+lib/areas-data.ts; decision 5's "derive at build time" cannot work here: the geometry is not stored). lat/lon = a point inside
+the park in the first of those areas. No shapely (CI has none): a GRID x GRID lattice over the park (_place). Fargo Beach (only its
+Rogers Park part is in any area) -> 554. Lookup: scrapers/area_lookup.area_at.
 Amenities: the dataset's per-park counts, as a short line ("Playground · Outdoor pool"), stored in places.services in AMENITIES order.
 Only columns whose meaning the name states are read; the truncated pairs (playground/playgrou_1, basketball/basketba_1, ...) count as
 one amenity; columns whose meaning is unclear (community_, artificial, gisobjid, ...) are not read.
@@ -169,13 +171,23 @@ def _points(geom) -> list[tuple[float, float]]:
     return out
 
 
-GRID = 24
+GRID = 48  # 24 gave Lincoln Park only 72 points inside it and Uptown before Lincoln Park; 48: 298 points, Lincoln Park first (19 Dec)
+AREA_SHARE_MIN = 0.10  # owner 19 Dec: listed in every area holding >= 10 % of the park
 
 
-def _place(geom) -> tuple[float | None, float | None, dict | None]:
-    """(lat, lon, area) of a park. The area holds the largest share of the park: a GRID x GRID lattice over the park's bounding box,
-    the lattice points inside the park counted per community area (Lincoln Park runs through four areas; 19 Dec). A park too small for
-    the lattice falls back to _points. lat/lon = the first of _points in that area, else the first lattice point there (both inside the park)."""
+def _shares(votes: Counter) -> list[str]:
+    """The area slugs holding >= AREA_SHARE_MIN of the park's lattice points that lie in any area (the lake or a neighbouring town
+    is not part of the share: Fargo Beach is 100 % Rogers Park), largest first; the largest is always kept."""
+    total = sum(votes.values())
+    ranked = sorted(votes, key=lambda slug: (-votes[slug], slug))
+    return [slug for i, slug in enumerate(ranked) if i == 0 or votes[slug] / total >= AREA_SHARE_MIN]
+
+
+def _place(geom) -> tuple[float | None, float | None, dict | None, list[str]]:
+    """(lat, lon, area, areas) of a park. areas = _shares of a GRID x GRID lattice over the park's bounding box, the lattice points
+    inside the park counted per community area (Lincoln Park runs through five areas; 19 Dec); area = the first of them. A park too
+    small for the lattice falls back to _points (one area). lat/lon = the first of _points in that area, else the first lattice point
+    there (both inside the park)."""
     if isinstance(geom, str):
         geom = json.loads(geom)
     polys = _polygons(geom or {})
@@ -195,14 +207,15 @@ def _place(geom) -> tuple[float | None, float | None, dict | None]:
     if not votes:
         for pt, a in candidates:
             if a:
-                return pt[0], pt[1], a
-        return None, None, None
-    best = max(votes, key=lambda slug: (votes[slug], slug))
+                return pt[0], pt[1], a, [a["slug"]]
+        return None, None, None, []
+    areas = _shares(votes)
+    best = areas[0]
     for pt, a in candidates:
         if a and a["slug"] == best:
-            return pt[0], pt[1], a
+            return pt[0], pt[1], a, areas
     a = names[best]  # no candidate point in that area (Fargo Beach, 19 Dec): the first lattice point there
-    return a["_pt"][0], a["_pt"][1], {"slug": a["slug"], "name": a["name"]}
+    return a["_pt"][0], a["_pt"][1], {"slug": a["slug"], "name": a["name"]}, areas
 
 
 def park_places(rows: list[dict]) -> list[dict]:
@@ -211,7 +224,7 @@ def park_places(rows: list[dict]) -> list[dict]:
         if not kept(r):
             continue
         label = re.sub(r"\s+", " ", r["label"]).strip()
-        lat, lon, area = _place(r.get("geom"))
+        lat, lon, area, areas = _place(r.get("geom"))
         if not area:  # no part of the park in any of the 77 areas: no area page can list it
             continue
         street = re.sub(r"\s+", " ", r.get("location") or "").strip() or None
@@ -222,6 +235,7 @@ def park_places(rows: list[dict]) -> list[dict]:
             "street_address": street, "postal_code": zip_,
             "address": ", ".join(x for x in (street, f"Chicago, IL {zip_ or ''}".strip()) if x),
             "lat": lat, "lon": lon, "area_id": area["slug"] if area else None, "area_name": area["name"] if area else None,
+            "areas": areas,
             "services": amenities(r), "raw": {k: v for k, v in r.items() if k != "geom"},
         })
     # Two parks with one label (none on 19 Dec): the park number tells them apart, never a silent overwrite.
@@ -249,7 +263,7 @@ def fetch_rows(purpose: str = "dryrun") -> list[dict]:
 
 def place_hash(p: dict) -> str:
     from db.db import content_hash
-    return content_hash(TOWN, p["slug"], p["name"], p["address"], " · ".join(p["services"]))
+    return content_hash(TOWN, p["slug"], p["name"], p["address"], " · ".join(p["services"]), ",".join(p["areas"]))
 
 
 def apply(conn, places: list[dict], today: date) -> dict:
@@ -267,7 +281,7 @@ def apply(conn, places: list[dict], today: date) -> dict:
             continue
         cols = dict(town_id=TOWN, slug=p["slug"], name=p["name"], category="park", address=p["address"],
                     street_address=p["street_address"], postal_code=p["postal_code"], lat=p["lat"], lon=p["lon"],
-                    services=p["services"], source_url=SOURCE_URL, raw_data=json.dumps(p["raw"], ensure_ascii=False),
+                    services=p["services"], source_url=SOURCE_URL, raw_data=json.dumps({**p["raw"], "areas_by_share": p["areas"]}, ensure_ascii=False),
                     content_hash=place_hash(p), verification_method=METHOD, verified_date=today)
         if p["slug"] in on_file:
             keys = [k for k in cols if k not in ("town_id", "slug")]
@@ -292,6 +306,8 @@ def report(rows: list[dict], places: list[dict]) -> str:
     lines = [f"rows read: {len(rows)}; kept: {n} (left out: {len(rows) - n}: unimproved, pending, nameless or in no area)",
              f"in an area: {n - len(no_area)}/{n}; areas with a park: {len(areas)}; no area: {no_area or 'none'}",
              f"with an amenity line: {len(with_am)}/{n}",
+             f"listed in more than one area: {sum(len(p['areas']) > 1 for p in places)}; area listings in all: "
+             f"{sum(len(p['areas']) for p in places)}",
              "amenity counts: " + ", ".join(f"{a} {c}" for a, c in Counter(s for p in places for s in p["services"]).most_common())]
     for p in places[:5]:
         lines.append(f"  e.g. {p['slug']}: {p['name']} ({p['area_name']}) {' · '.join(p['services']) or '-'}")

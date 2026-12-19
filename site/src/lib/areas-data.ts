@@ -20,7 +20,7 @@ import { townGeo } from './place-locality';
 import { buildNow, buildNowMs } from './build-clock.mjs';
 import { todayInTown } from './meetings-data';
 import {
-  AREA_BLOCK_MAX, areaEventCandidates, areaMeetingStats, areaOfPlace, areasProblems, hubIndexDecision, meetingInArea, type HubIndexDecision,
+  AREA_BLOCK_MAX, areaEventCandidates, areaListedIn, areaMeetingStats, areaOfPlace, areasProblems, hubIndexDecision, meetingInArea, type HubIndexDecision,
 } from './areas';
 
 export interface AreaHubData {
@@ -107,7 +107,7 @@ async function load(): Promise<AreasData | null> {
       g.rows.push(rowFromDayRow(r, rowEnv, rowFacts));
     }
     const facs = facilities.filter((f) => areaOfPlace(f, areas, geo)?.slug === area.slug);
-    const parks = areaListed.filter((p) => areaOfPlace({ town: null, postal_code: null, lat: p.lat, lon: p.lon }, areas, geo)?.slug === area.slug);
+    const parks = areaListed.filter((p) => areaListedIn(p, area.slug, () => areaOfPlace({ town: null, postal_code: null, lat: p.lat, lon: p.lon }, areas, geo)?.slug));
     const blocksWithRows = [upcoming.length + recent.length > 0, mine.length > 0, facs.length + parks.length > 0].filter(Boolean).length;
     const decision = hubIndexDecision({ areas, area, stats: areaMeetingStats(stats, area, areas), todayYmd, blocksWithRows });
     if (decision.alert) console.error(`::error::${decision.alert}`);

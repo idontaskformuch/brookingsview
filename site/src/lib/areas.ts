@@ -22,6 +22,13 @@ export const AREA_EVENTS_HORIZON_DAYS = 30;
  *  District park, owner 19 Dec 2026) has no page, so no link, and its amenity line ("Playground · Outdoor pool") from places.services. */
 export interface AreaPlaceRow { key: string; name: string; href: string | null; kind: string; detail: string | null }
 
+/** Is an area-only place listed on this area's page? Its stored area list when it has one (a park in every area holding >= 10 % of
+ *  it, owner 19 Dec 2026), else the area its point lies in (rows written before the list existed). */
+export function areaListedIn(place: { areas: string[] | null }, areaSlug: string, areaOfPoint: () => string | null | undefined): boolean {
+  if (Array.isArray(place.areas) && place.areas.length > 0) return place.areas.includes(areaSlug);
+  return areaOfPoint() === areaSlug;
+}
+
 /** Facilities first (they have a page), then the area-only places (largest first, as read), AREA_BLOCK_MAX in all. */
 export function areaPlaceRows(
   facilities: { slug: string; name: string; category: string }[],
