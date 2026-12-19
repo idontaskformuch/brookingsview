@@ -109,7 +109,7 @@ function eveningIndexable(townId) {
 // module scope, which isn't available yet when this file evaluates, so it
 // can't be imported directly here. Keep both in sync by hand.
 // Mirrors SiteConfig.noindexSite (site-config.ts): the whole site is noindex and the sitemap is empty.
-const NOINDEX_SITE_TOWNS = new Set(['chicago_il']);
+const NOINDEX_SITE_TOWNS = new Set([]); // chicago_il launched 19 Dec 2026 (owner)
 // Towns with SiteConfig.ads.enabled (owner 3 dec (10), C: none). Mirror by hand; src/lib/ads.test.ts fails if they differ.
 const ADS_ENABLED_TOWNS = new Set([]);
 

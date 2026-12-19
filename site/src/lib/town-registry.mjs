@@ -43,7 +43,7 @@ const towns = {
     nation: 'scotland',
     noindexSite: false,
   },
-  // Chicago C2 skeleton (2026-12-17, plan .claude/specs/chicago-a9-plan.md): noindex until C4 (launch checklist).
+  // Chicago C2 skeleton (2026-12-17, plan .claude/specs/chicago-a9-plan.md): noindex until C4 (launch 19 Dec 2026).
   chicago_il: {
     townId: 'chicago_il',
     cityName: 'Chicago',
@@ -51,7 +51,7 @@ const towns = {
     domain: 'thechicagoview.com',
     timezone: 'America/Chicago',
     country: 'us',
-    noindexSite: true,
+    noindexSite: false, // LAUNCHED 19 Dec 2026 (owner's yes, C4): the launch allowlist (config/launch-allowlist.mjs) holds back all but batch 1
   },
 };
 

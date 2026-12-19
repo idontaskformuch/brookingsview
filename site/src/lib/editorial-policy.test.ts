@@ -20,7 +20,7 @@ describe('editorial policy from config', () => {
   it('an empty source list is a problem on a launched site, not on a pre-launch noindex skeleton (Chicago C2)', () => {
     const chicago = ALL_CONFIGS.find((c) => c.townId === 'chicago_il')!;
     const empty = { ...editorialPolicyFor(chicago), sources: [] };
-    expect(editorialPolicyProblems(chicago, empty)).toEqual([]);
+    expect(editorialPolicyProblems({ ...chicago, noindexSite: true }, empty)).toEqual([]); // Chicago launched 19 Dec 2026
     expect(editorialPolicyProblems({ ...chicago, noindexSite: false }, empty)).toEqual(['chicago_il: no source to list']);
   });
   it('has no problem for any real town (the module throws on load otherwise)', () => {
