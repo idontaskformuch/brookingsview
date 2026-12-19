@@ -15,7 +15,8 @@ import { isCountedOccurrence } from './src/lib/event-occurrence.mjs';
 import { FROZEN_EVENT_SOURCES, FROZEN_HIDDEN_EVENTS_ASSET, hiddenFrozenSlugs } from './src/lib/frozen-sources.mjs';
 import { stripForeignGames } from './src/lib/game-owners.mjs';
 import { NAV_ONLY_INDEXABLE_TOWNS, pruneNavInDist } from './src/lib/nav-prune.mjs';
-import { checkNewIndexable, fetchLiveSitemapPaths, sitemapPaths } from './scripts/new-indexable.mjs';
+import { checkNewIndexable, childSitemaps, fetchLiveSitemapPaths, sitemapPaths } from './scripts/new-indexable.mjs';
+import { filterLlmsBySitemap } from './src/lib/llms-sitemap-filter.mjs';
 import { launchAllowed } from './src/config/launch-allowlist.mjs';
 import { builtPageIndexable } from './src/lib/index-decision.mjs';
 import { sportsHubTowns } from './src/lib/sports-hub-gate.mjs';
@@ -893,6 +894,29 @@ export default defineConfig({
         return lastmod ? { ...item, lastmod: new Date(lastmod).toISOString() } : item;
       },
     }),
+    {
+      // llms.txt follows the sitemap (owner 19 Dec 2026, src/lib/llms-sitemap-filter.mjs): runs after the sitemap integration has
+      // written its files; an own-site link whose page is not in the sitemap is removed. A pre-launch town has no llms.txt at all.
+      name: 'llms-follows-sitemap',
+      hooks: {
+        'astro:build:done': async ({ dir }) => {
+          const root = fileURLToPath(dir);
+          const llmsFile = path.join(root, 'llms.txt');
+          const indexFile = path.join(root, 'sitemap-index.xml');
+          if (!fs.existsSync(llmsFile)) return;
+          if (!fs.existsSync(indexFile)) throw new Error('[build] llms.txt without a sitemap-index.xml: cannot check it against the sitemap');
+          const paths = [];
+          for (const child of childSitemaps(fs.readFileSync(indexFile, 'utf8'))) {
+            const file = path.join(root, path.basename(new URL(child).pathname));
+            if (!fs.existsSync(file)) throw new Error(`[build] llms.txt check: child sitemap ${child} not in dist`);
+            paths.push(...sitemapPaths(fs.readFileSync(file, 'utf8')));
+          }
+          const { text, dropped } = filterLlmsBySitemap(fs.readFileSync(llmsFile, 'utf8'), SITE_URLS[activeCity], paths);
+          fs.writeFileSync(llmsFile, text);
+          console.log(`[build] llms.txt: ${dropped.length} link(s) not in the sitemap removed${dropped.length ? `: ${dropped.join(', ')}` : ''}`);
+        },
+      },
+    },
     {
       // Build guard (owner 2026-10-28): at most 30 NEW indexable pages compared with the live sitemap, unless
       // ALLOW_NEW_INDEXABLE_PAGES=yes. Runs after the sitemap integration has written dist/sitemap-0.xml. A site with no sitemap yet

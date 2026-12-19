@@ -1191,6 +1191,11 @@
       "severity": "hard",
       "born_from": "19 Dec 2026 Chicago test build (plan 'Seventeenth-message results', blocker 2): https://thechicagoview.com/sitemap-index.xml answers 404 (PoliteFetcher 19 Dec), fetchLiveSitemapPaths returned null for a 404, so the guard only warned ('live sitemap unreadable, 95 indexable page(s) built') and a first indexed deploy would have added 95 pages unchecked. Fix: 404/410 = [] (0 live pages); null only for network errors/5xx. Fixture: site/src/lib/new-indexable.test.ts 'no live sitemap (404/410) = 0 live pages' (fails on the pre-fix code, which returned null).",
       "what": "a site with no live sitemap (404/410) can deploy more than 30 new indexable pages without ALLOW_NEW_INDEXABLE_PAGES=yes"
+    },
+    "build.llms-follows-sitemap": {
+      "severity": "hard",
+      "born_from": "19 Dec 2026 Chicago test build (plan 'Seventeenth-message results', blocker 3): llms.txt listed 6 noindex pages (/this-week/, /city-hall/projects/, cpl-galewood-mont-clare, cpl-sherman-park, cpl-water-works, cpl-west-chicago-avenue); pages/llms.txt.ts builds from the cluster graph without knowing each page's noindex. Fix (owner 19 Dec, eighteenth message 2c): astro.config.mjs 'llms-follows-sitemap' removes every own-site link not in the built sitemap. Fixture: site/src/lib/llms-sitemap-filter.test.ts (fails without the filter).",
+      "what": "dist/llms.txt links one of the site's own pages that is not in the built sitemap"
     }
   }
 }
