@@ -46,7 +46,6 @@
           "name": "chicago_public_library",
           "kind": "cpl_portal_events",
           "url": "https://data.cityofchicago.org/resource/vsdy-d8k7.json",
-          "paused": { "since": "2026-12-18", "reason": "C3 dry run only; enabling (scheduled scrapes + DB writes) needs the owner's own yes" },
           "_note": "Chicago Public Library Events on the City Data Portal (data owner Chicago Public Libraries; attribution on the site 'Chicago Public Library', owner 18 Dec). Not chipublib.org / bibliocommons: bot challenge 17 Dec, never fetched; each row's event_page is only linked. Area by the branch's point, no point = city-wide; 'Library Closures' rows left out; same title at the same location = one record with a date range. Dry run: python -m scripts.dry_run_event_source chicago_il chicago_public_library"
         }
       ]

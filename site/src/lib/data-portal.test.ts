@@ -16,11 +16,11 @@ const ROW_URL = 'https://www.chicagoparkdistrict.com/events/skate-n-peace-hamilt
 /** The credit as rendered (scoped components add their data-astro-cid attribute to the <a>). */
 const linked = /data-portal-credit[^>]*>Listing: <a href="https:\/\/www\.chicagoparkdistrict\.com\/events\/skate-n-peace-hamilton-18" rel="noopener"[^>]*>Chicago Park District<\/a>/;
 
-/** chicago_il.json with its Park District source set to `paused` (the one changed field). */
-function withPause(paused: unknown): any {
+/** chicago_il.json with the named portal sources set to `paused` (the one changed field). */
+function withPause(paused: unknown, names = ['chicago_park_district', 'chicago_public_library']): any {
   const c = chicagoConfig as any;
   return { ...c, data_sources: { ...c.data_sources, events: { ...c.data_sources.events,
-    sources: c.data_sources.events.sources.map((s: any) => (s.name === 'chicago_park_district' ? { ...s, paused } : s)) } } };
+    sources: c.data_sources.events.sources.map((s: any) => (names.includes(s.name) ? { ...s, paused } : s)) } } };
 }
 const running = withPause(undefined);
 
@@ -31,12 +31,15 @@ describe('the City disclaimer (verbatim, footer of every page while a portal sou
       + 'the official website of the City of Chicago. The City of Chicago makes no claims as to the content, accuracy, timeliness, or '
       + 'completeness of any of the data provided at this site.');
   });
-  it('shows when the Park District source runs, with the linked attribution', () => {
+  it('shows when the Park District and CPL sources run, with the linked attributions', () => {
     const f = portalFooterFor('chicago_il', { chicago_il: running });
     expect(f?.disclaimer).toBe(CITY_DATA_PORTAL_DISCLAIMER);
-    expect(f?.sources.map((s) => [s.name, s.homeUrl])).toEqual([['Chicago Park District', 'https://www.chicagoparkdistrict.com/']]);
+    expect(f?.sources.map((s) => [s.name, s.homeUrl])).toEqual([['Chicago Park District', 'https://www.chicagoparkdistrict.com/'],
+      ['Chicago Public Library', 'https://www.chipublib.org/']]);
+    const onlyPark = portalFooterFor('chicago_il', { chicago_il: withPause({ since: '2026-12-18' }, ['chicago_public_library']) });
+    expect(onlyPark?.sources.map((s) => s.name)).toEqual(['Chicago Park District']);
   });
-  it('is absent while the source is paused, and in towns without a portal source', () => {
+  it('is absent while both portal sources are paused, and in towns without a portal source', () => {
     expect(portalFooterFor('chicago_il', { chicago_il: withPause({ since: '2026-12-18' }) })).toBeNull();
     expect(runningPortalSources({ ...running, data_sources: { ...running.data_sources,
       events: { ...running.data_sources.events, enabled: false } } })).toEqual([]);

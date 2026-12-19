@@ -36,7 +36,7 @@ def test_kind_is_registered_and_config_entry_is_paused():
     assert kind.parse is cpl.parse_cpl_events and kind.listed_from is cpl.listed_from
     cfg = json.loads(Path("configs/chicago_il.json").read_text(encoding="utf-8"))
     src = next(s for s in cfg["data_sources"]["events"]["sources"] if s["name"] == "chicago_public_library")
-    assert src["paused"], "enabling the CPL source needs the owner's own yes"
+    assert not src.get("paused"), "enabled with the owner's yes (19 Dec)"
     assert src["url"] == "https://data.cityofchicago.org/resource/vsdy-d8k7.json", "portal, never chipublib.org (bot challenge)"
 
 

@@ -142,6 +142,8 @@ const GLASGOW_CURATED: CuratedSource[] = [
 const CHICAGO_CURATED: CuratedSource[] = [
   { refs: ['events.chicago_park_district'], name: 'Chicago Park District events (via the City of Chicago Data Portal)',
     url: 'https://www.chicagoparkdistrict.com/' },
+  { refs: ['events.chicago_public_library'], name: 'Chicago Public Library events (via the City of Chicago Data Portal)',
+    url: 'https://www.chipublib.org/' },
 ];
 
 const CURATED_BY_TOWN: Record<string, { config: any; curated: CuratedSource[] }> = {
@@ -309,6 +311,7 @@ const BLURB_BODIES: Record<string, BlurbBody[]> = {
   ],
   chicago_il: [
     { refs: ['events.chicago_park_district'], label: 'the Chicago Park District' },
+    { refs: ['events.chicago_public_library'], label: 'the Chicago Public Library' },
   ],
 };
 
