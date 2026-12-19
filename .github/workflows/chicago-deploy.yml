@@ -1,7 +1,8 @@
 name: chicago-deploy
-# The Chicago View (A9 C2 skeleton, 2026-12-17; plan .claude/specs/chicago-a9-plan.md). Manual (workflow_dispatch) and, since 19 Dec
-# 2026, after each successful chicago-scrape (workflow_run, below). Add the `push` trigger (copy
-# broomfield-deploy.yml's paths list, and tests/test_deploy_paths.py DEPLOYS) when the site is meant to deploy on every push (C4).
+# The Chicago View (A9 C2 skeleton, 2026-12-17; plan .claude/specs/chicago-a9-plan.md). Manual (workflow_dispatch), after each
+# successful chicago-scrape (workflow_run, since 19 Dec 2026) and, since the C4 launch work (owner 19 Dec, eighteenth message), on
+# every push to main that is not tests/docs/notes/QA only: the same paths list as broomfield-deploy.yml (US town), checked by
+# tests/test_deploy_paths.py DEPLOYS.
 # IndexNow: the last step, as in every deploying workflow; it submits only sitemap URLs, and a noindex site has none, so it pings
 # nothing until launch.
 # Needs: CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID (shared), CLOUDFLARE_ZONE_ID_CHICAGO (set 17 Dec), and the zone's vm-deploy-skip
@@ -10,6 +11,41 @@ name: chicago-deploy
 # rows and the CTA alerts (dropped from /traffic/ when the build's read is > 26 h old) reach the site without a manual dispatch. A failed
 # scrape = no deploy; the site keeps the last build. Only a scrape run on main counts (a workflow_run event always runs this file from main).
 on:
+  push:
+    branches: [main]
+    # A6 step 2b (owner 13 Dec): deploy on every push EXCEPT one that touches only tests, docs, .claude/ or qa/ files.
+    # GitHub reads these top to bottom and the LAST matching rule decides (tests/test_deploy_paths.py runs the same logic).
+    paths:
+      - '**'
+      # skipped: tests, docs, notes, QA
+      - '!tests/**'
+      - '!**/*.test.ts'
+      - '!**/*.test.mjs'
+      - '!**/*.md'
+      - '!LICENSE'
+      - '!.claude/**'
+      - '!qa/**'
+      # never read by the build or the deploy job (evidence: tests/test_deploy_paths.py, owner 13 Dec): the cron Worker deploys
+      # separately; sports/ is not imported by any deploy step
+      - '!cron-dispatcher/**'
+      - '!sports/**'
+      # another workflow's file is not part of this deploy; this one is
+      - '!.github/**'
+      - '.github/workflows/chicago-deploy.yml'
+      # always deployed, whatever the rules above say: site code, scrapers, every config file
+      - 'site/**'
+      - 'scrapers/**'
+      - 'configs/**'
+      - 'config/**'
+      - '.python-version'
+      - 'requirements*.txt'
+      # a site test is a test
+      - '!site/**/*.test.ts'
+      - '!site/**/*.test.mjs'
+      # Glasgow-only files do not rebuild the US towns:
+      - '!site/src/config/gb/**'
+      - '!site/src/components/legal/gb/**'
+      - '!site/public/assets/images/**/glasgow-*'
   workflow_dispatch: {}
   workflow_run:
     workflows: [chicago-scrape]

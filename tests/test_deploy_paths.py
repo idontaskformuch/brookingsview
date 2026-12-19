@@ -1,6 +1,6 @@
 """A6 step 2b (owner 13 Dec): a push deploys a town unless it touches only tests, docs, .claude/, qa/, sports/ or cron-dispatcher/
 files (the last two are never read by the build or the deploy job: test_deploy_job_reads_below); a change to a config file or
-to anything under site/ or scrapers/ always deploys. This runs the four push-deploy workflows' `paths:` lists the way GitHub does
+to anything under site/ or scrapers/ always deploys. This runs the five push-deploy workflows' `paths:` lists the way GitHub does
 (top to bottom, the LAST matching rule decides; `*` stops at '/', `**` does not, `**/` may match no folder at all).
 File lists are real commits (hash named), not written by hand (CLAUDE.md 15). Plain text: the battery's Python has no PyYAML."""
 import ast
@@ -12,8 +12,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 DEPLOYS = {"deploy.yml": "brookings", "broomfield-deploy.yml": "broomfield", "moval-deploy.yml": "moreno_valley",
-           "glasgow-deploy.yml": "glasgow"}
-US = ["deploy.yml", "broomfield-deploy.yml", "moval-deploy.yml"]
+           "glasgow-deploy.yml": "glasgow", "chicago-deploy.yml": "chicago"}  # chicago push trigger: owner 19 Dec 2026 (C4)
+US = ["deploy.yml", "broomfield-deploy.yml", "moval-deploy.yml", "chicago-deploy.yml"]
 
 
 def rules(wf: str) -> list[str]:
