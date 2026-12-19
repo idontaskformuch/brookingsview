@@ -18,7 +18,7 @@ import TodayBlock from '../components/TodayBlock.astro';
 import SectionHero from '../components/SectionHero.astro';
 import {
   getWeather, getActiveAlerts, getClosureWatchStatus, getActiveTrafficIncidents,
-  getUpcomingStories, getUpcomingArtsEvents, getFacilities, getOsmSnapshot, getAllPlaceHoursForTown, getUpcomingPlaceHoursExceptions, isPublicPlace,
+  getUpcomingStories, getPortalEventStories, getUpcomingArtsEvents, getFacilities, getOsmSnapshot, getAllPlaceHoursForTown, getUpcomingPlaceHoursExceptions, isPublicPlace,
 } from '../lib/db';
 import { todayDate, weatherToday, hoursToday, todayIndexVerdict, writeTodayVerdict } from '../lib/today-page';
 import { holidayGuardDates } from '../lib/public-holidays';
@@ -71,7 +71,8 @@ const today = todayUtcMidnight(siteConfig.timezone);
 // Ticketmaster in the same pipeline as /events/ (owner 2026-11-26 (10)): in town they are the town's rows, in another town the bucket's
 // Nearby block; never in a count. (Was: Glasgow only, at most 3 shows in the city, lib/today-shows.ts.)
 const ticketmaster = siteConfig.hasWhatsOn ? await getTicketmasterEventsForTown(siteConfig, { includeSports: true }) : [];
-const townEntries = buildTownEntries(upcomingEvents, artsEvents, facilities, now, ticketmaster);
+// City Data Portal listings (owner 19 Dec 2026): rows linking the publisher's page, no /s/ page (lib/portal-events.ts).
+const townEntries = buildTownEntries([...upcomingEvents, ...(await getPortalEventStories())], artsEvents, facilities, now, ticketmaster);
 const nearbySet = new Set(townEntries.nearby);
 const pick = (list: typeof townEntries.here, maxDay: number, max: number) => list
   .map((e) => ({ e, o: shownOccurrence(e, now, siteConfig.timezone) }))

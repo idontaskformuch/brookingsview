@@ -100,6 +100,15 @@ export function runningPortalSources(config: any): PortalSource[] {
   return PORTAL_SOURCES.filter((p) => kinds.has(p.kind));
 }
 
+/** The events.source names (config source `name`) of the portal sources that run in a town, with their kind: what
+ *  lib/portal-events.ts lists. Same running rule as runningPortalSources. */
+export function runningPortalSourceNames(townId: string, configs: Record<string, any> = CONFIGS): { name: string; kind: string }[] {
+  const block = configs[townId]?.data_sources?.events;
+  if (!block || block.enabled !== true || block.paused) return [];
+  const kinds = new Set(PORTAL_SOURCES.map((p) => p.kind));
+  return (block.sources ?? []).filter((s: any) => s && !s.paused && kinds.has(s.kind)).map((s: any) => ({ name: s.name, kind: s.kind }));
+}
+
 /** The footer note for a town: the disclaimer and who the portal listings come from, or null when no portal source runs there. */
 export function portalFooterFor(townId: string, configs: Record<string, any> = CONFIGS):
   { disclaimer: string; sources: PortalSource[] } | null {

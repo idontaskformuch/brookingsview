@@ -2,7 +2,7 @@
  *  this-week/index.astro renders the current week's entry at the rolling /this-week/ URL (F18, owner 2026-11-13). */
 import {
   getAllWeeklyStories, getStoriesForWeekly, getAllArtsEvents, getAllProjectUpdatesForWeekly,
-  getSeasonGames, getRegionalSports, getWorthKnowingCandidatesInRange,
+  getSeasonGames, getRegionalSports, getWorthKnowingCandidatesInRange, getPortalEventStories,
 } from './db';
 import type { Story } from './db';
 import {
@@ -51,6 +51,9 @@ async function loadThisWeekPages(): Promise<ThisWeekProps[]> {
       getTicketmasterEventsForTown(siteConfig, { includeSports: true }),
     ]);
   const ticketmaster = ticketmasterForTown(ticketmasterAll, buildNow());
+  // City Data Portal listings (owner 19 Dec 2026): rows only, like Ticketmaster never in the week's count (the sitemap filter's
+  // lib/week-count.mjs reads stories only), so the count below and the sitemap cannot disagree.
+  const portalStories = await getPortalEventStories();
   const town = { cityName: siteConfig.cityName, townId: siteConfig.townId, townCenter: siteConfig.townCenter };
 
   const weekInfos = new Map<string, WeekInfo>();
@@ -72,7 +75,7 @@ async function loadThisWeekPages(): Promise<ThisWeekProps[]> {
 
   return Promise.all([...weekInfos.values()].map(async (week) => {
     const days = buildWeekDays(week, siteConfig.timezone, {
-      eventStories, meetingStories, artsEvents, projectUpdates, games, regionalGames, exhibitionLabel: sportTerms(siteConfig.country).exhibition,
+      eventStories: [...eventStories, ...portalStories], meetingStories, artsEvents, projectUpdates, games, regionalGames, exhibitionLabel: sportTerms(siteConfig.country).exhibition,
       meetingsHaveTime: siteConfig.meetingsHaveTime, sportsHref: sportsHref(siteConfig), ticketmaster, town,
     });
     const leadCandidates = await getWorthKnowingCandidatesInRange(week.start, week.end);

@@ -88,6 +88,8 @@ export interface WeekRow {
   end: string | null;
   /** When the FIRST occurrence behind this row starts (ISO): the date tile begins on this day (a row spanning Fri to Sun reads FRI-SUN). Equal to `start` for a one-day row. */
   firstStart: string;
+  /** A City Data Portal listing: the publisher credit, linked to the same page (lib/data-portal.ts). */
+  credit?: { name: string; url: string } | null;
 }
 
 export interface WeekGroup { id: ThemeId; label: string; rows: WeekRow[] }
@@ -274,6 +276,7 @@ export function weekDayBlocks(
         title: first.title, href: first.item.href, external: first.item.external, venue: first.venue,
         start: last.item.startsAt ?? localMidnightIso(allDays[last.dayIndex].date, timezone), end: last.item.endsAt ?? null,
         firstStart: first.item.startsAt ?? localMidnightIso(allDays[first.dayIndex].date, timezone),
+        ...(first.item.credit ? { credit: first.item.credit } : {}),
       });
       continue;
     }
@@ -290,6 +293,7 @@ export function weekDayBlocks(
           place: r.venue ? [r.venue] : [], extra: merged.days.length > 1 ? [formatDays(merged.days)] : [], category,
           ...(r.item.recurring ? { recurring: true } : {}),
           ...(elsewhere ? { nearby: elsewhere } : {}),
+          ...(r.item.credit ? { credit: r.item.credit } : {}),
         },
       });
       byDay.set(r.dayIndex, list);

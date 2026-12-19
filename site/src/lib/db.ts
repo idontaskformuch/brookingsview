@@ -44,6 +44,8 @@ import { schoolAlertsSourceFor } from './about-sources';
 import { SHARED_CONTENT_SOURCE_TYPES } from './cross-site-canonical';
 import { resolveCluster } from './clusters';
 import { ownPageHref, linkTarget, publicBody } from './ai-text';
+import { portalStories, PORTAL_HORIZON_DAYS, type BranchClosures, type PortalEventRecord } from './portal-events';
+import { runningPortalSourceNames } from './data-portal';
 import { calendarDayDiff, seriesKicker } from './time';
 import type { RegisterRow } from './evening-items';
 import { isAllDay } from './local-day';
@@ -328,6 +330,9 @@ export interface EventMeta {
   category?: string;
   /** Extra tags beside the category, from the source's own text (Glasgow: "Kids & families"), set by publish.py. */
   tags?: string[];
+  /** Portal listings only (lib/portal-events.ts): the record's own map point, which places it in an area. */
+  lat?: number;
+  lon?: number;
 }
 
 export interface Game {
@@ -3995,4 +4000,48 @@ export async function getTicketmasterStore(queryKey: string): Promise<{ runs: Tm
     `,
   ]);
   return { runs: runs as TmRunRow[], events: events as TmEventRow[] };
+}
+
+
+/* ------------------------------------------------- City Data Portal listings */
+
+let portalCache: Promise<Story[]> | null = null;
+
+/** The town's City Data Portal event records (Park District, CPL) as list items, one per occurrence from 12 h ago to
+ *  PORTAL_HORIZON_DAYS ahead (lib/portal-events.ts; owner 19 Dec 2026). Never stories, never an /s/ page. [] in a town without a
+ *  running portal source. Fetched once per build. */
+export function getPortalEventStories(): Promise<Story[]> {
+  portalCache ??= loadPortalEventStories();
+  return portalCache;
+}
+
+async function loadPortalEventStories(): Promise<Story[]> {
+  const sources = runningPortalSourceNames(TOWN_ID);
+  if (sources.length === 0) return [];
+  const names = sources.map((s) => s.name);
+  const cpl = sources.find((s) => s.kind === 'cpl_portal_events')?.name ?? null;
+  const now = buildNow();
+  const from = new Date(now.getTime() - 12 * 3_600_000);
+  const until = new Date(now.getTime() + PORTAL_HORIZON_DAYS * 86_400_000);
+  const records = (await sql`
+    SELECT id, source, title, starts_at, ends_at, venue, url, raw_data
+      FROM events
+     WHERE town_id = ${TOWN_ID} AND source = ANY(${names})
+       AND starts_at < ${until.toISOString()}::timestamptz
+       AND COALESCE((raw_data->'date_range'->>'last')::date + 1, ends_at, starts_at) >= ${from.toISOString()}::timestamptz
+  `) as PortalEventRecord[];
+  const closures = cpl ? (await sql`
+    SELECT p.name, p.lat, p.lon, array_agg(to_char(e.date, 'YYYY-MM-DD')) AS dates
+      FROM places p JOIN place_hours_exceptions e ON e.place_id = p.id AND e.opens IS NULL
+     WHERE p.town_id = ${TOWN_ID} AND p.verification_method = 'cpl_portal' AND e.date >= ${from.toISOString()}::date
+     GROUP BY p.name, p.lat, p.lon
+  `) as { name: string; lat: number | null; lon: number | null; dates: string[] }[] : [];
+  const branches: BranchClosures[] = closures.map((b) => ({
+    name: b.name, lat: b.lat == null ? null : Number(b.lat), lon: b.lon == null ? null : Number(b.lon), dates: new Set(b.dates),
+  }));
+  const { stories, closedDropped, closedRecords } = portalStories(records, branches, { tz: siteConfig.timezone, from, cplSource: cpl });
+  const listed = stories.filter((s) => Date.parse(s.occurs_at!) < until.getTime());
+  console.log(`[portal] ${TOWN_ID}: ${records.length} records -> ${listed.length} listings (${PORTAL_HORIZON_DAYS} d); `
+    + `${closedDropped} CPL occurrences of ${closedRecords} records dropped on branch closure days`);
+  return listed;
 }

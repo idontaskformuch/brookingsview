@@ -34,6 +34,14 @@ export function makeRowFacts(ctx: FactsContext): (item: FeedItem) => RowFacts {
       return { title: recase(item.event.title), venue, area: null, free: false, kids: isKidsEvent(item), teens: false, cat: categoryOfEvent(item.event.title, item.event.primary_category, venue) };
     }
     const { story } = item;
+    if (story.generated_by === 'portal') {
+      // A City Data Portal listing (lib/portal-events.ts): the record's own venue and point, never a facility matched by name; no price.
+      const m = story.meta;
+      const venue = m?.venue ?? null;
+      const area = ctx.areas && m?.lat != null && m?.lon != null ? nearestNeighborhood(m.lat, m.lon, ctx.areas.areas) : null;
+      const teens = /\b(teens?|young adults?)\b/i.test(m?.audience ?? '');
+      return { title: recase(story.title), venue, area, elsewhere: null, free: false, kids: isKidsEvent(item), teens, cat: categoryOfEvent(story.title, m?.category, venue) };
+    }
     const { displayTitle, venue: titleVenue } = splitEventTitleAndVenue(story.title, ctx.cityName, aliasIndex);
     const facility = resolveVenue(venueIndex, story.venue_raw);
     const venue = titleVenue ?? story.meta?.venue ?? facility?.name ?? null;

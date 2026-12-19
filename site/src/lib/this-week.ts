@@ -42,6 +42,7 @@ import { ticketmasterHref } from './whats-on';
 import { displayTitle } from './evening-names';
 import { selectWorthKnowing } from './homepage-curation';
 import { linkTarget, ownPageHref, publicBody } from './ai-text';
+import { portalCredit } from './data-portal';
 import { buildNow } from './build-clock.mjs';
 import { isPrunedEvent } from './old-events';
 import { siteThresholds } from './thresholds.mjs';
@@ -245,6 +246,8 @@ export interface DayItem {
   recurring?: boolean;
   /** In another town (a Ticketmaster venue within the nearby radius): the day's Nearby block (owner 2026-11-26 (9)). */
   nearby?: { city: string | null; ticket: boolean };
+  /** A City Data Portal listing (lib/data-portal.ts portalCredit): the publisher, linked to the event's own page (owner 18-19 Dec 2026). */
+  credit?: { name: string; url: string } | null;
 }
 
 export interface DayBucket {
@@ -336,6 +339,7 @@ export function buildWeekDays(
         startsAt: item.occurs_at,
         endsAt: item.sourceKind === 'story' ? (item.story.ends_at ?? null) : item.event.ends_at,
         venue: item.sourceKind === 'story' ? (item.story.venue_raw ?? null) : item.event.location,
+        ...(item.sourceKind === 'story' && portalCredit(item.story.source_url) ? { credit: portalCredit(item.story.source_url) } : {}),
         // The source's own label, so the category is the one /events/ shows (lib/event-category.ts categorize, owner 2026-11-26).
         categories: item.sourceKind === 'arts' ? item.event.categories : (item.story.meta?.category ? [item.story.meta.category] : []),
         recurring: item.sourceKind === 'story'

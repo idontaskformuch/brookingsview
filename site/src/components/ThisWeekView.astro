@@ -96,7 +96,7 @@ const itemListJsonLd = hasAnyItems ? {
   )}
 
   <RunCarousel heading="All week" id="wk-all" keepOver={keepOver} tz={siteConfig.timezone}
-    items={weekBlocks.allWeek.map((r) => ({ when: r.when, title: r.title, place: r.venue, href: r.href, rel: r.external ? 'noopener' : null, start: r.start, end: r.end }))} />
+    items={weekBlocks.allWeek.map((r) => ({ when: r.when, title: r.title, place: r.venue, href: r.href, rel: r.external ? 'noopener' : null, start: r.start, end: r.end, credit: r.credit ?? null }))} />
   <div class="wk-days">
     <EventDays groups={weekBlocks.days} tz={siteConfig.timezone} idPrefix="wk" isTop={isTop} showCategory={showCategory} keepOver={keepOver}
       moreNearbyHref={siteConfig.hasWhatsOn ? '/whats-on/' : null} />

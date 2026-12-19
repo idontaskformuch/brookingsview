@@ -3,7 +3,7 @@
  *  and the same pipelines /city-hall/, /events/ and /facilities/ use; derived at build time, no area_id writes (decision 5). */
 import { siteConfig, type AreaRecord, type AreasConfig } from './site-config';
 import {
-  getMeetingRowsForView, getRecentMeetingRows, getMeetingAuthorityStats, getFacilities, isPublicPlace, getUpcomingStories,
+  getMeetingRowsForView, getRecentMeetingRows, getMeetingAuthorityStats, getFacilities, isPublicPlace, getUpcomingStories, getPortalEventStories,
   getUpcomingArtsEvents, buildVenueIndex, resolveVenue, type Facility,
 } from './db';
 import { MEETINGS_TOWNS, buildMeetings, isUpcoming, type MeetingRow, type MeetingView } from './meetings-view';
@@ -65,12 +65,17 @@ async function load(): Promise<AreasData | null> {
 
   // Events: the in-town days of the /events/ pipeline (lib/events-town-view.ts), each row placed by its venue's postcode / address.
   const now = buildNow();
-  const { view } = buildTownEventsView(stories, arts, allFacilities, now, ticketmaster);
+  // City Data Portal listings (owner 19 Dec 2026) are rows here too, placed by the record's own point (below).
+  const { view } = buildTownEventsView([...stories, ...(await getPortalEventStories())], arts, allFacilities, now, ticketmaster);
   const venueIndex = buildVenueIndex(allFacilities);
   const areaOfItem = (item: FeedItem): AreaRecord | null => {
     if (item.sourceKind === 'ticketmaster') {
       const e = item.ticketmasterEvent;
       return areaOfPlace({ town: e.venueCity, postal_code: e.venuePostalCode, lat: e.venueLatitude, lon: e.venueLongitude }, areas, geo);
+    }
+    if (item.sourceKind === 'story' && item.story.generated_by === 'portal') {
+      const m = item.story.meta;
+      return m?.lat != null && m?.lon != null ? areaOfPlace({ town: null, postal_code: null, lat: m.lat, lon: m.lon }, areas, geo) : null;
     }
     if (item.sourceKind === 'story') {
       const f = resolveVenue(venueIndex, item.story.venue_raw);

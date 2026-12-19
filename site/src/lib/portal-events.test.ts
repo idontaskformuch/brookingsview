@@ -1,0 +1,118 @@
+/** QA build.portal-event-rows (owner 19 Dec 2026, fourth message). Real rows only (rule 15):
+ *  tests/fixtures/chicago_portal_events/portal_events_2026-12-19.json, events table chicago_il read 19 Dec (ids named per test),
+ *  and the branch closures of four CPL places (place_hours_exceptions written 19 Dec from the "Library Closures" records). */
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import {
+  audienceOf, branchOf, isPortalStory, portalStories, titleWithoutVenue, type BranchClosures, type PortalEventRecord,
+} from './portal-events';
+import { linkTarget, ownPageHref } from './ai-text';
+import { rowFromFeedItem, rowEnvFor } from './event-row';
+import { makeRowFacts } from './event-row-facts';
+import { isFreeEvent, type FeedItem } from './events';
+import EventRow from '../components/ui/EventRow.astro';
+
+const FIX = JSON.parse(readFileSync(fileURLToPath(new URL(
+  '../../../tests/fixtures/chicago_portal_events/portal_events_2026-12-19.json', import.meta.url)), 'utf8'));
+const records: PortalEventRecord[] = FIX.records;
+const branches: BranchClosures[] = FIX.branches.map((b: any) => ({ ...b, dates: new Set(b.dates) }));
+const rec = (id: number) => records.find((r) => r.id === id)!;
+const TZ = 'America/Chicago';
+const FROM = new Date('2026-12-19T06:00:00Z'); // 00:00 Chicago, 19 Dec
+const build = (rs: PortalEventRecord[]) => portalStories(rs, branches, { tz: TZ, from: FROM, cplSource: 'chicago_public_library' });
+
+describe('the " at <place>" fix: a trailing place that repeats the venue is dropped', () => {
+  it.each([
+    [338347, 'Cookies, Cocoa, and Crafts'], // at Rutherford Sayre / Rutherford Sayre Park
+    [338371, 'Veterans Family Skate'], // at Morgan Park SC / Morgan Park Sports Center Park (Park No. 577): SC = Sports Center
+    [338359, 'Seeds & Scenes'], // at NPV / North Park Village Nature Center Park
+    [338391, 'Painting'], // at Eugene Field / Field (Eugene) Park
+    [338411, "New Year's Eve At Noon Party"], // at Lincoln / Lincoln Park - Cultural Center: only the last " at "
+  ])('record %i -> %s', (id, want) => {
+    expect(titleWithoutVenue(rec(id).title!, rec(id).venue)).toBe(want);
+  });
+  it('keeps a title whose place is not the venue, and a record without a venue', () => {
+    expect(titleWithoutVenue(rec(338991).title!, rec(338991).venue)).toBe("The Artist's Studio at the Library"); // Woodson Regional
+    expect(titleWithoutVenue(rec(339744).title!, rec(339744).venue)).toBe(rec(339744).title); // "... at Map Room: Drive Your Plow ..."
+    expect(titleWithoutVenue(rec(338452).title!, rec(338452).venue)).toBe('Girls Day of P.L.A.Y. at Bosley'); // venue null
+  });
+});
+
+describe('CPL occurrences on a branch closure day are dropped', () => {
+  it('Seed Library at Woodson Regional (338782): 25 Dec and 1 Jan are Library Closures days', () => {
+    const r = rec(338782);
+    const all = (r.raw_data!.occurrences as string[][]).map((o) => o[0]).filter((s) => Date.parse(s) >= FROM.getTime());
+    const { stories, closedDropped } = build([r]);
+    const days = stories.map((s) => s.occurs_at!.slice(0, 10));
+    expect(all.some((s) => s.startsWith('2026-12-25'))).toBe(true);
+    expect(days).not.toContain('2026-12-25');
+    expect(closedDropped).toBe(all.filter((s) => branches.find((b) => b.name.startsWith('Woodson'))!.dates.has(s.slice(0, 10))).length);
+    expect(stories.length).toBe(all.length - closedDropped);
+  });
+  it('finds the branch by name or by point; an off-site venue is no branch', () => {
+    const pt = (id: number) => ({ lat: rec(id).raw_data!.lat, lon: rec(id).raw_data!.lon });
+    expect(branchOf('Woodson Regional', pt(338782), branches)?.name).toBe('Woodson Regional Library, Chicago Public Library');
+    expect(branchOf('Daley, Richard J.-Bridgeport', pt(339139), branches)?.name).toBe('Daley, Richard J. Branch, Chicago Public Library');
+    expect(branchOf('Map Room', pt(339744), branches)).toBeNull(); // 585 m from Bucktown-Wicker Park
+  });
+});
+
+describe('one listing per occurrence, linking the publisher\'s own page, no /s/ page', () => {
+  const { stories } = build([rec(338825)]); // ESL Conversation Cafe, McKinley Park, 5 grouped dates
+  it('each date links its own BiblioCommons page', () => {
+    expect(stories.map((s) => s.source_url)).toEqual(
+      (rec(338825).raw_data!.occurrences as string[][]).map((o) => o[2]));
+    for (const s of stories) {
+      expect(isPortalStory(s)).toBe(true);
+      expect(ownPageHref(s)).toBeNull();
+      expect(linkTarget(s)).toBe(s.source_url);
+    }
+  });
+  it('the row: no /s/ link, publisher credit linked to the same page, no price', async () => {
+    const env = rowEnvFor({ timezone: TZ, cityName: 'Chicago', country: 'us' }, FROM);
+    const facts = makeRowFacts({ cityName: 'Chicago', facilities: [], areas: null });
+    const item: FeedItem = { sourceKind: 'story', occurs_at: stories[0].occurs_at, story: stories[0] };
+    const row = rowFromFeedItem(item, env, facts);
+    expect(row.href).toBe('https://chipublib.bibliocommons.com/events/6a91be174cb69d003e240c82');
+    expect(row.credit).toEqual({ name: 'Chicago Public Library', url: row.href });
+    expect(row.place).toEqual(['McKinley Park']);
+    expect(row.extra).toEqual(['Adults']);
+    const html = await (await AstroContainer.create()).renderToString(EventRow, { props: { row } });
+    expect(html).not.toContain('href="/s/');
+    expect(html).toMatch(/data-portal-credit[^>]*>Listing: <a href="https:\/\/chipublib\.bibliocommons\.com\/events\/6a91be174cb69d003e240c82"/);
+  });
+});
+
+describe('price (owner (b)): the Park District fee is never shown', () => {
+  it('fee 0 (338349 Toy Giveaway at Austin Town Hall) and fee 25 (338341) give no cost and never Free', () => {
+    expect(rec(338349).raw_data!.fee).toBe(0);
+    expect(rec(338341).raw_data!.fee).toBe(25);
+    for (const id of [338349, 338341]) {
+      const s = portalStories([rec(id)], branches, { tz: TZ, from: new Date(0), cplSource: 'chicago_public_library' }).stories[0];
+      expect(s.meta?.cost).toBeUndefined();
+      expect(isFreeEvent({ sourceKind: 'story', occurs_at: s.occurs_at, story: s }, [])).toBe(false);
+    }
+  });
+  it('a library branch venue does not make a CPL listing Free either', () => {
+    const s = build([rec(338825)]).stories[0];
+    const lib = { slug: 'cpl-mckinley-park', name: 'McKinley Park', category: 'library', name_aliases: ['McKinley Park'] } as any;
+    expect(isFreeEvent({ sourceKind: 'story', occurs_at: s.occurs_at, story: s }, [lib])).toBe(false);
+  });
+});
+
+describe('area: the record\'s own point; city-wide records have none', () => {
+  it('338347 carries its point; 338452 (citywide) carries none', () => {
+    expect(build([rec(338347)]).stories[0].meta).toMatchObject({ lat: rec(338347).raw_data!.lat, lon: rec(338347).raw_data!.lon });
+    expect(build([rec(338452)]).stories[0].meta?.lat).toBeUndefined();
+  });
+});
+
+describe('audience from the record\'s own fields', () => {
+  it('CPL audiences and Park District age ranges', () => {
+    expect(audienceOf({ audiences: ['Adults (Adults: 18 and up)'] })).toBe('Adults');
+    expect(audienceOf(rec(338347).raw_data!)).toBe('Ages 1–12'); // "At least 1 but less than 13"
+    expect(audienceOf({ age_range: '18 and up' })).toBe('Ages 18+');
+  });
+});

@@ -434,6 +434,8 @@ export function ownVenueCity(item: FeedItem, facilities: Facility[]): string | n
  */
 export function isFreeEvent(item: FeedItem, facilities: Facility[]): boolean {
   if (item.sourceKind !== 'story') return false;
+  // Portal listings claim no price (owner 19 Dec 2026 (b): the Park District fee cannot tell 0 from "not entered").
+  if (item.story.generated_by === 'portal') return false;
   const facility = resolveVenue(buildVenueIndex(facilities), item.story.venue_raw);
   if (!facility || !FREE_VENUE_CATEGORIES.has(facility.category)) return false;
   if (PAID_LANGUAGE_RE.test(item.story.body)) return false;

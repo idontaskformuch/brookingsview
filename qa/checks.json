@@ -1156,6 +1156,11 @@
       "severity": "hard",
       "born_from": "Owner 19 Dec 2026 (fourth message, .claude/specs/chicago-a9-plan.md): the CPL branch pages (/facilities/cpl-*, places written 19 Dec from x8fc-8rcq) said 'Source: data.cityofchicago.org' with no publisher; they must carry the same linked 'Chicago Public Library' credit as the events plus the Data Portal. Build: site/src/lib/data-portal.ts portalPlaceCredit + components/ui/PlaceSourceCredit.astro. Check: scripts/verify_portal_credit.mjs (PORTAL_PLACE_DATASETS). Fixtures: tests/test_verify_portal_credit.py 'bare dataset host fails' (the pre-fix markup, fails the check) and site/src/lib/data-portal.test.ts, row places cpl-albany-park.",
       "what": "a built page links a portal place dataset (x8fc-8rcq) without the linked 'Chicago Public Library, via the City of Chicago Data Portal' credit"
+    },
+    "build.portal-event-rows": {
+      "severity": "hard",
+      "born_from": "Owner 19 Dec 2026 (fourth message, .claude/specs/chicago-a9-plan.md): Chicago's Park District and CPL records are listed as rows only (/events/, /today, /this-week, area hubs), no /s/ story page, each linking the publisher's own event page with the per-event credit (as TM cards); no price unless the dataset tells 0 from empty (the Park District fee has 0 nulls in 8,502 rows -> never 'Free'); CPL occurrences on a branch Library Closures day dropped; a trailing ' at <place>' that repeats the venue dropped; area by the record's map point. Build: site/src/lib/portal-events.ts + db.ts getPortalEventStories. Checks: verify_portal_credit.mjs (every portal link credited, incl. the /this-week carousel) and verify_internal_links (no /s/portal-* page exists, so a link to one fails). Fixture: site/src/lib/portal-events.test.ts on real rows tests/fixtures/chicago_portal_events/portal_events_2026-12-19.json (ids per test).",
+      "what": "a Park District or CPL record is linked to an /s/ page, a listing lacks its linked publisher credit, a Park District or CPL listing shows a price or 'Free', or a CPL listing falls on its branch's closure day"
     }
   }
 }

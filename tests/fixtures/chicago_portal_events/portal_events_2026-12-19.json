@@ -1,0 +1,958 @@
+{
+ "note": "Real rows, events table chicago_il, read 2026-12-19 (read-only). Branch closures: places verification_method cpl_portal + place_hours_exceptions (opens NULL).",
+ "records": [
+  {
+   "id": 338347,
+   "source": "chicago_park_district",
+   "title": "Cookies, Cocoa, and Crafts at Rutherford Sayre",
+   "starts_at": "2026-12-19T16:00:00+00:00",
+   "ends_at": "2026-12-19T17:30:00+00:00",
+   "venue": "Rutherford Sayre Park",
+   "url": "https://www.chicagoparkdistrict.com/events/cookies-cocoa-and-crafts-rutherford-sayre-0",
+   "raw_data": {
+    "fee": 10.0,
+    "lat": 41.9208169,
+    "lon": -87.7971244,
+    "uid": "cpd:cookies-cocoa-and-crafts-at-rutherford-sayre@rutherford-sayre-park",
+    "area": "montclare",
+    "season": "2026 Events",
+    "address": "6871 W. Belden Ave., Chicago, IL 60707",
+    "citywide": false,
+    "age_range": "At least 1 but less than 13",
+    "area_name": "Montclare",
+    "categories": [
+     "Holidays",
+     "Night Out in the Parks"
+    ],
+    "attribution": "Chicago Park District, via the City of Chicago Data Portal",
+    "description": "Rev up your holiday spirits with tasty treats and fun activities for the whole family.",
+    "activity_ids": [
+     "624728"
+    ],
+    "location_notes": null,
+    "registration_url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/624728"
+   }
+  },
+  {
+   "id": 338825,
+   "source": "chicago_public_library",
+   "title": "ESL Conversation Cafe With Aquinas Literacy Center",
+   "starts_at": "2026-12-19T15:00:00+00:00",
+   "ends_at": "2026-12-19T18:00:00+00:00",
+   "venue": "McKinley Park",
+   "url": "https://chipublib.bibliocommons.com/events/6a91be174cb69d003e240c82",
+   "raw_data": {
+    "lat": 41.830263,
+    "lon": -87.673465,
+    "uid": "cpl:esl-conversation-cafe-with-aquinas-literacy-center@mckinley-park",
+    "area": "mckinley-park",
+    "address": "1915 W. 35th Street, Chicago, IL 60609",
+    "grouped": 5,
+    "citywide": false,
+    "area_name": "McKinley Park",
+    "audiences": [
+     "Adults (Adults: 18 and up)"
+    ],
+    "event_ids": [
+     "6a91be174cb69d003e240c82",
+     "6b21cb9089c5d52f836081b8",
+     "6b21cb9089c5d52f836081b9",
+     "6b21cb9089c5d52f836081ba",
+     "6b21cb9089c5d52f836081bb"
+    ],
+    "languages": [
+     "English",
+     "Spanish (Español)"
+    ],
+    "categories": [
+     "Continuing Education and College"
+    ],
+    "date_range": {
+     "last": "2027-01-30",
+     "first": "2026-12-19"
+    },
+    "attribution": "Chicago Public Library, via the City of Chicago Data Portal",
+    "description": "<p>Practice English in a friendly relaxed space! Improve speaking and listening skills. Make new friends through real conversations and fun activities.</p>\n<p>The program is offered in partnership with <a href=\"https://aquinasliteracycenter.org/about/\">Aquinas Literacy Center</a> (773-927-0512). One-on-one tutoring is also available - ask Aquinas staff for more information or to register.</p>\n<p><strong>Group conversation session: <br></strong>9:30 - 10:30 a.m.</p>\n<p><strong>One-On-One tutoring (optional): <br></strong>10:30 a.m. - 12:00 p.m.<strong><strong><br></strong></strong></p>\n\n<p><strong><strong>Accessibility<br></strong></strong>Need sign language interpretation or other accessibility assistance for this event? Please call (312) 747-8184 or email <a href=\"mailto:access@chipublib.org\">access@chipublib.org</a> to request accommodations. Requests must be made at least 14 business days before the event.</p>",
+    "occurrences": [
+     [
+      "2026-12-19T09:00:00-06:00",
+      "2026-12-19T12:00:00-06:00",
+      "https://chipublib.bibliocommons.com/events/6a91be174cb69d003e240c82"
+     ],
+     [
+      "2027-01-09T09:30:00-06:00",
+      "2027-01-09T12:00:00-06:00",
+      "https://chipublib.bibliocommons.com/events/6b21cb9089c5d52f836081b8"
+     ],
+     [
+      "2027-01-16T09:30:00-06:00",
+      "2027-01-16T12:00:00-06:00",
+      "https://chipublib.bibliocommons.com/events/6b21cb9089c5d52f836081b9"
+     ],
+     [
+      "2027-01-23T09:30:00-06:00",
+      "2027-01-23T12:00:00-06:00",
+      "https://chipublib.bibliocommons.com/events/6b21cb9089c5d52f836081ba"
+     ],
+     [
+      "2027-01-30T09:30:00-06:00",
+      "2027-01-30T12:00:00-06:00",
+      "https://chipublib.bibliocommons.com/events/6b21cb9089c5d52f836081bb"
+     ]
+    ],
+    "location_notes": null,
+    "registration_status": "NOT REQUIRED"
+   }
+  },
+  {
+   "id": 338782,
+   "source": "chicago_public_library",
+   "title": "Seed Library",
+   "starts_at": "2026-12-18T15:00:00+00:00",
+   "ends_at": "2026-12-19T02:00:00+00:00",
+   "venue": "Woodson Regional",
+   "url": "https://chipublib.bibliocommons.com/events/6b0f4607bc2a230033526593",
+   "raw_data": {
+    "lat": 41.720915,
+    "lon": -87.642915,
+    "uid": "cpl:seed-library@woodson-regional",
+    "area": "washington-heights",
+    "address": "9525 S. Halsted Street, Chicago, IL 60628",
+    "grouped": 57,
+    "citywide": false,
+    "area_name": "Washington Heights",
+    "audiences": [
+     "Adults (Adults: 18 and up)",
+     "Teens (Teens: 13 to 19 years)"
+    ],
+    "event_ids": [
+     "6b0f4607bc2a230033526593",
+     "69b1bf4b6724c63d00f82c4a",
+     "6b0f4607bc2a230033526594",
+     "69b1bf4b6724c63d00f82c4b",
+     "6b0f4607bc2a230033526595",
+     "6b0f4607bc2a230033526596",
+     "6b0f4607bc2a230033526597",
+     "6b0f4607bc2a230033526598",
+     "6b0f4607bc2a230033526599",
+     "6b0f4607bc2a23003352659a",
+     "6b0f4607bc2a23003352659b",
+     "6b0f4607bc2a23003352659c",
+     "6b0f4607bc2a23003352659d",
+     "6b0f4607bc2a23003352659e",
+     "6b0f4607bc2a23003352659f",
+     "6b0f4607bc2a2300335265a0",
+     "6b0f4607bc2a2300335265a1",
+     "6b0f4607bc2a2300335265a2",
+     "6b0f4607bc2a2300335265a3",
+     "6b0f4607bc2a2300335265a4",
+     "6b0f4607bc2a2300335265a5",
+     "6b0f4607bc2a2300335265a6",
+     "6b0f4607bc2a2300335265a7",
+     "6b0f4607bc2a2300335265a8",
+     "6b0f4607bc2a2300335265a9",
+     "6b0f4607bc2a2300335265aa",
+     "6b0f4607bc2a2300335265ab",
+     "6b0f4607bc2a2300335265ac",
+     "6b0f4607bc2a2300335265ad",
+     "6b0f4607bc2a2300335265ae",
+     "6b0f4607bc2a2300335265af",
+     "6b0f4607bc2a2300335265b0",
+     "6b0f4607bc2a2300335265b1",
+     "6b0f4607bc2a2300335265b2",
+     "6b0f4607bc2a2300335265b3",
+     "6b0f4607bc2a2300335265b4",
+     "6b0f4607bc2a2300335265b5",
+     "6b0f4607bc2a2300335265b6",
+     "6b0f4607bc2a2300335265b7",
+     "6b0f4607bc2a2300335265b8",
+     "6b0f4607bc2a2300335265b9",
+     "6b0f4607bc2a2300335265ba",
+     "6b0f4607bc2a2300335265bb",
+     "6b0f4607bc2a2300335265bc",
+     "6b0f4607bc2a2300335265bd",
+     "6b0f4607bc2a2300335265be",
+     "6b0f4607bc2a2300335265bf",
+     "6b0f4607bc2a2300335265c0",
+     "6b0f4607bc2a2300335265c1",
+     "6b0f4607bc2a2300335265c2",
+     "6b0f4607bc2a2300335265c3",
+     "6b0f4607bc2a2300335265c4",
+     "6b0f4607bc2a2300335265c5",
+     "6b0f4607bc2a2300335265c6",
+     "6b0f4607bc2a2300335265c7",
+     "6b0f4607bc2a2300335265c8",
+     "6b0f4607bc2a2300335265c9"
+    ],
+    "languages": [
+     "English"
+    ],
+    "categories": [
+     "DIY",
+     "Health and Science"
+    ],
+    "date_range": {
+     "last": "2027-12-31",
+     "first": "2026-12-18"
+    },
+    "attribution": "Chicago Public Library, via the City of Chicago Data Portal",
+    "description": "<p>We're offering a variety of FREE seed packets to our patrons and visitors (3 packets per household/per visit). The selection is constantly growing and changing as we continue to receive donations (thanks to our many sponsors!). We plan to offer the seed library year-round for your seasonal planting needs. We’ve distributed everything from seeds for teas and medicinal purposes (anise, echinacea and bergamot), to flowers (marigolds), vegetables (corn, green beans, etc.) and more. Stop by the Woodson Regional Library's adult reference desk during regular business hours and ask for a current list of available seed packets. Happy planting!</p>",
+    "occurrences": [
+     [
+      "2026-12-18T09:00:00-06:00",
+      "2026-12-18T20:00:00-06:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a230033526593"
+     ],
+     [
+      "2026-12-21T09:00:00-06:00",
+      "2026-12-21T20:00:00-06:00",
+      "https://chipublib.bibliocommons.com/events/69b1bf4b6724c63d00f82c4a"
+     ],
+     [
+      "2026-12-25T09:00:00-06:00",
+      "2026-12-25T20:00:00-06:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a230033526594"
+     ],
+     [
+      "2026-12-28T09:00:00-06:00",
+      "2026-12-28T20:00:00-06:00",
+      "https://chipublib.bibliocommons.com/events/69b1bf4b6724c63d00f82c4b"
+     ],
+     [
+      "2027-01-01T09:00:00-06:00",
+      "2027-01-01T20:00:00-06:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a230033526595"
+     ],
+     [
+      "2027-01-08T09:00:00-06:00",
+      "2027-01-08T20:00:00-06:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a230033526596"
+     ],
+     [
+      "2027-01-15T09:00:00-06:00",
+      "2027-01-15T20:00:00-06:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a230033526597"
+     ],
+     [
+      "2027-01-22T09:00:00-06:00",
+      "2027-01-22T20:00:00-06:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a230033526598"
+     ],
+     [
+      "2027-01-29T09:00:00-06:00",
+      "2027-01-29T20:00:00-06:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a230033526599"
+     ],
+     [
+      "2027-02-05T09:00:00-06:00",
+      "2027-02-05T20:00:00-06:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a23003352659a"
+     ],
+     [
+      "2027-02-12T09:00:00-06:00",
+      "2027-02-12T20:00:00-06:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a23003352659b"
+     ],
+     [
+      "2027-02-19T09:00:00-06:00",
+      "2027-02-19T20:00:00-06:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a23003352659c"
+     ],
+     [
+      "2027-02-26T09:00:00-06:00",
+      "2027-02-26T20:00:00-06:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a23003352659d"
+     ],
+     [
+      "2027-03-05T09:00:00-06:00",
+      "2027-03-05T20:00:00-06:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a23003352659e"
+     ],
+     [
+      "2027-03-12T09:00:00-06:00",
+      "2027-03-12T20:00:00-06:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a23003352659f"
+     ],
+     [
+      "2027-03-19T09:00:00-05:00",
+      "2027-03-19T20:00:00-05:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265a0"
+     ],
+     [
+      "2027-03-26T09:00:00-05:00",
+      "2027-03-26T20:00:00-05:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265a1"
+     ],
+     [
+      "2027-04-02T09:00:00-05:00",
+      "2027-04-02T20:00:00-05:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265a2"
+     ],
+     [
+      "2027-04-09T09:00:00-05:00",
+      "2027-04-09T20:00:00-05:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265a3"
+     ],
+     [
+      "2027-04-16T09:00:00-05:00",
+      "2027-04-16T20:00:00-05:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265a4"
+     ],
+     [
+      "2027-04-23T09:00:00-05:00",
+      "2027-04-23T20:00:00-05:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265a5"
+     ],
+     [
+      "2027-04-30T09:00:00-05:00",
+      "2027-04-30T20:00:00-05:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265a6"
+     ],
+     [
+      "2027-05-07T09:00:00-05:00",
+      "2027-05-07T20:00:00-05:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265a7"
+     ],
+     [
+      "2027-05-14T09:00:00-05:00",
+      "2027-05-14T20:00:00-05:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265a8"
+     ],
+     [
+      "2027-05-21T09:00:00-05:00",
+      "2027-05-21T20:00:00-05:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265a9"
+     ],
+     [
+      "2027-05-28T09:00:00-05:00",
+      "2027-05-28T20:00:00-05:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265aa"
+     ],
+     [
+      "2027-06-04T09:00:00-05:00",
+      "2027-06-04T20:00:00-05:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265ab"
+     ],
+     [
+      "2027-06-11T09:00:00-05:00",
+      "2027-06-11T20:00:00-05:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265ac"
+     ],
+     [
+      "2027-06-18T09:00:00-05:00",
+      "2027-06-18T20:00:00-05:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265ad"
+     ],
+     [
+      "2027-06-25T09:00:00-05:00",
+      "2027-06-25T20:00:00-05:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265ae"
+     ],
+     [
+      "2027-07-02T09:00:00-05:00",
+      "2027-07-02T20:00:00-05:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265af"
+     ],
+     [
+      "2027-07-09T09:00:00-05:00",
+      "2027-07-09T20:00:00-05:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265b0"
+     ],
+     [
+      "2027-07-16T09:00:00-05:00",
+      "2027-07-16T20:00:00-05:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265b1"
+     ],
+     [
+      "2027-07-23T09:00:00-05:00",
+      "2027-07-23T20:00:00-05:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265b2"
+     ],
+     [
+      "2027-07-30T09:00:00-05:00",
+      "2027-07-30T20:00:00-05:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265b3"
+     ],
+     [
+      "2027-08-06T09:00:00-05:00",
+      "2027-08-06T20:00:00-05:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265b4"
+     ],
+     [
+      "2027-08-13T09:00:00-05:00",
+      "2027-08-13T20:00:00-05:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265b5"
+     ],
+     [
+      "2027-08-20T09:00:00-05:00",
+      "2027-08-20T20:00:00-05:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265b6"
+     ],
+     [
+      "2027-08-27T09:00:00-05:00",
+      "2027-08-27T20:00:00-05:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265b7"
+     ],
+     [
+      "2027-09-03T09:00:00-05:00",
+      "2027-09-03T20:00:00-05:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265b8"
+     ],
+     [
+      "2027-09-10T09:00:00-05:00",
+      "2027-09-10T20:00:00-05:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265b9"
+     ],
+     [
+      "2027-09-17T09:00:00-05:00",
+      "2027-09-17T20:00:00-05:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265ba"
+     ],
+     [
+      "2027-09-24T09:00:00-05:00",
+      "2027-09-24T20:00:00-05:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265bb"
+     ],
+     [
+      "2027-10-01T09:00:00-05:00",
+      "2027-10-01T20:00:00-05:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265bc"
+     ],
+     [
+      "2027-10-08T09:00:00-05:00",
+      "2027-10-08T20:00:00-05:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265bd"
+     ],
+     [
+      "2027-10-15T09:00:00-05:00",
+      "2027-10-15T20:00:00-05:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265be"
+     ],
+     [
+      "2027-10-22T09:00:00-05:00",
+      "2027-10-22T20:00:00-05:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265bf"
+     ],
+     [
+      "2027-10-29T09:00:00-05:00",
+      "2027-10-29T20:00:00-05:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265c0"
+     ],
+     [
+      "2027-11-05T09:00:00-05:00",
+      "2027-11-05T20:00:00-05:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265c1"
+     ],
+     [
+      "2027-11-12T09:00:00-06:00",
+      "2027-11-12T20:00:00-06:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265c2"
+     ],
+     [
+      "2027-11-19T09:00:00-06:00",
+      "2027-11-19T20:00:00-06:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265c3"
+     ],
+     [
+      "2027-11-26T09:00:00-06:00",
+      "2027-11-26T20:00:00-06:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265c4"
+     ],
+     [
+      "2027-12-03T09:00:00-06:00",
+      "2027-12-03T20:00:00-06:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265c5"
+     ],
+     [
+      "2027-12-10T09:00:00-06:00",
+      "2027-12-10T20:00:00-06:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265c6"
+     ],
+     [
+      "2027-12-17T09:00:00-06:00",
+      "2027-12-17T20:00:00-06:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265c7"
+     ],
+     [
+      "2027-12-24T09:00:00-06:00",
+      "2027-12-24T20:00:00-06:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265c8"
+     ],
+     [
+      "2027-12-31T09:00:00-06:00",
+      "2027-12-31T20:00:00-06:00",
+      "https://chipublib.bibliocommons.com/events/6b0f4607bc2a2300335265c9"
+     ]
+    ],
+    "location_notes": "2nd Floor Adult Services reference desk",
+    "registration_status": "NOT REQUIRED"
+   }
+  },
+  {
+   "id": 339744,
+   "source": "chicago_public_library",
+   "title": "Weird Book Club at Map Room: Drive Your Plow Over the Bones of the Dead",
+   "starts_at": "2027-01-26T01:00:00+00:00",
+   "ends_at": "2027-01-26T02:00:00+00:00",
+   "venue": "Map Room",
+   "url": "https://chipublib.bibliocommons.com/events/6ae0dc2fde685359098be474",
+   "raw_data": {
+    "lat": 41.9176018,
+    "lon": -87.6798061,
+    "uid": "cpl:weird-book-club-at-map-room-drive-your-plow-over-the-bones-of-the-dead@map-room",
+    "area": "logan-square",
+    "address": "1949 North Hoyne Avenue, Chicago, IL 60647",
+    "citywide": false,
+    "area_name": "Logan Square",
+    "audiences": [
+     "Adults (Adults: 18 and up)"
+    ],
+    "event_ids": [
+     "6ae0dc2fde685359098be474"
+    ],
+    "languages": [
+     "English"
+    ],
+    "categories": [
+     "Book Clubs"
+    ],
+    "attribution": "Chicago Public Library, via the City of Chicago Data Portal",
+    "description": "<p>Do you like science fiction, fantasy, horror, or just plain strange books? Meet fellow readers of the strange and speculative at Weird Book Club, an adult book discussion group that meets at <a href=\"https://www.maproom.com/\">Map Room</a>, on the last Monday of every month. This month, we are reading <a id=\"ember7670\" data-add-title-link=\"2163886126\" href=\"/item/show/2163886126\">Drive your Plow Over the Bones of the Dead</a> by Olga Tokarczuk.</p><p>A middle-aged teacher finds herself on the periphery of a murder investigation in a remote Polish town.</p><p>Books are available to checkout at the Bucktown-Wicker Park Branch circulation desk, while supplies last. Many titles are also available as eBooks or eAudiobooks on the Hoopla and/or Libby app.<br></p>\n\n<p><strong>How to Attend<br></strong>This event takes place in person, offsite at Map Room (1949 N. Hoyne). <br><br><strong>This event is for ages 21+</strong></p>",
+    "location_notes": null,
+    "registration_status": "UPCOMING"
+   }
+  },
+  {
+   "id": 339139,
+   "source": "chicago_public_library",
+   "title": "Make a Thank You Card",
+   "starts_at": "2026-12-26T16:00:00+00:00",
+   "ends_at": "2026-12-26T19:00:00+00:00",
+   "venue": "Daley, Richard J.-Bridgeport",
+   "url": "https://chipublib.bibliocommons.com/events/6b05cfd8c0fd33003af427f2",
+   "raw_data": {
+    "lat": 41.832422,
+    "lon": -87.646315,
+    "uid": "cpl:make-a-thank-you-card@daley-richard-j-bridgeport",
+    "area": "bridgeport",
+    "address": "3400 S. Halsted Street, Chicago, IL 60608",
+    "grouped": 2,
+    "citywide": false,
+    "area_name": "Bridgeport",
+    "audiences": [
+     "Kids (Kids: 6 to 13 years)",
+     "Preschoolers (Preschoolers: 3 to 5 years)",
+     "Tweens (Tweens: 10 to 13 years)"
+    ],
+    "event_ids": [
+     "6b05cfd8c0fd33003af427f2",
+     "6b05cfd8c0fd33003af427f3"
+    ],
+    "languages": [
+     "English"
+    ],
+    "categories": [
+     "Crafts, Games and Play"
+    ],
+    "date_range": {
+     "last": "2026-12-28",
+     "first": "2026-12-26"
+    },
+    "attribution": "Chicago Public Library, via the City of Chicago Data Portal",
+    "description": "<p>Did you receive a special gift? Then stop by with a parent/caregiver and make some cool thank you cards to give to your family or friends! We supply the paper and templates; you provide the creativity.<br></p>\n<p>For kids 4 to 12.</p>\n<p><strong>Accessibility</strong><br>Need sign language interpretation or other accessibility assistance for this event? Please call (312) 747-8184 or email <a href=\"mailto:access@chipublib.org\" target=\"_blank\" rel=\"noreferrer noopener\">access@chipublib.org</a> to request accommodations. Requests must be made at least 14 business days before the event.</p>",
+    "occurrences": [
+     [
+      "2026-12-26T10:00:00-06:00",
+      "2026-12-26T13:00:00-06:00",
+      "https://chipublib.bibliocommons.com/events/6b05cfd8c0fd33003af427f2"
+     ],
+     [
+      "2026-12-28T10:00:00-06:00",
+      "2026-12-28T13:00:00-06:00",
+      "https://chipublib.bibliocommons.com/events/6b05cfd8c0fd33003af427f3"
+     ]
+    ],
+    "location_notes": null,
+    "registration_status": "NOT REQUIRED"
+   }
+  },
+  {
+   "id": 338371,
+   "source": "chicago_park_district",
+   "title": "Veterans Family Skate at Morgan Park SC",
+   "starts_at": "2026-12-22T00:00:00+00:00",
+   "ends_at": "2026-12-22T02:00:00+00:00",
+   "venue": "Morgan Park Sports Center Park (Park No. 577)",
+   "url": "https://www.chicagoparkdistrict.com/events/veterans-family-skate-morgan-park-sc",
+   "raw_data": {
+    "fee": 0.0,
+    "lat": 41.6836435,
+    "lon": -87.6804633,
+    "uid": "cpd:veterans-family-skate-at-morgan-park-sc@morgan-park-sports-center-park-park-no-577",
+    "area": "morgan-park",
+    "season": "2026 Events",
+    "address": "11505 S. Western Ave., Chicago, IL 60647",
+    "citywide": false,
+    "age_range": "4 and up",
+    "area_name": "Morgan Park",
+    "categories": [
+     "Sports"
+    ],
+    "attribution": "Chicago Park District, via the City of Chicago Data Portal",
+    "description": "We invite to all veterans and active duty military personnel and their families for a day of winter fun with free ice skating. No skates? No problem! Skates will be available to rent free of charge.\n\nParticipants must have a DD214 or other documentation with veteran identification. Instructor permission required to register. Please contact Aimee Watters at aimee.watters@chicagoparkdistrict.com.",
+    "activity_ids": [
+     "630428"
+    ],
+    "location_notes": null,
+    "registration_url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/630428"
+   }
+  },
+  {
+   "id": 338359,
+   "source": "chicago_park_district",
+   "title": "Seeds & Scenes at NPV",
+   "starts_at": "2026-12-19T18:30:00+00:00",
+   "ends_at": "2026-12-19T20:30:00+00:00",
+   "venue": "North Park Village Nature Center Park",
+   "url": "https://www.chicagoparkdistrict.com/events/seeds-scenes-npv",
+   "raw_data": {
+    "fee": 0.0,
+    "lat": 41.9880175738,
+    "lon": -87.7243065834,
+    "uid": "cpd:seeds-scenes-at-npv@north-park-village-nature-center-park",
+    "area": "north-park",
+    "season": "2026 Events",
+    "address": "5801 N. Pulaski Rd., Chicago, IL 60646",
+    "citywide": false,
+    "age_range": "At least 13 but less than 18",
+    "area_name": "North Park",
+    "categories": [
+     "Nature"
+    ],
+    "attribution": "Chicago Park District, via the City of Chicago Data Portal",
+    "description": "Are you a teen looking for a cozy volunteer opportunity this winter? Come to North Park Village Nature Center for Seeds & Scenes! Participants will be guided through a short tutorial of how to prepare native seeds for next planting season. After, participants will spend the remaining time processing seeds while watching a nature film.\n\nAll materials will be provided, registration is encouraged. Questions? Call the Nature Center at 312-744-5472.",
+    "activity_ids": [
+     "630418"
+    ],
+    "location_notes": null,
+    "registration_url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/630418"
+   }
+  },
+  {
+   "id": 338411,
+   "source": "chicago_park_district",
+   "title": "New Year's Eve At Noon Party at Lincoln",
+   "starts_at": "2026-12-31T16:30:00+00:00",
+   "ends_at": "2026-12-31T18:00:00+00:00",
+   "venue": "Lincoln Park - Cultural Center",
+   "url": "https://www.chicagoparkdistrict.com/events/new-years-eve-noon-party-lincoln-0",
+   "raw_data": {
+    "fee": 5.0,
+    "lat": 41.9196299856,
+    "lon": -87.6359197261,
+    "uid": "cpd:new-year-s-eve-at-noon-party-at-lincoln@lincoln-park-cultural-center",
+    "area": "lincoln-park",
+    "season": "2026 Events",
+    "address": "2045 North Lincoln Park West, Chicago, IL 60614",
+    "citywide": false,
+    "age_range": null,
+    "area_name": "Lincoln Park",
+    "categories": [
+     "Holidays",
+     "Night Out in the Parks",
+     "Winter Holidays"
+    ],
+    "attribution": "Chicago Park District, via the City of Chicago Data Portal",
+    "description": "Celebrate the New Year early with a family-friendly party packed with fun! Dance your way into 2027 with music, crafts, and a festive countdown to noon. Don’t miss the balloon drop and party favors! Warm up with our hot chocolate bar available for an additional fee. Perfect for kids and families looking to ring in the new year together—without staying up late!\n\nAdult Participation is Required.  Fee is per person. Both adult and child  must register.",
+    "activity_ids": [
+     "618588"
+    ],
+    "location_notes": null,
+    "registration_url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/618588"
+   }
+  },
+  {
+   "id": 338391,
+   "source": "chicago_park_district",
+   "title": "Painting at Eugene Field",
+   "starts_at": "2026-12-28T19:00:00+00:00",
+   "ends_at": "2026-12-28T21:00:00+00:00",
+   "venue": "Field (Eugene) Park",
+   "url": "https://www.chicagoparkdistrict.com/events/painting-eugene-field",
+   "raw_data": {
+    "fee": 10.0,
+    "lat": 41.9740086827,
+    "lon": -87.7223432064,
+    "uid": "cpd:painting-at-eugene-field@field-eugene-park",
+    "area": "albany-park",
+    "season": "2026 Events",
+    "address": "5100 N. Ridgeway Ave., Chicago, IL 60625",
+    "citywide": false,
+    "age_range": "At least 13 but less than 16",
+    "area_name": "Albany Park",
+    "categories": [
+     "Culture and Arts - Event - Art Making",
+     "Night Out in the Parks"
+    ],
+    "attribution": "Chicago Park District, via the City of Chicago Data Portal",
+    "description": "Learn basic painting techniques including different kinds of brush strokes, working in different media and more.",
+    "activity_ids": [
+     "632777"
+    ],
+    "location_notes": null,
+    "registration_url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/632777"
+   }
+  },
+  {
+   "id": 338991,
+   "source": "chicago_public_library",
+   "title": "The Artist's Studio at the Library",
+   "starts_at": "2026-12-21T22:30:00+00:00",
+   "ends_at": "2026-12-22T00:30:00+00:00",
+   "venue": "Woodson Regional",
+   "url": "https://chipublib.bibliocommons.com/events/6ac664409abb62002c6cd6c1",
+   "raw_data": {
+    "lat": 41.720915,
+    "lon": -87.642915,
+    "uid": "cpl:the-artist-s-studio-at-the-library@woodson-regional",
+    "area": "washington-heights",
+    "address": "9525 S. Halsted Street, Chicago, IL 60628",
+    "grouped": 2,
+    "citywide": false,
+    "area_name": "Washington Heights",
+    "audiences": [
+     "Kids (Kids: 6 to 13 years)",
+     "Preschoolers (Preschoolers: 3 to 5 years)",
+     "Tweens (Tweens: 10 to 13 years)"
+    ],
+    "event_ids": [
+     "6ac664409abb62002c6cd6c1",
+     "6ac664409abb62002c6cd6c2"
+    ],
+    "languages": [
+     "English"
+    ],
+    "categories": [
+     "Crafts, Games and Play"
+    ],
+    "date_range": {
+     "last": "2026-12-28",
+     "first": "2026-12-21"
+    },
+    "attribution": "Chicago Public Library, via the City of Chicago Data Portal",
+    "description": "<p>Discover and create in this self-guided open studio program sponsored by the <a href=\"https://www.artic.edu/\">Art Institute of Chicago</a>! Use our art supplies to copy the techniques of master artists or to create a masterpiece of your own.</p>\n<p>For kids 3 to 13 and their caregivers.</p>\n\n<p><strong>Accessibility</strong><br>Need sign language interpretation or other accessibility assistance for this event? Please call (312) 747-8184 or email <a href=\"mailto:access@chipublib.org\" target=\"_blank\" rel=\"noreferrer noopener\">access@chipublib.org</a> to request accommodations. Requests must be made at least 14 business days before the event.<br></p>",
+    "occurrences": [
+     [
+      "2026-12-21T16:30:00-06:00",
+      "2026-12-21T18:30:00-06:00",
+      "https://chipublib.bibliocommons.com/events/6ac664409abb62002c6cd6c1"
+     ],
+     [
+      "2026-12-28T16:30:00-06:00",
+      "2026-12-28T18:30:00-06:00",
+      "https://chipublib.bibliocommons.com/events/6ac664409abb62002c6cd6c2"
+     ]
+    ],
+    "location_notes": "Children's Department, 1st Floor",
+    "registration_status": "NOT REQUIRED"
+   }
+  },
+  {
+   "id": 338341,
+   "source": "chicago_park_district",
+   "title": "Drop and Shop at Maplewood",
+   "starts_at": "2026-12-18T22:00:00+00:00",
+   "ends_at": "2026-12-19T00:30:00+00:00",
+   "venue": "Maplewood Park",
+   "url": "https://www.chicagoparkdistrict.com/events/drop-and-shop-maplewood",
+   "raw_data": {
+    "fee": 25.0,
+    "lat": 41.911554,
+    "lon": -87.6912396,
+    "uid": "cpd:drop-and-shop-at-maplewood@maplewood-park",
+    "area": "west-town",
+    "season": "2026 Events",
+    "address": "1640 N. Maplewood Ave., Chicago, IL 60647",
+    "citywide": false,
+    "age_range": "At least 6 but less than 13",
+    "area_name": "West Town",
+    "categories": [
+     "Holidays",
+     "Winter Holidays"
+    ],
+    "attribution": "Chicago Park District, via the City of Chicago Data Portal",
+    "description": "Drop and Shop Parents may drop off their child for some Fun and Games while they prepare for the Holidays. Child must bring a snack.",
+    "activity_ids": [
+     "617137"
+    ],
+    "location_notes": null,
+    "registration_url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/617137"
+   }
+  },
+  {
+   "id": 338452,
+   "source": "chicago_park_district",
+   "title": "Girls Day of P.L.A.Y. at Bosley",
+   "starts_at": "2027-01-29T16:00:00+00:00",
+   "ends_at": "2027-01-29T19:00:00+00:00",
+   "venue": null,
+   "url": "https://www.chicagoparkdistrict.com/events/girls-day-play-bosley",
+   "raw_data": {
+    "fee": 0.0,
+    "lat": null,
+    "lon": null,
+    "uid": "cpd:girls-day-of-p-l-a-y-at-bosley@no-place",
+    "area": null,
+    "season": "2027 Events",
+    "address": null,
+    "citywide": true,
+    "age_range": "At least 8 but less than 11",
+    "area_name": null,
+    "categories": [
+     "Sports"
+    ],
+    "attribution": "Chicago Park District, via the City of Chicago Data Portal",
+    "description": "The Chicago Park District is hosting a series of \"Girls Day of P.L.A.Y.\" at parks across the city.\n\nGirls Day of Play offers girls an opportunity to engage in sports, arts and crafts and fun. The interactive leisure and physical activities that will challenge participants for mental and physical growth helping create empowerment & leaders. Because P.L.A.Y. stands for: positivity, leadership, Ambition, be You!\n\nEach participant should also pack a lunch and snack.\n\nSpace is limited, advance registration is recommended but not required.",
+    "activity_ids": [
+     "630206"
+    ],
+    "location_notes": null,
+    "registration_url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/630206"
+   }
+  },
+  {
+   "id": 338349,
+   "source": "chicago_park_district",
+   "title": "Toy Giveaway at Austin Town Hall",
+   "starts_at": "2026-12-19T16:00:00+00:00",
+   "ends_at": "2026-12-19T18:00:00+00:00",
+   "venue": "Austin Town Hall Park",
+   "url": "https://www.chicagoparkdistrict.com/events/toy-giveaway-austin-town-hall",
+   "raw_data": {
+    "fee": 0.0,
+    "lat": 41.8882977,
+    "lon": -87.7658014,
+    "uid": "cpd:toy-giveaway-at-austin-town-hall@austin-town-hall-park",
+    "area": "austin",
+    "season": "2026 Events",
+    "address": "5610 W. Lake St., Chicago, IL 60644",
+    "citywide": false,
+    "age_range": "6 and up",
+    "area_name": "Austin",
+    "categories": [
+     "Holidays",
+     "Night Out in the Parks"
+    ],
+    "attribution": "Chicago Park District, via the City of Chicago Data Portal",
+    "description": "Join us this holiday season for a family-friendly toy give away. We will have fun arts & crafts and other holiday-themed activities.",
+    "activity_ids": [
+     "630182"
+    ],
+    "location_notes": null,
+    "registration_url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/630182"
+   }
+  }
+ ],
+ "branches": [
+  {
+   "name": "Bucktown-Wicker Park Branch, Chicago Public Library",
+   "lat": 41.91235487836141,
+   "lon": -87.68029967133904,
+   "dates": [
+    "2026-12-25",
+    "2027-01-01",
+    "2027-01-18",
+    "2027-02-12",
+    "2027-02-15",
+    "2027-03-01",
+    "2027-03-28",
+    "2027-05-31",
+    "2027-06-18",
+    "2027-06-19",
+    "2027-07-04",
+    "2027-07-05",
+    "2027-09-06",
+    "2027-11-25",
+    "2027-12-24",
+    "2027-12-25",
+    "2027-12-31",
+    "2028-01-01"
+   ]
+  },
+  {
+   "name": "Daley, Richard J. Branch, Chicago Public Library",
+   "lat": 41.8327976771251,
+   "lon": -87.64629980794813,
+   "dates": [
+    "2026-12-25",
+    "2027-01-01",
+    "2027-01-18",
+    "2027-02-12",
+    "2027-02-15",
+    "2027-03-01",
+    "2027-03-28",
+    "2027-05-31",
+    "2027-06-18",
+    "2027-06-19",
+    "2027-07-04",
+    "2027-07-05",
+    "2027-09-06",
+    "2027-11-25",
+    "2027-12-24",
+    "2027-12-25",
+    "2027-12-31",
+    "2028-01-01"
+   ]
+  },
+  {
+   "name": "McKinley Park Branch, Chicago Public Library",
+   "lat": 41.83030074817219,
+   "lon": -87.67349098124289,
+   "dates": [
+    "2026-12-25",
+    "2027-01-01",
+    "2027-01-18",
+    "2027-02-12",
+    "2027-02-15",
+    "2027-03-01",
+    "2027-03-28",
+    "2027-05-31",
+    "2027-06-18",
+    "2027-06-19",
+    "2027-07-04",
+    "2027-07-05",
+    "2027-09-06",
+    "2027-11-25",
+    "2027-12-24",
+    "2027-12-25",
+    "2027-12-31",
+    "2028-01-01"
+   ]
+  },
+  {
+   "name": "Woodson Regional Library, Chicago Public Library",
+   "lat": 41.720694885749005,
+   "lon": -87.64304817213312,
+   "dates": [
+    "2026-12-25",
+    "2027-01-01",
+    "2027-01-18",
+    "2027-02-12",
+    "2027-02-15",
+    "2027-03-01",
+    "2027-03-28",
+    "2027-05-31",
+    "2027-06-18",
+    "2027-06-19",
+    "2027-07-04",
+    "2027-07-05",
+    "2027-09-06",
+    "2027-11-25",
+    "2027-12-24",
+    "2027-12-25",
+    "2027-12-31",
+    "2028-01-01"
+   ]
+  }
+ ]
+}

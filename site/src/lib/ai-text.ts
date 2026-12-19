@@ -28,6 +28,8 @@ export function publicBody(story: { body: string; generated_by?: string | null; 
 
 /** The story's own /s/ page, or null when its text is withheld: that page is an empty shell (noindex), so nothing may link to it. */
 export function ownPageHref(story: { slug: string; generated_by?: string | null }): string | null {
+  // A City Data Portal listing (lib/portal-events.ts) has no page of its own: its row links the publisher's page (owner 19 Dec 2026).
+  if (story.generated_by === 'portal') return null;
   return isAiText(story) ? null : storyHref(story.slug);
 }
 

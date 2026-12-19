@@ -8,7 +8,7 @@ import StoryCard from '../components/StoryCard.astro';
 import RelatedContent from '../components/RelatedContent.astro';
 import ShareButton from '../components/ShareButton.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
-import { getUpcomingStories, getPastStories, getUpcomingArtsEvents, getRegionalSports, getFacilities, calendarDateParts } from '../lib/db';
+import { getPortalEventStories, getUpcomingStories, getPastStories, getUpcomingArtsEvents, getRegionalSports, getFacilities, calendarDateParts } from '../lib/db';
 import {
   artsEventAsStory, localDateParts, utcMidnight,
   TOWN_EVENT_KICKER, itemLink, itemTitle, ownVenueCity,
@@ -81,7 +81,9 @@ const regionalGames = isSectionBuilt('sports', siteConfig) ? await getRegionalSp
 // Ticketmaster listings join the lists (owner 2026-11-26 (8): Broomfield's page was empty while What's On had 114 shows): same dedup,
 // same in-town / nearby rule, same category; never in the counts (EventsGlance, lib/event-day-view.ts isOwnEvent).
 const ticketmaster = await getTicketmasterEventsForTown(siteConfig, { includeSports: true });
-const { view, nearbyRows, distanceOf, displayed: allDisplayedItems } = buildTownEventsView(upcoming, artsEvents, facilities, buildNow(), ticketmaster);
+// City Data Portal listings (Park District, CPL; owner 19 Dec 2026): rows linking the publisher's page, no /s/ page (lib/portal-events.ts).
+const withPortal = [...upcoming, ...(await getPortalEventStories())];
+const { view, nearbyRows, distanceOf, displayed: allDisplayedItems } = buildTownEventsView(withPortal, artsEvents, facilities, buildNow(), ticketmaster);
 
 const today = utcMidnight(localDateParts(buildNow(), siteConfig.timezone));
 const todaysHomeGame = regionalGames.find((g) => {
