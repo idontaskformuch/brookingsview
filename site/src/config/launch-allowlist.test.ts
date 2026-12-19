@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest';
+import { LAUNCH_ALLOWLIST, launchAllowed, normalizeLaunchPath } from './launch-allowlist.mjs';
+import { MAX_NEW_INDEXABLE } from '../../scripts/new-indexable.mjs';
+import { chicagoAreaRecords } from '../lib/chicago-areas';
+
+// Owner 19 Dec 2026 (fifteenth + eighteenth messages): batch 1 = 17 site pages + /area/ + 12 hubs, the Loop instead of New City.
+describe('launch allowlist', () => {
+  const list: string[] = LAUNCH_ALLOWLIST.chicago_il;
+
+  it('Chicago batch 1 is exactly 30 distinct paths, within the new-indexable limit', () => {
+    expect(list).toHaveLength(30);
+    expect(new Set(list).size).toBe(30);
+    expect(list.length).toBeLessThanOrEqual(MAX_NEW_INDEXABLE);
+    expect(list).toContain('/area/loop/');
+    expect(list).not.toContain('/area/new-city/');
+  });
+
+  it('every hub on the list is a real community area', () => {
+    const slugs = new Set(chicagoAreaRecords().map((a) => a.slug));
+    const hubs = list.filter((p) => p.startsWith('/area/') && p !== '/area/');
+    expect(hubs).toHaveLength(12);
+    for (const h of hubs) expect(slugs.has(h.split('/')[2]), h).toBe(true);
+  });
+
+  it('holds back everything else in Chicago, nothing in a town without a list', () => {
+    expect(launchAllowed('chicago_il', '/area/loop/')).toBe(true);
+    expect(launchAllowed('chicago_il', '/area/loop')).toBe(true);
+    expect(launchAllowed('chicago_il', '/area/new-city/')).toBe(false);
+    expect(launchAllowed('chicago_il', '/facilities/cpl-albany-park/')).toBe(false);
+    expect(launchAllowed('chicago_il', '/this-week/')).toBe(false);
+    expect(launchAllowed('broomfield_co', '/facilities/anything/')).toBe(true);
+    expect(normalizeLaunchPath('/llms.txt')).toBe('/llms.txt');
+  });
+});

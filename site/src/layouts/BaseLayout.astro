@@ -28,6 +28,7 @@ import { portalFooterFor } from '../lib/data-portal';
 import { sourceBlurbFor } from '../lib/about-sources';
 import { enabledSections, resolveNav } from '../lib/nav-sections';
 import { GIGS_TOWNS } from '../lib/gigs';
+import { launchAllowed } from '../config/launch-allowlist.mjs';
 import { loadEveningData } from '../lib/evening-load';
 import { isSectionBuilt } from '../lib/sections';
 import SectionNav from '../components/SectionNav.astro';
@@ -151,6 +152,8 @@ const FOOTER_GROUPS: { label: string; hrefs: string[] }[] = [
   // longer exist in `nav` to match against.
   { label: 'Read', hrefs: ['/weather/'] },
 ];
+// Launch allowlist (config/launch-allowlist.mjs, owner 19 Dec 2026): a page not on the town's list is held back (noindex) until its batch.
+const launchHeld = !launchAllowed(siteConfig.townId, Astro.url.pathname);
 const creditLines = footerCredits(siteConfig.townId);
 // City of Chicago Data Portal (owner 18 Dec 2026): the City's disclaimer on every page while a portal source runs (lib/data-portal.ts).
 const portalFooter = portalFooterFor(siteConfig.townId);
@@ -271,7 +274,7 @@ const footerGroups = FOOTER_GROUPS
 <meta name="description" content={description} />
 <meta name="build-sha" content={buildSha} />
 <meta name="data-built-at" content={builtAt} />
-<meta name="robots" content={(noindex || siteConfig.noindexSite) ? 'noindex,follow,max-image-preview:large' : 'max-image-preview:large'} />
+<meta name="robots" content={(noindex || siteConfig.noindexSite || launchHeld) ? 'noindex,follow,max-image-preview:large' : 'max-image-preview:large'} />
 <link rel="canonical" href={canonical.href} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />

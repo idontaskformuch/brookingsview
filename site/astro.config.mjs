@@ -16,6 +16,7 @@ import { FROZEN_EVENT_SOURCES, FROZEN_HIDDEN_EVENTS_ASSET, hiddenFrozenSlugs } f
 import { stripForeignGames } from './src/lib/game-owners.mjs';
 import { NAV_ONLY_INDEXABLE_TOWNS, pruneNavInDist } from './src/lib/nav-prune.mjs';
 import { checkNewIndexable, fetchLiveSitemapPaths, sitemapPaths } from './scripts/new-indexable.mjs';
+import { launchAllowed } from './src/config/launch-allowlist.mjs';
 import { builtPageIndexable } from './src/lib/index-decision.mjs';
 import { sportsHubTowns } from './src/lib/sports-hub-gate.mjs';
 import { buildNow, buildNowMs } from './src/lib/build-clock.mjs';
@@ -856,6 +857,8 @@ export default defineConfig({
         // Towns with SiteConfig.noindexSite (Glasgow until real data flows): nothing is advertised.
         if (NOINDEX_SITE_TOWNS.has(activeCity)) return false;
         const pathname = new URL(page).pathname;
+        // Launch allowlist (src/config/launch-allowlist.mjs): off the town's list = out of the sitemap, also for a non-HTML URL.
+        if (!launchAllowed(activeCity, pathname)) return false;
         // A built HTML page decides for itself; the rules below are only the fallback for an URL without one.
         const own = builtPageIndexable(BUILT_DIR, pathname);
         if (own !== null) return own;

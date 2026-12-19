@@ -1058,10 +1058,10 @@ const CITIES: Record<string, SiteConfig> = {
     listedInNetwork: false,
     // A9 C3 (owner 18 Dec): the city boundary (the 77 community areas, lib/town-boundary.ts) decides "in Chicago".
     inTown: { postalTowns: ['Chicago'], boundaryDecides: true },
-    // C-1..C-11 (owner 17 Dec): one authority, the 77 community areas, label "Neighborhoods", ZIP pick-list lookup. Hubs stay noindex
-    // until C4's indexBatch (C-9); `indexable` is switched there, not here.
+    // C-1..C-11 (owner 17 Dec): one authority, the 77 community areas, label "Neighborhoods", ZIP pick-list lookup. Hubs follow their
+    // own rules (A5) AND the launch allowlist (config/launch-allowlist.mjs, owner 19 Dec: batch 1 = 12 hubs); the rest stay noindex.
     areas: {
-      label: 'Neighborhoods', lookup: 'us-chicago', indexable: false, list: chicagoAreaRecords(), polygons: chicagoAreaPolygons(),
+      label: 'Neighborhoods', lookup: 'us-chicago', indexable: true, list: chicagoAreaRecords(), polygons: chicagoAreaPolygons(),
       aliases: chicagoAliases,
       cityWideMeetings: true,
       // Owner 17 Dec (C3 TODO): link only, never fetched (www.chicago.gov answers 403 to our fetcher, C0). URL given by the owner 19 Dec

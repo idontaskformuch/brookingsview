@@ -1181,6 +1181,11 @@
       "severity": "soft",
       "born_from": "Owner 19 Dec 2026 (sixteenth message, item 3): the venue-image matching check is skipped for a town where no story has a venue (a rule, not a dated exception like KNOWN_VENUE_MATCHING_GAPS). Chicago has 0 stories (its listings are CPL/Park District portal records), so the check would fail at launch with nothing to match. Fixture: src/lib/venue-matching-rule.test.ts (venueMatchingVerdict in lib/build-checks.ts). Not a manually found bug, so no pre-fix failing fixture; the test pins the rule both ways (skip with zero venues, still fail when stories carry a venue and no facility has an alias).",
       "what": "the build fails venue-image matching for a town whose stories carry no venue at all, or skips it for a town whose stories do carry venues"
+    },
+    "build.launch-allowlist": {
+      "severity": "hard",
+      "born_from": "Owner 19 Dec 2026 (fifteenth + eighteenth messages, .claude/specs/chicago-a9-plan.md): Chicago launches with batch 1 only (17 site pages + /area/ + 12 hubs, the Loop instead of New City = 30); the 19 Dec test build with noindex off advertised 95 pages (17 + 78 CPL branch pages) and would add /area/ + 71 hubs. Mechanism: site/src/config/launch-allowlist.mjs, read by BaseLayout (robots noindex) and the astro.config.mjs sitemap filter. Fixture: site/src/config/launch-allowlist.test.ts (exactly 30, the Loop in, New City out, every hub a real area); the launch test build compares the sitemap with the list. Not a manually found bug, a launch rule: no pre-fix failing fixture.",
+      "what": "a town with a launch allowlist has a page in its sitemap (or without noindex) that is not on the list, or the Chicago list is not exactly the approved batch 1"
     }
   }
 }
