@@ -1120,6 +1120,10 @@ const CITIES: Record<string, SiteConfig> = {
     // Chicago publishes no /s/ stories (every source lists or links out), so the news sitemap is always empty: robots.txt does not
     // advertise it (owner 19 Dec 2026, C4). Remove this line once Chicago publishes stories.
     advertiseNewsSitemap: false,
+    // Photo sets Chicago never shows (owner 19 Dec 2026, C4): 'weather_alert' (no weather-alert source: configs/chicago_il.json
+    // weather_alerts off, so no alert card) and 'sports' (no sports section, so no game-day card). 'movie_review' is already off
+    // (reviews in disabledSections). city_hall and events DO show (front-page cards) and stay required.
+    imageCategoriesNotRequired: ['weather_alert', 'sports'],
     meetingsHaveTime: true,
     meetingDecisionsTracked: false,
     description: 'Meetings, events and local happenings in Chicago, Illinois, by neighborhood.',

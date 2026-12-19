@@ -980,3 +980,11 @@ describe('requiredCategoriesFor: sections a town has switched off need no photo 
     expect(off).toEqual(expect.arrayContaining(['city_hall', 'events', 'weather_alert']));
   });
 });
+
+describe('Chicago photo sets (owner 19 Dec 2026, C4)', () => {
+  it('only the sets its pages show are required: city_hall and events (no weather alerts, no sports, no reviews)', async () => {
+    const { ALL_CONFIGS } = await import('./site-config');
+    const chicago = ALL_CONFIGS.find((c) => c.townId === 'chicago_il')!;
+    expect(requiredCategoriesFor(chicago).sort()).toEqual(['city_hall', 'events']);
+  });
+});
