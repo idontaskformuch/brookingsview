@@ -1,0 +1,127 @@
+[
+ {
+  "branch_": "Albany Park",
+  "service_hours": "Mon. & Wed., 10-6; Tues. & Thurs., Noon-8; Fri. & Sat., 9-5; Sun., 1-5",
+  "address": "3401 W. Foster Ave.",
+  "city": "Chicago",
+  "state": "IL",
+  "zip": "60625",
+  "phone": "(773) 539-5450",
+  "website": {
+   "url": "https://www.chipublib.org/locations/3/"
+  },
+  "branch_email": "albanypark@chipublib.org",
+  "location": {
+   "latitude": "41.97557881655979",
+   "longitude": "-87.71361314512697",
+   "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+  }
+ },
+ {
+  "branch_": "Altgeld",
+  "service_hours": "Mon. & Wed., Noon-8; Tue. & Thu., 10-6; Fri. & Sat., 9-5; Sun., 1-5",
+  "address": "955 E. 131st St.",
+  "city": "Chicago",
+  "state": "IL",
+  "zip": "60827",
+  "phone": "(312) 747-3270",
+  "website": {
+   "url": "https://www.chipublib.org/locations/4/"
+  },
+  "branch_email": "altgeld@chipublib.org",
+  "location": {
+   "latitude": "41.65719847558056",
+   "longitude": "-87.59883829075173",
+   "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+  }
+ },
+ {
+  "branch_": "Austin",
+  "service_hours": "Mon. & Wed., Noon-8; Tues. & Thurs., 10-6; Fri. & Sat., 9-5; Sun., 1-5",
+  "address": "5615 W. Race Ave.",
+  "city": "Chicago",
+  "state": "IL",
+  "zip": "60644",
+  "phone": "(312) 746-5038",
+  "website": {
+   "url": "https://www.chipublib.org/locations/6/"
+  },
+  "branch_email": "austin@chipublib.org",
+  "location": {
+   "latitude": "41.88917312206642",
+   "longitude": "-87.7658203582574",
+   "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+  }
+ },
+ {
+  "branch_": "Bucktown-Wicker Park",
+  "service_hours": "Mon. & Wed., Noon-8; Tue. & Thu., 10-6; Fri. & Sat., 9-5; Sun.,  1-5",
+  "address": "1701 N. Milwaukee Ave.",
+  "city": "Chicago",
+  "state": "IL",
+  "zip": "60647",
+  "phone": "(312) 744-6022",
+  "website": {
+   "url": "https://www.chipublib.org/locations/15/"
+  },
+  "branch_email": "bucktown-wickerpark@chipublib.org",
+  "location": {
+   "latitude": "41.91235487836141",
+   "longitude": "-87.68029967133904",
+   "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+  }
+ },
+ {
+  "branch_": "Galewood-Mont Clare",
+  "service_hours": "Closed until further notice",
+  "address": "6871 W. Belden Ave.",
+  "city": "Chicago",
+  "state": "IL",
+  "zip": "60707",
+  "website": {
+   "url": "https://www.chipublib.org/locations/30/"
+  },
+  "branch_email": "galewood-montclare@chipublib.org",
+  "location": {
+   "latitude": "41.9210332601157",
+   "longitude": "-87.79791005523576",
+   "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+  }
+ },
+ {
+  "branch_": "Harold Washtington Library Center",
+  "service_hours": "Mon. - Thurs., 9-8; Fri. & Sat., 9-5; Sun., 1-5",
+  "address": "400 S. State St.",
+  "city": "Chicago",
+  "state": "IL",
+  "zip": "60605",
+  "phone": "(312) 747-4300",
+  "website": {
+   "url": "https://www.chipublib.org/locations/34/"
+  },
+  "branch_email": "hwlc@chipublib.org",
+  "location": {
+   "latitude": "41.87686252958797",
+   "longitude": "-87.62779697013237",
+   "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+  }
+ },
+ {
+  "branch_": "Water Works",
+  "service_hours": "Mon.- Thurs., 10-6 Fri. & Sat., 9-5; Sun., 1-5",
+  "address": "163 E. Pearson St.",
+  "city": "Chicago",
+  "state": "IL",
+  "zip": "60611",
+  "phone": "(312) 742-8811",
+  "website": {
+   "url": "https://www.chipublib.org/locations/73/"
+  },
+  "branch_email": "waterworks@chipublib.org",
+  "location": {
+   "latitude": "41.897484072390675",
+   "longitude": "-87.62337776811282",
+   "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+  }
+ }
+]
