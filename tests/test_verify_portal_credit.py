@@ -112,3 +112,15 @@ def test_a_branch_page_with_the_linked_credit_passes(tmp_path):
          + FOOTER)
     r = run(tmp_path)
     assert r.returncode == 0, r.stderr
+
+
+BRANCH = ROOT / "tests" / "fixtures" / "qa_cpl_branch_credit_2026-12-20"
+
+
+def test_cpl_branch_page_rows_carry_the_per_event_credit():
+    # Owner 20 Dec 2026: chicago-deploy 50592507949 stopped on portal-credit (82 CPL branch pages, 80 bibliocommons links in
+    # "Upcoming events here" with no per-event credit, since 87730d7e). before = /facilities/cpl-beverly/ as built from 2cebdcdc
+    # (real CPL rows: Story Time, Kids Assemble, ...); after = the same page built with the "Listing: Chicago Public Library" line.
+    r = run(BRANCH / "before")
+    assert r.returncode == 1 and 'without the "Chicago Public Library" credit' in r.stdout + r.stderr
+    assert run(BRANCH / "after").returncode == 0
