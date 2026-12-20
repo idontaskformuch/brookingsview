@@ -372,7 +372,8 @@ const STATIC_GATE_REDIRECTS: Record<string, Record<string, StaticGateRedirect>> 
     '/burro-bonanza/': { to: '/', status: 302 },
     '/closures/': { to: '/', status: 302 },
     '/election-results/': { to: '/', status: 302 },
-    '/facilities/': { to: '/', status: 302 },
+    // '/facilities/': served since the launch (batch 1, 20 Dec 2026); the line stayed and sent the sitemap URL home
+    // (QA build.sitemap-not-redirected, scripts/verify_sitemap_not_redirected.mjs).
     '/farm-report/': { to: '/', status: 302 },
     '/game-day/': { to: '/', status: 302 },
     '/help/': { to: '/', status: 302 },

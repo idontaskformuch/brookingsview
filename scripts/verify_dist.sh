@@ -32,6 +32,8 @@ check sports-hub node "$here/verify_sports_hub.mjs" "$dist"
 check council-lookup node "$here/verify_council_lookup.mjs" "$dist"
 if [ "$town" != "glasgow" ]; then check local-images node "$here/verify_local_images.mjs" "$dist" "$town"; fi
 check stub-redirects node "$here/verify_stub_redirects.mjs" "$dist" "$town"
+# QA build.sitemap-not-redirected (owner 20 Dec 2026): Chicago /facilities/ was in the sitemap and 302 -> / in the Worker.
+check sitemap-not-redirected node "$here/verify_sitemap_not_redirected.mjs" "$dist" "$town"
 check nav-links node "$here/verify_nav_links.mjs" "$dist" "$town"
 check internal-links node "$here/verify_internal_links.mjs" "$dist"
 check portal-credit node "$here/verify_portal_credit.mjs" "$dist" "$town"
