@@ -121,7 +121,7 @@ failed=()
 RESULT="$LOG/result.txt"
 STEPS="$LOG/steps.tsv"
 FIXED_STEPS=5    # pytest, cron-dispatcher, vitest, template-comments, check
-TOWN_STEPS=23    # build + 22 kontroller per stad (snapshot räknas för sig)
+TOWN_STEPS=24    # build + 22 kontroller + verify-dist per stad (snapshot räknas för sig)
 set -- $TOWNS; TOTAL_STEPS=$((FIXED_STEPS + TOWN_STEPS * $#)); [ -n "$DIST_SNAPSHOT" ] && TOTAL_STEPS=$((TOTAL_STEPS + $#)); set --
 TOTAL_STEPS="${BATTERY_TOTAL_STEPS:-$TOTAL_STEPS}"  # bara för testerna (BATTERY_BODY)
 HEAD_AT_START="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || echo okänd)"
@@ -196,11 +196,14 @@ step "check($CHECK_CITY)" $?
 tail -4 "$LOG/check.log"
 
 for t in $TOWNS; do
+  # Ticketmaster horizon lines, as build_verify.sh in CI: verify_dist.sh's ticketmaster-capped reads them (owner 20 Dec 2026).
+  export TM_HORIZON_FILE="$LOG/tm-horizon-$t.jsonl"; : > "$TM_HORIZON_FILE"
   SITE_CITY=$t npm run build > "$LOG/build-$t.log" 2>&1
   rc=$?
   if [ $rc -ne 0 ] && grep -Eq "$NET_ERR" "$LOG/build-$t.log"; then
     cp "$LOG/build-$t.log" "$LOG/build-$t.try1.log"
     echo "build $t: OMKÖRNING (nätverksfel mot databasen: $(grep -Eo "$NET_ERR" "$LOG/build-$t.log" | head -1)); första loggen i build-$t.try1.log"
+    : > "$TM_HORIZON_FILE"
     SITE_CITY=$t npm run build > "$LOG/build-$t.log" 2>&1
     rc=$?
   fi
@@ -234,6 +237,10 @@ for t in $TOWNS; do
   node ../scripts/verify_description_days.mjs dist 2>&1 | tail -12; step "description-days $t" "${PIPESTATUS[0]}"
   node ../scripts/verify_description_venue.mjs dist 2>&1 | tail -12; step "description-venue $t" "${PIPESTATUS[0]}"
   node ../scripts/verify_election_pages.mjs dist; step "election-pages $t" $?
+  # Every deploy-only build check (owner 20 Dec 2026: chicago-deploy stopped on portal-credit, which no battery step ran): the deploy
+  # workflows' own scripts/verify_dist.sh, all of it, on this town's dist. QA build.battery-runs-verify-dist.
+  bash ../scripts/verify_dist.sh "$t" dist > "$LOG/verify-dist-$t.log" 2>&1; rc=$?
+  grep -E "RED|WARN|\] [0-9]+ red|all green" "$LOG/verify-dist-$t.log"; step "verify-dist $t" $rc
   node ../scripts/report_meta_descriptions.mjs dist "../.claude/review/meta-descriptions/$t.tsv" 2>&1 | tail -12; step "meta $t" "${PIPESTATUS[0]}"
 done
 

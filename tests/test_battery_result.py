@@ -170,3 +170,14 @@ def test_step_counts_match_the_steps_in_the_script():
     loop_calls = [l for l in calls(loop) if "snapshot" not in l]
     assert int(re.search(r"^FIXED_STEPS=(\d+)", text, re.M).group(1)) == len(calls(before))
     assert int(re.search(r"^TOWN_STEPS=(\d+)", text, re.M).group(1)) == len(loop_calls)
+
+
+def test_battery_runs_every_deploy_build_check_per_town():
+    # QA build.battery-runs-verify-dist (owner 20 Dec 2026): chicago-deploy 50592507949 stopped on portal-credit after a green battery,
+    # because the battery ran a hand-picked subset of scripts/verify_dist.sh. Now it runs verify_dist.sh itself for every town, with the
+    # Ticketmaster horizon file the deploy's build_verify.sh sets.
+    src = (Path(__file__).resolve().parent.parent / "scripts" / "battery.sh").read_text(encoding="utf-8")
+    body = src[src.index("for t in $TOWNS; do"):]
+    assert 'bash ../scripts/verify_dist.sh "$t" dist' in body
+    assert 'step "verify-dist $t" $rc' in body
+    assert 'export TM_HORIZON_FILE="$LOG/tm-horizon-$t.jsonl"' in body
