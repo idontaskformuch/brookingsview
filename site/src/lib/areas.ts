@@ -215,6 +215,13 @@ export function hubHeading(area: AreaRecord, aliases?: readonly AreaAlias[]): st
 }
 
 /** Areas A-Z for the index and the sibling strip. */
+/** /area/'s H1 and title: "Councils in Greater Manchester" (areas.placeName, owner 20 Dec 2026), "Neighborhoods in Chicago", and
+ *  "Your council in Glasgow" for a single-area site. */
+export function areaIndexH1(areas: AreasConfig, cityName: string): string {
+  const place = areas.placeName ?? cityName;
+  return areas.list.length === 1 ? `Your council in ${place}` : `${areas.label} in ${place}`;
+}
+
 /** The Chicago /area/ index's lead (pages/[area].astro): the count is the configured list's, never typed. "Find your neighborhood by ZIP code or location, or
  *  pick it from Chicago's 77 community areas." */
 export function areaIndexLead(areas: AreasConfig, cityName: string): string {

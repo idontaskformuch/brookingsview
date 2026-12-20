@@ -69,6 +69,9 @@ export interface AreasConfig {
   /** The city's own garbage/recycling page, a plain link on every hub (never fetched; owner 17 Dec, Chicago C3). `source` names where
    *  the URL was found (a City-published record), since the page itself is not read. */
   wasteLink?: { href: string; label: string; note: string; source: string };
+  /** The name of the whole the areas make up, where it is not cityName: Manchester's ten councils are "Greater Manchester", not the
+   *  City of Manchester (owner 20 Dec 2026: /area/ is "Councils in Greater Manchester"). Unset = cityName. */
+  placeName?: string;
 }
 
 export interface SiteConfig {
@@ -1149,7 +1152,7 @@ const CITIES: Record<string, SiteConfig> = {
     inTown: { postalTowns: [], authorities: gmAreaRecords(GM_BINS).map((a) => a.gss!) },
     // M1/D6 amended (owner 16 Dec): a hub is indexable when it passes the A5 thin-page rule; the meetings link is only a link.
     // Until M10 the site flag + the empty launch allowlist keep every hub noindex.
-    areas: { label: 'Councils', lookup: 'uk-postcode', indexable: true, list: gmAreaRecords(GM_BINS) },
+    areas: { label: 'Councils', lookup: 'uk-postcode', indexable: true, list: gmAreaRecords(GM_BINS), placeName: 'Greater Manchester' },
     nav: {
       tabs: ['today', 'events', 'thisweek'],
       groups: {

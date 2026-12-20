@@ -1221,6 +1221,16 @@
       "severity": "hard",
       "born_from": "20 Dec 2026 Manchester M2 skeleton battery (889c42d1): internal-links found /christmas/ -> /school-holidays/ (missing) on greater_manchester. Cause: config/holiday-pages/christmas.ts buildChristmasPage picked the UK builder by COUNTRY, so every gb town got Glasgow's Christmas page, and /new-year/ (built from it) listed Glasgow City Council closures, bin days, the Scottish Welfare Fund and Glasgow Life hours on manchesterview.co.uk. Fix: UK builders by town (GB_CHRISTMAS_BUILDERS, glasgow only); another gb town gets none. Fixture: site/src/lib/christmas-per-town.test.ts (fails before the fix: greater_manchester got Glasgow's page).",
       "what": "a town's /christmas/ or /new-year/ page carries another town's Christmas data (a gb town other than Glasgow builds Glasgow's page)"
+    },
+    "build.holiday-pages-need-data": {
+      "severity": "hard",
+      "born_from": "20 Dec 2026 owner review of the Manchester M2 skeleton (d037f480): greater_manchester built /new-year/ with nothing but its title '31 Dec - 2 Jan' and a /holidays/ page with no table. Cause: pages/new-year.astro and pages/holidays.astro were STATIC routes, so holidays.astro's getStaticPaths guard was ignored and both were built for every town. Fix: root dynamic routes pages/[newyear].astro + pages/[holidays].astro built only when config/holiday-pages/registry.ts townHasHolidayData (the town's country/nation publicHolidays profile or a holiday page of its own). Fixture: site/src/lib/manchester-m3-pages.test.ts (fails before the fix: no townHasHolidayData, static pages exist).",
+      "what": "/new-year/ or /holidays/ is built for a town that has no official holiday list and no holiday page of its own"
+    },
+    "build.manchester-titles": {
+      "severity": "hard",
+      "born_from": "20 Dec 2026 owner review of the Manchester M2 skeleton (d037f480): /city-hall/ was titled 'Manchester Council Meetings, Summarized' (no summaries exist; the City of Manchester is one of ten councils) and /area/ 'Councils in Manchester'. Fix: page-meta.ts TOWN_OVERRIDES.greater_manchester city-hall = 'Greater Manchester council meetings' (title + H1), AreasConfig.placeName 'Greater Manchester' read by lib/areas.ts areaIndexH1. Fixture: site/src/lib/manchester-m3-pages.test.ts (fails before the fix).",
+      "what": "a Manchester View page title names the City of Manchester for a Greater Manchester page, or promises summaries that do not exist"
     }
   }
 }

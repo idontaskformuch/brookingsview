@@ -5,6 +5,7 @@ import { hasConfirmedRow, type HolidayPageData } from '../../lib/holiday-page';
 import { activeHoliday, inCalendarOrder, resolvePageState } from '../../lib/holiday-calendar';
 import { HOLIDAY_PAGE_DEFS, defForCountry, holidayPageDef, type HolidayPageDef } from './calendar';
 import { TOWN_REGISTRY } from '../../lib/town-registry.mjs';
+import { publicHolidayProfile } from '../../lib/country-profile';
 import { buildVeteransDayPage } from './veterans-day';
 import { buildThanksgivingPage, THANKSGIVING_CALENDAR_EXCLUDES } from './thanksgiving';
 import { buildChristmasPage, CHRISTMAS_CALENDAR_EXCLUDES, CHRISTMAS_CALENDAR_INCLUDES } from './christmas';
@@ -61,6 +62,15 @@ export function holidayPagesForTown(townId: string): HolidayPageEntry[] {
 
 export function townHasHolidayPages(townId: string): boolean {
   return holidayPagesForTown(townId).length > 0;
+}
+
+/** Whether /holidays/ and /new-year/ are built for the town: it has an official holiday list (its country or nation profile's
+ *  publicHolidays) or a holiday page of its own. Neither = the town has no holiday data, so neither page exists (a real 404, as
+ *  pages/[holiday].astro). Manchester (owner 20 Dec 2026): England has no publicHolidays profile and no GM holiday page exists yet,
+ *  so the M2 skeleton built an empty /new-year/ ("31 Dec - 2 Jan" and nothing) and a /holidays/ with no table. */
+export function townHasHolidayData(townId: string): boolean {
+  const t = TOWN_REGISTRY[townId];
+  return publicHolidayProfile(t?.country, t?.nation) != null || townHasHolidayPages(townId);
 }
 
 /** The one holiday whose window is open (the nearest if two are), for the context card; null otherwise. A window

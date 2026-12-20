@@ -158,7 +158,7 @@ describe('titles: year inside the window, none outside; always indexable', () =>
       expect(cfg).not.toContain(`noindexThinPageUrls.add('/${slug}/')`);
       expect(cfg).not.toContain(`{ path: '/${slug}/'`);
     }
-    for (const f of ['../pages/[holiday].astro', '../pages/holidays.astro', '../components/HolidayPage.astro']) {
+    for (const f of ['../pages/[holiday].astro', '../pages/[holidays].astro', '../components/HolidayPage.astro']) {
       expect(read(f), f).not.toMatch(/noindex=|noindex\b.*true/);
     }
   });
@@ -205,8 +205,8 @@ describe('which towns get which pages (confirmed row required, otherwise no page
     const route = read('../pages/[holiday].astro');
     expect(route).toContain('getStaticPaths');
     expect(route).not.toContain('Astro.redirect');
-    const list = read('../pages/holidays.astro');
-    expect(list).toContain('townHasHolidayPages(siteConfig.townId) ?');
+    const list = read('../pages/[holidays].astro');
+    expect(list).toContain('townHasHolidayData(siteConfig.townId) ?');
     expect(list).not.toContain('Astro.redirect');
   });
 });

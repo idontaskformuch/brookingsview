@@ -331,4 +331,13 @@ export const TOWN_OVERRIDES: Record<string, Partial<Record<string, Partial<PageM
       h1PatternWithoutHours: 'Libraries, Museums and Leisure Centres in {Town}', // gb-spelling
     },
   },
+  // Manchester (owner 20 Dec 2026, M3): the page covers the ten councils of Greater Manchester (not the City of Manchester), each a plain
+  // link to its own meetings calendar, and nothing is summarised yet, so neither "Summarised" nor "in Plain Language" nor a "City Hall".
+  // Revisit when the GMCA meetings source (M7b) brings summaries.
+  greater_manchester: {
+    'city-hall': {
+      titlePattern: 'Greater Manchester council meetings | {Site}',
+      h1Pattern: 'Greater Manchester council meetings',
+    },
+  },
 };

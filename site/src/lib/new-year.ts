@@ -1,5 +1,5 @@
 /** /new-year/ (search-fixes spec Phase 2, owner 2026-12-10): events from Dec 31 to Jan 2 and what is open and closed from Dec 24 to
- *  Jan 4, in every town. Pure functions; the page is pages/new-year.astro.
+ *  Jan 4, in every town with holiday data. Pure functions; the page is pages/[newyear].astro.
  *
  *  - The URL is permanent (owner 2026-12-10): never deleted, redirected or noindexed out of season; the year is only in the title,
  *    and it rolls the day after the season's last closures day (Jan 5).

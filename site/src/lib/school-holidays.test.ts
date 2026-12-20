@@ -82,7 +82,7 @@ describe('/school-holidays/ (owner 2026-12-08)', () => {
     expect(page).toContain('<a href={data.source.url} rel="noopener">{data.source.name}</a>');
     expect(page.split('---')[2]).not.toMatch(/\{\/\*|<!--/);
     // /holidays/ (search-fixes Phase 1, 2026-12-10): the school-breaks table links here in a town that has the page.
-    expect(read('../pages/holidays.astro')).toContain("townHasSchoolHolidays(townId) ? '/school-holidays/' : null");
+    expect(read('../pages/[holidays].astro')).toContain("townHasSchoolHolidays(townId) ? '/school-holidays/' : null");
     expect(read('../config/holiday-pages/gb/christmas-glasgow.ts')).toContain("href: '/school-holidays/'");
   });
 });
@@ -183,7 +183,7 @@ describe('/school-holidays/ next break in title, description, H1 and first line 
     for (const b of schoolBreaks(data)) for (const iso of [b.first, b.last, b.close?.start, b.back?.start]) if (iso) expect(rows.has(iso), iso).toBe(true);
   });
   it('the exception is this page only: no other page calls schoolHolidaysMeta', () => {
-    expect(read('../pages/holidays.astro')).not.toContain('schoolHolidaysMeta');
+    expect(read('../pages/[holidays].astro')).not.toContain('schoolHolidaysMeta');
     expect(read('../pages/[holiday].astro')).not.toContain('schoolHolidaysMeta');
   });
 });

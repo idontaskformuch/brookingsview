@@ -127,7 +127,7 @@ describe('formatting and meta', () => {
     expect(us.title).toBe('Broomfield public holidays & closures 2027 and 2028');
   });
   it('the page has no town or country branch and keeps holiday pages indexable', () => {
-    const page = readFileSync(new URL('../pages/holidays.astro', import.meta.url), 'utf8');
+    const page = readFileSync(new URL('../pages/[holidays].astro', import.meta.url), 'utf8');
     expect(page).not.toMatch(/\b(townId|country)\s*(===|!==)/);
     expect(page).not.toMatch(/noindex\s*=/);
   });

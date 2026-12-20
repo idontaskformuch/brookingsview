@@ -1,5 +1,5 @@
 /** /holidays/ (search-fixes spec Phase 1, owner 2026-12-10): the town's official public holidays for this year and next, what
- *  each one changes in the town, the next one first, and the school breaks. Pure functions; the page is pages/holidays.astro.
+ *  each one changes in the town, the next one first, and the school breaks. Pure functions; the page is pages/[holidays].astro.
  *
  *  - Which days are holidays comes only from the official list the country profile names (config/countries/*.json
  *    `publicHolidays.dataset`): OPM's federal schedule (US) or GOV.UK's Scotland division. Nothing is computed or hard-coded.

@@ -1,5 +1,5 @@
 ---
-/** /new-year/ (search-fixes spec Phase 2, owner 2026-12-10), every town: events from Dec 31 to Jan 2 from the event data, and what is
+/** /new-year/ (search-fixes spec Phase 2, owner 2026-12-10), every town with holiday data (registry townHasHolidayData): events from Dec 31 to Jan 2 from the event data, and what is
  *  open and closed from Dec 24 to Jan 4 (the town's Christmas page rows, cut to those days), with the official pages to check. A
  *  permanent URL: never deleted, redirected or noindexed out of season; the year is only in the title and rolls on Jan 5. Sections
  *  render only with rows (no empty-state text). Data and rules: lib/new-year.ts.
@@ -10,7 +10,7 @@ import AboutThisPage from '../components/ui/AboutThisPage.astro';
 import EveningDay from '../components/evening/EveningDay.astro';
 import HolidayMatrix from '../components/holiday/HolidayMatrix.astro';
 import { siteConfig } from '../lib/site-config';
-import { holidayPageFor } from '../config/holiday-pages/registry';
+import { holidayPageFor, townHasHolidayData } from '../config/holiday-pages/registry';
 import { closureGrid, seasonClosureGrid } from '../lib/holiday-view';
 import { holidayMatrix } from '../lib/holiday-festive';
 import { countryProfile, newYearProfile } from '../lib/country-profile';
@@ -19,6 +19,12 @@ import { rangeLabel, type Locale } from '../lib/public-holidays';
 import { daysBetween, fillNewYear, newYearMatrix, newYearSeason, newYearSources, officialLinks, seasonEntry, toCheck } from '../lib/new-year';
 import { newYearEveningDays } from '../lib/new-year-events';
 import { seasonalErrandsFor } from '../lib/seasonal-errands';
+
+// A root dynamic route so it can be left unbuilt (a static page ignores getStaticPaths): a town with no holiday data gets no
+// /new-year/ (owner 20 Dec 2026: Manchester's M2 skeleton built one with nothing on it but '31 Dec - 2 Jan').
+export function getStaticPaths() {
+  return townHasHolidayData(siteConfig.townId) ? [{ params: { newyear: 'new-year' } }] : [];
+}
 
 const city = siteConfig.cityName;
 const tz = siteConfig.timezone;

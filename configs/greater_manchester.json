@@ -5,8 +5,8 @@
   "region": "Greater Manchester",
   "display_name": "Manchester",
   "county": "Greater Manchester",
-  "population": null,
-  "_population_note": "Not filled yet: take the ONS mid-year estimate for E47000001 from ONS itself before M4 (db.ensure_town writes it to towns.population). Not used in any published copy.",
+  "population": 3017590,
+  "_population_note": "ONS mid-2025 estimate (Mid-Year Population Estimates, England and Wales, June 2025; release MYE25, published 29 July 2026; workbook mye25tablesew.xlsx, table MYE2 - Persons): Greater Manchester (Met County) E11000001 = 3,017,590, the same ten districts as the combined authority E47000001 (the ten district rows sum to it exactly). Copy: .claude/evidence/manchester-m3/mye25tablesew.xlsx (PoliteFetcher 20 Dec 2026). Not used in any published copy.",
   "timezone": "Europe/London",
   "domain": "manchesterview.co.uk",
   "coordinates": {

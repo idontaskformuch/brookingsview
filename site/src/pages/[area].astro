@@ -18,7 +18,7 @@ import CouncilLookup from '../components/areas/CouncilLookup.astro';
 import NeighborhoodLookup from '../components/areas/NeighborhoodLookup.astro';
 import { siteConfig } from '../lib/site-config';
 import { loadAreas } from '../lib/areas-data';
-import { areaIndexLead, areasAZ, indexPageIndexable } from '../lib/areas';
+import { areaIndexH1, areaIndexLead, areasAZ, indexPageIndexable } from '../lib/areas';
 import { buildBreadcrumbJsonLd, type BreadcrumbEntry } from '../lib/article-jsonld';
 
 export async function getStaticPaths() {
@@ -31,7 +31,7 @@ const list = areasAZ(data.areas);  // the rows themselves: components/areas/Coun
 const indexable = indexPageIndexable(data.hubs.map((h) => h.decision));
 const canonicalUrl = new URL('/area/', Astro.site ?? siteConfig.siteUrl).href;
 const trail: BreadcrumbEntry[] = [{ label: 'Home', href: '/' }, { label, href: canonicalUrl }];
-const h1 = list.length === 1 ? `Your council in ${siteConfig.cityName}` : `${label} in ${siteConfig.cityName}`;
+const h1 = areaIndexH1(data.areas, siteConfig.cityName);
 const us = data.areas.lookup === 'us-chicago';
 const usLead = us ? areaIndexLead(data.areas, siteConfig.cityName) : null;
 const hasAliases = Object.keys(data.areas.aliases ?? {}).length > 0;
