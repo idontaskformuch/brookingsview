@@ -14,6 +14,7 @@ import { MONTH_IN_REVIEW_START, monthsFromStart, monthGate, monthQueryWindow } f
 import { isCountedOccurrence } from './src/lib/event-occurrence.mjs';
 import { FROZEN_EVENT_SOURCES, FROZEN_HIDDEN_EVENTS_ASSET, hiddenFrozenSlugs } from './src/lib/frozen-sources.mjs';
 import { stripForeignGames } from './src/lib/game-owners.mjs';
+import { stripForeignGscFiles } from './src/lib/gsc-file-owners.mjs';
 import { NAV_ONLY_INDEXABLE_TOWNS, pruneNavInDist } from './src/lib/nav-prune.mjs';
 import { checkNewIndexable, childSitemaps, fetchLiveSitemapPaths, sitemapPaths } from './scripts/new-indexable.mjs';
 import { filterLlmsBySitemap } from './src/lib/llms-sitemap-filter.mjs';
@@ -837,6 +838,8 @@ export default defineConfig({
           // /ads.txt exists only for a town with ads on (src/pages/ads.txt.ts). Everywhere else the route's placeholder body is
           // removed so the host answers a real 404, not a 200 "Not found".
           if (!adsOn) fs.rmSync(path.join(root, 'ads.txt'), { force: true });
+          // Search Console verification files: only the town that owns one keeps it (src/lib/gsc-file-owners.mjs, owner 20 Dec 2026).
+          stripForeignGscFiles(root, activeCity);
           // Dated events from a frozen source past its window (lib/frozen-sources.mjs): the Worker 302s these to /events/ instead of
           // the archive 301 (server/pruned-events.ts, owner 2026-11-14). Series are told apart by their path and are not listed.
           fs.writeFileSync(path.join(root, FROZEN_HIDDEN_EVENTS_ASSET),

@@ -527,6 +527,11 @@
       "born_from": "Owner 2026-12-04 (S6 del A p4): Sportmonks data belongs to Glasgow's site only (written terms, ticket Sportmonks-114845, cover that use); site/src/lib/town-sports-config.ts imports every town's config into every build, so the source key, a fixture id or the credit line could reach another town's pages. Regression fixture: site/src/lib/sportmonks-dist.test.ts (a dist with the real credit line and row 255's source_uid fails for Brookings, Moreno Valley and Broomfield, passes for Glasgow).",
       "what": "the dist of a town without a sportmonks source (configs/*.json) holds 'sportmonks' in any text file: source key, source_uid 'sportmonks:<id>' or 'Data provided by Sportmonks' (scripts/verify_sportmonks_town.mjs in battery.sh and verify_dist.sh)"
     },
+    "build.gsc-file-owner": {
+      "severity": "hard",
+      "born_from": "Owner 20 Dec 2026: after Chicago's launch (noindexSite off) prelaunch-cleanup no longer removed /google1f70310a17e1b00a.html (Moreno Valley's Search Console file; every other town builds the route's 200 'Not found' body), so Chicago's dist/ served it and the battery's verify_dist portal-credit step failed on e3cb41be. Now astro.config.mjs removes every verification file the town does not own after every build (site/src/lib/gsc-file-owners.mjs, like ads.txt). Regression fixture: site/src/lib/gsc-file-owners.test.ts with the file byte for byte from Chicago's battery build (fixtures/chicago-dist-google1f70310a17e1b00a-2026-12-20.html); the 'strips it for every town' test fails before the fix.",
+      "what": "a town's dist/ holds a Search Console verification file it does not own, or GSC_FILE_OWNERS does not mirror siteConfig.gscVerificationFile (vitest)"
+    },
     "build.game-noindex": {
       "severity": "hard",
       "born_from": "Audit pass 1 (2026-11-16, .claude/audit/01-built-pages.md 6.1): Brookings /games/jackrabbit.html (the iframe embed behind /play/) was indexable with 22 words, no canonical, in no sitemap. Regression: site/src/lib/game-owners.test.ts 'every game file ... noindex' (failed before the meta tag was added).",
