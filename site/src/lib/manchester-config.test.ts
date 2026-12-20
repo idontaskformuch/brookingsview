@@ -26,7 +26,7 @@ describe('greater_manchester skeleton (M2)', () => {
   it('runs no source (configs/greater_manchester.json)', () => {
     const on = Object.entries(manchesterJson.data_sources).filter(([, v]) => (v as { enabled: boolean }).enabled).map(([k]) => k);
     expect(on).toEqual([]);
-    expect(gm.disabledSections).toContain('traffic'); // TfGM deferred (owner 20 Dec)
+    expect(gm.disabledSections).toContain('traffic'); // TfGM unavailable, off for the launch (owner 20 Dec)
     expect(gm.ticketmaster).toBeUndefined();
   });
 

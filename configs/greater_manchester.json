@@ -36,7 +36,7 @@
     "city_meetings": { "type": "moderngov", "enabled": false, "_notes": "M7b: GMCA only (democracy.greatermanchester-ca.gov.uk, robots OK 13 Dec; rule-13 check again first). The ten councils are LINK-ONLY (403/timeouts 13 Dec): site-config areas[].meetingsUrl, never fetched." },
     "events": { "type": "multi", "enabled": false, "_notes": "M7: Ticketmaster via tm_events (source db, 53.478,-2.2445, 18 mi) first; then Visit Manchester JSON-LD, Octagon Bolton, Stockport Plaza, each with its own rule-13 check and yes." },
     "facilities": { "type": "osm", "enabled": false, "_notes": "M7c: libraries, parks, leisure from OpenStreetMap (Overpass, API_TERMS), credit '© OpenStreetMap contributors' (ODbL, owner 20 Dec). No Bury datasets (non-commercial OGL, owner 20 Dec)." },
-    "transit_alerts": { "type": "tfgm", "enabled": false, "_notes": "Deferred (owner 20 Dec): developer.tfgm.com answers a bot challenge; owner reads the terms later. /traffic/ stays off." },
+    "transit_alerts": { "type": "tfgm", "enabled": false, "_notes": "TfGM UNAVAILABLE (owner 20 Dec): its real-time open data portal is closed and issues no new keys. /traffic/ stays off for the launch. A later /traffic/ phase evaluates national sources (BODS disruptions API, National Highways, National Rail Darwin), nothing built (plan 'Owner decision 20 Dec (TfGM)')." },
     "weather": { "type": "api", "enabled": false, "provider": "met_office" },
     "weather_alerts": { "type": "met_office", "enabled": false }
   },

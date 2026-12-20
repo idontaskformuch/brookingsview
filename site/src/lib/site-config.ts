@@ -1154,11 +1154,13 @@ const CITIES: Record<string, SiteConfig> = {
       tabs: ['today', 'events', 'thisweek'],
       groups: {
         Now: ['today', 'thisweek', 'events'],
-        City: ['areas', 'cityhall', 'holidays'],
+        // holidays: once Manchester has its own holiday pages (no gb page is shared across towns: QA build.gb-christmas-per-town).
+        City: ['areas', 'cityhall'],
       },
     },
     navLabels: { cityhall: 'Council' },
-    // No source behind these yet (M7); /traffic/ stays off until TfGM's terms are read (owner 20 Dec); the content track is never built.
+    // No source behind these yet (M7). /traffic/ stays off for the launch: TfGM's open data portal is closed, no new keys (owner
+    // 20 Dec); national alternatives come in a later phase. The content track is never built.
     disabledSections: ['facilities', 'traffic', 'weather', 'advertising', 'reviews', 'recipes', 'editorials', 'columns'],
     contentTrackRetired: true,
     help: { enabled: false, foodTerm: 'Food banks', postcodeSearch: true },

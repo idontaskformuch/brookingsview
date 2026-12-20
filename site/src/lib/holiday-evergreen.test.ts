@@ -242,7 +242,7 @@ describe('/holidays/ listing and the single context card', () => {
 });
 
 describe('navigation: one entry in the All sheet, never a tab', () => {
-  const TABS_BEFORE: Record<string, number> = { brookings_sd: 3, moreno_valley_ca: 3, broomfield_co: 3, glasgow: 3, chicago_il: 3 };
+  const TABS_BEFORE: Record<string, number> = { brookings_sd: 3, moreno_valley_ca: 3, broomfield_co: 3, glasgow: 3, chicago_il: 3, greater_manchester: 3 };
   it('the swipe row has the same number of tabs as before, with no holiday page in it', () => {
     for (const c of ALL_CONFIGS) {
       const r = resolveNav(c.nav, c);
@@ -252,8 +252,8 @@ describe('navigation: one entry in the All sheet, never a tab', () => {
     }
   });
   it('every town with a holiday page has Holidays once in a group of the sheet, linking to /holidays/', () => {
-    // Chicago C2 skeleton has no holiday page yet; every launched town does.
-    expect(ALL_CONFIGS.filter((c) => !townHasHolidayPages(c.townId)).map((c) => c.townId)).toEqual(['chicago_il']);
+    // Chicago C2 skeleton has no holiday page yet; Manchester M2 skeleton neither (20 Dec 2026); every launched town does.
+    expect(ALL_CONFIGS.filter((c) => !townHasHolidayPages(c.townId)).map((c) => c.townId)).toEqual(['chicago_il', 'greater_manchester']);
     for (const c of ALL_CONFIGS.filter((x) => townHasHolidayPages(x.townId))) {
       const items = resolveNav(c.nav, c).groups.flatMap((g) => g.items);
       const holidays = items.filter((i) => i.id === 'holidays');

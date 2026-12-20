@@ -68,8 +68,16 @@ export const CHRISTMAS_CALENDAR_INCLUDES: Record<string, Record<string, string>>
   glasgow: { 'event-325682': 'by id, owner 2026-11-14' },
 };
 
+/** UK Christmas pages by TOWN (the UK page has its own shape, and its data is one council's). Until 20 Dec 2026 the country picked
+ *  the builder, so every gb town got Glasgow's page: Manchester's M2 skeleton built /christmas/ and /new-year/ with Glasgow City
+ *  Council's closures, bins and ScotRail links (QA build.gb-christmas-per-town). A UK town without an entry has no Christmas page. */
+const GB_CHRISTMAS_BUILDERS: Record<string, () => HolidayPageData> = {
+  glasgow: buildGlasgowChristmasPage,
+};
+
 /** The Christmas page, or null for a town without one. */
 export function buildChristmasPage(townId: string): HolidayPageData | null {
-  // The country picks the builder (the UK page has its own shape); each builder's town record picks the data.
-  return TOWN_REGISTRY[townId]?.country === 'gb' ? buildGlasgowChristmasPage() : buildUsChristmasPage(townId, CHRISTMAS_EVENTS[townId] ?? []);
+  // UK: the town's own builder or none; US: the shared builder, whose town record picks the data.
+  if (TOWN_REGISTRY[townId]?.country === 'gb') return GB_CHRISTMAS_BUILDERS[townId]?.() ?? null;
+  return buildUsChristmasPage(townId, CHRISTMAS_EVENTS[townId] ?? []);
 }
