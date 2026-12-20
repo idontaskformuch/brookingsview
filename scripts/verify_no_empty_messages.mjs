@@ -18,6 +18,8 @@
  *  - no page mentions a domain on scripts/blocked-domains.json (a hijacked or unsafe domain);
  *  - no "Not confirmed" / "Page lists no year" status text (holiday rows, F9 2026-11-11);
  *  - none of the earlier AI statements (STALE_AI_CLAIMS, owner B6 2026-11-11), also in llms.txt;
+ *  - an indexed transit /traffic/ (pages/[transit].astro, data-transit-section) has at least one alert row (data-transit-mode); it
+ *    is noindex without a fresh read, so the hero/out-of-date rule below is for the road page only (QA build.traffic-transit-rows);
  *  - an indexed /traffic/ has at least one incident row (data-traffic-row: current or "Earlier this week") under its heading
  *    (QA build.traffic-empty, owner 2026-11-15: an indexed page is never without content under the heading);
  *  - an indexed /traffic/ has the hero (a fresh read) or the out-of-date line (no fresh read): its rows never stand without saying
@@ -136,11 +138,17 @@ for (const file of walk(dist)) {
   if (url !== EXPLAINER_PAGE) for (const phrase of BOX) if (html.includes(phrase)) bad.push(`${url}: explanation box "${phrase}"`);
   for (const phrase of UNCONFIRMED) if (html.includes(phrase)) bad.push(`${url}: status text "${phrase}"`);
   for (const phrase of STALE_AI_CLAIMS) if (html.includes(phrase)) bad.push(`${url}: old AI statement "${phrase}"`);
-  if (url === '/traffic/' && !/<meta\s+name="robots"\s+content="noindex/i.test(html) && !html.includes('data-traffic-row=')) {
+  // Transit /traffic/ (pages/[transit].astro, Chicago; owner 20 Dec 2026, QA build.traffic-transit-rows): its rows are CTA alerts
+  // (data-transit-mode), and the page is noindex unless its read is fresh, so it has no hero/out-of-date line to check.
+  const transitPage = url === '/traffic/' && html.includes('data-transit-section=');
+  const indexedTraffic = url === '/traffic/' && !/<meta\s+name="robots"\s+content="noindex/i.test(html);
+  if (indexedTraffic && transitPage && !html.includes('data-transit-mode=')) {
+    bad.push(`${url}: indexed transit page with no alert row under the heading`);
+  }
+  if (indexedTraffic && !transitPage && !html.includes('data-traffic-row=')) {
     bad.push(`${url}: indexed with no incident row under the heading`);
   }
-  if (url === '/traffic/' && !/<meta\s+name="robots"\s+content="noindex/i.test(html)
-    && !html.includes('data-traffic-hero') && !html.includes('data-traffic-stale')) {
+  if (indexedTraffic && !transitPage && !html.includes('data-traffic-hero') && !html.includes('data-traffic-stale')) {
     bad.push(`${url}: indexed with neither the hero nor the out-of-date line`);
   }
   if (emptyAboutBox(html)) bad.push(`${url}: "About this page" heading with no text under it`);

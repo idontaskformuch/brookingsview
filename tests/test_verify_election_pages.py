@@ -62,6 +62,19 @@ def test_indexed_traffic_page_without_hero_or_stale_line_fails():
     assert run("verify_no_empty_messages.mjs", TRAFFIC_READ_TIME / "after").returncode == 0
 
 
+TRANSIT = ROOT / "tests" / "fixtures" / "qa_traffic_transit_2026-12-19"
+
+
+def test_indexed_transit_traffic_page_is_judged_by_its_alert_rows():
+    # QA build.traffic-transit-rows (owner 20 Dec 2026): Chicago's /traffic/ is pages/[transit].astro (CTA alerts). after = that page
+    # as built from 4fe1efff on 19 Dec 2026 (46 alert rows, robots index); before the fix the verifier failed it for lacking the road
+    # page's data-traffic-row and hero (battery 19 Dec, empty-messages chicago_il). empty = the same page with its 46 alert rows removed.
+    assert run("verify_no_empty_messages.mjs", TRANSIT / "after").returncode == 0
+    r = run("verify_no_empty_messages.mjs", TRANSIT / "empty")
+    assert r.returncode == 1 and "/traffic/: indexed transit page with no alert row under the heading" in r.stderr
+    assert "neither the hero" not in r.stderr
+
+
 HOLIDAY = ROOT / "tests" / "fixtures" / "qa_holiday_unconfirmed_2026-11-11"
 
 
