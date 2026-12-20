@@ -876,13 +876,14 @@ const CITIES: Record<string, SiteConfig> = {
       desktop: ['cityhall', 'traffic', 'facilities', 'weather', 'safety', 'thisweek', 'holidays'],
       groups: {
         // 'gigs' only shows when /gigs/ is built (nav-sections.ts DATA_GATED; owner 5 dec p3).
-        Now: ['today', 'tonight', 'gigs', 'whatson', 'thisweek', 'weather', 'safety'],
+        // 'events' back in the All sheet (owner 20 Dec 2026: no longer a quiet section; the page decides its own indexing)
+        Now: ['today', 'tonight', 'gigs', 'whatson', 'events', 'thisweek', 'weather', 'safety'],
         City: ['cityhall', 'traffic', 'facilities', 'holidays'],
       },
     },
-    // /events/ has no events (the city calendar feed is empty): noindex and out of the nav until it has content. Worker Pulse and
-    // /vail-resorts/ are gone here (owner 3 dec (10), A3: 410); /jobs/ in every town (owner 4 dec (1): 410).
-    quietSections: ['events'],
+    // /events/ is no longer a quiet section (owner 20 Dec 2026): every town's /events/ decides itself (lib/events-index-verdict.ts,
+    // noindex under 5 listings in 7 days). Worker Pulse and /vail-resorts/ are gone here (owner 3 dec (10), A3: 410); /jobs/ in every
+    // town (owner 4 dec (1): 410).
     renderWindow: NO_RENDER_WINDOW,
     ads: { enabled: false },
     stateName: 'Colorado',

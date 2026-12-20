@@ -69,6 +69,15 @@ globalThis.__SITE_THRESHOLDS__ = SITE_THRESHOLDS;
 // a missing or foreign file means "noindex".
 const EVENING_VERDICT_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), '.evening-verdict.json');
 try { fs.rmSync(EVENING_VERDICT_PATH, { force: true }); } catch { /* nothing to remove */ }
+// /events/ is indexable only with >= 5 listings in the next 7 days (owner 20 Dec 2026; the page writes lib/events-index-verdict.ts's file).
+const EVENTS_VERDICT_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), '.events-verdict.json');
+try { fs.rmSync(EVENTS_VERDICT_PATH, { force: true }); } catch { /* nothing to remove */ }
+function eventsIndexable(townId) {
+  try {
+    const v = JSON.parse(fs.readFileSync(EVENTS_VERDICT_PATH, 'utf8'));
+    return v.townId === townId && v.indexable === true;
+  } catch { return false; }
+}
 const OPEN_LATE_VERDICT_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), '.open-late-verdict.json');
 try { fs.rmSync(OPEN_LATE_VERDICT_PATH, { force: true }); } catch { /* nothing to remove */ }
 // /open-late/ is indexable only with >= 5 late places (the page decides while building and writes the verdict; see lib/open-late-verdict.ts)
@@ -406,7 +415,7 @@ async function buildLastmodMap(townId, databaseUrl) {
     ...['today', 'this-weekend', 'free', 'kids', 'library', 'outdoor', 'campus'].map((f) => `/events/${f}/`)]);
   // Quiet sections (SiteConfig.quietSections, owner 2026-10-23): reachable, noindex in the page, out of the sitemap here. Mirrors
   // site-config.ts by hand; src/lib/quiet-sections.test.ts fails if the two disagree.
-  const QUIET_PAGES = { brookings_sd: ['/traffic/'], broomfield_co: ['/events/'] };
+  const QUIET_PAGES = { brookings_sd: ['/traffic/'] };
   for (const p of QUIET_PAGES[townId] ?? []) noindexThinPageUrls.add(p);
   // Sections a town has switched off (SiteConfig.disabledSections) still build a stub page that redirects home and carries noindex;
   // keep those out of the sitemap. Mirrors site-config.ts by hand for EVERY town; src/lib/disabled-sections-sitemap.test.ts fails if
@@ -879,6 +888,7 @@ export default defineConfig({
         const isEveningNoindex = (pathname === '/tonight/' || pathname === '/this-weekend/') && !eveningIndexable(activeCity);
         return !isEveningNoindex
           && !(pathname === '/open-late/' && !openLateIndexable(activeCity))
+          && !(pathname === '/events/' && !eventsIndexable(activeCity))
           && !(pathname === '/traffic/' && !trafficIndexable(activeCity))
           && !excludedGatedPages.has(pathname)
           && !noindexStoryUrls.has(pathname)

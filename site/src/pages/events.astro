@@ -14,7 +14,8 @@ import {
   TOWN_EVENT_KICKER, itemLink, hasOwnEventPage,
   type FeedItem, type OwnFeedItem,
 } from '../lib/events';
-import { siteConfig, isQuietSection } from '../lib/site-config';
+import { siteConfig } from '../lib/site-config';
+import { countEventsWindow, eventsIndexable, writeEventsVerdict, EVENTS_INDEX_MIN } from '../lib/events-index-verdict';
 import { isSectionBuilt } from '../lib/sections';
 import { metaDescription } from '../lib/meta-description';
 import { countryProfile, forCountry } from '../lib/country-profile';
@@ -70,6 +71,11 @@ const { view, nearbyRows, facilities, displayed, busyGroups, laterAll, showCateg
 const weekPages = siteConfig.eventsWeekPages === true;
 const laterWeeks = weekPages ? groupsByWeek(laterAll) : [];
 const windowDayKeys = new Set(view.days.map((d) => d.dayKey));
+// Indexing (owner 20 Dec 2026, lib/events-index-verdict.ts): noindex under EVENTS_INDEX_MIN listings in the window, every source counted.
+const windowCount = countEventsWindow(view.days, nearbyRows);
+const indexable = eventsIndexable(windowCount);
+writeEventsVerdict(siteConfig.townId, indexable, windowCount);
+console.log(`[events] ${siteConfig.townId}: ${windowCount.total} listings in the next ${view.days.length} days (town ${windowCount.town}, nearby ${windowCount.nearby}); min ${EVENTS_INDEX_MIN} -> ${indexable ? 'indexable' : 'noindex'}`);
 const allDisplayedItems: FeedItem[] = weekPages
   ? [...view.days.flatMap((d) => d.rows.map((r) => r.item)), ...nearbyRows.filter((r) => windowDayKeys.has(r.dayKey)).map((r) => r.item)]
   : displayed;
@@ -183,7 +189,7 @@ const webPageJsonLd = dateModified ? {
 // [at: <BigShowsNearby shows={bigShows} maxMiles={siteConfig.bigShows?.maxMiles ?? 0} tz={siteCon]
 //   Ticketmaster shows within bigShows.maxMiles: its own block, never part of the local lists or counts above (lib/big-shows.ts)
 ---
-<BaseLayout title={pageMeta.title} wide ogSlug="section-events" noindex={isQuietSection('events')}
+<BaseLayout title={pageMeta.title} wide ogSlug="section-events" noindex={!indexable}
   description={metaDescription('events', siteConfig)}>
   <Breadcrumbs trail={breadcrumbTrail} />
   <header class="ev-head">

@@ -38,3 +38,4 @@ pnpm-debug.log*
 # /today/ indexing verdict (lib/today-page.ts), read by the sitemap filter
 .today-verdict.json
 .open-late-verdict.json
+.events-verdict.json
