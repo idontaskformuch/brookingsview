@@ -61,6 +61,8 @@ export const TOWN_CONTACT_SENDER: Record<string, { domain: string; name: string 
   broomfield_co: { domain: 'broomfieldview.com', name: 'Contact form' },
   glasgow: { domain: 'broomfieldview.com', name: 'Glasgow Loop contact form' },
   chicago_il: { domain: 'broomfieldview.com', name: 'The Chicago View contact form' },
+  // Owner 20 Dec 2026 (Manchester answers 2): same key + verified domain as Chicago and Glasgow.
+  greater_manchester: { domain: 'broomfieldview.com', name: 'Manchester View contact form' },
 };
 
 /** The From header of a town's contact-form notification ("The Chicago View contact form <contact@broomfieldview.com>"). */
@@ -80,6 +82,8 @@ const TOWN_HOSTNAMES: Record<string, string> = {
   'www.glasgowloop.co.uk': 'glasgow',
   'thechicagoview.com': 'chicago_il',
   'www.thechicagoview.com': 'chicago_il',
+  'manchesterview.co.uk': 'greater_manchester',
+  'www.manchesterview.co.uk': 'greater_manchester',
 };
 
 /** town_id från requestens hostname. Okänt hostname (localhost,
@@ -119,6 +123,7 @@ const TOWN_TIMEZONES: Record<string, string> = {
   broomfield_co: 'America/Denver',
   glasgow: 'Europe/London',
   chicago_il: 'America/Chicago',
+  greater_manchester: 'Europe/London',
 };
 
 /** IANA timezone for a town_id -- unknown/undefined town_id falls back to
@@ -398,6 +403,38 @@ const STATIC_GATE_REDIRECTS: Record<string, Record<string, StaticGateRedirect>> 
     '/winter-guide/': { to: '/', status: 302 },
     '/workplace-watch/': { to: '/', status: 302 },
   },
+  // Manchester M2 skeleton (2026-12-20): every stub the skeleton build makes (verify_stub_redirects: a stub is never served as a 200).
+  // Remove a line when its section gets a source (M7) or before launch (M10): no sitemap URL may stay here (L4, verify_sitemap_not_redirected).
+  greater_manchester: {
+    '/advertising/': { to: '/', status: 302 },
+    '/burro-bonanza/': { to: '/', status: 302 },
+    '/closures/': { to: '/', status: 302 },
+    '/election-results/': { to: '/', status: 302 },
+    '/facilities/': { to: '/', status: 302 },
+    '/farm-report/': { to: '/', status: 302 },
+    '/game-day/': { to: '/', status: 302 },
+    '/help/': { to: '/', status: 302 },
+    '/how-city-council-works/': { to: '/', status: 302 },
+    '/how-do-i/': { to: '/', status: 302 },
+    '/jackrabbits/': { to: '/', status: 302 },
+    '/month/': { to: '/', status: 302 },
+    '/new-in-town/': { to: '/', status: 302 },
+    '/open-late/': { to: '/', status: 302 },
+    '/play/': { to: '/', status: 302 },
+    '/projects/': { to: '/', status: 302 },
+    '/safety/': { to: '/', status: 302 },
+    '/sdsu-campus-open-to-public/': { to: '/', status: 302 },
+    '/sports/': { to: '/', status: 302 },
+    '/this-weekend/': { to: '/', status: 302 },
+    '/tonight/': { to: '/', status: 302 },
+    '/university/': { to: '/', status: 302 },
+    '/university/weeks/': { to: '/', status: 302 },
+    '/vote/': { to: '/', status: 302 },
+    '/weather/': { to: '/', status: 302 },
+    '/whats-on/': { to: '/', status: 302 },
+    '/winter-guide/': { to: '/', status: 302 },
+    '/workplace-watch/': { to: '/', status: 302 },
+  },
 };
 
 /** Content-track sections a town has switched off (SiteConfig.disabledSections)
@@ -416,6 +453,7 @@ export const GONE_SECTIONS_BY_TOWN: Record<string, string[]> = {
   broomfield_co: GONE_SECTIONS,
   glasgow: GONE_SECTIONS,
   chicago_il: GONE_SECTIONS,
+  greater_manchester: GONE_SECTIONS,
 };
 
 /** The Ticketmaster detail pages /whats-on/<title>-<id>/ are no longer built (SPEC Fas 13a, owner B8 2026-11-16): the cards
@@ -461,6 +499,7 @@ export const GONE_PREFIXES_BY_TOWN: Record<string, string[]> = {
   broomfield_co: [...GONE_PREFIXES_ALL, '/workplace-watch/', '/s/workplace-watch-'],
   glasgow: GONE_PREFIXES_ALL,
   chicago_il: GONE_PREFIXES_ALL,
+  greater_manchester: GONE_PREFIXES_ALL,
 };
 
 /** Moreno Valley's Worker Pulse digests are no longer built (owner 3 dec (10), A3): each answers 301 to /workplace-watch/,

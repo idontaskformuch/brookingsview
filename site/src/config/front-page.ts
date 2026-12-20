@@ -2,6 +2,7 @@
  *  `guides` are evergreen pages (the fallback lead rotates through them by day of year, and the guides block lists them); each url must be a
  *  page the town builds, which front-page.test.ts checks against src/pages. */
 import { GLASGOW_FRONT_PAGE } from './gb/front-page-glasgow';
+import { MANCHESTER_FRONT_PAGE } from './gb/front-page-greater-manchester';
 import { siteThresholds } from '../lib/thresholds.mjs';
 
 export interface FrontPageGuide { title: string; url: string; deck: string }
@@ -73,4 +74,5 @@ export const FRONT_PAGE_BY_TOWN: Record<string, FrontPageConfig> = {
     holiday: { ...HOLIDAY_WINDOW }, alerts: US_ALERTS, meeting: US_MEETING, minEvents: MIN_EVENTS, big: { sports: [], withinDays: BIG_WITHIN_DAYS },
     guides: [CITY_HALL_GUIDE, EVENTS_GUIDE],
   },
+  greater_manchester: MANCHESTER_FRONT_PAGE,
 };

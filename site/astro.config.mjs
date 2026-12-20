@@ -46,6 +46,7 @@ const SITE_URLS = {
   broomfield_co: 'https://broomfieldview.com',
   glasgow: 'https://glasgowloop.co.uk',
   chicago_il: 'https://thechicagoview.com',
+  greater_manchester: 'https://manchesterview.co.uk',
 };
 
 // astro.config.mjs itself loads BEFORE Vite's own env pipeline populates
@@ -119,7 +120,7 @@ function eveningIndexable(townId) {
 // module scope, which isn't available yet when this file evaluates, so it
 // can't be imported directly here. Keep both in sync by hand.
 // Mirrors SiteConfig.noindexSite (site-config.ts): the whole site is noindex and the sitemap is empty.
-const NOINDEX_SITE_TOWNS = new Set([]); // chicago_il launched 19 Dec 2026 (owner)
+const NOINDEX_SITE_TOWNS = new Set(['greater_manchester']); // chicago_il launched 19 Dec 2026 (owner); greater_manchester = M2 skeleton (20 Dec)
 // Towns with SiteConfig.ads.enabled (owner 3 dec (10), C: none). Mirror by hand; src/lib/ads.test.ts fails if they differ.
 const ADS_ENABLED_TOWNS = new Set([]);
 
@@ -242,6 +243,7 @@ const THIS_WEEK_TIMEZONES = {
   broomfield_co: 'America/Denver',
   glasgow: 'Europe/London',
   chicago_il: 'America/Chicago',
+  greater_manchester: 'Europe/London',
 };
 function townTimezone(townId) {
   if (!Object.hasOwn(THIS_WEEK_TIMEZONES, townId)) throw new Error(`astro.config: no timezone for town ${JSON.stringify(townId)}`);
@@ -255,6 +257,7 @@ const THIS_WEEK_MEETINGS_HAVE_TIME = {
   broomfield_co: true,
   glasgow: true,
   chicago_il: true,
+  greater_manchester: true,
 };
 
 // Mirrors siteConfig.university (lib/this-week-pages.ts): the towns whose this-week counts take the university's arts calendar and
@@ -427,6 +430,7 @@ async function buildLastmodMap(townId, databaseUrl) {
     broomfield_co: ['/reviews/', '/recipes/', '/editorials/', '/columns/'],
     glasgow: ['/traffic/', '/advertising/', '/reviews/', '/recipes/', '/editorials/', '/columns/'],
     chicago_il: ['/weather/', '/advertising/', '/reviews/', '/recipes/', '/editorials/', '/columns/'],
+    greater_manchester: ['/facilities/', '/traffic/', '/weather/', '/advertising/', '/reviews/', '/recipes/', '/editorials/', '/columns/'],
   };
   for (const p of DISABLED_PAGES[townId] ?? []) noindexThinPageUrls.add(p);
   // /safety/ exists only where siteConfig.safetyNotices is set (mirror, checked by src/lib/safety-view.test.ts); elsewhere it is a redirect stub and stays out of the sitemap.

@@ -39,6 +39,8 @@ export const HOME_RAIL_BY_TOWN: Record<string, RailConfig> = {
   glasgow: { modules: [...SPEC_ORDER, 'traffic'], reserve: ['meetings_more'], adSlot: { afterModule: 2 } },
   // Chicago C2 skeleton: the spec order; a module without data is not shown. No ad slot (ads off, pre-launch).
   chicago_il: { modules: [...SPEC_ORDER], reserve: ['meetings_more'] },
+  // Manchester M2 skeleton: as Chicago C2 (no ad slot: ads off, pre-launch).
+  greater_manchester: { modules: [...SPEC_ORDER], reserve: ['meetings_more'] },
 };
 
 export function homeRailFor(townId: string): RailConfig {

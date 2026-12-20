@@ -1,0 +1,95 @@
+name: manchester-deploy
+# Manchester View (M2 skeleton, 2026-12-20; plan .claude/specs/tm-rollout-and-multi-council-plan.md "M-PHASE REFRESH AFTER THE
+# CHICAGO LAUNCH"). MANUAL ONLY on purpose: the site is noindex and nothing scrapes for greater_manchester yet. Run it from the
+# Actions tab (workflow_dispatch) once M4 (towns row) and M6 (zone, secrets, CLOUDFLARE_ZONE_ID_MANCHESTER, vm-deploy-skip rule) are
+# done. At M10 (launch) add the push trigger (copy chicago-deploy.yml's paths list, tests/test_deploy_paths.py DEPLOYS), the
+# workflow_run trigger after manchester-scrape (L14).
+# IndexNow: the last step, as in every deploying workflow; it submits only sitemap URLs, and a noindex site has none, so it pings
+# nothing until launch.
+on:
+  workflow_dispatch: {}
+
+concurrency:
+  group: deploy-push-greater_manchester
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      ALERT_WEBHOOK: ${{ secrets.ALERT_WEBHOOK }}
+    steps:
+      - name: Start time (run time in the verify-outcome artifact)
+        run: echo "RUN_T0=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version-file: .python-version
+      - run: pip install -r requirements.txt
+      - name: towns row exists (else every crawler hit's ai_crawler_hits insert fails its FK with Neon 400; 18 Dec)
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python -m scripts.check_town_row greater_manchester
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: site/.nvmrc  # 24.18.0; one pin for tests, deploy and scrape (Astro 7 needs node >=22.23.4)
+      - name: Install site deps
+        working-directory: site
+        run: npm ci
+      - name: Build (Manchester) + build checks (one rebuild on red; scripts/build_verify.sh)
+        working-directory: site
+        env:
+          VERIFY_OUTCOME_FILE: ${{ runner.temp }}/verify-outcome.jsonl  # green / green-after-rebuild / red-twice
+          SITE_CITY: greater_manchester
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          IMAGE_HISTORY_WRITE: '1'  # production build: may record this week's image (site/src/lib/db.ts)
+        run: bash ../scripts/build_verify.sh greater_manchester
+      - name: Meta descriptions are whole sentences (indexable pages)
+        run: node scripts/report_meta_descriptions.mjs site/dist "$RUNNER_TEMP/meta-descriptions.tsv"
+      # Same alert as the other deploys, own alert_state key build-verify|greater_manchester|manchester-deploy.
+      - name: Build-check alert + run line
+        if: always()
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: >-
+          python -m scripts.verify_run_report --town greater_manchester --workflow manchester-deploy
+          --outcome-file "$RUNNER_TEMP/verify-outcome.jsonl" --built true --job-status "${{ job.status }}"
+      - name: Keep the build-check outcome (green-after-rebuild counts as a flake)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-outcome-greater_manchester-${{ github.run_id }}
+          path: ${{ runner.temp }}/verify-outcome.jsonl
+          if-no-files-found: ignore
+          retention-days: 90
+      - name: Deploy to Cloudflare Workers (Manchester)
+        # deploy only ever from main: a dispatch on another branch builds and checks but never deploys (owner 3 dec (8))
+        if: github.ref == 'refs/heads/main'
+        working-directory: site
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: bash ../scripts/wrangler_deploy_retry.sh --env manchester
+      # The first run here is also the purge-token scope test (plan "Owner decisions 17 Dec (third message)"): a failure shows the
+      # token does not cover manchesterview.co.uk. continue-on-error, as in the other deploys.
+      - name: Purge Cloudflare cache
+        if: success()
+        continue-on-error: true
+        env:
+          CLOUDFLARE_CACHE_PURGE_TOKEN: ${{ secrets.CLOUDFLARE_CACHE_PURGE_TOKEN }}
+          CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID_MANCHESTER }}
+        run: python -m scripts.purge_cloudflare_cache --town greater_manchester
+      - name: Kontrollera att den deployade sajten är rätt stad och färsk
+        if: success()
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          ALERT_WEBHOOK: ${{ secrets.ALERT_WEBHOOK }}
+          DEPLOY_CHECK_SECRET: ${{ secrets.DEPLOY_CHECK_SECRET }}
+        run: |
+          sleep 10
+          python -m scripts.check_deployed_content --config configs/greater_manchester.json
+      # A6 step 2c (owner 13 Dec): IndexNow is pinged here, last; never fails the job. Pre-launch: no sitemap, so nothing is pinged.
+      - name: IndexNow ping (after the deploy; never fails the job)
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+        continue-on-error: true
+        run: bash scripts/indexnow_after_deploy.sh manchester

@@ -53,6 +53,9 @@ const HOST_ALIASES: Record<string, string> = {
   'glasgowloop.uk': 'glasgowloop.co.uk',
   'www.glasgowloop.uk': 'glasgowloop.co.uk',
   'www.thechicagoview.com': 'thechicagoview.com',
+  'www.manchesterview.co.uk': 'manchesterview.co.uk',
+  'manchesterview.uk': 'manchesterview.co.uk',
+  'www.manchesterview.uk': 'manchesterview.co.uk',
 };
 
 interface WorkerEnv extends Env {

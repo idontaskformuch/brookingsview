@@ -6,6 +6,7 @@
  *  merged. Last full check against the database: 2026-11-05 (Brookings 134 rows, Broomfield 40, Moreno Valley 36, Glasgow 58). */
 import type { BodyInfo, MeetingsTownConfig } from '../lib/meetings-view';
 import { GLASGOW_MEETINGS } from './gb/meetings-glasgow';
+import { MANCHESTER_MEETINGS } from './gb/meetings-greater-manchester';
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -147,4 +148,5 @@ export const MEETINGS_TOWNS: Record<string, MeetingsTownConfig> = {
     portal: { href: 'https://chicityclerkelms.chicago.gov/Meetings/', label: "All meetings on the City Clerk's site" },
     extraLinks: [],
   },
+  greater_manchester: MANCHESTER_MEETINGS,
 };

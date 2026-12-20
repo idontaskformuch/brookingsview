@@ -71,7 +71,7 @@ describe('resolveNav', () => {
 
 describe('real town configs', () => {
   it('every town in site-config resolves against the registry, and its sheet reaches every enabled section', () => {
-    expect(ALL_CONFIGS.length).toBe(5); // brookings, moreno, broomfield, glasgow, chicago (C2 skeleton)
+    expect(ALL_CONFIGS.length).toBe(6); // brookings, moreno, broomfield, glasgow, chicago, greater_manchester (M2 skeleton)
     for (const c of ALL_CONFIGS) {
       const r = resolveNav(c.nav, c);
       const inSheet = new Set(r.groups.flatMap((g) => g.items.map((i) => i.href)));

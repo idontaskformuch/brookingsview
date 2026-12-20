@@ -196,8 +196,10 @@ describe('cookieBannerShown (Chicago C2, 2026-12-17)', () => {
     expect(cookieBannerShown({ ...chicago, ga4MeasurementId: undefined })).toBe(false);
     expect(chicago.ga4MeasurementId).toBe('G-TKS4R7JNZX');
     expect(ga4NeedsOptIn(chicago.country)).toBe(false);
-    // every town has GA4 now, so every one shows its banner
-    for (const c of ALL_CONFIGS) expect(cookieBannerShown(c), c.townId).toBe(true);
+    // every town with a GA4 id shows its banner; Manchester (M2 skeleton, 20 Dec 2026) has no id until M6, no ads -> no banner
+    // (Cloudflare Web Analytics sets no cookie)
+    for (const c of ALL_CONFIGS) expect(cookieBannerShown(c), c.townId).toBe(Boolean(c.ga4MeasurementId));
+    expect(ALL_CONFIGS.filter((c) => !c.ga4MeasurementId).map((c) => c.townId)).toEqual(['greater_manchester']);
     expect(cookieBannerShown({ country: 'us', ads: { enabled: true } })).toBe(true);
     expect(cookieBannerShown({ country: 'gb', ads: { enabled: true } })).toBe(false);
   });

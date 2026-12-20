@@ -40,6 +40,7 @@ import morenoValleyConfig from '../../../configs/moreno_valley_ca.json';
 import broomfieldConfig from '../../../configs/broomfield_co.json';
 import glasgowConfig from '../../../configs/glasgow.json';
 import chicagoConfig from '../../../configs/chicago_il.json';
+import manchesterConfig from '../../../configs/greater_manchester.json';
 
 export interface AboutSource { name: string; url: string; }
 
@@ -158,6 +159,8 @@ const CURATED_BY_TOWN: Record<string, { config: any; curated: CuratedSource[] }>
   broomfield_co: { config: broomfieldConfig, curated: BROOMFIELD_CURATED },
   glasgow: { config: glasgowConfig, curated: GLASGOW_CURATED },
   chicago_il: { config: chicagoConfig, curated: CHICAGO_CURATED },
+  // M2 skeleton: no source runs, nothing curated yet (M7 adds rows with each source).
+  greater_manchester: { config: manchesterConfig, curated: [] },
 };
 
 // 'live' = runs; 'off' = disabled, stub or manual curation (a pre-written row may wait for it);
@@ -321,6 +324,7 @@ const BLURB_BODIES: Record<string, BlurbBody[]> = {
     { refs: ['city_meetings'], label: 'the Office of the City Clerk' },
     { refs: ['transit_alerts'], label: 'the Chicago Transit Authority' },
   ],
+  greater_manchester: [],
 };
 
 function joinList(items: string[]): string {

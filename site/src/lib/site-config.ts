@@ -23,7 +23,8 @@ import { validatePlaceConfig, type CountryId, type NationId } from './country-pr
 import type { RestrictionSource } from './restrictions';
 import type { TownPageId } from './town-pages';
 import type { ImageCategory } from './images';
-import { GLASGOW_CITY_BINS, type BinFinder } from '../config/council-bins';
+import { GLASGOW_CITY_BINS, GM_BINS, type BinFinder } from '../config/council-bins';
+import { gmAreaRecords } from '../config/gb/areas-greater-manchester';
 import { chicagoAreaRecords, chicagoAreaPolygons, chicagoAliases, type AreaAlias } from './chicago-areas';
 import type { AreaFeatureCollection } from './client/area-lookup-us';
 
@@ -1136,6 +1137,51 @@ const CITIES: Record<string, SiteConfig> = {
     // Form-only (owner 17 Dec): no mailto address -- the apex keeps its null MX and gets no Email Routing.
     removalEmail: null,
     content: { contactCoverage: "Chicago's 77 community areas, with the city's own sources being added one by one" },
+  },
+  // Manchester View (M2 skeleton, 2026-12-20; plan .claude/specs/tm-rollout-and-multi-council-plan.md "M-PHASE REFRESH AFTER THE
+  // CHICAGO LAUNCH"). Everything is off: no source scrapes (configs/greater_manchester.json), the whole site is noindex (noindexSite
+  // in town-registry.mjs), the launch allowlist is empty, and it is not listed in the other towns' network disclosure. M7 turns
+  // sources on one by one, M10 launches. The ten councils are the areas; their meetings are LINK-ONLY (never fetched).
+  greater_manchester: {
+    ...TOWN_REGISTRY.greater_manchester,
+    listedInNetwork: false,
+    // In town = one of the ten GM councils by postcode (A4 resolver); GMCA is not an area.
+    inTown: { postalTowns: [], authorities: gmAreaRecords(GM_BINS).map((a) => a.gss!) },
+    // M1/D6 amended (owner 16 Dec): a hub is indexable when it passes the A5 thin-page rule; the meetings link is only a link.
+    // Until M10 the site flag + the empty launch allowlist keep every hub noindex.
+    areas: { label: 'Councils', lookup: 'uk-postcode', indexable: true, list: gmAreaRecords(GM_BINS) },
+    nav: {
+      tabs: ['today', 'events', 'thisweek'],
+      groups: {
+        Now: ['today', 'thisweek', 'events'],
+        City: ['areas', 'cityhall', 'holidays'],
+      },
+    },
+    navLabels: { cityhall: 'Council' },
+    // No source behind these yet (M7); /traffic/ stays off until TfGM's terms are read (owner 20 Dec); the content track is never built.
+    disabledSections: ['facilities', 'traffic', 'weather', 'advertising', 'reviews', 'recipes', 'editorials', 'columns'],
+    contentTrackRetired: true,
+    help: { enabled: false, foodTerm: 'Food banks', postcodeSearch: true },
+    renderWindow: NO_RENDER_WINDOW,
+    ads: { enabled: false },
+    region: 'England',
+    // St Peter's Square (recon 13 Dec); Ticketmaster (M7a) uses it with 18 mi, source "db" from day one.
+    townCenter: { lat: 53.478, lon: -2.2445 },
+    statusModules: [],
+    // No GA4 id until the owner creates the property (M6); gb = opt-in (lib/ga4.ts). Cloudflare Web Analytics: automatic setup,
+    // lite OFF as Glasgow (UK), the site is added in the dashboard at M6; true here so privacy/cookies name it (Chicago gap, L10).
+    cfWebAnalytics: true,
+    brandLead: 'Manchester',
+    brandTail: 'View',
+    // No /s/ stories: the news sitemap is always empty, so robots.txt does not advertise it (L12, as Chicago).
+    advertiseNewsSitemap: false,
+    meetingsHaveTime: true,
+    meetingDecisionsTracked: false,
+    description: "Council links, events and local happenings across Greater Manchester's ten boroughs.",
+    // Form-only contact (owner 20 Dec): "Manchester View contact form <contact@broomfieldview.com>", Reply-To = the visitor
+    // (server/_shared.ts TOWN_CONTACT_SENDER); the form shows once the manchester Worker has its secrets (M6).
+    removalEmail: null,
+    content: { contactCoverage: "Greater Manchester's ten council areas, with sources being added one by one" },
   },
 };
 

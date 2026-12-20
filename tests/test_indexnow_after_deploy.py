@@ -103,8 +103,9 @@ def _deploying_workflows() -> list[Path]:
 
 
 def test_eighteen_deploying_workflows():
-    # 18 since Chicago C2 (chicago-deploy.yml, 2026-12-17). A new one must get the ping step too (and this number).
-    assert len(_deploying_workflows()) == 18
+    # 18 since Chicago C2 (chicago-deploy.yml, 2026-12-17), 19 since Manchester M2 (manchester-deploy.yml, 2026-12-20).
+    # A new one must get the ping step too (and this number).
+    assert len(_deploying_workflows()) == 19
 
 
 @pytest.mark.parametrize("wf", _deploying_workflows(), ids=lambda p: p.name)

@@ -34,6 +34,8 @@ _STATE_BBOX = {
     "IL": {"lat": (36.9, 42.55), "lon": (-91.55, -87.0)},
     # Non-US towns have a nation instead of a state (config/country_profile.py).
     "scotland": {"lat": (54.6, 60.9), "lon": (-8.7, -0.7)},
+    # Manchester M2 (20 Dec 2026): mainland England + Scilly (Lizard 49.96 N, Berwick 55.81 N, Scilly 6.4 W, Lowestoft 1.76 E).
+    "england": {"lat": (49.8, 55.9), "lon": (-6.5, 1.8)},
 }
 
 

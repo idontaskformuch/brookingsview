@@ -46,6 +46,7 @@ SITE_URLS = {
     "broomfield_co": "https://broomfieldview.com",
     "glasgow": "https://glasgowloop.co.uk",
     "chicago_il": "https://thechicagoview.com",
+    "greater_manchester": "https://manchesterview.co.uk",
 }
 
 

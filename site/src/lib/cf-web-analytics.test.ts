@@ -26,10 +26,10 @@ describe('Cloudflare Web Analytics: no hand-added beacon (Cloudflare injects it)
     expect(layout).not.toMatch(/cloudflareinsights|data-cf-beacon/);
   });
 
-  it('no Web Analytics token in site-config; the five towns with a Web Analytics site carry the flag the privacy texts read (chicago_il: owner 19 Dec 2026)', () => {
+  it('no Web Analytics token in site-config; the six towns with a Web Analytics site carry the flag the privacy texts read (chicago_il: owner 19 Dec 2026; greater_manchester: M2 20 Dec, L10)', () => {
     expect(configSrc).not.toMatch(/cfWebAnalyticsToken/);
     expect(ALL_CONFIGS.filter((c) => c.cfWebAnalytics).map((c) => c.townId).sort())
-      .toEqual(['brookings_sd', 'broomfield_co', 'chicago_il', 'glasgow', 'moreno_valley_ca']);
+      .toEqual(['brookings_sd', 'broomfield_co', 'chicago_il', 'glasgow', 'greater_manchester', 'moreno_valley_ca']);
   });
 
   it('QA runs still abort cloudflareinsights (the injected beacon loads from there too), so QA traffic is never counted (CLAUDE.md 12)', () => {

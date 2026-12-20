@@ -132,6 +132,13 @@
     "chicago": {
       "name": "thechicagoview",
       "routes": [{ "pattern": "thechicagoview.com", "custom_domain": true }]
+    },
+    // Manchester View (M2 skeleton, 2026-12-20). Apex = Workers Custom Domain, created by the first deploy (M6: the zone
+    // manchesterview.co.uk is parked in infra/cloudflare/zones.json and moves to primary at M6, owner). www + manchesterview.uk:
+    // redirect rules as Glasgow's .uk aliases (M6). Secrets per env: wrangler secret put <NAME> --env manchester
+    "manchester": {
+      "name": "manchesterview",
+      "routes": [{ "pattern": "manchesterview.co.uk", "custom_domain": true }]
     }
   }
 }

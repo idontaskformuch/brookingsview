@@ -25,6 +25,7 @@ import { resolvePageMeta } from '../lib/page-meta';
 import { resolveHubNavItems } from '../lib/clusters';
 // A7b decision 2: the council lookup sits here, where a resident looks for "is this my council / when are my bins".
 import CouncilLookup from '../components/areas/CouncilLookup.astro';
+import { hubMeetingsLink } from '../lib/areas';
 
 // A town is on the structured meetings layout only when config/meetings.ts lists it; every other town keeps the story list below.
 const data = await loadUpcomingMeetings();
@@ -40,6 +41,9 @@ const recentRows = meetingsTown
       meetingDayKey(s.occurs_at, siteConfig.timezone, siteConfig.meetingsHaveTime)))
   : [];
 const projects = await getProjects();
+// M2 (Manchester): each council's own meetings page as a plain link (areas[].meetingsUrl, link-only, never fetched). Empty for a town
+// whose areas carry no meetingsUrl (Glasgow, Chicago), so their page is unchanged.
+const councilMeetingLinks = (siteConfig.areas?.list ?? []).map(hubMeetingsLink).filter((l): l is NonNullable<typeof l> => l !== null);
 // Owner 2026-12-18: while the council source is paused (Brookings: Legistar answered 403) the list stops updating, so the page says
 // when it was last updated and links the City's own calendar (link only, never fetched). Null while the source runs.
 const townRawConfig = TOWN_CONFIGS[siteConfig.townId];
@@ -174,6 +178,16 @@ const eventJsonLd = meetingsTown
     </>
   )}
 
+  {councilMeetingLinks.length > 0 && (
+    <section class="council-links">
+      <SectionRule label="Each council's meetings" />
+      <p class="council-links-note">Each council publishes its own meeting dates, agendas and minutes. These links open the council's website.</p>
+      <ul>
+        {councilMeetingLinks.map((l) => <li><a href={l.href} rel="noopener">{l.text}</a></li>)}
+      </ul>
+    </section>
+  )}
+
   <ClusterNav clusterLabel="City hall" items={clusterNavItems} />
 
   <RelatedContent pageType="city_hall" exclude={clusterNavItems.map((i) => i.href)} />
@@ -189,6 +203,9 @@ const eventJsonLd = meetingsTown
 <style>
 .lede { max-width: 42rem; }
 .your-council { max-width: 44rem; margin: 2rem 0; }
+.council-links { max-width: 44rem; margin: 2rem 0; }
+.council-links-note { color: var(--ink-soft); margin: 0.5rem 0 0.75rem; }
+.council-links ul { margin: 0; padding-left: 1.25rem; display: grid; gap: 0.375rem; }
 .lede p { color: var(--ink-soft); margin: 0.75rem 0 0; }
 .stack { display: grid; gap: 0.75rem; max-width: 44rem; }
 .all-past { margin: 0.875rem 0 0; font-weight: 600; }

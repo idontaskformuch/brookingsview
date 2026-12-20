@@ -53,6 +53,18 @@ const towns = {
     country: 'us',
     noindexSite: false, // LAUNCHED 19 Dec 2026 (owner's yes, C4): the launch allowlist (config/launch-allowlist.mjs) holds back all but batch 1
   },
+  // Manchester View M2 skeleton (2026-12-20, plan .claude/specs/tm-rollout-and-multi-council-plan.md "M-PHASE REFRESH"): the ten
+  // Greater Manchester councils as areas, every source off, site-wide noindex until M10 (launch).
+  greater_manchester: {
+    townId: 'greater_manchester',
+    cityName: 'Manchester',
+    siteName: 'Manchester View',
+    domain: 'manchesterview.co.uk',
+    timezone: 'Europe/London',
+    country: 'gb',
+    nation: 'england',
+    noindexSite: true,
+  },
 };
 
 /** siteUrl is always https:// + domain. */

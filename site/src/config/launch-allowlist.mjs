@@ -20,6 +20,8 @@ const CHICAGO_BATCH_1 = [
 /** townId -> the pathnames that may be indexable. A town without an entry has no allowlist (every page follows its own rules). */
 export const LAUNCH_ALLOWLIST = {
   chicago_il: CHICAGO_BATCH_1,
+  // Manchester M2 skeleton (20 Dec 2026): empty until M10 = nothing may be indexable, on top of the site-wide noindex (L1).
+  greater_manchester: [],
 };
 
 /** '/area/loop' -> '/area/loop/'; a file path ('/llms.txt') is left alone. */

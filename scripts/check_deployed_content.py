@@ -75,6 +75,7 @@ SITE_URLS = {
     "broomfield_co": "https://broomfieldview.com",
     "glasgow": "https://glasgowloop.co.uk",
     "chicago_il": "https://thechicagoview.com",
+    "greater_manchester": "https://manchesterview.co.uk",
 }
 
 
@@ -150,6 +151,10 @@ SIGNATURE_SECTIONS = {
     },
     # Chicago C2 skeleton: /city-hall/ is built in every town; the marker check proves the right town is served.
     "chicago_il": {
+        "path": "/city-hall/",
+    },
+    # Manchester M2 skeleton: same as Chicago C2.
+    "greater_manchester": {
         "path": "/city-hall/",
     },
 }

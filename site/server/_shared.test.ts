@@ -331,6 +331,7 @@ describe('contact-form sender per site (owner 19 Dec 2026)', () => {
     expect(contactFrom('glasgow')).toBe('Glasgow Loop contact form <contact@broomfieldview.com>');
   });
   it('every town has a sender (no town falls through to undefined)', () => {
-    expect(Object.keys(TOWN_CONTACT_SENDER).sort()).toEqual(['brookings_sd', 'broomfield_co', 'chicago_il', 'glasgow', 'moreno_valley_ca']);
+    expect(contactFrom('greater_manchester')).toBe('Manchester View contact form <contact@broomfieldview.com>'); // owner 20 Dec 2026
+    expect(Object.keys(TOWN_CONTACT_SENDER).sort()).toEqual(['brookings_sd', 'broomfield_co', 'chicago_il', 'glasgow', 'greater_manchester', 'moreno_valley_ca']);
   });
 });
