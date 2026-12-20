@@ -57,6 +57,12 @@ describe('gb legal texts match what the site does (owner 2026-11-24)', () => {
     expect(flat(privacyGb)).toContain('We rely on our legitimate interest in understanding how the site is used.');
     expect(flat(privacyUs)).not.toContain('legitimate interest'); // gb pages only
     expect(flat(cookiesGb)).toContain(wording);
+    // US cookies page (owner 20 Dec 2026): the same paragraph under the gb heading, without the legitimate-interest sentence.
+    const cookiesUs = readFileSync(new URL('../pages/cookies.astro', import.meta.url), 'utf8');
+    expect(cookiesUs).toContain('{siteConfig.cfWebAnalytics && (');
+    expect(cookiesUs).toContain('<h2>Analytics that set no cookies</h2>');
+    expect(flat(cookiesUs)).toContain(`<strong>Cloudflare Web Analytics.</strong> ${wording}`);
+    expect(flat(cookiesUs)).not.toContain('legitimate interest');
   });
 });
 

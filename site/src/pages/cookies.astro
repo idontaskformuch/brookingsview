@@ -30,6 +30,13 @@ import { gaCookieNames } from '../lib/ga-cookies';
     on your first page view. If you press Decline, it stops for the rest of your visit. It sets the cookies
     {gaCookieNames(siteConfig.ga4MeasurementId)}.</p>}
 
+    {siteConfig.cfWebAnalytics && (<>
+    <h2>Analytics that set no cookies</h2>
+    <p><strong>Cloudflare Web Analytics.</strong> We use Cloudflare Web Analytics to count page views. It does not set cookies or
+    store anything on your device, and it does not follow you across other websites. It records which page was visited, the
+    referring page, browser and device type, and country. Cloudflare processes this for us as our service provider.</p>
+    </>)}
+
     <p>Your choice is remembered in your browser only (via local storage),
     not sent to us or stored on our servers. <button type="button" id="cookie-reset" class="linklike">Change cookie settings</button></p>
 
@@ -51,4 +58,5 @@ import { gaCookieNames } from '../lib/ga-cookies';
 .linklike { background: none; border: 0; padding: 0; font: inherit; color: var(--navy); text-decoration: underline; cursor: pointer; }
 .prose { max-width: 36rem; }
 .prose p { margin: 0 0 1rem; }
+.prose h2 { margin-top: 2rem; margin-bottom: 0.5rem; }
 </style>
