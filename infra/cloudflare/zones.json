@@ -83,8 +83,11 @@
     },
     {
       "name": "manchesterview.co.uk",
-      "role": "parked",
-      "mail": "none"
+      "role": "primary",
+      "_note": "Manchester M6 (owner 22 Dec): parked -> primary, scanner block like Glasgow, never a country challenge (so no allowed_countries). mail stays none: the contact form sends from broomfieldview.com, so no Resend records here and the apex null MX stays. www redirects to the apex.",
+      "edge_rule": "scanner-block",
+      "mail": "none",
+      "www": "redirect"
     },
     {
       "name": "manchesterview.uk",

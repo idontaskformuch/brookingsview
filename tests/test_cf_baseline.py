@@ -205,6 +205,15 @@ def test_chicago_has_no_resend_records_after_18_dec():
     assert not [c.key for c in run("thechicagoview.com") if "send." in c.key or "resend." in c.key]
 
 
+def test_manchester_scanner_block_no_country_challenge_no_resend_null_mx():
+    """Owner 22 Dec (M6): manchesterview.co.uk like Glasgow (vm-scanner-block, no country challenge), no Resend records, null MX kept."""
+    want = desired_state(BASE, zone("manchesterview.co.uk"), ZONES)
+    assert [r["ref"] for r in want["rules"]["http_request_firewall_custom"]] == ["vm-deploy-skip", "vm-qa-skip", "vm-scanner-block"]
+    assert "ip.geoip.country" not in json.dumps(want["rules"])
+    assert want["dns"] == [{"type": "A", "name": "www.manchesterview.co.uk", "content": "192.0.2.1", "proxied": True}]
+    assert want["mail"]["null_mx"] is True and want["mail"]["spf"] == "v=spf1 -all"
+
+
 def test_chicago_gsc_verification_txt_blocked_until_set():
     """Search Console domain property (owner 18 Dec): apex TXT google-site-verification=..., blocked until zones.json has the value;
     the value works with or without the prefix, a dashboard-quoted live copy is no change, and other zones get no record."""
