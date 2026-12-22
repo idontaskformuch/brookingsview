@@ -214,6 +214,17 @@ def test_manchester_scanner_block_no_country_challenge_no_resend_null_mx():
     assert want["mail"]["null_mx"] is True and want["mail"]["spf"] == "v=spf1 -all"
 
 
+def test_manchesterview_uk_is_a_301_alias_of_the_co_uk():
+    """Owner 22 Dec: .uk and www.uk -> https://manchesterview.co.uk, path and query kept; its null MX stays."""
+    want = desired_state(BASE, zone("manchesterview.uk"), ZONES)
+    (rule,) = want["rules"]["http_request_dynamic_redirect"]
+    assert rule["expression"] == '(http.host in {"manchesterview.uk" "www.manchesterview.uk"})'
+    to = rule["action_parameters"]["from_value"]
+    assert to["status_code"] == 301 and to["preserve_query_string"] is True
+    assert to["target_url"]["expression"] == 'concat("https://manchesterview.co.uk", http.request.uri.path)'
+    assert want["rules"]["http_request_firewall_custom"] == [] and want["mail"]["null_mx"] is True
+
+
 def test_chicago_gsc_verification_txt_blocked_until_set():
     """Search Console domain property (owner 18 Dec): apex TXT google-site-verification=..., blocked until zones.json has the value;
     the value works with or without the prefix, a dashboard-quoted live copy is no change, and other zones get no record."""
