@@ -27,13 +27,14 @@ class FakeSession:
     """PoliteFetcher's session. Answers in order; the mirror's robots.txt is 404 (no rules) and uses no answer. Records
     (endpoint, query, headers) per Overpass request."""
     def __init__(self, *responses):
-        self.responses, self.calls = list(responses), []
+        self.responses, self.calls, self.timeouts = list(responses), [], []
 
     def get(self, url, headers, timeout, allow_redirects, stream):
         if url == MIRROR_ROBOTS:
             status, content = 404, b""
         else:
             parts = urlparse(url)
+            self.timeouts.append(timeout)
             self.calls.append((f"{parts.scheme}://{parts.netloc}{parts.path}", parse_qs(parts.query).get("data", [""])[0], headers))
             res = self.responses.pop(0)
             if isinstance(res, Exception):
@@ -175,3 +176,26 @@ def test_a_403_is_link_only_and_the_host_is_not_asked_again():
     with pytest.raises(RuntimeError, match="refused"):
         r.fetch(TOWN, fetcher(s2), sleep=lambda _: None)
     assert [urlparse(c[0]).netloc for c in s2.calls] == ["overpass-api.de", "overpass.kumi.systems"]
+
+
+# Born from osm-open-late 50785877501 + 50795907422 (21 Dec 2026): nine failed attempts, and the log held only each town's last error.
+def test_every_attempt_is_printed_with_host_outcome_and_seconds(capsys):
+    s = FakeSession(FakeResponse(502), ConnectionError("down"), FakeResponse(200, {"elements": []}))
+    r.fetch(TOWN, fetcher(s), sleep=lambda _: None)
+    lines = [x for x in capsys.readouterr().out.splitlines() if "[try" in x]
+    assert [re.sub(r"\d+\.\d s$", "N s", x.strip()) for x in lines] == [
+        "[try 1/3] glasgow overpass-api.de: 502, 2 bytes, N s",
+        "[try 2/3] glasgow overpass.kumi.systems: no answer: ConnectionError, N s",
+        "[try 3/3] glasgow overpass-api.de: 200, 16 bytes, N s"]
+
+
+def test_a_refused_mirror_is_printed_with_its_reason(capsys):
+    s = FakeSession(FakeResponse(403), FakeResponse(200, {"elements": []}))
+    r.fetch(TOWN, fetcher(s), sleep=lambda _: None)
+    assert "[try 1/3] glasgow overpass-api.de: refused: overpass-api.de answered 403" in capsys.readouterr().out
+
+
+def test_overpass_gets_60_seconds():
+    s = FakeSession(FakeResponse(502), FakeResponse(502), FakeResponse(200, {"elements": []}))
+    r.fetch(TOWN, fetcher(s), sleep=lambda _: None)
+    assert s.timeouts == [60, 60, 60]

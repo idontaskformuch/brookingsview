@@ -117,6 +117,7 @@ class Fetched:
     from_cache: bool = False
     cut: bool = False  # the body stopped at the size cap of its request
     llm_excluded: bool = False  # robots.txt names an AI crawler: never send this body (or anything parsed from it) to a model
+    error: str | None = None  # status None: the exception's name (ReadTimeout, ConnectionError, ...)
 
     @property
     def text(self) -> str:
@@ -231,14 +232,16 @@ class PoliteFetcher:
 
     # --- the one public call ------------------------------------------------------------------------------------------------
     def get(self, url: str, params: dict | None = None, *, max_bytes: int | None = None,
-            secret_params: dict | None = None) -> Fetched | Refused:
+            secret_params: dict | None = None, timeout_s: float = TIMEOUT_S) -> Fetched | Refused:
         """max_bytes: a higher size cap for this one call (owner's one-off yes 2026-11-14 for a JS bundle cut at MAX_BYTES). A saved
         copy from today that was cut at the cap it was fetched with is not a full copy for a call with a higher cap.
         secret_params: query parameters sent with the request but never written anywhere (an API key, e.g. CDOT's apiKey): the
         log, the cache, Fetched.url/final_url and every Refused carry the URL without them (2026-11-19, traffic to PoliteFetcher)."""
+        # timeout_s: a slower API's own limit for this call (Overpass 60 s, owner 2026-12-22); robots.txt keeps TIMEOUT_S.
         url = _with_params(url, params)
         send_url = _with_params(url, secret_params) if secret_params else None
-        return self._polite(url, url, send_url, None, max(max_bytes or MAX_BYTES, MAX_BYTES), tuple(secret_params or ()))
+        return self._polite(url, url, send_url, None, max(max_bytes or MAX_BYTES, MAX_BYTES), tuple(secret_params or ()),
+                            timeout_s)
 
     def post(self, url: str, data: dict) -> Fetched | Refused:
         """A form POST to an address in POST_ALLOWLIST, nothing else. Logged and cached under "<url>#POST?<form>", so two
@@ -250,7 +253,8 @@ class PoliteFetcher:
         key = f"{url}#POST?{urlencode(sorted((k, '' if v is None else str(v)) for k, v in data.items()))}"
         return self._polite(url, key, url, data, MAX_BYTES, ())
 
-    def _polite(self, url: str, key: str, send_url: str | None, data: dict | None, cap: int, secret_keys: tuple) -> Fetched | Refused:
+    def _polite(self, url: str, key: str, send_url: str | None, data: dict | None, cap: int, secret_keys: tuple,
+                timeout_s: float = TIMEOUT_S) -> Fetched | Refused:
         """robots.txt, the 403 rule, the day limit and the Crawl-delay for one request. `key` is what the log and the day cache
         record (the URL itself for a GET)."""
         parts = urlparse(url)
@@ -294,7 +298,8 @@ class PoliteFetcher:
                 return Refused(key, f"robots.txt Crawl-delay {self._over_cap[host]:g} s is above the {MAX_CRAWL_DELAY_S:g} s cap and is "
                                     "never shortened: one request per host per run, already made")
             self._used.add(host)
-        got = self._request(key, domain, self.purpose, max_bytes=cap, send_url=send_url, secret_keys=secret_keys, data=data)
+        got = self._request(key, domain, self.purpose, max_bytes=cap, send_url=send_url, secret_keys=secret_keys, data=data,
+                            timeout_s=timeout_s)
         if isinstance(got, Fetched):
             got.llm_excluded = excluded
         return got
@@ -382,7 +387,8 @@ class PoliteFetcher:
 
     # --- the request --------------------------------------------------------------------------------------------------------
     def _request(self, url: str, domain: str, purpose: str, same_domain: bool = True, max_bytes: int = MAX_BYTES,
-                 send_url: str | None = None, secret_keys: tuple = (), data: dict | None = None) -> Fetched | Refused:
+                 send_url: str | None = None, secret_keys: tuple = (), data: dict | None = None,
+                 timeout_s: float = TIMEOUT_S) -> Fetched | Refused:
         gap = max(MIN_GAP_S, self._delay.get(domain, 0.0))
         wait = self._last.get(domain, -1e9) + gap - time.monotonic()
         if wait > 0:
@@ -391,16 +397,16 @@ class PoliteFetcher:
         try:
             if data is not None:  # only ever reached through post(), i.e. an address in POST_ALLOWLIST
                 body_kw = {"json": data} if url.split("#", 1)[0] in POST_JSON else {"data": data}
-                res = self.session.post(send_url, headers={"User-Agent": self.ua}, timeout=TIMEOUT_S, allow_redirects=True,
+                res = self.session.post(send_url, headers={"User-Agent": self.ua}, timeout=timeout_s, allow_redirects=True,
                                         stream=True, **body_kw)
             else:
-                res = self.session.get(send_url or url, headers={"User-Agent": self.ua}, timeout=TIMEOUT_S, allow_redirects=True,
+                res = self.session.get(send_url or url, headers={"User-Agent": self.ua}, timeout=timeout_s, allow_redirects=True,
                                        stream=True)
             raw = getattr(res, "raw", None)
             body = raw.read(max_bytes, decode_content=True) if raw is not None else (res.content or b"")[:max_bytes]
         except Exception as exc:  # noqa: BLE001 -- any network failure is "no answer"
             self._log(url, domain, purpose, None, b"", f"no answer: {type(exc).__name__}")
-            return Fetched(url, url, None)
+            return Fetched(url, url, None, error=type(exc).__name__)
         final = getattr(res, "url", url) or url
         if secret_keys:
             final = _without_params(final, secret_keys)

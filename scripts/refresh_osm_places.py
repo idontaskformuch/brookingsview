@@ -27,6 +27,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 from psycopg.types.json import Jsonb
 
@@ -38,6 +39,7 @@ OVERPASS_ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpa
 MIN_DAYS_BETWEEN_RUNS = 6
 PAUSE_BETWEEN_TOWNS_S = 10
 ATTEMPTS = 3
+TIMEOUT_S = 60  # as before b224e5b3; PoliteFetcher's 25 s is no more than the query's own [timeout:25] (owner 2026-12-22)
 KEEP_TAGS = ("name", "amenity", "opening_hours", "website", "contact:website", "check_date")
 
 
@@ -98,13 +100,19 @@ def fetch(town: dict[str, Any], fetcher: PoliteFetcher | None = None, sleep=time
     Every request through scrapers/polite_fetch.py (owner 2026-12-18, the Legistar pattern): the Overpass query as a GET with
     ?data= (Overpass takes both; PoliteFetcher only POSTs to its allowlist), the fetch log, one UA, the API terms' 5 s gap on
     overpass-api.de, robots.txt on the mirror, the 1.5 MB cap (a cut answer is a failed attempt, never parsed), and a
-    403/challenge = Refused, link only (CLAUDE.md 13): that host is not asked again."""
+    403/challenge = Refused, link only (CLAUDE.md 13): that host is not asked again. Every attempt is printed: host, status or error,
+    seconds (owner 2026-12-22: on 21 Dec only the last error was in the log)."""
     fetcher = fetcher or PoliteFetcher("source", town["town_id"])
     params = {"data": overpass_query(town["lat"], town["lon"], town["radius_km"])}
     last = "no attempt made"
     for attempt in range(ATTEMPTS):
         endpoint = OVERPASS_ENDPOINTS[attempt % len(OVERPASS_ENDPOINTS)]
-        got = fetcher.get(endpoint, params)
+        t0 = time.monotonic()
+        got = fetcher.get(endpoint, params, timeout_s=TIMEOUT_S)
+        seconds = time.monotonic() - t0
+        outcome = f"refused: {got.reason}" if isinstance(got, Refused) else (
+            f"{got.status}, {len(got.body)} bytes" if got.status else f"no answer: {got.error or 'unknown error'}")
+        print(f"  [try {attempt + 1}/{ATTEMPTS}] {town['town_id']} {urlparse(endpoint).netloc}: {outcome}, {seconds:.1f} s", flush=True)
         if isinstance(got, Refused):
             last = f"{endpoint}: refused: {got.reason}"
         elif got.status == 200 and not got.cut:
@@ -113,7 +121,7 @@ def fetch(town: dict[str, Any], fetcher: PoliteFetcher | None = None, sleep=time
             except ValueError:
                 last = f"{endpoint}: answer is not JSON ({len(got.body)} bytes)"
         else:
-            last = f"{endpoint} answered {got.status if got.status else 'nothing (no answer)'}" + (" (cut at the size cap)" if got.cut else "")
+            last = f"{endpoint} answered {got.status if got.status else f'nothing (no answer: {got.error})'}" + (" (cut at the size cap)" if got.cut else "")
         if attempt < ATTEMPTS - 1:
             sleep(30 * (attempt + 1))
     raise RuntimeError(f"{town['town_id']}: Overpass unavailable ({last})")
