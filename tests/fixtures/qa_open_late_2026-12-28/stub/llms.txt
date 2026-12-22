@@ -1,0 +1,47 @@
+# Broomfield View
+
+> Broomfield View is an independent local information site for Broomfield, CO. It is not a government agency and not a newsroom; official decisions and notices are the ones published by the local authorities themselves.
+> Broomfield View gathers public information from the City and County of Broomfield, the National Weather Service, and the Colorado Department of Transportation. Pages are assembled automatically from those sources and checked by automated rules; no person reviews an individual item before it is published. This site is built and maintained with the help of AI models. Event and meeting details are extracted from official sources by a model. Descriptions of places and city projects, and the explanatory text on our pages, were written with an AI model from the sources they cite. If something is wrong, tell us and we will fix it. Every news item and listing links back to its source. Collected twice a day; weather hourly.
+
+Titles, dates, places and links on listings are taken from the named source above; each listing links back to it.
+
+## City hall
+
+- [City hall](https://broomfieldview.com/city-hall/): City council, county commission and committee meetings in Broomfield, in plain language.
+- [Meeting archive](https://broomfieldview.com/city-hall/archive/): Every council and commission meeting we've covered, sorted by month.
+
+## What's happening
+
+- [Events](https://broomfieldview.com/events/): What's on in Broomfield -- library programs, city events and community happenings.
+- [Concerts & shows](https://broomfieldview.com/whats-on/): Touring concerts, theater and festivals within driving distance, ranked by how big they actually are.
+
+## Getting around
+
+- [Traffic](https://broomfieldview.com/traffic/): Current road incidents and lane closures affecting Broomfield.
+
+## Public facilities
+
+- [Facilities index](https://broomfieldview.com/facilities/): Addresses, phone numbers and hours for libraries, parks, city hall and other public facilities in Broomfield.
+- [Broomfield Community Center](https://broomfieldview.com/facilities/broomfield-community-center/): Community centers, 280 Spader Way, Broomfield, CO 80020.
+- [Paul Derda Recreation Center](https://broomfieldview.com/facilities/paul-derda-recreation-center/): Community centers, 13201 Lowell Blvd, Broomfield, CO 80020.
+- [North Metro Fire Rescue District Headquarters](https://broomfieldview.com/facilities/north-metro-fire-headquarters/): Fire stations, 101 Spader Way, Broomfield, CO 80020.
+- [North Metro Fire Rescue Station 61](https://broomfieldview.com/facilities/north-metro-fire-station-61/): Fire stations, 1275 Midway Blvd, Broomfield, CO.
+- [North Metro Fire Rescue Station 64](https://broomfieldview.com/facilities/north-metro-fire-station-64/): Fire stations, 13515 Lowell Blvd, Broomfield, CO.
+- [North Metro Fire Rescue Station 65](https://broomfieldview.com/facilities/north-metro-fire-station-65/): Fire stations, 9900 W 120th Ave, Broomfield, CO.
+- [North Metro Fire Rescue Station 66](https://broomfieldview.com/facilities/north-metro-fire-station-66/): Fire stations, 1750 W 160th Ave, Broomfield, CO.
+- [North Metro Fire Rescue Station 67](https://broomfieldview.com/facilities/north-metro-fire-station-67/): Fire stations, 13975 S 96th St, Broomfield, CO.
+- [North Metro Fire Rescue Station 68 (temporary)](https://broomfieldview.com/facilities/north-metro-fire-station-68/): Fire stations, 12400 W 112th Ave, Broomfield, CO.
+- [Mamie Doud Eisenhower Public Library](https://broomfieldview.com/facilities/library/): Libraries, 3 Community Park Road, Broomfield, CO 80020.
+- [Broomfield County Commons](https://broomfieldview.com/facilities/county-commons-park/): Parks, 13200 Sheridan Blvd, Broomfield, CO 80021.
+- [Broomfield Recycling Center](https://broomfieldview.com/facilities/broomfield-recycling-center/): Recycling, 225 Commerce St, Broomfield, CO 80020.
+- [Weather](https://broomfieldview.com/weather/): Hourly forecast and any active weather alerts for the area.
+
+## How do I…
+
+- [How do I…](https://broomfieldview.com/how-do-i/): Answers to everyday questions in Broomfield, each from the official source page, with the date it was checked.
+
+## Optional
+
+- [How we gather this](https://broomfieldview.com/how-we-gather-this/): Sources and method.
+- [Editorial policy](https://broomfieldview.com/editorial-policy/)
+- [Corrections](https://broomfieldview.com/corrections/)

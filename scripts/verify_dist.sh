@@ -33,6 +33,8 @@ check sportmonks-town node "$here/verify_sportmonks_town.mjs" "$dist" "$town"
 check sports-hub node "$here/verify_sports_hub.mjs" "$dist"
 check council-lookup node "$here/verify_council_lookup.mjs" "$dist"
 if [ "$town" != "glasgow" ]; then check local-images node "$here/verify_local_images.mjs" "$dist" "$town"; fi
+# QA build.open-late-page (owner 22 Dec 2026): a real page or none at all, never a stub (Broomfield, from 24 Dec).
+check open-late-page node "$here/verify_open_late_page.mjs" "$dist" "$town"
 check stub-redirects node "$here/verify_stub_redirects.mjs" "$dist" "$town"
 # QA build.sitemap-not-redirected (owner 20 Dec 2026): Chicago /facilities/ was in the sitemap and 302 -> / in the Worker.
 check sitemap-not-redirected node "$here/verify_sitemap_not_redirected.mjs" "$dist" "$town"

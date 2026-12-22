@@ -312,10 +312,8 @@ const STATIC_GATE_REDIRECTS: Record<string, Record<string, StaticGateRedirect>> 
     '/winter-guide/': { to: '/', status: 302 },
     '/how-city-council-works/': { to: '/', status: 302 },
     '/sdsu-campus-open-to-public/': { to: '/', status: 302 },
-    // open-late.astro redirects on an empty OSM snapshot, not a flag: Moreno
-    // has no OSM snapshot today. Remove this line when it gets one, or the
-    // Worker hides the real page.
-    '/open-late/': { to: '/', status: 302 },
+    // '/open-late/' has no row for any town (owner 22 Dec 2026): the page is built or it is a 404 (pages/[openlate].astro); a row here
+    // would hide a real page (Moreno Valley has a snapshot but no late places yet). QA build.open-late-page.
     '/university/weeks/': { to: '/', status: 302 },
     // Fas 5 source 2 (2026-11-20): /projects/ only where siteConfig.capitalProjects is set (Broomfield); projects/index.astro redirects.
     '/projects/': { to: '/', status: 302 },
@@ -387,7 +385,6 @@ const STATIC_GATE_REDIRECTS: Record<string, Record<string, StaticGateRedirect>> 
     '/jackrabbits/': { to: '/', status: 302 },
     '/month/': { to: '/', status: 302 },
     '/new-in-town/': { to: '/', status: 302 },
-    '/open-late/': { to: '/', status: 302 },
     '/play/': { to: '/', status: 302 },
     '/projects/': { to: '/', status: 302 },
     '/safety/': { to: '/', status: 302 },
@@ -419,7 +416,6 @@ const STATIC_GATE_REDIRECTS: Record<string, Record<string, StaticGateRedirect>> 
     '/jackrabbits/': { to: '/', status: 302 },
     '/month/': { to: '/', status: 302 },
     '/new-in-town/': { to: '/', status: 302 },
-    '/open-late/': { to: '/', status: 302 },
     '/play/': { to: '/', status: 302 },
     '/projects/': { to: '/', status: 302 },
     '/safety/': { to: '/', status: 302 },

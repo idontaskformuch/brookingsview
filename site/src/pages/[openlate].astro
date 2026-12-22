@@ -1,7 +1,9 @@
 ---
 /** /open-late/ -- "Open late in {Town}", an evergreen page from the weekly OpenStreetMap snapshot (owner 2026-11-07). Question it answers: where can I
  *  still get a drink or a meal after 11 pm, and on which nights? Only places whose hours are exactly read and fresh (hoursFresh) are listed. Under 5 places the page is noindex and left out of the sitemap; with
- *  none it redirects home. No happy-hour page: OSM carries no such data. */
+ *  none (no snapshot, or one older than 14 days) it is not built: a 404, and nothing links to it (owner 22 Dec 2026).
+ *  A root dynamic route, as [newyear].astro: a static page cannot be left unbuilt, and its redirect stub blocked every deploy
+ *  (QA build.open-late-page). No happy-hour page: OSM carries no such data. */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import AboutThisPage from '../components/ui/AboutThisPage.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
@@ -13,12 +15,17 @@ import { neighborhoodsFor } from '../lib/neighborhoods';
 import { writeOpenLateVerdict } from '../lib/open-late-verdict';
 import { buildNow } from '../lib/build-clock.mjs';
 
+export async function getStaticPaths() {
+  const built = openLatePlaces(placesFromSnapshot(await getOsmSnapshot(), buildNow()) ?? []);
+  console.log(`[open-late] ${siteConfig.townId}: ${built.length} place(s) -> /open-late/ ${built.length ? 'built' : 'not built'}`);
+  return built.length > 0 ? [{ params: { openlate: 'open-late' } }] : [];
+}
+
 // BUILD_NOW (lib/build-clock.mjs) pins this for a local build on a chosen day; it replaced FRONT_PAGE_NOW (owner 2026-12-12).
 const now = buildNow();
 const snapshot = await getOsmSnapshot();
 const all = placesFromSnapshot(snapshot, now) ?? [];
 const places = openLatePlaces(all);
-if (places.length === 0) return Astro.redirect('/', 302);
 
 const indexable = openLatePageIndexable(all);
 writeOpenLateVerdict(siteConfig.townId, indexable);
