@@ -29,6 +29,10 @@
     "monthly_budget_usd": 12,
     "_budget_note": "Set explicitly; nothing runs while every source is off."
   },
+  "site_thresholds": {
+    "_note": "Owner 22 Dec 2026 (plan M3 thresholds): gigs 'around' = the Ticketmaster radius, 18 mi (Wigan's centre is ~17 mi out; the global 15 cuts it). Every other threshold stays global.",
+    "gigs": { "aroundMiles": 18 }
+  },
   "output": {
     "prefer_digests_over_single_item_pages": true
   },

@@ -47,6 +47,12 @@ describe('site thresholds: three tiers (global -> country profile -> configs/<to
     expect(housing).toEqual(HOUSING_BEFORE[town] ?? null);
   });
 
+  it('greater_manchester: gigs.aroundMiles 18 (owner 22 Dec, Wigan ~17 mi out), everything else as the other towns', () => {
+    const { housing, ...rest } = thresholdsForTown('greater_manchester');
+    expect(rest).toEqual({ ...BEFORE_A5C, gigs: { ...BEFORE_A5C.gigs, aroundMiles: 18 } });
+    expect(housing).toBeNull();
+  });
+
   it('the build gets the town in SITE_CITY (vitest: brookings_sd) through __SITE_THRESHOLDS__', () => {
     expect(siteThresholds()).toEqual(thresholdsForTown(process.env.SITE_CITY ?? 'brookings_sd'));
   });
