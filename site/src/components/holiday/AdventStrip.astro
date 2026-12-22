@@ -1,7 +1,7 @@
 ---
-/** Advent strip (owner 2026-11-26): one tile per day from 20 Dec to 2 Jan. A dot per day with events (up to three), an icon when a
+/** Advent strip (owner 2026-11-26): one tile per day from 20 Dec (or today, once later: owner 22 Dec 2026) to 2 Jan. A dot per day with events (up to three), an icon when a
  *  place is closed or there are no trains; a tile with a day block on the page links to it. Scrolls sideways on a phone. Data:
- *  lib/holiday-festive.ts adventStrip (null -> the page leaves the strip out: fewer than 3 days with events). A compact, sticky day
+ *  lib/holiday-festive.ts adventStrip (null -> the page leaves the strip out: fewer than 3 days with events, or the last day has passed). A compact, sticky day
  *  bar above the day blocks (owner's pick, variant B, 26 nov (6)). */
 import Icon from '../ui/Icon.astro';
 import type { StripDay } from '../../lib/holiday-festive';
@@ -15,8 +15,9 @@ const label = (d: StripDay) => [
   d.closed ? 'closures' : null,
   d.noTransit ? 'no trains' : null,
 ].filter(Boolean).join(', ');
+const longDay = (iso: string) => `${Number(iso.slice(8, 10))} ${iso.slice(5, 7) === '12' ? 'December' : 'January'}`;
 ---
-<nav class="adv" aria-label="Days from 20 December to 2 January">
+<nav class="adv" aria-label={`Days from ${longDay(days[0].iso)} to ${longDay(days[days.length - 1].iso)}`}>
   <ol class="adv__list">
     {days.map((d) => {
       const Tag = d.href ? 'a' : 'span';

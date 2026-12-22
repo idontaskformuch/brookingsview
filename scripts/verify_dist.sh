@@ -19,7 +19,9 @@ warn() {  # name, command...: like check, but a failure is reported and does not
   if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then echo "- verify warning town=$town: $name" >> "$GITHUB_STEP_SUMMARY"; fi
 }
 check empty-messages node "$here/verify_no_empty_messages.mjs" "$dist"
-if [ "$town" = "glasgow" ]; then check holiday-season node "$here/verify_holiday_season.mjs" "$dist"; fi
+# Every town (owner 22 Dec 2026; Glasgow only before), on the town's own date.
+town_tz="$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).timezone' "$here/../configs/$town.json")"
+check holiday-season node "$here/verify_holiday_season.mjs" "$dist" --tz "$town_tz"
 check content-first node "$here/verify_content_first.mjs" "$dist"
 check page-css node "$here/verify_page_css.mjs" "$dist"
 check internal-notes node "$here/verify_no_internal_notes.mjs" "$dist"

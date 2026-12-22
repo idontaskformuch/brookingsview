@@ -12,7 +12,8 @@
  *    several performances are one series card);
  *  - a heading whose "Checked" ends on another date than the newest read row (feed rows left out, data-hp-rows-checked) fails
  *    (owner 2026-11-15: a Ticketmaster row read at the build moved it to the build day).
- * "Today" is the town's date (Europe/London unless --tz), or --today YYYY-MM-DD.
+ * "Today" is the town's date (Europe/London unless --tz) at BUILD_NOW, the clock the pages were built with (scripts/build_verify.sh; now
+ * when unset), or --today YYYY-MM-DD. Runs for every town (owner 22 Dec 2026; Glasgow only before).
  *
  * Usage: node scripts/verify_holiday_season.mjs <dist-dir> [--today YYYY-MM-DD] [--tz Area/City]
  */
@@ -24,7 +25,9 @@ const dist = args.find((a) => !a.startsWith('--') && args[args.indexOf(a) - 1] !
 if (!dist) { console.error('Usage: node scripts/verify_holiday_season.mjs <dist-dir> [--today YYYY-MM-DD] [--tz Area/City]'); process.exit(2); }
 const opt = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
 const tz = opt('--tz') ?? 'Europe/London';
-const today = opt('--today') ?? new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const now = process.env.BUILD_NOW ? new Date(process.env.BUILD_NOW) : new Date();
+if (Number.isNaN(now.getTime())) { console.error(`BUILD_NOW: not an instant: ${process.env.BUILD_NOW}`); process.exit(2); }
+const today = opt('--today') ?? new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 if (!/^\d{4}-\d{2}-\d{2}$/.test(today)) { console.error(`--today: not a date: ${today}`); process.exit(2); }
 
 function walk(dir, out = []) {

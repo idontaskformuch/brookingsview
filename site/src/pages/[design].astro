@@ -54,7 +54,7 @@ const xmasEvents = xmas ? xmas.events.filter((e): e is ConfirmedEvent => e.statu
 const xmasGrid = xmas ? (xmas.season ? seasonClosureGrid(xmas) : closureGrid(xmas)) : null;
 const xmasMatrix = xmas ? holidayMatrix(xmas, xmasGrid) : null;
 const xmasBlocks = xmas ? dayBlocks(xmas, xmasEvents, xmasGrid, `${xmas.year}-11-01`) : [];
-const xmasStrip = xmas ? adventStrip(xmas, xmasEvents, xmasGrid, new Set(xmasBlocks.map((b) => b.iso))) : null;
+const xmasStrip = xmas ? adventStrip(xmas, xmasEvents, xmasGrid, new Set(xmasBlocks.map((b) => b.iso)), `${xmas.year}-11-01`) : null;
 const xmasDay = xmasBlocks.find((b) => b.featured && b.rows.length > 0) ?? xmasBlocks.find((b) => b.featured) ?? xmasBlocks[0] ?? null;
 ---
 <BaseLayout title="Design gallery" description="Component gallery for the ui library. Not a public page." noindex>

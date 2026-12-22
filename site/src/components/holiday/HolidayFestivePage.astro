@@ -55,7 +55,7 @@ const events = page.events.filter((e): e is ConfirmedEvent => e.status === 'conf
 const grid = page.season ? seasonClosureGrid(page) : closureGrid(page);
 const matrix = holidayMatrix(page, grid);
 const blocks = dayBlocks(page, events, grid, today);
-const strip = adventStrip(page, events, grid, new Set(blocks.map((b) => b.iso)));
+const strip = adventStrip(page, events, grid, new Set(blocks.map((b) => b.iso)), today);
 const runs = seasonRuns(events, today);
 const weeks = weekGroups(page, events, today);
 const insights = holidayInsights(page, false);

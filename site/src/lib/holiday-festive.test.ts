@@ -5,7 +5,7 @@ import { closureGrid, seasonClosureGrid } from './holiday-view';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { adventStrip, clock, dateHeading, dayBlocks, dayName, digestLine, featuredOf, earlyFinish, footnoteCells, holidayMatrix, keyDays, MAX_CELL, MIN_STRIP_EVENT_DAYS, seasonRuns, stripRange, weekGroups } from './holiday-festive';
-import type { ConfirmedEvent, HolidayPageData } from './holiday-page';
+import { localToday, type ConfirmedEvent, type HolidayPageData } from './holiday-page';
 
 // Real data: the towns' own Christmas pages (config/holiday-pages/christmas*.ts), as the build reads them.
 const page = (town: string) => holidayPageFor('christmas', town)!.page;
@@ -30,7 +30,7 @@ describe('the strip and the key days', () => {
     const p = gp;
     const g = grid(p);
     const blocks = dayBlocks(p, glasgowEvents, g, TODAY);
-    const strip = adventStrip(p, glasgowEvents, g, new Set(blocks.map((b) => b.iso)))!;
+    const strip = adventStrip(p, glasgowEvents, g, new Set(blocks.map((b) => b.iso)), TODAY)!;
     expect(strip).toHaveLength(14);
     const xmas = strip.find((d) => d.iso === '2026-12-25')!;
     expect([xmas.closed, xmas.noTransit, xmas.href]).toEqual([true, true, '#dec-25']);
@@ -41,12 +41,36 @@ describe('the strip and the key days', () => {
   it('empty-state rule (owner 2026-11-26 (6)): fewer than 3 days with events -> no strip (Broomfield has none 20 Dec – 2 Jan)', () => {
     const p = page('broomfield_co');
     const g = grid(p);
-    expect(adventStrip(p, confirmed(p), g, new Set())).toBeNull();
+    expect(adventStrip(p, confirmed(p), g, new Set(), TODAY)).toBeNull();
     // Glasgow's config rows alone: events on 2 strip days -> no strip; with the moved Toyland row, 3 days -> a strip.
     expect(evDays(confirmed(gp))).toBe(MIN_STRIP_EVENT_DAYS - 1);
-    expect(adventStrip(gp, confirmed(gp), grid(gp), new Set())).toBeNull();
+    expect(adventStrip(gp, confirmed(gp), grid(gp), new Set(), TODAY)).toBeNull();
     expect(evDays(glasgowEvents)).toBe(MIN_STRIP_EVENT_DAYS);
-    expect(adventStrip(gp, glasgowEvents, grid(gp), new Set())).toHaveLength(14);
+    expect(adventStrip(gp, glasgowEvents, grid(gp), new Set(), TODAY)).toHaveLength(14);
+  });
+
+  // QA build.holiday-season (owner 22 Dec 2026): from 21 Dec the strip still began on 20 Dec, and every Glasgow deploy was blocked.
+  // Every town with a Christmas page, every day from 20 Dec to 3 Jan, at the first and the last minute of the town's own day.
+  // The rows are the town's own; where they reach fewer than 3 strip days (every town here), the Toyland row on 24, 27 and 31 Dec
+  // (one changed field, the date) gives the strip something to show.
+  const XMAS_TOWNS = [['glasgow', 'Europe/London', 0], ['brookings_sd', 'America/Chicago', 6], ['moreno_valley_ca', 'America/Los_Angeles', 8], ['broomfield_co', 'America/Denver', 7]] as const;
+  const seasonDates = Array.from({ length: 15 }, (_, i) => new Date(Date.UTC(2026, 11, 20 + i)).toISOString().slice(0, 10));
+  it.each(XMAS_TOWNS)('%s: 20 Dec to 3 Jan, the strip and the day blocks start today and end 2 Jan; on 3 Jan there is neither', (town, tz, utcOffset) => {
+    const p = page(town);
+    const events = [...confirmed(p), ...['2026-12-24', '2026-12-27', '2026-12-31'].map((date) => ({ ...toyland, date }))];
+    for (const [i, date] of seasonDates.entries()) {
+      const midnight = Date.parse(`${date}T00:00:00Z`) + utcOffset * 3_600_000;
+      for (const now of [midnight, midnight + 86_340_000]) {
+        const today = localToday(now, tz);
+        expect(today, `${town} ${new Date(now).toISOString()}`).toBe(date);
+        const blocks = dayBlocks(p, events, grid(p), today);
+        const strip = adventStrip(p, events, grid(p), new Set(blocks.map((b) => b.iso)), today);
+        expect(blocks.every((b) => b.iso >= date)).toBe(true);
+        if (date === '2027-01-03') { expect(strip).toBeNull(); expect(blocks).toEqual([]); continue; }
+        expect(strip!.map((d) => d.iso)).toEqual(seasonDates.slice(i, 14));
+        expect(strip![0].month).toBe(date < '2027' ? 'Dec' : 'Jan');
+      }
+    }
   });
 });
 

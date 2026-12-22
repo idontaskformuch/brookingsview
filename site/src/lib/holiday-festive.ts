@@ -86,21 +86,25 @@ export interface StripDay {
 }
 
 
-/** The strip's tiles, or null when fewer than MIN_STRIP_EVENT_DAYS days in the range have a one-day event (Broomfield, Nov 2026). */
-export function adventStrip(page: HolidayPageData, events: ConfirmedEvent[], grid: ClosureGridView | null, blockDays: Set<string>): StripDay[] | null {
+/** The strip's tiles from `today` (the town's own date at the build) to 2 Jan, or null: when fewer than MIN_STRIP_EVENT_DAYS days of the
+ *  whole range have a one-day event (Broomfield, Nov 2026), or when every day has passed. A passed day is never a tile (owner 22 Dec 2026:
+ *  from 21 Dec Glasgow's strip still began on 20 Dec, QA holiday-season blocked every deploy). */
+export function adventStrip(page: HolidayPageData, events: ConfirmedEvent[], grid: ClosureGridView | null, blockDays: Set<string>, today: string): StripDay[] | null {
   const { first, last } = stripRange(page.year);
-  const tiles = days(first, last).map((iso, i) => {
+  const eventsOn = (iso: string) => events.filter((e) => e.date === iso && oneDay(e)).length;
+  if (days(first, last).filter((iso) => eventsOn(iso) > 0).length < MIN_STRIP_EVENT_DAYS) return null;
+  const tiles = days(first, last).filter((iso) => iso >= today).map((iso, i) => {
     const c = closedWords(grid, iso);
     return {
       iso, weekday: WD[dow(iso)], day: Number(iso.slice(8, 10)),
       month: i === 0 || iso.endsWith('-01') ? MON[Number(iso.slice(5, 7)) - 1] : null,
-      events: events.filter((e) => e.date === iso && oneDay(e)).length,
+      events: eventsOn(iso),
       closed: c.closed, noTransit: c.noTransit,
       href: blockDays.has(iso) ? `#${anchorOf(iso)}` : null,
       name: dayName(page, iso),
     };
   });
-  return tiles.filter((t) => t.events > 0).length < MIN_STRIP_EVENT_DAYS ? null : tiles;
+  return tiles.length > 0 ? tiles : null;
 }
 
 export type MatrixKind = 'closed' | 'hours' | 'normal' | 'unconfirmed';

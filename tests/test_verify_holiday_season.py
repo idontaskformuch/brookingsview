@@ -11,16 +11,19 @@ with one change: the Òran Mór panto's real 2pm performance on 28 Dec as a card
 duplist/ = series/ with one change: the panto's season row listed twice.
 checked/ = the page as built 2026-11-15 after Ticketmaster rows became feed rows ("Checked 2 November – 14 November 2026"). checkedtm/ =
 checked/ with one change: the heading's end date 15 November 2026, what the build before the fix showed (owner 2026-11-15)."""
+import os
 import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FIX = ROOT / "tests" / "fixtures" / "qa_holiday_season_2026-11-14"
+# strip/ = Glasgow /christmas/ as built 22 Dec 2026 19:13Z before the adventStrip fix: its day strip still began on 20 Dec.
+STRIP = ROOT / "tests" / "fixtures" / "qa_holiday_season_2026-12-22" / "strip"
 
 
-def run(dist: Path, *extra: str) -> subprocess.CompletedProcess:
+def run(dist: Path, *extra: str, **env: str) -> subprocess.CompletedProcess:
     return subprocess.run(["node", str(ROOT / "scripts" / "verify_holiday_season.mjs"), str(dist), *extra],
-                          capture_output=True, text=True, encoding="utf-8")
+                          capture_output=True, text=True, encoding="utf-8", env={**os.environ, **env})
 
 
 def test_the_fixed_page_passes_on_its_build_day():
@@ -101,3 +104,23 @@ def test_a_day_with_neither_cards_nor_closures_line_fails():
     r = run(FIX / "closedgone", "--today", "2026-11-14")
     assert r.returncode == 1
     assert "/christmas/: the day 2026-12-25 has no card" in r.stderr
+
+
+def test_a_strip_that_still_shows_passed_days_fails():
+    """22 Dec 2026: every Glasgow deploy since 21 Dec was blocked by this."""
+    r = run(STRIP, "--today", "2026-12-22")
+    assert r.returncode == 1
+    assert "/christmas/: shows the passed day 2026-12-20" in r.stderr and "/christmas/: shows the passed day 2026-12-21" in r.stderr
+    assert "FAIL: 2 problem(s)" in r.stderr
+
+
+def test_today_is_build_now_in_the_town_s_timezone():
+    # 06:30Z on 21 Dec: still 20 Dec in Los Angeles, 21 Dec in London.
+    assert run(STRIP, "--tz", "America/Los_Angeles", BUILD_NOW="2026-12-21T06:30:00Z").returncode == 0
+    r = run(STRIP, "--tz", "Europe/London", BUILD_NOW="2026-12-21T06:30:00Z")
+    assert r.returncode == 1 and "FAIL: 1 problem(s) on 1 season page(s), today 2026-12-21" in r.stderr
+
+
+def test_verify_dist_runs_it_for_every_town():
+    line = next(x for x in (ROOT / "scripts" / "verify_dist.sh").read_text(encoding="utf-8").splitlines() if "verify_holiday_season.mjs" in x)
+    assert line.startswith("check holiday-season ") and '--tz "$town_tz"' in line
