@@ -50,6 +50,26 @@ SITE_URLS = {
 }
 
 
+class PurgeError(RuntimeError):
+    """`status`: the HTTP status Cloudflare answered."""
+    def __init__(self, status: int, body: object):
+        super().__init__(f"HTTP {status} -- {body}")
+        self.status = status
+
+
+def report_failure(town: str, what: str, detail: str) -> int:
+    """A failed purge is visible on the run's own page, not only in the step log (owner 22 Dec 2026: Manchester's first deploy was green
+    with a 401 inside, as Chicago's on 17 Dec): a ::warning:: annotation and a line in the run summary. Returns 1; the calling step's
+    continue-on-error keeps the deploy green."""
+    print(f"[{town}] Cloudflare cache purge FAILED: {detail}", file=sys.stderr)
+    print(f"::warning title=Cache purge failed ({town})::{town}: Cloudflare cache purge failed, {what}. The deploy is live, but cached pages may be old.")
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as f:
+            f.write(f"- :warning: **Cache purge failed** town={town}: {what}\n")
+    return 1
+
+
 def purge_everything(zone_id: str, token: str) -> None:
     """Raises on any failure -- HTTP error, Cloudflare-reported failure, or
     a malformed response -- so the caller's single try/except covers every
@@ -65,7 +85,7 @@ def purge_everything(zone_id: str, token: str) -> None:
     except ValueError:
         body = {"raw": r.text[:500]}
     if not r.ok or not body.get("success"):
-        raise RuntimeError(f"HTTP {r.status_code} -- {body}")
+        raise PurgeError(r.status_code, body)
 
 
 def main() -> int:
@@ -76,14 +96,14 @@ def main() -> int:
     token = os.environ.get("CLOUDFLARE_CACHE_PURGE_TOKEN")
     zone_id = os.environ.get("CLOUDFLARE_ZONE_ID")
     if not token or not zone_id:
-        print(f"[{args.town}] CLOUDFLARE_CACHE_PURGE_TOKEN / CLOUDFLARE_ZONE_ID missing -- cannot purge", file=sys.stderr)
-        return 1
+        missing = " and ".join(n for n, v in (("CLOUDFLARE_CACHE_PURGE_TOKEN", token), ("CLOUDFLARE_ZONE_ID", zone_id)) if not v)
+        return report_failure(args.town, f"{missing} missing", f"{missing} missing -- cannot purge")
 
     try:
         purge_everything(zone_id, token)
     except Exception as exc:  # noqa: BLE001 -- any failure here is reported the same way
-        print(f"[{args.town}] Cloudflare cache purge FAILED: {exc}", file=sys.stderr)
-        return 1
+        what = f"HTTP {exc.status}" if isinstance(exc, PurgeError) else f"no answer ({type(exc).__name__})"
+        return report_failure(args.town, what, str(exc))
 
     print(f"[{args.town}] Cloudflare cache purge: ok ({SITE_URLS[args.town]})")
     return 0
