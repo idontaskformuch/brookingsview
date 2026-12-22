@@ -1,0 +1,23 @@
+---
+/** /weather/'s official links. With a forecast: one line under it, only when no alert is in force (as before). Without one (no snapshot,
+ *  or the newest is about a week old and every period has passed): a list, the page's only content, so the page still answers "where do I
+ *  see the forecast and the warnings?" (owner 22 Dec 2026; as a line straight under the H1 it was an intro text and QA content-first
+ *  would have blocked every deploy). QA build.weather-no-forecast. The page renders it before its
+ *  heat-alert line: without a forecast the list must be the first thing under the H1. */
+interface Props { hasForecast: boolean; hasAlerts: boolean; authority: { name: string; url: string }; official: { note: string; label: string; url: string } }
+const { hasForecast, hasAlerts, authority, official } = Astro.props;
+---
+{!hasForecast && (
+  <ul class="wx-links">
+    <li>Forecast: <a href={authority.url} rel="noopener">{authority.name}</a></li>
+    <li>{official.note}: <a href={official.url} rel="noopener">{official.label}</a></li>
+  </ul>
+)}
+{hasForecast && !hasAlerts && (
+  <p class="wx-note">{official.note}: <a href={official.url} rel="noopener">{official.label}</a>.</p>
+)}
+
+<style>
+  .wx-links { margin: var(--ui-4) 0 0; padding-left: 1.25rem; font-family: var(--font-ui); display: grid; gap: var(--ui-2); }
+  .wx-note { margin: var(--ui-4) 0 0; font-family: var(--font-ui); font-size: var(--ui-meta); color: var(--ink-soft); }
+</style>

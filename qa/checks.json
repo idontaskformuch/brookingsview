@@ -552,6 +552,11 @@
       "born_from": "Builds pinned to 25 Dec-3 Jan (22 Dec 2026): once a town's OpenStreetMap snapshot is older than 14 days, /open-late/ became a redirect stub, build.stub-redirects went red and every deploy would have stopped (Broomfield from 24 Dec 11:01Z, Glasgow 28 Dec, Brookings 31 Dec). Moreno Valley, Chicago and Manchester had a Worker redirect row, which would hide a real page there. Owner 22 Dec: built only with places to list, else a 404 and mentioned nowhere. Fixture: tests/fixtures/qa_open_late_2026-12-28/stub (Broomfield built with the old code, clock 28 Dec), tests/test_verify_open_late_page.py.",
       "what": "/open-late/ is a redirect stub or an empty page, or is not built while a page, a sitemap or llms.txt still mentions it, or the Worker redirects it (scripts/verify_open_late_page.mjs in scripts/verify_dist.sh, every town)"
     },
+    "build.weather-no-forecast": {
+      "severity": "hard",
+      "born_from": "Builds pinned to 31 Dec 2026 and later (22 Dec): the stored forecasts ended on 28 Dec, the forecast block was empty and the line \"Official alerts: weather.gov/alerts\" (Glasgow \"Flood warnings: SEPA Floodline\") came straight after the H1, so build.content-first went red. A real build gets there after about a week without a new forecast, and then no deploy runs. Owner 22 Dec: the official links as a list. Fixtures: tests/fixtures/qa_weather_no_forecast_2026-12-31 (both pages as built before the fix, fail), tests/test_verify_weather_page.py, site/src/components/WeatherOfficialLinks.test.ts (every town with the page).",
+      "what": "a built /weather/ without a forecast that does not show the official links as a list (scripts/verify_weather_page.mjs in scripts/verify_dist.sh, every town)"
+    },
     "build.nav-links": {
       "severity": "hard",
       "born_from": "Broomfield AdSense audit 2026-11-11 (F3; owner B3): the first tab on broomfieldview.com was /today/ (noindex, \"Turn on JavaScript\"), and the menu also led to /traffic/, /jobs/ and /vail-resorts/ (noindex) and /this-week/ (a redirect). Rule: site/src/lib/nav-prune.mjs drops a menu/footer entry whose built target is missing or noindex. Regression fixture: tests/fixtures/qa_nav_links_2026-11-12/before (the served pages, build 5beb348), tests/test_verify_nav_links.py; unit tests site/src/lib/nav-prune.test.ts.",
@@ -761,6 +766,11 @@
       "severity": "hard",
       "born_from": "osm-open-late run 50037393189 (17 Dec 2026, Overpass 502 for broomfield_co and moreno_valley_ca): scripts/refresh_osm_places.py posted to Overpass with requests itself, outside PoliteFetcher (no fetch log, no 403 rule, no size cap). Owner 2026-12-18: same pattern as Legistar. Fix: the query goes as a GET ?data= through PoliteFetcher (API terms gap on overpass-api.de, robots.txt on the mirror, a 403/challenge = link only, a cut answer = failed attempt). Fixtures: tests/test_refresh_osm_places.py (no own HTTP client, every attempt in the fetch log with its status, a 403 host not asked again); fail on 62f41cde.",
       "what": "refresh_osm_places asks Overpass outside PoliteFetcher, or asks a host again after its 403 (pytest)"
+    },
+    "ops.purge-visible": {
+      "severity": "soft",
+      "born_from": "manchester-deploy 51186832336 (22 Dec 2026) was green although the cache purge answered HTTP 401 (token without the zone), as chicago-deploy 50045101749 on 17 Dec: the step is continue-on-error and the error stood only in its log. Owner 22 Dec: visible, but never fails the deploy. Fixtures: tests/test_purge_cloudflare_cache.py (the real 401 body, every town); fail on cc79166f.",
+      "what": "a failed cache purge gives no ::warning:: with town and HTTP status and no line in the run summary, or a purge step can fail the deploy (pytest)"
     },
     "ops.osm-attempt-log": {
       "severity": "soft",

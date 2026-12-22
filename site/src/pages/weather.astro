@@ -13,6 +13,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import WarningBanner from '../components/ui/WarningBanner.astro';
 import AboutThisPage from '../components/ui/AboutThisPage.astro';
 import MetOfficeWarnings from '../components/MetOfficeWarnings.astro';
+import WeatherOfficialLinks from '../components/WeatherOfficialLinks.astro';
 import { getWeatherSnapshot, getActiveAlerts } from '../lib/db';
 import { siteConfig } from '../lib/site-config';
 import { isSectionBuilt } from '../lib/sections';
@@ -69,12 +70,10 @@ const official = profile.weather.officialLink;
   <script type="application/json" data-weather-config set:html={JSON.stringify(config)}></script>
   <script type="application/json" data-weather-data set:html={JSON.stringify(pageData).replace(/</g, '\\u003c')}></script>
 
+  <WeatherOfficialLinks hasForecast={!!region} hasAlerts={alerts.length > 0} authority={authority} official={official} />
+
   {siteConfig.hasHeatAdvisory && alerts.some((a) => /heat/i.test(a.title)) && (
     <p class="wx-note">Active heat alert: see <a href="/workplace-watch/">Worker Pulse</a> for outdoor and loading-dock work risk guidance.</p>
-  )}
-
-  {alerts.length === 0 && (
-    <p class="wx-note">{official.note}: <a href={official.url} rel="noopener">{official.label}</a>.</p>
   )}
 
   <AboutThisPage slot="about" sources={[{ name: `${authority.name} forecast`, href: authority.url }]}>

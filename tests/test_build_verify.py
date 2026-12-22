@@ -113,7 +113,7 @@ def test_each_deploy_runs_build_verify_before_deploying_and_keeps_the_outcome(wf
 
 def test_verify_dist_runs_every_check_the_workflows_ran_plus_disjoint():
     text = (ROOT / "scripts" / "verify_dist.sh").read_text(encoding="utf-8")
-    for name in ("verify_no_empty_messages", "verify_holiday_season", "verify_content_first", "verify_page_css",
+    for name in ("verify_no_empty_messages", "verify_holiday_season", "verify_content_first", "verify_weather_page", "verify_page_css",
                  "verify_no_internal_notes", "verify_no_manual_cwa_beacon", "verify_election_pages", "verify_town_games", "verify_sportmonks_town", "verify_sports_hub", "verify_council_lookup", "verify_local_images",
                  "verify_stub_redirects", "verify_open_late_page", "verify_nav_links", "verify_internal_links", "verify_today_page",
                  "verify_hours_schema_fresh", "verify_this_week_days", "verify_description_days", "verify_description_venue",
