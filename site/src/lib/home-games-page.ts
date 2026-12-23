@@ -14,6 +14,9 @@ import { esc } from './ui/ui-html';
 import { gamesBetween, homeGames, sharedVenue, type HomeGame, type TeamGames } from './home-games';
 import type { HubPage } from './sports-hub-page';
 import { DAY_MS } from './units';
+import { responsiveSrc } from './city-face';
+import { CATEGORY_IMAGES } from '../config/category-images';
+import type { ImageRef } from './images';
 
 /** Games shown per team before the rest folds (standards: at most about seven alike before "more"). */
 export const GAMES_SHOWN = 5;
@@ -28,6 +31,8 @@ const STYLE = `<style>
 .hg-jump a,.hg-team summary,.hg-week summary{display:inline-flex;align-items:center;min-height:44px}
 .hg-team{margin:0 0 var(--ui-5);scroll-margin-top:var(--ui-5)}.hg-team h3{margin:0}.hg-team .hg-meta{margin:0.125rem 0 var(--ui-2)}
 .hg-rows{list-style:none;margin:0;padding:0}
+.hg-photo{margin:0 0 var(--ui-4)}.hg-photo img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:var(--ui-radius)}
+.hg-photo figcaption{margin-top:var(--ui-1);font-family:var(--font-ui);font-size:0.8125rem;color:var(--ink-soft);text-align:right}.hg-photo a{color:inherit}
 .hg-row{display:grid;grid-template-columns:7.5rem minmax(0,1fr) auto;gap:0 var(--ui-3);align-items:baseline;padding:0.625rem 0;border-top:1px solid var(--rule)}
 .hg-when b{display:block;color:var(--ink);font-weight:600}.hg-opp{font-family:var(--font-head);font-size:1.0625rem;overflow-wrap:anywhere}
 .hg-opp .hg-meta{display:block;margin:0}.hg-row a{font-family:var(--font-ui);font-size:0.875rem;font-weight:600}
@@ -58,7 +63,15 @@ export function teamHtml({ team, games }: TeamGames, locale: Locale): string {
     + (more.length ? `<details><summary>${more.length} more ${more.length === 1 ? 'game' : 'games'}</summary><ul class="hg-rows">${more.join('')}</ul></details>` : '') + '</section>';
 }
 
-export function homeGamesHtml(list: TeamGames[], h1: string, locale: Locale, today: string): string {
+/** The town's own approved sports photo with its credit line (the licence asks for it); '' without one, or without a credit. */
+export function photoHtml(image: ImageRef | null | undefined): string {
+  if (!image?.attributionText || !image.attributionUrl) return '';
+  const r = responsiveSrc(image.path);
+  return `<figure class="hg-photo"><img src="${esc(r.src)}"${r.srcset ? ` srcset="${esc(r.srcset)}" sizes="(min-width: 62rem) 44rem, 100vw"` : ''} alt="${esc(image.alt)}" width="${image.width}" height="${image.height}" loading="lazy" decoding="async">`
+    + `<figcaption data-photo-credit><a href="${esc(image.attributionUrl)}" rel="noopener nofollow">${esc(image.attributionText)}</a></figcaption></figure>`;
+}
+
+export function homeGamesHtml(list: TeamGames[], h1: string, locale: Locale, today: string, photo = ''): string {
   const listed = list.filter((t) => t.games.length > 0);
   const weekEnd = new Date(Date.parse(`${today}T00:00:00Z`) + 6 * DAY_MS).toISOString().slice(0, 10);
   const week = gamesBetween(list, today, weekEnd).map(({ team, game }) => rowHtml(game, team.name, locale, true, true));
@@ -69,6 +82,7 @@ export function homeGamesHtml(list: TeamGames[], h1: string, locale: Locale, tod
     + (week.length ? `<section class="hg-week" aria-labelledby="hg-week"><h2 class="hg-h" id="hg-week">Home games, ${esc(rangeLabel(today, weekEnd, locale))}</h2>`
       + `<ul class="hg-rows">${week.slice(0, WEEK_SHOWN).join('')}</ul>`
       + (weekMore.length ? `<details><summary>${weekMore.length} more ${weekMore.length === 1 ? 'game' : 'games'}</summary><ul class="hg-rows">${weekMore.join('')}</ul></details>` : '') + '</section>' : '')
+    + photo
     + (listed.length > 2 ? `<ul class="hg-jump" aria-label="Teams">${listed.map((t) => `<li><a href="#${slug(t.team.name)}">${esc(t.team.name)}</a></li>`).join('')}</ul>` : '')
     + levels.map((l) => `<h2 class="hg-h">${esc(l.label)}</h2>${l.teams.map((t) => teamHtml(t, locale)).join('')}`).join('');
 }
@@ -87,7 +101,7 @@ export async function homeGamesPage(): Promise<HubPage> {
   return {
     title, h1: title, meta: null, noindex: listed.length === 0,
     description: listed.length ? `Upcoming home games for ${listed.slice(0, 5).map((t) => t.team.name).join(', ')}${listed.length > 5 ? ` and ${listed.length - 5} more teams` : ''}: date, time, venue and ticket link.` : title,
-    html: homeGamesHtml(list, title, locale, today),
+    html: homeGamesHtml(list, title, locale, today, photoHtml(CATEGORY_IMAGES[siteConfig.townId as keyof typeof CATEGORY_IMAGES]?.sports?.[0])),
     aboutHtml: `<p>Home games as Ticketmaster lists them, read twice a day. Times are local; a game without a time has none announced in the listing. Playoff games are added when the opponent is known. Check the ticket page before you go.</p>`
       + (missing.length ? `<p data-home-games-missing>Teams without a home game in these listings: ${esc(missing.join(', '))}. Their tickets may be sold elsewhere.</p>` : '')
       + `<p>${esc(siteConfig.siteName)} is not affiliated with the teams or their leagues.</p>`,

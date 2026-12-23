@@ -51,3 +51,12 @@ def test_another_sports_page_or_none_passes(tmp_path):
 
 def test_verify_dist_runs_it():
     assert '\ncheck home-games node "$here/verify_home_games.mjs" "$dist" --tz "$town_tz"\n' in (ROOT / "scripts" / "verify_dist.sh").read_text(encoding="utf-8")
+
+
+def test_the_town_photo_needs_its_credit(tmp_path):
+    fig = ('<figure class="hg-photo"><img src="/assets/images/categories/chicago_il-sports-01.jpg" alt="x">'
+           '<figcaption data-photo-credit><a href="https://commons.wikimedia.org/wiki/x" rel="noopener nofollow">Photo by Chris Rycroft</a></figcaption></figure>')
+    assert run(changed(tmp_path, "<h3>Chicago Bears</h3>", fig + "<h3>Chicago Bears</h3>")).returncode == 0
+    bare = fig.split("<figcaption")[0] + "</figure>"
+    (tmp_path / "sports" / "index.html").write_text(HTML.replace("<h3>Chicago Bears</h3>", bare + "<h3>Chicago Bears</h3>"), encoding="utf-8")
+    assert run(tmp_path).returncode == 1

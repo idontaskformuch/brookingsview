@@ -1137,7 +1137,8 @@ const CITIES: Record<string, SiteConfig> = {
     // Photo sets Chicago never shows (owner 19 Dec 2026, C4): 'weather_alert' (no weather-alert source: configs/chicago_il.json
     // weather_alerts off, so no alert card) and 'sports' (no sports section, so no game-day card). 'movie_review' is already off
     // (reviews in disabledSections). city_hall and events DO show (front-page cards) and stay required.
-    imageCategoriesNotRequired: ['weather_alert', 'sports'],
+    // 23 Dec 2026: 'sports' has a photo (Wintrust Arena, on /sports/); alerts are on but shown as a bar without a photo.
+    imageCategoriesNotRequired: ['weather_alert'],
     meetingsHaveTime: true,
     meetingDecisionsTracked: false,
     description: 'Meetings, events and local happenings in Chicago, Illinois, by neighborhood.',

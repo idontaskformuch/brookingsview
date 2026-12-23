@@ -102,3 +102,13 @@ describe('stored closure days', () => {
     expect(systemClosures([])).toBeNull();
   });
 });
+
+describe('the page photo (Wintrust Arena, owner 23 Dec 2026)', () => {
+  it('is shown with its linked credit, and not at all without one', async () => {
+    const { photoHtml } = await import('./home-games-page');
+    const { CATEGORY_IMAGES } = await import('../config/category-images');
+    const img = CATEGORY_IMAGES.chicago_il.sports![0];
+    expect(photoHtml(img)).toContain('Photo by Chris Rycroft, CC BY 2.0, via Wikimedia Commons</a>');
+    expect(photoHtml({ ...img, attributionText: undefined })).toBe('');
+  });
+});

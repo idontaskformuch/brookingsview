@@ -3,7 +3,7 @@
  * QA build.home-games (owner 23 Dec 2026): /sports/ in a town that lists home games (data-home-team, site/src/lib/home-games-page.ts).
  *  - every game row (data-home-game) is dated today or later and links a ticket page;
  *  - no conditional game (a visitor "TBD"/"TBA": "Chicago Bears v TBD - NFC Championship Game" is stored for 31 Jan 2027);
- *  - no picture on the page: team logos are not ours to use.
+ *  - no picture but the town's own photo (/assets/images/categories/) with its linked credit: team logos are not ours to use.
  * A town whose /sports/ is another page (or absent) passes.
  *
  * Usage: node scripts/verify_home_games.mjs <dist-dir> --tz <IANA zone> [--today YYYY-MM-DD]
@@ -30,6 +30,7 @@ for (const m of main.matchAll(/<li class="hg-row" data-home-game="([^"]*)">([\s\
   if (/\b(?:TBD|TBA)\b/i.test(text)) bad.push(`a conditional game: ${m[1]} ${text}`);
 }
 if (n === 0) bad.push('no game row under the team headings');
-if (/<img\b|<picture\b/.test(main)) bad.push('a picture on the home-games page (no team logos)');
+const PHOTO = /<figure class="hg-photo"><img src="\/assets\/images\/categories\/[^>]*><figcaption data-photo-credit><a href="https:\/\/[^"]+"[^>]*>[^<]+<\/a><\/figcaption><\/figure>/;
+if (/<img\b|<picture\b/.test(main.replace(PHOTO, ''))) bad.push('a picture other than the credited town photo on the home-games page (no team logos)');
 if (bad.length) { console.error(`verify_home_games: ${bad.length} problem(s)\n  ${bad.slice(0, 20).join('\n  ')}`); process.exit(1); }
 console.log(`verify_home_games: ok (${n} rows)`);

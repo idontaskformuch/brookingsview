@@ -17,9 +17,12 @@ const CHICAGO_BATCH_1 = [
   '/area/west-town/', '/area/logan-square/', '/area/near-north-side/', '/area/west-ridge/', '/area/grand-boulevard/', '/area/loop/',
 ];
 
+/** After batch 1: /sports/, home games by team (owner 23 Dec 2026). */
+const CHICAGO_ADDED = ['/sports/'];
+
 /** townId -> the pathnames that may be indexable. A town without an entry has no allowlist (every page follows its own rules). */
 export const LAUNCH_ALLOWLIST = {
-  chicago_il: CHICAGO_BATCH_1,
+  chicago_il: [...CHICAGO_BATCH_1, ...CHICAGO_ADDED],
   // Manchester M2 skeleton (20 Dec 2026): empty until M10 = nothing may be indexable, on top of the site-wide noindex (L1).
   greater_manchester: [],
 };
