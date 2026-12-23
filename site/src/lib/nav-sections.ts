@@ -11,7 +11,7 @@ import type { SiteConfig } from './site-config';
 import { ELECTION_BY_TOWN } from '../config/election';
 import { townHasHolidayPages } from '../config/holiday-pages/registry';
 import { townHasSchoolCalendar } from './school-calendar';
-import { townHasSchoolHolidays } from './school-holidays';
+import { schoolPageHref } from './school-holidays';
 import { isVoteOver, todayIn } from './election';
 import { isSectionBuilt } from './sections';
 import { hasTownPage, type TownPageId } from './town-pages';
@@ -90,10 +90,10 @@ export const SECTIONS: NavSection[] = [
   // Holiday pages (/thanksgiving/, /veterans-day/, ...): one entry in the All sheet, never a tab (owner 2026-11-04).
   // On only for a town with at least one holiday page (a confirmed row from an official source).
   { id: 'holidays', href: '/holidays/', label: 'Holidays', enabled: (c) => townHasHolidayPages(c.townId) },
-  // /school-calendar/ (owner 2026-12-05 p2b): on for a town with a school-calendar snapshot (config/school-calendar/<town>.json).
-  { id: 'schoolcal', href: '/school-calendar/', label: 'School calendar', enabled: (c) => townHasSchoolCalendar(c.townId) },
+  // /school-calendar/ (owner 2026-12-05 p2b): on for a town with a school-calendar snapshot (config/school-calendar/<town>.json), or a US district in config/school-holidays/ whose dates the owner approved (Chicago).
+  { id: 'schoolcal', href: '/school-calendar/', label: 'School calendar', enabled: (c) => townHasSchoolCalendar(c.townId) || schoolPageHref(c.townId) === '/school-calendar/' },
   // /school-holidays/ (owner 2026-12-08, Glasgow): on once config/school-holidays/<town>.json has dates.
-  { id: 'schoolholidays', href: '/school-holidays/', label: 'School holidays', enabled: (c) => townHasSchoolHolidays(c.townId) },
+  { id: 'schoolholidays', href: '/school-holidays/', label: 'School holidays', enabled: (c) => schoolPageHref(c.townId) === '/school-holidays/' },
   { id: 'vote', href: '/vote/', label: 'Election 2026', footerLabel: 'How to vote', enabled: voteInNav },
 ];
 

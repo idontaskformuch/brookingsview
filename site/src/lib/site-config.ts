@@ -1090,7 +1090,8 @@ const CITIES: Record<string, SiteConfig> = {
       groups: {
         Now: ['today', 'thisweek', 'events', 'sports', 'weather'],
         // holidays: once Chicago has holiday pages (config/holiday-pages, C3/C4).
-        City: ['areas', 'cityhall', 'traffic', 'facilities'],
+        // schoolcal: listed once the owner has approved the CPS dates (config/school-holidays/chicago_il.json approvedOn).
+        City: ['areas', 'cityhall', 'traffic', 'facilities', ...(townHasSchoolHolidays('chicago_il') ? ['schoolcal'] : [])],
       },
     },
     navLabels: { traffic: 'Transit alerts' },

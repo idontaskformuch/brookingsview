@@ -6,22 +6,27 @@
  *  schoolHolidaysMeta (owner 2026-12-15), all naming the next break and rolling on by themselves; the title in the searchers' words
  *  ("Glasgow school holidays: Christmas, break up 18 Dec, back 5 Jan"). For this page, day dates in meta apply YEAR-ROUND (owner
  *  2026-12-15): an exception for THIS page only to the owner's 2026-12-05 rule of no day dates in meta, which still holds everywhere
- *  else. No comments inside the template (standards.md). */
+ *  else. A US district's file (locale en-US: Chicago Public Schools, owner 23 Dec 2026) gives the same page in US words and dates at
+ *  /school-calendar/ (lib/school-calendar-us.ts), once its approvedOn is set. No comments inside the template (standards.md). */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { siteConfig } from '../lib/site-config';
 import { todayIn } from '../lib/city-answers';
-import { schoolHolidaysFor, schoolHolidaysMeta, currentYears, ukRange, rowNote, schoolClosuresLink } from '../lib/school-holidays';
+import { schoolHolidaysFor, schoolHolidaysMeta, schoolPageSlug, currentYears, rowRange, rowNote, schoolClosuresLink } from '../lib/school-holidays';
 
 export function getStaticPaths() {
-  return schoolHolidaysFor(siteConfig.townId) ? [{ params: { schoolholidays: 'school-holidays' } }] : [];
+  const d = schoolHolidaysFor(siteConfig.townId);
+  return d ? [{ params: { schoolholidays: schoolPageSlug(d) } }] : [];
 }
 
 const data = schoolHolidaysFor(siteConfig.townId)!;
 const today = todayIn(siteConfig.timezone);
 const years = currentYears(data, today);
 const { title, description, h1, firstLine } = schoolHolidaysMeta(data, siteConfig.cityName, today);
-const checked = data.checkedOn ? ukRange(data.checkedOn, data.checkedOn) : '';
-const KIND: Record<string, string> = { holiday: 'Holiday', inservice: 'In-service day', return: 'Back to school', early_close: 'Early close', teachers_return: 'Teachers' };
+const us = data.locale === 'en-US';
+const checked = data.checkedOn ? rowRange(data, data.checkedOn, data.checkedOn) : '';
+const KIND: Record<string, string> = us
+  ? { holiday: 'No school', inservice: 'No school', return: '', last_day: '', info: '' }
+  : { holiday: 'Holiday', inservice: 'In-service day', return: 'Back to school', early_close: 'Early close', teachers_return: 'Teachers' };
 const slug = (y: string) => `sh-${y.replace('/', '-')}`;
 const closures = schoolClosuresLink(siteConfig.townId);
 ---
@@ -30,7 +35,7 @@ const closures = schoolClosuresLink(siteConfig.townId);
     <h1>{h1}</h1>
     {firstLine && <h2 class="sh-status" data-school-next>{firstLine}</h2>}
     {closures && <p class="sh-closures"><a href={closures.url} rel="noopener" data-school-closures>{closures.label}</a></p>}
-    <p class="sh-checked">From {data.authority}'s term dates, checked {checked}</p>
+    <p class="sh-checked">From {data.authority}{us ? "'" : "'s"} {us ? 'calendar' : 'term dates'}, checked {checked}</p>
   </header>
 
   {years.map((y) => (
@@ -39,7 +44,7 @@ const closures = schoolClosuresLink(siteConfig.townId);
       <ul class="sh-list">
         {y.entries.map((e) => (
           <li class={`sh-${e.kind}`} data-kind={e.kind}>
-            <span class="sh-when">{ukRange(e.start, e.end)}</span>
+            <span class="sh-when">{rowRange(data, e.start, e.end)}</span>
             <span class="sh-what">{e.name}{rowNote(e) && <span class="sh-note"> · {rowNote(e)}</span>}</span>
             <span class="sh-kind">{KIND[e.kind]}</span>
           </li>
@@ -50,11 +55,14 @@ const closures = schoolClosuresLink(siteConfig.townId);
 
   <details class="sh-about" slot="about">
     <summary>About this page</summary>
-    <p>
+    {us ? <p>
+      Breaks, holidays and days without school for students, as <a href={data.source.url} rel="noopener">{data.source.name}</a> publishes
+      them for elementary and high schools. Check with your school for its own dates.
+    </p> : <p>
       Term dates, holidays and early closing times as <a href={data.source.url} rel="noopener">{data.source.name}</a> publishes them, used
       with the council's permission. Individual schools may add their own in-service days; check with your school. Closures for bad
       weather are announced by the council separately.
-    </p>
+    </p>}
   </details>
 </BaseLayout>
 

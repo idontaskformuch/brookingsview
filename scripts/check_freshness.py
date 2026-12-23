@@ -272,15 +272,17 @@ def school_calendars(cal_dir: Path = SCHOOL_CALENDAR_DIR, districts_dir: Path = 
     for p in sorted(holidays_dir.glob("*.json")) if holidays_dir.is_dir() else []:
         d = json.loads(p.read_text(encoding="utf-8"))
         entries = [e for y in d.get("years", []) for e in y.get("entries", [])]
-        if not d.get("checkedOn") or not entries:
-            continue  # no dates yet: the page is not built, nothing to go stale
+        if not d.get("checkedOn") or not entries or d.get("approvedOn", True) is None:
+            continue  # no dates yet, or not approved by the owner (Chicago): the page is not built, nothing to go stale
         # Owner 2026-12-08: the council publishes the next school year well ahead; warn from 1 May of the latest year's second
         # calendar year when the following year is not in the file (2027/28 latest -> from 2028-05-01 if 2028/29 is missing).
         latest = max(y["schoolYear"] for y in d["years"] if y.get("entries"))
         end_year = int(latest[:4]) + 1
-        out.append({"town": d["townId"], "slug": "council", "name": d["authority"], "latest_year": latest,
-                    "next_year": f"{end_year}/{str(end_year + 1)[2:]}", "next_year_due": f"{end_year}-05-01",
-                    "refresh": f"be ägaren klistra in nästa läsår från {d['source']['url'].split('://', 1)[1].removeprefix('www.').rsplit('/', 1)[0]}"})
+        us = d.get("locale") == "en-US"  # the district's PDFs, read by us; Glasgow's text is pasted by the owner
+        out.append({"town": d["townId"], "slug": "district" if us else "council", "name": d["authority"], "latest_year": latest,
+                    "next_year": f"{end_year}{'-' if us else '/'}{str(end_year + 1)[2:]}", "next_year_due": f"{end_year}-05-01",
+                    "refresh": f"läs nästa läsårs PDF från {d['source']['url']} (PoliteFetcher) och visa ägaren varje datum" if us else
+                               f"be ägaren klistra in nästa läsår från {d['source']['url'].split('://', 1)[1].removeprefix('www.').rsplit('/', 1)[0]}"})
     return out
 
 

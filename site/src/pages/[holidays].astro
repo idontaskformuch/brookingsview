@@ -13,7 +13,7 @@ import { holidayPagesForTown, townHasHolidayData } from '../config/holiday-pages
 import { holidayEffectRules } from '../config/public-holidays/effects';
 import { formatDayLong } from '../lib/holiday-calendar';
 import { countryProfile, newYearProfile, publicHolidayProfile } from '../lib/country-profile';
-import { schoolHolidaysFor, townHasSchoolHolidays } from '../lib/school-holidays';
+import { schoolHolidaysFor, schoolPageHref } from '../lib/school-holidays';
 import { schoolCalendarFor, townHasSchoolCalendar } from '../lib/school-calendar';
 import { todayIn } from '../lib/city-answers';
 import { closureChange, systemClosures } from '../lib/stored-closures';
@@ -53,7 +53,7 @@ const otherPages = entries.filter((e) => !linked.has(`/${e.def.slug}/`));
 const school = schoolBreaks(
   { holidays: schoolHolidaysFor(townId), calendar: schoolCalendarFor(townId), districts: schoolDistrictsFor(townId) },
   today, `${years[1]}-12-31`,
-  { holidays: townHasSchoolHolidays(townId) ? '/school-holidays/' : null, calendar: townHasSchoolCalendar(townId) ? '/school-calendar/' : null },
+  { holidays: schoolPageHref(townId), calendar: townHasSchoolCalendar(townId) ? '/school-calendar/' : null },
 );
 const meta = profile
   ? publicHolidaysMeta(profile, city, years, next, locale)

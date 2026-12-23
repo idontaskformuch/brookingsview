@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
-  currentYears, nextHoliday, nextHolidayLine, rowNote, schoolBreaks, schoolHolidaysFor, schoolHolidaysMeta, townHasSchoolHolidays, ukRange, yearsLabel, type SchoolHolidaysData,
+  currentYears, nextHoliday, nextHolidayLine, rowNote, schoolBreaks, schoolHolidaysFor, schoolHolidaysMeta, schoolPageHref, schoolPageSlug, townHasSchoolHolidays, ukRange, yearsLabel, type SchoolHolidaysData,
 } from './school-holidays';
 import { enabledSections } from './nav-sections';
 import { ALL_CONFIGS } from './site-config';
@@ -71,7 +71,8 @@ describe('/school-holidays/ (owner 2026-12-08)', () => {
   });
   it('the page: dynamic route, title and description from schoolHolidaysMeta on the build day, credit link; linked from /holidays/ and /christmas/', () => {
     const page = read('../pages/[schoolholidays].astro');
-    expect(page).toContain("return schoolHolidaysFor(siteConfig.townId) ? [{ params: { schoolholidays: 'school-holidays' } }] : [];");
+    expect(page).toContain('return d ? [{ params: { schoolholidays: schoolPageSlug(d) } }] : [];');
+    expect([schoolPageSlug(data), schoolPageHref('glasgow')]).toEqual(['school-holidays', '/school-holidays/']);
     expect(page).toContain('const today = todayIn(siteConfig.timezone);');
     expect(page).toContain('const { title, description, h1, firstLine } = schoolHolidaysMeta(data, siteConfig.cityName, today);');
     expect(page).toContain('<h1>{h1}</h1>');
@@ -82,7 +83,7 @@ describe('/school-holidays/ (owner 2026-12-08)', () => {
     expect(page).toContain('<a href={data.source.url} rel="noopener">{data.source.name}</a>');
     expect(page.split('---')[2]).not.toMatch(/\{\/\*|<!--/);
     // /holidays/ (search-fixes Phase 1, 2026-12-10): the school-breaks table links here in a town that has the page.
-    expect(read('../pages/[holidays].astro')).toContain("townHasSchoolHolidays(townId) ? '/school-holidays/' : null");
+    expect(read('../pages/[holidays].astro')).toContain('{ holidays: schoolPageHref(townId), calendar:');
     expect(read('../config/holiday-pages/gb/christmas-glasgow.ts')).toContain("href: '/school-holidays/'");
   });
 });

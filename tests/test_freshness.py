@@ -557,6 +557,17 @@ def test_collect_schoolcal_summary_survives_an_inline_entry_without_last_break(m
                                 "    glasgow/council: latest school year 2027/28, next (2028/29) due by 2028-05-01")
 
 
+def test_a_us_district_file_counts_only_once_the_owner_approved_it(tmp_path):
+    real = json.loads((ROOT / "site" / "src" / "config" / "school-holidays" / "chicago_il.json").read_text(encoding="utf-8"))
+    empty = tmp_path / "none"
+    empty.mkdir()
+    for approved in (None, "2026-12-23"):  # the one changed field
+        (tmp_path / "chicago_il.json").write_text(json.dumps({**real, "approvedOn": approved}), encoding="utf-8")
+        got = cf.school_calendars(cal_dir=empty, districts_dir=empty, holidays_dir=tmp_path)
+        assert [(c["town"], c["next_year"], c["next_year_due"]) for c in got] == ([("chicago_il", "2028-29", "2028-05-01")] if approved else [])
+    assert "https://www.cps.edu/calendar/" in got[0]["refresh"]
+
+
 def test_a_school_holidays_file_without_dates_is_skipped(tmp_path):
     real = json.loads((ROOT / "site" / "src" / "config" / "school-holidays" / "glasgow.json").read_text(encoding="utf-8"))
     real.update(checkedOn=None, years=[])  # changed fields: the state before the owner pasted the dates

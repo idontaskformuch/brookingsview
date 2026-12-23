@@ -1,0 +1,1004 @@
+{
+ "_note": "Chicago Public Schools' family calendars for /school-calendar/ (owner 23 Dec 2026). NOT PUBLISHED while approvedOn is null: no page, no nav entry, no table on /holidays/ (lib/school-holidays.ts schoolHolidaysFor). The owner approves every date first. Read from the two PDFs linked on https://www.cps.edu/calendar/ (evidence .claude/evidence/chicago-gap/). Per year: `source_text` = the PDF's text under the month grid, line by line (dot leaders shortened to ' ... '); `grid` = the days the month grid shades grey (No students or teachers in school) and green (Day of non-attendance for students) and its marks, read from the PDF's colours; the white days per quarter add up to the PDF's own table (`student_days`, 176). A row without source_lines says in `from_grid` how it was read. Not on the page: the professional development days before the first and after the last day of school, and the holidays after the last day of school.",
+ "townId": "chicago_il",
+ "locale": "en-US",
+ "authority": "Chicago Public Schools",
+ "short": "CPS",
+ "source": {
+  "name": "Chicago Public Schools: District Calendar",
+  "url": "https://www.cps.edu/calendar/"
+ },
+ "permission": "none asked: dates are facts from the district's public calendar; no terms page found on cps.edu (23 Dec 2026)",
+ "approvedOn": null,
+ "checkedOn": "2026-12-23",
+ "years": [
+  {
+   "schoolYear": "2026-27",
+   "read_on": "2026-12-23",
+   "pdf": "https://cdn.bfldr.com/MXCD21SV/as/pw6ckf4sckrxgv5xk9j59hsw/EDUC_District_Calendar_626857_Calend_Fam_SY26-27_D_EN_SP_02222026",
+   "source_text": "* Holiday\n+ First day of school for K-12 on Monday, August 24, 2026\nQ End of Quarter\nFirst day of school for PreK on Tuesday August 25, 2026\nDay of non-attendance for students\nAnticipated Window for Summer Programs\nPT Elementary and High School Parent-Teacher Conference Day\nNo students or teachers in school\nE Emergency day-school in session if student days fall below state requirement\n⧫ Professional development days\nSeptember 7 ... Labor Day\nJanuary 18 ... Martin Luther King Jr. Day\nQuarter 12 3 4\nTotal\nOctober 12 ... Indigenous Peoples’ Day\nFebruary 15 ... Presidents’ Day\nWeeks\n9 10 9 10\n38\nNovember 3 ... General Election observed in May 31 ... Memorial Day\nDays\n42 45 42 47\n176\nlieu of Veterans Day\nJuly 5 ... Observance Day\nNovember 26, 27 ... Thanksgiving Holiday\nPlease note: December 25 – January 1 and July 5 are observed holidays for the district offices.\nSCHOOL CALENDAR —\nStudents begin classes on Monday, August 24, 2026 and end on Friday, June 11, 2027. Both days are full days of school for students.\nPreschool students begin on Tuesday, August 25, 2026 and end of Thursday, June 10, 2027.\nQUARTERS — Each quarter ends on the following day:\nQ3 ends April 2, 2027\nQ4 ends June 11, 2027\nQ1 ends October 23, 2026\nQ2 ends January 22, 2027\nPROGRESS REPORT DISTRIBUTION DAYS — Schools will distribute progress reports on the following dates:\nQ1 on September 24, 2026\nQ3 on February 26, 2027\nQ2 on December 11, 2026\nQ4 on May 06, 2027\nPARENT-TEACHER CONFERENCE DAYS — Parents are asked to pick up report cards and conference with teachers after the first and third quarters. Parent-Teacher\nconference days are non-attendance days for students. Elementary and High schools are expected to run a Parent-Teacher Conference Day:\nMonday, November 2, 2026 (ES and HS) Monday, April 12, 2027 (ES and HS)\nREPORT CARD DISTRIBUTION DAYS — Please note that report cards for the second and fourth quarters will be sent home:\nQ2 on January 28, 2027\nQ4 on June 11, 2027\nPROFESSIONAL DEVELOPMENT DAYS — August 17–21, September 25, November 11, January 4 and 29, February 23, April 6, and June 14.\nVACATIONS — Schools are closed for the following breaks:\nWinter vacation — Schools are closed from December 21, 2026 to January 1, 2027.\nSpring vacation — Schools are closed from March 22, 2027 to March 26, 2027.\nGRADUATION DATES — High school graduation ceremonies cannot be held prior to Friday, May 28, 2027. Elementary graduation ceremonies cannot be held prior to\nMonday, June 7, 2027.\nANTICIPATED SUMMER PROGRAMS — Anticipated Summer Programs include Summer Bridge (including Bilingual Bridge), English Language Summer Support,\nExtended School Year, Summer Acceleration and High School Summer Credit Recovery. The earliest anticipated start date for summer programs is July 6, 2027 and\nmay extend into August 2027.\nLast Update:3.5.2026",
+   "grid": {
+    "no_students_or_teachers": [
+     "2026-08-03",
+     "2026-08-04",
+     "2026-08-05",
+     "2026-08-06",
+     "2026-08-07",
+     "2026-08-10",
+     "2026-08-11",
+     "2026-08-12",
+     "2026-08-13",
+     "2026-08-14",
+     "2026-09-07",
+     "2026-10-12",
+     "2026-11-03",
+     "2026-11-23",
+     "2026-11-24",
+     "2026-11-25",
+     "2026-11-26",
+     "2026-11-27",
+     "2026-12-21",
+     "2026-12-22",
+     "2026-12-23",
+     "2026-12-24",
+     "2026-12-25",
+     "2026-12-28",
+     "2026-12-29",
+     "2026-12-30",
+     "2026-12-31",
+     "2027-01-01",
+     "2027-01-18",
+     "2027-02-15",
+     "2027-03-22",
+     "2027-03-23",
+     "2027-03-24",
+     "2027-03-25",
+     "2027-03-26",
+     "2027-05-31",
+     "2027-06-15",
+     "2027-06-16",
+     "2027-06-17",
+     "2027-06-18",
+     "2027-06-21",
+     "2027-06-22",
+     "2027-06-23",
+     "2027-06-24",
+     "2027-06-25",
+     "2027-06-28",
+     "2027-06-29",
+     "2027-06-30",
+     "2027-07-05"
+    ],
+    "non_attendance": [
+     "2026-08-17",
+     "2026-08-18",
+     "2026-08-19",
+     "2026-08-20",
+     "2026-08-21",
+     "2026-09-25",
+     "2026-11-02",
+     "2026-11-11",
+     "2027-01-04",
+     "2027-01-29",
+     "2027-02-23",
+     "2027-04-06",
+     "2027-04-12",
+     "2027-06-14"
+    ],
+    "marks": {
+     "2026-08-17": "⧫",
+     "2026-08-18": "⧫",
+     "2026-08-19": "⧫",
+     "2026-08-20": "⧫",
+     "2026-08-21": "⧫",
+     "2026-08-24": "+",
+     "2026-08-25": "+",
+     "2026-09-07": "*",
+     "2026-09-25": "⧫",
+     "2026-10-12": "*",
+     "2026-10-23": "Q",
+     "2026-11-02": "PT",
+     "2026-11-03": "*",
+     "2026-11-11": "⧫",
+     "2026-11-26": "*",
+     "2026-11-27": "*",
+     "2027-01-04": "⧫",
+     "2027-01-18": "*",
+     "2027-01-22": "Q",
+     "2027-01-29": "⧫",
+     "2027-02-15": "*",
+     "2027-02-23": "⧫",
+     "2027-04-02": "Q",
+     "2027-04-06": "⧫",
+     "2027-04-12": "PT",
+     "2027-05-31": "*",
+     "2027-06-11": "Q",
+     "2027-06-14": "⧫",
+     "2027-06-15": "E",
+     "2027-06-16": "E",
+     "2027-06-17": "E",
+     "2027-06-21": "E",
+     "2027-06-22": "E",
+     "2027-07-05": "*"
+    }
+   },
+   "student_days": [
+    42,
+    45,
+    42,
+    47
+   ],
+   "entries": [
+    {
+     "kind": "return",
+     "name": "First day of school, K-12",
+     "start": "2026-08-24",
+     "end": "2026-08-24",
+     "source_lines": [
+      "+ First day of school for K-12 on Monday, August 24, 2026"
+     ]
+    },
+    {
+     "kind": "info",
+     "name": "First day of school, PreK",
+     "start": "2026-08-25",
+     "end": "2026-08-25",
+     "source_lines": [
+      "First day of school for PreK on Tuesday August 25, 2026"
+     ]
+    },
+    {
+     "kind": "holiday",
+     "name": "Labor Day",
+     "start": "2026-09-07",
+     "end": "2026-09-07",
+     "source_lines": [
+      "September 7 ... Labor Day"
+     ]
+    },
+    {
+     "kind": "info",
+     "name": "First quarter progress reports",
+     "start": "2026-09-24",
+     "end": "2026-09-24",
+     "source_lines": [
+      "Q1 on September 24, 2026"
+     ]
+    },
+    {
+     "kind": "inservice",
+     "name": "Professional development day",
+     "start": "2026-09-25",
+     "end": "2026-09-25",
+     "source_lines": [
+      "PROFESSIONAL DEVELOPMENT DAYS — August 17–21, September 25, November 11, January 4 and 29, February 23, April 6, and June 14."
+     ]
+    },
+    {
+     "kind": "holiday",
+     "name": "Indigenous Peoples’ Day",
+     "start": "2026-10-12",
+     "end": "2026-10-12",
+     "source_lines": [
+      "October 12 ... Indigenous Peoples’ Day"
+     ]
+    },
+    {
+     "kind": "info",
+     "name": "First quarter ends",
+     "start": "2026-10-23",
+     "end": "2026-10-23",
+     "source_lines": [
+      "Q1 ends October 23, 2026"
+     ]
+    },
+    {
+     "kind": "inservice",
+     "name": "Parent-teacher conference day",
+     "start": "2026-11-02",
+     "end": "2026-11-02",
+     "source_lines": [
+      "Monday, November 2, 2026 (ES and HS) Monday, April 12, 2027 (ES and HS)"
+     ]
+    },
+    {
+     "kind": "holiday",
+     "name": "General Election Day, in lieu of Veterans Day",
+     "start": "2026-11-03",
+     "end": "2026-11-03",
+     "source_lines": [
+      "November 3 ... General Election observed in May 31 ... Memorial Day",
+      "lieu of Veterans Day"
+     ]
+    },
+    {
+     "kind": "inservice",
+     "name": "Professional development day",
+     "start": "2026-11-11",
+     "end": "2026-11-11",
+     "source_lines": [
+      "PROFESSIONAL DEVELOPMENT DAYS — August 17–21, September 25, November 11, January 4 and 29, February 23, April 6, and June 14."
+     ]
+    },
+    {
+     "kind": "last_day",
+     "name": "Last school day before Thanksgiving break",
+     "start": "2026-11-20",
+     "end": "2026-11-20",
+     "from_grid": "The PDF names no such day: it is the last (first) white school day next to the break in the month grid.",
+     "source_lines": []
+    },
+    {
+     "kind": "holiday",
+     "name": "Thanksgiving break",
+     "start": "2026-11-23",
+     "end": "2026-11-27",
+     "break": true,
+     "source_lines": [
+      "November 26, 27 ... Thanksgiving Holiday"
+     ]
+    },
+    {
+     "kind": "return",
+     "name": "Back to school",
+     "start": "2026-11-30",
+     "end": "2026-11-30",
+     "from_grid": "The PDF names no such day: it is the last (first) white school day next to the break in the month grid.",
+     "source_lines": []
+    },
+    {
+     "kind": "info",
+     "name": "Second quarter progress reports",
+     "start": "2026-12-11",
+     "end": "2026-12-11",
+     "source_lines": [
+      "Q2 on December 11, 2026"
+     ]
+    },
+    {
+     "kind": "last_day",
+     "name": "Last school day before winter break",
+     "start": "2026-12-18",
+     "end": "2026-12-18",
+     "from_grid": "The PDF names no such day: it is the last (first) white school day next to the break in the month grid.",
+     "source_lines": []
+    },
+    {
+     "kind": "holiday",
+     "name": "Winter break",
+     "start": "2026-12-21",
+     "end": "2027-01-01",
+     "break": true,
+     "source_lines": [
+      "Winter vacation — Schools are closed from December 21, 2026 to January 1, 2027."
+     ]
+    },
+    {
+     "kind": "inservice",
+     "name": "Professional development day",
+     "start": "2027-01-04",
+     "end": "2027-01-04",
+     "source_lines": [
+      "PROFESSIONAL DEVELOPMENT DAYS — August 17–21, September 25, November 11, January 4 and 29, February 23, April 6, and June 14."
+     ]
+    },
+    {
+     "kind": "return",
+     "name": "Back to school",
+     "start": "2027-01-05",
+     "end": "2027-01-05",
+     "from_grid": "The PDF names no such day: it is the last (first) white school day next to the break in the month grid.",
+     "source_lines": []
+    },
+    {
+     "kind": "holiday",
+     "name": "Martin Luther King Jr. Day",
+     "start": "2027-01-18",
+     "end": "2027-01-18",
+     "source_lines": [
+      "January 18 ... Martin Luther King Jr. Day"
+     ]
+    },
+    {
+     "kind": "info",
+     "name": "Second quarter ends",
+     "start": "2027-01-22",
+     "end": "2027-01-22",
+     "source_lines": [
+      "Q2 ends January 22, 2027"
+     ]
+    },
+    {
+     "kind": "info",
+     "name": "Second quarter report cards sent home",
+     "start": "2027-01-28",
+     "end": "2027-01-28",
+     "source_lines": [
+      "Q2 on January 28, 2027"
+     ]
+    },
+    {
+     "kind": "inservice",
+     "name": "Professional development day",
+     "start": "2027-01-29",
+     "end": "2027-01-29",
+     "source_lines": [
+      "PROFESSIONAL DEVELOPMENT DAYS — August 17–21, September 25, November 11, January 4 and 29, February 23, April 6, and June 14."
+     ]
+    },
+    {
+     "kind": "holiday",
+     "name": "Presidents’ Day",
+     "start": "2027-02-15",
+     "end": "2027-02-15",
+     "source_lines": [
+      "February 15 ... Presidents’ Day"
+     ]
+    },
+    {
+     "kind": "inservice",
+     "name": "Professional development day",
+     "start": "2027-02-23",
+     "end": "2027-02-23",
+     "source_lines": [
+      "PROFESSIONAL DEVELOPMENT DAYS — August 17–21, September 25, November 11, January 4 and 29, February 23, April 6, and June 14."
+     ]
+    },
+    {
+     "kind": "info",
+     "name": "Third quarter progress reports",
+     "start": "2027-02-26",
+     "end": "2027-02-26",
+     "source_lines": [
+      "Q3 on February 26, 2027"
+     ]
+    },
+    {
+     "kind": "last_day",
+     "name": "Last school day before spring break",
+     "start": "2027-03-19",
+     "end": "2027-03-19",
+     "from_grid": "The PDF names no such day: it is the last (first) white school day next to the break in the month grid.",
+     "source_lines": []
+    },
+    {
+     "kind": "holiday",
+     "name": "Spring break",
+     "start": "2027-03-22",
+     "end": "2027-03-26",
+     "break": true,
+     "source_lines": [
+      "Spring vacation — Schools are closed from March 22, 2027 to March 26, 2027."
+     ]
+    },
+    {
+     "kind": "return",
+     "name": "Back to school",
+     "start": "2027-03-29",
+     "end": "2027-03-29",
+     "from_grid": "The PDF names no such day: it is the last (first) white school day next to the break in the month grid.",
+     "source_lines": []
+    },
+    {
+     "kind": "info",
+     "name": "Third quarter ends",
+     "start": "2027-04-02",
+     "end": "2027-04-02",
+     "source_lines": [
+      "Q3 ends April 2, 2027"
+     ]
+    },
+    {
+     "kind": "inservice",
+     "name": "Professional development day",
+     "start": "2027-04-06",
+     "end": "2027-04-06",
+     "source_lines": [
+      "PROFESSIONAL DEVELOPMENT DAYS — August 17–21, September 25, November 11, January 4 and 29, February 23, April 6, and June 14."
+     ]
+    },
+    {
+     "kind": "inservice",
+     "name": "Parent-teacher conference day",
+     "start": "2027-04-12",
+     "end": "2027-04-12",
+     "source_lines": [
+      "Monday, November 2, 2026 (ES and HS) Monday, April 12, 2027 (ES and HS)"
+     ]
+    },
+    {
+     "kind": "info",
+     "name": "Fourth quarter progress reports",
+     "start": "2027-05-06",
+     "end": "2027-05-06",
+     "source_lines": [
+      "Q4 on May 06, 2027"
+     ]
+    },
+    {
+     "kind": "info",
+     "name": "Earliest date for high school graduations",
+     "start": "2027-05-28",
+     "end": "2027-05-28",
+     "source_lines": [
+      "GRADUATION DATES — High school graduation ceremonies cannot be held prior to Friday, May 28, 2027. Elementary graduation ceremonies cannot be held prior to"
+     ]
+    },
+    {
+     "kind": "holiday",
+     "name": "Memorial Day",
+     "start": "2027-05-31",
+     "end": "2027-05-31",
+     "source_lines": [
+      "November 3 ... General Election observed in May 31 ... Memorial Day"
+     ]
+    },
+    {
+     "kind": "info",
+     "name": "Earliest date for elementary graduations",
+     "start": "2027-06-07",
+     "end": "2027-06-07",
+     "source_lines": [
+      "GRADUATION DATES — High school graduation ceremonies cannot be held prior to Friday, May 28, 2027. Elementary graduation ceremonies cannot be held prior to",
+      "Monday, June 7, 2027."
+     ]
+    },
+    {
+     "kind": "info",
+     "name": "Last day of school, PreK",
+     "start": "2027-06-10",
+     "end": "2027-06-10",
+     "source_lines": [
+      "Preschool students begin on Tuesday, August 25, 2026 and end of Thursday, June 10, 2027."
+     ]
+    },
+    {
+     "kind": "last_day",
+     "name": "Last day of school, K-12",
+     "start": "2027-06-11",
+     "end": "2027-06-11",
+     "last_day": true,
+     "source_lines": [
+      "Students begin classes on Monday, August 24, 2026 and end on Friday, June 11, 2027. Both days are full days of school for students."
+     ]
+    },
+    {
+     "kind": "info",
+     "name": "Fourth quarter ends, report cards sent home",
+     "start": "2027-06-11",
+     "end": "2027-06-11",
+     "source_lines": [
+      "Q4 ends June 11, 2027",
+      "Q4 on June 11, 2027"
+     ]
+    },
+    {
+     "kind": "info",
+     "name": "Emergency days",
+     "start": "2027-06-15",
+     "end": "2027-06-17",
+     "flag": "school only if student days fall below the state requirement",
+     "source_lines": [
+      "E Emergency day-school in session if student days fall below state requirement"
+     ]
+    },
+    {
+     "kind": "info",
+     "name": "Emergency days",
+     "start": "2027-06-21",
+     "end": "2027-06-22",
+     "flag": "school only if student days fall below the state requirement",
+     "source_lines": [
+      "E Emergency day-school in session if student days fall below state requirement"
+     ]
+    },
+    {
+     "kind": "info",
+     "name": "Earliest start of summer programs",
+     "start": "2027-07-06",
+     "end": "2027-07-06",
+     "flag": "anticipated",
+     "source_lines": [
+      "Extended School Year, Summer Acceleration and High School Summer Credit Recovery. The earliest anticipated start date for summer programs is July 6, 2027 and"
+     ]
+    }
+   ]
+  },
+  {
+   "schoolYear": "2027-28",
+   "read_on": "2026-12-23",
+   "pdf": "https://cdn.bfldr.com/MXCD21SV/as/pkh92mgjjbpwqvzj5gcwwv/EDUC_District_Calendar_626857_Calend_Fam_SY27-28_D_EN_SP_01082026",
+   "source_text": "* Holiday\n+\nFirst day of school for K-12 on Monday, August 23, 2027\nQ End of Quarter\n**HOLIDAYS LEGEND\nFirst day of school for PreK on Tuesday August 24, 2027\nDay of non-attendance for students\nAnticipated Window for Summer Programs\nPT Elementary and High School Parent-Teacher Conference Day\nNo students or teachers in school\nLSC Local School Council Elections\nE\nEmergency day-school in session if student days fall below state requirement\n⧫\nProfessional development days\nSeptember 6 ... Labor Day\nJanuary 17 ... Martin Luther King Jr. Day\nQuarter 12 3 4\nTotal\nOctober 11 ... Indigenous Peoples’ Day February 21 ... Presidents’ Day\nWeeks\n9 10 9 10\n38\nNovember 11 ... Veterans Day\nMay 29 ... Memorial Day\nDays\n42 45 42 47\n176\nNovember 25, 26 ... Thanksgiving Holiday\nJune 19 ... Juneteenth\nPlease note: December 27 - December 31 and June 19 are observed holidays for the district offices.\nSCHOOL CALENDAR —\nStudents begin classes on Monday, August 23, 2027 and end on Friday, June 9, 2028. Both days are full days of school for students.\nPreschool students begin on Tuesday, August 24, 2027 and end of Thursday, June 8, 2028.\nQUARTERS — Each quarter ends on the following day:\nQ3 ends March 31, 2028\nQ4 ends June 9, 2028\nQ1 ends October 22, 2027\nQ2 ends January 21, 2028\nPROGRESS REPORT DISTRIBUTION DAYS — Schools will distribute progress reports on the following dates:\nQ1 on September 23, 2027\nQ3 on February 25, 2028\nQ2 on December 10, 2027\nQ4 on May 05, 2028\nPARENT-TEACHER CONFERENCE DAYS — Parents are asked to pick up report cards and conference with teachers after the first and third quarters. Parent-Teacher\nconference days are non-attendance days for students. Elementary and High schools are expected to run a Parent-Teacher Conference Day:\nTuesday, November 2, 2027 (ES and HS) Thursday, April 13, 2028 (ES and HS)\nREPORT CARD DISTRIBUTION DAYS — Please note that report cards for the second and fourth quarters will be sent home:\nQ2 on January 28, 2028\nQ4 on June 9, 2028\nPROFESSIONAL DEVELOPMENT DAYS — August 16–20, September 24, November 1, January 3 & 28, February 22, April 14, and June 12.\nVACATIONS — Schools are closed for the following breaks:\nWinter vacation — Schools are closed from December 20, 2027 to December 31, 2027.\nSpring vacation — Schools are closed from March 20, 2028 to March 24, 2028.\nGRADUATION DATES — High school graduation ceremonies cannot be held prior to Friday, May 26, 2028. Elementary graduation ceremonies cannot be held prior to\nMonday, June 5, 2028.\nANTICIPATED SUMMER PROGRAMS — Anticipated Summer Programs include Summer Bridge (including Bilingual Bridge), English Language Summer Support,\nExtended School Year, Summer Acceleration and High School Summer Credit Recovery. The earliest anticipated start date for summer programs is July 3, 2028 and\nmay extend into August 2028.\nLast Update: 3.5.26",
+   "grid": {
+    "no_students_or_teachers": [
+     "2027-08-02",
+     "2027-08-03",
+     "2027-08-04",
+     "2027-08-05",
+     "2027-08-06",
+     "2027-08-09",
+     "2027-08-10",
+     "2027-08-11",
+     "2027-08-12",
+     "2027-08-13",
+     "2027-09-06",
+     "2027-10-11",
+     "2027-11-11",
+     "2027-11-22",
+     "2027-11-23",
+     "2027-11-24",
+     "2027-11-25",
+     "2027-11-26",
+     "2027-12-20",
+     "2027-12-21",
+     "2027-12-22",
+     "2027-12-23",
+     "2027-12-24",
+     "2027-12-27",
+     "2027-12-28",
+     "2027-12-29",
+     "2027-12-30",
+     "2027-12-31",
+     "2028-01-17",
+     "2028-02-21",
+     "2028-03-20",
+     "2028-03-21",
+     "2028-03-22",
+     "2028-03-23",
+     "2028-03-24",
+     "2028-05-29",
+     "2028-06-13",
+     "2028-06-14",
+     "2028-06-15",
+     "2028-06-16",
+     "2028-06-19",
+     "2028-06-20",
+     "2028-06-21",
+     "2028-06-22",
+     "2028-06-23",
+     "2028-06-26",
+     "2028-06-27",
+     "2028-06-28",
+     "2028-06-29",
+     "2028-06-30",
+     "2028-07-04",
+     "2028-07-31"
+    ],
+    "non_attendance": [
+     "2027-08-16",
+     "2027-08-17",
+     "2027-08-18",
+     "2027-08-19",
+     "2027-08-20",
+     "2027-09-24",
+     "2027-11-01",
+     "2027-11-02",
+     "2028-01-03",
+     "2028-01-28",
+     "2028-02-22",
+     "2028-04-13",
+     "2028-04-14",
+     "2028-06-12"
+    ],
+    "marks": {
+     "2027-08-16": "⧫",
+     "2027-08-17": "⧫",
+     "2027-08-18": "⧫",
+     "2027-08-19": "⧫",
+     "2027-08-20": "⧫",
+     "2027-08-23": "+",
+     "2027-08-24": "+",
+     "2027-09-06": "*",
+     "2027-09-24": "⧫",
+     "2027-10-11": "*",
+     "2027-10-22": "Q",
+     "2027-11-01": "⧫",
+     "2027-11-02": "PT",
+     "2027-11-11": "*",
+     "2027-11-25": "*",
+     "2027-11-26": "*",
+     "2028-01-03": "⧫",
+     "2028-01-17": "*",
+     "2028-01-21": "Q",
+     "2028-01-28": "⧫",
+     "2028-02-21": "*",
+     "2028-02-22": "⧫",
+     "2028-03-31": "Q",
+     "2028-04-13": "PT LSC",
+     "2028-04-14": "⧫",
+     "2028-05-29": "*",
+     "2028-06-09": "Q",
+     "2028-06-12": "⧫",
+     "2028-06-13": "E",
+     "2028-06-14": "E",
+     "2028-06-15": "E",
+     "2028-06-16": "E",
+     "2028-06-19": "*",
+     "2028-06-20": "E",
+     "2028-07-04": "*"
+    }
+   },
+   "student_days": [
+    42,
+    45,
+    42,
+    47
+   ],
+   "entries": [
+    {
+     "kind": "return",
+     "name": "First day of school, K-12",
+     "start": "2027-08-23",
+     "end": "2027-08-23",
+     "source_lines": [
+      "First day of school for K-12 on Monday, August 23, 2027"
+     ]
+    },
+    {
+     "kind": "info",
+     "name": "First day of school, PreK",
+     "start": "2027-08-24",
+     "end": "2027-08-24",
+     "source_lines": [
+      "First day of school for PreK on Tuesday August 24, 2027"
+     ]
+    },
+    {
+     "kind": "holiday",
+     "name": "Labor Day",
+     "start": "2027-09-06",
+     "end": "2027-09-06",
+     "source_lines": [
+      "September 6 ... Labor Day"
+     ]
+    },
+    {
+     "kind": "info",
+     "name": "First quarter progress reports",
+     "start": "2027-09-23",
+     "end": "2027-09-23",
+     "source_lines": [
+      "Q1 on September 23, 2027"
+     ]
+    },
+    {
+     "kind": "inservice",
+     "name": "Professional development day",
+     "start": "2027-09-24",
+     "end": "2027-09-24",
+     "source_lines": [
+      "PROFESSIONAL DEVELOPMENT DAYS — August 16–20, September 24, November 1, January 3 & 28, February 22, April 14, and June 12."
+     ]
+    },
+    {
+     "kind": "holiday",
+     "name": "Indigenous Peoples’ Day",
+     "start": "2027-10-11",
+     "end": "2027-10-11",
+     "source_lines": [
+      "October 11 ... Indigenous Peoples’ Day February 21 ... Presidents’ Day"
+     ]
+    },
+    {
+     "kind": "info",
+     "name": "First quarter ends",
+     "start": "2027-10-22",
+     "end": "2027-10-22",
+     "source_lines": [
+      "Q1 ends October 22, 2027"
+     ]
+    },
+    {
+     "kind": "inservice",
+     "name": "Professional development day",
+     "start": "2027-11-01",
+     "end": "2027-11-01",
+     "source_lines": [
+      "PROFESSIONAL DEVELOPMENT DAYS — August 16–20, September 24, November 1, January 3 & 28, February 22, April 14, and June 12."
+     ]
+    },
+    {
+     "kind": "inservice",
+     "name": "Parent-teacher conference day",
+     "start": "2027-11-02",
+     "end": "2027-11-02",
+     "source_lines": [
+      "Tuesday, November 2, 2027 (ES and HS) Thursday, April 13, 2028 (ES and HS)"
+     ]
+    },
+    {
+     "kind": "holiday",
+     "name": "Veterans Day",
+     "start": "2027-11-11",
+     "end": "2027-11-11",
+     "source_lines": [
+      "November 11 ... Veterans Day"
+     ]
+    },
+    {
+     "kind": "last_day",
+     "name": "Last school day before Thanksgiving break",
+     "start": "2027-11-19",
+     "end": "2027-11-19",
+     "from_grid": "The PDF names no such day: it is the last (first) white school day next to the break in the month grid.",
+     "source_lines": []
+    },
+    {
+     "kind": "holiday",
+     "name": "Thanksgiving break",
+     "start": "2027-11-22",
+     "end": "2027-11-26",
+     "break": true,
+     "source_lines": [
+      "November 25, 26 ... Thanksgiving Holiday"
+     ]
+    },
+    {
+     "kind": "return",
+     "name": "Back to school",
+     "start": "2027-11-29",
+     "end": "2027-11-29",
+     "from_grid": "The PDF names no such day: it is the last (first) white school day next to the break in the month grid.",
+     "source_lines": []
+    },
+    {
+     "kind": "info",
+     "name": "Second quarter progress reports",
+     "start": "2027-12-10",
+     "end": "2027-12-10",
+     "source_lines": [
+      "Q2 on December 10, 2027"
+     ]
+    },
+    {
+     "kind": "last_day",
+     "name": "Last school day before winter break",
+     "start": "2027-12-17",
+     "end": "2027-12-17",
+     "from_grid": "The PDF names no such day: it is the last (first) white school day next to the break in the month grid.",
+     "source_lines": []
+    },
+    {
+     "kind": "holiday",
+     "name": "Winter break",
+     "start": "2027-12-20",
+     "end": "2027-12-31",
+     "break": true,
+     "source_lines": [
+      "Winter vacation — Schools are closed from December 20, 2027 to December 31, 2027."
+     ]
+    },
+    {
+     "kind": "inservice",
+     "name": "Professional development day",
+     "start": "2028-01-03",
+     "end": "2028-01-03",
+     "source_lines": [
+      "PROFESSIONAL DEVELOPMENT DAYS — August 16–20, September 24, November 1, January 3 & 28, February 22, April 14, and June 12."
+     ]
+    },
+    {
+     "kind": "return",
+     "name": "Back to school",
+     "start": "2028-01-04",
+     "end": "2028-01-04",
+     "from_grid": "The PDF names no such day: it is the last (first) white school day next to the break in the month grid.",
+     "source_lines": []
+    },
+    {
+     "kind": "holiday",
+     "name": "Martin Luther King Jr. Day",
+     "start": "2028-01-17",
+     "end": "2028-01-17",
+     "source_lines": [
+      "January 17 ... Martin Luther King Jr. Day"
+     ]
+    },
+    {
+     "kind": "info",
+     "name": "Second quarter ends",
+     "start": "2028-01-21",
+     "end": "2028-01-21",
+     "source_lines": [
+      "Q2 ends January 21, 2028"
+     ]
+    },
+    {
+     "kind": "inservice",
+     "name": "Professional development day",
+     "start": "2028-01-28",
+     "end": "2028-01-28",
+     "source_lines": [
+      "PROFESSIONAL DEVELOPMENT DAYS — August 16–20, September 24, November 1, January 3 & 28, February 22, April 14, and June 12."
+     ]
+    },
+    {
+     "kind": "info",
+     "name": "Second quarter report cards sent home",
+     "start": "2028-01-28",
+     "end": "2028-01-28",
+     "source_lines": [
+      "Q2 on January 28, 2028"
+     ]
+    },
+    {
+     "kind": "holiday",
+     "name": "Presidents’ Day",
+     "start": "2028-02-21",
+     "end": "2028-02-21",
+     "source_lines": [
+      "October 11 ... Indigenous Peoples’ Day February 21 ... Presidents’ Day"
+     ]
+    },
+    {
+     "kind": "inservice",
+     "name": "Professional development day",
+     "start": "2028-02-22",
+     "end": "2028-02-22",
+     "source_lines": [
+      "PROFESSIONAL DEVELOPMENT DAYS — August 16–20, September 24, November 1, January 3 & 28, February 22, April 14, and June 12."
+     ]
+    },
+    {
+     "kind": "info",
+     "name": "Third quarter progress reports",
+     "start": "2028-02-25",
+     "end": "2028-02-25",
+     "source_lines": [
+      "Q3 on February 25, 2028"
+     ]
+    },
+    {
+     "kind": "last_day",
+     "name": "Last school day before spring break",
+     "start": "2028-03-17",
+     "end": "2028-03-17",
+     "from_grid": "The PDF names no such day: it is the last (first) white school day next to the break in the month grid.",
+     "source_lines": []
+    },
+    {
+     "kind": "holiday",
+     "name": "Spring break",
+     "start": "2028-03-20",
+     "end": "2028-03-24",
+     "break": true,
+     "source_lines": [
+      "Spring vacation — Schools are closed from March 20, 2028 to March 24, 2028."
+     ]
+    },
+    {
+     "kind": "return",
+     "name": "Back to school",
+     "start": "2028-03-27",
+     "end": "2028-03-27",
+     "from_grid": "The PDF names no such day: it is the last (first) white school day next to the break in the month grid.",
+     "source_lines": []
+    },
+    {
+     "kind": "info",
+     "name": "Third quarter ends",
+     "start": "2028-03-31",
+     "end": "2028-03-31",
+     "source_lines": [
+      "Q3 ends March 31, 2028"
+     ]
+    },
+    {
+     "kind": "inservice",
+     "name": "Parent-teacher conference day, Local School Council elections",
+     "start": "2028-04-13",
+     "end": "2028-04-13",
+     "source_lines": [
+      "Tuesday, November 2, 2027 (ES and HS) Thursday, April 13, 2028 (ES and HS)",
+      "LSC Local School Council Elections"
+     ]
+    },
+    {
+     "kind": "inservice",
+     "name": "Professional development day",
+     "start": "2028-04-14",
+     "end": "2028-04-14",
+     "source_lines": [
+      "PROFESSIONAL DEVELOPMENT DAYS — August 16–20, September 24, November 1, January 3 & 28, February 22, April 14, and June 12."
+     ]
+    },
+    {
+     "kind": "info",
+     "name": "Fourth quarter progress reports",
+     "start": "2028-05-05",
+     "end": "2028-05-05",
+     "source_lines": [
+      "Q4 on May 05, 2028"
+     ]
+    },
+    {
+     "kind": "info",
+     "name": "Earliest date for high school graduations",
+     "start": "2028-05-26",
+     "end": "2028-05-26",
+     "source_lines": [
+      "GRADUATION DATES — High school graduation ceremonies cannot be held prior to Friday, May 26, 2028. Elementary graduation ceremonies cannot be held prior to"
+     ]
+    },
+    {
+     "kind": "holiday",
+     "name": "Memorial Day",
+     "start": "2028-05-29",
+     "end": "2028-05-29",
+     "source_lines": [
+      "May 29 ... Memorial Day"
+     ]
+    },
+    {
+     "kind": "info",
+     "name": "Earliest date for elementary graduations",
+     "start": "2028-06-05",
+     "end": "2028-06-05",
+     "source_lines": [
+      "GRADUATION DATES — High school graduation ceremonies cannot be held prior to Friday, May 26, 2028. Elementary graduation ceremonies cannot be held prior to",
+      "Monday, June 5, 2028."
+     ]
+    },
+    {
+     "kind": "info",
+     "name": "Last day of school, PreK",
+     "start": "2028-06-08",
+     "end": "2028-06-08",
+     "source_lines": [
+      "Preschool students begin on Tuesday, August 24, 2027 and end of Thursday, June 8, 2028."
+     ]
+    },
+    {
+     "kind": "last_day",
+     "name": "Last day of school, K-12",
+     "start": "2028-06-09",
+     "end": "2028-06-09",
+     "last_day": true,
+     "source_lines": [
+      "Students begin classes on Monday, August 23, 2027 and end on Friday, June 9, 2028. Both days are full days of school for students."
+     ]
+    },
+    {
+     "kind": "info",
+     "name": "Fourth quarter ends, report cards sent home",
+     "start": "2028-06-09",
+     "end": "2028-06-09",
+     "source_lines": [
+      "Q4 ends June 9, 2028",
+      "Q4 on June 9, 2028"
+     ]
+    },
+    {
+     "kind": "info",
+     "name": "Emergency days",
+     "start": "2028-06-13",
+     "end": "2028-06-16",
+     "flag": "school only if student days fall below the state requirement",
+     "source_lines": [
+      "Emergency day-school in session if student days fall below state requirement"
+     ]
+    },
+    {
+     "kind": "info",
+     "name": "Emergency day",
+     "start": "2028-06-20",
+     "end": "2028-06-20",
+     "flag": "school only if student days fall below the state requirement",
+     "source_lines": [
+      "Emergency day-school in session if student days fall below state requirement"
+     ]
+    },
+    {
+     "kind": "info",
+     "name": "Earliest start of summer programs",
+     "start": "2028-07-03",
+     "end": "2028-07-03",
+     "flag": "anticipated",
+     "source_lines": [
+      "Extended School Year, Summer Acceleration and High School Summer Credit Recovery. The earliest anticipated start date for summer programs is July 3, 2028 and"
+     ]
+    }
+   ]
+  }
+ ]
+}

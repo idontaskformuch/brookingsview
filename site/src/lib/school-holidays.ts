@@ -5,7 +5,10 @@
 import { DAY_MS as DAY } from './units';
 import { BUILD_CHECK_TITLE_MAX_LENGTH as TITLE_MAX, META_DESCRIPTION_MAX as META_MAX } from './constants';
 
-export type HolidayKind = 'holiday' | 'inservice' | 'return' | 'early_close' | 'teachers_return';
+import { usRange, usSchoolMeta } from './school-calendar-us';
+
+/** last_day, info: US files only (lib/school-calendar-us.ts). */
+export type HolidayKind = 'holiday' | 'inservice' | 'return' | 'early_close' | 'teachers_return' | 'last_day' | 'info';
 export interface HolidayEntry {
   kind: HolidayKind; name: string; start: string; end: string; source_lines: string[];
   /** early_close: the closing time as the council gives it ("2.30pm"). */
@@ -14,12 +17,20 @@ export interface HolidayEntry {
   flag?: string;
   /** The last day of the school year (an early close). */
   last_day?: boolean;
+  /** US: a named break with its last school day and first day back. */
+  break?: boolean;
+  /** US: how a date without a text line was read from the PDF's month grid. */
+  from_grid?: string;
 }
 export interface SchoolYear { schoolYear: string; read_on: string; source_text: string; entries: HolidayEntry[] }
 export interface SchoolHolidaysData {
   townId: string; authority: string; source: { name: string; url: string }; permission: string; checkedOn: string | null; years: SchoolYear[];
   /** The council's own closures page as a plain link (owner 2026-12-09, Glasgow: never read, the site challenges us). */
   closures?: { label: string; url: string };
+  /** US district calendars (Chicago, owner 23 Dec 2026): US words and dates, at /school-calendar/. */
+  locale?: 'en-US'; short?: string;
+  /** A file with this key is published only once it holds the day the owner approved every date; null = no page, nav entry or table. */
+  approvedOn?: string | null;
 }
 
 const FILES = import.meta.glob<SchoolHolidaysData>('../config/school-holidays/*.json', { eager: true, import: 'default' });
@@ -28,9 +39,12 @@ const BY_TOWN: Record<string, SchoolHolidaysData> = Object.fromEntries(Object.va
 /** The town's data when it has dates to show, else null (no page, no nav). */
 export function schoolHolidaysFor(townId: string, files: Record<string, SchoolHolidaysData> = BY_TOWN): SchoolHolidaysData | null {
   const d = files[townId];
-  return d && d.checkedOn && d.years.some((y) => y.entries.length > 0) ? d : null;
+  return d && d.checkedOn && d.approvedOn !== null && d.years.some((y) => y.entries.length > 0) ? d : null;
 }
 export const townHasSchoolHolidays = (townId: string): boolean => schoolHolidaysFor(townId) !== null;
+/** The page's path segment: "school-calendar" is what US searchers type (and Brookings' page is called), "school-holidays" elsewhere. */
+export const schoolPageSlug = (data: SchoolHolidaysData): string => (data.locale === 'en-US' ? 'school-calendar' : 'school-holidays');
+export const schoolPageHref = (townId: string): string | null => { const d = schoolHolidaysFor(townId); return d && `/${schoolPageSlug(d)}/`; };
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -46,6 +60,9 @@ const pyRange = (a: string, b: string) => (a === b ? py(a) : `${a.slice(0, 4) ==
 
 /** "Mon 21 Dec" / "Mon 21 Dec – Mon 4 Jan" (en-GB, inclusive end). */
 export const ukRange = (start: string, end: string): string => (start === end ? p(start) : `${p(start)} – ${p(end)}`);
+
+/** A row's dates in the page's own country. */
+export const rowRange = (data: SchoolHolidaysData, start: string, end: string): string => (data.locale === 'en-US' ? usRange : ukRange)(start, end);
 
 const allEntries = (data: SchoolHolidaysData) => data.years.flatMap((y) => y.entries).sort((a, b) => a.start.localeCompare(b.start));
 
@@ -136,6 +153,7 @@ export function nextBreak(data: SchoolHolidaysData, todayIso: string, breaks: Sc
  *  - h1: the title's words with weekdays; firstLine: the description's first part. No break left: the standing title and a plain h1.
  *  Every date comes from a data row; nothing is derived from a calendar. */
 export function schoolHolidaysMeta(data: SchoolHolidaysData, city: string, todayIso: string): { title: string; description: string; h1: string; firstLine: string | null } {
+  if (data.locale === 'en-US') return usSchoolMeta(data, todayIso);
   const label = yearsLabel(currentYears(data, todayIso));
   const next = nextHoliday(data, todayIso);
   const standing = {
