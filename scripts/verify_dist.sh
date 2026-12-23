@@ -23,6 +23,9 @@ check empty-messages node "$here/verify_no_empty_messages.mjs" "$dist"
 town_tz="$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).timezone' "$here/../configs/$town.json")"
 check holiday-season node "$here/verify_holiday_season.mjs" "$dist" --tz "$town_tz"
 check content-first node "$here/verify_content_first.mjs" "$dist"
+# QA build.new-year-content + build.home-games (owner 23 Dec 2026, Chicago gap).
+check new-year-page node "$here/verify_new_year_page.mjs" "$dist" --tz "$town_tz"
+check home-games node "$here/verify_home_games.mjs" "$dist" --tz "$town_tz"
 # QA build.weather-no-forecast (owner 22 Dec 2026): no forecast = the official links as a list.
 check weather-page node "$here/verify_weather_page.mjs" "$dist"
 check page-css node "$here/verify_page_css.mjs" "$dist"

@@ -16,6 +16,8 @@ import { countryProfile, newYearProfile, publicHolidayProfile } from '../lib/cou
 import { schoolHolidaysFor, townHasSchoolHolidays } from '../lib/school-holidays';
 import { schoolCalendarFor, townHasSchoolCalendar } from '../lib/school-calendar';
 import { todayIn } from '../lib/city-answers';
+import { closureChange, systemClosures } from '../lib/stored-closures';
+import { getSystemClosureRows } from '../lib/db';
 import {
   DATASETS, dayOf, localHolidaysFor, nextPublicHoliday, publicHolidayRows, publicHolidaysMeta, rangeLabel, rowDate, schoolBreaks, schoolDistrictsFor,
   yearsShown, type Locale,
@@ -36,7 +38,11 @@ const profile = publicHolidayProfile(siteConfig.country, siteConfig.nation);
 const dataset = profile ? DATASETS[profile.dataset] ?? null : null;
 const entries = holidayPagesForTown(townId);
 const local = dataset ? localHolidaysFor(townId) : null;
-const rows = dataset ? publicHolidayRows(dataset, years, today, townId, entries, { local, commonNames: profile?.commonNames, newYearLabel: newYearProfile(siteConfig.country, siteConfig.nation).label }) : [];
+// Closure days the place reader stored (Chicago Public Library, owner 23 Dec 2026) come first in the "What changes" cell; a town whose
+// holiday pages already say what closes keeps those lines alone.
+const stored = entries.length > 0 ? null : systemClosures(await getSystemClosureRows());
+const officialRows = dataset ? publicHolidayRows(dataset, years, today, townId, entries, { local, commonNames: profile?.commonNames, newYearLabel: newYearProfile(siteConfig.country, siteConfig.nation).label }) : [];
+const rows = officialRows.map((r) => { const c = closureChange(stored, r.date); return c ? { ...r, changes: [c, ...r.changes] } : r; });
 const tableLabel = profile ? (local ? `${profile.tableLabel} and ${local.tableLabel}` : profile.tableLabel) : '';
 const byYear = years.map((y) => ({ y, rows: rows.filter((r) => r.date.startsWith(`${y}-`)) })).filter((g) => g.rows.length > 0);
 const next = nextPublicHoliday(rows, today);
@@ -57,6 +63,7 @@ const sources = [
   ...(dataset ? [dataset.source] : []),
   ...(local ? [local.source] : []),
   ...ruleSources,
+  ...(stored && rows.some((r) => stored.days.includes(r.date)) ? [{ name: stored.source.name, url: stored.source.href }] : []),
   ...school.map((s) => s.source),
 ].filter((s, i, all) => all.findIndex((o) => o.url === s.url) === i).map((s) => ({ name: s.name, href: s.url }));
 const modified = [dataset?.checkedOn, ...entries.map((e) => e.page.dataUpdatedOn)].filter((d): d is string => !!d).sort().pop();

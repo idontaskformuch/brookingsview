@@ -389,7 +389,7 @@ const STATIC_GATE_REDIRECTS: Record<string, Record<string, StaticGateRedirect>> 
     '/projects/': { to: '/', status: 302 },
     '/safety/': { to: '/', status: 302 },
     '/sdsu-campus-open-to-public/': { to: '/', status: 302 },
-    '/sports/': { to: '/', status: 302 },
+    // '/sports/': built since 23 Dec 2026 (home games, lib/home-games-page.ts).
     '/this-weekend/': { to: '/', status: 302 },
     '/tonight/': { to: '/', status: 302 },
     '/university/': { to: '/', status: 302 },

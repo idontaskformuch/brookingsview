@@ -1,0 +1,1382 @@
+{
+ "source": "tm_events town_id chicago_il (raw trimmed to the fields the code reads) and place_hours_exceptions of the CPL branches, read 2026-12-23 read-only",
+ "events": [
+  {
+   "id": "vv1A7ZkoKGkd-5hQF",
+   "name": "Chicago Bears vs. Green Bay Packers",
+   "url": "https://www.ticketmaster.com/chicago-bears-vs-green-bay-packers-chicago-illinois-12-25-2026/event/04006453E12DB688",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-25T18:00:00Z",
+     "localDate": "2026-12-25",
+     "localTime": "12:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7l1",
+      "name": "Group"
+     },
+     "genre": {
+      "id": "KnvZfZ7vAdE",
+      "name": "Football"
+     },
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7nE",
+      "name": "Sports"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7vA7d",
+      "name": "Team"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vFE1",
+      "name": "NFL"
+     }
+    }
+   ],
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpZAF6tIA",
+      "name": "Soldier Field",
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60605",
+      "location": {
+       "latitude": "41.86205404",
+       "longitude": "-87.61682143"
+      },
+      "address": {
+       "line1": "1410 S. Museum Campus Drive"
+      },
+      "distance": 3.95
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9171ou7",
+      "name": "Chicago Bears"
+     },
+     {
+      "id": "K8vZ9171oC7",
+      "name": "Green Bay Packers"
+     }
+    ]
+   }
+  },
+  {
+   "id": "vv1k8Z_ppFG7HSK3",
+   "name": "Chicago Bears v TBD - NFC Championship Game",
+   "url": "https://www.ticketmaster.com/chicago-bears-v-tbd-nfc-championship-chicago-illinois-01-31-2027/event/0400656588F334D2",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-31T20:00:00Z",
+     "localDate": "2027-01-31",
+     "localTime": "14:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "offsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7l1",
+      "name": "Group"
+     },
+     "genre": {
+      "id": "KnvZfZ7vAdE",
+      "name": "Football"
+     },
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7nE",
+      "name": "Sports"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7vA7d",
+      "name": "Team"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vFE1",
+      "name": "NFL"
+     }
+    }
+   ],
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpZAF6tIA",
+      "name": "Soldier Field",
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60605",
+      "location": {
+       "latitude": "41.86205404",
+       "longitude": "-87.61682143"
+      },
+      "address": {
+       "line1": "1410 S. Museum Campus Drive"
+      },
+      "distance": 3.95
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9171ou7",
+      "name": "Chicago Bears"
+     }
+    ]
+   }
+  },
+  {
+   "id": "Z7r9jZ1A7Jpqa",
+   "name": "Chicago Cubs vs. Chicago White Sox",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1A7Jpqa",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": true,
+     "localDate": "2027-07-16",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "spanMultipleDays": false
+   },
+   "classifications": [
+    {
+     "genre": {
+      "id": "KnvZfZ7vAdv",
+      "name": "Baseball"
+     },
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7nE",
+      "name": "Sports"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vF1n",
+      "name": "MLB"
+     }
+    }
+   ],
+   "_embedded": {
+    "venues": [
+     {
+      "id": "ZFr9jZe1vk",
+      "name": "Wrigley Field",
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60613",
+      "location": {
+       "latitude": "41.954102000",
+       "longitude": "-87.660500000"
+      },
+      "address": {
+       "line1": "1060 W Addison St"
+      },
+      "distance": 8.18
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9171oAf",
+      "name": "Chicago Cubs"
+     },
+     {
+      "id": "K8vZ9171ok0",
+      "name": "Chicago White Sox"
+     }
+    ]
+   }
+  },
+  {
+   "id": "vvG18Z_CnQrIlM",
+   "name": "Chicago Wolves V Rockford Icehogs",
+   "url": "https://www.ticketmaster.com/chicago-wolves-v-rockford-icehogs-rosemont-illinois-01-06-2027/event/040064EA9A7A8AF7",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-07T01:00:00Z",
+     "localDate": "2027-01-06",
+     "localTime": "19:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7l1",
+      "name": "Group"
+     },
+     "genre": {
+      "id": "KnvZfZ7vAdI",
+      "name": "Hockey"
+     },
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7nE",
+      "name": "Sports"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7vA7d",
+      "name": "Team"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vaEA",
+      "name": "AHL"
+     }
+    }
+   ],
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpa2MCe",
+      "name": "Allstate Arena",
+      "city": {
+       "name": "Rosemont"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60018",
+      "location": {
+       "latitude": "42.00499247",
+       "longitude": "-87.88750024"
+      },
+      "address": {
+       "line1": "6920 North Mannheim Road"
+      },
+      "distance": 15.55
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9171oD0",
+      "name": "Chicago Wolves"
+     },
+     {
+      "id": "K8vZ9171qVV",
+      "name": "Rockford IceHogs"
+     }
+    ]
+   }
+  },
+  {
+   "id": "vvG18Z_CnQLziF",
+   "name": "Chicago Wolves V Rockford Icehogs",
+   "url": "https://www.ticketmaster.com/chicago-wolves-v-rockford-icehogs-rosemont-illinois-01-09-2027/event/040064EA9A7F8B08",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-10T01:00:00Z",
+     "localDate": "2027-01-09",
+     "localTime": "19:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7l1",
+      "name": "Group"
+     },
+     "genre": {
+      "id": "KnvZfZ7vAdI",
+      "name": "Hockey"
+     },
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7nE",
+      "name": "Sports"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7vA7d",
+      "name": "Team"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vaEA",
+      "name": "AHL"
+     }
+    }
+   ],
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpa2MCe",
+      "name": "Allstate Arena",
+      "city": {
+       "name": "Rosemont"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60018",
+      "location": {
+       "latitude": "42.00499247",
+       "longitude": "-87.88750024"
+      },
+      "address": {
+       "line1": "6920 North Mannheim Road"
+      },
+      "distance": 15.55
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9171oD0",
+      "name": "Chicago Wolves"
+     },
+     {
+      "id": "K8vZ9171qVV",
+      "name": "Rockford IceHogs"
+     }
+    ]
+   }
+  },
+  {
+   "id": "rZ7HnEZ1AfoZF0",
+   "name": "BEARS vs. LIONS in the Nightclub WATCH PARTY!",
+   "url": "https://www.ticketweb.com/event/bears-vs-lions-in-the-fitzgeralds-tickets/14440224",
+   "dates": {
+    "end": {
+     "approximate": false,
+     "noSpecificTime": false
+    },
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-03T21:25:00Z",
+     "localDate": "2027-01-03",
+     "localTime": "15:25:00",
+     "noSpecificTime": false
+    },
+    "access": {
+     "startDateTime": "2027-01-03T21:00:00Z",
+     "endApproximate": false,
+     "startApproximate": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7nI",
+      "name": "Undefined"
+     },
+     "genre": {
+      "id": "KnvZfZ7vAdE",
+      "name": "Football"
+     },
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7nE",
+      "name": "Sports"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7v7lJ",
+      "name": "Undefined"
+     }
+    }
+   ],
+   "_embedded": {
+    "venues": [
+     {
+      "id": "rZ7HnEZaFZm",
+      "name": "FitzGerald's",
+      "city": {
+       "name": "Berwyn"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60402",
+      "location": {
+       "latitude": "41.864890",
+       "longitude": "-87.789520"
+      },
+      "address": {
+       "line1": "6615 W Roosevelt Road"
+      },
+      "distance": 5.66
+     }
+    ],
+    "attractions": []
+   }
+  },
+  {
+   "id": "Z7r9jZ1AAvzak",
+   "name": "DePaul Blue Demons Mens Basketball vs. Seton Hall Pirates Mens Basketball",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAvzak",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-30T21:00:00Z",
+     "localDate": "2026-12-30",
+     "localTime": "15:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "spanMultipleDays": false
+   },
+   "classifications": [
+    {
+     "genre": {
+      "id": "KnvZfZ7vAde",
+      "name": "Basketball"
+     },
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7nE",
+      "name": "Sports"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vFJv",
+      "name": "College"
+     }
+    }
+   ],
+   "_embedded": {
+    "venues": [
+     {
+      "id": "Z7r9jZadoI",
+      "name": "Wintrust Arena",
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60616",
+      "location": {
+       "latitude": "41.846600000",
+       "longitude": "-87.625999000"
+      },
+      "address": {
+       "line1": "200 E Cermak Road, Chicago, IL 60616"
+      },
+      "distance": 3.16
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9171py0",
+      "name": "DePaul Blue Demons Men's Basketball"
+     },
+     {
+      "id": "K8vZ9171L60",
+      "name": "Seton Hall Pirates Men's Basketball"
+     }
+    ]
+   }
+  },
+  {
+   "id": "vv1A7Zk4AGkeMUaHX",
+   "name": "UIC Flames Men's Basketball v Murray  State",
+   "url": "https://www.ticketmaster.com/uic-flames-mens-basketball-v-murray-chicago-illinois-02-03-2027/event/04006545B7D89F3E",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": true,
+     "localDate": "2027-02-03",
+     "noSpecificTime": true
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7l1",
+      "name": "Group"
+     },
+     "genre": {
+      "id": "KnvZfZ7vAde",
+      "name": "Basketball"
+     },
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7nE",
+      "name": "Sports"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7vA7d",
+      "name": "Team"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vFJv",
+      "name": "College"
+     }
+    }
+   ],
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpa2Bpe",
+      "name": "Credit Union 1 Arena at UIC",
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60607",
+      "location": {
+       "latitude": "41.87509170",
+       "longitude": "-87.65681650"
+      },
+      "address": {
+       "line1": "525 South Racine"
+      },
+      "distance": 3.02
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9171p5V",
+      "name": "UIC Flames Men's Basketball"
+     }
+    ]
+   }
+  },
+  {
+   "id": "1AtZk4NGkdUTY0k",
+   "name": "Classic Stadium Tour",
+   "url": "https://www.ticketweb.com/event/classic-stadium-tour-soldier-field-tickets/14415684?REFERRAL_ID=tmfeed",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-31T17:00:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "11:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7nI",
+      "name": "Undefined"
+     },
+     "genre": {
+      "id": "KnvZfZ7vA7A",
+      "name": "Miscellaneous"
+     },
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7nE",
+      "name": "Sports"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7v7lJ",
+      "name": "Undefined"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vFIt",
+      "name": "Miscellaneous"
+     }
+    }
+   ],
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpZAF6tIA",
+      "name": "Soldier Field",
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60605",
+      "location": {
+       "latitude": "41.86205404",
+       "longitude": "-87.61682143"
+      },
+      "address": {
+       "line1": "1410 S. Museum Campus Drive"
+      },
+      "distance": 3.95
+     }
+    ],
+    "attractions": []
+   }
+  },
+  {
+   "id": "LvZ18Qt6U6Tx2C_m0Hm29",
+   "name": "Balloon Museum | EmotionAir - Art You Can Feel - Chicago",
+   "url": "https://www.universe.com/events/balloon-museum-emotionair-art-you-can-feel-chicago-tickets-XZFMJ7?ref=ticketmaster",
+   "dates": {
+    "end": {
+     "dateTime": "2026-12-31T16:15:00Z",
+     "localTime": "10:00:00",
+     "approximate": false,
+     "noSpecificTime": false
+    },
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-31T16:00:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "10:00:00",
+     "noSpecificTime": false
+    },
+    "access": {
+     "endDateTime": "2026-12-31T16:15:00Z",
+     "startDateTime": "2026-04-07T18:22:19Z",
+     "endApproximate": false,
+     "startApproximate": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7lt",
+      "name": "Event Style"
+     },
+     "genre": {
+      "id": "KnvZfZ7vA1n",
+      "name": "Family"
+     },
+     "family": true,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7n1",
+      "name": "Miscellaneous"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7vA6I",
+      "name": "Exhibit"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vaav",
+      "name": "Other"
+     }
+    }
+   ],
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ917AV_N",
+      "name": "The Fields Studios",
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60639",
+      "location": {
+       "latitude": "41.93307591",
+       "longitude": "-87.73113280"
+      },
+      "address": {
+       "line1": "4120 W Diversey Ave"
+      },
+      "distance": 7.02
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917hYyf",
+      "name": "Balloon Museum"
+     },
+     {
+      "id": "K8vZ917qyR0",
+      "name": "EmotionAir"
+     }
+    ]
+   }
+  },
+  {
+   "id": "LvZ18Qt6U6Tx2C_m0Hm2b",
+   "name": "Balloon Museum | EmotionAir - Art You Can Feel - Chicago",
+   "url": "https://www.universe.com/events/balloon-museum-emotionair-art-you-can-feel-chicago-tickets-XZFMJ7?ref=ticketmaster",
+   "dates": {
+    "end": {
+     "dateTime": "2026-12-31T16:30:00Z",
+     "localTime": "10:15:00",
+     "approximate": false,
+     "noSpecificTime": false
+    },
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-31T16:15:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "10:15:00",
+     "noSpecificTime": false
+    },
+    "access": {
+     "endDateTime": "2026-12-31T16:30:00Z",
+     "startDateTime": "2026-04-07T18:22:19Z",
+     "endApproximate": false,
+     "startApproximate": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7lt",
+      "name": "Event Style"
+     },
+     "genre": {
+      "id": "KnvZfZ7vA1n",
+      "name": "Family"
+     },
+     "family": true,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7n1",
+      "name": "Miscellaneous"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7vA6I",
+      "name": "Exhibit"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vaav",
+      "name": "Other"
+     }
+    }
+   ],
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ917AV_N",
+      "name": "The Fields Studios",
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60639",
+      "location": {
+       "latitude": "41.93307591",
+       "longitude": "-87.73113280"
+      },
+      "address": {
+       "line1": "4120 W Diversey Ave"
+      },
+      "distance": 7.02
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917hYyf",
+      "name": "Balloon Museum"
+     },
+     {
+      "id": "K8vZ917qyR0",
+      "name": "EmotionAir"
+     }
+    ]
+   }
+  },
+  {
+   "id": "vvG1jZ_CMzkP_T",
+   "name": "Vape! The Grease Parody",
+   "url": "https://www.ticketmaster.com/vape-the-grease-parody-chicago-illinois-01-01-2027/event/070064EDF81A567F",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-01T20:30:00Z",
+     "localDate": "2027-01-01",
+     "localTime": "14:30:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "cancelled"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7nI",
+      "name": "Undefined"
+     },
+     "genre": {
+      "id": "KnvZfZ7v7l1",
+      "name": "Theatre"
+     },
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7na",
+      "name": "Arts & Theatre"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7v7lJ",
+      "name": "Undefined"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vAve",
+      "name": "Musical"
+     }
+    }
+   ],
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpZAF6alA",
+      "name": "Apollo Theater",
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60614",
+      "location": {
+       "latitude": "41.92817550",
+       "longitude": "-87.65275930"
+      },
+      "address": {
+       "line1": "2550 N Lincoln Ave"
+      },
+      "distance": 6.51
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZpZAAnlvk",
+      "name": "Vape! The Grease Parody"
+     }
+    ]
+   }
+  },
+  {
+   "id": "vvG1jZ_CMzA4_U",
+   "name": "Vape! The Grease Parody",
+   "url": "https://www.ticketmaster.com/vape-the-grease-parody-chicago-illinois-01-01-2027/event/070064EDF8155676",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-02T01:30:00Z",
+     "localDate": "2027-01-01",
+     "localTime": "19:30:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "cancelled"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7nI",
+      "name": "Undefined"
+     },
+     "genre": {
+      "id": "KnvZfZ7v7l1",
+      "name": "Theatre"
+     },
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7na",
+      "name": "Arts & Theatre"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7v7lJ",
+      "name": "Undefined"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vAve",
+      "name": "Musical"
+     }
+    }
+   ],
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpZAF6alA",
+      "name": "Apollo Theater",
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60614",
+      "location": {
+       "latitude": "41.92817550",
+       "longitude": "-87.65275930"
+      },
+      "address": {
+       "line1": "2550 N Lincoln Ave"
+      },
+      "distance": 6.51
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZpZAAnlvk",
+      "name": "Vape! The Grease Parody"
+     }
+    ]
+   }
+  },
+  {
+   "id": "vv178Z_pGkmquIg8",
+   "name": "Ravefurrest Chicago - NYE",
+   "url": "https://www.ticketmaster.com/ravefurrest-chicago-nye-chicago-illinois-12-31-2026/event/0400656B9D368D50",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-01T03:00:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "21:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7nI",
+      "name": "Undefined"
+     },
+     "genre": {
+      "id": "KnvZfZ7vAvF",
+      "name": "Dance/Electronic"
+     },
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7nJ",
+      "name": "Music"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7v7lJ",
+      "name": "Undefined"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vaEn",
+      "name": "Amapiano"
+     }
+    }
+   ],
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ917ARdB",
+      "name": "Outset",
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60642",
+      "location": {
+       "latitude": "41.91287000",
+       "longitude": "-87.66340000"
+      },
+      "address": {
+       "line1": "1675 N Elston Ave"
+      },
+      "distance": 5.36
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917xuj0",
+      "name": "Russelbuck"
+     },
+     {
+      "id": "K8vZ917LeG0",
+      "name": "passengerprincess"
+     },
+     {
+      "id": "K8vZ917xujV",
+      "name": "Sixwing"
+     },
+     {
+      "id": "K8vZ917La9f",
+      "name": "Kittenhouse"
+     },
+     {
+      "id": "K8vZ917LFn7",
+      "name": "Demifiend"
+     },
+     {
+      "id": "K8vZ917xuq7",
+      "name": "Sulffffffur"
+     },
+     {
+      "id": "K8vZ917x5jV",
+      "name": "Care_Online"
+     }
+    ]
+   }
+  },
+  {
+   "id": "vvG18Z_2e2l9p9",
+   "name": "Chicago Blackhawks vs. Boston Bruins",
+   "url": "https://www.ticketmaster.com/chicago-blackhawks-vs-boston-bruins-chicago-illinois-01-01-2027/event/040064F08FAD7597",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-01T20:00:00Z",
+     "localDate": "2027-01-01",
+     "localTime": "14:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7l1",
+      "name": "Group"
+     },
+     "genre": {
+      "id": "KnvZfZ7vAdI",
+      "name": "Hockey"
+     },
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7nE",
+      "name": "Sports"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7vA7d",
+      "name": "Team"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vFEE",
+      "name": "NHL"
+     }
+    }
+   ],
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpa2M7e",
+      "name": "United Center",
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60612",
+      "location": {
+       "latitude": "41.88124412",
+       "longitude": "-87.67427375"
+      },
+      "address": {
+       "line1": "1901 W Madison"
+      },
+      "distance": 3.1
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9171oz0",
+      "name": "Chicago Blackhawks"
+     },
+     {
+      "id": "K8vZ9171o27",
+      "name": "Boston Bruins"
+     }
+    ]
+   }
+  },
+  {
+   "id": "vv1A7Zk4sGkeSYAHh",
+   "name": "PWHL TAKEOVER TOUR: DETROIT CLUTCH AT MINNESOTA FROST",
+   "url": "https://www.ticketmaster.com/pwhl-takeover-tour-detroit-clutch-at-chicago-illinois-01-09-2027/event/04006571B3C05F1B",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-10T00:00:00Z",
+     "localDate": "2027-01-09",
+     "localTime": "18:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7l1",
+      "name": "Group"
+     },
+     "genre": {
+      "id": "KnvZfZ7vAdI",
+      "name": "Hockey"
+     },
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7nE",
+      "name": "Sports"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7vA7d",
+      "name": "Team"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vFEn",
+      "name": "Professional"
+     }
+    }
+   ],
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpa2M7e",
+      "name": "United Center",
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60612",
+      "location": {
+       "latitude": "41.88124412",
+       "longitude": "-87.67427375"
+      },
+      "address": {
+       "line1": "1901 W Madison"
+      },
+      "distance": 3.1
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917r8Yf",
+      "name": "PWHL - Professional Women's Hockey League"
+     },
+     {
+      "id": "K8vZ917hTHf",
+      "name": "Minnesota Frost"
+     },
+     {
+      "id": "K8vZ917-RNf",
+      "name": "Detroit Clutch"
+     }
+    ]
+   }
+  }
+ ],
+ "closures": [
+  {
+   "date": "2026-12-25",
+   "reason": "All CPL Locations Closed Friday, December 25",
+   "branches": 81,
+   "checked": "2026-12-23"
+  },
+  {
+   "date": "2027-01-01",
+   "reason": "All CPL Locations Closed Friday, January 1",
+   "branches": 81,
+   "checked": "2026-12-23"
+  },
+  {
+   "date": "2027-01-18",
+   "reason": "All CPL Locations Closed Monday, January 18",
+   "branches": 81,
+   "checked": "2026-12-23"
+  }
+ ]
+}

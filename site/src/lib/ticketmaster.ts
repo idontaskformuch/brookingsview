@@ -158,7 +158,7 @@ export interface RawTicketmasterEvent {
   images?: { url: string; width: number; height: number; ratio?: string; fallback?: boolean }[];
   /** noSpecificTime/timeTBA/dateTBA: Ticketmaster's own no-time flags (a date-only listing has no dateTime and no localTime). */
   /** end: present on some listings (e.g. Òran Mór panto sessions), absent on most (e.g. the SEC Scrooge run); only end.dateTime is read. */
-  dates?: { start?: { dateTime?: string; localDate?: string; localTime?: string; noSpecificTime?: boolean; timeTBA?: boolean; dateTBA?: boolean }; end?: { dateTime?: string; localDate?: string; localTime?: string } };
+  dates?: { start?: { dateTime?: string; localDate?: string; localTime?: string; noSpecificTime?: boolean; timeTBA?: boolean; dateTBA?: boolean }; end?: { dateTime?: string; localDate?: string; localTime?: string }; status?: { code?: string } };
   priceRanges?: { min?: number; max?: number; currency?: string }[];
   /** When the public sale opens (`sales.public.startDateTime`, UTC ISO): the Offer's validFrom (owner 2026-11-26). */
   sales?: { public?: { startDateTime?: string; startTBD?: boolean } };
@@ -308,6 +308,9 @@ export interface TicketmasterEvent {
   onSaleFrom?: string | null;
   /** Discovery's promoter name; null when none. Optional: older fixtures lack it. */
   promoterName?: string | null;
+  /** Discovery's own status, set only when it says the date does not hold ('cancelled', 'postponed'); absent = on. Read by the pages that
+   *  promise a date (/sports/ home games, /new-year/; Chicago gap, 23 Dec 2026). */
+  offStatus?: 'cancelled' | 'postponed';
   /** Set only on a listing that stands for several time slots (groupRepeatSlots, A9 C3): this event is the next slot, `slots` the
    *  folded listings, `days` their distinct local dates, `lastOccursAt` / `lastLocalDate` the last slot's. Absent = one listing. */
   run?: { slots: number; days: number; lastOccursAt: string | null; lastLocalDate: string | null };
@@ -506,6 +509,7 @@ export function normalizeTicketmasterEvent(raw: RawTicketmasterEvent): Ticketmas
     localTime: raw.dates?.start?.localTime ?? null,
     onSaleFrom: raw.sales?.public?.startTBD ? null : raw.sales?.public?.startDateTime ?? null,
     promoterName: raw.promoter?.name?.trim() || null,
+    ...(raw.dates?.status?.code === 'cancelled' || raw.dates?.status?.code === 'postponed' ? { offStatus: raw.dates.status.code } : {}),
   };
   return {
     sourceKind: 'ticketmaster',
@@ -1141,12 +1145,15 @@ function milesFromCentre(e: TicketmasterEvent, lat: number, lon: number): number
  *  Before A2 Broomfield ran a 20 mi query for What's On and a separate 25 mi one for Big shows (added 2026-11-06, 9e7b83d4, cached by
  *  radius): every 20 mi event is also a 25 mi event, so the second query added nothing but calls once the windows split. */
 const _eventsCache = new Map<string, Promise<TicketmasterFeedItem[]>>();
+/** The same result before groupRepeatSlots: every slot its own listing (opts.perSlot). */
+const _slotsCache = new Map<string, Promise<TicketmasterFeedItem[]>>();
 
 /** Test-only -- clears the memoization cache so each test starts fresh
  *  instead of seeing a previous test's mocked result for the same
  *  coordinates. Never called from real page/build code. */
 export function _resetTicketmasterCacheForTests(): void {
   _eventsCache.clear();
+  _slotsCache.clear();
 }
 
 type TownTicketmasterConfig = {
@@ -1168,7 +1175,7 @@ export function townFetchRadiusMiles(siteConfig: TownTicketmasterConfig, wanted?
  *  `radiusMiles` defaults to the town's What's On radius; "Big shows nearby" passes its own. */
 export async function getTicketmasterEventsForTown(
   siteConfig: TownTicketmasterConfig,
-  opts: { includeSports?: boolean; radiusMiles?: number } = {},
+  opts: { includeSports?: boolean; radiusMiles?: number; /** Every date and time as its own listing, before groupRepeats folds a run into its next slot: for a page about given days (/new-year/). */ perSlot?: boolean } = {},
 ): Promise<TicketmasterFeedItem[]> {
   // TEMPORARY diagnostic (2026-09-08, "zero Ticketmaster log lines in production" investigation): is this function reached at all during a
   // real build? Remove once the real cause is confirmed.
@@ -1188,8 +1195,10 @@ export async function getTicketmasterEventsForTown(
       ? readTicketmasterFromStore(cacheKey, siteConfig.timezone, inner)
       : fetchTicketmasterEvents(latitude, longitude, fetchRadius, { includeSports: true, countWithinMiles: inner });
     const group = siteConfig.ticketmaster.groupRepeats === true;
-    cached = items
-      .then((items) => { reportUncachedVenuePostcodes(items); return dropMisplacedVenues(items, { latitude, longitude }, fetchRadius); })
+    const slots = items
+      .then((items) => { reportUncachedVenuePostcodes(items); return dropMisplacedVenues(items, { latitude, longitude }, fetchRadius); });
+    _slotsCache.set(cacheKey, slots);
+    cached = slots
       .then((items) => {
         if (!group) return items;
         const grouped = groupRepeatSlots(items);
@@ -1198,7 +1207,7 @@ export async function getTicketmasterEventsForTown(
       });
     _eventsCache.set(cacheKey, cached);
   }
-  const all = await cached;
+  const all = await (opts.perSlot ? _slotsCache.get(cacheKey)! : cached);
   const inRadius = wanted >= fetchRadius ? all : all.filter((i) => {
     const miles = milesFromCentre(i.ticketmasterEvent, latitude, longitude);
     return miles == null || miles <= wanted;

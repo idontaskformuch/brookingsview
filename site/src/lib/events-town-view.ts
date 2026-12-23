@@ -15,8 +15,7 @@ import { buildNow } from './build-clock.mjs';
 /** The Ticketmaster listings a town's event lists take (owner 2026-11-26): sport only where the town's evening layer takes it
  *  (siteConfig.eveningLayer.includeTicketmasterSports), and not a show that started more than TM_ASSUMED_HOURS ago (Ticketmaster gives no
  *  end). Which of them are in town, nearby or outside is classifyEventLocality's call, as for every other event. */
-export function ticketmasterForTown(items: TicketmasterFeedItem[], now: Date): TicketmasterFeedItem[] {
-  const sports = siteConfig.eveningLayer?.includeTicketmasterSports ?? false;
+export function ticketmasterForTown(items: TicketmasterFeedItem[], now: Date, sports = siteConfig.eveningLayer?.includeTicketmasterSports ?? false): TicketmasterFeedItem[] {
   return items.filter((i) => i.occurs_at
     && (sports || i.ticketmasterEvent.segment !== 'Sports')
     && new Date(i.occurs_at).getTime() + TM_ASSUMED_HOURS * 3_600_000 > now.getTime());
@@ -48,9 +47,9 @@ export interface TownEntries {
 /** The one pipeline from stored events to entries (Designsystem Fas 2, owner 2026-11-20): ended stories out, cross-source merge, in-town /
  *  nearby split, then same-day dedup and series (lib/event-entries.ts). The header ticker (lib/today-instants.ts), /today/ and /events/
  *  (and the front page) all start here, and all count with countEventsToday(). */
-export function buildTownEntries(stories: Story[], arts: SdsuEvent[], facilities: Facility[], now = buildNow(), ticketmaster: TicketmasterFeedItem[] = []): TownEntries {
+export function buildTownEntries(stories: Story[], arts: SdsuEvent[], facilities: Facility[], now = buildNow(), ticketmaster: TicketmasterFeedItem[] = [], opts: { sports?: boolean } = {}): TownEntries {
   // Ticketmaster (owner 2026-11-26): the town's own sport rule (eveningLayer.includeTicketmasterSports, as /tonight), shows already over out.
-  const tm = ticketmasterForTown(ticketmaster, now);
+  const tm = ticketmasterForTown(ticketmaster, now, opts.sports);
   const { items, alsoListedBy } = buildEventFeed(withoutEnded(stories, now, siteConfig.timezone), arts, siteConfig.timezone, tm);
   const localized = items.map((item) => ({
     item,

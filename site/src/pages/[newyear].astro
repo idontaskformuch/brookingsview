@@ -19,6 +19,10 @@ import { rangeLabel, type Locale } from '../lib/public-holidays';
 import { daysBetween, fillNewYear, newYearMatrix, newYearSeason, newYearSources, officialLinks, seasonEntry, toCheck } from '../lib/new-year';
 import { newYearEveningDays } from '../lib/new-year-events';
 import { seasonalErrandsFor } from '../lib/seasonal-errands';
+import EventDays from '../components/events/EventDays.astro';
+import { newYearDayLists } from '../lib/new-year-days';
+import { closureMatrix, systemClosures } from '../lib/stored-closures';
+import { getSystemClosureRows } from '../lib/db';
 
 // A root dynamic route so it can be left unbuilt (a static page ignores getStaticPaths): a town with no holiday data gets no
 // /new-year/ (owner 20 Dec 2026: Manchester's M2 skeleton built one with nothing on it but '31 Dec - 2 Jan').
@@ -39,16 +43,26 @@ const h1 = fillNewYear(words.h1, city, season);
 const hasChristmasPage = holidayPageFor('christmas', siteConfig.townId) != null;
 const entry = seasonEntry(holidayPageFor('christmas', siteConfig.townId), season);
 const page = entry?.page ?? null;
-const matrix = page ? newYearMatrix(holidayMatrix(page, page.season ? seasonClosureGrid(page) : closureGrid(page)), season.closures) : null;
+// Without a Christmas page: the closure days the place reader stored (Chicago Public Library, owner 23 Dec 2026).
+const stored = page ? null : systemClosures(await getSystemClosureRows());
+const matrix = page ? newYearMatrix(holidayMatrix(page, page.season ? seasonClosureGrid(page) : closureGrid(page)), season.closures) : closureMatrix(stored, season.closures);
 const check = page ? toCheck(page) : [];
 const links = page ? officialLinks(page) : [];
 const linkGroups = [...new Set(links.map((l) => l.group!))];
 
-const days = await newYearEveningDays(daysBetween(season.events.from, season.events.to), words.eve);
-const anyEvents = days.some((d) => d.count > 0);
+const isos = daysBetween(season.events.from, season.events.to);
+const days = await newYearEveningDays(isos, words.eve);
+// Without an evening layer: the /events/ pipeline on the same days, with each portal row's credit (lib/new-year-days.ts).
+const lists = siteConfig.eveningLayer ? null : await newYearDayLists(isos);
+const anyEvents = days.some((d) => d.count > 0) || (lists != null && lists.eve.length + lists.days.length > 0);
+// Official pages for what the stored data does not say (no Christmas page = none of its links): from the town's own config.
+const configLinks = page ? [] : [
+  ...(siteConfig.transitAlerts ? [{ label: 'Buses and trains', url: siteConfig.transitAlerts.url, linkText: `${siteConfig.transitAlerts.operator} service alerts`, own: { href: '/traffic/', label: 'alerts we list' } }] : []),
+  ...(siteConfig.areas?.wasteLink ? [{ label: 'Garbage and recycling', url: siteConfig.areas.wasteLink.href, linkText: siteConfig.areas.wasteLink.label, own: null }] : []),
+];
 
-const description = `${h1}: ${anyEvents ? 'events from 31 Dec to 2 Jan, ' : ''}what is open and closed from ${rangeLabel(season.closures.from, season.closures.to, locale)}.`;
-const sources = page ? newYearSources(page, season.closures) : [];
+const description = `${h1}: ${anyEvents ? 'events from 31 Dec to 2 Jan, ' : ''}${matrix || page ? 'what is open and closed' : 'what to check'} from ${rangeLabel(season.closures.from, season.closures.to, locale)}.`;
+const sources = page ? newYearSources(page, season.closures) : stored && matrix ? [stored.source] : [];
 // Seasonal errand pages (owner 13 Dec 2026): Christmas tree recycling runs through the New Year days.
 const errands = seasonalErrandsFor(siteConfig.townId);
 ---
@@ -61,7 +75,28 @@ const errands = seasonalErrandsFor(siteConfig.townId);
       farGroups={d.farGroups} count={d.count} tz={tz} moreHref="/events/" moreLabel="on the full events list" />
   ))}
 
+  {lists && lists.eve.length > 0 && (
+    <section class="ny-sec" aria-labelledby="ny-eve">
+      <h2 id="ny-eve">{words.eve} events</h2>
+      <EventDays groups={lists.eve} tz={tz} idPrefix="ny-eve" level={3} showCategory={lists.showCategory} />
+    </section>
+  )}
+
   {matrix && <HolidayMatrix matrix={matrix} heading={`Open and closed, ${rangeLabel(season.closures.from, season.closures.to, locale)}`} />}
+
+  {lists && lists.days.length > 0 && (
+    <section class="ny-sec" aria-labelledby="ny-also">
+      <h2 id="ny-also">{lists.eve.length > 0 ? 'Also on' : 'Events'}, {rangeLabel(season.events.from, season.events.to, locale)}</h2>
+      <EventDays groups={lists.days} tz={tz} idPrefix="ny-also" level={3} showCategory={lists.showCategory} />
+    </section>
+  )}
+
+  {configLinks.length > 0 && (
+    <section class="ny-sec" aria-labelledby="ny-official">
+      <h2 id="ny-official">Check before you go</h2>
+      <ul>{configLinks.map((l) => <li>{l.label}: <a href={l.url} rel="noopener">{l.linkText}</a>{l.own && <>, or the <a href={l.own.href}>{l.own.label}</a></>}</li>)}</ul>
+    </section>
+  )}
 
   {check.length > 0 && (
     <section class="ny-sec" aria-labelledby="ny-check">
@@ -78,12 +113,13 @@ const errands = seasonalErrandsFor(siteConfig.townId);
   ))}
 
   <AboutThisPage slot="about" sources={sources} />
-  {anyEvents && <p class="ny-note" slot="about">Events: {siteConfig.hasWhatsOn ? 'local event calendars and Ticketmaster listings' : 'local event calendars'}. <a href="/how-we-gather-this/">How we gather this</a>.</p>}
+  {anyEvents && <p class="ny-note" slot="about">Events: {siteConfig.hasWhatsOn || siteConfig.ticketmaster?.enabled ? 'local event calendars and Ticketmaster listings' : 'local event calendars'}. <a href="/how-we-gather-this/">How we gather this</a>.</p>}
 </BaseLayout>
 
 <style>
   .ny-dates { margin: 0 0 1.25rem; font-family: var(--font-ui); color: var(--ink-soft); }
   .ny-sec { margin: 1.5rem 0; }
+  .ny-sec > h2 { margin-bottom: 0.75rem; }
   .ny-note { color: var(--ink-soft); font-size: 0.9375rem; }
   .ny-sec ul { padding-left: 1.125rem; }
 </style>

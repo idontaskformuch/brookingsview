@@ -1,0 +1,53 @@
+<!doctype html>
+<title>New Year’s Eve 2026 in Chicago: events and closures</title>
+<main id="main" data-astro-cid-z4jru4n3> <div class="shell" data-astro-cid-z4jru4n3>  <div class="rail-layout" data-astro-cid-jcxjyvts>   <div class="rail-layout__main" data-astro-cid-jcxjyvts>  <h1 data-astro-cid-4b2mmxwp>New Year’s Eve 2026 &amp; New Year’s Day 2027 in Chicago</h1> <p class="ny-dates" data-astro-cid-4b2mmxwp>Dec 31 – Jan 2, 2027 · <a href="/holidays/" data-astro-cid-4b2mmxwp>Public holidays</a></p>    </div>   </div>  <script>
+      /* Dark-mode toggle (sun/moon in the masthead). Hidden until this runs, so
+         a visitor without JS just gets prefers-color-scheme. The choice is
+         stored under bv_theme (try/catch: storage can throw) and read again by
+         the inline script in <head> on every page. */
+      (function () {
+        var btn = document.getElementById('theme-toggle');
+        if (!btn) return;
+        var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+        function effective() {
+          var forced = document.documentElement.getAttribute('data-theme');
+          if (forced === 'light' || forced === 'dark') return forced;
+          return mq && mq.matches ? 'dark' : 'light';
+        }
+        function paint() {
+          var mode = effective();
+          var next = mode === 'dark' ? 'light' : 'dark';
+          btn.setAttribute('data-mode', mode);
+          btn.setAttribute('aria-label', 'Switch to ' + next + ' mode');
+          btn.setAttribute('title', 'Switch to ' + next + ' mode');
+        }
+        btn.hidden = false;
+        paint();
+        btn.addEventListener('click', function () {
+          var next = effective() === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          try { localStorage.setItem('bv_theme', next); } catch (e) {}
+          var c = next === 'dark' ? '#0a1a2e' : '#0b2e55';
+          document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
+            m.setAttribute('content', c);
+            m.removeAttribute('media');
+          });
+          paint();
+        });
+        if (mq && mq.addEventListener) mq.addEventListener('change', paint);
+      })();
+    </script> <script>
+      /* Time-limited items (alerts) carry data-ends=<ISO instant>. The page is
+         static and can be hours old, so hide anything whose end has passed. */
+      (function () {
+        function sweep() {
+          var now = Date.now();
+          document.querySelectorAll('[data-ends]').forEach(function (el) {
+            var t = Date.parse(el.getAttribute('data-ends'));
+            if (!isNaN(t) && t <= now) el.hidden = true;
+          });
+        }
+        sweep();
+        setInterval(sweep, 60000);
+      })();
+    </script><script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.CmLhaWdI.js"></script> </div> </main>

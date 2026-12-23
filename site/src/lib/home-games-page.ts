@@ -1,0 +1,96 @@
+/** /sports/ in a town with SiteConfig.homeGames: upcoming home games by team, from the stored Ticketmaster listings (owner 23 Dec 2026).
+ *  Rules: lib/home-games.ts. Returned as strings, as the sports hub does (lib/sports-hub-page.ts), because pages/sports.astro is shared
+ *  with Moreno Valley's page: a component imported there would change that page's CSS. No team logos, no scores, no prose.
+ *
+ *  Resident question it answers: when does my team play at home next, where, and where do I get tickets? */
+import { siteConfig } from './site-config';
+import { getTicketmasterEventsForTown } from './ticketmaster';
+import { ticketmasterHref, TICKET_LINK_REL } from './whats-on';
+import { clockFromLocalTime } from './event-row';
+import { rangeLabel, rowDate, type Locale } from './public-holidays';
+import { countryProfile } from './country-profile';
+import { todayIn } from './city-answers';
+import { esc } from './ui/ui-html';
+import { gamesBetween, homeGames, sharedVenue, type HomeGame, type TeamGames } from './home-games';
+import type { HubPage } from './sports-hub-page';
+import { DAY_MS } from './units';
+
+/** Games shown per team before the rest folds (standards: at most about seven alike before "more"). */
+export const GAMES_SHOWN = 5;
+/** The first list: today and the six days after it, all teams, at most this many before the rest folds. */
+export const WEEK_SHOWN = 7;
+export const townHasHomeGames = (): boolean => (siteConfig.homeGames?.teams.length ?? 0) > 0;
+
+const STYLE = `<style>
+.hg-h{margin:var(--ui-5) 0 var(--ui-3)}.hg-week{margin:var(--ui-3) 0 var(--ui-4)}.hg-week .hg-h{margin:0 0 var(--ui-2)}
+.hg-meta,.hg-when,.hg-jump{font-family:var(--font-ui);font-size:0.875rem;font-variant-numeric:tabular-nums;color:var(--ink-soft)}
+.hg-jump{display:flex;flex-wrap:wrap;gap:0 var(--ui-3);margin:0 0 var(--ui-4);padding:0;list-style:none}
+.hg-jump a,.hg-team summary,.hg-week summary{display:inline-flex;align-items:center;min-height:44px}
+.hg-team{margin:0 0 var(--ui-5);scroll-margin-top:var(--ui-5)}.hg-team h3{margin:0}.hg-team .hg-meta{margin:0.125rem 0 var(--ui-2)}
+.hg-rows{list-style:none;margin:0;padding:0}
+.hg-row{display:grid;grid-template-columns:7.5rem minmax(0,1fr) auto;gap:0 var(--ui-3);align-items:baseline;padding:0.625rem 0;border-top:1px solid var(--rule)}
+.hg-when b{display:block;color:var(--ink);font-weight:600}.hg-opp{font-family:var(--font-head);font-size:1.0625rem;overflow-wrap:anywhere}
+.hg-opp .hg-meta{display:block;margin:0}.hg-row a{font-family:var(--font-ui);font-size:0.875rem;font-weight:600}
+.hg-team summary,.hg-week summary{cursor:pointer;font-family:var(--font-ui);font-size:0.875rem;font-weight:600;color:var(--navy)}
+@media(max-width:30rem){.hg-row{grid-template-columns:5.75rem minmax(0,1fr) auto;gap:0 var(--ui-2)}}
+</style>`;
+
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const place = (venue: string | null, city: string | null) => [venue, city].filter(Boolean).join(', ');
+
+function rowHtml(g: HomeGame, team: string, locale: Locale, sayVenue: boolean, sayTeam = false): string {
+  const href = ticketmasterHref(g.event);
+  const time = clockFromLocalTime(g.localTime, locale === 'en-GB');
+  const date = rowDate(g.day, locale);
+  const where = sayVenue ? place(g.venue, g.city) : '';
+  return `<li class="hg-row" data-home-game="${esc(g.day)}"><span class="hg-when"><time datetime="${esc(g.day)}"><b>${esc(date)}</b></time>${esc(time)}</span>`
+    + `<span class="hg-opp">${esc(sayTeam ? `${team} vs. ${g.opponent}` : g.opponent)}${where ? `<span class="hg-meta">${esc(where)}</span>` : ''}</span>`
+    + (href ? `<a href="${esc(href)}" rel="${TICKET_LINK_REL}" aria-label="${esc(`Tickets, ${team} vs. ${g.opponent}, ${date}`)}">Tickets</a>` : '<span></span>') + '</li>';
+}
+
+export function teamHtml({ team, games }: TeamGames, locale: Locale): string {
+  const venue = sharedVenue(games);
+  const rows = games.map((g) => rowHtml(g, team.name, locale, !venue));
+  const more = rows.slice(GAMES_SHOWN);
+  const meta = [team.sport, venue && place(venue.venue, venue.city), `${games.length} home ${games.length === 1 ? 'game' : 'games'} listed`].filter(Boolean).join(' · ');
+  return `<section class="hg-team" id="${slug(team.name)}" data-home-team="${esc(team.name)}"><h3>${esc(team.name)}</h3><p class="hg-meta">${esc(meta)}</p>`
+    + `<ul class="hg-rows">${rows.slice(0, GAMES_SHOWN).join('')}</ul>`
+    + (more.length ? `<details><summary>${more.length} more ${more.length === 1 ? 'game' : 'games'}</summary><ul class="hg-rows">${more.join('')}</ul></details>` : '') + '</section>';
+}
+
+export function homeGamesHtml(list: TeamGames[], h1: string, locale: Locale, today: string): string {
+  const listed = list.filter((t) => t.games.length > 0);
+  const weekEnd = new Date(Date.parse(`${today}T00:00:00Z`) + 6 * DAY_MS).toISOString().slice(0, 10);
+  const week = gamesBetween(list, today, weekEnd).map(({ team, game }) => rowHtml(game, team.name, locale, true, true));
+  const weekMore = week.slice(WEEK_SHOWN);
+  const levels = ([['pro', 'Professional and junior teams'], ['college', 'College basketball']] as const)
+    .map(([id, label]) => ({ label, teams: listed.filter((t) => t.team.level === id) })).filter((l) => l.teams.length > 0);
+  return `${STYLE}<header class="lede"><h1>${esc(h1)}</h1></header>`
+    + (week.length ? `<section class="hg-week" aria-labelledby="hg-week"><h2 class="hg-h" id="hg-week">Home games, ${esc(rangeLabel(today, weekEnd, locale))}</h2>`
+      + `<ul class="hg-rows">${week.slice(0, WEEK_SHOWN).join('')}</ul>`
+      + (weekMore.length ? `<details><summary>${weekMore.length} more ${weekMore.length === 1 ? 'game' : 'games'}</summary><ul class="hg-rows">${weekMore.join('')}</ul></details>` : '') + '</section>' : '')
+    + (listed.length > 2 ? `<ul class="hg-jump" aria-label="Teams">${listed.map((t) => `<li><a href="#${slug(t.team.name)}">${esc(t.team.name)}</a></li>`).join('')}</ul>` : '')
+    + levels.map((l) => `<h2 class="hg-h">${esc(l.label)}</h2>${l.teams.map((t) => teamHtml(t, locale)).join('')}`).join('');
+}
+
+export async function homeGamesPage(): Promise<HubPage> {
+  const city = siteConfig.cityName;
+  const locale: Locale = countryProfile(siteConfig.country).locale === 'en-GB' ? 'en-GB' : 'en-US';
+  // perSlot: two games against the same visitor share a title and a venue, and groupRepeats would fold them into one.
+  const items = await getTicketmasterEventsForTown(siteConfig, { includeSports: true, perSlot: true });
+  const today = todayIn(siteConfig.timezone);
+  const list = homeGames(items, siteConfig.homeGames!.teams, today, city);
+  console.log(`[home-games] ${siteConfig.townId}: ${list.map((t) => `${t.team.name} ${t.games.length}`).join(', ')}`);
+  const listed = list.filter((t) => t.games.length > 0);
+  const missing = list.filter((t) => t.games.length === 0).map((t) => t.team.name);
+  const title = `${city} sports: home games and tickets`;
+  return {
+    title, h1: title, meta: null, noindex: listed.length === 0,
+    description: listed.length ? `Upcoming home games for ${listed.slice(0, 5).map((t) => t.team.name).join(', ')}${listed.length > 5 ? ` and ${listed.length - 5} more teams` : ''}: date, time, venue and ticket link.` : title,
+    html: homeGamesHtml(list, title, locale, today),
+    aboutHtml: `<p>Home games as Ticketmaster lists them, read twice a day. Times are local; a game without a time has none announced in the listing. Playoff games are added when the opponent is known. Check the ticket page before you go.</p>`
+      + (missing.length ? `<p data-home-games-missing>Teams without a home game in these listings: ${esc(missing.join(', '))}. Their tickets may be sold elsewhere.</p>` : '')
+      + `<p>${esc(siteConfig.siteName)} is not affiliated with the teams or their leagues.</p>`,
+    sources: [{ name: 'Ticketmaster', href: 'https://www.ticketmaster.com/' }],
+  };
+}

@@ -172,6 +172,9 @@ export const META_DESCRIPTION_MAX = 155;
 /** Upcoming rows read: enough to reach Jan 2 from early December (the weekend page reads 200 for three days). */
 export const NEW_YEAR_STORY_LIMIT = 3000;
 export const NEW_YEAR_ARTS_LIMIT = 1000;
+// ---- lib/new-year-days.ts ----
+/** A New Year's Eve row from this hour (town time) goes under "In the evening"; earlier ones (noon countdowns) under "In the daytime". */
+export const NEW_YEAR_EVENING_FROM_HOUR = 17;
 
 // ---- lib/news-sitemap.ts ----
 export const NEWS_SITEMAP_WINDOW_HOURS = 48;

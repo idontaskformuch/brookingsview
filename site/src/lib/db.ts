@@ -2672,6 +2672,17 @@ const exceptionsByPlace = perBuild(async () => {
   return new Map([...byPlace].map(([k, list]) => [k, list.map(({ place_id: _p, ...e }) => e as PlaceHoursException)]));
 });
 
+/** Stored closure days of the CPL branches in the next `days` days, one row per date and reason (lib/stored-closures.ts decides which
+ *  mean every location). [] in a town without cpl_portal places. */
+export const getSystemClosureRows = perBuild(async (): Promise<{ date: string; reason: string | null; branches: number; checked: string }[]> => (await sql`
+    SELECT e.date::text AS date, e.reason, count(DISTINCT e.place_id)::int AS branches, max(e.last_verified_at)::date::text AS checked
+      FROM place_hours_exceptions e JOIN places p ON p.id = e.place_id
+     WHERE p.town_id = ${TOWN_ID} AND p.verification_method = 'cpl_portal' AND e.opens IS NULL AND e.closes IS NULL
+       AND e.date >= COALESCE(${pinnedNowIso()}::timestamptz::date, CURRENT_DATE) - 14
+     GROUP BY e.date, e.reason
+     ORDER BY e.date
+  `) as { date: string; reason: string | null; branches: number; checked: string }[]);
+
 export interface PlaceGuardrailRow {
   slug: string;
   source_url: string | null;

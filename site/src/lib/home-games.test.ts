@@ -1,0 +1,104 @@
+/** Chicago gap (owner 23 Dec 2026): home games, New Year days and stored closures, on real rows (fixtures/chicago-gap-2026-12-23.json). */
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import fixture from './fixtures/chicago-gap-2026-12-23.json';
+import { gamesBetween, homeGames, sharedVenue, sidesOf, visitorName } from './home-games';
+import { homeGamesHtml } from './home-games-page';
+import { closureChange, closureMatrix, systemClosures } from './stored-closures';
+import { EVE_TITLE, splitEve } from './new-year-days';
+import { groupRepeatSlots, normalizeTicketmasterRaw, type RawTicketmasterEvent } from './ticketmaster';
+import { CHICAGO_HOME_TEAMS } from '../config/home-teams/chicago_il';
+import { ALL_CONFIGS } from './site-config';
+import { isSectionBuilt } from './sections';
+import { resolveStaticGateRedirect } from '../../server/_shared';
+
+const raw = fixture.events as unknown as RawTicketmasterEvent[];
+const items = normalizeTicketmasterRaw(raw, { includeSports: true });
+const list = homeGames(items, CHICAGO_HOME_TEAMS, '2026-12-23', 'Chicago');
+const of = (name: string) => list.find((t) => t.team.name === name)!.games;
+
+describe('home games', () => {
+  it('a home game is the side before the "vs"; the visitor gets no home game', () => {
+    expect(of('Chicago Bears').map((g) => [g.day, g.localTime, g.opponent, g.venue])).toEqual([['2026-12-25', '12:00:00', 'Green Bay Packers', 'Soldier Field']]);
+    expect(of('Chicago Cubs').map((g) => g.opponent)).toEqual(['Chicago White Sox']);
+    expect(of('Chicago White Sox')).toEqual([]);
+  });
+  it('the conditional playoff game, the watch party, the stadium tour and a neutral-site game are nobody’s home game', () => {
+    const shown = list.flatMap((t) => t.games.map((g) => g.event.title)).join('\n');
+    for (const t of ['TBD', 'WATCH PARTY', 'Stadium Tour', 'PWHL']) expect(shown).not.toMatch(new RegExp(t, 'i'));
+    expect(items.some((i) => /TBD/.test(i.ticketmasterEvent.title))).toBe(true);
+  });
+  it('a cancelled game is left out (the real Bears row with only its status changed)', () => {
+    const bears = raw.find((r) => r.name === 'Chicago Bears vs. Green Bay Packers')!;
+    const off = { ...bears, dates: { ...bears.dates, status: { code: 'cancelled' } } };
+    expect(homeGames(normalizeTicketmasterRaw([off], { includeSports: true }), CHICAGO_HOME_TEAMS, '2026-12-23', 'Chicago').every((t) => t.games.length === 0)).toBe(true);
+  });
+  it('the same visitor on two dates stays two games, though groupRepeats folds the two listings', () => {
+    expect(of('Chicago Wolves').map((g) => [g.day, g.city])).toEqual([['2027-01-06', 'Rosemont'], ['2027-01-09', 'Rosemont']]);
+    expect(groupRepeatSlots(items).filter((i) => /Wolves/.test(i.ticketmasterEvent.title))).toHaveLength(1);
+  });
+  it('visitor names: without what the heading says; a time only when listed', () => {
+    expect(of('DePaul men')[0].opponent).toBe('Seton Hall Pirates');
+    expect(of('UIC men')[0]).toMatchObject({ opponent: 'Murray State', localTime: null });
+    expect(visitorName('Northwestern Wildcats Women\'s Basketball', 'Basketball')).toBe('Northwestern Wildcats');
+    expect(sidesOf('Ravefurrest Chicago - NYE')).toBeNull();
+  });
+  it('the week list keeps to its dates; past games are gone', () => {
+    expect(gamesBetween(list, '2026-12-23', '2026-12-29').map((x) => x.team.name)).toEqual(['Chicago Bears']);
+    expect(homeGames(items, CHICAGO_HOME_TEAMS, '2026-12-26', 'Chicago').find((t) => t.team.name === 'Chicago Bears')!.games).toEqual([]);
+  });
+  it('the page: ticket links, the shared venue said once, no picture', () => {
+    const html = homeGamesHtml(list, 'Chicago sports: home games and tickets', 'en-US', '2026-12-23');
+    expect(html).toContain('Football · Soldier Field · 1 home game listed');
+    expect(sharedVenue(of('Chicago Wolves'))).toEqual({ venue: 'Allstate Arena', city: 'Rosemont' });
+    expect(html.match(/data-home-game=/g)!.length).toBe(html.match(/>Tickets<\/a>/g)!.length);
+    expect(html).not.toMatch(/<img|White Sox<\/h3>/);
+  });
+});
+
+describe('/sports/ is built, in the sitemap mirror and not redirected exactly where a town has it', () => {
+  it('Chicago', () => {
+    const mirror = /path: '\/sports\/', activeFor: \[([^\]]*)\]/.exec(readFileSync(new URL('../../astro.config.mjs', import.meta.url), 'utf8'))![1];
+    for (const c of ALL_CONFIGS.filter((x) => x.homeGames)) {
+      expect(isSectionBuilt('sports', c)).toBe(true);
+      expect(mirror).toContain(`'${c.townId}'`);
+      expect(resolveStaticGateRedirect('/sports/', c.townId)).toBeNull();
+    }
+    expect(ALL_CONFIGS.filter((x) => x.homeGames).map((x) => x.townId)).toEqual(['chicago_il']);
+  });
+});
+
+describe('New Year in a town without an evening layer', () => {
+  it('titles that name the night, from the stored rows', () => {
+    for (const t of ['Ravefurrest Chicago - NYE', "Noon Year's Eve Party", 'Reggies Rooftop New Years Eve Package', "New Year's at Noon"]) expect(EVE_TITLE.test(t), t).toBe(true);
+    for (const t of ['Whethan', 'Chair Yoga', 'A Christmas Carol']) expect(EVE_TITLE.test(t), t).toBe(false);
+  });
+  it('evening first, a row without a time counts as daytime, the rest follows', () => {
+    const rows = [["Noon Year's Eve Party", 11], ['Whethan', 19], ['Ravefurrest Chicago - NYE', 21]].map(([title, h]) => ({ title: String(title), start: null, h: Number(h) }));
+    const s = splitEve(rows, (r) => r.h);
+    expect([s.evening, s.daytime, s.rest].map((l) => l.map((r) => r.title))).toEqual([['Ravefurrest Chicago - NYE'], ["Noon Year's Eve Party"], ['Whethan']]);
+  });
+  it('a listing Ticketmaster marks cancelled says so', () => {
+    expect(items.filter((i) => /^Vape!/.test(i.ticketmasterEvent.title)).map((i) => i.ticketmasterEvent.offStatus)).toContain('cancelled');
+    expect(items.find((i) => /Ravefurrest/.test(i.ticketmasterEvent.title))!.ticketmasterEvent).not.toHaveProperty('offStatus');
+  });
+});
+
+describe('stored closure days', () => {
+  const c = systemClosures(fixture.closures);
+  it('the library’s "All CPL Locations Closed" days, in the window only', () => {
+    const m = closureMatrix(c, { from: '2026-12-24', to: '2027-01-04' })!;
+    expect(m.days.map((d) => `${d.weekday} ${d.label}`)).toEqual(['Fri Dec 25', 'Fri Jan 1']);
+    expect(m.rows).toHaveLength(1);
+    expect(m.rows[0].cells.every((x) => x.kind === 'closed')).toBe(true);
+    expect(closureMatrix(c, { from: '2027-01-02', to: '2027-01-04' })).toBeNull();
+  });
+  it('/holidays/: a line on those days, none on others', () => {
+    expect(closureChange(c, '2027-01-18')!.line).toBe('Closed: all Chicago Public Library locations.');
+    expect(closureChange(c, '2026-12-24')).toBeNull();
+  });
+  it('one branch closing is not the library closing (a real row with only its reason changed)', () => {
+    expect(systemClosures([{ ...fixture.closures[0], reason: 'Galewood closed until further notice' }])).toBeNull();
+    expect(systemClosures([])).toBeNull();
+  });
+});

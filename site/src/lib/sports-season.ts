@@ -59,3 +59,5 @@ export function splitTeamGames<T extends SeasonGame>(games: T[], keepFinals = KE
 // The sports hub (S6) is reached through this module so that pages/sports.astro keeps its import list: Astro orders a page's CSS by
 // its imports, and one more import line there changed Moreno Valley's /sports/ HTML (owner 2026-12-04: byte for byte the same).
 export { sportsHubPage, townIsSportsHub } from './sports-hub-page';
+// Home games by team (Chicago, owner 23 Dec 2026): the same route, the same reason for coming through this module.
+export { homeGamesPage, townHasHomeGames } from './home-games-page';

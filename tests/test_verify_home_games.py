@@ -1,0 +1,53 @@
+"""QA build.home-games (owner 23 Dec 2026). The fixture is Chicago's /sports/ as built 23 Dec (main element); each failing case is that
+page with the one change the test names."""
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+FIX = ROOT / "tests" / "fixtures" / "qa_home_games_2026-12-23"
+HTML = (FIX / "sports" / "index.html").read_text(encoding="utf-8")
+
+
+def run(dist: Path, today: str = "2026-12-23") -> subprocess.CompletedProcess:
+    return subprocess.run(["node", str(ROOT / "scripts" / "verify_home_games.mjs"), str(dist), "--tz", "America/Chicago", "--today", today],
+                          capture_output=True, text=True, encoding="utf-8")
+
+
+def changed(tmp_path: Path, old: str, new: str) -> Path:
+    assert old in HTML
+    (tmp_path / "sports").mkdir()
+    (tmp_path / "sports" / "index.html").write_text(HTML.replace(old, new), encoding="utf-8")
+    return tmp_path
+
+
+def test_the_built_page_passes():
+    r = run(FIX)
+    assert r.returncode == 0, r.stderr
+
+
+def test_a_past_game_fails():
+    r = run(FIX, "2026-12-26")
+    assert r.returncode == 1 and "a game before 2026-12-26: 2026-12-25" in r.stderr
+
+
+def test_a_tbd_visitor_fails(tmp_path):
+    r = run(changed(tmp_path, "Detroit Lions", "TBD - NFC Championship Game"))
+    assert r.returncode == 1 and "a conditional game" in r.stderr
+
+
+def test_a_row_without_its_ticket_link_fails(tmp_path):
+    r = run(changed(tmp_path, ">Tickets</a>", "></a>"))
+    assert r.returncode == 1 and "no ticket link" in r.stderr
+
+
+def test_a_picture_fails(tmp_path):
+    r = run(changed(tmp_path, "<h3>Chicago Bears</h3>", '<h3><img src="/logo.png" alt="">Chicago Bears</h3>'))
+    assert r.returncode == 1 and "a picture" in r.stderr
+
+
+def test_another_sports_page_or_none_passes(tmp_path):
+    assert run(tmp_path).returncode == 0
+
+
+def test_verify_dist_runs_it():
+    assert '\ncheck home-games node "$here/verify_home_games.mjs" "$dist" --tz "$town_tz"\n' in (ROOT / "scripts" / "verify_dist.sh").read_text(encoding="utf-8")

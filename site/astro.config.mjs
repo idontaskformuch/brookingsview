@@ -342,7 +342,7 @@ const TOWN_GATED_PAGES = [
   // comment).
   { path: '/month/', activeFor: ['moreno_valley_ca'] },
   // Moreno Valley's regional page + every sports-hub town (lib/sports-hub-gate.mjs: sports.enabled + register; Glasgow once enabled).
-  { path: '/sports/', activeFor: ['moreno_valley_ca', ...sportsHubTowns()] },
+  { path: '/sports/', activeFor: ['moreno_valley_ca', ...sportsHubTowns(), 'chicago_il'] }, // chicago_il: SiteConfig.homeGames
   { path: '/farm-report/', activeFor: ['brookings_sd'] },
   { path: '/jackrabbits/', activeFor: ['brookings_sd'] },
   { path: '/game-day/', activeFor: ['brookings_sd'] },

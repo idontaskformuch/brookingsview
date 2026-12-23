@@ -19,7 +19,7 @@ import { resolvePageMeta } from '../lib/page-meta';
 import { resolveHubNavItems } from '../lib/clusters';
 import ClusterNav from '../components/ClusterNav.astro';
 import { todayIn } from '../lib/election';
-import { OFF_SEASON_DAYS, seasonStatus, ageLabel, splitTeamGames, sportsHubPage, townIsSportsHub } from '../lib/sports-season';
+import { OFF_SEASON_DAYS, seasonStatus, ageLabel, splitTeamGames, sportsHubPage, townIsSportsHub, homeGamesPage, townHasHomeGames } from '../lib/sports-season';
 
 if (!isSectionBuilt('sports', siteConfig)) {
   return Astro.redirect('/', 302);
@@ -29,7 +29,8 @@ if (!isSectionBuilt('sports', siteConfig)) {
 // HTML strings by lib/sports-hub-page.ts. Moreno Valley's page below is unchanged and stays in THIS file: Astro's scoped-style hash
 // follows the file path and Astro bundles the CSS of every component a page imports, so moving this code or importing a hub component
 // here would change Moreno's /sports/ HTML. The hub imports no component; its CSS travels in its own <style>.
-const hubPage = townIsSportsHub() ? await sportsHubPage() : null;
+// A town with SiteConfig.homeGames (Chicago, owner 23 Dec 2026) gets its teams' upcoming home games the same way (lib/home-games-page.ts).
+const hubPage = townIsSportsHub() ? await sportsHubPage() : townHasHomeGames() ? await homeGamesPage() : null;
 
 const pageMeta = resolvePageMeta('sports', siteConfig);
 const clusterNavItems = resolveHubNavItems('sports', siteConfig);
@@ -76,7 +77,7 @@ const resultText = (g: (typeof games)[number]) => {
 
 const leagueLabel = (l: string) => l.toUpperCase();
 ---
-{hubPage ? <BaseLayout title={hubPage.title} description={hubPage.description}>
+{hubPage ? <BaseLayout title={hubPage.title} description={hubPage.description} noindex={hubPage.noindex}>
   <Fragment set:html={hubPage.html} />
   <AboutThisPage slot="about" sources={hubPage.sources}><Fragment set:html={hubPage.aboutHtml} /></AboutThisPage>
 </BaseLayout> : <BaseLayout title={pageMeta.title} wide
