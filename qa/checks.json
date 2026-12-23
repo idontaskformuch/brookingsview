@@ -567,6 +567,16 @@
       "born_from": "Builds pinned to 31 Dec 2026 and later (22 Dec): the stored forecasts ended on 28 Dec, the forecast block was empty and the line \"Official alerts: weather.gov/alerts\" (Glasgow \"Flood warnings: SEPA Floodline\") came straight after the H1, so build.content-first went red. A real build gets there after about a week without a new forecast, and then no deploy runs. Owner 22 Dec: the official links as a list. Fixtures: tests/fixtures/qa_weather_no_forecast_2026-12-31 (both pages as built before the fix, fail), tests/test_verify_weather_page.py, site/src/components/WeatherOfficialLinks.test.ts (every town with the page).",
       "what": "a built /weather/ without a forecast that does not show the official links as a list (scripts/verify_weather_page.mjs in scripts/verify_dist.sh, every town)"
     },
+    "data.register-title-owns-its-day": {
+      "severity": "hard",
+      "born_from": "Owner 23 Dec 2026: Glasgow /new-year/ showed eight shows at The Stand on 1 Jan, a day the venue's page has none; 'All Mouth' (one night, 11 Feb) six nights a week; Broomfield's 'Wing Wednesday' on Thu, Fri and Sat. Cause: scrapers/evening_register.py _spread_over_days gave a title every date its TIME line stands under ('Starts:20:00 - 22:00' is every show's line). Fixtures: tests/fixtures/evening_register/the-stand-2026-12-23.txt + the-old-man-2026-12-23.txt (four tests fail on the old code); stored rows in site/src/lib/evening-items.test.ts.",
+      "what": "a register rule gets a date or weekday its own title does not have on the venue's page, a one-off becomes weekly, or a stored weekly rule whose evidence is another show's line reaches a page (pytest test_evening_register.py, vitest evening-items.test.ts)"
+    },
+    "scrape.register-month-picker": {
+      "severity": "hard",
+      "born_from": "Found 23 Dec 2026 with the wrong Stand dates: crop_to_horizon read the month picker above the programme ('Apr / 2027 / May / 2027') as a heading past the horizon and cut the page to 939 of 17 109 characters, so every run from 26 Nov to 21 Dec said '0 rules kept' and the wrong rows of 25 Nov were never replaced. Fixture: the-stand-2026-12-23.txt, test_a_month_picker_is_not_a_month_heading (fails on the old code).",
+      "what": "a venue page is cut at a list of months instead of at a month heading"
+    },
     "data.hours-next-seven-days-exceptions": {
       "severity": "hard",
       "born_from": "23 Dec 2026, Broomfield /facilities/broomfield-recycling-center/ (local build, push stopped): 'Hours for the next seven days' said Friday 'Open 24 hours' while Friday was Dec 25 and 'Upcoming exceptions' on the same page said Closed. Cause: the table read place_hours only. Fix: hoursTableCell in lib/hours-spec.ts. Fixture: site/src/lib/hours-spec.test.ts (the place's own rows; fails without the exceptions lookup).",

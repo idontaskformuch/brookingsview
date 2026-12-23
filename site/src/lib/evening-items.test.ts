@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ageLabel, driveLabel, driveMinutes, buildEveningEntries, registerEntries, settleGroup, groupForTicketmaster, groupForTitle, toThresholdItems } from './evening-items';
+import { readFileSync } from 'node:fs';
+import { ageLabel, driveLabel, driveMinutes, buildEveningEntries, registerEntries, registerRuleSupported, settleGroup, groupForTicketmaster, groupForTitle, toThresholdItems } from './evening-items';
 import { evaluateEveningThreshold } from './evening-threshold';
 import type { FeedItem } from './events';
 import type { Story } from './db';
@@ -268,5 +269,30 @@ describe('own rows at a listed out-of-town venue carry its distance', () => {
     expect(other.distanceMiles).toBeNull();
     const [glasgow] = buildEveningEntries({ ...MV, townId: 'glasgow', feed: [yesterdays] });
     expect(glasgow.distanceMiles).toBeNull();
+  });
+});
+
+describe('a weekly register rule is shown only when its evidence is the title\'s own line (owner 23 Dec 2026)', () => {
+  // Rows of evening_register_entries, by id, as stored on 23 Dec 2026.
+  const rec = (title: string, evidence: string) => registerRuleSupported({ kind: 'recurring', title, evidence });
+  it('156 All Mouth, 158 The Saturday Show, 173 the Hogmanay ceilidh, 152 Wing Wednesday, 236 the sandwich: left out', () => {
+    expect(rec('All Mouth: Queer Comedy', 'Starts:20:00 - 22:00 (listed under each day Nov 26-Jan 13)')).toBe(false);
+    expect(rec('The Saturday Show', 'Starts:20:00 - 22:15 (listed under each day Nov 27-Jan 22)')).toBe(false);
+    expect(rec("The Stand's Big Hogmanay Comedy Ceilidh", 'Thu 31 Dec 2026 / Starts:19:00 - 21:20')).toBe(false);
+    expect(rec('Wing Wednesday', 'Happy Hour | 3-6pm & 10pm-Close (listed under each day Nov 25-Dec 1)')).toBe(false);
+    expect(rec('$11 Turkey Bacon Sandwich', 'Tuesday December 1st / $2 Tuesday! $2 WELL drinks and Bud Light from 6:30p-2a')).toBe(false);
+  });
+  it('85 Happy Hour, 111 $2 Tuesday, 5 Trad Thursdays, 82 Open Mic Night, 176 the open mic: kept', () => {
+    expect(rec('Happy Hour', 'Happy Hour | 3-6pm & 10pm-Close (listed under each day Dec 21-Dec 27)')).toBe(true);
+    expect(rec('$2 Tuesday', 'Tuesday December 22nd / $2 Tuesday! $2 WELL drinks and Bud Light from 6:30p-2a')).toBe(true);
+    expect(rec('Trad Thursdays', '11PM-2AM EVERY THURSDAY')).toBe(true);
+    expect(rec('Open Mic Night', '3rd Thursday of every month / Thursday, Dec. 17th 6:00-10:00PM')).toBe(true);
+    expect(rec("The Simply Sleazy's Open Mic", "Monday's 8-11pm")).toBe(true);
+  });
+  it('a dated row is not judged here (222 Poggle, confirmed on the show\'s own page)', () => {
+    expect(registerRuleSupported({ kind: 'dated', title: "Poggle's Christmas Adventure", evidence: 'Mon 21 December 2026 / 5:00 pm' })).toBe(true);
+  });
+  it('every reader of the register goes through the filter: it sits in db.getEveningRegister', () => {
+    expect(readFileSync(new URL('./db.ts', import.meta.url), 'utf8')).toMatch(/const shown = rows\.filter\(\(r\) => registerRuleSupported\(/);
   });
 });

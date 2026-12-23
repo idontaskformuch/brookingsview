@@ -88,6 +88,20 @@ export interface RegisterRow {
   validUntil?: string | null;
 }
 
+/** Whether a stored weekly rule's own evidence speaks of its title (owner 23 Dec 2026). The weekly job used to spread a rule over every date
+ *  where its time line stands ("Starts:20:00 - 22:00 (listed under each day Nov 26-Jan 13)"), whichever show it belonged to: The Stand's
+ *  "All Mouth", one night in February, was shown six nights a week, and The Old Man Bar's Wing Wednesday every day. Such a row, taken from
+ *  date headings without the title in its evidence, is not shown. Rules written as rules ("Monday's 8-11pm") are not touched. */
+const FROM_DATE_HEADINGS = /\(listed under each day |^(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?,?\s+(?:\d{1,2}(?:st|nd|rd|th)?\s+[a-z]{3,9}|[a-z]{3,9}\.?\s+\d{1,2}(?:st|nd|rd|th)?)(?:,?\s+\d{4})?\s+\/ /i;
+const TITLE_FILLER = new Set(['the', 'and', 'with', 'show', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']);
+export function registerRuleSupported(r: { kind: 'recurring' | 'dated'; title: string; evidence: string }): boolean {
+  if (r.kind !== 'recurring' || !FROM_DATE_HEADINGS.test(r.evidence)) return true;
+  const norm = (s: string) => ` ${s.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()} `;
+  const line = norm(r.evidence.replace(/\(listed under each day .*$/i, ''));
+  const title = norm(r.title);
+  return line.includes(title) || title.trim().split(' ').some((w) => w.length > 2 && !TITLE_FILLER.has(w) && line.includes(` ${w} `));
+}
+
 /** Whether `day` (a local day number) is in one of the month's weeks: 1..5 = the nth such weekday, -1 = the last one. */
 export function inWeeksOfMonth(day: number, weeks: number[] | undefined): boolean {
   if (!weeks || weeks.length === 0) return true;

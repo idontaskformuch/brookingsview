@@ -148,9 +148,13 @@ def crop_to_horizon(text: str, today: date) -> str:
     month+year headings is left as it is."""
     lines = text.split("\n")
     end = today + timedelta(days=HORIZON_DAYS)
+    year_at = lambda k: 0 <= k < len(lines) and re.fullmatch(r"20\d\d", lines[k].strip()) is not None  # noqa: E731
     for i, line in enumerate(lines):
         mk = _month_marker(line, lines[i + 1] if i + 1 < len(lines) else "")
-        if mk and date(mk[0], mk[1], 1) > end:
+        # "Apr / 2027 / May / 2027 / Jun / 2027": months right after one another are a month picker, not headings. The Stand has one above
+        # its programme; every run from 26 Nov to 21 Dec 2026 cut the page there and lost all its shows ("0 rules kept").
+        picker = year_at(i + 1) and (year_at(i - 1) or year_at(i + 3))
+        if mk and not picker and date(mk[0], mk[1], 1) > end:
             return "\n".join(lines[:i]).rstrip()
     return text
 
@@ -415,7 +419,11 @@ def validate_extraction(raw: str, page_text: str, today: date) -> tuple[list[Rul
         if isinstance(why, str):
             rejected.append(Rejected(e, why))
             continue
-        for rule in (w for r in _spread_over_days(why, page_text, headings, today) for w in _split_windows(r)):
+        spread = _spread_over_days(why, page_text, headings, today)
+        if not spread and not _shows_day(why, page_text, headings):
+            rejected.append(Rejected(e, OTHER_ITEMS_LINE))
+            continue
+        for rule in (w for r in spread for w in _split_windows(r)):
             if rule.key in seen:
                 continue
             seen.add(rule.key)
@@ -596,21 +604,101 @@ def _has_seven_consecutive_days(days: list[date]) -> bool:
     return False
 
 
+OTHER_ITEMS_LINE = "the quote is another item's line, not this title's"
+WEEK_VIEW_DAYS = 8  # first to last date heading of a page that shows its one week (Old Man Bar); a longer page is a programme with real dates
+_TITLE_FILLER = {"the", "and", "with", "show", "special", "specials", "night", *WEEKDAYS, "monday", "tuesday", "wednesday", "thursday", "friday",
+                 "saturday", "sunday"}
+_TIME_WORDS_RE = re.compile(r"\b(?:schedule|meeting roomdoors|meeting room|schedulestarts|starts?|doors?|from|until|till?|to|at|a|p|am|pm|mins?|\d+)\b")
+
+
+def _names_title(title: str, line: str) -> bool:
+    """The line itself says which item it is about: the whole title, or a word of it that is not a weekday or a filler."""
+    t, ln = _norm(title), f" {_norm(line)} "
+    return f" {t} " in ln or any(f" {w} " in ln for w in t.split() if len(w) > 2 and w not in _TITLE_FILLER)
+
+
+def _is_bare_time(line: str) -> bool:
+    return not _TIME_WORDS_RE.sub("", _norm(line)).strip()
+
+
+def _title_blocks(title: str, page_text: str, headings: list[_Heading]) -> dict[int, int]:
+    """Date headings (by offset) the title belongs to -> offset where the title ends: it stands on the line right above the heading (The
+    Stand: "The Saturday Show" / "Sat 02 Jan 2027") or between the heading and the next one (Old Man Bar), where the line right above the
+    next heading is that one's when it is a title there. Exact lines win over lines that only contain the title ("The Sunday Service")."""
+    t = _norm(title)
+    lines: list[tuple[int, str]] = []
+    pos = 0
+    for ln in page_text.split("\n"):
+        if n := _norm(ln):
+            lines.append((pos, n))
+            pos += len(n) + 1
+    hits = [(p, n) for p, n in lines if n == t] or [(p, n) for p, n in lines if f" {t} " in f" {n} "]
+    above = {p + len(n) + 1 for p, n in hits}
+    by_line_above = {h.start: h.start for h in headings if h.start in above}
+    if by_line_above:
+        return by_line_above
+    out: dict[int, int] = {}
+    for p, n in hits:
+        under = [h for h in headings if h.start + len(h.norm) <= p]
+        if under:
+            out.setdefault(under[-1].start, p + len(n))
+    return out
+
+
+def _title_days(rule: Rule, page_text: str, headings: list[_Heading]) -> list[date] | None:
+    """The days this TITLE has the rule line, or None when the page is about one show and its date headings are all that show's
+    (Citizens Theatre's "Cinderella" page). A bare "Starts:20:00 - 22:00" is every show's line (owner 23 Dec 2026: "All Mouth", one night in
+    February, was stored for six weekdays because other shows start at 20:00 too)."""
+    page_norm = _norm(page_text)
+    quote = _norm(rule.rule_line)
+    blocks = _title_blocks(rule.title, page_text, headings)
+    if not blocks:
+        return None
+    bare = _is_bare_time(rule.rule_line)
+    days: set[date] = set()
+    i = page_norm.find(quote)
+    while i >= 0:
+        above = [h for h in headings if h.start + len(h.norm) <= i]
+        if above and above[-1].start in blocks:
+            title_end = blocks[above[-1].start]
+            between = page_norm[title_end:i] if title_end > above[-1].start else ""
+            # A worded line after another time line is the next item's ("$11 Turkey Bacon Sandwich", its hours, then "$2 Tuesday! ... from 6:30p").
+            if bare or not re.search(r"\b\d{1,2}(?: \d\d)? [ap]m\b", between):
+                days.add(above[-1].day)
+        elif above and not bare:
+            return []  # the same worded line also stands under days without this title: it is another item's (Wing Wednesday / Happy Hour)
+        i = page_norm.find(quote, i + 1)
+    return sorted(days)
+
+
+def _shows_day(rule: Rule, page_text: str, headings: list[_Heading]) -> bool:
+    """An empty spread because every date is past or beyond the horizon, not because the line is another item's."""
+    return _names_title(rule.title, rule.rule_line) or bool(_title_days(rule, page_text, headings))
+
+
 def _spread_over_days(rule: Rule, page_text: str, headings: list[_Heading], today: date) -> list[Rule]:
-    """A rule line that stands under date headings (proposal 6c), worked out from the page, not by the model:
-    under all seven weekdays -> one rule every day; under some -> one recurring rule for exactly those weekdays, but only when the
-    page shows at least 7 consecutive days; otherwise one dated rule per date."""
+    """A rule line that stands under date headings (proposal 6c), worked out from the page, not by the model. The days are those of the
+    title, not of the line alone (_title_days). On a page that shows its one week (at least 7 consecutive days, at most WEEK_VIEW_DAYS):
+    one recurring rule for exactly those weekdays. On a longer programme: one dated rule per date, so a one-off never becomes weekly."""
     if not rule.rule_line or not headings:
         return [rule]
     days = sorted({h.day for h in _headings_above(_norm(rule.rule_line), _norm(page_text), headings) if h is not None})
     if not days:
         return [rule]
     title = rule.title
+    if not _names_title(title, rule.rule_line):
+        own = _title_days(rule, page_text, headings)
+        if own is not None:
+            days = own
+        if not days:
+            return []
+    all_days = [h.day for h in headings]
+    week_view = (max(all_days) - min(all_days)).days < WEEK_VIEW_DAYS
     # A weekday is only "every week" when the line stands under EVERY heading of that weekday on the page (owner 2026-11-26): on a week
     # view (Old Man: one Tuesday) nothing changes; on a programme of months (SWG3, nine Tuesdays) one show stays a dated show.
     page_weekdays = {d.weekday(): sum(1 for h in headings if h.day.weekday() == d.weekday()) for d in days}
     under_all = all(sum(1 for d in days if d.weekday() == wd) == n for wd, n in page_weekdays.items())
-    if under_all and _has_seven_consecutive_days([h.day for h in headings]):
+    if week_view and under_all and _has_seven_consecutive_days(all_days):
         weekdays = sorted({d.isoweekday() for d in days})
         span = f"{_MONTHS[days[0].month - 1].title()} {days[0].day}-{_MONTHS[days[-1].month - 1].title()} {days[-1].day}"
         quote = (f"{rule.rule_line} (listed under each day {span})" if len(days) > 1

@@ -676,3 +676,71 @@ def test_swg3_entry_paired_with_another_days_heading_is_rejected():
     other = {**RAMPANTS, "date_quote": "Sun 29\nNov '26", "date": "2026-11-29"}  # a real heading, but not the one above the line
     kept, rej = er.validate_extraction(json.dumps({"entries": [other]}), _swg3_text(), NOV26)
     assert kept == [] and "directly above" in rej[0].why
+
+
+# --- a day belongs to the title, not to its time line alone (owner 23 Dec 2026) --------------------------------------------------------
+# The real pages fetched 2026-12-23 (PoliteFetcher). The Stand prints the title above the date and "scheduleStarts:20:00 - 22:00" under it;
+# most of its shows start at 20:00. Before the fix "All Mouth" (one night, 11 Feb) got every day with a show at that time.
+DEC23 = date(2026, 12, 23)
+STAND_FULL = (Path(__file__).parent / "fixtures" / "evening_register" / "the-stand-2026-12-23.txt").read_text(encoding="utf-8")
+OLD_MAN_DEC = (Path(__file__).parent / "fixtures" / "evening_register" / "the-old-man-2026-12-23.txt").read_text(encoding="utf-8")
+
+
+def _stand(title, day, heading, quote, time="20:00"):
+    e = {"kind": "dated", "title": title, "weekdays": [], "date": day, "times": [time], "quote": quote, "date_quote": heading}
+    return er.validate_extraction(reply(e), STAND_FULL, DEC23)
+
+
+def test_a_one_off_show_gets_its_one_date():
+    kept, rej = _stand("All Mouth: Queer Comedy", "2027-02-11", "Thu 11 Feb 2027", "scheduleStarts:20:00 - 22:00")
+    assert not rej and [(r.kind, r.on_date, r.weekdays) for r in kept] == [("dated", date(2027, 2, 11), [])]
+
+
+def test_a_weekly_show_gets_only_its_own_weekday():
+    kept, rej = _stand("The Saturday Show", "2027-01-02", "Sat 02 Jan 2027", "scheduleStarts:20:00 - 22:15")
+    assert not rej and len(kept) >= 5
+    assert {r.kind for r in kept} == {"dated"} and {r.on_date.isoweekday() for r in kept} == {6}
+    # exactly the Saturdays the page lists under this title, not the "Early" one's
+    listed = [m for m in re.findall(r"\nThe Saturday Show\n(Sat \d\d \w{3} 20\d\d)\n", STAND_FULL)]
+    in_reach = [d for d in (er._heading_date(m, DEC23) for m in listed) if d <= DEC23 + timedelta(days=er.HORIZON_DAYS)]
+    assert [r.on_date for r in kept] == in_reach
+
+
+def test_the_stand_has_nothing_on_new_years_day():
+    assert not any(h.day == date(2027, 1, 1) for h in er._date_headings(STAND_FULL, DEC23))
+
+
+def test_a_month_picker_is_not_a_month_heading():
+    cropped = er.crop_to_horizon(STAND_FULL, DEC23)
+    assert "The Saturday Show\nSat 02 Jan 2027" in cropped  # before the fix: cut at "May / 2027" in the picker, no show left
+    assert er._date_headings(cropped, DEC23)
+
+
+def test_another_items_line_is_not_evidence_for_the_title():
+    # The stored row 152: "Wing Wednesday" with the Happy Hour line, seven days a week.
+    wing = {"kind": "dated", "title": "Wing Wednesday", "weekdays": [], "date": "2026-12-23", "times": ["22:00"],
+            "quote": "Happy Hour | 3-6pm & 10pm-Close", "date_quote": "Wednesday December 23rd"}
+    # The stored row 236: the sandwich with the $2 Tuesday line, which follows the sandwich's own hours.
+    sandwich = {"kind": "dated", "title": "$11 Turkey Bacon Sandwich", "weekdays": [], "date": "2026-12-29", "times": ["18:30"],
+                "quote": "$2 Tuesday! $2 WELL drinks and Bud Light from 6:30p-2a", "date_quote": "Tuesday December 29th"}
+    kept, rej = er.validate_extraction(reply(wing, sandwich), OLD_MAN_DEC, DEC23)
+    assert not kept and [r.why for r in rej] == [er.OTHER_ITEMS_LINE] * 2
+
+
+def test_the_old_mans_own_weekly_rules_are_unchanged():
+    happy = {"kind": "dated", "title": "Happy Hour", "weekdays": [], "date": "2026-12-23", "times": ["15:00"],
+             "quote": "Happy Hour | 3-6pm & 10pm-Close", "date_quote": "Wednesday December 23rd"}
+    tuesday = {"kind": "dated", "title": "$2 Tuesday", "weekdays": [], "date": "2026-12-29", "times": ["18:30"],
+               "quote": "$2 Tuesday! $2 WELL drinks and Bud Light from 6:30p-2a", "date_quote": "Tuesday December 29th"}
+    kept, rej = er.validate_extraction(reply(happy, tuesday), OLD_MAN_DEC, DEC23)
+    assert not rej and [(r.title, r.weekdays, r.times) for r in kept] == [
+        ("Happy Hour", [1, 2, 3, 4, 5, 6, 7], ["15:00"]), ("Happy Hour", [1, 2, 3, 4, 5, 6, 7], ["22:00"]), ("$2 Tuesday", [2], ["18:30"])]
+
+
+def test_a_page_about_one_show_keeps_all_its_dates():
+    # citz.co.uk/whats-on/cinderella/ read 2026-12-23: one show, every performance under its own date.
+    page_text = (Path(__file__).parent / "fixtures" / "evening_register" / "citz-cinderella-2026-12-23.txt").read_text(encoding="utf-8")
+    e = {"kind": "dated", "title": "Cinderella", "weekdays": [], "date": "2026-12-24", "times": ["17:00"], "quote": "5:00 pm\nBuy Tickets",
+         "date_quote": "Thu 24 December 2026"}
+    kept, rej = er.validate_extraction(reply(e), page_text, DEC23)
+    assert not rej and [r.on_date.day for r in kept] == [24, 27, 28, 29]  # Dec 30 at 5:00 pm is "Sold Out"
