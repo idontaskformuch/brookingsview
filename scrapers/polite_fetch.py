@@ -82,6 +82,14 @@ API_TERMS = (
     # Commons API etiquette + the Wikimedia User-Agent policy: serial requests, UA with contact, maxlag on queries.
     ApiTerms("commons.wikimedia.org", "/w/api.php", "https://www.mediawiki.org/wiki/API:Etiquette", 1.0,
              "per-file author + licence from extmetadata: site/src/components/ImageAttribution.astro"),
+    # NWS API (owner 2026-12-23; read that day): "All of the information presented via the API is intended to be open data, free to use for
+    # any purpose"; "A User Agent is required to identify your application". robots.txt there disallows everything for crawlers. Alerts:
+    # "no more than every 30 seconds" (https://www.weather.gov/documentation/services-web-alerts); the first match decides, so /alerts
+    # stands before the rest of the API.
+    ApiTerms("api.weather.gov", "/alerts", "https://www.weather.gov/documentation/services-web-api", 30.0,
+             "National Weather Service: the alert bar (site/src/lib/live-alerts.ts), about-sources.ts"),
+    ApiTerms("api.weather.gov", "/", "https://www.weather.gov/documentation/services-web-api", 1.0,
+             "National Weather Service: /weather/, about-sources.ts"),
 )
 
 

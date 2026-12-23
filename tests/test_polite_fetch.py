@@ -291,8 +291,10 @@ def test_event_source_fetch_is_logged_and_an_error_status_raises(monkeypatch):
     ("https://overpass-api.de/api/interpreter", "https://wiki.openstreetmap.org/wiki/Overpass_API#Public_Overpass_API_instances"),
     ("https://nominatim.openstreetmap.org/search?q=x", "https://operations.osmfoundation.org/policies/nominatim/"),
     ("https://commons.wikimedia.org/w/api.php?action=query", "https://www.mediawiki.org/wiki/API:Etiquette"),
+    ("https://api.weather.gov/alerts/active?zone=ILZ104", "https://www.weather.gov/documentation/services-web-api"),
+    ("https://api.weather.gov/points/41.8372,-87.686", "https://www.weather.gov/documentation/services-web-api"),
 ])
-def test_api_terms_replace_robots_for_the_three_apis(url, terms):
+def test_api_terms_replace_robots_for_the_listed_apis(url, terms):
     # robots.txt is never asked: the route table has none, so a robots request would show up as "no answer"
     ledger, slept = pf.MemoryLedger(), []
     sess = FakeSession({url: (200, "{}")})
@@ -307,6 +309,8 @@ def test_api_terms_replace_robots_for_the_three_apis(url, terms):
 def test_api_terms_cover_only_their_path_and_the_gaps_match_the_terms():
     assert pf.api_terms("https://commons.wikimedia.org/wiki/File:X.jpg") is None
     assert pf.api_terms("https://nominatim.openstreetmap.org/search").min_gap_s >= 1.0  # "maximum of 1 request per second"
+    assert pf.api_terms("https://api.weather.gov/alerts/active").min_gap_s >= 30.0  # NWS: "no more than every 30 seconds"
+    assert pf.api_terms("https://www.weather.gov/lot/") is None  # the website keeps its robots.txt
     assert all(t.attribution and t.terms_url.startswith("https://") for t in pf.API_TERMS)
 
 

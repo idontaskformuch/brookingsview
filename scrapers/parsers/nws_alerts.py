@@ -15,12 +15,10 @@ så frontend kan visa en lugn, tydlig banner utan eget schema.
 from __future__ import annotations
 
 import json
-import os
-
-import requests
 
 from db.db import content_hash
 from scrapers.base_parser import BaseParser, FetchResult
+from scrapers.polite_fetch import PoliteFetcher, source_body
 from scrapers.user_agent import user_agent
 
 API = "https://api.weather.gov/alerts/active"
@@ -30,18 +28,13 @@ class NwsAlertsParser(BaseParser):
     table = "events"
     platform = "nws"
 
-    def _headers(self) -> dict:
-        ua = user_agent(self.town_id)
-        return {"User-Agent": ua, "Accept": "application/geo+json"}
-
     def fetch(self) -> FetchResult:
         area = self.source_cfg.get("area")
         if not area:
             raise ValueError("weather_alerts.area (NWS zone-kod) saknas i config — verifiera i Stage 0")
-        r = requests.get(API, params={"zone": area}, headers=self._headers(), timeout=20)
-        r.raise_for_status()
-        return FetchResult(raw=r.content, content_type="application/geo+json",
-                           url=r.url, http_code=r.status_code)
+        # Through the guard (owner 2026-12-23): NWS's API terms stand in for robots.txt (polite_fetch API_TERMS). GeoJSON is the default.
+        got = PoliteFetcher("source", self.town_id, ua=user_agent(self.town_id)).get(API, params={"zone": area})
+        return FetchResult(raw=source_body(got, "NWS alerts"), content_type="application/geo+json", url=got.url, http_code=got.status)
 
     def parse(self, fetched: FetchResult) -> list[dict]:
         data = json.loads(fetched.raw.decode("utf-8"))
