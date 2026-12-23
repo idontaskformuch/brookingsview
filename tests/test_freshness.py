@@ -564,3 +564,43 @@ def test_a_school_holidays_file_without_dates_is_skipped(tmp_path):
     empty = tmp_path / "none"
     empty.mkdir()
     assert cf.school_calendars(cal_dir=empty, districts_dir=empty, holidays_dir=tmp_path) == []
+
+
+# ---------------------------------------------------------------- ops.contact-mail-failed (owner 23 Dec 2026)
+# Rows 13 and 14 are the real failed ones (greater_manchester, 23 Dec 05:56 and 08:05 UTC); 99 is row 14 with only its id changed.
+
+CONTACT_ROWS = [("greater_manchester", 13, datetime(2026, 12, 23, 5, 56, 9)), ("greater_manchester", 14, datetime(2026, 12, 23, 8, 5, 56))]
+
+
+def test_the_two_test_rows_are_ignored_and_any_other_failed_row_is_reported():
+    assert cf.contact_mail_findings(CONTACT_ROWS) == []
+    (f,) = cf.contact_mail_findings([*CONTACT_ROWS, ("greater_manchester", 99, CONTACT_ROWS[1][2])])
+    assert f["check"] == "ops.contact-mail-failed" and f["town"] == "greater_manchester"
+    assert "row 99, 2026-12-23 08:05 UTC" in f["message"]
+
+
+def test_the_contact_check_reads_no_visitor_data():
+    """The repository is public, and so are the issues: the query must name only town, id and time."""
+    src = Path(cf.__file__).read_text(encoding="utf-8")
+    queries = re.findall(r'"(SELECT [^"]*FROM contact_messages[^"]*)"', src)
+    assert queries == ["SELECT town_id, id, created_at AT TIME ZONE 'UTC' FROM contact_messages WHERE email_status = 'failed' ORDER BY id"]
+
+
+def test_the_contact_check_is_part_of_every_scheduled_run():
+    class Conn:
+        def execute(self, sql, params=None):
+            assert "contact_messages" in sql
+            return self
+        def fetchall(self):
+            return [("glasgow", 99, CONTACT_ROWS[0][2])]
+    findings, lines = cf.collect(Conn(), datetime(2026, 12, 24, tzinfo=timezone.utc), {"contactmail"}, date(2026, 12, 24))
+    assert [f["town"] for f in findings] == ["glasgow"] and "row 99" in lines[0]
+    assert "contactmail" in cf.CHECK_ID
+
+
+def test_a_clean_run_can_close_every_towns_issue():
+    """Before 23 Dec 2026 the scope was ALL_TOWNS, without chicago_il and greater_manchester."""
+    assert {*cf.ALL_TOWNS, *cf.ALERT_TOWNS, "chicago_il", "greater_manchester", cf.TOKEN_TOWN} <= cf.REPORT_TOWNS
+    assert "scope_towns=REPORT_TOWNS" in Path(cf.__file__).read_text(encoding="utf-8")
+    issue = issue_for(cf.contact_mail_findings([("greater_manchester", 99, CONTACT_ROWS[0][2])])[0])
+    assert [a["op"] for a in plan_actions([], [issue], clean_to_close=2, scope_towns=cf.REPORT_TOWNS)] == ["close"]

@@ -51,10 +51,23 @@ async function sendNotificationEmail(
         text: message,
       }),
     });
-    return resp.ok ? 'sent' : 'failed';
-  } catch {
+    if (resp.ok) return 'sent';
+    // Resend's error body is {statusCode, name, message}; only `name` is read, `message` can quote an address.
+    const errorName = await resp.json().then((b) => (b as { name?: unknown } | null)?.name, () => null);
+    logMailFailure(townId, resp.status, errorName);
+    return 'failed';
+  } catch (e) {
+    logMailFailure(townId, null, (e as Error)?.name);
     return 'failed';
   }
+}
+
+/** Why a notification email failed, in the Worker's log (owner 23 Dec 2026: Manchester's failed for a key restricted to another domain, and
+ *  nothing said so). Town, HTTP status and the error's own identifier only: never the visitor's name, address or message, nor any free
+ *  text from the answer. A name that is not a plain identifier is logged as "unknown". */
+export function logMailFailure(townId: string, status: number | null, errorName: unknown): void {
+  const name = typeof errorName === 'string' && /^[A-Za-z][A-Za-z0-9_]{0,59}$/.test(errorName) ? errorName : 'unknown';
+  console.error(`[contact] email failed: town=${townId} status=${status ?? 'none'} error=${name}`);
 }
 
 export async function handleContact(request: Request, env: Env): Promise<Response> {

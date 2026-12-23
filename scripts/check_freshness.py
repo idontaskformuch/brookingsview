@@ -25,6 +25,8 @@ issues are independent (qa/report.py `scope_checks`: a run of this script only e
                          no-school day is less than 30 days away or past, or whose school year has ended: "kör scripts/refresh_school_calendar.py"
   ops.hours-manual-expiring  a place whose hours were entered by hand (verification_method 'manual': no job re-reads it) that the site
                          hides within MANUAL_EXPIRY_DAYS (14), or already hides; one issue per town (owner 2026-12-01, issue #21)
+  ops.contact-mail-failed  a contact-form message whose notification email failed (contact_messages.email_status 'failed'), so nobody was told
+                         about it: town, row id and time only (the issue is public), one issue per town (owner 2026-12-23)
 
 Runs on GitHub's own schedule (.github/workflows/freshness-check.yml), not from the Worker: a dead Worker must not silence its own alarm.
 The `events` table cannot show alerts liveness (rows are written only when a warning changes); hence the heartbeat table (migration 069).
@@ -63,7 +65,8 @@ ICAL_EMPTY_LOOKBACK_DAYS = 14  # runs read per town; a feed empty for the whole 
 CHECK_ID = {"sport": "ops.sport-freshness", "sportwarn": "ops.sport-warning", "icalempty": "ops.ical-empty", "weather": "ops.weather-freshness", "alerts": "ops.alerts-freshness",
             "safety": "ops.safety-freshness", "register": "ops.evening-register-freshness", "token": "ops.token-expiry",
             "hours": "ops.hours-verified", "registercut": "ops.evening-register-cutoff",
-            "manualexpiry": "ops.hours-manual-expiring", "schoolcal": "ops.school-calendar-freshness"}
+            "manualexpiry": "ops.hours-manual-expiring", "schoolcal": "ops.school-calendar-freshness",
+            "contactmail": "ops.contact-mail-failed"}
 # Checks that only open/close an issue: the job that finds the problem already sends its own alert (scripts/refresh_evening_register.py
 # alert_cut_off), so notify() would be a second alert for the same problem.
 ISSUE_ONLY_CHECKS = {"ops.evening-register-cutoff"}
@@ -76,6 +79,9 @@ ALERT_TOWNS = ["brookings_sd", "moreno_valley_ca", "broomfield_co", "chicago_il"
 SAFETY_TOWNS = ["moreno_valley_ca", "broomfield_co"]
 ALL_TOWNS = ["brookings_sd", "moreno_valley_ca", "broomfield_co", "glasgow"]
 TOKEN_TOWN = "dispatcher"  # the token finding belongs to no town
+# Whose issues a clean run may close: every town with a config. ALL_TOWNS (the towns of the older checks) lacks Chicago and Manchester, so an
+# alerts or contact-mail issue of theirs would never have closed (found 23 Dec 2026).
+REPORT_TOWNS = {p.stem for p in (ROOT / "configs").glob("*.json")} | {TOKEN_TOWN}
 
 # Evening register (scripts/refresh_evening_register.py, weekly Monday 11:00 UTC). The site shows a dated rule while it was confirmed <= 7 days
 # ago and a recurring one <= 35 (migration 064); the check adds a day of margin to each, because the Monday run lands exactly on the 7-day edge
@@ -422,6 +428,20 @@ def stale_finding(kind: str, town: str, what: str, last: datetime | None, now: d
                        + (_HINT[kind].format(workflow=sport_workflow(town)) if kind == "sport" else _HINT[kind])}
 
 
+# Failed rows that are dealt with (read by hand, or tests). Add a row's id here once it has been read; until then its town's issue stays open.
+CONTACT_FAILED_DONE = {13, 14}  # the owner's Manchester tests of 23 Dec 2026 (Resend key restricted to another domain)
+CONTACT_PATTERN = "contact-mail"  # every failed row of a town in one issue
+
+
+def contact_mail_findings(rows: list[tuple]) -> list[dict]:
+    """rows: (town_id, id, created_at) of contact_messages with email_status 'failed'. Nothing about the visitor is read or reported: the
+    repository, and so its issues, is public. Pure."""
+    return [{"check": CHECK_ID["contactmail"], "town": town, "pattern": CONTACT_PATTERN, "path": f"/{town}/{CONTACT_PATTERN}/{row_id}",
+             "message": f"contact_messages row {row_id}, {at:%Y-%m-%d %H:%M} UTC: the notification email failed. Read the row in the database; "
+                        "the reason is in the site Worker's logs (\"[contact] email failed\"). Then add the id to CONTACT_FAILED_DONE."}
+            for town, row_id, at in rows if row_id not in CONTACT_FAILED_DONE]
+
+
 def _parse_ts(value: str | None) -> datetime | None:
     if not value:
         return None
@@ -524,6 +544,11 @@ def collect(conn, now: datetime, only: set[str], today: date) -> tuple[list[dict
         lines.append(f"  [freshness] schoolcal: {len(s)} of {len(cals)} district snapshot(s) need a refresh"
                      + "".join(f"\n    {c['town']}/{c['slug']}: {school_calendar_summary(c)}" for c in cals))
         findings += s
+    if "contactmail" in only:
+        rows = conn.execute("SELECT town_id, id, created_at AT TIME ZONE 'UTC' FROM contact_messages WHERE email_status = 'failed' ORDER BY id").fetchall()
+        c = contact_mail_findings(rows)
+        lines.append(f"  [freshness] contactmail: {len(c)} contact message(s) whose email failed" + "".join(f"\n    {f['town']}: row {f['path'].rsplit('/', 1)[-1]}" for f in c))
+        findings += c
     if "token" in only:
         t = token_findings(today)
         lines.append(f"  [freshness] token: {'ISSUE' if t else 'ok'} -- expires {TOKEN_EXPIRES.isoformat()}")
@@ -581,7 +606,7 @@ def main() -> int:
     print("\n".join(lines))
     tracked: dict[str, int] | None = None
     try:  # always called (also with no findings) so a fixed item closes its own issue; only this script's own check ids are in scope
-        _, tracked = report_tracked(findings, scope_towns=set(ALL_TOWNS) | {TOKEN_TOWN}, clean_to_close=2, run_url=_run_url(),
+        _, tracked = report_tracked(findings, scope_towns=REPORT_TOWNS, clean_to_close=2, run_url=_run_url(),
                                     scope_checks=lambda c: c in only_checks)
     except Exception as exc:  # pragma: no cover -- the red X below must never depend on GitHub's API
         print(f"  [freshness] issue reporting failed: {exc}", file=sys.stderr)

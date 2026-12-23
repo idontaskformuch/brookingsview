@@ -17,6 +17,9 @@
   "name": "brookingsview",
   "compatibility_date": "2026-07-18",
   "main": "server/worker.ts",
+  // Workers Logs keeps what the Worker itself logs (console.*), e.g. "[contact] email failed: ..." (server/contact.ts, owner 23 Dec 2026).
+  // invocation_logs false: no per-request line (address, headers) is kept. Inherited by every env below.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
   "assets": {
     "directory": "./dist",
     // Krävs så snart "main" finns -- namnet Worker-skriptet använder för

@@ -212,6 +212,11 @@
       "born_from": "Owner 2026-11-25: Glasgow's 12 places were verified 2026-10-23 and would have lost their hours on the site on 2026-12-07 (45-day limit) with nothing watching; the monthly facility-hours re-verification can be missed. scripts/check_freshness.py (GitHub's own schedule) opens an issue when a place's verified_date is older than 35 days. Regression fixture: tests/test_freshness.py 'hours' tests (brookings_sd/city-hall verified 2026-10-15, glasgow/the-mitchell-library verified 2026-11-25).",
       "what": "a place with opening hours whose verified_date is older than 35 days or missing (the site hides hours after 45)"
     },
+    "ops.contact-mail-failed": {
+      "severity": "hard",
+      "born_from": "23 Dec 2026: two messages from manchesterview.co.uk/contact/ were stored with email_status 'failed' (the Resend key was restricted to brookingsview.com while the form sends from broomfieldview.com). The form thanked the visitor, nothing was logged and no check looked, so only a hand-made query showed it. Owner 23 Dec: report failed rows daily (town, row id, time only) and log Resend's status + error name (site/server/contact.ts, contact.test.ts). Tests: tests/test_freshness.py on the two real rows.",
+      "what": "a contact_messages row with email_status 'failed' that is not in CONTACT_FAILED_DONE (scripts/check_freshness.py)"
+    },
     "ops.token-expiry": {
       "severity": "hard",
       "born_from": "2026-11-08: the cron-dispatcher's weather/warnings/sports jobs failed only in Cloudflare's logs, which nobody reads; scripts/check_freshness.py on GitHub's own schedule opens an issue instead",
