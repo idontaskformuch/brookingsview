@@ -10,7 +10,7 @@ from scrapers.parsers import nws_alerts
 from tests.test_polite_fetch import FakeSession, urls
 
 ROOT = Path(__file__).resolve().parent.parent
-URL = "https://api.weather.gov/alerts/active?zone=ILZ104%2CILC031"
+URL = "https://api.weather.gov/alerts/active?zone=ILZ104%2CILZ014%2CILC031"
 BODY = json.dumps({"type": "FeatureCollection", "features": [], "title": "Current watches, warnings, and advisories for Central Cook (ILZ104) IL",
                    "updated": "2026-12-23T06:00:06+00:00"})
 

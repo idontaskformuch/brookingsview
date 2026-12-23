@@ -21,8 +21,17 @@ EXPECTED_AREAS = {
     "moreno_valley_ca": "CAZ048,CAZ248",
     "brookings_sd": "SDZ040",
     "broomfield_co": "COZ039,COZ040,COZ239,COZ240",
-    # NWS Chicago's zone page, not /points (robots.txt refuses it): see configs/chicago_il.json _area_notes (owner 23 Dec 2026).
-    "chicago_il": "ILZ104",
+    "chicago_il": "ILZ104,ILZ014",  # public forecast zone, fire weather zone (owner 23 Dec 2026)
+}
+
+
+# The fire weather zone(s) api.weather.gov/points names inside each town (read 23 Dec 2026, three points or more per town). Red Flag
+# Warnings and Fire Weather Watches carry these codes only; Chicago asked for none until the owner's yes of 23 Dec 2026.
+FIRE_ZONES = {
+    "moreno_valley_ca": {"CAZ248"},
+    "brookings_sd": {"SDZ040"},
+    "broomfield_co": {"COZ239", "COZ240"},
+    "chicago_il": {"ILZ014"},
 }
 
 
@@ -58,3 +67,9 @@ def test_closure_watch_weather_zones_stays_in_sync_with_weather_alerts_area():
         if closure_watch is None:
             continue
         assert closure_watch["weather_zones"] == expected_area.split(","), town_id
+
+
+def test_every_us_town_asks_for_its_fire_weather_zone():
+    assert FIRE_ZONES.keys() == EXPECTED_AREAS.keys()
+    for town_id, fire in FIRE_ZONES.items():
+        assert fire <= set(_load(town_id)["data_sources"]["weather_alerts"]["area"].split(",")), town_id
