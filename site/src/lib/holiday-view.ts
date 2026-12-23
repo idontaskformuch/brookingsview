@@ -329,6 +329,7 @@ export function closureGrid(page: HolidayPageData): ClosureGridView | null {
   const facts = page.facts.filter((f): f is ConfirmedFact & { days: Record<string, string> } => f.status === 'confirmed' && !!f.days);
   return gridFromRows(page, facts.map((f) => ({
     fact: f,
+    ...(f.linkSource ? { href: f.source.url } : {}),
     cells: Object.fromEntries(Object.entries(f.days).map(([iso, v]): [string, GridCell] => [iso, v === 'closed' ? { kind: 'closed', text: 'Closed' } : v === DAY_NOT_CONFIRMED ? { ...NOT_CONFIRMED_CELL } : hoursCell(v)])),
   })));
 }

@@ -380,6 +380,8 @@ const BF_NOTICE: Source = {
   ownerPaste: { pastedOn: '2026-12-23', evidence: '.claude/evidence/gsc-pass-2026-12-23/owner-paste-holiday-closures.md' },
 };
 const BF_NOTICE_READ = '2026-12-23';
+// The notice swaps the two recreation centers' Jan 1 hours (Community Center 11-4, Paul Derda 8-1); the owner keeps /1452's (23 Dec 2026).
+// Read /1452 again on 30 Dec 2026.
 // School districts (owner 2026-12-05 p2d), read 2026-12-05, evidence .claude/evidence/broomfield-school-calendars-2026-12-05/:
 // BVSD's own 2026-27 calendar on bvsd.org/calendar (robots ok, Crawl-delay 5); St. Vrain's 2026-27 calendar PDF as revised
 // March 2026 ("26-27-SVVSD-3.26-1.pdf", robots ok). Adams 12 (most of Broomfield) answers 403 / Cloudflare: link only.
@@ -413,13 +415,13 @@ const BROOMFIELD_FACTS: HolidayFact[] = [
   },
   {
     // /1452 (read 2026-12-11): "Paul Derda Recreation Center: 12/24: CLOSED; 12/25: CLOSED; 12/26: 8 a.m. - 8 p.m. 12/31: 11 a.m.
-    // - 4 p.m.; 1/1: 11 a.m. - 4 p.m." and "Please note: All open hours are subject to change".
+    // - 4 p.m.; 1/1: 11 a.m. - 4 p.m." (the same on 2026-12-23) and "Please note: All open hours are subject to change".
     section: 'closures', status: 'confirmed', change: 'closed', label: 'Paul Derda Recreation Center',
     value: 'Closed Thu Dec 24 and Fri Dec 25; Sat Dec 26 8 a.m.–8 p.m.; Thu Dec 31 and Fri Jan 1 11 a.m.–4 p.m.',
     closedOn: ['2026-12-24', '2026-12-25'],
     days: { '2026-12-24': 'closed', '2026-12-25': 'closed', '2026-12-26': '8 a.m.–8 p.m.', '2026-12-31': '11 a.m.–4 p.m.', '2027-01-01': '11 a.m.–4 p.m.' },
     dayNote: 'All open hours are subject to change, the city says. 303-460-6900.',
-    area: 'rec', source: BF_REC_HOURS, checkedOn: BF_READ_1211,
+    area: 'rec', linkSource: true, source: BF_REC_HOURS, checkedOn: BF_NOTICE_READ,
   },
   {
     // /1452 (read 2026-12-11): "Broomfield Community Center: 12/24: 8 a.m. - 2 p.m.; 12/25: CLOSED; 12/31: 7 a.m. - 12 p.m.;
@@ -429,7 +431,7 @@ const BROOMFIELD_FACTS: HolidayFact[] = [
     closedOn: ['2026-12-25'],
     days: { '2026-12-24': '8 a.m.–2 p.m.', '2026-12-25': 'closed', '2026-12-31': '7 a.m.–noon', '2027-01-01': '8 a.m.–1 p.m.' },
     dayNote: 'All open hours are subject to change, the city says.',
-    area: 'rec', source: BF_REC_HOURS, checkedOn: BF_READ_1211,
+    area: 'rec', linkSource: true, source: BF_REC_HOURS, checkedOn: BF_NOTICE_READ,
   },
   {
     // Owner paste of the city's Holiday Closures notice (BF_NOTICE): "Library: Closed Dec. 24 and 25 / Open 9 a.m.-5 p.m. on Dec. 31 /

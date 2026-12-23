@@ -23,6 +23,19 @@ describe('findIntroText', () => {
     expect(findIntroText(page(`<header class="cip-head"><h1>Ongoing capital projects (per the City)</h1></header>${lede}<section class="cip-group"><ul><li>a</li></ul></section>`), '/projects/')).toHaveLength(1);
   });
 
+  it('the seasonal link line (answer-next): label, one link and dates pass; any explaining sentence in the same class is red (owner 23 Dec 2026)', () => {
+    // The real line of Broomfield /leaf-branch-drop-off/ in the red battery of 23 Dec 2026.
+    const LINK = '<a href="/christmas-tree-recycling/" data-astro-cid-co5lh64p>Christmas tree recycling: drop-off sites</a>';
+    const line = (inner: string) => findIntroText(page(`<header class="lede"><h1>Broomfield leaf, branch and yard waste drop-off</h1><p class="answer-next">${inner}</p></header><section><h2>Where</h2></section>`), '/leaf-branch-drop-off/');
+    expect(line(`Now: ${LINK}, Dec 18 – Jan 14, 2027`)).toEqual([]);
+    expect(line(`Next up: ${LINK}, 18 Dec – 14 Jan 2027`)).toEqual([]);
+    expect(line(LONG)).toHaveLength(1);
+    expect(line(`Now: ${LINK}, Dec 18 – Jan 14, 2027. The city takes live trees only.`)).toHaveLength(1);
+    expect(line(`The city also takes trees. Now: ${LINK}, Dec 18 – Jan 14, 2027`)).toHaveLength(1);
+    expect(line(`Now: ${LINK}, ${LINK}`)).toHaveLength(1);
+    expect(line('Now: Christmas tree recycling: drop-off sites, Dec 18 – Jan 14, 2027')).toHaveLength(1);
+  });
+
   it('passes when the content follows the H1 and the explanation sits in the about section', () => {
     const html = page(`<header><h1>Places</h1></header><ul><li>a</li></ul><section class="ui-about" data-about-this-page><h2>About this page</h2><p>${LONG}</p></section>`);
     expect(findIntroText(html, '/facilities/')).toEqual([]);

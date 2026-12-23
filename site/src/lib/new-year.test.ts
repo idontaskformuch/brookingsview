@@ -92,6 +92,13 @@ describe('a day a place never opens is not "Normal" (owner 23 Dec 2026)', () => 
     expect(cell('broomfield_co', 'Broomfield FISH food bank', '2026-12-31').kind).toBe('off');
     expect(cell('broomfield_co', 'Broomfield Community Center', '2027-01-02').kind).toBe('normal');
   });
+  it('Broomfield: the two recreation centers link to /1452 and keep its Jan 1 hours (owner 23 Dec 2026)', () => {
+    const rows = matrixFor('broomfield_co')!.rows;
+    for (const [name, jan1] of [['Paul Derda Recreation Center', '11–4'], ['Broomfield Community Center', '8–1']]) {
+      expect(rows.find((r) => r.name === name)!.href).toBe('https://www.broomfield.org/1452/Recreation-Facilities-Hours');
+      expect(cell('broomfield_co', name, '2027-01-01').text).toBe(jan1);
+    }
+  });
   it('Brookings: McCrory Gardens shows Garden Glow (nightly 5-9 p.m.), closed Dec 24, Dec 25 and Jan 1', () => {
     const texts = ['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-31', '2027-01-01'].map((iso) => cell('brookings_sd', 'McCrory Gardens', iso).text);
     expect(texts).toEqual(['Closed', 'Closed', 'Glow 5–9pm', 'Glow 5–9pm', 'Closed']);

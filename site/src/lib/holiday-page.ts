@@ -123,6 +123,8 @@ export interface ConfirmedFact extends FactBase {
   openDays?: number[];
   /** Grid and matrix: the last day of a run (YYYY-MM-DD). After it the cell says "Closed", never "Normal". */
   lastDay?: string;
+  /** Grid and matrix: the place's name links to the row's source (season pages link every place). */
+  linkSource?: boolean;
 }
 
 export type GridArea = 'city' | 'rec' | 'help';

@@ -49,6 +49,13 @@ export const ALLOWED_PAGES = [
 /** Detail pages (story, event, project, facility): the text under the H1 is the item's own description or notice. The index pages are still checked. */
 export const ALLOWED_DETAIL_PREFIXES = ['/s/', '/city-hall/projects/', '/projects/', '/facilities/'];
 
+/** The seasonal link under the H1 of an answer page (pages/[answer].astro, class answer-next): "Now: <a>Christmas tree recycling: drop-off
+ *  sites</a>, Dec 18 – Jan 14, 2027". Allowed only as label + one own-site link + dates; any other word in the paragraph makes it an
+ *  explanation again (battery red 2026-12-23, owner yes 2026-12-23, "smalt"). */
+const MONTH_DAY = String.raw`(?:[A-Z][a-z]{2} \d{1,2}|\d{1,2} [A-Z][a-z]{2})(?:,? \d{4})?`;
+const SEASONAL_LINK = new RegExp(`^(?:Now|Next up): <a [^>]*href="/[^"]*"[^>]*>[^<]+</a>, ${MONTH_DAY}(?: ?– ?${MONTH_DAY})?$`);
+export const isSeasonalLink = (classes, inner) => classes.includes('answer-next') && SEASONAL_LINK.test(inner.replace(/\s+/g, ' ').trim());
+
 const BLOCK_TAGS = new Set(['h2', 'h3', 'table', 'ul', 'ol', 'dl', 'form', 'details', 'nav', 'article', 'section', 'figure', 'svg', 'button', 'img', 'iframe', 'canvas', 'aside']);
 const BLOCK_CLASS = /(grid|card|list|row|tile|strip|banner|widget)/;
 
@@ -79,9 +86,10 @@ export function findIntroText(html, path) {
     if (lower === 'p') {
       const end = rest.indexOf('</p>', tag.lastIndex);
       if (end < 0) break;
-      const body = text(rest.slice(tag.lastIndex, end));
+      const inner = rest.slice(tag.lastIndex, end);
+      const body = text(inner);
       const classes = cls.split(/\s+/).filter(Boolean);
-      if (body.length >= MIN_CHARS && !classes.some((c) => ALLOWED_CLASSES.has(c))) found.push(body);
+      if (body.length >= MIN_CHARS && !classes.some((c) => ALLOWED_CLASSES.has(c)) && !isSeasonalLink(classes, inner)) found.push(body);
       tag.lastIndex = end + 4;
       continue;
     }
