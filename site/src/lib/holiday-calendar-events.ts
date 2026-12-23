@@ -10,7 +10,7 @@ import { itemLink, itemTitle, itemVenue } from './events';
 import { formatClock, type ConfirmedEvent, type EventVenue } from './holiday-page';
 import { occurrenceDay } from './holiday-calendar';
 import type { HolidayPageDef } from '../config/holiday-pages/calendar';
-import { REGISTER_MAX_AGE_DAYS, showTitleKey, type RegisterRow } from './evening-items';
+import { REGISTER_MAX_AGE_DAYS, registerRowSpeaksFor, showTitleKey, type RegisterRow } from './evening-items';
 import { NEW_DATE_LABEL, type TicketmasterFeedItem } from './ticketmaster';
 import { DAY_MS as DAY } from './units';
 
@@ -102,7 +102,7 @@ export function matchRegisterRows(
   const first = iso(day - rule.daysBefore * DAY);
   const last = [iso(day + rule.daysAfter * DAY), def.extendTo?.(year) ?? ''].sort().pop()!;
   const fresh = rows
-    .filter((r) => r.kind === 'dated' && r.onDate && r.onDate >= first && r.onDate <= last && rule.pattern.test(r.title))
+    .filter((r) => r.kind === 'dated' && r.onDate && r.onDate >= first && r.onDate <= last && rule.pattern.test(r.title) && registerRowSpeaksFor(r, r.onDate))
     .filter((r) => (nowMs - Date.parse(r.lastConfirmedAt)) / DAY <= REGISTER_MAX_AGE_DAYS.dated)
     .sort((a, b) => b.lastConfirmedAt.localeCompare(a.lastConfirmedAt));
   const seen = new Set<string>();

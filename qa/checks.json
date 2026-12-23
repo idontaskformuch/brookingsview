@@ -575,7 +575,7 @@
     "data.register-weekly-rule-holidays": {
       "severity": "hard",
       "born_from": "Owner 23 Dec 2026, while checking the wrong Stand dates: 'Trad Thursdays' (Nice N Sleazy, 'EVERY THURSDAY') would be shown on 24 and 31 December although the venue names neither date. Fixture: site/src/lib/evening-items.test.ts (the stored rows; fails before the fix).",
-      "what": "a weekly register rule shown on 24, 25, 26 or 31 December or 1 or 2 January without that date in its source line, or a dated row hidden on those days (vitest)"
+      "what": "a weekly register rule shown on 24, 25, 26 or 31 December or 1 or 2 January without that date in its source line, a dated row hidden on those days, or any row on those days from a venue with dates_confirm_holidays false (The Old Man Bar's weekly schedule listed happy hour at 3 pm on Dec 25, when the bar opens at 5) (vitest)"
     },
     "data.register-title-owns-its-day": {
       "severity": "hard",

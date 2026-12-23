@@ -88,6 +88,9 @@ export interface RegisterRow {
   validUntil?: string | null;
   /** The venue's own line the rule was read from; read for the dates it names (registerRuleNamesDate). */
   evidence?: string;
+  /** false: the venue's page is a weekly schedule that gets its dates by itself, so not even a date there confirms a holiday
+   *  (configs/<town>.json evening_register venues `dates_confirm_holidays`, lib/register-venues.ts). Absent = its dates count. */
+  datesConfirmHolidays?: boolean;
 }
 
 /** Days a weekly rule does not speak for (MM-DD, owner 23 Dec 2026): "every Thursday" says nothing about a Thursday that is New Year's Eve.
@@ -115,6 +118,14 @@ export function registerRuleNamesDate(evidence: string, iso: string): boolean {
   const mon = `${MONTH_ABBR[m - 1]}[a-z]*\\.?`;
   const day = `0?${d}(?:st|nd|rd|th)?`;
   return new RegExp(`\\b(?:${mon}\\s+${day}|${day}\\s+(?:of\\s+)?${mon})(?![a-z\\d])`, 'i').test(line);
+}
+
+/** Whether a register row may be shown on `iso`: any day but the Christmas and New Year ones; on those a dated row or a rule that names the
+ *  date, and nothing at all from a venue whose dates do not confirm holidays (owner 23 Dec 2026). */
+export function registerRowSpeaksFor(r: Pick<RegisterRow, 'kind' | 'evidence' | 'datesConfirmHolidays'>, iso: string): boolean {
+  if (!REGISTER_HOLIDAY_DAYS.includes(iso.slice(5))) return true;
+  if (r.datesConfirmHolidays === false) return false;
+  return r.kind === 'dated' || registerRuleNamesDate(r.evidence ?? '', iso);
 }
 
 /** Whether a stored weekly rule's own evidence speaks of its title (owner 23 Dec 2026). The weekly job used to spread a rule over every date
@@ -393,7 +404,7 @@ export function registerEntries(rows: RegisterRow[], o: EveningEntryOptions): Ev
       const ymd = { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() };
       const iso = `${ymd.y}-${String(ymd.m).padStart(2, '0')}-${String(ymd.d).padStart(2, '0')}`;
       if (r.kind === 'dated' ? r.onDate !== iso : !r.weekdays.includes(isoWeekday(day))) continue;
-      if (r.kind === 'recurring' && REGISTER_HOLIDAY_DAYS.includes(iso.slice(5)) && !registerRuleNamesDate(r.evidence ?? '', iso)) continue;
+      if (!registerRowSpeaksFor(r, iso)) continue;
       if (r.kind === 'recurring' && (!inWeeksOfMonth(day, r.weeksOfMonth) || (r.validUntil && iso > r.validUntil))) continue;
       const starts = r.times.map((t) => localInstantIso(ymd, Number(t.slice(0, 2)), Number(t.slice(3, 5)), o.timezone));
       out.push({

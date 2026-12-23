@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { ageLabel, driveLabel, driveMinutes, buildEveningEntries, registerEntries, registerRuleNamesDate, registerRuleSupported, settleGroup, groupForTicketmaster, groupForTitle, toThresholdItems, type RegisterRow } from './evening-items';
 import { evaluateEveningThreshold } from './evening-threshold';
+import { registerDatesConfirmHolidays } from './register-venues';
 import type { FeedItem } from './events';
 import type { Story } from './db';
 import type { TicketmasterFeedItem } from './ticketmaster';
@@ -302,7 +303,7 @@ describe('a weekly register rule is not shown on the Christmas and New Year days
   const base = { price: null, age: null, onDate: null, lastConfirmedAt: '2026-12-21T11:03:42Z' };
   const TRAD: RegisterRow = { ...base, venueName: 'Nice N Sleazy', kind: 'recurring', title: 'Trad Thursdays', weekdays: [4], times: ['23:00'],
     defaultGroup: 'Live music', sourceUrl: 'https://www.nicensleazy.com/events', evidence: '11PM-2AM EVERY THURSDAY' };
-  const CEILIDH: RegisterRow = { ...base, venueName: 'The Stand Comedy Club', kind: 'dated', title: "The Stand's Big Hogmanay Comedy Ceilidh", weekdays: [], onDate: '2026-12-31',
+  const CEILIDH: RegisterRow = { ...base, lastConfirmedAt: '2026-12-23T16:34:48Z', venueName: 'The Stand Comedy Club', kind: 'dated', title: "The Stand's Big Hogmanay Comedy Ceilidh", weekdays: [], onDate: '2026-12-31',
     times: ['19:00'], defaultGroup: 'Comedy & shows', sourceUrl: 'https://www.thestand.co.uk/whats-on/glasgow', evidence: 'Thu 31 Dec 2026 / scheduleStarts:19:00 - 21:20' };
   const HAPPY: RegisterRow = { ...base, venueName: 'The Old Man Bar', kind: 'recurring', title: 'Happy Hour', weekdays: [1, 2, 3, 4, 5, 6, 7], times: ['22:00'],
     defaultGroup: 'Quiz & pub nights', sourceUrl: 'https://theoldmanbar.com/', evidence: 'Happy Hour | 3-6pm & 10pm-Close (listed under each day Dec 21-Dec 27)' };
@@ -317,6 +318,25 @@ describe('a weekly register rule is not shown on the Christmas and New Year days
     const out = days([HAPPY], '2026-12-23T19:00:00Z', 'America/Denver');
     expect(out).toEqual(expect.arrayContaining(['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-30', '2027-01-03']));
     for (const d of ['2026-12-31', '2027-01-01', '2027-01-02']) expect(out).not.toContain(d);
+  });
+  it('a venue whose dates do not confirm holidays shows nothing on those days, dated or not (The Old Man Bar)', () => {
+    const OLD_MAN = { datesConfirmHolidays: false };
+    // The row as a run on Dec 28 would store it: the week listed day by day (only the span changed), or the day itself as a dated row.
+    const read28 = { ...HAPPY, ...OLD_MAN, lastConfirmedAt: '2026-12-28T11:02:39Z', evidence: 'Happy Hour | 3-6pm & 10pm-Close (listed under each day Dec 28-Jan 3)' };
+    const dated31: RegisterRow = { ...read28, kind: 'dated', weekdays: [], onDate: '2026-12-31', evidence: 'Thursday December 31st / Happy Hour | 3-6pm & 10pm-Close' };
+    expect(days([dated31], '2026-12-28T19:00:00Z', 'America/Denver')).toEqual([]);
+    const out = days([read28], '2026-12-28T19:00:00Z', 'America/Denver');
+    for (const d of ['2026-12-31', '2027-01-01', '2027-01-02']) expect(out).not.toContain(d);
+    expect(out).toEqual(expect.arrayContaining(['2026-12-30', '2027-01-03']));
+    const now = days([{ ...HAPPY, ...OLD_MAN }], '2026-12-23T19:00:00Z', 'America/Denver');
+    for (const d of ['2026-12-24', '2026-12-25', '2026-12-26']) expect(now).not.toContain(d);
+    expect(days([CEILIDH], '2026-12-28T19:00:00Z')).toEqual(['2026-12-31']);
+  });
+  it('the setting: The Old Man Bar and Bambei (dates filled in by themselves), no other venue', () => {
+    expect([registerDatesConfirmHolidays('broomfield_co', 'the-old-man'), registerDatesConfirmHolidays('broomfield_co', 'bambei')]).toEqual([false, false]);
+    for (const v of ['four-noses', 'rails-end']) expect(registerDatesConfirmHolidays('broomfield_co', v)).toBe(true);
+    for (const v of ['nice-n-sleazy', 'the-stand']) expect(registerDatesConfirmHolidays('glasgow', v)).toBe(true);
+    expect(readFileSync(new URL('./db.ts', import.meta.url), 'utf8')).toContain('registerDatesConfirmHolidays(TOWN_ID, String(r.venue_id))');
   });
   it('a date in the line counts, another date does not (the Trad row, only the line changed)', () => {
     expect(registerRuleNamesDate('EVERY THURSDAY, INCLUDING 31ST DECEMBER', '2026-12-31')).toBe(true);

@@ -48,6 +48,7 @@ import { portalStories, PORTAL_HORIZON_DAYS, type BranchClosures, type PortalEve
 import { runningPortalSourceNames } from './data-portal';
 import { calendarDayDiff, seriesKicker } from './time';
 import { registerRuleSupported, type RegisterRow } from './evening-items';
+import { registerDatesConfirmHolidays } from './register-venues';
 import { isAllDay } from './local-day';
 import { ELECTION_BY_TOWN } from '../config/election';
 import { unconfirmedHoursSlugs } from '../config/hours-scope';
@@ -2490,7 +2491,7 @@ export async function getEveningRegisterOkVenueIds(): Promise<Set<string>> {
 export async function getEveningRegister(): Promise<RegisterRow[]> {
   try {
     const rows = (await sql`
-      SELECT v.name AS venue_name, e.kind, e.title, e.weekdays, e.on_date::text AS on_date, e.times, e.price, e.age,
+      SELECT v.name AS venue_name, e.venue_id, e.kind, e.title, e.weekdays, e.on_date::text AS on_date, e.times, e.price, e.age,
              e.default_group, e.source_url, e.last_confirmed_at, e.weeks_of_month, e.valid_until::text AS valid_until, e.evidence
         FROM evening_register_entries e
         JOIN evening_register_venues v ON v.town_id = e.town_id AND v.venue_id = e.venue_id
@@ -2505,6 +2506,7 @@ export async function getEveningRegister(): Promise<RegisterRow[]> {
       times: (r.times as string[]) ?? [], price: (r.price as string | null) ?? null, age: (r.age as string | null) ?? null,
       defaultGroup: String(r.default_group), sourceUrl: String(r.source_url), lastConfirmedAt: new Date(r.last_confirmed_at as string).toISOString(),
       weeksOfMonth: ((r.weeks_of_month as number[] | null) ?? []).map(Number), validUntil: (r.valid_until as string | null) ?? null, evidence: String(r.evidence ?? ''),
+      ...(registerDatesConfirmHolidays(TOWN_ID, String(r.venue_id)) ? {} : { datesConfirmHolidays: false }),
     }));
   } catch (e) {
     console.warn(`[evening] venue register left out, unreadable (${e instanceof Error ? e.message : String(e)})`);

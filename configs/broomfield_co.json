@@ -49,7 +49,9 @@
         "name": "Bambei Brewing",
         "type": "brewery",
         "url": "https://bambeibrewing.com/events",
-        "default_group": "Quiz & pub nights"
+        "default_group": "Quiz & pub nights",
+        "dates_confirm_holidays": false,
+        "_dates_confirm_holidays": "Owner 2026-12-23: the calendar repeats the weekly nights with dates by itself (Wednesday Night Trivia on every Wednesday, read 2026-12-23), as The Old Man Bar."
       },
       {
         "venue_id": "arvada-center",
@@ -81,7 +83,9 @@
         "url": "https://theoldmanbar.com/broomfield-broomfield-the-old-man-bar-happy-hours-specials",
         "default_group": "Quiz & pub nights",
         "place_slug": "the-old-man-bar",
-        "_added": "owner 2026-11-13 (happy hour 3-6pm, from 15:00)"
+        "_added": "owner 2026-11-13 (happy hour 3-6pm, from 15:00)",
+        "dates_confirm_holidays": false,
+        "_dates_confirm_holidays": "Owner 2026-12-23: the specials page is a weekly schedule that gets its dates by itself (it listed happy hour 3-6pm on Dec 25, when the bar opens at 5pm), so a date there confirms nothing on 24, 25, 26 and 31 Dec, 1 and 2 Jan: none of its rows is shown those days."
       },
       {
         "venue_id": "four-noses",
