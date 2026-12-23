@@ -572,6 +572,11 @@
       "born_from": "Owner 23 Dec 2026: Glasgow /new-year/ listed 'Tartan Noir - Hogmanay at The Polo Lounge & Riding Room' under Sport (Ticketmaster segment Sports, genre Miscellaneous), and its H1 said 2026 under a title saying 2026/27. Fixtures: site/src/lib/event-category.test.ts and new-year.test.ts (both fail before the fix).",
       "what": "a New Year party filed as sport by Ticketmaster is shown under Sport, real sport with the same labels is moved out of it, or the /new-year/ H1 and title name different years"
     },
+    "data.register-weekly-rule-holidays": {
+      "severity": "hard",
+      "born_from": "Owner 23 Dec 2026, while checking the wrong Stand dates: 'Trad Thursdays' (Nice N Sleazy, 'EVERY THURSDAY') would be shown on 24 and 31 December although the venue names neither date. Fixture: site/src/lib/evening-items.test.ts (the stored rows; fails before the fix).",
+      "what": "a weekly register rule shown on 24, 25, 26 or 31 December or 1 or 2 January without that date in its source line, or a dated row hidden on those days (vitest)"
+    },
     "data.register-title-owns-its-day": {
       "severity": "hard",
       "born_from": "Owner 23 Dec 2026: Glasgow /new-year/ showed eight shows at The Stand on 1 Jan, a day the venue's page has none; 'All Mouth' (one night, 11 Feb) six nights a week; Broomfield's 'Wing Wednesday' on Thu, Fri and Sat. Cause: scrapers/evening_register.py _spread_over_days gave a title every date its TIME line stands under ('Starts:20:00 - 22:00' is every show's line). Fixtures: tests/fixtures/evening_register/the-stand-2026-12-23.txt + the-old-man-2026-12-23.txt (four tests fail on the old code); stored rows in site/src/lib/evening-items.test.ts.",

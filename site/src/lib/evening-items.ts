@@ -86,6 +86,35 @@ export interface RegisterRow {
   weeksOfMonth?: number[];
   /** Recurring only: the last date (YYYY-MM-DD) the venue's page gives; no evenings after it. */
   validUntil?: string | null;
+  /** The venue's own line the rule was read from; read for the dates it names (registerRuleNamesDate). */
+  evidence?: string;
+}
+
+/** Days a weekly rule does not speak for (MM-DD, owner 23 Dec 2026): "every Thursday" says nothing about a Thursday that is New Year's Eve.
+ *  Dated rows are not touched. */
+export const REGISTER_HOLIDAY_DAYS: readonly string[] = ['12-24', '12-25', '12-26', '12-31', '01-01', '01-02'];
+const MONTH_ABBR = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+/** The longest "listed under each day" span read as one listed week (scrapers/evening_register.py WEEK_VIEW_DAYS). */
+const LISTED_WEEK_DAYS = 8;
+
+/** Whether the rule's evidence names this very date: "Dec 31" / "31 December" / "December 31st" in the venue's line, or a day of a week the
+ *  venue lists day by day under date headings ("listed under each day Dec 21-Dec 27", The Old Man Bar). */
+export function registerRuleNamesDate(evidence: string, iso: string): boolean {
+  const [y, m, d] = iso.split('-').map(Number);
+  const span = /\(listed under each day ([a-z]{3}) (\d{1,2})-([a-z]{3}) (\d{1,2})\)/i.exec(evidence);
+  if (span) {
+    const at = (mon: string, day: string, year: number) => Date.UTC(year, MONTH_ABBR.indexOf(mon.toLowerCase()), Number(day)) / 86_400_000;
+    const date = Date.UTC(y, m - 1, d) / 86_400_000;
+    for (const year of [y - 1, y]) {
+      const from = at(span[1], span[2], year);
+      const to = at(span[3], span[4], year) < from ? at(span[3], span[4], year + 1) : at(span[3], span[4], year);
+      if (to - from < LISTED_WEEK_DAYS && date >= from && date <= to) return true;
+    }
+  }
+  const line = evidence.replace(/\(listed under each day .*$/i, '');
+  const mon = `${MONTH_ABBR[m - 1]}[a-z]*\\.?`;
+  const day = `0?${d}(?:st|nd|rd|th)?`;
+  return new RegExp(`\\b(?:${mon}\\s+${day}|${day}\\s+(?:of\\s+)?${mon})(?![a-z\\d])`, 'i').test(line);
 }
 
 /** Whether a stored weekly rule's own evidence speaks of its title (owner 23 Dec 2026). The weekly job used to spread a rule over every date
@@ -364,6 +393,7 @@ export function registerEntries(rows: RegisterRow[], o: EveningEntryOptions): Ev
       const ymd = { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() };
       const iso = `${ymd.y}-${String(ymd.m).padStart(2, '0')}-${String(ymd.d).padStart(2, '0')}`;
       if (r.kind === 'dated' ? r.onDate !== iso : !r.weekdays.includes(isoWeekday(day))) continue;
+      if (r.kind === 'recurring' && REGISTER_HOLIDAY_DAYS.includes(iso.slice(5)) && !registerRuleNamesDate(r.evidence ?? '', iso)) continue;
       if (r.kind === 'recurring' && (!inWeeksOfMonth(day, r.weeksOfMonth) || (r.validUntil && iso > r.validUntil))) continue;
       const starts = r.times.map((t) => localInstantIso(ymd, Number(t.slice(0, 2)), Number(t.slice(3, 5)), o.timezone));
       out.push({

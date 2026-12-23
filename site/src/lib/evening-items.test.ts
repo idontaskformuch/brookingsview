@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { ageLabel, driveLabel, driveMinutes, buildEveningEntries, registerEntries, registerRuleSupported, settleGroup, groupForTicketmaster, groupForTitle, toThresholdItems } from './evening-items';
+import { ageLabel, driveLabel, driveMinutes, buildEveningEntries, registerEntries, registerRuleNamesDate, registerRuleSupported, settleGroup, groupForTicketmaster, groupForTitle, toThresholdItems, type RegisterRow } from './evening-items';
 import { evaluateEveningThreshold } from './evening-threshold';
 import type { FeedItem } from './events';
 import type { Story } from './db';
@@ -294,5 +294,35 @@ describe('a weekly register rule is shown only when its evidence is the title\'s
   });
   it('every reader of the register goes through the filter: it sits in db.getEveningRegister', () => {
     expect(readFileSync(new URL('./db.ts', import.meta.url), 'utf8')).toMatch(/const shown = rows\.filter\(\(r\) => registerRuleSupported\(/);
+  });
+});
+
+describe('a weekly register rule is not shown on the Christmas and New Year days unless its source names the date (owner 23 Dec 2026)', () => {
+  // evening_register_entries rows 5 (Nice N Sleazy), 85 (The Old Man Bar) and 697 (The Stand), as stored on 23 Dec 2026.
+  const base = { price: null, age: null, onDate: null, lastConfirmedAt: '2026-12-21T11:03:42Z' };
+  const TRAD: RegisterRow = { ...base, venueName: 'Nice N Sleazy', kind: 'recurring', title: 'Trad Thursdays', weekdays: [4], times: ['23:00'],
+    defaultGroup: 'Live music', sourceUrl: 'https://www.nicensleazy.com/events', evidence: '11PM-2AM EVERY THURSDAY' };
+  const CEILIDH: RegisterRow = { ...base, venueName: 'The Stand Comedy Club', kind: 'dated', title: "The Stand's Big Hogmanay Comedy Ceilidh", weekdays: [], onDate: '2026-12-31',
+    times: ['19:00'], defaultGroup: 'Comedy & shows', sourceUrl: 'https://www.thestand.co.uk/whats-on/glasgow', evidence: 'Thu 31 Dec 2026 / scheduleStarts:19:00 - 21:20' };
+  const HAPPY: RegisterRow = { ...base, venueName: 'The Old Man Bar', kind: 'recurring', title: 'Happy Hour', weekdays: [1, 2, 3, 4, 5, 6, 7], times: ['22:00'],
+    defaultGroup: 'Quiz & pub nights', sourceUrl: 'https://theoldmanbar.com/', evidence: 'Happy Hour | 3-6pm & 10pm-Close (listed under each day Dec 21-Dec 27)' };
+  const days = (rows: RegisterRow[], now: string, timezone = 'Europe/London') => registerEntries(rows, { ...OPTS, feed: [], now: new Date(now), timezone }).map((e) => e.id.split('|').pop());
+  it('Trad Thursdays: not on Dec 24 or Dec 31, on Jan 7 again', () => {
+    expect(days([TRAD], '2026-12-24T09:00:00Z')).toEqual(['2027-01-07']);
+  });
+  it('a dated row on Dec 31 is still shown', () => {
+    expect(days([CEILIDH, TRAD], '2026-12-24T09:00:00Z')).toEqual(['2026-12-31', '2027-01-07']);
+  });
+  it('a week the venue lists day by day names its dates (Dec 24-26), not the days after it (Dec 31-Jan 2)', () => {
+    const out = days([HAPPY], '2026-12-23T19:00:00Z', 'America/Denver');
+    expect(out).toEqual(expect.arrayContaining(['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-30', '2027-01-03']));
+    for (const d of ['2026-12-31', '2027-01-01', '2027-01-02']) expect(out).not.toContain(d);
+  });
+  it('a date in the line counts, another date does not (the Trad row, only the line changed)', () => {
+    expect(registerRuleNamesDate('EVERY THURSDAY, INCLUDING 31ST DECEMBER', '2026-12-31')).toBe(true);
+    expect(registerRuleNamesDate('Every Thursday, also Dec. 31', '2026-12-31')).toBe(true);
+    expect(registerRuleNamesDate('Every Thursday, also Dec. 3', '2026-12-31')).toBe(false);
+    expect(registerRuleNamesDate('Every Thursday from January 14th', '2027-01-01')).toBe(false);
+    expect(registerRuleNamesDate('(listed under each day Dec 28-Jan 3)', '2027-01-01')).toBe(true);
   });
 });

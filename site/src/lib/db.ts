@@ -2504,7 +2504,7 @@ export async function getEveningRegister(): Promise<RegisterRow[]> {
       weekdays: ((r.weekdays as number[] | null) ?? []).map(Number), onDate: (r.on_date as string | null) ?? null,
       times: (r.times as string[]) ?? [], price: (r.price as string | null) ?? null, age: (r.age as string | null) ?? null,
       defaultGroup: String(r.default_group), sourceUrl: String(r.source_url), lastConfirmedAt: new Date(r.last_confirmed_at as string).toISOString(),
-      weeksOfMonth: ((r.weeks_of_month as number[] | null) ?? []).map(Number), validUntil: (r.valid_until as string | null) ?? null,
+      weeksOfMonth: ((r.weeks_of_month as number[] | null) ?? []).map(Number), validUntil: (r.valid_until as string | null) ?? null, evidence: String(r.evidence ?? ''),
     }));
   } catch (e) {
     console.warn(`[evening] venue register left out, unreadable (${e instanceof Error ? e.message : String(e)})`);
