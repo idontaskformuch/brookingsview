@@ -13,6 +13,7 @@ const { page, today } = Astro.props;
 ---
 <header class="lede">
   <h1>{page.h1}</h1>
+  <slot name="top" />
 </header>
 {page.answers.map((a) => (
   <section class="ans" id={a.id} data-status={answerStatus(a, today)}>

@@ -23,7 +23,7 @@ export interface NewYearProfile {
   label: string;
   /** Dec 31's own name: "Hogmanay" / "New Year’s Eve". */
   eve: string;
-  /** {city}, {y1} (Dec 31's year), {y2} (Jan 1's year). */
+  /** {city}, {y1} (Dec 31's year), {y2} (Jan 1's year), {yy2} (its last two digits: "2026/27"). */
   title: string;
   h1: string;
 }
@@ -64,7 +64,7 @@ export function daysBetween(from: string, to: string): string[] {
 }
 
 export const fillNewYear = (t: string, city: string, season: NewYearSeason) =>
-  t.replaceAll('{city}', city).replaceAll('{y1}', String(season.year)).replaceAll('{y2}', String(season.year + 1));
+  t.replaceAll('{city}', city).replaceAll('{y1}', String(season.year)).replaceAll('{y2}', String(season.year + 1)).replaceAll('{yy2}', String(season.year + 1).slice(2));
 
 /** The Christmas matrix (lib/holiday-festive.ts holidayMatrix) cut to the closures window: its days inside the window, and the places
  *  that change on at least one of them. Null when nothing is left. */
@@ -74,7 +74,7 @@ export function newYearMatrix(matrix: MatrixView | null, closures: { from: strin
   if (keep.length === 0) return null;
   const rows = matrix.rows
     .map((r) => ({ ...r, cells: keep.map((i) => r.cells[i]) }))
-    .filter((r) => r.cells.some((c) => c.kind !== 'normal'));
+    .filter((r) => r.cells.some((c) => c.kind !== 'normal' && c.kind !== 'off'));
   if (rows.length === 0) return null;
   // Footnotes keep their numbers (a cell refers to one by number); a note no kept cell uses stays, harmless and rare.
   return { ...matrix, days: keep.map((i) => matrix.days[i]), rows };

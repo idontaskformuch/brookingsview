@@ -27,7 +27,7 @@ describe('Broomfield answer pages', () => {
     const p = page('christmas-tree-recycling');
     expect(p.draft).toBeUndefined();
     expect(p.answers.some((a) => a.unconfirmed)).toBe(false);
-    expect(p.answers.every((a) => a.checked === '2026-12-04')).toBe(true);
+    expect(p.answers.every((a) => a.checked === '2026-12-23')).toBe(true);
     expect(answerMeta(p, { siteName: 'Broomfield View', town: 'Broomfield', today: '2026-12-04' })).toEqual({
       title: 'Broomfield Christmas Tree Recycling 2026–27: Drop-Off Sites',
       description: 'Recycle a real Christmas tree in Broomfield Dec 18 to Jan 14, 2027 at eight city drop-off sites, from Bronco Park to the Tree Branch Recycling Facility.',

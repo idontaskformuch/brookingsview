@@ -2,7 +2,7 @@
  *  every page below read once through PoliteFetcher on 2026-11-19, evidence in .claude/evidence/city-answers-2026-11/. The content paths are
  *  not disallowed for any AI crawler either; nothing here goes through a model. */
 import type { AnswerFacility, AnswerPage } from './types';
-import { facilityFaq } from '../../lib/answer-facility';
+import { facilityFaq, hoursLong } from '../../lib/answer-facility';
 
 const B = 'https://www.broomfield.org';
 const HAULERS = { name: 'City and County of Broomfield: Licensed Trash Haulers', url: 'https://broomfield.org/1091' };
@@ -16,6 +16,8 @@ const checked = '2026-11-19';
 /** Re-read 2026-12-04 through PoliteFetcher (robots.txt first; /4401/ and /1873/ are not disallowed), evidence in
  *  .claude/evidence/ctr-2026-12-04/ (owner 4 dec 2026, ctr point 6). */
 const CHECKED_DEC4 = '2026-12-04';
+/** /4401 and /2995 read again 2026-12-23 through PoliteFetcher, evidence in .claude/evidence/gsc-pass-2026-12-23/. */
+const CHECKED_DEC23 = '2026-12-23';
 
 /** The leaf and branch drop-off as data (owner order 2026-11-26 (11)): the page's fact rows, closed days, FAQ sentence, <title> and meta
  *  description are all made from this (lib/answer-facility.ts). Facts as read from the Tree Branch Recycling page on 2026-11-19. */
@@ -39,6 +41,11 @@ const LEAF: AnswerFacility = {
   rulesLine: 'Takes branches, leaves, grass and pumpkins.',
   faqLead: 'Broomfield residents can drop off leaves, branches and yard waste for free',
 };
+
+/** The tree page's own dates, and the days the Tree Branch facility is closed inside them: from LEAF, so the two pages cannot differ. */
+const TREE_SEASON = { start: '2026-12-18', end: '2027-01-14' };
+const LEAF_CLOSED_IN_TREE_SEASON = LEAF.closed!.filter((c) => c.date >= TREE_SEASON.start && c.date <= TREE_SEASON.end)
+  .map((c) => new Date(`${c.date}T00:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }));
 
 export const BROOMFIELD_ANSWERS: AnswerPage[] = [
   // B2 (owner: yes; no pickup day or holiday shift, the source has neither).
@@ -182,17 +189,17 @@ export const BROOMFIELD_ANSWERS: AnswerPage[] = [
     title: 'Broomfield Christmas Tree Recycling {season}: Drop-Off Sites',
     h1: 'Broomfield Christmas tree recycling {season}: drop-off sites',
     // Owner 13 Dec 2026 (Phase 2): links from /christmas/, /new-year/, /holidays/ and /leaf-branch-drop-off/; front page secondary
-    // Dec 26 - Jan 1 (/new-year/ leads then), lead Jan 2 through the last drop-off day, gone the day after. Dates: /4401, read 4 and 11 Dec.
+    // from Dec 18 to Jan 1 (owner 23 Dec 2026; was Dec 26; the holidays lead then), lead Jan 2 through the last drop-off day, gone the day after. Dates: /4401, read 4 and 11 Dec.
     seasonal: {
-      start: '2026-12-18', end: '2027-01-14', source: TREES, linkLabel: 'Christmas tree recycling: drop-off sites',
+      ...TREE_SEASON, source: TREES, linkLabel: 'Christmas tree recycling: drop-off sites',
       nextUpFrom: ['leaf-branch-drop-off'],
-      frontPage: { headline: 'Christmas tree recycling', deckLead: 'Eight city drop-off sites take live holiday trees', secondaryFrom: '12-26', leadFrom: '01-02' },
+      frontPage: { headline: 'Christmas tree recycling', deckLead: 'Eight city drop-off sites take live holiday trees', secondaryFrom: '12-18', leadFrom: '01-02' },
     },
     description: 'Recycle a real Christmas tree in Broomfield Dec 18 to Jan 14, 2027 at eight city drop-off sites, from Bronco Park to the Tree Branch Recycling Facility.',
     about: "Broomfield's holiday tree drop-off, from the City and County of Broomfield's Holiday Tree Recycling page.",
     answers: [
       {
-        id: 'when', question: 'When can I drop off my tree?', sources: [TREES], checked: CHECKED_DEC4, checkAt: '2027-01-14',
+        id: 'when', question: 'When can I drop off my tree?', sources: [TREES], checked: CHECKED_DEC23, checkAt: '2027-01-14',
         blocks: [
           { kind: 'p', text: 'Holiday tree recycling drop-off sites will be available at several locations **between Dec. 18 and Jan. 14, 2027**.' },
           { kind: 'p', text: 'Live holiday trees only; please no wreaths, garland, yard waste, tree branches or other wood products. These trees will be recycled to provide free mulch to residents and used throughout CCOB parks.' },
@@ -200,7 +207,7 @@ export const BROOMFIELD_ANSWERS: AnswerPage[] = [
         faq: 'Broomfield takes live holiday trees for recycling at eight drop-off sites between Dec. 18 and Jan. 14, 2027. No wreaths, garland, yard waste, tree branches or other wood products.',
       },
       {
-        id: 'where', question: 'Where do I recycle my Christmas tree?', sources: [TREES], checked: CHECKED_DEC4, checkAt: '2027-01-14',
+        id: 'where', question: 'Where do I recycle my Christmas tree?', sources: [TREES, BRANCH], checked: CHECKED_DEC23, checkAt: '2027-01-14',
         blocks: [
           { kind: 'facts', rows: [
             { label: 'Bronco Park', value: 'Westlake Drive and Grove Circle. The tree drop-off is north of the backstop.' },
@@ -210,7 +217,7 @@ export const BROOMFIELD_ANSWERS: AnswerPage[] = [
             { label: 'Broomfield Recycle Center', value: 'Industrial Lane and Commerce Street. The tree drop-off is west of the recycle bins.' },
             { label: 'Meridian Park', value: 'McKay Circle and Park Cove Way in McKay Landing. The tree drop-off is located north of the backstop.' },
             { label: 'Anthem Community Park Parking Lot', value: 'Approximately 1/2 mile east of Lowell Boulevard on Sheridan Parkway (not the small parking lot designated for reservoir access). The tree drop-off is located on the east side of the parking lot.' },
-            { label: 'Tree Branch Recycling Facility', value: '2990 W. 124th Avenue. Tree drop-off is located east of the guard shack by the mulch pile.' },
+            { label: 'Tree Branch Recycling Facility', value: `2990 W. 124th Avenue. Tree drop-off is located east of the guard shack by the mulch pile. Open ${hoursLong(LEAF.hours!)} Closed ${LEAF_CLOSED_IN_TREE_SEASON.join(', ')}.` },
           ] },
           { kind: 'p', text: 'Wreaths, live garland, yard waste and tree branches can also be dropped off at the [tree branch recycling facility](/leaf-branch-drop-off/).' },
         ],

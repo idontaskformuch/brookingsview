@@ -87,9 +87,25 @@ export interface PublicHolidayRow {
 
 /** A local holiday rule from the town's config. weekday 0 = Sunday; n 1-5 or -1 = last; offsetDays moves the result. */
 export type LocalHolidayRule =
-  | { name: string; kind: 'easter'; offsetDays?: number }
-  | { name: string; kind: 'nth_weekday'; month: number; weekday: number; n: number; offsetDays?: number };
-export interface LocalHolidays { label: string; tableLabel: string; source: Source; rules: LocalHolidayRule[] }
+  | { name: string; kind: 'easter'; offsetDays?: number; note?: string }
+  | { name: string; kind: 'nth_weekday'; month: number; weekday: number; n: number; offsetDays?: number;
+    /** The row's own small line instead of `label`: a day that is not on the town's own list (Fair Monday, owner 23 Dec 2026). */
+    note?: string };
+export interface LocalHolidays {
+  label: string; tableLabel: string; source: Source; rules: LocalHolidayRule[];
+  /** The page's <title> where the town has its own ({city}, {y} = the year shown first), else the country profile's. */
+  title?: string;
+  /** MM-DD from which next year's table comes before this year's (Glasgow: after the September weekend). None = always this year first. */
+  nextYearFirstFrom?: string;
+}
+
+/** The years in the order the page shows them (owner 23 Dec 2026): next year first from `nextYearFirstFrom`, when its official dates are
+ *  in the dataset. */
+export function yearsInOrder(years: [number, number], todayIso: string, local: LocalHolidays | null, dataset: HolidayDataset | null): [number, number] {
+  const from = local?.nextYearFirstFrom;
+  const flip = !!from && todayIso.slice(5) >= from && !!dataset?.rows.some((r) => r.date.startsWith(`${years[1]}-`));
+  return flip ? [years[1], years[0]] : years;
+}
 
 const TOWN_CONFIGS = import.meta.glob<{ town_id: string; local_holidays?: LocalHolidays }>('../../../configs/*.json', { eager: true, import: 'default' });
 
@@ -173,7 +189,7 @@ export function publicHolidayRows(
         const date = localRuleDate(rule, y);
         const same = base.find((r) => r.date === date);
         if (same) same.local = `Also a ${local.label}${rule.name === same.name ? '' : ` (${rule.name})`}`;
-        else base.push({ date, name: rule.name, official: null, note: '', local: local.label });
+        else base.push({ date, name: rule.name, official: null, note: '', local: rule.note ?? local.label });
       }
     }
   }

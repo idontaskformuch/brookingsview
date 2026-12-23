@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { buildHolidayEventsJsonLd, buildHolidayMeta, DAY_NOT_CONFIRMED, isAllowedSource, isBlockedHost, withFacilityAddresses, type HolidayPageData } from './holiday-page';
+import { buildHolidayEventsJsonLd, buildHolidayMeta, isAllowedSource, isBlockedHost, withFacilityAddresses, type ConfirmedFact, type HolidayPageData } from './holiday-page';
 import { facilityAddressResolver, type Facility } from './db';
 import brookingsFacilities from '../../../data/facilities/brookings_sd.json';
 import { pageWindow, resolvePageState } from './holiday-calendar';
@@ -116,11 +116,12 @@ describe('Brookings Festival of Lights (downtownbrookings.com read 2026-11-18, o
 });
 
 describe('Broomfield', () => {
-  it('the city closing stays unconfirmed and holds the count; a blocked host only as source of an owner-paste row, never a pointer', () => {
+  it('city offices are confirmed from the owner paste of 23 Dec 2026 and nothing holds the count; a blocked host only as source of an owner-paste row, never a pointer', () => {
     const p = page('broomfield_co');
-    const city = fact(p, 'City and County closed for the holiday (dates pending)');
-    expect(city.status).toBe('unconfirmed');
-    expect(city.holdsCount).toBe(true);
+    const city = fact(p, 'City offices and courts') as ConfirmedFact;
+    expect(city.closedOn).toEqual(['2026-12-24', '2026-12-25', '2027-01-01']);
+    expect((fact(p, 'Broomfield Recycling Center') as ConfirmedFact).closedOn).toEqual(['2026-12-25', '2027-01-01']);
+    expect(p.facts.some((f) => f.holdsCount)).toBe(false);
     for (const f of p.facts) {
       expect(isAllowedSource(f.source), f.label).toBe(true);
       if (isBlockedHost(f.source.url)) expect(f.source.ownerPaste, f.label).toBeDefined();
@@ -133,33 +134,30 @@ describe('Broomfield', () => {
     expect(p.events.some((e) => /symphony|players/i.test(e.name))).toBe(false);
   });
 
-  it('library: confirmed Dec 24/25 closed and 5 p.m. Dec 31 from the owner paste, Compass as source; Jan 1 unconfirmed (owner 11 dec p1)', () => {
+  it('library: confirmed Dec 24/25 closed and 5 p.m. Dec 31, closed Jan 1, from the owner paste of the city notice (23 Dec 2026)', () => {
     const p = page('broomfield_co');
     const lib = fact(p, 'Broomfield Library');
     expect(lib.status).toBe('confirmed');
     if (lib.status !== 'confirmed') return;
-    expect(lib.checkedOn).toBe('2026-12-11');
-    expect(lib.closedOn).toEqual(['2026-12-24', '2026-12-25']);
-    expect(lib.days).toEqual({ '2026-12-24': 'closed', '2026-12-25': 'closed', '2026-12-31': 'closes 5 p.m.', '2027-01-01': DAY_NOT_CONFIRMED });
-    expect(new URL(lib.source.url).hostname).toBe('compass.broomfield.org');
-    expect(lib.source.name).toMatch(/Library/);
-    expect(lib.source.ownerPaste?.pastedOn).toBe('2026-12-11');
+    expect(lib.checkedOn).toBe('2026-12-23');
+    expect(lib.closedOn).toEqual(['2026-12-24', '2026-12-25', '2027-01-01']);
+    expect(lib.days).toEqual({ '2026-12-24': 'closed', '2026-12-25': 'closed', '2026-12-31': 'closes 5 p.m.', '2027-01-01': 'closed' });
+    expect(lib.source.url).toBe('https://www.broomfield.org/CivicAlerts.aspx?AID=3155');
+    expect(lib.source.ownerPaste?.pastedOn).toBe('2026-12-23');
     // The evidence file lives in the notes repo (.claude/, not checked out in CI): checked where it is present.
     const repo = resolve(__dirname, '../../..');
     if (existsSync(resolve(repo, '.claude/evidence'))) {
       const paste = readFileSync(resolve(repo, lib.source.ownerPaste!.evidence), 'utf-8');
-      for (const line of ['Thursday, December 24, 2026', 'Friday, December 25, 2026', 'Thursday, December 31, 2026', '5 p.m. Closure']) {
-        expect(paste).toContain(line);
-      }
+      expect(paste).toContain('Library: Closed Dec. 24 and 25 / Open 9 a.m.-5 p.m. on Dec. 31 / Closed Jan. 1, 2027');
     }
-    const jan1 = fact(p, "Broomfield Library on New Year's Day");
-    expect(jan1.status).toBe('unconfirmed');
-    expect(isBlockedHost(jan1.source.url)).toBe(false);
   });
 
   it('a Compass source without the owner paste (or a paste on another blocked host) is refused', () => {
-    // The real library row; only the field named in each case is changed.
-    const lib = fact(page('broomfield_co'), 'Broomfield Library');
+    // The library row's source from 11 to 23 Dec 2026; only the field named in each case is changed.
+    const lib = { source: {
+      name: 'Mamie Doud Eisenhower Public Library: library calendar', url: 'https://compass.broomfield.org/events',
+      ownerPaste: { pastedOn: '2026-12-11', evidence: '.claude/evidence/broomfield-closures-2026-12-11/owner-paste-library-calendar-dec-2026.md' },
+    } };
     const { ownerPaste, ...noPaste } = lib.source;
     expect(isAllowedSource(lib.source)).toBe(true);
     expect(isAllowedSource(noPaste)).toBe(false);

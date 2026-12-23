@@ -193,13 +193,14 @@ export function timelessGroups(page: HolidayPageData): GroupView[] {
 /** 'unconfirmed': a day the row's source does not cover (`days` value DAY_NOT_CONFIRMED): a dash ("Not listed" to a screen reader,
  *  as in the facilities WeekMatrix), never usual hours and never a "Not confirmed" status (F9 2026-11-11, verify_no_empty_messages).
  *  Left out of the phone card; the row's unconfirmed sibling links to the place (owner 2026-12-11: the library's Jan 1). */
-export type GridCellKind = 'closed' | 'hours' | 'usual' | 'unconfirmed';
+/** 'off': a day the place never opens (ConfirmedFact.openDays / lastDay), so not a holiday change. */
+export type GridCellKind = 'closed' | 'hours' | 'usual' | 'unconfirmed' | 'off';
 /** `short`: the phone label (<40rem), where four day columns leave no room for "Usual hours" on one line (owner 2026-11-20).
  *  A transit row (section 'transit', set in the data, never read from the name) says "Regular schedule" / "Regular" instead. */
 export interface GridCell { kind: GridCellKind; text: string; short?: string }
 /** `href`: the page the row was read from (season pages, where every place links to its source). `summary`: the phone card of a
  *  grid with more than GRID_COMPACT_AFTER days, only the days that differ from usual (owner 2026-11-21). */
-export interface GridRow { name: string; note?: string; href?: string; cells: GridCell[]; summary: string; short?: string; /** section 'transit' in the data */ transit?: boolean }
+export interface GridRow { name: string; note?: string; href?: string; cells: GridCell[]; summary: string; short?: string; /** section 'transit' in the data */ transit?: boolean; openDays?: number[]; lastDay?: string }
 export interface ClosureGridView {
   days: { iso: string; label: string }[];
   groups: { heading: string | null; rows: GridRow[] }[];
@@ -269,7 +270,7 @@ export function dayList(isos: string[], locale: HolidayLocale): string {
 export function gridSummary(cells: GridCell[], isos: string[], locale: HolidayLocale): string {
   const by = new Map<string, { kind: GridCellKind; text: string; days: string[] }>();
   cells.forEach((c, i) => {
-    if (c.kind === 'usual' || c.kind === 'unconfirmed') return;
+    if (c.kind === 'usual' || c.kind === 'unconfirmed' || c.kind === 'off') return;
     const key = `${c.kind}|${c.text}`;
     by.set(key, { kind: c.kind, text: c.text, days: [...(by.get(key)?.days ?? []), isos[i]] });
   });
@@ -287,6 +288,14 @@ export function gridSummary(cells: GridCell[], isos: string[], locale: HolidayLo
 /** One place in the grid, before the columns are known: its cells by day. */
 interface GridSourceRow { fact: ConfirmedFact; href?: string; cells: Record<string, GridCell> }
 
+export const OFF_DAY_TEXT = 'Not a regular open day';
+/** The cell of a day the place is not open anyway, or null when it regularly opens that day. */
+export function offDayCell(p: { openDays?: number[]; lastDay?: string }, iso: string): GridCell | null {
+  if (p.lastDay && iso > p.lastDay) return { kind: 'off', text: 'Closed' };
+  if (p.openDays && !p.openDays.includes(new Date(`${iso}T00:00:00Z`).getUTCDay())) return { kind: 'off', text: OFF_DAY_TEXT, short: 'Not open' };
+  return null;
+}
+
 function gridFromRows(page: HolidayPageData, src: GridSourceRow[]): ClosureGridView | null {
   if (src.length === 0) return null;
   const isos = [...new Set(src.flatMap((r) => Object.keys(r.cells)))].sort();
@@ -299,8 +308,8 @@ function gridFromRows(page: HolidayPageData, src: GridSourceRow[]): ClosureGridV
   });
   const row = ({ fact: f, href, cells: byDay }: GridSourceRow): GridRow => {
     const note = [f.dayNote, f.clarify].filter(Boolean).join(' ');
-    const cells = isos.map((iso): GridCell => byDay[iso] ?? { ...(f.section === 'transit' ? REGULAR_CELL : USUAL_CELL) });
-    return { name: f.label, ...(note ? { note } : {}), ...(href ? { href } : {}), cells, summary: gridSummary(cells, isos, page.locale), ...(f.dayShort ? { short: f.dayShort } : {}), ...(f.section === 'transit' ? { transit: true } : {}) };
+    const cells = isos.map((iso): GridCell => byDay[iso] ?? offDayCell(f, iso) ?? { ...(f.section === 'transit' ? REGULAR_CELL : USUAL_CELL) });
+    return { name: f.label, ...(note ? { note } : {}), ...(href ? { href } : {}), cells, summary: gridSummary(cells, isos, page.locale), ...(f.dayShort ? { short: f.dayShort } : {}), ...(f.section === 'transit' ? { transit: true } : {}), ...(f.openDays ? { openDays: f.openDays } : {}), ...(f.lastDay ? { lastDay: f.lastDay } : {}) };
   };
   const area = (f: ConfirmedFact): GridArea => f.area ?? (f.section === 'help' ? 'help' : 'city');
   const groups = src.length > GRID_GROUP_AFTER

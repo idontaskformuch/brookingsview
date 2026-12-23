@@ -118,6 +118,11 @@ export interface ConfirmedFact extends FactBase {
   dayShort?: string;
   /** Grid only, used when the grid has more than GRID_GROUP_AFTER places: its group. Default: section 'help' -> help, else city. */
   area?: GridArea;
+  /** Grid and matrix: the weekdays the place is regularly open (0 = Sunday .. 6 = Saturday), from its own source. On another weekday
+   *  without an entry in `days` / `on` the cell says OFF_DAY_TEXT, never "Normal" / "Usual hours" (owner 23 Dec 2026). None = every day. */
+  openDays?: number[];
+  /** Grid and matrix: the last day of a run (YYYY-MM-DD). After it the cell says "Closed", never "Normal". */
+  lastDay?: string;
 }
 
 export type GridArea = 'city' | 'rec' | 'help';

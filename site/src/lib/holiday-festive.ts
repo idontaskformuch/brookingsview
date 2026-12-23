@@ -3,7 +3,7 @@
  *  model text. Patterns: an advent strip (one tile per day, a dot for events, an icon for closed / no trains), a holiday matrix (places
  *  by key day), day blocks (date tile, digest line, one featured event, compact rows) and the season's runs as one carousel. */
 import { formatClock, type ConfirmedEvent, type HolidayLocale, type HolidayPageData } from './holiday-page';
-import type { ClosureGridView, GridRow } from './holiday-view';
+import { offDayCell, type ClosureGridView, type GridRow } from './holiday-view';
 import { seriesKey } from './holiday-season';
 import { MIN_STRIP_EVENT_DAYS, FESTIVE_MAX_CELL as MAX_CELL, FESTIVE_MAX_CLOSED as MAX_CLOSED } from './constants';
 export { MIN_STRIP_EVENT_DAYS, MAX_CELL, MAX_CLOSED };
@@ -107,7 +107,8 @@ export function adventStrip(page: HolidayPageData, events: ConfirmedEvent[], gri
   return tiles.length > 0 ? tiles : null;
 }
 
-export type MatrixKind = 'closed' | 'hours' | 'normal' | 'unconfirmed';
+/** 'off': a day the place never opens (holiday-view offDayCell); not a change. */
+export type MatrixKind = 'closed' | 'hours' | 'normal' | 'unconfirmed' | 'off';
 /** `note`: the number of the footnote under the matrix that holds the source's full text (a cell longer than MAX_CELL). */
 export interface MatrixCell { kind: MatrixKind; text: string; note?: number }
 export interface MatrixView {
@@ -119,7 +120,7 @@ export interface MatrixView {
 }
 
 /** The cell word in place of a too-long text: no wording of our own beyond the kind of change. */
-const CELL_FALLBACK: Record<Exclude<MatrixKind, 'normal'>, string> = { closed: 'Closed', hours: 'Changed', unconfirmed: '–' };
+const CELL_FALLBACK: Record<Exclude<MatrixKind, 'normal' | 'off'>, string> = { closed: 'Closed', hours: 'Changed', unconfirmed: '–' };
 /** Changed hours whose text says outright that something ends or closes earlier (owner 2026-11-26 (7)): "Early finish". "Changed"
  *  stays the word when the direction is not stated. */
 const EARLY = /\b(earlier|early)\b/i;
@@ -132,7 +133,7 @@ export function footnoteCells(rows: MatrixView['rows']): { rows: MatrixView['row
   const out = rows.map((r) => ({
     ...r,
     cells: r.cells.map((c): MatrixCell => {
-      if (c.kind === 'normal' || c.text.length <= MAX_CELL) return c;
+      if (c.kind === 'normal' || c.kind === 'off' || c.text.length <= MAX_CELL) return c;
       let n = notes.indexOf(c.text) + 1;
       if (n === 0) n = notes.push(c.text);
       return { kind: c.kind, text: c.kind === 'hours' && earlyFinish(c.text) ? 'Early finish' : CELL_FALLBACK[c.kind], note: n };
@@ -146,7 +147,7 @@ export function footnoteCells(rows: MatrixView['rows']): { rows: MatrixView['row
 export function holidayMatrix(page: HolidayPageData, grid: ClosureGridView | null): MatrixView | null {
   if (!grid) return null;
   const rows = grid.groups.flatMap((g) => g.rows);
-  const changed = grid.days.filter((_, i) => rows.some((r) => r.cells[i].kind !== 'usual')).map((d) => d.iso);
+  const changed = grid.days.filter((_, i) => rows.some((r) => !['usual', 'off'].includes(r.cells[i].kind))).map((d) => d.iso);
   const isos = [...new Set([...keyDays(page.year), ...changed])].sort();
   const sep = page.locale === 'en-GB' ? (d: number, m: string) => `${d} ${m}` : (d: number, m: string) => `${m} ${d}`;
   const { rows: noted, notes } = footnoteCells(rows.map((r) => ({
@@ -154,6 +155,8 @@ export function holidayMatrix(page: HolidayPageData, grid: ClosureGridView | nul
       cells: isos.map((iso): MatrixCell => {
         const i = grid.days.findIndex((d) => d.iso === iso);
         const c = i < 0 ? null : r.cells[i];
+        const off = c ? (c.kind === 'off' ? c : null) : offDayCell(r, iso);
+        if (off) return { kind: 'off', text: off.text };
         if (!c || c.kind === 'usual') return { kind: 'normal', text: 'Normal' };
         if (c.kind === 'unconfirmed') return { kind: 'unconfirmed', text: c.text };
         return c.kind === 'closed' ? { kind: 'closed', text: c.text } : { kind: 'hours', text: c.short ?? c.text };

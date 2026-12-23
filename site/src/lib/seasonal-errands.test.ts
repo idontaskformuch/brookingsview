@@ -27,6 +27,14 @@ describe('title and H1: the season of the verified dates', () => {
   });
 });
 
+describe('the Tree Branch facility row (owner 23 Dec 2026)', () => {
+  it('has the hours and closed days of broomfield.org/2995, read 23 Dec 2026', () => {
+    const facts = page().answers.find((a) => a.id === 'where')!.blocks.find((b) => b.kind === 'facts')!;
+    const row = (facts as { rows: { label: string; value: string }[] }).rows.find((r) => r.label === 'Tree Branch Recycling Facility')!;
+    expect(row.value).toMatch(/Open Wednesdays 1 to 5 p\.m\. and Saturdays 8 a\.m\. to 5 p\.m\. Closed Dec 23, Dec 26, Jan 2\.$/);
+  });
+});
+
 describe('links in', () => {
   it('/christmas/ (Broomfield) lists our page in its links; the city page stays the row source', () => {
     const xmas = buildUsChristmasPage('broomfield_co', [])!;
@@ -54,7 +62,7 @@ describe('links in', () => {
   });
 });
 
-describe('front page: secondary Dec 26 - Jan 1, lead Jan 2 - Jan 14, gone Jan 15', () => {
+describe('front page: secondary Dec 18 - Jan 1 (owner 23 Dec 2026), lead Jan 2 - Jan 14, gone Jan 15', () => {
   const seasonal = seasonalFrontPage('broomfield_co', (iso) => dateLong(Date.parse(`${iso}T00:00:00Z`) / 86_400_000, 'en-US'));
   const fp = (noonLocal: string) => {
     const now = new Date(`${noonLocal}T19:00:00Z`); // 12:00 in Denver (MST)
@@ -66,11 +74,12 @@ describe('front page: secondary Dec 26 - Jan 1, lead Jan 2 - Jan 14, gone Jan 15
     return { lead: r.lead.url === TREES, secondary: r.secondaries.some((s) => s.url === TREES), deck: [r.lead, ...r.secondaries].find((x) => x.url === TREES)?.deck[0] };
   };
   it('dates resolve inside the program', () => {
-    expect(seasonal[0]).toMatchObject({ secondaryFrom: '2026-12-26', leadFrom: '2027-01-02', until: '2027-01-14', url: TREES });
+    expect(seasonal[0]).toMatchObject({ secondaryFrom: '2026-12-18', leadFrom: '2027-01-02', until: '2027-01-14', url: TREES });
     expect(onOrAfter('2026-12-18', '01-02')).toBe('2027-01-02');
   });
-  it('Dec 25: not on the front page', () => expect(fp('2026-12-25')).toMatchObject({ lead: false, secondary: false }));
-  it('Dec 26 and Jan 1: a secondary, never the lead', () => {
+  it('Dec 17: not on the front page', () => expect(fp('2026-12-17')).toMatchObject({ lead: false, secondary: false }));
+  it('Dec 23, Dec 26 and Jan 1: a secondary, never the lead', () => {
+    expect(fp('2026-12-23')).toMatchObject({ lead: false, secondary: true });
     expect(fp('2026-12-26')).toMatchObject({ lead: false, secondary: true });
     expect(fp('2027-01-01')).toMatchObject({ lead: false, secondary: true });
   });

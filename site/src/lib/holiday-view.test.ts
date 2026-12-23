@@ -9,7 +9,7 @@ import { buildVeteransDayPage } from '../config/holiday-pages/veterans-day';
 import { buildThanksgivingPage } from '../config/holiday-pages/thanksgiving';
 import { buildChristmasPage } from '../config/holiday-pages/christmas';
 import { holidayMatrix } from './holiday-festive';
-import { buildTimelessHolidayMeta, type HolidayPageData } from './holiday-page';
+import { buildTimelessHolidayMeta, DAY_NOT_CONFIRMED, type HolidayPageData } from './holiday-page';
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 const MOVES = { south: [], north: [] };
@@ -247,30 +247,38 @@ describe('Christmas closures grids (owner 2026-11-21)', () => {
     expect(g.days.map((d) => d.label)).toEqual(['Wed Dec 23', 'Thu Dec 24', 'Fri Dec 25', 'Sat Dec 26', 'Thu Dec 31', 'Fri Jan 1', 'Sat Jan 2']);
     const rows = g.groups.flatMap((x) => x.rows);
     expect(rows.map((r) => [r.name, r.summary.replace(/⁠/g, '').replace(/ /g, ' ')])).toEqual([
+      // Seven places (over HOLIDAY_GRID_GROUP_AFTER): City services, then Recreation, then Food & help.
+      // The city's Holiday Closures notice (owner paste 2026-12-23).
+      ['City offices and courts', 'Closed Dec 24–25, Jan 1'],
+      ['Broomfield Recycling Center', 'Closed Dec 25, Jan 1'],
+      // Owner paste of the library calendar (2026-12-11) and of the city notice (2026-12-23, Jan 1).
+      ['Broomfield Library', 'Closed Dec 24–25, Jan 1 · Dec 31 closes 5pm'],
+      ['Tree Branch Recycling Facility', 'Closed Dec 23, 26, Jan 2'],
       ['Paul Derda Recreation Center', 'Closed Dec 24–25 · Dec 26 8–8 · Dec 31–Jan 1 11–4'],
       ['Broomfield Community Center', 'Closed Dec 25 · Dec 24 8–2 · Dec 31 7am–noon · Jan 1 8–1'],
-      // Owner paste of the library calendar (2026-12-11): Dec 24, Dec 25 "All Day", Dec 31 "5 p.m. Closure"; Jan 1 outside the paste.
-      ['Broomfield Library', 'Closed Dec 24–25 · Dec 31 closes 5pm'],
       ['Broomfield FISH food bank', 'Closed Dec 24–25, Jan 1'],
-      ['Tree Branch Recycling Facility', 'Closed Dec 23, 26, Jan 2'],
     ]);
     expect(rows.find((r) => r.name === 'Broomfield FISH food bank')!.note).toBe('Questions about access to food: 303-465-1600 or help@broomfieldfish.org.');
     // A day the source does not cover is never "Usual hours" in the grid nor "Normal" in the matrix, and never "Not confirmed" (F9).
-    const lib = rows.find((r) => r.name === 'Broomfield Library')!;
+    // The real library row; the only changed field is Jan 1, back to its value until the owner's paste of 23 Dec 2026.
+    const gap = buildChristmasPage('broomfield_co')!;
+    gap.facts = gap.facts.map((f) => (f.status === 'confirmed' && f.label === 'Broomfield Library' ? { ...f, days: { ...f.days, '2027-01-01': DAY_NOT_CONFIRMED } } : f));
+    const gapGrid = closureGrid(gap)!;
+    const lib = gapGrid.groups.flatMap((x) => x.rows).find((r) => r.name === 'Broomfield Library')!;
     expect(lib.cells[g.days.findIndex((d) => d.iso === '2027-01-01')]).toEqual({ kind: 'unconfirmed', text: '–' });
-    const m = holidayMatrix(buildChristmasPage('broomfield_co')!, g)!;
+    const m = holidayMatrix(gap, gapGrid)!;
     const mLib = m.rows.find((r) => r.name === 'Broomfield Library')!;
     expect(mLib.cells[m.days.findIndex((d) => d.iso === '2027-01-01')]).toEqual({ kind: 'unconfirmed', text: '–' });
     expect(g.compact).toBe(true);
   });
   it('Brookings: City offices and Landfill Dec 25 + Jan 1, McCrory also Dec 24; Christmas Eve is usual where the source is silent', () => {
     const g = closureGrid(buildChristmasPage('brookings_sd')!)!;
-    expect(g.days.map((d) => d.label)).toEqual(['Thu Dec 24', 'Fri Dec 25', 'Fri Jan 1']);
+    expect(g.days.map((d) => d.label)).toEqual(['Thu Dec 24', 'Fri Dec 25', 'Sat Dec 26', 'Thu Dec 31', 'Fri Jan 1']);
     const rows = g.groups.flatMap((x) => x.rows);
     expect(rows.map((r) => [r.name, r.cells.map((c) => c.text)])).toEqual([
-      ['City offices', ['Usual hours', 'Closed', 'Closed']],
-      ['Landfill', ['Usual hours', 'Closed', 'Closed']],
-      ['McCrory Gardens', ['Closed', 'Closed', 'Closed']],
+      ['City offices', ['Usual hours', 'Closed', 'Not a regular open day', 'Usual hours', 'Closed']],
+      ['Landfill', ['Usual hours', 'Closed', 'Not a regular open day', 'Usual hours', 'Closed']],
+      ['McCrory Gardens', ['Closed', 'Closed', 'Glow 5–9 p.m.', 'Glow 5–9 p.m.', 'Closed']],
     ]);
     // City Holidays page: "in most cases"; it does not name Christmas Eve.
     expect(rows[0].note).toBe('Closed "in most cases", the city says.');

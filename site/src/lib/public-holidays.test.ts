@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
   DATASETS, easterSunday, holidayPageChanges, localHolidaysFor, localRuleDate, nextPublicHoliday, publicHolidayRows, publicHolidaysMeta, rangeLabel, rowDate, schoolBreaks,
-  schoolDistrictsFor, yearsShown,
+  schoolDistrictsFor, yearsInOrder, yearsShown,
 } from './public-holidays';
 import { holidayPagesForTown } from '../config/holiday-pages/registry';
 import { publicHolidayProfile } from './country-profile';
@@ -156,6 +156,21 @@ describe('Glasgow local holidays (configs/glasgow.json rules, owner 2026-12-10)'
   it('Glasgow Fair = Saturday before the 3rd Monday in July', () => {
     expect(localRuleDate(rule('Glasgow Fair'), 2026)).toBe('2026-07-18');
     expect(localRuleDate(rule('Glasgow Fair'), 2027)).toBe('2027-07-17');
+  });
+  it('Fair Monday, 19 July 2027, is its own row and is marked as not on the council’s list', () => {
+    expect(rows.find((r) => r.date === '2027-07-17')).toMatchObject({ name: 'Glasgow Fair', local: 'Glasgow local holiday' });
+    const fair = rows.find((r) => r.date === '2027-07-19')!;
+    expect(fair.name).toBe('Fair Monday');
+    expect(fair.local).toBe('Not on the council’s list, which has the Saturday before');
+  });
+  it('2027 is shown before 2026 from 1 October 2026, and only when GOV.UK has next year’s dates', () => {
+    const ds = DATASETS['gb-scotland'];
+    expect(yearsInOrder([2026, 2027], '2026-09-30', local, ds)).toEqual([2026, 2027]);
+    expect(yearsInOrder([2026, 2027], '2026-12-23', local, ds)).toEqual([2027, 2026]);
+    expect(yearsInOrder([2027, 2028], '2027-01-01', local, ds)).toEqual([2027, 2028]);
+    expect(yearsInOrder([2026, 2027], '2026-12-23', local, { ...ds, rows: ds.rows.filter((r) => r.date < '2027') })).toEqual([2026, 2027]);
+    expect(yearsInOrder([2026, 2027], '2026-12-23', null, DATASETS['us-federal'])).toEqual([2026, 2027]);
+    expect(local.title!.replace('{city}', 'Glasgow').replace('{y}', '2027')).toBe('Glasgow public holidays 2027: Fair Monday, September weekend');
   });
   it('spring holiday on GOV.UK’s "Spring bank holiday" (2026-05-25, 2027-05-31): one row, marked as both', () => {
     for (const date of ['2026-05-25', '2027-05-31']) {

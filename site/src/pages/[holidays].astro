@@ -20,7 +20,7 @@ import { closureChange, systemClosures } from '../lib/stored-closures';
 import { getSystemClosureRows } from '../lib/db';
 import {
   DATASETS, dayOf, localHolidaysFor, nextPublicHoliday, publicHolidayRows, publicHolidaysMeta, rangeLabel, rowDate, schoolBreaks, schoolDistrictsFor,
-  yearsShown, type Locale,
+  yearsInOrder, yearsShown, type Locale,
 } from '../lib/public-holidays';
 
 // A root dynamic route so it can be left unbuilt (a static page ignores getStaticPaths and was built for every town, Manchester's
@@ -44,7 +44,8 @@ const stored = entries.length > 0 ? null : systemClosures(await getSystemClosure
 const officialRows = dataset ? publicHolidayRows(dataset, years, today, townId, entries, { local, commonNames: profile?.commonNames, newYearLabel: newYearProfile(siteConfig.country, siteConfig.nation).label }) : [];
 const rows = officialRows.map((r) => { const c = closureChange(stored, r.date); return c ? { ...r, changes: [c, ...r.changes] } : r; });
 const tableLabel = profile ? (local ? `${profile.tableLabel} and ${local.tableLabel}` : profile.tableLabel) : '';
-const byYear = years.map((y) => ({ y, rows: rows.filter((r) => r.date.startsWith(`${y}-`)) })).filter((g) => g.rows.length > 0);
+const shownYears = yearsInOrder(years, today, local, dataset);
+const byYear = shownYears.map((y) => ({ y, rows: rows.filter((r) => r.date.startsWith(`${y}-`)) })).filter((g) => g.rows.length > 0);
 const next = nextPublicHoliday(rows, today);
 const showChanges = rows.some((r) => r.changes.length > 0);
 // A holiday page no row links to still gets its link (a town page whose day is not on the official list).
@@ -55,9 +56,10 @@ const school = schoolBreaks(
   today, `${years[1]}-12-31`,
   { holidays: schoolPageHref(townId), calendar: townHasSchoolCalendar(townId) ? '/school-calendar/' : null },
 );
-const meta = profile
+const base = profile
   ? publicHolidaysMeta(profile, city, years, next, locale)
   : { title: `Holidays in ${city}: closures and hours`, h1: `Holidays in ${city}`, description: `${city} holiday pages: what is closed or changed, with the next date for each.` };
+const meta = local?.title ? { ...base, title: local.title.replaceAll('{city}', city).replaceAll('{y}', String(shownYears[0])) } : base;
 const ruleSources = holidayEffectRules(townId).map((r) => r.source);
 const sources = [
   ...(dataset ? [dataset.source] : []),
@@ -105,7 +107,7 @@ const modified = [dataset?.checkedOn, ...entries.map((e) => e.page.dataUpdatedOn
           </tbody>
         </table>
       </div>
-      {local && <p class="ph-credit">{local.tableLabel}: <a href={local.source.url}>{local.source.name}</a></p>}
+      {local && <p class="ph-credit">Dates marked “{local.label}” are the council’s: <a href={local.source.url}>{local.source.name}</a></p>}
     </section>
   ))}
   {otherPages.length > 0 && (

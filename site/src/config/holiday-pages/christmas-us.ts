@@ -5,10 +5,10 @@
  *  Sources: the owner's hand reads 2026-11-18 (cityofbrookings-sd.gov /89 and /265; both refuse us in strict robots mode),
  *  rows already in the database (sdsu_events, the Brookings library and Moreno Valley library calendars), and pages read
  *  2026-11-14 (riversidetransit.com, moreno-valley.ca.us, broomfieldfish.org). compass.broomfield.org disallows us in
- *  robots.txt (checked again 2026-11-18) and is never fetched; its library closings come from the owner's paste of
- *  2026-12-11 (OWNER_PASTE_HOSTS). Rereads ~Dec 1 (owner B5):
+ *  robots.txt (checked again 2026-11-18) and is never fetched; the city's closures come from the owner's paste of
+ *  2026-12-23 (BF_NOTICE). Rereads ~Dec 1 (owner B5):
  *  brookingslibrary.org/calendar.php, moval.gov/mv-library, rtd-denver.com. */
-import { DAY_NOT_CONFIRMED, type HolidayEvent, type HolidayFact, type HolidayPageData, type Source } from '../../lib/holiday-page';
+import { type HolidayEvent, type HolidayFact, type HolidayPageData, type Source } from '../../lib/holiday-page';
 import { upcomingHolidayShifts } from '../../lib/trash-schedule';
 import { TOWN_REGISTRY } from '../../lib/town-registry.mjs';
 import { haversineMiles } from '../../lib/town-boundary';
@@ -171,6 +171,7 @@ function brookingsFacts(): HolidayFact[] {
       // Day grid (owner 2026-11-21): the source's "in most cases" goes under the name, the cells cannot carry it.
       days: { '2026-12-25': 'closed', '2027-01-01': 'closed' },
       dayNote: 'Closed "in most cases", the city says.',
+      openDays: [1, 2, 3, 4, 5], // City Hall Mon-Thu 8am-5pm, Fri 8am-noon (data/facilities/brookings_sd.json)
       source: BK_HOLIDAYS, checkedOn: OWNER_READ,
     },
     {
@@ -180,15 +181,20 @@ function brookingsFacts(): HolidayFact[] {
       closedOn: ['2026-12-25', '2027-01-01'],
       days: { '2026-12-25': 'closed', '2027-01-01': 'closed' },
       dayNote: 'Open Mon–Fri 7:30 a.m.–4:15 p.m.; closed Saturdays Dec 1–Mar 31.',
+      openDays: [1, 2, 3, 4, 5],
       source: BK_COLLECTIONS, checkedOn: OWNER_READ,
     },
     {
       // sdsu_events 23035 "McCrory Gardens Closed - Christmas Break" (Dec 24), 230 "- Christmas Day", 231 "- New Year's Day".
+      // Read 2026-12-23 (evidence gsc-pass-2026-12-23/mccrory.html; the page is llm_excluded, so its dates and times were taken out by
+      // script, never read as text): Garden Glow Dec. 5, 2026-Jan. 6, 2027, nightly 5-9 p.m., closed Dec. 24, Dec. 25 and Jan. 1. No
+      // openDays: with Garden Glow it is open on Saturdays and Sundays too (owner 23 Dec 2026).
       section: 'closures', status: 'confirmed', change: 'closed', label: 'McCrory Gardens',
       value: 'Closed Thu Dec 24, Fri Dec 25 and Fri Jan 1.',
       closedOn: ['2026-12-24', '2026-12-25', '2027-01-01'],
-      days: { '2026-12-24': 'closed', '2026-12-25': 'closed', '2027-01-01': 'closed' },
-      source: SDSU('https://www.sdstate.edu/events/2026/12/mccrory-gardens-closed-christmas-day'), checkedOn: '2026-10-29',
+      days: { '2026-12-24': 'closed', '2026-12-25': 'closed', '2026-12-26': 'Glow 5–9 p.m.', '2026-12-31': 'Glow 5–9 p.m.', '2027-01-01': 'closed' },
+      dayNote: 'Garden Glow lights: nightly 5–9 p.m., Dec 5–Jan 6, except the closed days.',
+      source: { name: 'South Dakota State University: McCrory Gardens', url: 'https://www.sdstate.edu/mccrory-gardens' }, checkedOn: '2026-12-23',
     },
     {
       section: 'hours', status: 'confirmed', label: 'Library (regular hours)',
@@ -356,10 +362,6 @@ const MORENO_EVENTS: HolidayEvent[] = [
 /* ------------------------------------------------------------ Broomfield */
 const BF_FISH: Source = { name: 'Broomfield FISH', url: 'https://www.broomfieldfish.org/' };
 const BF_FISH_CHECKED = '2026-11-14';
-// The city's 2026 Holiday Calendar is linked from this page (owner 2026-11-18); the owner pastes it separately. Read 2026-12-05
-// (owner p2c): the page links "2026 Holiday Calendar (List)" to a Google Doc whose export answers 401 (sign-in required), i.e. a
-// no; not read another way (CLAUDE.md 13). The row stays unconfirmed until the owner pastes the list.
-const BF_HOLIDAYS: Source = { name: 'City and County of Broomfield: Holiday Calendar', url: 'https://www.broomfield.org/3770' };
 // Read 2026-12-05 (owner p2c, evidence .claude/evidence/broomfield-holidays-2026-12-05/); robots ok, Crawl-delay 10.
 const BF_RECYCLING: Source = { name: 'City and County of Broomfield: Recycling Center', url: 'https://www.broomfield.org/310/Recycling-Center' };
 const BF_TREE_BRANCH: Source = { name: 'City and County of Broomfield: Tree Branch Recycling Facility', url: 'https://www.broomfield.org/1031/Tree-Branch-Recycling-Facility' };
@@ -370,16 +372,14 @@ const BF_REC_HOURS: Source = { name: 'City and County of Broomfield: Recreation 
 const BF_TREES: Source = { name: 'City and County of Broomfield: Holiday Tree Recycling', url: 'https://www.broomfield.org/4401/Holiday-Tree-Recycling' };
 const BF_WASTE: Source = { name: 'City and County of Broomfield: Residential Waste Services', url: 'https://www.broomfield.org/3980/Residential-Waste-Services-in-Broomfield' };
 const BF_READ_1211 = '2026-12-11';
-// The library calendar (compass.broomfield.org) disallows us in robots.txt and is a blocked source host; never fetched. The owner
-// pasted its December 2026 listing on 2026-12-11; owner 2026-12-11 (p1): rows built on that paste may name Compass as source
-// (OWNER_PASTE_HOSTS, isAllowedSource). The paste covers Dec 1-31 only, so Jan 1 stays unconfirmed.
-const BF_LIBRARY: Source = { name: 'City and County of Broomfield: Library', url: 'https://www.broomfield.org/276/Library-Home' };
-const BF_LIBRARY_CALENDAR: Source = {
-  name: 'Mamie Doud Eisenhower Public Library: library calendar',
-  url: 'https://compass.broomfield.org/events',
-  ownerPaste: { pastedOn: '2026-12-11', evidence: '.claude/evidence/broomfield-closures-2026-12-11/owner-paste-library-calendar-dec-2026.md' },
-};
+// compass.broomfield.org (the library calendar) disallows us in robots.txt: never fetched.
 const BF_LIBRARY_PHONE = '720-887-2300';
+// The city's "Holiday Closures" notice is llm_excluded (config/hours-notices.ts): never read by us. The owner pasted it 2026-12-23.
+const BF_NOTICE: Source = {
+  name: 'City and County of Broomfield: Holiday Closures', url: 'https://www.broomfield.org/CivicAlerts.aspx?AID=3155',
+  ownerPaste: { pastedOn: '2026-12-23', evidence: '.claude/evidence/gsc-pass-2026-12-23/owner-paste-holiday-closures.md' },
+};
+const BF_NOTICE_READ = '2026-12-23';
 // School districts (owner 2026-12-05 p2d), read 2026-12-05, evidence .claude/evidence/broomfield-school-calendars-2026-12-05/:
 // BVSD's own 2026-27 calendar on bvsd.org/calendar (robots ok, Crawl-delay 5); St. Vrain's 2026-27 calendar PDF as revised
 // March 2026 ("26-27-SVVSD-3.26-1.pdf", robots ok). Adams 12 (most of Broomfield) answers 403 / Cloudflare: link only.
@@ -392,13 +392,24 @@ const BF_SCHOOLS_READ = BF_DISTRICT('bvsd').checkedOn;
 
 const BROOMFIELD_FACTS: HolidayFact[] = [
   {
-    // compass.broomfield.org lists two all-day "Closing" entries in the week of Dec 20 (owner 2026-11-18); its robots.txt
-    // disallows us, so the dates are not read. Until the Holiday Calendar is in: no "N places closed" count (holdsCount).
-    section: 'closures', status: 'unconfirmed', label: 'City and County closed for the holiday (dates pending)', meta: 'City offices',
-    holdsCount: true,
-    source: BF_HOLIDAYS, checkedOn: OWNER_READ,
-    // Phone: the George Di Ciero City and County Building (data/facilities/broomfield_co.json, broomfield.org/409/Contact).
-    checkAt: { label: 'City and County of Broomfield: Holiday Calendar', url: BF_HOLIDAYS.url, phone: '303-469-3301' },
+    // Owner paste of the city's Holiday Closures notice, 2026-12-23: "City Offices (George Di Ciero City and County Building, Health
+    // and Human Services Building and Water Recovery Facility): Closed Dec. 24 and 25 / Closed Jan. 1, 2027"; "Combined Courts" the same.
+    section: 'closures', status: 'confirmed', change: 'closed', label: 'City offices and courts',
+    value: 'Closed Thu Dec 24, Fri Dec 25 and Fri Jan 1.',
+    meta: 'City offices closed Dec 24–25 and Jan 1',
+    closedOn: ['2026-12-24', '2026-12-25', '2027-01-01'],
+    days: { '2026-12-24': 'closed', '2026-12-25': 'closed', '2027-01-01': 'closed' },
+    dayNote: 'George Di Ciero City and County Building, Health and Human Services Building, Water Recovery Facility and Combined Courts.',
+    openDays: [1, 2, 3, 4, 5], // place_hours of broomfield-health-human-services and broomfield-court-services: Mon-Fri
+    area: 'city', source: BF_NOTICE, checkedOn: BF_NOTICE_READ,
+  },
+  {
+    // Same paste: "Recycling Center: Closed Dec. 25 / Closed Jan. 1".
+    section: 'closures', status: 'confirmed', change: 'closed', label: 'Broomfield Recycling Center',
+    value: 'Closed Fri Dec 25 and Fri Jan 1.',
+    closedOn: ['2026-12-25', '2027-01-01'],
+    days: { '2026-12-25': 'closed', '2027-01-01': 'closed' },
+    area: 'city', source: BF_NOTICE, checkedOn: BF_NOTICE_READ,
   },
   {
     // /1452 (read 2026-12-11): "Paul Derda Recreation Center: 12/24: CLOSED; 12/25: CLOSED; 12/26: 8 a.m. - 8 p.m. 12/31: 11 a.m.
@@ -421,24 +432,14 @@ const BROOMFIELD_FACTS: HolidayFact[] = [
     area: 'rec', source: BF_REC_HOURS, checkedOn: BF_READ_1211,
   },
   {
-    // Owner paste of the library calendar 2026-12-11 (BF_LIBRARY_CALENDAR), library rows verbatim: "Thursday, December 24, 2026
-    // CLOSING Christmas Eve All Day", "Friday, December 25, 2026 CLOSING Christmas Day All Day", "Thursday, December 31, 2026
-    // CLOSING 5 p.m. Closure 5:00pm–9:00pm". Confirmed by the owner (11 dec p1).
+    // Owner paste of the city's Holiday Closures notice (BF_NOTICE): "Library: Closed Dec. 24 and 25 / Open 9 a.m.-5 p.m. on Dec. 31 /
+    // Closed Jan. 1, 2027". The library calendar paste of 2026-12-11 said the same for December.
     section: 'closures', status: 'confirmed', change: 'closed', label: 'Broomfield Library',
-    value: 'Closed Thu Dec 24 and Fri Dec 25; closes at 5 p.m. Thu Dec 31',
-    closedOn: ['2026-12-24', '2026-12-25'],
-    // Jan 1 is outside the paste: DAY_NOT_CONFIRMED, so neither the grid nor the matrix says usual hours that day.
-    days: { '2026-12-24': 'closed', '2026-12-25': 'closed', '2026-12-31': 'closes 5 p.m.', '2027-01-01': DAY_NOT_CONFIRMED },
+    value: 'Closed Thu Dec 24, Fri Dec 25 and Fri Jan 1; closes at 5 p.m. Thu Dec 31',
+    closedOn: ['2026-12-24', '2026-12-25', '2027-01-01'],
+    days: { '2026-12-24': 'closed', '2026-12-25': 'closed', '2026-12-31': 'closes 5 p.m.', '2027-01-01': 'closed' },
     dayNote: `Mamie Doud Eisenhower Public Library. ${BF_LIBRARY_PHONE}.`,
-    area: 'city', source: BF_LIBRARY_CALENDAR, checkedOn: BF_READ_1211,
-  },
-  {
-    // Jan 1 is outside the owner's paste (Dec 1-31) and /276 lists only standing hours. /276 read 2026-12-11: "Monday -
-    // Thursday 9 a.m.-9 p.m.", "Friday and Saturday 9 a.m.-5 p.m.", "Sunday 1-5 p.m.".
-    section: 'closures', status: 'unconfirmed', label: "Broomfield Library on New Year's Day", meta: 'Library',
-    usual: 'Mon–Thu 9 a.m.–9 p.m., Fri–Sat 9 a.m.–5 p.m., Sun 1–5 p.m.',
-    source: BF_LIBRARY, checkedOn: BF_READ_1211,
-    checkAt: { label: 'Mamie Doud Eisenhower Public Library', url: BF_LIBRARY.url, phone: BF_LIBRARY_PHONE },
+    area: 'city', source: BF_NOTICE, checkedOn: BF_NOTICE_READ,
   },
   {
     // /3980 (read 2026-12-11): the city "has contracted with Waste Connections of Colorado for curbside collection of trash and
@@ -464,6 +465,7 @@ const BROOMFIELD_FACTS: HolidayFact[] = [
     closedOn: ['2026-12-24', '2026-12-25', '2027-01-01'],
     days: { '2026-12-24': 'closed', '2026-12-25': 'closed', '2027-01-01': 'closed' },
     clarify: 'Questions about access to food: 303-465-1600 or help@broomfieldfish.org.',
+    openDays: [1, 2, 3, 5], // the marketplace hours on the same page: "Thursday: CLOSED", no weekend (read again 2026-12-23)
     source: BF_FISH, checkedOn: BF_FISH_CHECKED,
   },
   {
@@ -474,6 +476,7 @@ const BROOMFIELD_FACTS: HolidayFact[] = [
     closedOn: ['2026-12-23', '2026-12-26', '2027-01-02'],
     days: { '2026-12-23': 'closed', '2026-12-26': 'closed', '2027-01-02': 'closed' },
     dayNote: 'Usually Wed 1–5 p.m. and Sat 8 a.m.–5 p.m. Live holiday trees taken Dec 18–Jan 14, residents only.',
+    openDays: [3, 6],
     area: 'city', source: BF_TREE_BRANCH, checkedOn: BF_RECYCLING_READ,
   },
   {
@@ -492,9 +495,9 @@ const BROOMFIELD_FACTS: HolidayFact[] = [
   },
   {
     // "Open 24 hours a day, 7 days a week!", "225 Commerce Street", "available only to Broomfield residents"; from Jan. 11, 2027
-    // "Monday-Thursday: 9 a.m.-4 p.m., Friday and Saturday: 9 a.m.-3 p.m., Sunday: closed" (read 2026-12-05). No holiday change listed.
+    // "Monday-Thursday: 9 a.m.-4 p.m., Friday and Saturday: 9 a.m.-3 p.m., Sunday: closed" (read 2026-12-05). Dec 25 and Jan 1: BF_NOTICE.
     section: 'hours', status: 'confirmed', label: 'Broomfield Recycling Center (regular hours)',
-    value: 'Open 24 hours, every day, for Broomfield residents; 225 Commerce Street. From Mon Jan 11: Mon–Thu 9 a.m.–4 p.m., Fri–Sat 9 a.m.–3 p.m., closed Sundays.',
+    value: 'Open 24 hours, every day except Dec 25 and Jan 1, for Broomfield residents; 225 Commerce Street. From Mon Jan 11: Mon–Thu 9 a.m.–4 p.m., Fri–Sat 9 a.m.–3 p.m., closed Sundays.',
     source: BF_RECYCLING, checkedOn: BF_RECYCLING_READ,
   },
   {

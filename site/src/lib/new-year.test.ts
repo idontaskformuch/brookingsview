@@ -7,7 +7,8 @@ import {
 } from './new-year';
 import { newYearHeading, newYearDateLabel } from './new-year-events';
 import { holidayPageFor, holidayPagesForTown } from '../config/holiday-pages/registry';
-import { closureGrid, seasonClosureGrid } from './holiday-view';
+import { offDayCell, closureGrid, seasonClosureGrid } from './holiday-view';
+import type { ConfirmedFact } from './holiday-page';
 import { holidayMatrix } from './holiday-festive';
 import { newYearProfile } from './country-profile';
 import { DATASETS, newYearChanges, publicHolidayRows } from './public-holidays';
@@ -75,8 +76,38 @@ describe('closures Dec 24 - Jan 4 are the Christmas page rows, cut to the window
   });
   it('unconfirmed rows are listed with the page to check; official timetable links come along', () => {
     expect(toCheck(xmas('glasgow').page).map((f) => f.label)).toEqual(expect.arrayContaining(['Recycling centres', 'Bin collection days']));
-    expect(toCheck(xmas('broomfield_co').page).map((f) => f.label)).toContain('City and County closed for the holiday (dates pending)');
+    expect(toCheck(xmas('broomfield_co').page).map((f) => f.label)).toEqual(['Trash and recycling pickup (Waste Connections)']);
     expect(officialLinks(xmas('glasgow').page).map((l) => l.label)).toContain('ScotRail');
+  });
+});
+
+describe('a day a place never opens is not "Normal" (owner 23 Dec 2026)', () => {
+  const cell = (town: string, place: string, iso: string) => {
+    const m = matrixFor(town)!;
+    return m.rows.find((r) => r.name === place)!.cells[m.days.findIndex((d) => d.iso === iso)];
+  };
+  it('Broomfield: the Tree Branch facility (Wed, Sat) and the FISH food bank (no Thursdays or weekends)', () => {
+    for (const iso of ['2026-12-24', '2026-12-25', '2026-12-31', '2027-01-01']) expect(cell('broomfield_co', 'Tree Branch Recycling Facility', iso)).toEqual({ kind: 'off', text: 'Not a regular open day' });
+    expect(cell('broomfield_co', 'Tree Branch Recycling Facility', '2027-01-02').kind).toBe('closed');
+    expect(cell('broomfield_co', 'Broomfield FISH food bank', '2026-12-31').kind).toBe('off');
+    expect(cell('broomfield_co', 'Broomfield Community Center', '2027-01-02').kind).toBe('normal');
+  });
+  it('Brookings: McCrory Gardens shows Garden Glow (nightly 5-9 p.m.), closed Dec 24, Dec 25 and Jan 1', () => {
+    const texts = ['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-31', '2027-01-01'].map((iso) => cell('brookings_sd', 'McCrory Gardens', iso).text);
+    expect(texts).toEqual(['Closed', 'Closed', 'Glow 5–9pm', 'Glow 5–9pm', 'Closed']);
+  });
+  it('Brookings: offices and landfill on Sat Dec 26, and on Sat Jan 2 should that day get a column; Thu Dec 31 stays Normal', () => {
+    for (const p of ['City offices', 'Landfill']) {
+      const f = xmas('brookings_sd').page.facts.find((x) => x.label === p) as ConfirmedFact;
+      expect(offDayCell(f, '2027-01-02')?.text).toBe('Not a regular open day');
+      expect(cell('brookings_sd', p, '2026-12-26').kind).toBe('off');
+      expect(cell('brookings_sd', p, '2026-12-31').kind).toBe('normal');
+    }
+  });
+  it('Glasgow: the Winter Wonderland sites are Closed after their last day', () => {
+    expect(cell('glasgow', 'Winter Wonderland, St Enoch Square', '2026-12-31')).toEqual({ kind: 'off', text: 'Closed' });
+    expect(cell('glasgow', 'Winter Wonderland, Glasgow Green', '2027-01-03').kind).toBe('normal');
+    expect(cell('glasgow', 'Winter Wonderland, Glasgow Green', '2027-01-04')).toEqual({ kind: 'off', text: 'Closed' });
   });
 });
 

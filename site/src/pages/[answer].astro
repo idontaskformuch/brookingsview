@@ -31,8 +31,9 @@ const meta = answerMeta(page, { siteName: siteConfig.siteName, town: siteConfig.
 ---
 <BaseLayout title={meta.title} description={meta.description} wide>
   {faq && <script type="application/ld+json" is:inline slot="head" set:html={JSON.stringify(faq)} />}
-  <CityAnswers page={page} today={today} />
-  {nextUp.map((n) => <p class="answer-next">Next up: <a href={n.href}>{n.label}</a>, {rangeLabel(n.start, n.end, locale)}</p>)}
+  <CityAnswers page={page} today={today}>
+    {nextUp.map((n) => <p class="answer-next" slot="top">{today < n.start ? 'Next up' : 'Now'}: <a href={n.href}>{n.label}</a>, {rangeLabel(n.start, n.end, locale)}</p>)}
+  </CityAnswers>
   <AboutThisPage slot="about" sources={sources}>
     <p set:html={inlineHtml(page.about)} />
     {page.sourcesInAbout !== false && <p>Checked {formatIsoDate(checked, true, locale)}.</p>}
@@ -40,5 +41,5 @@ const meta = answerMeta(page, { siteName: siteConfig.siteName, town: siteConfig.
 </BaseLayout>
 
 <style>
-.answer-next { max-width: 40rem; margin: 1.5rem 0 0; font-weight: 600; }
+.answer-next { max-width: 40rem; margin: 0.75rem 0 0; font-weight: 600; }
 </style>
