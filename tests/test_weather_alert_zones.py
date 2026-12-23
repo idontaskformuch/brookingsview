@@ -21,6 +21,8 @@ EXPECTED_AREAS = {
     "moreno_valley_ca": "CAZ048,CAZ248",
     "brookings_sd": "SDZ040",
     "broomfield_co": "COZ039,COZ040,COZ239,COZ240",
+    # NWS Chicago's zone page, not /points (robots.txt refuses it): see configs/chicago_il.json _area_notes (owner 23 Dec 2026).
+    "chicago_il": "ILZ104",
 }
 
 

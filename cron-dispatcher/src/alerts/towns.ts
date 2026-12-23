@@ -8,6 +8,7 @@ export const ALERT_TOWNS: AlertTown[] = [
   { townId: 'brookings_sd', kind: 'nws', zones: ['SDZ040'] },
   { townId: 'moreno_valley_ca', kind: 'nws', zones: ['CAZ048', 'CAZ248'] },
   { townId: 'broomfield_co', kind: 'nws', zones: ['COZ039', 'COZ040', 'COZ239', 'COZ240'] },
+  { townId: 'chicago_il', kind: 'nws', zones: ['ILZ104'] },
   { townId: 'glasgow', kind: 'metoffice', lat: 55.8642, lon: -4.2518 },
 ];
 

@@ -53,10 +53,12 @@
     "facilities": { "type": "data_portal", "enabled": false, "_notes": "Not run by scrapers.runner (enabled stays false here). CPL branches x8fc-8rcq (82, lat/lon + usual hours) + 'Library Closures' rows of vsdy-d8k7 as place_hours_exceptions: scrapers/chicago_library_branches.py --apply, its own step in chicago-scrape.yml (daily), first written 19 Dec (owner's yes). Park locations: not yet." },
     "transit_alerts": { "type": "cta_alerts", "enabled": true, "_notes": "C3 (owner 19 Dec): CTA service alerts (scrapers/parsers/cta_alerts_v1.py) into traffic_incidents (incident_type transit_alert), shown on /traffic/ (pages/[transit].astro). CTA Developer License: may cache with reasonable efforts to keep current; credit 'Data provided by CTA'; never imply affiliation, no CTA brand assets." },
     "weather": { "type": "api", "enabled": false, "provider": "nws" },
-    "weather_alerts": { "type": "nws", "enabled": false }
+    "weather_alerts": { "type": "nws", "enabled": true, "provider": "nws", "endpoint": "https://api.weather.gov/alerts/active", "area": "ILZ104", "refresh_minutes": 30,
+      "_area_notes": "Owner 23 Dec 2026. ILZ104 = Central Cook, \"Chicago and Western Cook Suburbs\": NWS Chicago's own page on the 3 March 2020 zone change (https://www.weather.gov/lot/forecast_zone_change) draws its borders on the city's northern and far southern limits; still current in the zone-county file effective 16 Apr 2026 (bp16ap26.dbx: IL103 Northern, IL104 Central, IL105 Southern Cook). Evidence .claude/evidence/chicago-gap/. Not checked by point (api.weather.gov/points: robots.txt refuses our fetcher). Fire-weather products use another zone (the 2020 page: that numbering did not change) and are not asked for.",
+      "_notes": "Written by the cron-dispatcher Worker every 15 minutes (cron-dispatcher/src/alerts/towns.ts, needs its own deploy) and by chicago-scrape twice a day. Shown by the site-wide alert bar from /api/alerts; no alert stories (no publish step), so no photo." }
   },
   "features": {
-    "closure_watch": { "enabled": false, "districts": [], "weather_zones": [] },
+    "closure_watch": { "enabled": false, "districts": [], "weather_zones": ["ILZ104"] },
     "new_in_town": { "enabled": false },
     "housing_market": { "enabled": false, "sales_source": null },
     "whats_on": { "enabled": false },

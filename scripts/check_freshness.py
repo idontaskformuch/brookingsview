@@ -72,7 +72,7 @@ FRESHNESS_CHECKS = set(CHECK_ID.values())
 # Which towns the Worker runs each job for. Mirrors cron-dispatcher/src/{alerts,weather,safety}/towns.ts
 # (tests/test_freshness.py fails when they drift apart). Safety is only Moreno Valley and Broomfield.
 WEATHER_TOWNS = ["brookings_sd", "moreno_valley_ca", "broomfield_co", "glasgow"]
-ALERT_TOWNS = ["brookings_sd", "moreno_valley_ca", "broomfield_co", "glasgow"]
+ALERT_TOWNS = ["brookings_sd", "moreno_valley_ca", "broomfield_co", "chicago_il", "glasgow"]
 SAFETY_TOWNS = ["moreno_valley_ca", "broomfield_co"]
 ALL_TOWNS = ["brookings_sd", "moreno_valley_ca", "broomfield_co", "glasgow"]
 TOKEN_TOWN = "dispatcher"  # the token finding belongs to no town

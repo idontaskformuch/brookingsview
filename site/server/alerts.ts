@@ -9,7 +9,7 @@ import { activeAlerts } from '../src/lib/alerts';
 import { townFromHostname, timezoneForTown, type Env } from './_shared';
 
 const HEADERS = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=60' };
-const US_ALERT_TOWNS = new Set(['brookings_sd', 'moreno_valley_ca', 'broomfield_co']);
+const US_ALERT_TOWNS = new Set(['brookings_sd', 'moreno_valley_ca', 'broomfield_co', 'chicago_il']);
 
 export interface AlertDbRow {
   id: number;
