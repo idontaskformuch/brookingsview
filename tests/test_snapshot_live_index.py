@@ -15,5 +15,5 @@ def test_glasgow_reads_only_the_sitemap_and_the_excepted_addresses():
 def test_qa_daily_snapshots_every_town_and_keeps_90_days():
     wf = (ROOT / ".github" / "workflows" / "qa-daily.yml").read_text(encoding="utf-8")
     job = wf[wf.index("  index-snapshot:"):]
-    assert "town: [brookings_sd, moreno_valley_ca, broomfield_co, glasgow]" in job
+    assert "town: [brookings_sd, moreno_valley_ca, broomfield_co, glasgow, chicago_il]" in job
     assert "node scripts/snapshot_live_index.mjs" in job and "retention-days: 90" in job
