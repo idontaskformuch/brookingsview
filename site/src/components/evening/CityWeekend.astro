@@ -13,7 +13,7 @@ import { cityIndexing } from '../../lib/city-evening-index';
 import { EVENING_NIGHTS } from '../../lib/evening-threshold';
 import { localDayNumber, TONIGHT_FROM_HOUR } from '../../lib/local-day';
 import { weekendFriday, weekendDayHidden } from '../../lib/evening-weekend';
-import { weekendTitle, cityWeekendDescription } from '../../lib/evening-meta';
+import { dayRange, cityWeekendDescription } from '../../lib/evening-meta';
 import { newYearDateLabel } from '../../lib/new-year-events';
 import { weekendForecastLine } from '../../lib/weather-format';
 import { resolvePageMeta } from '../../lib/page-meta';
@@ -29,13 +29,13 @@ const days = [0, 1, 2].map((i) => ({ day: friday + i, heading: HEADINGS[i], ...c
 const indexable = await cityIndexing(cityThresholdItems(data, localDayNumber(now, tz), EVENING_NIGHTS + 1), now);
 
 const forecast = weekendForecastLine(periods, tz, now, days.map((d) => d.day));
-const pageMeta = resolvePageMeta('this-weekend', siteConfig);
+const pageMeta = resolvePageMeta('this-weekend', siteConfig, { Dates: dayRange(friday, friday + 2, 'us') });
 const canonicalUrl = new URL('/this-weekend/', Astro.site ?? siteConfig.siteUrl).href;
 const trail: BreadcrumbEntry[] = [{ label: 'Home', href: '/' }, { label: 'This weekend', href: canonicalUrl }];
 const updated = new Intl.DateTimeFormat('en-US', { timeZone: tz, month: 'long', day: 'numeric', year: 'numeric' }).format(now);
 console.log(`[this-weekend] ${siteConfig.townId}: ${days.map((e) => `${e.iso} shows ${e.shows.length}, nearby ${e.nearby.length}, programs ${e.programs.length}`).join('; ')}`);
 ---
-<BaseLayout title={weekendTitle(siteConfig.cityName, friday, 'us', siteConfig.siteName)} canonicalUrl={canonicalUrl} noindex={!indexable}
+<BaseLayout title={pageMeta.title} canonicalUrl={canonicalUrl} noindex={!indexable}
   description={cityWeekendDescription(siteConfig.cityName, friday, cityThresholdItems(data, friday, 3))}>
   <Breadcrumbs trail={trail} />
   <header class="ev-head"><h1>{pageMeta.h1}</h1><ShareButton title={pageMeta.title} /></header>

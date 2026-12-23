@@ -5,6 +5,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import fixture from './fixtures/tm-chicago-evenings-2026-12-23.json';
 import { ALL_CONFIGS } from './site-config';
+import { resolvePageMeta } from './page-meta';
+import { dayRange } from './evening-meta';
 
 vi.mock('./site-config', async (orig) => {
   const real = await orig<typeof import('./site-config')>();
@@ -164,6 +166,19 @@ describe('indexing waits for the owner (23 Dec 2026)', () => {
     expect(chicago.cityEvenings).toEqual({});
     const page = readFileSync(new URL('../pages/whats-on/index.astro', import.meta.url), 'utf8');
     expect(page).toContain('noindex={!!siteConfig.cityEvenings && !siteConfig.cityEvenings.whatsOnIndexApproved}');
+  });
+});
+
+describe('titles (owner 23 Dec 2026): one search each, Chicago only', () => {
+  it('/tonight/, /this-weekend/, /events/', () => {
+    expect(resolvePageMeta('tonight', chicago)).toEqual({ title: 'Things to Do in Chicago Tonight: Live Music, Comedy, Theater', h1: 'Things to Do in Chicago Tonight' });
+    expect(resolvePageMeta('this-weekend', chicago, { Dates: dayRange(20812, 20814, 'us') })).toEqual({ title: 'Things to Do in Chicago This Weekend (Dec 25–27)', h1: 'Things to Do in Chicago This Weekend' });
+    expect(resolvePageMeta('events', chicago)).toEqual({ title: 'Chicago Events Calendar: Shows, Library and Parks', h1: 'Events in Chicago, Day by Day' });
+  });
+  it('/events/ keeps its title and H1 in every other town', () => {
+    for (const c of ALL_CONFIGS.filter((x) => x.townId !== 'chicago_il')) {
+      expect(resolvePageMeta('events', c)).toEqual({ title: `${c.cityName} Events Today & Weekend | ${c.siteName}`, h1: `Events in ${c.cityName} Today, Tonight, Tomorrow and This Weekend` });
+    }
   });
 });
 

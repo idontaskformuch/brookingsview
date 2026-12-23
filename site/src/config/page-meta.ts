@@ -334,6 +334,11 @@ export const TOWN_OVERRIDES: Record<string, Partial<Record<string, Partial<PageM
   // Chicago (owner 23 Dec 2026): the page lists the shows inside the city limits, then Nearby; not a driving-distance list.
   chicago_il: {
     'whats-on': { h1Pattern: 'Concerts, Theater and Shows in {Town}' },
+    // One search each (owner 23 Dec 2026): "tonight" and "this weekend" have pages of their own, so /events/ is the calendar.
+    events: { titlePattern: '{Town} Events Calendar: Shows, Library and Parks', h1Pattern: 'Events in {Town}, Day by Day' },
+    tonight: { titlePattern: 'Things to Do in {Town} Tonight: Live Music, Comedy, Theater', h1Pattern: 'Things to Do in {Town} Tonight' },
+    // {Dates} from the page ("Dec 25–27").
+    'this-weekend': { titlePattern: 'Things to Do in {Town} This Weekend ({Dates})', h1Pattern: 'Things to Do in {Town} This Weekend' },
   },
   // Manchester (owner 20 Dec 2026, M3): the page covers the ten councils of Greater Manchester (not the City of Manchester), each a plain
   // link to its own meetings calendar, and nothing is summarised yet, so neither "Summarised" nor "in Plain Language" nor a "City Hall".

@@ -58,6 +58,8 @@ import { holidayPoolSizesDueSoon, holidayPoolSizeForWeek as _holidayPoolSizeForW
 import { townHolidays, HOLIDAY_IMAGES } from '../config/holidays';
 import { sectionsFor } from './section-hero';
 import { buildNow, buildNowMs } from './build-clock.mjs';
+import { dayRange } from './evening-meta';
+import { weekendFriday } from './evening-weekend';
 import { BUILD_CHECK_TITLE_MAX_LENGTH as TITLE_MAX_LENGTH, BUILD_CHECK_MIN_H1_WORDS as MIN_H1_WORDS, BUILD_CHECK_MAX_TITLE_H1_SIMILARITY as MAX_TITLE_H1_SIMILARITY, THIS_WEEK_IMAGE_COVERAGE_HORIZON_WEEKS, THIS_WEEK_IMAGE_COVERAGE_WARN_THRESHOLD, THIS_WEEK_IMAGE_COVERAGE_FAIL_THRESHOLD, SEASON_POOL_SHIFT_WARNING_DAYS, HOLIDAY_WINDOW_WARNING_DAYS, HOLIDAY_MIN_POOL_SIZE } from './constants';
 
 let checked = false;
@@ -287,7 +289,9 @@ async function assertPageMetaPatternsValid(): Promise<void> {
 
   for (const routeKey of Object.keys(PAGE_META_PATTERNS)) {
     if (EXTRA_VAR_ROUTE_KEYS.has(routeKey)) continue;
-    const { title, h1 } = resolvePageMeta(routeKey, siteConfig);
+    // /this-weekend/ may carry its dates (Chicago, owner 23 Dec 2026): checked with the weekend the page itself prints.
+    const vars: Record<string, string> = routeKey === 'this-weekend' ? { Dates: dayRange(weekendFriday(buildNow(), siteConfig.timezone), weekendFriday(buildNow(), siteConfig.timezone) + 2, siteConfig.country === 'gb' ? 'gb' : 'us') } : {};
+    const { title, h1 } = resolvePageMeta(routeKey, siteConfig, vars);
     checkResolved(routeKey, '(static)', title, h1, false, problems);
     recordTitle(routeKey, '(static)', title);
   }

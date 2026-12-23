@@ -12,7 +12,7 @@ import { cityDay, cityThresholdItems, isoOfDay, loadCityDays, repeatingSeries } 
 import { cityIndexing } from '../../lib/city-evening-index';
 import { EVENING_NIGHTS } from '../../lib/evening-threshold';
 import { localDayNumber, TONIGHT_FROM_HOUR } from '../../lib/local-day';
-import { tonightTitle, tonightDescription } from '../../lib/evening-meta';
+import { tonightDescription } from '../../lib/evening-meta';
 import { newYearDateLabel } from '../../lib/new-year-events';
 import { forecastLine } from '../../lib/weather-format';
 import { resolvePageMeta } from '../../lib/page-meta';
@@ -34,7 +34,7 @@ const trail: BreadcrumbEntry[] = [{ label: 'Home', href: '/' }, { label: 'Tonigh
 const updated = new Intl.DateTimeFormat('en-US', { timeZone: tz, month: 'long', day: 'numeric', year: 'numeric' }).format(now);
 console.log(`[tonight] ${siteConfig.townId}: ${evenings.map((e) => `${e.iso} shows ${e.shows.length}, nearby ${e.nearby.length}, programs ${e.programs.length}`).join('; ')}`);
 ---
-<BaseLayout title={tonightTitle(siteConfig.cityName, 'us', siteConfig.siteName)} canonicalUrl={canonicalUrl} noindex={!indexable}
+<BaseLayout title={pageMeta.title} canonicalUrl={canonicalUrl} noindex={!indexable}
   description={tonightDescription(siteConfig.cityName, 'us', items)}>
   <Breadcrumbs trail={trail} />
   <header class="ev-head"><h1>{pageMeta.h1}</h1><ShareButton title={pageMeta.title} /></header>
