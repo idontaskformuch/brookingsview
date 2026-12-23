@@ -395,7 +395,7 @@ const STATIC_GATE_REDIRECTS: Record<string, Record<string, StaticGateRedirect>> 
     '/university/': { to: '/', status: 302 },
     '/university/weeks/': { to: '/', status: 302 },
     '/vote/': { to: '/', status: 302 },
-    '/weather/': { to: '/', status: 302 },
+    // '/weather/': built since 23 Dec 2026 (NWS forecast).
     '/whats-on/': { to: '/', status: 302 },
     '/winter-guide/': { to: '/', status: 302 },
     '/workplace-watch/': { to: '/', status: 302 },

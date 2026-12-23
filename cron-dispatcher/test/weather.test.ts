@@ -146,7 +146,7 @@ describe('storeWeather / refreshWeather', () => {
   });
   it('a failing town writes nothing and does not stop the next; Glasgow without its key fails loudly', async () => {
     const { sql, calls } = fakeSql();
-    const towns = [WEATHER_TOWNS[0], WEATHER_TOWNS[3]];
+    const towns = [WEATHER_TOWNS[0], WEATHER_TOWNS.find((t) => t.townId === 'glasgow')!];
     const res = await refreshWeather({ DATABASE_URL: 'x' }, { sql, towns, fetcher: (async () => new Response('', { status: 500 })) as typeof fetch });
     expect(res.map((r) => r.ok)).toEqual([false, false]);
     expect(res[1].error).toContain('MET_OFFICE_API_KEY');
@@ -210,7 +210,7 @@ describe('Met Office retries and error text', () => {
   it('refreshWeather passes its retry delays through, and the message ends up in the town result', async () => {
     const sql = (async () => []) as any;
     const res = await refreshWeather({ DATABASE_URL: 'x', MET_OFFICE_API_KEY: 'k' }, {
-      sql, towns: [WEATHER_TOWNS[3]], retryDelaysMs: [0], fetcher: (async () => new Response('bad', { status: 502 })) as typeof fetch });
+      sql, towns: [WEATHER_TOWNS.find((t) => t.townId === 'glasgow')!], retryDelaysMs: [0], fetcher: (async () => new Response('bad', { status: 502 })) as typeof fetch });
     expect(res[0].ok).toBe(false);
     expect(res[0].error).toContain('HTTP 502 after 2 attempts; body: bad');
   });

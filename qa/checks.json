@@ -582,6 +582,16 @@
       "born_from": "Owner 23 Dec 2026: from 29 Aug the alert query named forecast zones only, and NWS issues tornado, severe thunderstorm and flash flood warnings by county, so no such warning could reach any US town for four months (live test 23 Dec: two active Flood Warnings were in the county query and absent from every zone query of the same county). Fix: zones + county in one request, both readers refuse a half query, scrapers/alert_area.py and cron-dispatcher/src/alerts/area.ts keep what touches the town. Fixture: tests/fixtures/nws_county_alerts_2026-08.json (stored answers: 24 county-only alerts, 17 of them out-of-town ones for Moreno Valley), tests/test_nws_alerts.py, tests/test_weather_alert_zones.py, cron-dispatcher/test/alerts.test.ts.",
       "what": "a US town's NWS alert query (config, Python reader or cron Worker) lacks its county code or its zones"
     },
+    "scrape.nws-forecast-through-guard": {
+      "severity": "hard",
+      "born_from": "Chicago /weather/, 23 Dec 2026 (owner): scrapers/parsers/noaa.py still asked api.weather.gov with requests, outside PoliteFetcher and its log, after the alert reader had moved (scrape.nws-through-guard). Fixture: tests/test_noaa_guard.py (Chicago's real URLs, 23 Dec; fails before: no PoliteFetcher in the module).",
+      "what": "the NWS forecast reader makes a request outside PoliteFetcher, or stores a forecast when an answer was refused or not 200"
+    },
+    "build.us-weather-same-setup": {
+      "severity": "hard",
+      "born_from": "Chicago /weather/, 23 Dec 2026 (owner: 'the same setup as the other US towns'): the town had live NWS alerts but no forecast; config said provider 'nws', which no reader has, and the cron-dispatcher Worker did not list the town. Fixture: tests/test_noaa_guard.py test_every_us_town_has_the_same_forecast_setup (fails before for chicago_il); with and without a forecast: site/src/components/WeatherOfficialLinks.test.ts.",
+      "what": "a US town with NWS alerts whose config (weather enabled, provider noaa, the town's coordinates) or cron-dispatcher weather/towns.ts row is missing or differs"
+    },
     "scrape.nws-through-guard": {
       "severity": "hard",
       "born_from": "Chicago gap, 23 Dec 2026: the fetch guard refused api.weather.gov (robots.txt 'Disallow: /') while scrapers/parsers/nws_alerts.py asked it with requests, outside the guard and its log. Owner 23 Dec: the NWS API documentation's terms stand in for robots.txt (polite_fetch API_TERMS) and the alert reader goes through the guard. tests/test_nws_alerts.py, tests/test_polite_fetch.py.",

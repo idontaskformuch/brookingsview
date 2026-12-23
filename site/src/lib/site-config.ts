@@ -1088,7 +1088,7 @@ const CITIES: Record<string, SiteConfig> = {
     nav: {
       tabs: ['today', 'events', 'thisweek'],
       groups: {
-        Now: ['today', 'thisweek', 'events', 'sports'],
+        Now: ['today', 'thisweek', 'events', 'sports', 'weather'],
         // holidays: once Chicago has holiday pages (config/holiday-pages, C3/C4).
         City: ['areas', 'cityhall', 'traffic', 'facilities'],
       },
@@ -1097,7 +1097,7 @@ const CITIES: Record<string, SiteConfig> = {
     // No source behind these yet (C3); the content track is never built here. 'areas' is on since C4 (owner 19 Dec, eleventh message):
     // the /area/ index (pages/[area].astro) + "Neighborhoods" in the nav. 'facilities' is on since the CPL branches (owner's yes
     // 19 Dec, scrapers/chicago_library_branches.py, re-read daily by chicago-scrape.yml).
-    disabledSections: ['weather', 'advertising', 'reviews', 'recipes', 'editorials', 'columns'],
+    disabledSections: ['advertising', 'reviews', 'recipes', 'editorials', 'columns'],
     // /traffic/ = CTA bus and train alerts (owner 19 Dec); no road-incident source for Chicago.
     transitAlerts: {
       operator: 'CTA', url: 'https://www.transitchicago.com/alerts/', credit: 'Data provided by CTA.',

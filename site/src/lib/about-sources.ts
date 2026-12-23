@@ -151,6 +151,7 @@ const CHICAGO_CURATED: CuratedSource[] = [
   // CTA Developer License (owner 19 Dec): their suggested credit wording; no logo, no wording that suggests affiliation.
   { refs: ['transit_alerts'], name: 'Bus and train service alerts: data provided by CTA',
     url: 'https://www.transitchicago.com/' },
+  { refs: ['weather'], name: 'National Weather Service forecast', url: 'https://www.weather.gov' },
   { refs: ['weather_alerts'], name: 'National Weather Service alerts', url: 'https://alerts.weather.gov' },
 ];
 
@@ -324,7 +325,7 @@ const BLURB_BODIES: Record<string, BlurbBody[]> = {
     { refs: ['events.chicago_public_library'], label: 'the Chicago Public Library' },
     { refs: ['city_meetings'], label: 'the Office of the City Clerk' },
     { refs: ['transit_alerts'], label: 'the Chicago Transit Authority' },
-    { refs: ['weather_alerts'], label: 'the National Weather Service' },
+    { refs: ['weather', 'weather_alerts'], label: 'the National Weather Service' },
   ],
   greater_manchester: [],
 };

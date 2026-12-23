@@ -429,7 +429,7 @@ async function buildLastmodMap(townId, databaseUrl) {
     moreno_valley_ca: ['/reviews/', '/recipes/', '/editorials/', '/columns/'],
     broomfield_co: ['/reviews/', '/recipes/', '/editorials/', '/columns/'],
     glasgow: ['/traffic/', '/advertising/', '/reviews/', '/recipes/', '/editorials/', '/columns/'],
-    chicago_il: ['/weather/', '/advertising/', '/reviews/', '/recipes/', '/editorials/', '/columns/'],
+    chicago_il: ['/advertising/', '/reviews/', '/recipes/', '/editorials/', '/columns/'],
     greater_manchester: ['/facilities/', '/traffic/', '/weather/', '/advertising/', '/reviews/', '/recipes/', '/editorials/', '/columns/'],
   };
   for (const p of DISABLED_PAGES[townId] ?? []) noindexThinPageUrls.add(p);

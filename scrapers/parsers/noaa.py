@@ -16,20 +16,18 @@ FAS 2: forecastHourly-anropet är NYTT den här omgången (liveverifierat
 tomma "name"-fält per timme). Lagras i SAMMA payload-JSONB som periods
 redan gör (ingen ny tabell/migration behövs -- payload är redan flexibel).
 
-VIKTIGT: api.weather.gov KRÄVER en User-Agent-header, annars 403. Sätt USER_AGENT
-i env (t.ex. "brookingsview.com (hello@brookingsview.com)").
+Every request goes through the fetch guard (PoliteFetcher, owner 2026-12-23): NWS's API terms stand in for robots.txt
+(polite_fetch API_TERMS), our own User-Agent, one log line per request. QA scrape.nws-forecast-through-guard.
 """
 from __future__ import annotations
 
 import json
 import math
-import os
 import re
 from datetime import date, datetime, timezone
 
-import requests
-
 from scrapers.base_parser import BaseParser, FetchResult
+from scrapers.polite_fetch import PoliteFetcher, source_body
 from scrapers.user_agent import user_agent
 
 API = "https://api.weather.gov"
@@ -110,35 +108,23 @@ class NoaaParser(BaseParser):
     #: tests replace this
     _now = staticmethod(lambda: datetime.now(timezone.utc))
 
-    def _headers(self) -> dict:
-        ua = user_agent(self.town_id)
-        return {"User-Agent": ua, "Accept": "application/geo+json"}
-
     def fetch(self) -> FetchResult:
         lat = self.source_cfg.get("lat") or self.cfg["coordinates"]["lat"]
         lon = self.source_cfg.get("lon") or self.cfg["coordinates"]["lon"]
-        pts = requests.get(f"{API}/points/{lat},{lon}", headers=self._headers(), timeout=20)
-        pts.raise_for_status()
-        props = pts.json()["properties"]
-
-        fc = requests.get(props["forecast"], headers=self._headers(), timeout=20)
-        fc.raise_for_status()
-        fc_hourly = requests.get(props["forecastHourly"], headers=self._headers(), timeout=20)
-        fc_hourly.raise_for_status()
-
-        combined = {"forecast": fc.json(), "forecastHourly": fc_hourly.json()}
+        guard = PoliteFetcher("source", self.town_id, ua=user_agent(self.town_id))  # GeoJSON is the API's default answer
+        props = json.loads(source_body(guard.get(f"{API}/points/{lat},{lon}"), "NWS points"))["properties"]
+        forecast = guard.get(props["forecast"])
+        combined = {"forecast": json.loads(source_body(forecast, "NWS forecast")),
+                    "forecastHourly": json.loads(source_body(guard.get(props["forecastHourly"]), "NWS hourly forecast"))}
         # Gridpoints (feels like, gusts) are a bonus: any failure leaves the forecast without them. Only the series we use are kept.
         if isinstance(props.get("forecastGridData"), str):
             try:
-                grid = requests.get(props["forecastGridData"], headers=self._headers(), timeout=20)
-                grid.raise_for_status()
-                gp = grid.json().get("properties") or {}
+                gp = json.loads(source_body(guard.get(props["forecastGridData"]), "NWS gridpoints")).get("properties") or {}
                 combined["gridpoints"] = {"properties": {k: gp.get(k) for k in ("apparentTemperature", "windGust", "quantitativePrecipitation")}}
-            except (requests.RequestException, ValueError):
+            except (RuntimeError, ValueError):
                 pass
         raw = json.dumps(combined, default=str).encode("utf-8")
-        return FetchResult(raw=raw, content_type="application/json",
-                           url=props["forecast"], http_code=fc.status_code)
+        return FetchResult(raw=raw, content_type="application/json", url=props["forecast"], http_code=forecast.status)
 
     def parse(self, fetched: FetchResult) -> list[dict]:
         combined = json.loads(fetched.raw.decode("utf-8"))
