@@ -153,7 +153,9 @@ def is_sports_event(raw: dict) -> bool:
 def is_non_event_listing(raw: dict) -> bool:
     """Mirrors ticketmaster.ts's isNonEventListing() exactly -- same real
     "Premium Perch Add-On" / classifications[0].type.name == 'Upsell'
-    structural signal."""
+    structural signal -- and Ticketmaster's own "cancelled" status (owner 23 Dec 2026)."""
+    if ((raw.get("dates") or {}).get("status") or {}).get("code") == "cancelled":
+        return True
     classifications = raw.get("classifications") or []
     primary = next((c for c in classifications if c.get("primary")), None)
     classification = primary or (classifications[0] if classifications else None)

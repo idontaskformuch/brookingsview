@@ -308,9 +308,9 @@ export interface TicketmasterEvent {
   onSaleFrom?: string | null;
   /** Discovery's promoter name; null when none. Optional: older fixtures lack it. */
   promoterName?: string | null;
-  /** Discovery's own status, set only when it says the date does not hold ('cancelled', 'postponed'); absent = on. Read by the pages that
-   *  promise a date (/sports/ home games, /new-year/; Chicago gap, 23 Dec 2026). */
-  offStatus?: 'cancelled' | 'postponed';
+  /** 'postponed' when Discovery says so; absent otherwise (a cancelled listing never gets this far, isCancelledListing). Read only by the
+   *  pages that promise a date (/sports/ home games, /new-year/; Chicago gap, 23 Dec 2026). */
+  offStatus?: 'postponed';
   /** Set only on a listing that stands for several time slots (groupRepeatSlots, A9 C3): this event is the next slot, `slots` the
    *  folded listings, `days` their distinct local dates, `lastOccursAt` / `lastLocalDate` the last slot's. Absent = one listing. */
   run?: { slots: number; days: number; lastOccursAt: string | null; lastLocalDate: string | null };
@@ -407,9 +407,30 @@ export function isSportsEvent(raw: RawTicketmasterEvent): boolean {
  *  data. */
 export function isNonEventListing(raw: RawTicketmasterEvent): boolean {
   const classification = raw.classifications?.find((c) => c.primary) ?? raw.classifications?.[0];
-  return classification?.type?.name === 'Upsell' || isUpgradeProductTitle(raw.name)
+  return isCancelledListing(raw) || classification?.type?.name === 'Upsell' || isUpgradeProductTitle(raw.name)
     || isVenueTourTitle(raw.name, raw._embedded?.venues?.[0]?.name)
     || isPlaceholderTitle(raw.name) || Object.hasOwn(EXCLUDED_TICKETMASTER_IDS, raw.id);
+}
+
+/** Ticketmaster itself marks the event cancelled (`dates.status.code`): never shown, in any town, list, group or JSON-LD (owner 23 Dec
+ *  2026; 43 stored future rows were listed as if they were on). Only 'cancelled': 'postponed' and 'rescheduled' are not handled here. */
+export function isCancelledListing(raw: RawTicketmasterEvent): boolean {
+  return raw.dates?.status?.code === 'cancelled';
+}
+
+/** The cancelled listings of one query, as a JSON line next to the horizon line: scripts/verify_no_cancelled_tickets.mjs (QA
+ *  build.no-cancelled-tickets) fails a build in which any page still links one of their ticket pages. */
+function reportCancelled(raw: RawTicketmasterEvent[]): void {
+  const cancelled = raw.filter(isCancelledListing).map((r) => ({ name: r.name, date: r.dates?.start?.localDate ?? null, url: r.url ?? '' }));
+  if (cancelled.length === 0) return;
+  console.log(`[ticketmaster] ${cancelled.length} listing(s) marked cancelled by Ticketmaster: not shown`);
+  const file = process.env.TM_HORIZON_FILE;
+  if (!file) return;
+  try {
+    appendFileSync(file, JSON.stringify({ cancelled }) + '\n');
+  } catch (err) {
+    console.warn(`::warning::[ticketmaster] could not write the cancelled line to TM_HORIZON_FILE: ${err instanceof Error ? err.message : String(err)}`);
+  }
 }
 
 /** Ticketmaster listings the owner excluded by id, with the reason. Applied here at the fetch layer, so every page that shows
@@ -509,7 +530,7 @@ export function normalizeTicketmasterEvent(raw: RawTicketmasterEvent): Ticketmas
     localTime: raw.dates?.start?.localTime ?? null,
     onSaleFrom: raw.sales?.public?.startTBD ? null : raw.sales?.public?.startDateTime ?? null,
     promoterName: raw.promoter?.name?.trim() || null,
-    ...(raw.dates?.status?.code === 'cancelled' || raw.dates?.status?.code === 'postponed' ? { offStatus: raw.dates.status.code } : {}),
+    ...(raw.dates?.status?.code === 'postponed' ? { offStatus: 'postponed' as const } : {}),
   };
   return {
     sourceKind: 'ticketmaster',
@@ -574,6 +595,7 @@ export async function fetchTicketmasterEvents(
   }
   const run = await fetchTicketmasterRaw(latitude, longitude, radiusMiles, { apiKey, horizonDays: opts.horizonDays, now: opts.now, mode: 'build' });
   const unique = run.all;
+  reportCancelled(unique);
   const normalized = normalizeTicketmasterRaw(unique, { includeSports: opts.includeSports });
 
   // The success case, always logged (not just failures) -- a plain
@@ -1233,5 +1255,6 @@ async function readTicketmasterFromStore(queryKey: string, timezone: string | un
   for (const w of read.warnings) console.warn(w);
   console.log(read.summary);
   if (countWithinMiles != null) console.log(innerRadiusLine(queryKey, read.raw, countWithinMiles));
+  reportCancelled(read.raw);
   return normalizeTicketmasterRaw(read.raw, { includeSports: true });
 }
