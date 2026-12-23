@@ -16,7 +16,7 @@ import { isVoteOver, todayIn } from './election';
 import { isSectionBuilt } from './sections';
 import { hasTownPage, type TownPageId } from './town-pages';
 
-export type NavGate = Pick<SiteConfig, 'townId' | 'townPages' | 'hasWhatsOn' | 'hasClosureWatch' | 'hasNewInTown' | 'hasWorkplaceWatch' | 'disabledSections' | 'quietSections' | 'navLabels' | 'eveningLayer' | 'safetyNotices' | 'trafficSource' | 'help' | 'areas'>
+export type NavGate = Pick<SiteConfig, 'townId' | 'cityEvenings' | 'townPages' | 'hasWhatsOn' | 'hasClosureWatch' | 'hasNewInTown' | 'hasWorkplaceWatch' | 'disabledSections' | 'quietSections' | 'navLabels' | 'eveningLayer' | 'safetyNotices' | 'trafficSource' | 'help' | 'areas'>
   & Partial<Pick<SiteConfig, 'timezone'>> & {
     /** YYYY-MM-DD; tests pin it, the build uses the town's today. */ today?: string;
     /** /gigs/ is built in this build (lib/gigs.ts: GIGS_TOWNS and at least GIGS_MIN gigs); BaseLayout passes it from lib/evening-load.ts. */
@@ -61,7 +61,9 @@ export const SECTIONS: NavSection[] = [
   { id: 'thisweek', href: '/this-week/', label: 'This week', enabled: () => true },
   { id: 'events', href: '/events/', label: 'Events', enabled: () => true },
   // Evening layer: towns with mode 'threshold' only (Brookings is 'never'; its /tonight/ page still builds, noindex, unlinked from the nav).
-  { id: 'tonight', href: '/tonight/', label: 'Tonight', enabled: (c) => c.eveningLayer?.mode === 'threshold' },
+  { id: 'tonight', href: '/tonight/', label: 'Tonight', enabled: (c) => c.eveningLayer?.mode === 'threshold' || !!c.cityEvenings },
+  // Only where the big-city pages are on (siteConfig.cityEvenings); the other towns reach it from /tonight/.
+  { id: 'weekend', href: '/this-weekend/', label: 'This weekend', enabled: (c) => !!c.cityEvenings },
   { id: 'gigs', href: '/gigs/', label: 'Gigs', enabled: (c) => !!c.gigsBuilt },
   { id: 'whatson', href: '/whats-on/', label: "What's On", enabled: (c) => !!c.hasWhatsOn },
   { id: 'gameday', href: '/game-day/', label: 'Game day', enabled: townPage('game-day') },

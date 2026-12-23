@@ -345,7 +345,7 @@ describe('empty evening (owner 2026-11-05)', () => {
   });
   it('the browser script and the page both use the shared rules (no second copy of the wording)', () => {
     const client = readFileSync(new URL('./tonight-cards-client.ts', import.meta.url), 'utf8');
-    const page = readFileSync(new URL('../pages/tonight.astro', import.meta.url), 'utf8');
+    const page = readFileSync(new URL('../components/town-evening/TownTonight.astro', import.meta.url), 'utf8');
     expect(client).toMatch(/heroFor\(/); expect(client).toMatch(/dayView\(/);
     expect(page).toMatch(/heroFor\(/); expect(page).toMatch(/dayView\(/);
     expect(client).not.toMatch(/things on \$\{word\}/);
@@ -405,7 +405,7 @@ describe('big shows on /tonight', () => {
     expect(bigShowLabel(entry({ venueCity: null, lat: null, lon: null, distanceMiles: null }), 'Broomfield', BROOMFIELD)).toBeNull();
   });
   it('the page and the browser both split through partitionBig, and the card carries the label and data-big', () => {
-    const page = readFileSync(new URL('../pages/tonight.astro', import.meta.url), 'utf8');
+    const page = readFileSync(new URL('../components/town-evening/TownTonight.astro', import.meta.url), 'utf8');
     const client = readFileSync(new URL('./tonight-cards-client.ts', import.meta.url), 'utf8');
     const rows = readFileSync(new URL('../components/tonight/TonightRows.astro', import.meta.url), 'utf8');
     expect(page).toMatch(/partitionBig\(/); expect(client).toMatch(/partitionBig\(/);

@@ -1,0 +1,3953 @@
+{
+ "_source": "tm_events query_key 41.8372,-87.686,20,365, read 23 Dec 2026 (read-only); rows verbatim except images cut to one and unused blocks removed ; Balloon Museum slots before 16:45 left out",
+ "events": [
+  {
+   "id": "rZ7HnEZ1Afvo77",
+   "url": "https://www.ticketweb.com/event/closed-for-christmas-holiday-kingston-mines-chicago-tickets/14051104",
+   "name": "Closed for Christmas Holiday",
+   "test": false,
+   "type": "event",
+   "dates": {
+    "end": {
+     "dateTime": "2026-12-25T08:00:00Z",
+     "localDate": "2026-12-25",
+     "localTime": "02:00:00",
+     "approximate": false,
+     "noSpecificTime": false
+    },
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-25T00:00:00Z",
+     "localDate": "2026-12-24",
+     "localTime": "18:00:00",
+     "noSpecificTime": false
+    },
+    "access": {
+     "endDateTime": "2026-12-25T08:00:00Z",
+     "startDateTime": "2026-12-25T00:00:00Z",
+     "endApproximate": false,
+     "startApproximate": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2026-12-24T23:30:00Z",
+     "startDateTime": "2026-01-03T16:00:00Z"
+    }
+   },
+   "units": "MILES",
+   "images": [],
+   "locale": "en-us",
+   "distance": 6.63,
+   "_embedded": {
+    "venues": [
+     {
+      "id": "rZ7HnEZa7JQ",
+      "name": "Kingston Mines - Chicago Blues Center",
+      "address": {
+       "line1": "2548 North Halsted"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "postalCode": "60614",
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "location": {
+       "latitude": "41.929086",
+       "longitude": "-87.648951"
+      },
+      "timezone": "America/Chicago",
+      "distance": 6.63,
+      "units": "MILES"
+     }
+    ],
+    "attractions": []
+   },
+   "nameOrigin": "custom",
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7nI",
+      "name": "Undefined"
+     },
+     "genre": {
+      "id": "KnvZfZ7vAvd",
+      "name": "Blues"
+     },
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7nJ",
+      "name": "Music"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7v7lJ",
+      "name": "Undefined"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vAAd",
+      "name": "Blues"
+     }
+    }
+   ]
+  },
+  {
+   "id": "rZ7HnEZ1Afv887",
+   "url": "https://www.ticketweb.com/event/closed-for-christmas-holiday-kingston-mines-chicago-tickets/14050404",
+   "name": "Closed for Christmas Holiday",
+   "test": false,
+   "type": "event",
+   "dates": {
+    "end": {
+     "dateTime": "2026-12-26T10:00:00Z",
+     "localDate": "2026-12-26",
+     "localTime": "04:00:00",
+     "approximate": false,
+     "noSpecificTime": false
+    },
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-26T01:00:00Z",
+     "localDate": "2026-12-25",
+     "localTime": "19:00:00",
+     "noSpecificTime": false
+    },
+    "access": {
+     "endDateTime": "2026-12-26T10:00:00Z",
+     "startDateTime": "2026-12-26T01:00:00Z",
+     "endApproximate": false,
+     "startApproximate": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2026-12-26T00:30:00Z",
+     "startDateTime": "2026-01-03T15:50:00Z"
+    }
+   },
+   "units": "MILES",
+   "images": [],
+   "locale": "en-us",
+   "distance": 6.63,
+   "_embedded": {
+    "venues": [
+     {
+      "id": "rZ7HnEZa7JQ",
+      "name": "Kingston Mines - Chicago Blues Center",
+      "address": {
+       "line1": "2548 North Halsted"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "postalCode": "60614",
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "location": {
+       "latitude": "41.929086",
+       "longitude": "-87.648951"
+      },
+      "timezone": "America/Chicago",
+      "distance": 6.63,
+      "units": "MILES"
+     }
+    ],
+    "attractions": []
+   },
+   "nameOrigin": "custom",
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7nI",
+      "name": "Undefined"
+     },
+     "genre": {
+      "id": "KnvZfZ7vAvd",
+      "name": "Blues"
+     },
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7nJ",
+      "name": "Music"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7v7lJ",
+      "name": "Undefined"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vAAd",
+      "name": "Blues"
+     }
+    }
+   ]
+  },
+  {
+   "id": "LvZ18Qt6lwLx2C_m0H3Me",
+   "url": "https://www.universe.com/events/balloon-museum-emotionair-art-you-can-feel-chicago-tickets-XZFMJ7?ref=ticketmaster",
+   "name": "Balloon Museum | EmotionAir - Art You Can Feel - Chicago",
+   "test": false,
+   "type": "event",
+   "dates": {
+    "end": {
+     "dateTime": "2026-12-26T23:00:00Z",
+     "localTime": "16:45:00",
+     "approximate": false,
+     "noSpecificTime": false
+    },
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-26T22:45:00Z",
+     "localDate": "2026-12-26",
+     "localTime": "16:45:00",
+     "noSpecificTime": false
+    },
+    "access": {
+     "endDateTime": "2026-12-26T23:00:00Z",
+     "startDateTime": "2026-04-07T18:22:19Z",
+     "endApproximate": false,
+     "startApproximate": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2026-12-26T23:00:00Z",
+     "startDateTime": "2026-03-24T21:04:47Z"
+    }
+   },
+   "units": "MILES",
+   "images": [],
+   "locale": "en-us",
+   "distance": 7.02,
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ917AV_N",
+      "name": "The Fields Studios",
+      "address": {
+       "line1": "4120 W Diversey Ave"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "postalCode": "60639",
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "location": {
+       "latitude": "41.93307591",
+       "longitude": "-87.73113280"
+      },
+      "timezone": "America/Chicago",
+      "distance": 7.02,
+      "units": "MILES"
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917hYyf",
+      "name": "Balloon Museum",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7lt",
+         "name": "Event Style"
+        },
+        "genre": {
+         "id": "KnvZfZ7vA1n",
+         "name": "Family"
+        },
+        "family": true,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7n1",
+         "name": "Miscellaneous"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7vA6I",
+         "name": "Exhibit"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7vaav",
+         "name": "Other"
+        }
+       }
+      ]
+     },
+     {
+      "id": "K8vZ917qyR0",
+      "name": "EmotionAir",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7lt",
+         "name": "Event Style"
+        },
+        "genre": {
+         "id": "KnvZfZ7v7nl",
+         "name": "Fine Art"
+        },
+        "family": false,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7na",
+         "name": "Arts & Theatre"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7vAAt",
+         "name": "Touring Show/Production"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7v7ld",
+         "name": "Fine Art"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "nameOrigin": "custom",
+   "description": "Balloon Museum brings EmotionAir to Chicago for the very first time, transforming The Fields Studios into a space where art, inflatables, and emotions collide. This interactive exhibition invites all ages to explore air as both a physical and symbolic medium, featuring large-scale installations, light displays, and hands-on artworks for an unforgettable experience.\n\nFor more information, please see our FAQ.",
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7lt",
+      "name": "Event Style"
+     },
+     "genre": {
+      "id": "KnvZfZ7vA1n",
+      "name": "Family"
+     },
+     "family": true,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7n1",
+      "name": "Miscellaneous"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7vA6I",
+      "name": "Exhibit"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vaav",
+      "name": "Other"
+     }
+    }
+   ]
+  },
+  {
+   "id": "LvZ18Qt6lwLx2C_m0H3Md",
+   "url": "https://www.universe.com/events/balloon-museum-emotionair-art-you-can-feel-chicago-tickets-XZFMJ7?ref=ticketmaster",
+   "name": "Balloon Museum | EmotionAir - Art You Can Feel - Chicago",
+   "test": false,
+   "type": "event",
+   "dates": {
+    "end": {
+     "dateTime": "2026-12-26T23:15:00Z",
+     "localTime": "17:00:00",
+     "approximate": false,
+     "noSpecificTime": false
+    },
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-26T23:00:00Z",
+     "localDate": "2026-12-26",
+     "localTime": "17:00:00",
+     "noSpecificTime": false
+    },
+    "access": {
+     "endDateTime": "2026-12-26T23:15:00Z",
+     "startDateTime": "2026-04-07T18:22:19Z",
+     "endApproximate": false,
+     "startApproximate": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2026-12-26T23:15:00Z",
+     "startDateTime": "2026-03-24T21:04:47Z"
+    }
+   },
+   "units": "MILES",
+   "images": [],
+   "locale": "en-us",
+   "distance": 7.02,
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ917AV_N",
+      "name": "The Fields Studios",
+      "address": {
+       "line1": "4120 W Diversey Ave"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "postalCode": "60639",
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "location": {
+       "latitude": "41.93307591",
+       "longitude": "-87.73113280"
+      },
+      "timezone": "America/Chicago",
+      "distance": 7.02,
+      "units": "MILES"
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917hYyf",
+      "name": "Balloon Museum",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7lt",
+         "name": "Event Style"
+        },
+        "genre": {
+         "id": "KnvZfZ7vA1n",
+         "name": "Family"
+        },
+        "family": true,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7n1",
+         "name": "Miscellaneous"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7vA6I",
+         "name": "Exhibit"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7vaav",
+         "name": "Other"
+        }
+       }
+      ]
+     },
+     {
+      "id": "K8vZ917qyR0",
+      "name": "EmotionAir",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7lt",
+         "name": "Event Style"
+        },
+        "genre": {
+         "id": "KnvZfZ7v7nl",
+         "name": "Fine Art"
+        },
+        "family": false,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7na",
+         "name": "Arts & Theatre"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7vAAt",
+         "name": "Touring Show/Production"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7v7ld",
+         "name": "Fine Art"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "nameOrigin": "custom",
+   "description": "Balloon Museum brings EmotionAir to Chicago for the very first time, transforming The Fields Studios into a space where art, inflatables, and emotions collide. This interactive exhibition invites all ages to explore air as both a physical and symbolic medium, featuring large-scale installations, light displays, and hands-on artworks for an unforgettable experience.\n\nFor more information, please see our FAQ.",
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7lt",
+      "name": "Event Style"
+     },
+     "genre": {
+      "id": "KnvZfZ7vA1n",
+      "name": "Family"
+     },
+     "family": true,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7n1",
+      "name": "Miscellaneous"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7vA6I",
+      "name": "Exhibit"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vaav",
+      "name": "Other"
+     }
+    }
+   ]
+  },
+  {
+   "id": "LvZ18Qt6lwLx2C_m0H3M7",
+   "url": "https://www.universe.com/events/balloon-museum-emotionair-art-you-can-feel-chicago-tickets-XZFMJ7?ref=ticketmaster",
+   "name": "Balloon Museum | EmotionAir - Art You Can Feel - Chicago",
+   "test": false,
+   "type": "event",
+   "dates": {
+    "end": {
+     "dateTime": "2026-12-26T23:30:00Z",
+     "localTime": "17:15:00",
+     "approximate": false,
+     "noSpecificTime": false
+    },
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-26T23:15:00Z",
+     "localDate": "2026-12-26",
+     "localTime": "17:15:00",
+     "noSpecificTime": false
+    },
+    "access": {
+     "endDateTime": "2026-12-26T23:30:00Z",
+     "startDateTime": "2026-04-07T18:22:19Z",
+     "endApproximate": false,
+     "startApproximate": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2026-12-26T23:30:00Z",
+     "startDateTime": "2026-03-24T21:04:47Z"
+    }
+   },
+   "units": "MILES",
+   "images": [],
+   "locale": "en-us",
+   "distance": 7.02,
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ917AV_N",
+      "name": "The Fields Studios",
+      "address": {
+       "line1": "4120 W Diversey Ave"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "postalCode": "60639",
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "location": {
+       "latitude": "41.93307591",
+       "longitude": "-87.73113280"
+      },
+      "timezone": "America/Chicago",
+      "distance": 7.02,
+      "units": "MILES"
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917hYyf",
+      "name": "Balloon Museum",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7lt",
+         "name": "Event Style"
+        },
+        "genre": {
+         "id": "KnvZfZ7vA1n",
+         "name": "Family"
+        },
+        "family": true,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7n1",
+         "name": "Miscellaneous"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7vA6I",
+         "name": "Exhibit"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7vaav",
+         "name": "Other"
+        }
+       }
+      ]
+     },
+     {
+      "id": "K8vZ917qyR0",
+      "name": "EmotionAir",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7lt",
+         "name": "Event Style"
+        },
+        "genre": {
+         "id": "KnvZfZ7v7nl",
+         "name": "Fine Art"
+        },
+        "family": false,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7na",
+         "name": "Arts & Theatre"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7vAAt",
+         "name": "Touring Show/Production"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7v7ld",
+         "name": "Fine Art"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "nameOrigin": "custom",
+   "description": "Balloon Museum brings EmotionAir to Chicago for the very first time, transforming The Fields Studios into a space where art, inflatables, and emotions collide. This interactive exhibition invites all ages to explore air as both a physical and symbolic medium, featuring large-scale installations, light displays, and hands-on artworks for an unforgettable experience.\n\nFor more information, please see our FAQ.",
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7lt",
+      "name": "Event Style"
+     },
+     "genre": {
+      "id": "KnvZfZ7vA1n",
+      "name": "Family"
+     },
+     "family": true,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7n1",
+      "name": "Miscellaneous"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7vA6I",
+      "name": "Exhibit"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vaav",
+      "name": "Other"
+     }
+    }
+   ]
+  },
+  {
+   "id": "LvZ18Qt6lwLx2C_m0H3MA",
+   "url": "https://www.universe.com/events/balloon-museum-emotionair-art-you-can-feel-chicago-tickets-XZFMJ7?ref=ticketmaster",
+   "name": "Balloon Museum | EmotionAir - Art You Can Feel - Chicago",
+   "test": false,
+   "type": "event",
+   "dates": {
+    "end": {
+     "dateTime": "2026-12-26T23:45:00Z",
+     "localTime": "17:30:00",
+     "approximate": false,
+     "noSpecificTime": false
+    },
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-26T23:30:00Z",
+     "localDate": "2026-12-26",
+     "localTime": "17:30:00",
+     "noSpecificTime": false
+    },
+    "access": {
+     "endDateTime": "2026-12-26T23:45:00Z",
+     "startDateTime": "2026-04-07T18:22:19Z",
+     "endApproximate": false,
+     "startApproximate": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2026-12-26T23:45:00Z",
+     "startDateTime": "2026-03-24T21:04:47Z"
+    }
+   },
+   "units": "MILES",
+   "images": [],
+   "locale": "en-us",
+   "distance": 7.02,
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ917AV_N",
+      "name": "The Fields Studios",
+      "address": {
+       "line1": "4120 W Diversey Ave"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "postalCode": "60639",
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "location": {
+       "latitude": "41.93307591",
+       "longitude": "-87.73113280"
+      },
+      "timezone": "America/Chicago",
+      "distance": 7.02,
+      "units": "MILES"
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917hYyf",
+      "name": "Balloon Museum",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7lt",
+         "name": "Event Style"
+        },
+        "genre": {
+         "id": "KnvZfZ7vA1n",
+         "name": "Family"
+        },
+        "family": true,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7n1",
+         "name": "Miscellaneous"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7vA6I",
+         "name": "Exhibit"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7vaav",
+         "name": "Other"
+        }
+       }
+      ]
+     },
+     {
+      "id": "K8vZ917qyR0",
+      "name": "EmotionAir",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7lt",
+         "name": "Event Style"
+        },
+        "genre": {
+         "id": "KnvZfZ7v7nl",
+         "name": "Fine Art"
+        },
+        "family": false,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7na",
+         "name": "Arts & Theatre"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7vAAt",
+         "name": "Touring Show/Production"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7v7ld",
+         "name": "Fine Art"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "nameOrigin": "custom",
+   "description": "Balloon Museum brings EmotionAir to Chicago for the very first time, transforming The Fields Studios into a space where art, inflatables, and emotions collide. This interactive exhibition invites all ages to explore air as both a physical and symbolic medium, featuring large-scale installations, light displays, and hands-on artworks for an unforgettable experience.\n\nFor more information, please see our FAQ.",
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7lt",
+      "name": "Event Style"
+     },
+     "genre": {
+      "id": "KnvZfZ7vA1n",
+      "name": "Family"
+     },
+     "family": true,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7n1",
+      "name": "Miscellaneous"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7vA6I",
+      "name": "Exhibit"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vaav",
+      "name": "Other"
+     }
+    }
+   ]
+  },
+  {
+   "id": "LvZ18Qt6lwLx2C_m0H3Mk",
+   "url": "https://www.universe.com/events/balloon-museum-emotionair-art-you-can-feel-chicago-tickets-XZFMJ7?ref=ticketmaster",
+   "name": "Balloon Museum | EmotionAir - Art You Can Feel - Chicago",
+   "test": false,
+   "type": "event",
+   "dates": {
+    "end": {
+     "dateTime": "2026-12-27T00:00:00Z",
+     "localTime": "17:45:00",
+     "approximate": false,
+     "noSpecificTime": false
+    },
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-26T23:45:00Z",
+     "localDate": "2026-12-26",
+     "localTime": "17:45:00",
+     "noSpecificTime": false
+    },
+    "access": {
+     "endDateTime": "2026-12-27T00:00:00Z",
+     "startDateTime": "2026-04-07T18:22:19Z",
+     "endApproximate": false,
+     "startApproximate": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2026-12-27T00:00:00Z",
+     "startDateTime": "2026-03-24T21:04:47Z"
+    }
+   },
+   "units": "MILES",
+   "images": [],
+   "locale": "en-us",
+   "distance": 7.02,
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ917AV_N",
+      "name": "The Fields Studios",
+      "address": {
+       "line1": "4120 W Diversey Ave"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "postalCode": "60639",
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "location": {
+       "latitude": "41.93307591",
+       "longitude": "-87.73113280"
+      },
+      "timezone": "America/Chicago",
+      "distance": 7.02,
+      "units": "MILES"
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917hYyf",
+      "name": "Balloon Museum",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7lt",
+         "name": "Event Style"
+        },
+        "genre": {
+         "id": "KnvZfZ7vA1n",
+         "name": "Family"
+        },
+        "family": true,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7n1",
+         "name": "Miscellaneous"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7vA6I",
+         "name": "Exhibit"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7vaav",
+         "name": "Other"
+        }
+       }
+      ]
+     },
+     {
+      "id": "K8vZ917qyR0",
+      "name": "EmotionAir",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7lt",
+         "name": "Event Style"
+        },
+        "genre": {
+         "id": "KnvZfZ7v7nl",
+         "name": "Fine Art"
+        },
+        "family": false,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7na",
+         "name": "Arts & Theatre"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7vAAt",
+         "name": "Touring Show/Production"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7v7ld",
+         "name": "Fine Art"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "nameOrigin": "custom",
+   "description": "Balloon Museum brings EmotionAir to Chicago for the very first time, transforming The Fields Studios into a space where art, inflatables, and emotions collide. This interactive exhibition invites all ages to explore air as both a physical and symbolic medium, featuring large-scale installations, light displays, and hands-on artworks for an unforgettable experience.\n\nFor more information, please see our FAQ.",
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7lt",
+      "name": "Event Style"
+     },
+     "genre": {
+      "id": "KnvZfZ7vA1n",
+      "name": "Family"
+     },
+     "family": true,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7n1",
+      "name": "Miscellaneous"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7vA6I",
+      "name": "Exhibit"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vaav",
+      "name": "Other"
+     }
+    }
+   ]
+  },
+  {
+   "id": "LvZ18Qt6lwLx2C_m0H3M6",
+   "url": "https://www.universe.com/events/balloon-museum-emotionair-art-you-can-feel-chicago-tickets-XZFMJ7?ref=ticketmaster",
+   "name": "Balloon Museum | EmotionAir - Art You Can Feel - Chicago",
+   "test": false,
+   "type": "event",
+   "dates": {
+    "end": {
+     "dateTime": "2026-12-27T00:15:00Z",
+     "localTime": "18:00:00",
+     "approximate": false,
+     "noSpecificTime": false
+    },
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-27T00:00:00Z",
+     "localDate": "2026-12-26",
+     "localTime": "18:00:00",
+     "noSpecificTime": false
+    },
+    "access": {
+     "endDateTime": "2026-12-27T00:15:00Z",
+     "startDateTime": "2026-04-07T18:22:19Z",
+     "endApproximate": false,
+     "startApproximate": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2026-12-27T00:15:00Z",
+     "startDateTime": "2026-03-24T21:04:47Z"
+    }
+   },
+   "units": "MILES",
+   "images": [],
+   "locale": "en-us",
+   "distance": 7.02,
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ917AV_N",
+      "name": "The Fields Studios",
+      "address": {
+       "line1": "4120 W Diversey Ave"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "postalCode": "60639",
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "location": {
+       "latitude": "41.93307591",
+       "longitude": "-87.73113280"
+      },
+      "timezone": "America/Chicago",
+      "distance": 7.02,
+      "units": "MILES"
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917hYyf",
+      "name": "Balloon Museum",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7lt",
+         "name": "Event Style"
+        },
+        "genre": {
+         "id": "KnvZfZ7vA1n",
+         "name": "Family"
+        },
+        "family": true,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7n1",
+         "name": "Miscellaneous"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7vA6I",
+         "name": "Exhibit"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7vaav",
+         "name": "Other"
+        }
+       }
+      ]
+     },
+     {
+      "id": "K8vZ917qyR0",
+      "name": "EmotionAir",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7lt",
+         "name": "Event Style"
+        },
+        "genre": {
+         "id": "KnvZfZ7v7nl",
+         "name": "Fine Art"
+        },
+        "family": false,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7na",
+         "name": "Arts & Theatre"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7vAAt",
+         "name": "Touring Show/Production"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7v7ld",
+         "name": "Fine Art"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "nameOrigin": "custom",
+   "description": "Balloon Museum brings EmotionAir to Chicago for the very first time, transforming The Fields Studios into a space where art, inflatables, and emotions collide. This interactive exhibition invites all ages to explore air as both a physical and symbolic medium, featuring large-scale installations, light displays, and hands-on artworks for an unforgettable experience.\n\nFor more information, please see our FAQ.",
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7lt",
+      "name": "Event Style"
+     },
+     "genre": {
+      "id": "KnvZfZ7vA1n",
+      "name": "Family"
+     },
+     "family": true,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7n1",
+      "name": "Miscellaneous"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7vA6I",
+      "name": "Exhibit"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vaav",
+      "name": "Other"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Z7r9jZ1A70_fe",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1A70_fe",
+   "name": "Greg Warren",
+   "test": false,
+   "type": "event",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-27T00:00:00Z",
+     "localDate": "2026-12-26",
+     "localTime": "18:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "spanMultipleDays": false
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2026-12-27T00:00:00Z",
+     "startDateTime": "1900-01-01T06:00:00Z"
+    }
+   },
+   "units": "MILES",
+   "images": [],
+   "locale": "en-us",
+   "distance": 15.77,
+   "_embedded": {
+    "venues": [
+     {
+      "id": "Z7r9jZadst",
+      "name": "Zanies Comedy Club - Rosemont",
+      "address": {
+       "line1": "5437 Park Pl"
+      },
+      "city": {
+       "name": "Rosemont"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "postalCode": "60018",
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "location": {
+       "latitude": "42.004002000",
+       "longitude": "-87.895401000"
+      },
+      "timezone": "America/Chicago",
+      "distance": 15.77,
+      "units": "MILES"
+     }
+    ],
+    "attractions": [
+     {
+      "id": "Z7r9jZaGla",
+      "name": "Greg Warren",
+      "classifications": [
+       {
+        "genre": {
+         "id": "KnvZfZ7v7le",
+         "name": "Miscellaneous"
+        },
+        "family": false,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7na",
+         "name": "Arts & Theatre"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7vF1k",
+         "name": "Miscellaneous"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "nameOrigin": "custom",
+   "classifications": [
+    {
+     "genre": {
+      "id": "KnvZfZ7v7le",
+      "name": "Miscellaneous"
+     },
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7na",
+      "name": "Arts & Theatre"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vF1k",
+      "name": "Miscellaneous"
+     }
+    }
+   ]
+  },
+  {
+   "id": "LvZ18Qt6lwnMh2O75H8wZ",
+   "url": "https://www.universe.com/events/balloon-museum-emotionair-art-you-can-feel-chicago-tickets-XZFMJ7?ref=ticketmaster",
+   "name": "Balloon Museum | EmotionAir - Art You Can Feel - Chicago",
+   "test": false,
+   "type": "event",
+   "dates": {
+    "end": {
+     "dateTime": "2026-12-27T00:30:00Z",
+     "localTime": "18:15:00",
+     "approximate": false,
+     "noSpecificTime": false
+    },
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-27T00:15:00Z",
+     "localDate": "2026-12-26",
+     "localTime": "18:15:00",
+     "noSpecificTime": false
+    },
+    "access": {
+     "endDateTime": "2026-12-27T00:30:00Z",
+     "startDateTime": "2026-04-07T18:22:19Z",
+     "endApproximate": false,
+     "startApproximate": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2026-12-27T00:30:00Z",
+     "startDateTime": "2026-03-24T21:04:47Z"
+    }
+   },
+   "units": "MILES",
+   "images": [],
+   "locale": "en-us",
+   "distance": 7.02,
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ917AV_N",
+      "name": "The Fields Studios",
+      "address": {
+       "line1": "4120 W Diversey Ave"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "postalCode": "60639",
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "location": {
+       "latitude": "41.93307591",
+       "longitude": "-87.73113280"
+      },
+      "timezone": "America/Chicago",
+      "distance": 7.02,
+      "units": "MILES"
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917hYyf",
+      "name": "Balloon Museum",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7lt",
+         "name": "Event Style"
+        },
+        "genre": {
+         "id": "KnvZfZ7vA1n",
+         "name": "Family"
+        },
+        "family": true,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7n1",
+         "name": "Miscellaneous"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7vA6I",
+         "name": "Exhibit"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7vaav",
+         "name": "Other"
+        }
+       }
+      ]
+     },
+     {
+      "id": "K8vZ917qyR0",
+      "name": "EmotionAir",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7lt",
+         "name": "Event Style"
+        },
+        "genre": {
+         "id": "KnvZfZ7v7nl",
+         "name": "Fine Art"
+        },
+        "family": false,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7na",
+         "name": "Arts & Theatre"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7vAAt",
+         "name": "Touring Show/Production"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7v7ld",
+         "name": "Fine Art"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "nameOrigin": "custom",
+   "description": "Balloon Museum brings EmotionAir to Chicago for the very first time, transforming The Fields Studios into a space where art, inflatables, and emotions collide. This interactive exhibition invites all ages to explore air as both a physical and symbolic medium, featuring large-scale installations, light displays, and hands-on artworks for an unforgettable experience.\n\nFor more information, please see our FAQ.",
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7lt",
+      "name": "Event Style"
+     },
+     "genre": {
+      "id": "KnvZfZ7vA1n",
+      "name": "Family"
+     },
+     "family": true,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7n1",
+      "name": "Miscellaneous"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7vA6I",
+      "name": "Exhibit"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vaav",
+      "name": "Other"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Z7r9jZ1A7re_v",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1A7re_v",
+   "name": "The Second City's: Pandemonium, Please Hold",
+   "test": false,
+   "type": "event",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-27T00:30:00Z",
+     "localDate": "2026-12-26",
+     "localTime": "18:30:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "spanMultipleDays": false
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2026-12-27T00:30:00Z",
+     "startDateTime": "1900-01-01T06:00:00Z"
+    }
+   },
+   "units": "MILES",
+   "images": [],
+   "locale": "en-us",
+   "distance": 6.16,
+   "_embedded": {
+    "venues": [
+     {
+      "id": "ZFr9jZFkdd",
+      "name": "Second City-Chicago: Mainstage",
+      "address": {
+       "line1": "1616 N. Wells St."
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "postalCode": "60614",
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "location": {
+       "latitude": "41.922501000",
+       "longitude": "-87.651001000"
+      },
+      "timezone": "America/Chicago",
+      "distance": 6.16,
+      "units": "MILES"
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9171KK7",
+      "name": "Second City",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7nI",
+         "name": "Undefined"
+        },
+        "genre": {
+         "id": "KnvZfZ7vAe1",
+         "name": "Comedy"
+        },
+        "family": false,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7na",
+         "name": "Arts & Theatre"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7v7lJ",
+         "name": "Undefined"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7vF17",
+         "name": "Comedy"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "nameOrigin": "custom",
+   "classifications": [
+    {
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7na",
+      "name": "Arts & Theatre"
+     }
+    }
+   ]
+  },
+  {
+   "id": "LvZ18Qt6lwnMh2O75H8wv",
+   "url": "https://www.universe.com/events/balloon-museum-emotionair-art-you-can-feel-chicago-tickets-XZFMJ7?ref=ticketmaster",
+   "name": "Balloon Museum | EmotionAir - Art You Can Feel - Chicago",
+   "test": false,
+   "type": "event",
+   "dates": {
+    "end": {
+     "dateTime": "2026-12-27T00:45:00Z",
+     "localTime": "18:30:00",
+     "approximate": false,
+     "noSpecificTime": false
+    },
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-27T00:30:00Z",
+     "localDate": "2026-12-26",
+     "localTime": "18:30:00",
+     "noSpecificTime": false
+    },
+    "access": {
+     "endDateTime": "2026-12-27T00:45:00Z",
+     "startDateTime": "2026-04-07T18:22:19Z",
+     "endApproximate": false,
+     "startApproximate": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2026-12-27T00:45:00Z",
+     "startDateTime": "2026-03-24T21:04:47Z"
+    }
+   },
+   "units": "MILES",
+   "images": [],
+   "locale": "en-us",
+   "distance": 7.02,
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ917AV_N",
+      "name": "The Fields Studios",
+      "address": {
+       "line1": "4120 W Diversey Ave"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "postalCode": "60639",
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "location": {
+       "latitude": "41.93307591",
+       "longitude": "-87.73113280"
+      },
+      "timezone": "America/Chicago",
+      "distance": 7.02,
+      "units": "MILES"
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917hYyf",
+      "name": "Balloon Museum",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7lt",
+         "name": "Event Style"
+        },
+        "genre": {
+         "id": "KnvZfZ7vA1n",
+         "name": "Family"
+        },
+        "family": true,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7n1",
+         "name": "Miscellaneous"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7vA6I",
+         "name": "Exhibit"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7vaav",
+         "name": "Other"
+        }
+       }
+      ]
+     },
+     {
+      "id": "K8vZ917qyR0",
+      "name": "EmotionAir",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7lt",
+         "name": "Event Style"
+        },
+        "genre": {
+         "id": "KnvZfZ7v7nl",
+         "name": "Fine Art"
+        },
+        "family": false,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7na",
+         "name": "Arts & Theatre"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7vAAt",
+         "name": "Touring Show/Production"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7v7ld",
+         "name": "Fine Art"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "nameOrigin": "custom",
+   "description": "Balloon Museum brings EmotionAir to Chicago for the very first time, transforming The Fields Studios into a space where art, inflatables, and emotions collide. This interactive exhibition invites all ages to explore air as both a physical and symbolic medium, featuring large-scale installations, light displays, and hands-on artworks for an unforgettable experience.\n\nFor more information, please see our FAQ.",
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7lt",
+      "name": "Event Style"
+     },
+     "genre": {
+      "id": "KnvZfZ7vA1n",
+      "name": "Family"
+     },
+     "family": true,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7n1",
+      "name": "Miscellaneous"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7vA6I",
+      "name": "Exhibit"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vaav",
+      "name": "Other"
+     }
+    }
+   ]
+  },
+  {
+   "id": "LvZ18Qt6lwnMh2O75H8we",
+   "url": "https://www.universe.com/events/balloon-museum-emotionair-art-you-can-feel-chicago-tickets-XZFMJ7?ref=ticketmaster",
+   "name": "Balloon Museum | EmotionAir - Art You Can Feel - Chicago",
+   "test": false,
+   "type": "event",
+   "dates": {
+    "end": {
+     "dateTime": "2026-12-27T01:00:00Z",
+     "localTime": "18:45:00",
+     "approximate": false,
+     "noSpecificTime": false
+    },
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-27T00:45:00Z",
+     "localDate": "2026-12-26",
+     "localTime": "18:45:00",
+     "noSpecificTime": false
+    },
+    "access": {
+     "endDateTime": "2026-12-27T01:00:00Z",
+     "startDateTime": "2026-04-07T18:22:19Z",
+     "endApproximate": false,
+     "startApproximate": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2026-12-27T01:00:00Z",
+     "startDateTime": "2026-03-24T21:04:47Z"
+    }
+   },
+   "units": "MILES",
+   "images": [],
+   "locale": "en-us",
+   "distance": 7.02,
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ917AV_N",
+      "name": "The Fields Studios",
+      "address": {
+       "line1": "4120 W Diversey Ave"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "postalCode": "60639",
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "location": {
+       "latitude": "41.93307591",
+       "longitude": "-87.73113280"
+      },
+      "timezone": "America/Chicago",
+      "distance": 7.02,
+      "units": "MILES"
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917hYyf",
+      "name": "Balloon Museum",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7lt",
+         "name": "Event Style"
+        },
+        "genre": {
+         "id": "KnvZfZ7vA1n",
+         "name": "Family"
+        },
+        "family": true,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7n1",
+         "name": "Miscellaneous"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7vA6I",
+         "name": "Exhibit"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7vaav",
+         "name": "Other"
+        }
+       }
+      ]
+     },
+     {
+      "id": "K8vZ917qyR0",
+      "name": "EmotionAir",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7lt",
+         "name": "Event Style"
+        },
+        "genre": {
+         "id": "KnvZfZ7v7nl",
+         "name": "Fine Art"
+        },
+        "family": false,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7na",
+         "name": "Arts & Theatre"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7vAAt",
+         "name": "Touring Show/Production"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7v7ld",
+         "name": "Fine Art"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "nameOrigin": "custom",
+   "description": "Balloon Museum brings EmotionAir to Chicago for the very first time, transforming The Fields Studios into a space where art, inflatables, and emotions collide. This interactive exhibition invites all ages to explore air as both a physical and symbolic medium, featuring large-scale installations, light displays, and hands-on artworks for an unforgettable experience.\n\nFor more information, please see our FAQ.",
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7lt",
+      "name": "Event Style"
+     },
+     "genre": {
+      "id": "KnvZfZ7vA1n",
+      "name": "Family"
+     },
+     "family": true,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7n1",
+      "name": "Miscellaneous"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7vA6I",
+      "name": "Exhibit"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vaav",
+      "name": "Other"
+     }
+    }
+   ]
+  },
+  {
+   "id": "LvZ18Qt6lwnMh2O75H8wd",
+   "url": "https://www.universe.com/events/balloon-museum-emotionair-art-you-can-feel-chicago-tickets-XZFMJ7?ref=ticketmaster",
+   "name": "Balloon Museum | EmotionAir - Art You Can Feel - Chicago",
+   "test": false,
+   "type": "event",
+   "dates": {
+    "end": {
+     "dateTime": "2026-12-27T01:15:00Z",
+     "localTime": "19:00:00",
+     "approximate": false,
+     "noSpecificTime": false
+    },
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-27T01:00:00Z",
+     "localDate": "2026-12-26",
+     "localTime": "19:00:00",
+     "noSpecificTime": false
+    },
+    "access": {
+     "endDateTime": "2026-12-27T01:15:00Z",
+     "startDateTime": "2026-04-07T18:22:19Z",
+     "endApproximate": false,
+     "startApproximate": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2026-12-27T01:15:00Z",
+     "startDateTime": "2026-03-24T21:04:47Z"
+    }
+   },
+   "units": "MILES",
+   "images": [],
+   "locale": "en-us",
+   "distance": 7.02,
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ917AV_N",
+      "name": "The Fields Studios",
+      "address": {
+       "line1": "4120 W Diversey Ave"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "postalCode": "60639",
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "location": {
+       "latitude": "41.93307591",
+       "longitude": "-87.73113280"
+      },
+      "timezone": "America/Chicago",
+      "distance": 7.02,
+      "units": "MILES"
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917hYyf",
+      "name": "Balloon Museum",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7lt",
+         "name": "Event Style"
+        },
+        "genre": {
+         "id": "KnvZfZ7vA1n",
+         "name": "Family"
+        },
+        "family": true,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7n1",
+         "name": "Miscellaneous"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7vA6I",
+         "name": "Exhibit"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7vaav",
+         "name": "Other"
+        }
+       }
+      ]
+     },
+     {
+      "id": "K8vZ917qyR0",
+      "name": "EmotionAir",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7lt",
+         "name": "Event Style"
+        },
+        "genre": {
+         "id": "KnvZfZ7v7nl",
+         "name": "Fine Art"
+        },
+        "family": false,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7na",
+         "name": "Arts & Theatre"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7vAAt",
+         "name": "Touring Show/Production"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7v7ld",
+         "name": "Fine Art"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "nameOrigin": "custom",
+   "description": "Balloon Museum brings EmotionAir to Chicago for the very first time, transforming The Fields Studios into a space where art, inflatables, and emotions collide. This interactive exhibition invites all ages to explore air as both a physical and symbolic medium, featuring large-scale installations, light displays, and hands-on artworks for an unforgettable experience.\n\nFor more information, please see our FAQ.",
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7lt",
+      "name": "Event Style"
+     },
+     "genre": {
+      "id": "KnvZfZ7vA1n",
+      "name": "Family"
+     },
+     "family": true,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7n1",
+      "name": "Miscellaneous"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7vA6I",
+      "name": "Exhibit"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vaav",
+      "name": "Other"
+     }
+    }
+   ]
+  },
+  {
+   "id": "rZ7HnEZ1AfvaZf",
+   "url": "https://www.ticketweb.com/event/mike-wheeler-blues-bandnicholas-alexander-kingston-mines-chicago-tickets/14049014",
+   "name": "Mike Wheeler Blues Band/Nicholas Alexander Blues Band",
+   "test": false,
+   "type": "event",
+   "dates": {
+    "end": {
+     "dateTime": "2026-12-27T10:00:00Z",
+     "localDate": "2026-12-27",
+     "localTime": "04:00:00",
+     "approximate": false,
+     "noSpecificTime": false
+    },
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-27T01:00:00Z",
+     "localDate": "2026-12-26",
+     "localTime": "19:00:00",
+     "noSpecificTime": false
+    },
+    "access": {
+     "endDateTime": "2026-12-27T10:00:00Z",
+     "startDateTime": "2026-12-27T01:00:00Z",
+     "endApproximate": false,
+     "startApproximate": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2026-12-27T00:30:00Z",
+     "startDateTime": "2026-01-03T15:25:00Z"
+    }
+   },
+   "units": "MILES",
+   "images": [],
+   "locale": "en-us",
+   "distance": 6.63,
+   "_embedded": {
+    "venues": [
+     {
+      "id": "rZ7HnEZa7JQ",
+      "name": "Kingston Mines - Chicago Blues Center",
+      "address": {
+       "line1": "2548 North Halsted"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "postalCode": "60614",
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "location": {
+       "latitude": "41.929086",
+       "longitude": "-87.648951"
+      },
+      "timezone": "America/Chicago",
+      "distance": 6.63,
+      "units": "MILES"
+     }
+    ],
+    "attractions": []
+   },
+   "nameOrigin": "custom",
+   "priceRanges": [
+    {
+     "max": 23,
+     "min": 23,
+     "type": "standard",
+     "currency": "USD"
+    }
+   ],
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7nI",
+      "name": "Undefined"
+     },
+     "genre": {
+      "id": "KnvZfZ7vAvd",
+      "name": "Blues"
+     },
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7nJ",
+      "name": "Music"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7v7lJ",
+      "name": "Undefined"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vAAd",
+      "name": "Blues"
+     }
+    },
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7nI",
+      "name": "Undefined"
+     },
+     "genre": {
+      "id": "KnvZfZ7vAvd",
+      "name": "Blues"
+     },
+     "family": false,
+     "primary": false,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7nJ",
+      "name": "Music"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7v7lJ",
+      "name": "Undefined"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vAAd",
+      "name": "Blues"
+     }
+    },
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7nI",
+      "name": "Undefined"
+     },
+     "genre": {
+      "id": "KnvZfZ7vAvd",
+      "name": "Blues"
+     },
+     "family": false,
+     "primary": false,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7nJ",
+      "name": "Music"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7v7lJ",
+      "name": "Undefined"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vAA7",
+      "name": "Acoustic Blues"
+     }
+    }
+   ]
+  },
+  {
+   "id": "vv178Z_8GkDIYww8",
+   "url": "https://www.ticketmaster.com/chicago-bulls-vs-detroit-pistons-chicago-illinois-12-26-2026/event/0400650EE8C32C90",
+   "name": "Chicago Bulls vs. Detroit Pistons",
+   "test": false,
+   "type": "event",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-27T01:00:00Z",
+     "localDate": "2026-12-26",
+     "localTime": "19:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2026-12-27T03:00:00Z",
+     "startDateTime": "2026-09-17T15:00:00Z"
+    },
+    "presales": [
+     {
+      "name": "STH Presale",
+      "endDateTime": "2026-09-16T02:00:00Z",
+      "startDateTime": "2026-09-15T15:00:00Z"
+     },
+     {
+      "name": "Chicago Bulls Presale",
+      "endDateTime": "2026-09-17T02:00:00Z",
+      "startDateTime": "2026-09-16T15:00:00Z"
+     },
+     {
+      "url": "https://www.americanexpress.com/en-us/benefits/entertainment/",
+      "name": "Amex Presale Tickets®",
+      "description": "Available for select events & seats for a specified period prior to general on-sale dates. Tickets must be purchased using an American Express® Card (excluding Prepaid Cards). Tickets are not sold or fulfilled by American Express and are subject to availability. Terms, prices & fees set by ticket seller. Supply may be limited; not all seats may be offered; purchase limits & blackout dates may apply. Unless specified by ticket seller, refunds/exchanges/resale may be prohibited",
+      "endDateTime": "2026-09-17T02:00:00Z",
+      "startDateTime": "2026-09-15T15:00:00Z",
+      "linkDescription": "Terms apply",
+      "shortDescription": "Available for Card Members, while supplies last. Terms apply."
+     },
+     {
+      "url": "https://www.americanexpress.com/en-us/benefits/entertainment/",
+      "name": "Amex Reserved Tickets®",
+      "description": "Available for select events & seats for a specified period. Tickets must be purchased using an American Express ® Card (excluding Prepaid Cards). Tickets are not sold or fulfilled by American Express and are subject to availability. Terms, prices & fees set by ticket seller. Supply may be limited; not all seats may be offered; purchase limits & blackout dates may apply. Unless specified by ticket seller, refunds/exchanges/resale may be prohibited.",
+      "endDateTime": "2026-12-27T03:00:00Z",
+      "startDateTime": "2026-09-17T15:00:00Z",
+      "linkDescription": "Terms Apply",
+      "shortDescription": "For American Express Cardholders"
+     }
+    ]
+   },
+   "units": "MILES",
+   "images": [],
+   "locale": "en-us",
+   "distance": 3.1,
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpa2M7e",
+      "name": "United Center",
+      "address": {
+       "line1": "1901 W Madison"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "postalCode": "60612",
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "location": {
+       "latitude": "41.88124412",
+       "longitude": "-87.67427375"
+      },
+      "timezone": "America/Chicago",
+      "distance": 3.1,
+      "units": "MILES"
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ91718X0",
+      "name": "Chicago Bulls",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7l1",
+         "name": "Group"
+        },
+        "genre": {
+         "id": "KnvZfZ7vAde",
+         "name": "Basketball"
+        },
+        "family": false,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7nE",
+         "name": "Sports"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7vA7d",
+         "name": "Team"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7vFJA",
+         "name": "NBA"
+        }
+       }
+      ]
+     },
+     {
+      "id": "K8vZ91718T7",
+      "name": "Detroit Pistons",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7l1",
+         "name": "Group"
+        },
+        "genre": {
+         "id": "KnvZfZ7vAde",
+         "name": "Basketball"
+        },
+        "family": false,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7nE",
+         "name": "Sports"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7vA7d",
+         "name": "Team"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7vFJA",
+         "name": "NBA"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "nameOrigin": "custom",
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7l1",
+      "name": "Group"
+     },
+     "genre": {
+      "id": "KnvZfZ7vAde",
+      "name": "Basketball"
+     },
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7nE",
+      "name": "Sports"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7vA7d",
+      "name": "Team"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vFJA",
+      "name": "NBA"
+     }
+    }
+   ],
+   "ticketTextLines": {
+    "en-us": {
+     "line1": "         GAME #16         ",
+     "line2": "     CHICAGO BULLS VS     ",
+     "line3": "     Detroit Pistons      ",
+     "line4": "      UNITED CENTER       ",
+     "line5": "                          ",
+     "line6": " SAT DEC 26 2026 7:00 PM  "
+    }
+   },
+   "upsellLandingPageUrl": "https://www.ticketmaster.com/extras/chicago-bulls-vs-detroit-pistons-chicago-illinois-12-26-2026/0400650EE8C32C90"
+  },
+  {
+   "id": "16tZk447kZACv2e1",
+   "url": "https://www.ticketweb.com/event/holiday-of-horror-2026-edition-reggies-rock-club-tickets/14993403?REFERRAL_ID=tmfeed",
+   "name": "Holiday of Horror 2026 Edition",
+   "test": false,
+   "type": "event",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-27T01:00:00Z",
+     "localDate": "2026-12-26",
+     "localTime": "19:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2026-12-27T01:00:00Z",
+     "startDateTime": "2026-10-23T21:00:00Z"
+    }
+   },
+   "units": "MILES",
+   "images": [],
+   "locale": "en-us",
+   "distance": 3.25,
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpZAdEl6A",
+      "name": "Reggies Rock Club",
+      "address": {
+       "line1": "2109 South State Street"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "postalCode": "60616",
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "location": {
+       "latitude": "41.85398800",
+       "longitude": "-87.62706000"
+      },
+      "timezone": "America/Chicago",
+      "distance": 3.25,
+      "units": "MILES"
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917Cb17",
+      "name": "Armored Assault",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7nI",
+         "name": "Undefined"
+        },
+        "genre": {
+         "id": "KnvZfZ7vAvt",
+         "name": "Metal"
+        },
+        "family": false,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7nJ",
+         "name": "Music"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7v7lJ",
+         "name": "Undefined"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7vkFd",
+         "name": "Heavy Metal"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "nameOrigin": "custom",
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7nI",
+      "name": "Undefined"
+     },
+     "genre": {
+      "id": "KnvZfZ7vAvt",
+      "name": "Metal"
+     },
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7nJ",
+      "name": "Music"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7v7lJ",
+      "name": "Undefined"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vaJ6",
+      "name": "Nu-Metal"
+     }
+    }
+   ],
+   "ticketTextLines": {
+    "en-us": {
+     "line1": "          * * *           ",
+     "line2": "    RESERVED GA CHART     ",
+     "line3": "                          ",
+     "line4": "       500 CAPACITY       ",
+     "line5": "         250 OPEN         ",
+     "line6": "        1 XNUMBER         "
+    }
+   }
+  },
+  {
+   "id": "LvZ18Qt6lwc1_wiFwfSr-",
+   "url": "https://www.universe.com/events/balloon-museum-emotionair-art-you-can-feel-chicago-tickets-XZFMJ7?ref=ticketmaster",
+   "name": "Balloon Museum | EmotionAir - Art You Can Feel - Chicago",
+   "test": false,
+   "type": "event",
+   "dates": {
+    "end": {
+     "dateTime": "2026-12-27T01:30:00Z",
+     "localTime": "19:15:00",
+     "approximate": false,
+     "noSpecificTime": false
+    },
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-27T01:15:00Z",
+     "localDate": "2026-12-26",
+     "localTime": "19:15:00",
+     "noSpecificTime": false
+    },
+    "access": {
+     "endDateTime": "2026-12-27T01:30:00Z",
+     "startDateTime": "2026-04-07T18:22:19Z",
+     "endApproximate": false,
+     "startApproximate": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2026-12-27T01:30:00Z",
+     "startDateTime": "2026-03-24T21:04:47Z"
+    }
+   },
+   "units": "MILES",
+   "images": [],
+   "locale": "en-us",
+   "distance": 7.02,
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ917AV_N",
+      "name": "The Fields Studios",
+      "address": {
+       "line1": "4120 W Diversey Ave"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "postalCode": "60639",
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "location": {
+       "latitude": "41.93307591",
+       "longitude": "-87.73113280"
+      },
+      "timezone": "America/Chicago",
+      "distance": 7.02,
+      "units": "MILES"
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917hYyf",
+      "name": "Balloon Museum",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7lt",
+         "name": "Event Style"
+        },
+        "genre": {
+         "id": "KnvZfZ7vA1n",
+         "name": "Family"
+        },
+        "family": true,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7n1",
+         "name": "Miscellaneous"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7vA6I",
+         "name": "Exhibit"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7vaav",
+         "name": "Other"
+        }
+       }
+      ]
+     },
+     {
+      "id": "K8vZ917qyR0",
+      "name": "EmotionAir",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7lt",
+         "name": "Event Style"
+        },
+        "genre": {
+         "id": "KnvZfZ7v7nl",
+         "name": "Fine Art"
+        },
+        "family": false,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7na",
+         "name": "Arts & Theatre"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7vAAt",
+         "name": "Touring Show/Production"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7v7ld",
+         "name": "Fine Art"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "nameOrigin": "custom",
+   "description": "Balloon Museum brings EmotionAir to Chicago for the very first time, transforming The Fields Studios into a space where art, inflatables, and emotions collide. This interactive exhibition invites all ages to explore air as both a physical and symbolic medium, featuring large-scale installations, light displays, and hands-on artworks for an unforgettable experience.\n\nFor more information, please see our FAQ.",
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7lt",
+      "name": "Event Style"
+     },
+     "genre": {
+      "id": "KnvZfZ7vA1n",
+      "name": "Family"
+     },
+     "family": true,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7n1",
+      "name": "Miscellaneous"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7vA6I",
+      "name": "Exhibit"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vaav",
+      "name": "Other"
+     }
+    }
+   ]
+  },
+  {
+   "id": "LvZ18Qt6lwc1_wiFwfSrx",
+   "url": "https://www.universe.com/events/balloon-museum-emotionair-art-you-can-feel-chicago-tickets-XZFMJ7?ref=ticketmaster",
+   "name": "Balloon Museum | EmotionAir - Art You Can Feel - Chicago",
+   "test": false,
+   "type": "event",
+   "dates": {
+    "end": {
+     "dateTime": "2026-12-27T01:45:00Z",
+     "localTime": "19:30:00",
+     "approximate": false,
+     "noSpecificTime": false
+    },
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-27T01:30:00Z",
+     "localDate": "2026-12-26",
+     "localTime": "19:30:00",
+     "noSpecificTime": false
+    },
+    "access": {
+     "endDateTime": "2026-12-27T01:45:00Z",
+     "startDateTime": "2026-04-07T18:22:19Z",
+     "endApproximate": false,
+     "startApproximate": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2026-12-27T01:45:00Z",
+     "startDateTime": "2026-03-24T21:04:47Z"
+    }
+   },
+   "units": "MILES",
+   "images": [],
+   "locale": "en-us",
+   "distance": 7.02,
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ917AV_N",
+      "name": "The Fields Studios",
+      "address": {
+       "line1": "4120 W Diversey Ave"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "postalCode": "60639",
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "location": {
+       "latitude": "41.93307591",
+       "longitude": "-87.73113280"
+      },
+      "timezone": "America/Chicago",
+      "distance": 7.02,
+      "units": "MILES"
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917hYyf",
+      "name": "Balloon Museum",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7lt",
+         "name": "Event Style"
+        },
+        "genre": {
+         "id": "KnvZfZ7vA1n",
+         "name": "Family"
+        },
+        "family": true,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7n1",
+         "name": "Miscellaneous"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7vA6I",
+         "name": "Exhibit"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7vaav",
+         "name": "Other"
+        }
+       }
+      ]
+     },
+     {
+      "id": "K8vZ917qyR0",
+      "name": "EmotionAir",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7lt",
+         "name": "Event Style"
+        },
+        "genre": {
+         "id": "KnvZfZ7v7nl",
+         "name": "Fine Art"
+        },
+        "family": false,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7na",
+         "name": "Arts & Theatre"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7vAAt",
+         "name": "Touring Show/Production"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7v7ld",
+         "name": "Fine Art"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "nameOrigin": "custom",
+   "description": "Balloon Museum brings EmotionAir to Chicago for the very first time, transforming The Fields Studios into a space where art, inflatables, and emotions collide. This interactive exhibition invites all ages to explore air as both a physical and symbolic medium, featuring large-scale installations, light displays, and hands-on artworks for an unforgettable experience.\n\nFor more information, please see our FAQ.",
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7lt",
+      "name": "Event Style"
+     },
+     "genre": {
+      "id": "KnvZfZ7vA1n",
+      "name": "Family"
+     },
+     "family": true,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7n1",
+      "name": "Miscellaneous"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7vA6I",
+      "name": "Exhibit"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vaav",
+      "name": "Other"
+     }
+    }
+   ]
+  },
+  {
+   "id": "LvZ18Qt6lwc1_wiFwfSrN",
+   "url": "https://www.universe.com/events/balloon-museum-emotionair-art-you-can-feel-chicago-tickets-XZFMJ7?ref=ticketmaster",
+   "name": "Balloon Museum | EmotionAir - Art You Can Feel - Chicago",
+   "test": false,
+   "type": "event",
+   "dates": {
+    "end": {
+     "dateTime": "2026-12-27T02:00:00Z",
+     "localTime": "19:45:00",
+     "approximate": false,
+     "noSpecificTime": false
+    },
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-27T01:45:00Z",
+     "localDate": "2026-12-26",
+     "localTime": "19:45:00",
+     "noSpecificTime": false
+    },
+    "access": {
+     "endDateTime": "2026-12-27T02:00:00Z",
+     "startDateTime": "2026-04-07T18:22:19Z",
+     "endApproximate": false,
+     "startApproximate": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2026-12-27T02:00:00Z",
+     "startDateTime": "2026-03-24T21:04:47Z"
+    }
+   },
+   "units": "MILES",
+   "images": [],
+   "locale": "en-us",
+   "distance": 7.02,
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ917AV_N",
+      "name": "The Fields Studios",
+      "address": {
+       "line1": "4120 W Diversey Ave"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "postalCode": "60639",
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "location": {
+       "latitude": "41.93307591",
+       "longitude": "-87.73113280"
+      },
+      "timezone": "America/Chicago",
+      "distance": 7.02,
+      "units": "MILES"
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917hYyf",
+      "name": "Balloon Museum",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7lt",
+         "name": "Event Style"
+        },
+        "genre": {
+         "id": "KnvZfZ7vA1n",
+         "name": "Family"
+        },
+        "family": true,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7n1",
+         "name": "Miscellaneous"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7vA6I",
+         "name": "Exhibit"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7vaav",
+         "name": "Other"
+        }
+       }
+      ]
+     },
+     {
+      "id": "K8vZ917qyR0",
+      "name": "EmotionAir",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7lt",
+         "name": "Event Style"
+        },
+        "genre": {
+         "id": "KnvZfZ7v7nl",
+         "name": "Fine Art"
+        },
+        "family": false,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7na",
+         "name": "Arts & Theatre"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7vAAt",
+         "name": "Touring Show/Production"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7v7ld",
+         "name": "Fine Art"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "nameOrigin": "custom",
+   "description": "Balloon Museum brings EmotionAir to Chicago for the very first time, transforming The Fields Studios into a space where art, inflatables, and emotions collide. This interactive exhibition invites all ages to explore air as both a physical and symbolic medium, featuring large-scale installations, light displays, and hands-on artworks for an unforgettable experience.\n\nFor more information, please see our FAQ.",
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7lt",
+      "name": "Event Style"
+     },
+     "genre": {
+      "id": "KnvZfZ7vA1n",
+      "name": "Family"
+     },
+     "family": true,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7n1",
+      "name": "Miscellaneous"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7vA6I",
+      "name": "Exhibit"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vaav",
+      "name": "Other"
+     }
+    }
+   ]
+  },
+  {
+   "id": "LvZ18Qt6lwc1_wiFwfSr0",
+   "url": "https://www.universe.com/events/balloon-museum-emotionair-art-you-can-feel-chicago-tickets-XZFMJ7?ref=ticketmaster",
+   "name": "Balloon Museum | EmotionAir - Art You Can Feel - Chicago",
+   "test": false,
+   "type": "event",
+   "dates": {
+    "end": {
+     "dateTime": "2026-12-27T02:15:00Z",
+     "localTime": "20:00:00",
+     "approximate": false,
+     "noSpecificTime": false
+    },
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-27T02:00:00Z",
+     "localDate": "2026-12-26",
+     "localTime": "20:00:00",
+     "noSpecificTime": false
+    },
+    "access": {
+     "endDateTime": "2026-12-27T02:15:00Z",
+     "startDateTime": "2026-04-07T18:22:19Z",
+     "endApproximate": false,
+     "startApproximate": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2026-12-27T02:15:00Z",
+     "startDateTime": "2026-03-24T21:04:47Z"
+    }
+   },
+   "units": "MILES",
+   "images": [],
+   "locale": "en-us",
+   "distance": 7.02,
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ917AV_N",
+      "name": "The Fields Studios",
+      "address": {
+       "line1": "4120 W Diversey Ave"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "postalCode": "60639",
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "location": {
+       "latitude": "41.93307591",
+       "longitude": "-87.73113280"
+      },
+      "timezone": "America/Chicago",
+      "distance": 7.02,
+      "units": "MILES"
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917hYyf",
+      "name": "Balloon Museum",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7lt",
+         "name": "Event Style"
+        },
+        "genre": {
+         "id": "KnvZfZ7vA1n",
+         "name": "Family"
+        },
+        "family": true,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7n1",
+         "name": "Miscellaneous"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7vA6I",
+         "name": "Exhibit"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7vaav",
+         "name": "Other"
+        }
+       }
+      ]
+     },
+     {
+      "id": "K8vZ917qyR0",
+      "name": "EmotionAir",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7lt",
+         "name": "Event Style"
+        },
+        "genre": {
+         "id": "KnvZfZ7v7nl",
+         "name": "Fine Art"
+        },
+        "family": false,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7na",
+         "name": "Arts & Theatre"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7vAAt",
+         "name": "Touring Show/Production"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7v7ld",
+         "name": "Fine Art"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "nameOrigin": "custom",
+   "description": "Balloon Museum brings EmotionAir to Chicago for the very first time, transforming The Fields Studios into a space where art, inflatables, and emotions collide. This interactive exhibition invites all ages to explore air as both a physical and symbolic medium, featuring large-scale installations, light displays, and hands-on artworks for an unforgettable experience.\n\nFor more information, please see our FAQ.",
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7lt",
+      "name": "Event Style"
+     },
+     "genre": {
+      "id": "KnvZfZ7vA1n",
+      "name": "Family"
+     },
+     "family": true,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7n1",
+      "name": "Miscellaneous"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7vA6I",
+      "name": "Exhibit"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vaav",
+      "name": "Other"
+     }
+    }
+   ]
+  },
+  {
+   "id": "rZ7HnEZ1A4vK4S",
+   "url": "https://www.ticketweb.com/event/android-paranoid-tribute-to-radiohead-space-tickets/15053573",
+   "name": "Android Paranoid: Tribute to Radiohead",
+   "test": false,
+   "type": "event",
+   "dates": {
+    "end": {
+     "approximate": false,
+     "noSpecificTime": false
+    },
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-27T02:00:00Z",
+     "localDate": "2026-12-26",
+     "localTime": "20:00:00",
+     "noSpecificTime": false
+    },
+    "access": {
+     "startDateTime": "2026-12-27T01:00:00Z",
+     "endApproximate": false,
+     "startApproximate": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2026-12-27T02:00:00Z",
+     "startDateTime": "2026-10-28T15:00:00Z"
+    }
+   },
+   "units": "MILES",
+   "images": [],
+   "locale": "en-us",
+   "distance": 14.08,
+   "_embedded": {
+    "venues": [
+     {
+      "id": "rZ7HnEZa5n1",
+      "name": "SPACE",
+      "address": {
+       "line1": "1245 Chicago Avenue"
+      },
+      "city": {
+       "name": "Evanston"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "postalCode": "60202",
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "location": {
+       "latitude": "42.040884",
+       "longitude": "-87.680254"
+      },
+      "timezone": "America/Chicago",
+      "distance": 14.08,
+      "units": "MILES"
+     }
+    ],
+    "attractions": []
+   },
+   "nameOrigin": "custom",
+   "priceRanges": [
+    {
+     "max": 0,
+     "min": 0,
+     "type": "standard",
+     "currency": "USD"
+    }
+   ],
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7nI",
+      "name": "Undefined"
+     },
+     "genre": {
+      "id": "KnvZfZ7vAeA",
+      "name": "Rock"
+     },
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7nJ",
+      "name": "Music"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7v7lJ",
+      "name": "Undefined"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7v6da",
+      "name": "Rock"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Z7r9jZ1A7rep8",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1A7rep8",
+   "name": "The Second City's: Pandemonium, Please Hold",
+   "test": false,
+   "type": "event",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-27T03:30:00Z",
+     "localDate": "2026-12-26",
+     "localTime": "21:30:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "spanMultipleDays": false
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2026-12-27T03:30:00Z",
+     "startDateTime": "1900-01-01T06:00:00Z"
+    }
+   },
+   "units": "MILES",
+   "images": [],
+   "locale": "en-us",
+   "distance": 6.16,
+   "_embedded": {
+    "venues": [
+     {
+      "id": "ZFr9jZFkdd",
+      "name": "Second City-Chicago: Mainstage",
+      "address": {
+       "line1": "1616 N. Wells St."
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "postalCode": "60614",
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "location": {
+       "latitude": "41.922501000",
+       "longitude": "-87.651001000"
+      },
+      "timezone": "America/Chicago",
+      "distance": 6.16,
+      "units": "MILES"
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9171KK7",
+      "name": "Second City",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7nI",
+         "name": "Undefined"
+        },
+        "genre": {
+         "id": "KnvZfZ7vAe1",
+         "name": "Comedy"
+        },
+        "family": false,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7na",
+         "name": "Arts & Theatre"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7v7lJ",
+         "name": "Undefined"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7vF17",
+         "name": "Comedy"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "nameOrigin": "custom",
+   "classifications": [
+    {
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7na",
+      "name": "Arts & Theatre"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Z7r9jZ1AA7SaK",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AA7SaK",
+   "name": "Chicago Dogs vs. Gary Southshore Railcats",
+   "test": false,
+   "type": "event",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": true,
+     "localDate": "2027-05-07",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "offsale"
+    },
+    "spanMultipleDays": false
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2027-05-08T04:59:20Z",
+     "startDateTime": "9999-12-31T06:00:00Z"
+    }
+   },
+   "units": "MILES",
+   "images": [],
+   "locale": "en-us",
+   "distance": 15.77,
+   "_embedded": {
+    "venues": [
+     {
+      "id": "Z7r9jZadLS",
+      "name": "Impact Field",
+      "address": {
+       "line1": "9850 Balmoral Ave"
+      },
+      "city": {
+       "name": "Rosemont"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "postalCode": "60018",
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "location": {
+       "latitude": "42.004002000",
+       "longitude": "-87.895401000"
+      },
+      "timezone": "America/Chicago",
+      "distance": 15.77,
+      "units": "MILES"
+     }
+    ],
+    "attractions": [
+     {
+      "id": "Z7r9jZa56N",
+      "name": "Chicago Dogs",
+      "classifications": [
+       {
+        "genre": {
+         "id": "KnvZfZ7vA7A",
+         "name": "Miscellaneous"
+        },
+        "family": false,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7nE",
+         "name": "Sports"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7vFIt",
+         "name": "Miscellaneous"
+        }
+       }
+      ]
+     },
+     {
+      "id": "K8vZ91753_0",
+      "name": "Gary SouthShore RailCats",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7l1",
+         "name": "Group"
+        },
+        "genre": {
+         "id": "KnvZfZ7vAdv",
+         "name": "Baseball"
+        },
+        "family": false,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7nE",
+         "name": "Sports"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7vA7d",
+         "name": "Team"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7vF1t",
+         "name": "Minor League"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "nameOrigin": "custom",
+   "classifications": [
+    {
+     "genre": {
+      "id": "KnvZfZ7vA7A",
+      "name": "Miscellaneous"
+     },
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7nE",
+      "name": "Sports"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vFIt",
+      "name": "Miscellaneous"
+     }
+    }
+   ]
+  },
+  {
+   "id": "LvZ18QwJCuRZCIg1yBqRN",
+   "url": "https://www.universe.com/events/chitown-drive-in-presents-the-odyssey-tickets-H081CT?ref=ticketmaster",
+   "name": "ChiTown Drive-In Presents - The Odyssey",
+   "test": false,
+   "type": "event",
+   "dates": {
+    "end": {
+     "dateTime": "2027-01-03T04:45:00Z",
+     "localTime": "19:45:00",
+     "approximate": false,
+     "noSpecificTime": false
+    },
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-03T01:45:00Z",
+     "localDate": "2027-01-02",
+     "localTime": "19:45:00",
+     "noSpecificTime": false
+    },
+    "access": {
+     "endDateTime": "2027-01-03T04:45:00Z",
+     "startDateTime": "2026-12-21T20:39:01Z",
+     "endApproximate": false,
+     "startApproximate": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2027-01-03T04:45:00Z",
+     "startDateTime": "2026-12-21T20:38:15Z"
+    }
+   },
+   "units": "MILES",
+   "images": [],
+   "locale": "en-us",
+   "distance": 1.67,
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ917A0Dr",
+      "name": "ChiTown Movies",
+      "address": {
+       "line1": "2343 S Throop St"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "postalCode": "60608",
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "location": {
+       "latitude": "41.84951100",
+       "longitude": "-87.65806600"
+      },
+      "timezone": "America/Chicago",
+      "distance": 1.67,
+      "units": "MILES"
+     }
+    ],
+    "attractions": []
+   },
+   "nameOrigin": "custom",
+   "description": "One ticket per vehicle for up to 6 adults.\n\nAll spaces have excellent views of our large screen. You may face forward or back your car into your space. Spots are first come first served. Our staff will guide trucks and large SUV's to the second section. \n\nChiTown Grille delivers right to your vehicle and features great tacos, wings, burgers, kids meals, movie-theater popcorn, drinks, and more! Check out chitownmovies.com. Outside food or beverage is not allowed.\n\nThe movie starts at 7:45pm. Gates open at pm. 7:25pm\n\nWorry free purchases! Tickets are fully transferable! While our tickets are non-refundable, if weather or other obligations make it difficult to attend your movie, you may use your vehicle ticket for another movie anytime within 12 months of the date of your original movie.  Just bring your unscanned ticket to another movie and we will honor it at the gate.",
+   "classifications": [
+    {
+     "family": false,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7nl",
+      "name": "Undefined"
+     }
+    }
+   ]
+  },
+  {
+   "id": "Z7r9jZ1AAeZ8s",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAeZ8s",
+   "name": "3BallMTY (18+ Event)",
+   "test": false,
+   "type": "event",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-03T01:00:00Z",
+     "localDate": "2027-01-02",
+     "localTime": "19:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "spanMultipleDays": false
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2027-01-03T01:00:00Z",
+     "startDateTime": "2026-09-24T15:00:00Z"
+    }
+   },
+   "units": "MILES",
+   "images": [],
+   "locale": "en-us",
+   "distance": 5.27,
+   "_embedded": {
+    "venues": [
+     {
+      "id": "ZFr9jZeeFF",
+      "name": "Navy Pier",
+      "address": {
+       "line1": "600 E. Grand Ave."
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "postalCode": "60611",
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "location": {
+       "latitude": "41.894600000",
+       "longitude": "-87.618698000"
+      },
+      "timezone": "America/Chicago",
+      "distance": 5.27,
+      "units": "MILES"
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9172MY7",
+      "name": "3BallMTY",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7nI",
+         "name": "Undefined"
+        },
+        "genre": {
+         "id": "KnvZfZ7vAeF",
+         "name": "World"
+        },
+        "family": false,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7nJ",
+         "name": "Music"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7v7lJ",
+         "name": "Undefined"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7vFdJ",
+         "name": "Latin"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "nameOrigin": "custom",
+   "classifications": [
+    {
+     "genre": {
+      "id": "KnvZfZ7vAeF",
+      "name": "World"
+     },
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7nJ",
+      "name": "Music"
+     }
+    }
+   ]
+  },
+  {
+   "id": "vv1A6ZkfgGkdPpUKy",
+   "url": "https://www.tixr.com/groups/navypiereventcenter/events/3ballmty-207827",
+   "name": "3BallMTY",
+   "test": false,
+   "type": "event",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-03T01:00:00Z",
+     "localDate": "2027-01-02",
+     "localTime": "19:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2027-01-03T01:00:00Z",
+     "startDateTime": "2026-09-24T15:00:00Z"
+    },
+    "presales": [
+     {
+      "name": "Artist Presale",
+      "endDateTime": "2026-09-24T03:00:00Z",
+      "startDateTime": "2026-09-23T15:00:00Z"
+     }
+    ]
+   },
+   "units": "MILES",
+   "images": [],
+   "locale": "en-us",
+   "distance": 5.47,
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpabk8e",
+      "name": "Navy Pier",
+      "address": {
+       "line1": "600 E Grand Ave"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "postalCode": "60611",
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "location": {
+       "latitude": "41.89154900",
+       "longitude": "-87.60882590"
+      },
+      "timezone": "America/Chicago",
+      "distance": 5.47,
+      "units": "MILES"
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9172MY7",
+      "name": "3BallMTY",
+      "classifications": [
+       {
+        "type": {
+         "id": "KZAyXgnZfZ7v7nI",
+         "name": "Undefined"
+        },
+        "genre": {
+         "id": "KnvZfZ7vAeF",
+         "name": "World"
+        },
+        "family": false,
+        "primary": true,
+        "segment": {
+         "id": "KZFzniwnSyZfZ7v7nJ",
+         "name": "Music"
+        },
+        "subType": {
+         "id": "KZFzBErXgnZfZ7v7lJ",
+         "name": "Undefined"
+        },
+        "subGenre": {
+         "id": "KZazBEonSMnZfZ7vFdJ",
+         "name": "Latin"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "nameOrigin": "primaryAttraction",
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7nI",
+      "name": "Undefined"
+     },
+     "genre": {
+      "id": "KnvZfZ7vAJ6",
+      "name": "Latin"
+     },
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7nJ",
+      "name": "Music"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7v7lJ",
+      "name": "Undefined"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7va1a",
+      "name": "Latin"
+     }
+    }
+   ],
+   "ticketTextLines": {
+    "en-us": {
+     "line1": "                          ",
+     "line2": "                          ",
+     "line3": "       TM1 CREATED        ",
+     "line4": "     REDIRECT LISTING     ",
+     "line5": "                          ",
+     "line6": "      DO NOT DELETE       "
+    }
+   }
+  }
+ ]
+}

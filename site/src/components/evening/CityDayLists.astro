@@ -1,0 +1,50 @@
+---
+/** One evening or day of a big city's /tonight/ and /this-weekend/ (lib/city-days.ts): the shows as the shared day block (digest, featured
+ *  card, rows, Nearby last), then the libraries' and parks' own programs as a second, shorter list with each row's credit. */
+import EventDays from '../events/EventDays.astro';
+import EventRow from '../ui/EventRow.astro';
+import type { CityDay } from '../../lib/city-days';
+
+interface Props {
+  id: string; heading: string; dateLabel: string; day: CityDay; tz: string; hidden?: boolean;
+  /** The page's own data attributes (the browser script finds the section through them). */
+  attrs?: Record<string, string | number | undefined>;
+}
+const { id, heading, dateLabel, day, tz, hidden = false, attrs = {} } = Astro.props;
+/** Rows open before "N more": the shows are the page, the programs are the second list. */
+const SHOWS_OPEN = 11;
+const PROGRAMS_OPEN = 5;
+const open = day.programs.slice(0, PROGRAMS_OPEN);
+const more = day.programs.slice(PROGRAMS_OPEN);
+const rowAttrs = (r: (typeof day.programs)[number]) => ({ 'data-pop-row': '', 'data-start': r.start ?? undefined, 'data-end': r.end ?? undefined, 'data-tz': tz, 'data-day-key': day.iso });
+---
+{day.shows.length + day.nearby.length + day.programs.length > 0 && (
+  <section class="cd" aria-labelledby={`${id}-h`} hidden={hidden || undefined} {...attrs}>
+    <h2 id={`${id}-h`}><span data-evening-heading>{heading}</span> <span class="cd__date">{dateLabel}</span></h2>
+    {day.shows.length + day.nearby.length > 0 && (
+      <EventDays groups={[{ key: day.iso, label: 'Shows and games', rows: day.shows, nearby: day.nearby }]} tz={tz} idPrefix={id} level={3} showCategory
+        compact={SHOWS_OPEN} moreLabel="more" moreNearbyHref="/whats-on/" />
+    )}
+    {day.programs.length > 0 && (
+      <div class="cd__programs" data-pop-group>
+        <h3>At libraries and parks</h3>
+        <ul class="cd__rows">{open.map((r) => <li {...rowAttrs(r)}><EventRow row={r} level={4} /></li>)}</ul>
+        {more.length > 0 && (
+          <details class="cd__more">
+            <summary>{more.length} more at libraries and parks</summary>
+            <ul class="cd__rows">{more.map((r) => <li {...rowAttrs(r)}><EventRow row={r} level={4} /></li>)}</ul>
+          </details>
+        )}
+      </div>
+    )}
+  </section>
+)}
+<style>
+  .cd { margin: 0 0 2.5rem; }
+  .cd h2 { margin: 0 0 0.5rem; }
+  .cd__date { font-size: 0.9rem; font-weight: 400; color: var(--ink-soft); }
+  .cd__programs { margin-top: 1.5rem; }
+  .cd__programs h3 { margin: 0 0 0.5rem; font-size: 1.125rem; }
+  .cd__rows { list-style: none; margin: 0; padding: 0; }
+  .cd__more summary { cursor: pointer; padding: var(--ui-2) 0; font-family: var(--font-ui); font-size: var(--ui-meta); font-weight: 600; color: var(--navy); min-height: 44px; display: flex; align-items: center; }
+</style>

@@ -1,0 +1,12 @@
+---
+/** /this-weekend/: the evening layer's page (components/town-evening/TownWeekend.astro, siteConfig.eveningLayer), or a big city's own page built from the
+ *  /events/ pipeline (components/evening/CityWeekend.astro, siteConfig.cityEvenings: Chicago, owner 23 Dec 2026). Neither: a redirect home. */
+import TownWeekend from '../components/town-evening/TownWeekend.astro';
+import CityWeekend from '../components/evening/CityWeekend.astro';
+import { siteConfig } from '../lib/site-config';
+
+if (!siteConfig.eveningLayer && !siteConfig.cityEvenings) {
+  return Astro.redirect('/', 302);
+}
+---
+{siteConfig.cityEvenings ? <CityWeekend /> : <TownWeekend />}

@@ -125,7 +125,7 @@ describe('page sources: the moved text is in the about slot', () => {
     expect(c).not.toContain('<details');
   });
   it('no page type outside the home/section heroes still imports SectionHero (owner 2026-11-11: only the compact /today, /tonight, /this-weekend heroes stay)', () => {
-    const keep = new Set(['pages/today.astro', 'pages/tonight.astro', 'pages/this-weekend.astro']);
+    const keep = new Set(['pages/today.astro', 'components/town-evening/TownTonight.astro', 'components/town-evening/TownWeekend.astro']);
     const pages = ['city-hall.astro', 'closures.astro', 'farm-report.astro', 'game-day.astro', 'jackrabbits.astro', 'sports.astro', 'university.astro', '[traffic].astro', 'workplace-watch/index.astro', 'city-hall/projects/[slug].astro'];
     for (const p of pages) expect(src(`pages/${p}`), p).not.toContain('<SectionHero');
     for (const p of keep) expect(src(p), p).toContain('<SectionHero');

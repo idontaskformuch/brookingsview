@@ -383,7 +383,7 @@ const TOWN_GATED_PAGES = [
   // venue-curation follow-up (Moreno Valley/Broomfield needed their own
   // venue curation before enabling -- see site-config.ts's own ticketmaster
   // comments for each). There are no detail pages (SPEC Fas 13a).
-  { path: '/whats-on/', activeFor: ['brookings_sd', 'moreno_valley_ca', 'broomfield_co', 'glasgow'] },
+  { path: '/whats-on/', activeFor: ['brookings_sd', 'moreno_valley_ca', 'broomfield_co', 'glasgow', 'chicago_il'] },
 ];
 
 /**

@@ -1,0 +1,71 @@
+---
+/** /this-weekend/ in a big city (siteConfig.cityEvenings; lib/city-days.ts): Friday from 5 PM, Saturday and Sunday all day. No generated text
+ *  and no Event JSON-LD. Indexing: the same verdict as /tonight/. */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../Breadcrumbs.astro';
+import ShareButton from '../ShareButton.astro';
+import EveningAbout from './EveningAbout.astro';
+import CityDayLists from './CityDayLists.astro';
+import { getWeather, getActiveAlerts } from '../../lib/db';
+import { siteConfig } from '../../lib/site-config';
+import { cityDay, cityThresholdItems, isoOfDay, loadCityDays, repeatingSeries } from '../../lib/city-days';
+import { cityIndexing } from '../../lib/city-evening-index';
+import { EVENING_NIGHTS } from '../../lib/evening-threshold';
+import { localDayNumber, TONIGHT_FROM_HOUR } from '../../lib/local-day';
+import { weekendFriday, weekendDayHidden } from '../../lib/evening-weekend';
+import { weekendTitle, cityWeekendDescription } from '../../lib/evening-meta';
+import { newYearDateLabel } from '../../lib/new-year-events';
+import { weekendForecastLine } from '../../lib/weather-format';
+import { resolvePageMeta } from '../../lib/page-meta';
+import { buildBreadcrumbJsonLd, type BreadcrumbEntry } from '../../lib/article-jsonld';
+
+const data = await loadCityDays();
+const { now, tz } = data;
+const [periods, alerts] = await Promise.all([getWeather(), getActiveAlerts()]);
+const friday = weekendFriday(now, tz);
+const repeating = repeatingSeries(data.ticketmaster);
+const HEADINGS = ['Friday night', 'Saturday', 'Sunday'];
+const days = [0, 1, 2].map((i) => ({ day: friday + i, heading: HEADINGS[i], ...cityDay(isoOfDay(friday + i), i === 0 ? TONIGHT_FROM_HOUR : 0, data, repeating) }));
+const indexable = await cityIndexing(cityThresholdItems(data, localDayNumber(now, tz), EVENING_NIGHTS + 1), now);
+
+const forecast = weekendForecastLine(periods, tz, now, days.map((d) => d.day));
+const pageMeta = resolvePageMeta('this-weekend', siteConfig);
+const canonicalUrl = new URL('/this-weekend/', Astro.site ?? siteConfig.siteUrl).href;
+const trail: BreadcrumbEntry[] = [{ label: 'Home', href: '/' }, { label: 'This weekend', href: canonicalUrl }];
+const updated = new Intl.DateTimeFormat('en-US', { timeZone: tz, month: 'long', day: 'numeric', year: 'numeric' }).format(now);
+console.log(`[this-weekend] ${siteConfig.townId}: ${days.map((e) => `${e.iso} shows ${e.shows.length}, nearby ${e.nearby.length}, programs ${e.programs.length}`).join('; ')}`);
+---
+<BaseLayout title={weekendTitle(siteConfig.cityName, friday, 'us', siteConfig.siteName)} canonicalUrl={canonicalUrl} noindex={!indexable}
+  description={cityWeekendDescription(siteConfig.cityName, friday, cityThresholdItems(data, friday, 3))}>
+  <Breadcrumbs trail={trail} />
+  <header class="ev-head"><h1>{pageMeta.h1}</h1><ShareButton title={pageMeta.title} /></header>
+  <p class="ev-updated">Updated {updated} · <a href="#about-this-page">How we gather this</a></p>
+  {(forecast || alerts.length > 0) && (
+    <p class="ev-weather">{forecast && <span>{forecast} </span>}{alerts.length > 0
+      ? <a href="/weather/">{alerts.length} active weather {alerts.length === 1 ? 'alert' : 'alerts'}: check before you head out</a>
+      : <a href="/weather/">Full forecast</a>}</p>
+  )}
+  {days.map((e) => (
+    <CityDayLists id={`wk-${e.iso}`} heading={e.heading} dateLabel={newYearDateLabel(e.iso, 'en-US', false)} day={e} tz={tz}
+      hidden={weekendDayHidden(e.day, now, tz)} attrs={{ 'data-weekend-day': e.day, 'data-tz': tz }} />
+  ))}
+  <p class="ev-more-links">Just tonight? See <a href="/tonight/">what is on tonight</a> · <a href="/whats-on/">concerts and shows</a> · the <a href="/events/">full events list</a>.</p>
+  <EveningAbout>
+    <Fragment slot="sources">Shows and games: Ticketmaster. Library and park programs: the City of Chicago Data Portal, credited on each row. <a href="/how-we-gather-this/">How we gather this</a>.</Fragment>
+    <p class="ev-note">"In {siteConfig.cityName}" means inside the city limits. Shows in other towns are under Nearby, with straight-line miles from the center of the city.</p>
+  </EveningAbout>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(buildBreadcrumbJsonLd(trail, canonicalUrl))} />
+</BaseLayout>
+<script>
+  import { weekendDayHidden } from '../../lib/evening-weekend';
+  document.querySelectorAll<HTMLElement>('.cd[data-weekend-day]').forEach((sec) => {
+    if (weekendDayHidden(Number(sec.dataset.weekendDay), new Date(), sec.dataset.tz || 'UTC')) sec.hidden = true;
+  });
+</script>
+<style>
+  .ev-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.25rem; }
+  .ev-updated { margin: 0 0 1rem; color: var(--ink-soft); font-size: 0.9375rem; }
+  .ev-weather { margin: 0 0 1.25rem; color: var(--ink-soft); }
+  .ev-note { color: var(--ink-soft); font-size: 0.9375rem; }
+  .ev-more-links { margin: 1.5rem 0 0; }
+</style>

@@ -411,7 +411,7 @@ export function isNonEventListing(raw: RawTicketmasterEvent): boolean {
   const classification = raw.classifications?.find((c) => c.primary) ?? raw.classifications?.[0];
   return isOffListing(raw) || classification?.type?.name === 'Upsell' || isUpgradeProductTitle(raw.name)
     || isVenueTourTitle(raw.name, raw._embedded?.venues?.[0]?.name)
-    || isPlaceholderTitle(raw.name) || Object.hasOwn(EXCLUDED_TICKETMASTER_IDS, raw.id);
+    || isPlaceholderTitle(raw.name) || isClosureNoticeTitle(raw.name) || Object.hasOwn(EXCLUDED_TICKETMASTER_IDS, raw.id);
 }
 
 export const NEW_DATE_LABEL = 'New date';
@@ -474,6 +474,11 @@ export function isPlaceholderTitle(title: string | null | undefined): boolean {
   const t = title.trim().toLowerCase();
   return t === 'test' || PLACEHOLDER_ONLY.test(t.replace(/[\s/]+/g, ''));
 }
+
+/** A venue's closed night listed as if it were a show: "Closed for Christmas Holiday" (Kingston Mines, Chicago, 24 and 25 Dec 2026, found
+ *  23 Dec). The title must START with "Closed for" and name a holiday, so a band or play with "closed" in its name stays. */
+const CLOSURE_NOTICE = /^closed\s+for\b.*\b(?:holidays?|christmas|thanksgiving|new year['’]?s?|easter)\b/i;
+export const isClosureNoticeTitle = (title: string | null | undefined): boolean => !!title && CLOSURE_NOTICE.test(title.trim());
 
 /** Guided building tours listed as if they were shows ("KSE Venue Ball Arena Tours" at Ball Arena, seen live 2026-10-29): a venue word
  *  followed by "Tours" (plural) at the end of the title. An artist's "The Eras Tour" has neither the venue word nor the plural.
@@ -1201,10 +1206,18 @@ export function _resetTicketmasterCacheForTests(): void {
   _slotsCache.clear();
 }
 
+/** SiteConfig.ticketmaster.placeholderPoints: map points Ticketmaster gives several venues of one town instead of their own. Such a point says
+ *  nothing about where the venue is, so it is taken away and the venue's own city speaks (lib/place-locality.ts). Its distance stays. */
+export function withoutPlaceholderPoints(items: TicketmasterFeedItem[], points: { lat: number; lon: number }[] = []): TicketmasterFeedItem[] {
+  if (points.length === 0) return items;
+  return items.map((i) => (points.some((p) => p.lat === i.ticketmasterEvent.venueLatitude && p.lon === i.ticketmasterEvent.venueLongitude)
+    ? { ...i, ticketmasterEvent: { ...i.ticketmasterEvent, venueLatitude: null, venueLongitude: null } } : i));
+}
+
 type TownTicketmasterConfig = {
   /** The town's IANA zone: source "db" needs it for date-only events (shown all of their local day); every SiteConfig has one. */
   timezone?: string;
-  ticketmaster?: { enabled: boolean; latitude: number; longitude: number; radiusMiles: number; source?: 'api' | 'db'; groupRepeats?: boolean };
+  ticketmaster?: { enabled: boolean; latitude: number; longitude: number; radiusMiles: number; source?: 'api' | 'db'; groupRepeats?: boolean; placeholderPoints?: { lat: number; lon: number }[] };
   bigShows?: { enabled: boolean; maxMiles: number };
 };
 
@@ -1241,7 +1254,7 @@ export async function getTicketmasterEventsForTown(
       : fetchTicketmasterEvents(latitude, longitude, fetchRadius, { includeSports: true, countWithinMiles: inner });
     const group = siteConfig.ticketmaster.groupRepeats === true;
     const slots = items
-      .then((items) => { reportUncachedVenuePostcodes(items); return dropMisplacedVenues(items, { latitude, longitude }, fetchRadius); });
+      .then((items) => { reportUncachedVenuePostcodes(items); return dropMisplacedVenues(withoutPlaceholderPoints(items, siteConfig.ticketmaster!.placeholderPoints), { latitude, longitude }, fetchRadius); });
     _slotsCache.set(cacheKey, slots);
     cached = slots
       .then((items) => {

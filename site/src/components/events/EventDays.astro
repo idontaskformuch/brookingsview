@@ -20,11 +20,15 @@ interface Props {
   isTop?: (r: EventRowData) => boolean;
   /** Where "More nearby shows →" goes (What's On); none = no link. */
   moreNearbyHref?: string | null;
+  /** Rows open under the featured card before "N more" (default lib/day-digest.ts MAX_COMPACT). */
+  compact?: number;
+  /** The fold's words after the count when the label is not a day ("more"; default "more on <label>"). */
+  moreLabel?: string;
 }
-const { groups, tz, idPrefix = 'day', level = 2, showCategory = false, keepOver = false, isTop, moreNearbyHref = null } = Astro.props;
+const { groups, tz, idPrefix = 'day', level = 2, showCategory = false, keepOver = false, isTop, moreNearbyHref = null, compact, moreLabel } = Astro.props;
 const rowLevel = (level + 1) as 3 | 4;
 // The town's rows decide the featured card and the digest; the day's rows in other towns are their own block, last (owner 2026-11-26 (9)).
-const blocks = groups.map((g) => ({ g, digest: eventDigest(g.rows, g.nearby?.length ?? 0), ...splitDay(g.rows, isTop), near: splitNearby(g.nearby ?? []) }));
+const blocks = groups.map((g) => ({ g, digest: eventDigest(g.rows, g.nearby?.length ?? 0), ...splitDay(g.rows, isTop, compact), near: splitNearby(g.nearby ?? []) }));
 const attrs = (row: EventRowData, key: string) => (keepOver
   ? { 'data-day-key': key }
   : { 'data-pop-row': '', 'data-start': row.start ?? undefined, 'data-end': row.end ?? undefined, 'data-tz': tz, 'data-day-key': key });
@@ -46,7 +50,7 @@ const attrs = (row: EventRowData, key: string) => (keepOver
         <Fragment slot="after">
           {more.length > 0 && (
             <details class="ed__more">
-              <summary>{more.length} more on {g.label}</summary>
+              <summary>{more.length} {moreLabel ?? `more on ${g.label}`}</summary>
               <ul class="day-group__rows">
                 {more.map((row) => (
                   <li {...attrs(row, g.key)}>

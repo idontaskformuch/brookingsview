@@ -314,14 +314,14 @@ describe('event tile probe aims at the date-tile list (2026-11-09)', () => {
     expect(read('../components/evening/EveningDay.astro')).toMatch(/<PopEventList/);
     expect(read('../components/tonight/TonightRows.astro')).toMatch(/<PopEventList/);
     // /tonight's rows are all in TonightRows since "Up next" went (design lift rollout b, owner 2026-11-26 (10)).
-    expect(read('../pages/tonight.astro')).toMatch(/<TonightRows /);
+    expect(read('../components/town-evening/TownTonight.astro')).toMatch(/<TonightRows /);
     expect(read('../components/WeekGroupList.astro')).toMatch(/<PopEventList/);
     // /this-week/ moved to the day blocks of /events/ (design lift rollout a, owner 2026-11-26 (7)): EventDays, not the tile list.
     expect(read('../components/ThisWeekView.astro')).toMatch(/<EventDays /);
     // The digest's event rows moved into components/UniversityDigest.astro (template-built digest, owner 2026-11-18 G5).
     expect(read('../pages/s/[slug].astro')).toMatch(/<UniversityDigest/);
     expect(read('../components/UniversityDigest.astro')).toMatch(/<WeekGroupList/);
-    for (const f of ['../components/evening/EveningDay.astro', '../components/tonight/TonightRows.astro', '../components/WeekGroupList.astro', '../pages/tonight.astro', '../pages/this-weekend.astro', '../components/ThisWeekView.astro']) {
+    for (const f of ['../components/evening/EveningDay.astro', '../components/tonight/TonightRows.astro', '../components/WeekGroupList.astro', '../components/town-evening/TownTonight.astro', '../pages/this-weekend.astro', '../components/ThisWeekView.astro']) {
       expect(read(f), f).not.toMatch(/class="(ev-card|ev-highlights|wk-row|wk-list)"|<EveningCard|<EveningRow/);
     }
     const run = read('../../../qa/web/run.mjs');

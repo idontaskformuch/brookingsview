@@ -86,8 +86,8 @@ export function featuredIndex<T extends FeatureRow>(rows: T[], isTop: (r: T) => 
 }
 
 /** A day split for the block: the featured row, the compact rows shown, and the ones behind "N more". */
-export function splitDay<T extends FeatureRow>(rows: T[], isTop?: (r: T) => boolean): { featured: T | null; shown: T[]; more: T[] } {
+export function splitDay<T extends FeatureRow>(rows: T[], isTop?: (r: T) => boolean, compact = MAX_COMPACT): { featured: T | null; shown: T[]; more: T[] } {
   const i = featuredIndex(rows, isTop);
   const rest = i < 0 ? rows : rows.filter((_, j) => j !== i);
-  return { featured: i < 0 ? null : rows[i], shown: rest.slice(0, MAX_COMPACT), more: rest.slice(MAX_COMPACT) };
+  return { featured: i < 0 ? null : rows[i], shown: rest.slice(0, compact), more: rest.slice(compact) };
 }

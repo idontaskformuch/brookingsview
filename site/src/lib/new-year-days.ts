@@ -6,7 +6,7 @@
  *    shows a run once, on its next date, and a show that runs to Jan 3 would be missing on New Year's Eve.
  *  - Dec 31 opens with the rows whose title names the night (EVE_TITLE), the evening ones first; everything else that day follows.
  *  - Sport: the home games of the town's teams (lib/home-games.ts), so no stadium tours. */
-import { getFacilities, getPortalEventStories, getUpcomingStories } from './db';
+import { getFacilities, getPortalEventStories, getUpcomingStories, type Facility, type Story } from './db';
 import { buildTownEntries } from './events-town-view';
 import { buildEventsView, type DayRow } from './event-day-view';
 import { rowEnvFor, rowFromDayRow, mixedCategories, type DayGroupData, type EventRowData } from './event-row';
@@ -39,6 +39,35 @@ export function ticketmasterOn(items: TicketmasterFeedItem[], iso: string): Tick
   return groupRepeatSlots(day.filter((i) => i.ticketmasterEvent.segment !== 'Sports' || games.has(i.ticketmasterEvent.id)));
 }
 
+/** One day's rows through the /events/ pipeline: in the city, and in other towns (the city boundary decides). `ticketmaster` is that day's
+ *  own listings, slots already folded. Shared with /tonight/ and /this-weekend/ (lib/city-days.ts). */
+export function dayRowBuilder(facilities: Facility[], now: Date): (iso: string, stories: Story[], ticketmaster: TicketmasterFeedItem[]) => { here: EventRowData[]; nearby: EventRowData[] } {
+  const tz = siteConfig.timezone;
+  const env = rowEnvFor(siteConfig, now);
+  const facts = makeRowFacts({ cityName: siteConfig.cityName, facilities, areas: neighborhoodsFor(siteConfig.townId) });
+  return (iso, stories, ticketmaster) => {
+    const t = buildTownEntries(stories, [], facilities, now, ticketmaster, { sports: true });
+    const rowsOf = (entries: typeof t.here): DayRow[] => {
+      const v = buildEventsView(entries, { now, timezone: tz, gb: siteConfig.country === 'gb', facts });
+      return [...v.days.flatMap((d) => d.rows), ...v.furtherOut].filter((r) => r.dayKey === iso);
+    };
+    // One show with several slots that day keeps its first time ("6 shows on ..." would repeat the heading's date).
+    const plain = (r: DayRow, place?: string | null): EventRowData => {
+      const row = rowFromDayRow(r, env, facts, place);
+      const run = r.item.sourceKind === 'ticketmaster' ? r.item.ticketmasterEvent.run : undefined;
+      return run ? { ...row, time: r.timeLabel, extra: [`${run.slots} start times`, ...row.extra.filter((x) => x === NEW_DATE_LABEL)] } : row;
+    };
+    return {
+      here: rowsOf(t.here).map((r) => plain(r)),
+      nearby: rowsOf(t.nearby).map((r): EventRowData => {
+        const miles = t.distanceOf.get(r.item);
+        const city = r.item.sourceKind === 'ticketmaster' ? cleanCity(r.item.ticketmasterEvent.venueCity) : ownVenueCity(r.item, facilities);
+        return { ...plain(r, miles != null ? `${Math.round(miles)} mi away` : null), nearby: { city, ticket: r.item.sourceKind === 'ticketmaster' } };
+      }),
+    };
+  };
+}
+
 export interface NewYearLists { eve: DayGroupData<EventRowData>[]; days: DayGroupData<EventRowData>[]; showCategory: boolean }
 
 export async function newYearDayLists(isos: string[]): Promise<NewYearLists> {
@@ -50,29 +79,12 @@ export async function newYearDayLists(isos: string[]): Promise<NewYearLists> {
     getTicketmasterEventsForTown(siteConfig, { includeSports: true, perSlot: true }),
   ]);
   const dayOf = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' });
-  const env = rowEnvFor(siteConfig, now);
-  const facts = makeRowFacts({ cityName: siteConfig.cityName, facilities, areas: neighborhoodsFor(siteConfig.townId) });
+  const rowsFor = dayRowBuilder(facilities, now);
   const eve: DayGroupData<EventRowData>[] = [];
   const days: DayGroupData<EventRowData>[] = [];
   for (const iso of isos) {
     const stories = [...own, ...portal].filter((s) => s.occurs_at && dayOf.format(new Date(s.occurs_at)) === iso);
-    const t = buildTownEntries(stories, [], facilities, now, ticketmasterOn(tm, iso), { sports: true });
-    const rowsOf = (entries: typeof t.here): DayRow[] => {
-      const v = buildEventsView(entries, { now, timezone: tz, gb: siteConfig.country === 'gb', facts });
-      return [...v.days.flatMap((d) => d.rows), ...v.furtherOut].filter((r) => r.dayKey === iso);
-    };
-    // One show with several slots that day keeps its first time ("6 shows on ..." would repeat the heading's date).
-    const plain = (r: DayRow, place?: string | null): EventRowData => {
-      const row = rowFromDayRow(r, env, facts, place);
-      const run = r.item.sourceKind === 'ticketmaster' ? r.item.ticketmasterEvent.run : undefined;
-      return run ? { ...row, time: r.timeLabel, extra: [`${run.slots} start times`, ...row.extra.filter((x) => x === NEW_DATE_LABEL)] } : row;
-    };
-    const here = rowsOf(t.here).map((r) => plain(r));
-    const nearby = rowsOf(t.nearby).map((r): EventRowData => {
-      const miles = t.distanceOf.get(r.item);
-      const city = r.item.sourceKind === 'ticketmaster' ? cleanCity(r.item.ticketmasterEvent.venueCity) : ownVenueCity(r.item, facilities);
-      return { ...plain(r, miles != null ? `${Math.round(miles)} mi away` : null), nearby: { city, ticket: r.item.sourceKind === 'ticketmaster' } };
-    });
+    const { here, nearby } = rowsFor(iso, stories, ticketmasterOn(tm, iso));
     const label = rowDate(iso, locale);
     if (!iso.endsWith('-12-31')) { if (here.length + nearby.length > 0) days.push({ key: iso, label, rows: here, nearby }); continue; }
     const s = splitEve(here, (r) => (r.start && r.time ? localHourOf(new Date(r.start), tz) : 0));

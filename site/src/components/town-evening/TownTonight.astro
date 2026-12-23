@@ -6,52 +6,50 @@
  *  Indexing (lib/evening-verdict.ts): indexable only when the threshold verdict (lib/evening-threshold.ts) AND the owner's yes
  *  (siteConfig.eveningLayer.indexApproved) both hold. The one answer feeds the robots tag here and the sitemap filter (astro.config.mjs, via
  *  .evening-verdict.json), so tag and sitemap cannot disagree. Brookings (mode 'never') stays noindex for good. */
-import { eveningSportGamesForTown } from '../lib/sports-hub-page';
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Breadcrumbs from '../components/Breadcrumbs.astro';
-import ShareButton from '../components/ShareButton.astro';
-import SectionHero from '../components/SectionHero.astro';
-import EveningDay from '../components/evening/EveningDay.astro';
-import EveningSummary from '../components/evening/EveningSummary.astro';
-import EveningAbout from '../components/evening/EveningAbout.astro';
-import { getWeather, getActiveAlerts, getUpcomingStories, getUpcomingArtsEvents, getFacilities, getOsmSnapshot, getEveningRegister } from '../lib/db';
-import { buildEventFeed, isFreeEvent, ownVenueCity } from '../lib/events';
-import { siteConfig } from '../lib/site-config';
-import { countryProfile } from '../lib/country-profile';
-import { getTicketmasterEventsForTown, IN_TOWN_THRESHOLD_MILES } from '../lib/ticketmaster';
-import { buildEveningEntries, toThresholdItems, type EveningSource } from '../lib/evening-items';
-import { indexingForTown } from '../lib/evening-verdict';
-import { withSeasonEntries } from '../lib/holiday-page-build';
-import { buildEveningSections, eveningEntries } from '../lib/evening-page';
-import { tonightTitle, tonightDescription, gigsLinkLabel, inTownRows } from '../lib/evening-meta';
-import { eveningListJsonLd } from '../lib/evening-jsonld';
-import { GIGS_TOWNS } from '../lib/gigs';
-import { loadEveningData } from '../lib/evening-load';
-import TonightRows from '../components/tonight/TonightRows.astro';
-import TonightStyles from '../components/tonight/TonightStyles.astro';
-import { chipPlan, countByRegion, cityScope, dayView, heroFor, pairNights, regionOf, scopeLine, unmappedAreas, isBigShow, bigShowsLine, partitionBig, type CardTown } from '../lib/tonight-cards';
-import { OPEN_LATE_MAX_ROWS } from '../lib/osm-open-late';
-import TonightChips from '../components/tonight/TonightChips.astro';
-import HeroStat from '../components/ui/HeroStat.astro';
-import InsightLine from '../components/ui/InsightLine.astro';
-import { showTimeGb } from '../lib/whats-on-dates';
-import { placesFromSnapshot, openLateRows, openLateCounts, decorateOpenLate } from '../lib/osm-open-late';
-import { openTonightRows, openTonightSection, isHolidayDay } from '../lib/open-tonight';
-import { neighborhoodsFor, withNeighborhoods } from '../lib/neighborhoods';
-import { gettingHomeFor } from '../lib/getting-home';
-import { buildSummary, openAfterOneCount, lastSubwayTime } from '../lib/evening-summary';
-import { hasEnded, localDayNumber, localHourOf } from '../lib/local-day';
-import { EVENING_LAST_START_HOUR } from '../lib/evening-threshold';
-import { forecastLine } from '../lib/weather-format';
-import { resolvePageMeta } from '../lib/page-meta';
-import { TICKET_LINK_REL } from '../lib/whats-on';
-import { buildBreadcrumbJsonLd, type BreadcrumbEntry } from '../lib/article-jsonld';
-import { buildNow } from '../lib/build-clock.mjs';
+import { eveningSportGamesForTown } from '../../lib/sports-hub-page';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../Breadcrumbs.astro';
+import ShareButton from '../ShareButton.astro';
+import SectionHero from '../SectionHero.astro';
+import EveningDay from '../evening/EveningDay.astro';
+import EveningSummary from '../evening/EveningSummary.astro';
+import EveningAbout from '../evening/EveningAbout.astro';
+import { getWeather, getActiveAlerts, getUpcomingStories, getUpcomingArtsEvents, getFacilities, getOsmSnapshot, getEveningRegister } from '../../lib/db';
+import { buildEventFeed, isFreeEvent, ownVenueCity } from '../../lib/events';
+import { siteConfig } from '../../lib/site-config';
+import { countryProfile } from '../../lib/country-profile';
+import { getTicketmasterEventsForTown, IN_TOWN_THRESHOLD_MILES } from '../../lib/ticketmaster';
+import { buildEveningEntries, toThresholdItems, type EveningSource } from '../../lib/evening-items';
+import { indexingForTown } from '../../lib/evening-verdict';
+import { withSeasonEntries } from '../../lib/holiday-page-build';
+import { buildEveningSections, eveningEntries } from '../../lib/evening-page';
+import { tonightTitle, tonightDescription, gigsLinkLabel, inTownRows } from '../../lib/evening-meta';
+import { eveningListJsonLd } from '../../lib/evening-jsonld';
+import { GIGS_TOWNS } from '../../lib/gigs';
+import { loadEveningData } from '../../lib/evening-load';
+import TonightRows from '../tonight/TonightRows.astro';
+import TonightStyles from '../tonight/TonightStyles.astro';
+import { chipPlan, countByRegion, cityScope, dayView, heroFor, pairNights, regionOf, scopeLine, unmappedAreas, isBigShow, bigShowsLine, partitionBig, type CardTown } from '../../lib/tonight-cards';
+import { OPEN_LATE_MAX_ROWS } from '../../lib/osm-open-late';
+import TonightChips from '../tonight/TonightChips.astro';
+import HeroStat from '../ui/HeroStat.astro';
+import InsightLine from '../ui/InsightLine.astro';
+import { showTimeGb } from '../../lib/whats-on-dates';
+import { placesFromSnapshot, openLateRows, openLateCounts, decorateOpenLate } from '../../lib/osm-open-late';
+import { openTonightRows, openTonightSection, isHolidayDay } from '../../lib/open-tonight';
+import { neighborhoodsFor, withNeighborhoods } from '../../lib/neighborhoods';
+import { gettingHomeFor } from '../../lib/getting-home';
+import { buildSummary, openAfterOneCount, lastSubwayTime } from '../../lib/evening-summary';
+import { hasEnded, localDayNumber, localHourOf } from '../../lib/local-day';
+import { EVENING_LAST_START_HOUR } from '../../lib/evening-threshold';
+import { forecastLine } from '../../lib/weather-format';
+import { resolvePageMeta } from '../../lib/page-meta';
+import { TICKET_LINK_REL } from '../../lib/whats-on';
+import { buildBreadcrumbJsonLd, type BreadcrumbEntry } from '../../lib/article-jsonld';
+import { buildNow } from '../../lib/build-clock.mjs';
 
-const layer = siteConfig.eveningLayer;
-if (!layer) {
-  return Astro.redirect('/', 302);
-}
+// Rendered only by the page that has checked the layer (pages/tonight.astro, pages/this-weekend.astro).
+const layer = siteConfig.eveningLayer!;
 
 // BUILD_NOW (lib/build-clock.mjs) pins this for a local build on a chosen day; it replaced FRONT_PAGE_NOW (owner 2026-12-12).
 const now = buildNow();
@@ -283,13 +281,13 @@ const sourceNames = (siteConfig.hasWhatsOn ? 'Local event calendars and Ticketma
 </BaseLayout>
 
 <script>
-  import { initTonightCards } from '../lib/tonight-cards-client';
+  import { initTonightCards } from '../../lib/tonight-cards-client';
   initTonightCards(document);
 </script>
 
 <script>
-  import { sectionState } from '../lib/evening-page';
-  import { refreshSummary } from '../lib/evening-client';
+  import { sectionState } from '../../lib/evening-page';
+  import { refreshSummary } from '../../lib/evening-client';
   // The build can be hours old: hide an evening that is over, and turn "Tomorrow night" into "Tonight" after midnight.
   let pageTz = 'UTC';
   document.querySelectorAll<HTMLElement>('[data-evening-day]').forEach((sec) => {

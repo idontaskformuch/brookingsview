@@ -51,6 +51,10 @@ function isMislabelledParty(source: (string | null | undefined)[], title: string
   return segment === 'sports' && ['', 'miscellaneous', 'undefined'].includes(genre ?? '') && NEW_YEAR_PARTY_RE.test(title) && !CONTEST_RE.test(title);
 }
 
+/** "A Christmas Carol" is Dickens's story, a play or a film, not carol singing (Goodman Theatre, Chicago, segment Miscellaneous, genre Holiday,
+ *  was filed as Music; found 23 Dec 2026). "A Christmas Carol Service" and "... Concert" stay with the title rules. */
+const CHRISTMAS_CAROL_RE = /\ba\s+(?:[\w'’]+\s+)?christmas\s+carol\b(?!\s+(?:service|concert|sing))/i;
+
 /** The one category function (see the module comment for the order). */
 export function categorize({ source = [], title, venue = null }: CategoryInput): Category | null {
   if (isMislabelledParty(source, title)) return 'nightlife';
@@ -62,6 +66,7 @@ export function categorize({ source = [], title, venue = null }: CategoryInput):
     const byLabel = categoryOfText(label);
     if (byLabel) return byLabel;
   }
+  if (CHRISTMAS_CAROL_RE.test(title)) return 'arts';
   return categoryOfText(title) ?? categoryOfText(venue);
 }
 

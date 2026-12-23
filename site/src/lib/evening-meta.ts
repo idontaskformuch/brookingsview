@@ -169,6 +169,21 @@ export function whatsOnDescription(city: string, day: number, country: MetaCount
   });
 }
 
+/** A big city's own words (siteConfig.cityEvenings): the page is shows, so its title does not say "Events in <city>", which is /events/. */
+export const cityShowsTitle = (city: string, day: number, siteName: string): string =>
+  fitTitle([`Concerts and shows in ${city}, ${monthYear(day)}`, `Concerts and shows in ${city}`], siteName);
+
+/** /this-weekend/ in a big city: only what lib/city-days.ts lists (no markets). */
+export function cityWeekendDescription(city: string, friday: number, rows: Row[]): string {
+  const gig = topVenues(rows, 3, ['Live music']);
+  return shrink(gig.length, (k) => `Things to do in ${city} this weekend, ${dayRange(friday, friday + 2, 'us')}: live music${k > 0 ? ` at ${listWords(gig.slice(0, k))}` : ''}, theater, comedy and games, plus library and park programs.`);
+}
+
+export function cityShowsDescription(city: string, day: number, venues: string[]): string {
+  const v = venues.filter((x) => x.length <= VENUE_MAX).slice(0, 3);
+  return shrink(v.length, (k) => `Concerts, theater and touring shows in ${city} in ${monthYear(day)}${k > 0 ? `, at ${listWords(v.slice(0, k))}` : ''}, with dates, venues and ticket links.`);
+}
+
 // ---- internal links in the words people search for (owner 4 dec 2026, ctr point 5)
 /** "gigs in Glasgow" / "gigs in Broomfield & nearby": the /gigs/ link text on /tonight/, /this-weekend/ and the front page. */
 export const gigsLinkLabel = (city: string, country: MetaCountry): string => (country === 'gb' ? `gigs in ${city}` : `gigs in ${city} & nearby`);

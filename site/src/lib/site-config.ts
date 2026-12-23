@@ -482,7 +482,13 @@ export interface SiteConfig {
    *  "db" = the build reads tm_events/tm_fetch_runs, written at scrape time (lib/ticketmaster-store.ts has the read rule). */
   ticketmaster?: { enabled: boolean; latitude: number; longitude: number; radiusMiles: number; source?: 'api' | 'db';
     /** A9 C3 (owner 17 Dec): fold repeated time slots of one event at one venue into one listing (lib/ticketmaster.ts groupRepeatSlots). */
-    groupRepeats?: boolean };
+    groupRepeats?: boolean;
+    /** Map points that are not the venue's own: lib/ticketmaster.ts withoutPlaceholderPoints. */
+    placeholderPoints?: { lat: number; lon: number }[] };
+  /** A big city's /tonight/ and /this-weekend/ on the /events/ pipeline (lib/city-days.ts), instead of the evening layer. The city boundary
+   *  decides what is in the city; shows first, library and park programs after. Also: /whats-on/ lists the city's shows, the other towns' under
+   *  Nearby, and carries no Event JSON-LD (no row has a page of its own). indexApproved = the owner's yes to index the two evening pages. */
+  cityEvenings?: { indexApproved?: true };
   /** "Big shows nearby" (owner 2026-11-06): a separate Ticketmaster module on /events/, never mixed into the town's own events, and on /tonight the
    *  Ticketmaster rows are kept out of the "N things on tonight" count (a "+ N big shows nearby" line instead). Requires `ticketmaster.enabled`.
    *  maxMiles = straight-line miles from townCenter; the horizon is bigShows.horizonDays in lib/thresholds.mjs. See lib/big-shows.ts. */
@@ -1088,7 +1094,7 @@ const CITIES: Record<string, SiteConfig> = {
     nav: {
       tabs: ['today', 'events', 'thisweek'],
       groups: {
-        Now: ['today', 'thisweek', 'events', 'sports', 'weather'],
+        Now: ['today', 'tonight', 'weekend', 'events', 'whatson', 'thisweek', 'sports', 'weather'],
         // holidays: once Chicago has holiday pages (config/holiday-pages, C3/C4).
         // schoolcal: listed once the owner has approved the CPS dates (config/school-holidays/chicago_il.json approvedOn).
         City: ['areas', 'cityhall', 'traffic', 'facilities', ...(townHasSchoolHolidays('chicago_il') ? ['schoolcal'] : [])],
@@ -1119,7 +1125,13 @@ const CITIES: Record<string, SiteConfig> = {
     // ON since the owner's yes of 19 Dec (was off from 18 Dec). Turning it off again: false makes chicago-scrape.yml's tm-events job
     // fetch nothing (tm-fetch --skip-if-disabled) and the build read no tm_events. A "db" build with no stored run fails on purpose
     // (TicketmasterStoreMissing): chicago-scrape runs BEFORE the first chicago-deploy after enabling.
-    ticketmaster: { enabled: true, latitude: 41.8372, longitude: -87.686, radiusMiles: 20, source: 'db', groupRepeats: true },
+    ticketmaster: { enabled: true, latitude: 41.8372, longitude: -87.686, radiusMiles: 20, source: 'db', groupRepeats: true,
+      // Three Rosemont venues with three addresses (Impact Field, 9850 Balmoral Ave; Zanies, 5437 Park Pl; Joe's Live) carry this one point,
+      // which lies inside the city's O'Hare area: 55 slots counted as Chicago (found 23 Dec 2026).
+      placeholderPoints: [{ lat: 42.004002, lon: -87.895401 }] },
+    // /tonight/, /this-weekend/, /whats-on/ (owner 23 Dec 2026, .claude/specs/chicago-tonight-23dec.md).
+    cityEvenings: {},
+    hasWhatsOn: true,
     // 30 days of Park District + CPL rows (lib/portal-events.ts) made /events/ 1.2 MB: later days go to week pages (owner 19 Dec).
     eventsWeekPages: true,
     statusModules: [],

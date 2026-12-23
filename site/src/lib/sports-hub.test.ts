@@ -232,7 +232,7 @@ describe('/tonight/ and /this-weekend/ sport group (sports-deep S7, owner 2026-1
   });
   it('the pages pass the hub games in; a town without a hub gets none', () => {
     const read = (f: string) => readFileSync(fileURLToPath(new URL(f, import.meta.url)), 'utf8');
-    for (const p of ['../pages/tonight.astro', '../pages/this-weekend.astro']) expect(read(p)).toContain('sport: await eveningSportGamesForTown(),');
+    for (const p of ['../components/town-evening/TownTonight.astro', '../components/town-evening/TownWeekend.astro']) expect(read(p)).toContain('sport: await eveningSportGamesForTown(),');
     expect(read('./sports-hub-page.ts')).toMatch(/if \(!isSportsHub\(block\)\) return \[\];/);
   });
 });

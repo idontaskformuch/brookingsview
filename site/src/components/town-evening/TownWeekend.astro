@@ -4,41 +4,39 @@
  *  Markets & food, Family, Free (lib/evening-weekend.ts). No generated text: the summary line is counted from the data, so there is no
  *  AI introduction (the spec allowed a three-sentence one; the counted line says the same without a model).
  *  Indexing: the same verdict as /tonight (lib/evening-verdict.ts), so both pages are indexable or noindex together. */
-import { eveningSportGamesForTown } from '../lib/sports-hub-page';
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Breadcrumbs from '../components/Breadcrumbs.astro';
-import ShareButton from '../components/ShareButton.astro';
-import SectionHero from '../components/SectionHero.astro';
-import EveningDay from '../components/evening/EveningDay.astro';
-import EveningSummary from '../components/evening/EveningSummary.astro';
-import EveningAbout from '../components/evening/EveningAbout.astro';
-import { getWeather, getActiveAlerts, getUpcomingStories, getUpcomingArtsEvents, getFacilities, getOsmSnapshot, getEveningRegister } from '../lib/db';
-import { buildEventFeed, isFreeEvent } from '../lib/events';
-import { siteConfig } from '../lib/site-config';
-import { weekendTitle, weekendDescription, gigsLinkLabel, inTownRows } from '../lib/evening-meta';
-import { eveningListJsonLd } from '../lib/evening-jsonld';
-import { GIGS_TOWNS } from '../lib/gigs';
-import { loadEveningData } from '../lib/evening-load';
-import { countryProfile } from '../lib/country-profile';
-import { getTicketmasterEventsForTown, IN_TOWN_THRESHOLD_MILES } from '../lib/ticketmaster';
-import { buildEveningEntries } from '../lib/evening-items';
-import { buildWeekendSections, weekendDayHidden } from '../lib/evening-weekend';
-import { placesFromSnapshot, openLateRows, decorateOpenLate } from '../lib/osm-open-late';
-import { isHolidayDay } from '../lib/open-tonight';
-import { neighborhoodsFor, withNeighborhoods } from '../lib/neighborhoods';
-import { indexingForTown } from '../lib/evening-verdict';
-import { withSeasonEntries } from '../lib/holiday-page-build';
-import { gettingHomeFor } from '../lib/getting-home';
-import { buildSummary, openAfterOneCount, lastSubwayTime } from '../lib/evening-summary';
-import { weekendForecastLine } from '../lib/weather-format';
-import { resolvePageMeta } from '../lib/page-meta';
-import { buildBreadcrumbJsonLd, type BreadcrumbEntry } from '../lib/article-jsonld';
-import { buildNow } from '../lib/build-clock.mjs';
+import { eveningSportGamesForTown } from '../../lib/sports-hub-page';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../Breadcrumbs.astro';
+import ShareButton from '../ShareButton.astro';
+import SectionHero from '../SectionHero.astro';
+import EveningDay from '../evening/EveningDay.astro';
+import EveningSummary from '../evening/EveningSummary.astro';
+import EveningAbout from '../evening/EveningAbout.astro';
+import { getWeather, getActiveAlerts, getUpcomingStories, getUpcomingArtsEvents, getFacilities, getOsmSnapshot, getEveningRegister } from '../../lib/db';
+import { buildEventFeed, isFreeEvent } from '../../lib/events';
+import { siteConfig } from '../../lib/site-config';
+import { weekendTitle, weekendDescription, gigsLinkLabel, inTownRows } from '../../lib/evening-meta';
+import { eveningListJsonLd } from '../../lib/evening-jsonld';
+import { GIGS_TOWNS } from '../../lib/gigs';
+import { loadEveningData } from '../../lib/evening-load';
+import { countryProfile } from '../../lib/country-profile';
+import { getTicketmasterEventsForTown, IN_TOWN_THRESHOLD_MILES } from '../../lib/ticketmaster';
+import { buildEveningEntries } from '../../lib/evening-items';
+import { buildWeekendSections, weekendDayHidden } from '../../lib/evening-weekend';
+import { placesFromSnapshot, openLateRows, decorateOpenLate } from '../../lib/osm-open-late';
+import { isHolidayDay } from '../../lib/open-tonight';
+import { neighborhoodsFor, withNeighborhoods } from '../../lib/neighborhoods';
+import { indexingForTown } from '../../lib/evening-verdict';
+import { withSeasonEntries } from '../../lib/holiday-page-build';
+import { gettingHomeFor } from '../../lib/getting-home';
+import { buildSummary, openAfterOneCount, lastSubwayTime } from '../../lib/evening-summary';
+import { weekendForecastLine } from '../../lib/weather-format';
+import { resolvePageMeta } from '../../lib/page-meta';
+import { buildBreadcrumbJsonLd, type BreadcrumbEntry } from '../../lib/article-jsonld';
+import { buildNow } from '../../lib/build-clock.mjs';
 
-const layer = siteConfig.eveningLayer;
-if (!layer) {
-  return Astro.redirect('/', 302);
-}
+// Rendered only by the page that has checked the layer (pages/tonight.astro, pages/this-weekend.astro).
+const layer = siteConfig.eveningLayer!;
 
 const now = buildNow();
 const tz = siteConfig.timezone;
@@ -162,8 +160,8 @@ console.log(`[this-weekend] Event JSON-LD: ${eventList.emitted} with an address,
 </BaseLayout>
 
 <script>
-  import { weekendDayHidden } from '../lib/evening-weekend';
-  import { refreshSummary } from '../lib/evening-client';
+  import { weekendDayHidden } from '../../lib/evening-weekend';
+  import { refreshSummary } from '../../lib/evening-client';
   // The build can be a day old: hide a day that is over, then re-count what is still on.
   let pageTz = 'UTC';
   document.querySelectorAll<HTMLElement>('[data-weekend-day]').forEach((sec) => {

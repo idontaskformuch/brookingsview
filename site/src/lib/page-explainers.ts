@@ -8,7 +8,7 @@ import { todaySources, todayShows } from './today-copy';
 
 export interface PageExplainer { name: string; href: string; shows: string; use: string; sources: string }
 
-type Cfg = Pick<SiteConfig, 'townId' | 'cityName' | 'country' | 'hasClosureWatch' | 'trafficSource' | 'closureWatch' | 'safetyNotices' | 'eveningLayer' | 'hasWhatsOn'>;
+type Cfg = Pick<SiteConfig, 'townId' | 'cityName' | 'country' | 'hasClosureWatch' | 'trafficSource' | 'closureWatch' | 'safetyNotices' | 'eveningLayer' | 'cityEvenings' | 'hasWhatsOn'>;
 
 export function pageExplainers(c: Cfg): PageExplainer[] {
   const out: PageExplainer[] = [{
@@ -46,6 +46,14 @@ export function pageExplainers(c: Cfg): PageExplainer[] {
       shows: `Events in ${c.cityName} that start this evening or tomorrow evening, and from Friday evening to Sunday night, grouped by what they are, with the start time and the venue.`,
       use: "Pick the group that fits, then open the listing for the source's own details before you go. Times and tickets can change.",
       sources: "The organizers' own calendars and, where the town has them, Ticketmaster listings and OpenStreetMap opening hours.",
+    });
+  }
+  if (c.cityEvenings) {
+    out.push({
+      name: 'Tonight and this weekend', href: '/tonight/',
+      shows: `Shows and games inside the ${c.cityName} city limits from 5 PM today and tomorrow, and from Friday evening to Sunday night, then the ones in nearby towns, then programs at libraries and parks.`,
+      use: 'Open a listing for tickets or sign-up, and check the time there before you go. Times can change.',
+      sources: 'Ticketmaster for shows and games; the City of Chicago Data Portal for library and park programs, credited on each row.',
     });
   }
   return out;

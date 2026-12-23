@@ -1341,6 +1341,16 @@
       "severity": "hard",
       "born_from": "20 Dec 2026 owner review of the Manchester M2 skeleton (d037f480): /city-hall/ was titled 'Manchester Council Meetings, Summarized' (no summaries exist; the City of Manchester is one of ten councils) and /area/ 'Councils in Manchester'. Fix: page-meta.ts TOWN_OVERRIDES.greater_manchester city-hall = 'Greater Manchester council meetings' (title + H1), AreasConfig.placeName 'Greater Manchester' read by lib/areas.ts areaIndexH1. Fixture: site/src/lib/manchester-m3-pages.test.ts (fails before the fix).",
       "what": "a Manchester View page title names the City of Manchester for a Greater Manchester page, or promises summaries that do not exist"
+    },
+    "build.city-evenings": {
+      "severity": "hard",
+      "born_from": "Chicago /tonight/, /this-weekend/, /whats-on/ (owner 23 Dec 2026). Found while building, in the stored Ticketmaster rows: 'Closed for Christmas Holiday' (Kingston Mines, 24 and 25 Dec) listed as a concert, and three Rosemont venues with three addresses on one shared map point inside the city's O'Hare area (55 slots counted as Chicago). Fixes: lib/ticketmaster.ts isClosureNoticeTitle, SiteConfig.ticketmaster.placeholderPoints. Fixture: site/src/lib/fixtures/tm-chicago-evenings-2026-12-23.json, site/src/lib/city-days.test.ts; the dist check: tests/test_verify_city_evenings.py.",
+      "what": "a big city's evening page is missing or a stub, weighs 100 KB gzipped or more, carries Event JSON-LD, lists a closed night as a show, or puts library and park programs before the shows (scripts/verify_city_evenings.mjs in scripts/verify_dist.sh)"
+    },
+    "ci.launched-towns-in-daily-checks": {
+      "severity": "hard",
+      "born_from": "Planning inventory 23 Dec 2026: Chicago launched 20 Dec but was in neither qa-daily.yml (sweep and index-snapshot) nor source-staleness-check.yml, so nothing swept the live site or watched its sources. Test: tests/test_daily_checks_cover_launched_towns.py (fails on the workflows before the fix).",
+      "what": "a launched town (noindexSite not true in site/src/lib/town-registry.mjs) is missing from a town matrix in qa-daily.yml or source-staleness-check.yml"
     }
   }
 }

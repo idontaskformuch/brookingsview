@@ -389,14 +389,12 @@ const STATIC_GATE_REDIRECTS: Record<string, Record<string, StaticGateRedirect>> 
     '/projects/': { to: '/', status: 302 },
     '/safety/': { to: '/', status: 302 },
     '/sdsu-campus-open-to-public/': { to: '/', status: 302 },
-    // '/sports/': built since 23 Dec 2026 (home games, lib/home-games-page.ts).
-    '/this-weekend/': { to: '/', status: 302 },
-    '/tonight/': { to: '/', status: 302 },
+    // '/sports/': built since 23 Dec 2026 (home games, lib/home-games-page.ts); so are /tonight/, /this-weekend/ and /whats-on/
+    // (siteConfig.cityEvenings + hasWhatsOn).
     '/university/': { to: '/', status: 302 },
     '/university/weeks/': { to: '/', status: 302 },
     '/vote/': { to: '/', status: 302 },
     // '/weather/': built since 23 Dec 2026 (NWS forecast).
-    '/whats-on/': { to: '/', status: 302 },
     '/winter-guide/': { to: '/', status: 302 },
     '/workplace-watch/': { to: '/', status: 302 },
   },

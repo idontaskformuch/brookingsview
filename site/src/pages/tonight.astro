@@ -1,0 +1,12 @@
+---
+/** /tonight/: the evening layer's page (components/town-evening/TownTonight.astro, siteConfig.eveningLayer), or a big city's own page built from the
+ *  /events/ pipeline (components/evening/CityTonight.astro, siteConfig.cityEvenings: Chicago, owner 23 Dec 2026). Neither: a redirect home. */
+import TownTonight from '../components/town-evening/TownTonight.astro';
+import CityTonight from '../components/evening/CityTonight.astro';
+import { siteConfig } from '../lib/site-config';
+
+if (!siteConfig.eveningLayer && !siteConfig.cityEvenings) {
+  return Astro.redirect('/', 302);
+}
+---
+{siteConfig.cityEvenings ? <CityTonight /> : <TownTonight />}

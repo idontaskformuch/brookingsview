@@ -119,7 +119,7 @@ describe('EventDays (the shared day block on /events/ and /this-week/)', () => {
   const src = readFileSync(new URL('../components/events/EventDays.astro', import.meta.url), 'utf8');
   it('picks the featured card and the digest count from the town\'s rows; the nearby rows are their own block, after the rest', () => {
     expect(src).toMatch(/eventDigest\(g\.rows, g\.nearby\?\.length \?\? 0\)/);
-    expect(src).toMatch(/splitDay\(g\.rows, isTop\)/);
+    expect(src).toMatch(/splitDay\(g\.rows, isTop, compact\)/);
     expect(src).toMatch(/near: splitNearby\(g\.nearby \?\? \[\]\)/);
     expect(src.indexOf('data-nearby-block')).toBeGreaterThan(src.indexOf('more on {g.label}'));
   });
