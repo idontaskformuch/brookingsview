@@ -39,9 +39,9 @@ import { isSectionBuilt } from '../../lib/sections';
 import { facilityPageMeta, datedCalendarRows } from '../../lib/facility-page-meta';
 import { placeAbbr, countryProfile } from '../../lib/country-profile';
 import { buildClusterBreadcrumbTrail, resolveHubBacklink } from '../../lib/clusters';
-import { formatClock, isRoundTheClock } from '../../lib/facility-hours';
+import { formatClock } from '../../lib/facility-hours';
 import { buildPlaceOpeningHoursSpecification, isPastStalenessThreshold } from '../../lib/place-hours';
-import { effectiveHours, seasonRangeLabel } from '../../lib/hours-spec';
+import { effectiveHours, hoursTableCell, seasonRangeLabel } from '../../lib/hours-spec';
 import { PARK_HOURS, PARK_HOURS_LABEL } from '../../config/park-hours';
 import { hoursNotice } from '../../config/hours-notices';
 import { todayDate } from '../../lib/today-page';
@@ -384,18 +384,12 @@ const breadcrumbTrail: BreadcrumbEntry[] = buildClusterBreadcrumbTrail('faciliti
       <table class="hours-table">
         <caption>{hoursCaption}</caption>
         <tbody>
-          {DAY_NAMES.map((name, dow) => {
-            const rows = hours.filter((h) => h.day_of_week === dow);
-            const windows = rows.filter((r) => r.opens && r.closes);
-            return (
-              <tr>
-                <th scope="row">{name}</th>
-                <td>{windows.length > 0
-                  ? windows.map((r) => isRoundTheClock(r.opens!, r.closes!) ? 'Open 24 hours' : `${formatClock(r.opens!, siteConfig.country === 'gb')}–${formatClock(r.closes!, siteConfig.country === 'gb')}`).join(', ')
-                  : 'Closed'}</td>
-              </tr>
-            );
-          })}
+          {DAY_NAMES.map((name, dow) => (
+            <tr>
+              <th scope="row">{name}</th>
+              <td>{hoursTableCell(dow, { hours, exceptions, dated: !!effective?.dated, today: todayDate(now, siteConfig.timezone).iso, gb: siteConfig.country === 'gb' })}</td>
+            </tr>
+          ))}
         </tbody>
       </table>
     )}

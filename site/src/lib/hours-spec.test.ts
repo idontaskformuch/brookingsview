@@ -1,8 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { clientRows, effectiveHours, inSeason, seasonRangeLabel, weekOn, type SeasonalHours } from './hours-spec';
+import { clientRows, effectiveHours, hoursTableCell, inSeason, seasonRangeLabel, weekOn, type SeasonalHours } from './hours-spec';
 import { computePlaceOpenStatus } from './place-hours';
 import { summarizeHours } from './facility-lede';
-import type { PlaceHoursRow } from './db';
+import type { PlaceHoursException, PlaceHoursRow } from './db';
 import { PARK_HOURS } from '../config/park-hours';
 
 // What ai_pipeline/facility_hours.py makes of brookings_sd/south-dakota-art-museum's hours_text (2026-11-25):
@@ -165,5 +166,33 @@ describe('QA data.facilities-hub-own-hours: a place with place_hours rows has ho
     expect(eff).not.toBeNull();
     // Before the fix summarizeHours kept only the last window: 'Mon–Fri 12:30pm–4:30pm'.
     expect(summarizeHours(eff!.rows)).toBe('Mon–Fri 7:30am–11:30am and 12:30pm–4:30pm');
+  });
+});
+
+describe('"Hours for the next seven days" follows the exceptions of those dates (owner 23 Dec 2026)', () => {
+  // broomfield-recycling-center (place 165): open round the clock until 10 Jan 2027; place_hours_exceptions 1521 (Dec 25) and 1522 (Jan 1).
+  const hours = [0, 1, 2, 3, 4, 5, 6].map((d) => ({ day_of_week: d, opens: '00:00:00', closes: '23:59:00', valid_from: null, valid_to: null }) as PlaceHoursRow);
+  const SRC = 'https://www.broomfield.org/CivicAlerts.aspx?AID=3155';
+  const ex = (date: string, opens: string | null = null, closes: string | null = null, reason = 'Christmas Day'): PlaceHoursException =>
+    ({ date, opens, closes, reason, source_url: SRC, last_verified_at: '2026-12-23' });
+  const exceptions = [ex('2026-12-25'), ex('2027-01-01', null, null, "New Year's Day")];
+  const week = (today: string, exs = exceptions, dated = true) => [0, 1, 2, 3, 4, 5, 6].map((d) => hoursTableCell(d, { hours, exceptions: exs, dated, today }));
+  const OPEN = 'Open 24 hours';
+
+  it('on Dec 23 Friday (Dec 25) is exactly "Closed", every other day as usual', () => {
+    expect(week('2026-12-23')).toEqual([OPEN, OPEN, OPEN, OPEN, OPEN, 'Closed', OPEN]);
+    expect(week('2026-12-25')[5]).toBe('Closed');
+  });
+  it('an exception seven days away is not in the list yet: on Dec 18 Friday is that same day, on Dec 19 it is Dec 25', () => {
+    expect(week('2026-12-18')[5]).toBe(OPEN);
+    expect(week('2026-12-19')[5]).toBe('Closed');
+  });
+  it('changed hours replace the usual ones, and a day with two openings keeps both (the Dec 25 row, only opens/closes changed)', () => {
+    expect(week('2026-12-23', [ex('2026-12-25', '09:00:00', '12:00:00')])[5]).toBe('9:00 AM–12:00 PM');
+    expect(week('2026-12-23', [ex('2026-12-25', '09:00:00', '12:00:00'), ex('2026-12-25', '13:00:00', '16:00:00')])[5]).toBe('9:00 AM–12:00 PM, 1:00 PM–4:00 PM');
+  });
+  it('under "Weekly hours" the usual week stays, and the page renders its cells through this function', () => {
+    expect(week('2026-12-23', exceptions, false)[5]).toBe(OPEN);
+    expect(readFileSync(new URL('../pages/facilities/[slug].astro', import.meta.url), 'utf8')).toMatch(/<td>\{hoursTableCell\(dow, \{ hours, exceptions, dated: !!effective\?\.dated,/);
   });
 });

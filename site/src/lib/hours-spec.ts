@@ -9,9 +9,10 @@
  *  The season in force on a date picks the week. Display (table, weekly line) uses the week in force on the build date;
  *  the open/closed pill gets rows dated per day (valid_from = valid_to = that day) for the days around the build, so a
  *  season boundary during the week is honoured by computePlaceOpenStatus without a rebuild. */
-import type { PlaceHoursRow, StructuredHours } from './db';
+import type { PlaceHoursException, PlaceHoursRow, StructuredHours } from './db';
 import type { ParkHoursRule } from '../config/park-hours';
 import { calendarDateIso } from './calendar-date';
+import { formatClock, isRoundTheClock } from './facility-hours';
 import { HOURS_CLIENT_DAYS_BEFORE as CLIENT_DAYS_BEFORE, HOURS_CLIENT_DAYS_AFTER as CLIENT_DAYS_AFTER } from './constants';
 
 export interface Season { from: string; to: string; label?: string; week: StructuredHours }
@@ -135,4 +136,18 @@ export function effectiveHours(
     return { rows, pillRows: rows, season: null, source: 'city-park-rule', dated: false };
   }
   return null;
+}
+
+/** One weekday's cell in the facility page's hours table. Under "Hours for the next seven days" (`dated`) the weekday is a real date, so the
+ *  exceptions of that date (all of them: a day can have several openings) replace the usual hours; under "Weekly hours" the week is
+ *  the usual one and exceptions stay in their own list (owner 23 Dec 2026). */
+export function hoursTableCell(dow: number, o: { hours: PlaceHoursRow[]; exceptions: PlaceHoursException[]; dated: boolean; today: string; gb?: boolean }): string {
+  const thisWeek = o.dated ? Array.from({ length: 7 }, (_, n) => addDays(o.today, n)) : [];
+  const iso = thisWeek.find((d) => d.weekday === dow)?.iso;
+  const ex = iso ? o.exceptions.filter((e) => calendarDateIso(e.date) === iso) : [];
+  const rows = ex.length ? ex : o.hours.filter((h) => h.day_of_week === dow);
+  const windows = rows.filter((r) => r.opens && r.closes);
+  return windows.length > 0
+    ? windows.map((r) => (isRoundTheClock(r.opens!, r.closes!) ? 'Open 24 hours' : `${formatClock(r.opens!, !!o.gb)}–${formatClock(r.closes!, !!o.gb)}`)).join(', ')
+    : 'Closed';
 }
