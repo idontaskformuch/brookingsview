@@ -35,7 +35,7 @@ describe('season and words', () => {
     expect(daysBetween(S.events.from, S.events.to)).toEqual(['2026-12-31', '2027-01-01', '2027-01-02']);
   });
   it('Glasgow: Hogmanay H1 (spec), US towns: New Year’s Eve', () => {
-    expect(fillNewYear(newYearProfile('gb', 'scotland').h1, 'Glasgow', S)).toBe('Hogmanay & New Year in Glasgow 2026');
+    expect(fillNewYear(newYearProfile('gb', 'scotland').h1, 'Glasgow', S)).toBe('Hogmanay & New Year in Glasgow 2026/27');
     expect(fillNewYear(newYearProfile('us').h1, 'Broomfield', S)).toBe('New Year’s Eve 2026 & New Year’s Day 2027 in Broomfield');
     for (const city of ['Brookings', 'Moreno Valley', 'Broomfield']) expect(fillNewYear(newYearProfile('us').title, city, S).length).toBeLessThanOrEqual(60);
     expect(fillNewYear(newYearProfile('gb', 'scotland').title, 'Glasgow', S).length).toBeLessThanOrEqual(60);

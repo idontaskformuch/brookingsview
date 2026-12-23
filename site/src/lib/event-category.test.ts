@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { categorize, categoryOfEvent } from './event-category';
+import { groupForTicketmaster, settleGroup } from './evening-items';
 import { makeRowFacts } from './event-row-facts';
 import { buildWeekDays, weekInfoForInstant } from './this-week';
 import { themeOf, weekDayBlocks } from './week-groups';
@@ -72,5 +73,21 @@ describe('one category function for every page (owner 2026-11-26 (8))', () => {
     const blocks = weekDayBlocks(days, days, TZ, (k) => k, 'Glasgow');
     expect(blocks.days[0].rows[0]).toMatchObject({ title: 'Riverside Christmas Market', category: 'arts' });
     expect(themeOf({ ...sat.items[0] })).toBe('arts');
+  });
+});
+
+describe('a New Year party filed as sport is nightlife; real sport stays sport (owner 23 Dec 2026)', () => {
+  // Ticketmaster rows of 23 Dec 2026, all with segment Sports and genre Miscellaneous.
+  const cat = (title: string) => categorize({ source: ['Sports', 'Miscellaneous'], title });
+  it('Tartan Noir at the Polo Lounge', () => {
+    expect(cat('Tartan Noir - Hogmanay at The Polo Lounge & Riding Room')).toBe('nightlife');
+    expect(groupForTicketmaster('Sports', 'Miscellaneous', 'Tartan Noir - Hogmanay at The Polo Lounge & Riding Room')).toBe('Clubs & late');
+    expect(settleGroup('Clubs & late', 'Tartan Noir - Hogmanay at The Polo Lounge & Riding Room', '2026-12-31T20:00:00Z', 'Europe/London')).toBe('Clubs & late');
+  });
+  it('Chicago Dogs, darts, strongmen', () => {
+    for (const t of ['Chicago Dogs vs. Gary Southshore Railcats', '2027 BetMGM Premier League Darts', 'Giants Live: Glasgow']) expect(cat(t)).toBe('sports');
+  });
+  it('a Hogmanay game keeps its sport (the Dogs row, only the title changed)', () => {
+    expect(cat('Hogmanay: Chicago Dogs vs. Gary Southshore Railcats')).toBe('sports');
   });
 });

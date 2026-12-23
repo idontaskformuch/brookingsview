@@ -41,8 +41,19 @@ export interface CategoryInput {
   venue?: string | null;
 }
 
+/** A New Year party filed as sport (owner 23 Dec 2026): Ticketmaster has "Tartan Noir - Hogmanay at The Polo Lounge & Riding Room" as segment
+ *  Sports, genre Miscellaneous. Real sport carries that pair too (Chicago Dogs, darts at the Hydro), so only a title that names the night
+ *  and no contest is moved. */
+export const NEW_YEAR_PARTY_RE = /\b(?:hogmanay|new year['’]?s? eve|nye)\b/i;
+const CONTEST_RE = /\b(?:vs?|versus|race|run|match|game|cup|league|championships?|tournament|hockey|football|rugby|darts|racing)\b/i;
+function isMislabelledParty(source: (string | null | undefined)[], title: string): boolean {
+  const [segment, genre] = source.map((s) => (s ?? '').trim().toLowerCase());
+  return segment === 'sports' && ['', 'miscellaneous', 'undefined'].includes(genre ?? '') && NEW_YEAR_PARTY_RE.test(title) && !CONTEST_RE.test(title);
+}
+
 /** The one category function (see the module comment for the order). */
 export function categorize({ source = [], title, venue = null }: CategoryInput): Category | null {
+  if (isMislabelledParty(source, title)) return 'nightlife';
   for (const s of source) {
     const label = (s ?? '').trim();
     if (!label) continue;

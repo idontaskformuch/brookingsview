@@ -17,7 +17,7 @@ import { itemTitle, itemUrl, itemVenue } from './events';
 import { linkTarget } from './ai-text';
 import { distanceLabel, IN_TOWN_THRESHOLD_MILES, NEW_DATE_LABEL, type TicketmasterFeedItem } from './ticketmaster';
 import { ticketmasterHref } from './whats-on';
-import { categorize } from './event-category';
+import { categorize, NEW_YEAR_PARTY_RE } from './event-category';
 import { hasEnded, DEFAULT_EVENT_MS, localDayNumber, localHourOf, localInstantIso } from './local-day';
 import type { EveningItem } from './evening-threshold';
 import { siteThresholds } from './thresholds.mjs';
@@ -121,7 +121,7 @@ export const CLUB_FROM_HOUR = siteThresholds().tonight.clubFromHour;
 export function settleGroup(group: EveningGroup | null, title: string, startIso: string, timezone: string): EveningGroup | null {
   if (group !== 'Clubs & late') return group;
   const hour = localHourOf(new Date(startIso), timezone);
-  return CLUB_RE.test(title) || hour >= CLUB_FROM_HOUR || hour < 5 ? group : 'Live music';
+  return CLUB_RE.test(title) || NEW_YEAR_PARTY_RE.test(title) || hour >= CLUB_FROM_HOUR || hour < 5 ? group : 'Live music';
 }
 
 const QUIZ_RE = /\b(quiz|trivia|pub quiz|bingo)\b/i;
@@ -155,7 +155,7 @@ export function eveningGroup({ source = [], title, venue = null }: GroupInput): 
     case 'music': return CLUB_RE.test(title) || CLUB_GENRE_RE.test(src) ? 'Clubs & late' : 'Live music';
     case 'nightlife':
       if (QUIZ_RE.test(title)) return 'Quiz & pub nights';
-      if (CLUB_RE.test(title)) return 'Clubs & late';
+      if (CLUB_RE.test(title) || NEW_YEAR_PARTY_RE.test(title)) return 'Clubs & late';
       return /\b(karaoke|open[- ]?mic)\b/i.test(title) ? 'Live music' : 'Comedy & shows';
     case 'arts': {
       // The segment's own name ("Arts & Theatre") says nothing about theatre: the genre after it does ("Theatre", "Comedy").
