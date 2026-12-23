@@ -458,7 +458,7 @@ const breadcrumbTrail: BreadcrumbEntry[] = buildClusterBreadcrumbTrail('faciliti
         : {}),
       ...(facility.phone ? { telephone: facility.phone } : {}),
       ...(facility.website ? { url: facility.website } : {}),
-      ...(emitHoursSchema ? { openingHoursSpecification: buildPlaceOpeningHoursSpecification(hours) } : {}),
+      ...(emitHoursSchema ? { openingHoursSpecification: buildPlaceOpeningHoursSpecification(hours, exceptions) } : {}),
     })} />
   )}
 

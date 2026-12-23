@@ -582,6 +582,11 @@
       "born_from": "Found 23 Dec 2026 with the wrong Stand dates: crop_to_horizon read the month picker above the programme ('Apr / 2027 / May / 2027') as a heading past the horizon and cut the page to 939 of 17 109 characters, so every run from 26 Nov to 21 Dec said '0 rules kept' and the wrong rows of 25 Nov were never replaced. Fixture: the-stand-2026-12-23.txt, test_a_month_picker_is_not_a_month_heading (fails on the old code).",
       "what": "a venue page is cut at a list of months instead of at a month heading"
     },
+    "data.hours-schema-exceptions": {
+      "severity": "hard",
+      "born_from": "Owner 23 Dec 2026: Broomfield Recycling Center's JSON-LD said open 00:00-23:59 on Fridays with nothing for Dec 25, while the page said Closed. Google's local business page documents dated entries in openingHoursSpecification only. Fixture: site/src/lib/place-hours.test.ts (the place's own exception rows; fails before the fix).",
+      "what": "a facility page with structured hours and upcoming exceptions whose openingHoursSpecification lacks the exceptions' dates (vitest)"
+    },
     "data.hours-next-seven-days-exceptions": {
       "severity": "hard",
       "born_from": "23 Dec 2026, Broomfield /facilities/broomfield-recycling-center/ (local build, push stopped): 'Hours for the next seven days' said Friday 'Open 24 hours' while Friday was Dec 25 and 'Upcoming exceptions' on the same page said Closed. Cause: the table read place_hours only. Fix: hoursTableCell in lib/hours-spec.ts. Fixture: site/src/lib/hours-spec.test.ts (the place's own rows; fails without the exceptions lookup).",

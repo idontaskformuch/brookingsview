@@ -148,6 +148,22 @@ describe('buildPlaceOpeningHoursSpecification', () => {
     ]);
   });
 
+  it('adds each exception on its own date, a closed day as 00:00-00:00 (owner 23 Dec 2026)', () => {
+    // broomfield-recycling-center rows 1521 and 1522, paul-derda-recreation-center row 15 (place_hours_exceptions).
+    const ex = (date: string, opens: string | null, closes: string | null): PlaceHoursException => ({ date, opens, closes, reason: null, source_url: null, last_verified_at: null });
+    const rows: PlaceHoursRow[] = [{ day_of_week: 5, opens: '00:00:00', closes: '23:59:00', valid_from: null, valid_to: null }];
+    expect(buildPlaceOpeningHoursSpecification(rows, [ex('2026-12-25', null, null), ex('2027-01-01', null, null), ex('2026-12-26', '08:00:00', '20:00:00')])).toEqual([
+      { '@type': 'OpeningHoursSpecification', dayOfWeek: 'https://schema.org/Friday', opens: '00:00', closes: '23:59' },
+      { '@type': 'OpeningHoursSpecification', opens: '00:00', closes: '00:00', validFrom: '2026-12-25', validThrough: '2026-12-25' },
+      { '@type': 'OpeningHoursSpecification', opens: '00:00', closes: '00:00', validFrom: '2027-01-01', validThrough: '2027-01-01' },
+      { '@type': 'OpeningHoursSpecification', opens: '08:00', closes: '20:00', validFrom: '2026-12-26', validThrough: '2026-12-26' },
+    ]);
+  });
+
+  it('the facility page passes its exceptions on', () => {
+    expect(readFileSync(new URL('../pages/facilities/[slug].astro', import.meta.url), 'utf8')).toContain('buildPlaceOpeningHoursSpecification(hours, exceptions)');
+  });
+
   it('includes validFrom/validThrough only when the row actually has a seasonal range', () => {
     const rows: PlaceHoursRow[] = [
       { day_of_week: 2, opens: '10:00:00', closes: '18:00:00', valid_from: '2026-06-01', valid_to: '2026-08-31' },

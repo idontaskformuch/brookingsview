@@ -31,7 +31,7 @@
  *  neon(import.meta.env.DATABASE_URL) at module load time and would drag
  *  that into the client bundle. */
 import type { PlaceHoursRow, PlaceHoursException } from './db';
-import { calendarDateParts } from './calendar-date';
+import { calendarDateIso, calendarDateParts } from './calendar-date';
 import { formatClock, isRoundTheClock } from './facility-hours';
 import { sunriseHHMM } from './sun';
 import { isUnverifiedHoliday } from './holiday-guard';
@@ -226,13 +226,16 @@ const SCHEMA_DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'
  *  One spec entry per row (not collapsed by shared hours across days) --
  *  schema.org allows an array for dayOfWeek, but place_hours already
  *  stores one row per day, so collapsing would be a lossy round-trip for
- *  no real benefit here. */
-export function buildPlaceOpeningHoursSpecification(hours: PlaceHoursRow[]): Record<string, unknown>[] {
+ *  no real benefit here.
+ *
+ *  `exceptions` (owner 23 Dec 2026): each dated exception as an entry of its own with validFrom = validThrough = that date, a closed day
+ *  as 00:00-00:00. Google documents holidays this way in openingHoursSpecification; its page does not mention specialOpeningHoursSpecification. */
+export function buildPlaceOpeningHoursSpecification(hours: PlaceHoursRow[], exceptions: PlaceHoursException[] = []): Record<string, unknown>[] {
   // A confirmed-closed row (opens===closes===null, see PlaceHoursRow's own
   // doc comment) has nothing to emit -- schema.org's openingHoursSpecification
   // has no "closed" value; the day's absence from this array IS the closed
   // signal, same as a weekday with no row at all.
-  return hours
+  const regular = hours
     .filter((h) => h.opens !== null && h.closes !== null && h.opens !== 'sunrise')
     .map((h) => ({
       '@type': 'OpeningHoursSpecification',
@@ -242,6 +245,17 @@ export function buildPlaceOpeningHoursSpecification(hours: PlaceHoursRow[]): Rec
       ...(h.valid_from ? { validFrom: h.valid_from } : {}),
       ...(h.valid_to ? { validThrough: h.valid_to } : {}),
     }));
+  const dated = exceptions.map((e) => {
+    const day = calendarDateIso(e.date);
+    const open = e.opens !== null && e.closes !== null;
+    return {
+      '@type': 'OpeningHoursSpecification',
+      opens: open ? e.opens!.slice(0, 5) : '00:00',
+      closes: open ? e.closes!.slice(0, 5) : '00:00',
+      validFrom: day, validThrough: day,
+    };
+  });
+  return [...regular, ...dated];
 }
 
 /** Handoff Section 4: staleness. `verifiedDate` is places.verified_date, a DATE (not TIMESTAMPTZ -- see
