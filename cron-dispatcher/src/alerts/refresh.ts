@@ -2,7 +2,7 @@
  *  The pages read them through /api/ in the browser (the build only renders a fallback). One town failing never stops the others;
  *  a failed fetch writes nothing (the stored rows stay and expire by their own end time). */
 import { fetchMetOffice } from './metoffice';
-import { fetchNws } from './nws';
+import { fetchNws, nwsQuery } from './nws';
 import { storeMetOffice, storeNws, type Sql } from './store';
 import { ALERT_TOWNS, type AlertTown } from './towns';
 
@@ -16,6 +16,8 @@ export interface TownResult {
   ok: boolean;
   written?: number;
   ended?: number;
+  /** The NWS codes asked, in the Worker's log line. */
+  asked?: string;
   error?: string;
 }
 
@@ -27,9 +29,9 @@ export async function refreshAlerts(
   for (const town of deps.towns ?? ALERT_TOWNS) {
     try {
       if (town.kind === 'nws') {
-        const records = await fetchNws(town.zones, deps.fetcher);
+        const records = await fetchNws(town, deps.fetcher);
         const { written, ended } = await storeNws(deps.sql, town.townId, records);
-        results.push({ townId: town.townId, ok: true, written, ended });
+        results.push({ townId: town.townId, ok: true, written, ended, asked: nwsQuery(town.zones, town.counties) });
       } else {
         if (!env.MET_OFFICE_WARNINGS_API_KEY) throw new Error('MET_OFFICE_WARNINGS_API_KEY is not set');
         const records = await fetchMetOffice(town.lat, town.lon, env.MET_OFFICE_WARNINGS_API_KEY, deps.fetcher);

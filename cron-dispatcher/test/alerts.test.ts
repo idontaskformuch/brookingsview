@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { contentHash } from '../src/alerts/hash';
 import { newestPerWarning, parseFeed, pointInGeometry, toRecord, fetchMetOffice } from '../src/alerts/metoffice';
 import { fetchNws, parseNws } from '../src/alerts/nws';
+import { concernsTown, TOWN_RINGS } from '../src/alerts/area';
 import { refreshAlerts } from '../src/alerts/refresh';
 import { storeNws } from '../src/alerts/store';
 import { ALERT_TOWNS } from '../src/alerts/towns';
@@ -14,8 +15,10 @@ describe('towns mirror the configs', () => {
   for (const t of ALERT_TOWNS) {
     it(t.townId, () => {
       const c = cfg(t.townId);
-      if (t.kind === 'nws') expect(t.zones).toEqual(String(c.data_sources.weather_alerts.area).split(',').map((z: string) => z.trim()));
-      else expect([t.lat, t.lon]).toEqual([c.coordinates.lat, c.coordinates.lon]);
+      if (t.kind === 'nws') {
+        expect(t.zones).toEqual(String(c.data_sources.weather_alerts.area).split(','));
+        expect(t.counties).toEqual(String(c.data_sources.weather_alerts.counties).split(','));
+      } else expect([t.lat, t.lon]).toEqual([c.coordinates.lat, c.coordinates.lon]);
     });
   }
 });
@@ -42,12 +45,57 @@ describe('NWS', () => {
     expect(r.content_hash).toBe(createHash('sha256').update('nws|urn:oid:A').digest('hex'));
     expect((await parseNws(NWS_BODY)).length).toBe(1);
   });
-  it('asks for all zones in one request and refuses a non-200', async () => {
+  it('asks for zones and county in one request, never for zones alone, and refuses a non-200', async () => {
     let url = '';
     const ok = async (u: any) => { url = String(u); return new Response(JSON.stringify(NWS_BODY), { status: 200 }); };
-    await fetchNws(['COZ039', 'COZ040'], ok as typeof fetch);
-    expect(url).toBe('https://api.weather.gov/alerts/active?zone=COZ039%2CCOZ040');
-    await expect(fetchNws(['X'], (async () => new Response('', { status: 503 })) as typeof fetch)).rejects.toThrow('HTTP 503');
+    const town = { townId: 'broomfield_co', zones: ['COZ039', 'COZ040'], counties: ['COC014'] };
+    await fetchNws(town, ok as typeof fetch);
+    expect(url).toBe('https://api.weather.gov/alerts/active?zone=COZ039%2CCOZ040%2CCOC014');
+    await expect(fetchNws(town, (async () => new Response('', { status: 503 })) as typeof fetch)).rejects.toThrow('HTTP 503');
+    for (const half of [{ ...town, counties: [] }, { ...town, zones: [] }]) await expect(fetchNws(half, ok as typeof fetch)).rejects.toThrow('both zones and counties');
+  });
+});
+
+describe('whose alert it is, on the stored county-query answers of 17 Jul - 29 Aug 2026', () => {
+  const stored = JSON.parse(readFileSync(new URL('../../tests/fixtures/nws_county_alerts_2026-08.json', import.meta.url), 'utf8')).alerts as
+    { town: string; kind: string; feature: { geometry: any; properties: any } }[];
+  const nwsTown = (id: string) => ALERT_TOWNS.find((t) => t.townId === id) as Extract<(typeof ALERT_TOWNS)[number], { kind: 'nws' }>;
+  const ours = (a: (typeof stored)[number], over: object = {}) => { const t = nwsTown(a.town); return concernsTown({ ...a.feature, ...over }, t.townId, t.zones, t.counties); };
+  const of = (town: string, kind: string) => stored.filter((a) => a.town === town && a.kind === kind);
+  it('the 17 out-of-town Moreno Valley alerts stay hidden', () => {
+    expect(of('moreno_valley_ca', 'county-only')).toHaveLength(17);
+    expect(of('moreno_valley_ca', 'county-only').filter((a) => ours(a))).toEqual([]);
+  });
+  it('Brookings: the storm warning over the town and the three watches; Broomfield: both air quality alerts', () => {
+    expect(of('brookings_sd', 'county-only').map((a) => [a.feature.properties.event, a.feature.properties.sent.slice(0, 10), ours(a)])).toEqual([
+      ['Severe Thunderstorm Watch', '2026-07-25', true], ['Severe Thunderstorm Watch', '2026-07-25', true], ['Severe Thunderstorm Warning', '2026-08-07', true],
+      ['Severe Thunderstorm Watch', '2026-08-09', true], ['Severe Thunderstorm Warning', '2026-08-25', false]]);
+    expect(of('broomfield_co', 'county-only').map((a) => ours(a))).toEqual([true, true]);
+  });
+  it('zones decide where they are named: ours in, another zone of the county out', () => {
+    expect([...of('moreno_valley_ca', 'our-zone'), ...of('brookings_sd', 'our-zone')].every((a) => ours(a))).toBe(true);
+    expect(of('moreno_valley_ca', 'other-zone').some((a) => ours(a))).toBe(false);
+  });
+  it('fails open: no mapped area, or one that cannot be read, is shown (a real hidden alert with only its geometry changed)', () => {
+    const a = of('moreno_valley_ca', 'county-only')[0];
+    for (const geometry of [null, undefined, {}, { type: 'Point', coordinates: [1, 2] }, { type: 'Polygon', coordinates: [] }, { type: 'Polygon', coordinates: [[['x', 'y'], [1, 2], [3, 4], [1, 2]]] }]) {
+      expect(ours(a, { geometry }), JSON.stringify(geometry)).toBe(true);
+    }
+    expect(of('moreno_valley_ca', 'none').every((x) => ours(x))).toBe(true);
+  });
+  it('the boundary decides, not a point: Chicago counts at O’Hare and Hegewisch (the Brookings warning moved there)', () => {
+    const t = nwsTown('chicago_il');
+    const box = (x: number, y: number) => ({ properties: { geocode: { UGC: ['ILC031'] } }, geometry: { type: 'Polygon', coordinates: [[[x, y], [x + 0.01, y], [x + 0.01, y + 0.01], [x, y + 0.01], [x, y]]] } });
+    const at = (x: number, y: number) => concernsTown(box(x, y), t.townId, t.zones, t.counties);
+    expect(TOWN_RINGS.chicago_il.length).toBeGreaterThanOrEqual(77);
+    expect([at(-87.905, 41.978), at(-87.545, 41.655)]).toEqual([true, true]);
+    expect([at(-87.98, 42.07), at(-87.73, 41.5)]).toEqual([false, false]); // Northern and Southern Cook
+  });
+  it('an alert returned twice is stored once', async () => {
+    const a = of('brookings_sd', 'county-only')[2].feature;
+    const t = nwsTown('brookings_sd');
+    const recs = await fetchNws(t, (async () => new Response(JSON.stringify({ features: [a, a] }))) as typeof fetch);
+    expect(recs.map((r) => r.title)).toEqual(['Severe Thunderstorm Warning']);
   });
 });
 
@@ -111,7 +159,7 @@ describe('storeNws', () => {
 });
 
 describe('refreshAlerts', () => {
-  const towns = [{ townId: 'brookings_sd', kind: 'nws' as const, zones: ['SDZ040'] }, { townId: 'glasgow', kind: 'metoffice' as const, lat: 55.86, lon: -4.25 }];
+  const towns = [{ townId: 'brookings_sd', kind: 'nws' as const, zones: ['SDZ040'], counties: ['SDC011'] }, { townId: 'glasgow', kind: 'metoffice' as const, lat: 55.86, lon: -4.25 }];
   it('a failing town does not stop the next and writes nothing for itself', async () => {
     const { sql, calls } = fakeSql();
     const fetcher = (async () => new Response('', { status: 500 })) as typeof fetch;
@@ -129,7 +177,7 @@ describe('refreshAlerts', () => {
     const { sql, calls } = fakeSql((t) => (t.startsWith('UPDATE') ? [{ id: 1 }] : []));
     const fetcher = (async () => new Response(JSON.stringify({ features: [] }), { status: 200 })) as typeof fetch;
     const res = await refreshAlerts({ DATABASE_URL: 'x' }, { sql, fetcher, towns: [towns[0]] });
-    expect(res[0]).toEqual({ townId: 'brookings_sd', ok: true, written: 0, ended: 1 });
+    expect(res[0]).toEqual({ townId: 'brookings_sd', ok: true, written: 0, ended: 1, asked: 'SDZ040,SDC011' });
     expect(calls[0].values[1]).toEqual([]);
   });
 });

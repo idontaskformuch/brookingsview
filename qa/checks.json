@@ -567,6 +567,11 @@
       "born_from": "Chicago gap, owner 23 Dec 2026: Ticketmaster's own status 'cancelled' was read nowhere, so 43 stored future events in four towns could be listed as if they were on. Live that day: glasgowloop.co.uk/whats-on/ showed 2 (Jack Whitehall 14 Jan, Adrian Mills 27 Dec), broomfieldview.com/whats-on/ 3. Fix: lib/ticketmaster.ts isCancelledListing in normalizeTicketmasterRaw, the one step every list, group and JSON-LD reads. Fixtures: tests/fixtures/qa_tm_cancelled_2026-12-23 (the served Glasgow page, fails), tests/test_verify_no_cancelled_tickets.py; real rows in site/src/lib/ticketmaster-cancelled.test.ts.",
       "what": "a built page or its JSON-LD links the ticket page of a listing Ticketmaster marks cancelled (scripts/verify_no_cancelled_tickets.mjs in scripts/verify_dist.sh, every town)"
     },
+    "scrape.nws-asks-county": {
+      "severity": "hard",
+      "born_from": "Owner 23 Dec 2026: from 29 Aug the alert query named forecast zones only, and NWS issues tornado, severe thunderstorm and flash flood warnings by county, so no such warning could reach any US town for four months (live test 23 Dec: two active Flood Warnings were in the county query and absent from every zone query of the same county). Fix: zones + county in one request, both readers refuse a half query, scrapers/alert_area.py and cron-dispatcher/src/alerts/area.ts keep what touches the town. Fixture: tests/fixtures/nws_county_alerts_2026-08.json (stored answers: 24 county-only alerts, 17 of them out-of-town ones for Moreno Valley), tests/test_nws_alerts.py, tests/test_weather_alert_zones.py, cron-dispatcher/test/alerts.test.ts.",
+      "what": "a US town's NWS alert query (config, Python reader or cron Worker) lacks its county code or its zones"
+    },
     "scrape.nws-through-guard": {
       "severity": "hard",
       "born_from": "Chicago gap, 23 Dec 2026: the fetch guard refused api.weather.gov (robots.txt 'Disallow: /') while scrapers/parsers/nws_alerts.py asked it with requests, outside the guard and its log. Owner 23 Dec: the NWS API documentation's terms stand in for robots.txt (polite_fetch API_TERMS) and the alert reader goes through the guard. tests/test_nws_alerts.py, tests/test_polite_fetch.py.",

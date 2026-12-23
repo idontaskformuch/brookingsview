@@ -240,6 +240,8 @@
       "provider": "nws",
       "endpoint": "https://api.weather.gov/alerts/active",
       "area": "CAZ048,CAZ248",
+      "counties": "CAC065",
+      "_counties_note": "Asked together with `area` (owner 23 Dec 2026): tornado, severe thunderstorm and flash flood warnings carry county codes only and never came with a zone-only query. scrapers/alert_area.py keeps those whose mapped area touches the town.",
       "_area_notes": "AdSense remediation Phase B3, 2026-08-29: was county zone CAC065 (all of Riverside County -- confirmed live via api.weather.gov/alerts/active?zone=CAC065 returning Coachella Valley and Parker Valley/Yuma AZ-border alerts alongside the one genuinely covering Moreno Valley). Replaced with the precise forecast+fire-weather zone pair for Moreno Valley's own point (verified via api.weather.gov/points/33.9425,-117.2297 and re-checked at Moreno Valley's east/west edges to confirm it doesn't straddle a zone boundary the way Broomfield does). NWS's alerts endpoint accepts a comma-joined zone list in one query -- confirmed live. Re-querying CAZ048 alone returned exactly the one relevant alert, none of the desert noise.",
       "refresh_minutes": 30,
       "output": {

@@ -361,6 +361,8 @@
       "provider": "nws",
       "endpoint": "https://api.weather.gov/alerts/active",
       "area": "SDZ040",
+      "counties": "SDC011",
+      "_counties_note": "Asked together with `area` (owner 23 Dec 2026): tornado, severe thunderstorm and flash flood warnings carry county codes only and never came with a zone-only query. scrapers/alert_area.py keeps those whose mapped area touches the town.",
       "_area_notes": "AdSense remediation Phase B3, 2026-08-29: was county zone SDC011. Replaced with the precise forecast zone (fire weather zone is the same code, SDZ040, for this area) -- verified via api.weather.gov/points at Brookings' center and both edges, all three return SDZ040, so unlike Broomfield this town does not straddle a zone boundary and a single zone code is sufficient. Real live check found no active Brookings-area alerts to compare against at verification time, so this is a structural fix (removing a source of the same class of bug confirmed live for Moreno Valley), not one with a live before/after diff for this town specifically.",
       "refresh_minutes": 30,
       "output": {

@@ -1,5 +1,6 @@
 /** NWS active alerts for a town's forecast zones -- port of scrapers/parsers/nws_alerts.py (same fields, same content_hash). */
 import { contentHash } from './hash';
+import { concernsTown, type NwsFeature } from './area';
 
 export interface AlertRecord {
   title: string | null;
@@ -35,11 +36,21 @@ export async function parseNws(body: unknown): Promise<AlertRecord[]> {
   return out;
 }
 
-/** One request for all of the town's zones. Throws on anything but a 200 with JSON (the caller then keeps the stored rows). */
-export async function fetchNws(zones: string[], fetcher: typeof fetch = fetch): Promise<AlertRecord[]> {
-  const res = await fetcher(`${NWS_API}?zone=${encodeURIComponent(zones.join(','))}`, {
+/** The one query of a town: its zones AND its county. Zones alone never return a county-based warning (tornado, severe thunderstorm, flash
+ *  flood; QA scrape.nws-asks-county), so a town without either is refused rather than half-asked. */
+export function nwsQuery(zones: string[], counties: string[]): string {
+  if (!zones.length || !counties.length) throw new Error(`NWS: both zones and counties are needed (got "${zones}" and "${counties}")`);
+  return [...zones, ...counties].join(',');
+}
+
+/** One request for the town's zones and county; each alert once (by id), only those that concern the town (area.ts). Throws on anything but a 200 with JSON (the caller then keeps the stored rows). */
+export async function fetchNws(town: { townId: string; zones: string[]; counties: string[] }, fetcher: typeof fetch = fetch): Promise<AlertRecord[]> {
+  const asked = nwsQuery(town.zones, town.counties);
+  const res = await fetcher(`${NWS_API}?zone=${encodeURIComponent(asked)}`, {
     headers: { 'User-Agent': USER_AGENT, Accept: 'application/geo+json' },
   });
-  if (res.status !== 200) throw new Error(`NWS ${zones.join(',')} -> HTTP ${res.status}`);
-  return parseNws(await res.json());
+  if (res.status !== 200) throw new Error(`NWS ${asked} -> HTTP ${res.status}`);
+  const body = (await res.json()) as { features?: NwsFeature[] };
+  const byId = new Map((body.features ?? []).map((f) => [f.properties?.id ?? f.properties?.['@id'], f]));
+  return parseNws({ features: [...byId.values()].filter((f) => concernsTown(f, town.townId, town.zones, town.counties)) });
 }

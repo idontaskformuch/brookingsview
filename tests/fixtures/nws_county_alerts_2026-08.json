@@ -1,0 +1,1887 @@
+{
+ "source": "source_snapshots of api.weather.gov/alerts/active asked with the county code (17 Jul - 29 Aug 2026), read 2026-12-23 read-only: every county-only alert, and the first 3 per town that name zones; trimmed to the fields the readers use",
+ "alerts": [
+  {
+   "town": "brookings_sd",
+   "read": "2026-07-17",
+   "query": "SDC011",
+   "kind": "our-zone",
+   "feature": {
+    "geometry": null,
+    "properties": {
+     "id": "urn:oid:2.49.0.1.840.0.b143b7da70f9331945fe50a2fd24f738f6e62222.001.1",
+     "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.b143b7da70f9331945fe50a2fd24f738f6e62222.001.1",
+     "event": "Heat Advisory",
+     "sent": "2026-07-17T10:31:00-05:00",
+     "onset": "2026-07-17T13:00:00-05:00",
+     "effective": "2026-07-17T10:31:00-05:00",
+     "ends": "2026-07-17T21:00:00-05:00",
+     "expires": "2026-07-17T21:00:00-05:00",
+     "areaDesc": "Lyon; Osceola; Dickinson; Sioux; O'Brien; Clay; Plymouth; Cherokee; Buena Vista; Woodbury; Ida; Lincoln; Lyon; Murray; Cottonwood; Nobles; Jackson; Pipestone; Rock; Dixon; Dakota; Beadle; Kingsbury; Brookings; Gregory; Jerauld; Sanborn; Miner; Lake; Moody; Brule; Aurora; Davison; Hanson; McCook; Minnehaha; Charles Mix; Douglas; Hutchinson; Turner; Lincoln; Bon Homme; Yankton; Clay; Union",
+     "severity": "Moderate",
+     "headline": "Heat Advisory issued July 17 at 10:31AM CDT until July 17 at 9:00PM CDT by NWS Sioux Falls SD",
+     "geocode": {
+      "UGC": [
+       "IAZ001",
+       "IAZ002",
+       "IAZ003",
+       "IAZ012",
+       "IAZ013",
+       "IAZ014",
+       "IAZ020",
+       "IAZ021",
+       "IAZ022",
+       "IAZ031",
+       "IAZ032",
+       "MNZ071",
+       "MNZ072",
+       "MNZ080",
+       "MNZ081",
+       "MNZ089",
+       "MNZ090",
+       "MNZ097",
+       "MNZ098",
+       "NEZ013",
+       "NEZ014",
+       "SDZ038",
+       "SDZ039",
+       "SDZ040",
+       "SDZ050",
+       "SDZ052",
+       "SDZ053",
+       "SDZ054",
+       "SDZ055",
+       "SDZ056",
+       "SDZ057",
+       "SDZ058",
+       "SDZ059",
+       "SDZ060",
+       "SDZ061",
+       "SDZ062",
+       "SDZ063",
+       "SDZ064",
+       "SDZ065",
+       "SDZ066",
+       "SDZ067",
+       "SDZ068",
+       "SDZ069",
+       "SDZ070",
+       "SDZ071"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "town": "moreno_valley_ca",
+   "read": "2026-07-22",
+   "query": "CAC065",
+   "kind": "other-zone",
+   "feature": {
+    "geometry": null,
+    "properties": {
+     "id": "urn:oid:2.49.0.1.840.0.fa4c6638d91ae88d0848435bb24276bcc832a299.003.1",
+     "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.fa4c6638d91ae88d0848435bb24276bcc832a299.003.1",
+     "event": "Extreme Heat Warning",
+     "sent": "2026-07-22T11:42:00-07:00",
+     "onset": "2026-07-22T11:42:00-07:00",
+     "effective": "2026-07-22T11:42:00-07:00",
+     "ends": "2026-07-27T20:00:00-07:00",
+     "expires": "2026-07-22T19:45:00-07:00",
+     "areaDesc": "Coachella Valley; San Diego County Deserts; San Gorgonio Pass Near Banning",
+     "severity": "Severe",
+     "headline": "Extreme Heat Warning issued July 22 at 11:42AM PDT until July 27 at 8:00PM PDT by NWS San Diego CA",
+     "geocode": {
+      "UGC": [
+       "CAZ061",
+       "CAZ062",
+       "CAZ065"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "town": "moreno_valley_ca",
+   "read": "2026-07-22",
+   "query": "CAC065",
+   "kind": "our-zone",
+   "feature": {
+    "geometry": null,
+    "properties": {
+     "id": "urn:oid:2.49.0.1.840.0.fa4c6638d91ae88d0848435bb24276bcc832a299.001.1",
+     "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.fa4c6638d91ae88d0848435bb24276bcc832a299.001.1",
+     "event": "Extreme Heat Warning",
+     "sent": "2026-07-22T11:42:00-07:00",
+     "onset": "2026-07-22T11:42:00-07:00",
+     "effective": "2026-07-22T11:42:00-07:00",
+     "ends": "2026-07-27T20:00:00-07:00",
+     "expires": "2026-07-22T19:45:00-07:00",
+     "areaDesc": "San Bernardino and Riverside County Valleys-The Inland Empire",
+     "severity": "Severe",
+     "headline": "Extreme Heat Warning issued July 22 at 11:42AM PDT until July 27 at 8:00PM PDT by NWS San Diego CA",
+     "geocode": {
+      "UGC": [
+       "CAZ048"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "town": "moreno_valley_ca",
+   "read": "2026-07-22",
+   "query": "CAC065",
+   "kind": "other-zone",
+   "feature": {
+    "geometry": null,
+    "properties": {
+     "id": "urn:oid:2.49.0.1.840.0.fa4c6638d91ae88d0848435bb24276bcc832a299.008.1",
+     "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.fa4c6638d91ae88d0848435bb24276bcc832a299.008.1",
+     "event": "Heat Advisory",
+     "sent": "2026-07-22T11:42:00-07:00",
+     "onset": "2026-07-22T11:42:00-07:00",
+     "effective": "2026-07-22T11:42:00-07:00",
+     "ends": "2026-07-27T20:00:00-07:00",
+     "expires": "2026-07-22T19:45:00-07:00",
+     "areaDesc": "San Bernardino County Mountains; Riverside County Mountains",
+     "severity": "Moderate",
+     "headline": "Heat Advisory issued July 22 at 11:42AM PDT until July 27 at 8:00PM PDT by NWS San Diego CA",
+     "geocode": {
+      "UGC": [
+       "CAZ055",
+       "CAZ056"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "town": "moreno_valley_ca",
+   "read": "2026-07-22",
+   "query": "CAC065",
+   "kind": "other-zone",
+   "feature": {
+    "geometry": null,
+    "properties": {
+     "id": "urn:oid:2.49.0.1.840.0.fa4c6638d91ae88d0848435bb24276bcc832a299.009.1",
+     "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.fa4c6638d91ae88d0848435bb24276bcc832a299.009.1",
+     "event": "Heat Advisory",
+     "sent": "2026-07-22T11:42:00-07:00",
+     "onset": "2026-07-22T11:42:00-07:00",
+     "effective": "2026-07-22T11:42:00-07:00",
+     "ends": "2026-07-27T20:00:00-07:00",
+     "expires": "2026-07-22T19:45:00-07:00",
+     "areaDesc": "Santa Ana Mountains and Foothills",
+     "severity": "Moderate",
+     "headline": "Heat Advisory issued July 22 at 11:42AM PDT until July 27 at 8:00PM PDT by NWS San Diego CA",
+     "geocode": {
+      "UGC": [
+       "CAZ057"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "town": "moreno_valley_ca",
+   "read": "2026-07-22",
+   "query": "CAC065",
+   "kind": "our-zone",
+   "feature": {
+    "geometry": null,
+    "properties": {
+     "id": "urn:oid:2.49.0.1.840.0.fe7888b520b293a88af6181db6224eb81c90b0d9.001.1",
+     "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.fe7888b520b293a88af6181db6224eb81c90b0d9.001.1",
+     "event": "Heat Advisory",
+     "sent": "2026-07-22T00:10:00-07:00",
+     "onset": "2026-07-22T10:00:00-07:00",
+     "effective": "2026-07-22T00:10:00-07:00",
+     "ends": "2026-07-27T20:00:00-07:00",
+     "expires": "2026-07-22T00:25:41-07:00",
+     "areaDesc": "San Bernardino and Riverside County Valleys-The Inland Empire",
+     "severity": "Moderate",
+     "headline": "The Heat Advisory has been replaced. Please see the latest information from NWS San Diego CA on this developing situation.",
+     "geocode": {
+      "UGC": [
+       "CAZ048"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "town": "moreno_valley_ca",
+   "read": "2026-07-23",
+   "query": "CAC065",
+   "kind": "our-zone",
+   "feature": {
+    "geometry": null,
+    "properties": {
+     "id": "urn:oid:2.49.0.1.840.0.93de33da279a628a1a4f1f922d35d2f9918a9919.001.1",
+     "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.93de33da279a628a1a4f1f922d35d2f9918a9919.001.1",
+     "event": "Air Quality Alert",
+     "sent": "2026-07-22T17:41:00-07:00",
+     "onset": "2026-07-22T17:41:00-07:00",
+     "effective": "2026-07-22T17:41:00-07:00",
+     "ends": null,
+     "expires": "2026-07-23T17:45:00-07:00",
+     "areaDesc": "San Bernardino and Riverside County Valleys-The Inland Empire; San Bernardino County Mountains; Coachella Valley; San Gorgonio Pass Near Banning; Orange County Inland",
+     "severity": "Unknown",
+     "headline": "Air Quality Alert issued July 22 at 5:41PM PDT by NWS San Diego CA",
+     "geocode": {
+      "UGC": [
+       "CAZ048",
+       "CAZ055",
+       "CAZ061",
+       "CAZ065",
+       "CAZ554"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "town": "brookings_sd",
+   "read": "2026-07-24",
+   "query": "SDC011",
+   "kind": "our-zone",
+   "feature": {
+    "geometry": null,
+    "properties": {
+     "id": "urn:oid:2.49.0.1.840.0.618ecc2e325fa462bfc42a0973176468b0d1ae5c.001.1",
+     "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.618ecc2e325fa462bfc42a0973176468b0d1ae5c.001.1",
+     "event": "Heat Advisory",
+     "sent": "2026-07-24T11:23:00-05:00",
+     "onset": "2026-07-25T12:00:00-05:00",
+     "effective": "2026-07-24T11:23:00-05:00",
+     "ends": "2026-07-26T20:00:00-05:00",
+     "expires": "2026-07-24T22:30:00-05:00",
+     "areaDesc": "Lyon; Osceola; Dickinson; O'Brien; Clay; Cherokee; Buena Vista; Ida; Lincoln; Lyon; Murray; Cottonwood; Nobles; Jackson; Pipestone; Rock; Kingsbury; Brookings; Miner; Lake; Moody; McCook; Minnehaha",
+     "severity": "Moderate",
+     "headline": "Heat Advisory issued July 24 at 11:23AM CDT until July 26 at 8:00PM CDT by NWS Sioux Falls SD",
+     "geocode": {
+      "UGC": [
+       "IAZ001",
+       "IAZ002",
+       "IAZ003",
+       "IAZ013",
+       "IAZ014",
+       "IAZ021",
+       "IAZ022",
+       "IAZ032",
+       "MNZ071",
+       "MNZ072",
+       "MNZ080",
+       "MNZ081",
+       "MNZ089",
+       "MNZ090",
+       "MNZ097",
+       "MNZ098",
+       "SDZ039",
+       "SDZ040",
+       "SDZ054",
+       "SDZ055",
+       "SDZ056",
+       "SDZ061",
+       "SDZ062"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "town": "brookings_sd",
+   "read": "2026-07-25",
+   "query": "SDC011",
+   "kind": "our-zone",
+   "feature": {
+    "geometry": null,
+    "properties": {
+     "id": "urn:oid:2.49.0.1.840.0.d0a441c5a346ec6459754f60291f12c71f69a282.001.1",
+     "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.d0a441c5a346ec6459754f60291f12c71f69a282.001.1",
+     "event": "Heat Advisory",
+     "sent": "2026-07-24T20:46:00-05:00",
+     "onset": "2026-07-25T12:00:00-05:00",
+     "effective": "2026-07-24T20:46:00-05:00",
+     "ends": "2026-07-26T20:00:00-05:00",
+     "expires": "2026-07-25T06:30:00-05:00",
+     "areaDesc": "Lyon; Osceola; Dickinson; O'Brien; Clay; Cherokee; Buena Vista; Ida; Lincoln; Lyon; Murray; Cottonwood; Nobles; Jackson; Pipestone; Rock; Kingsbury; Brookings; Miner; Lake; Moody; McCook; Minnehaha",
+     "severity": "Moderate",
+     "headline": "Heat Advisory issued July 24 at 8:46PM CDT until July 26 at 8:00PM CDT by NWS Sioux Falls SD",
+     "geocode": {
+      "UGC": [
+       "IAZ001",
+       "IAZ002",
+       "IAZ003",
+       "IAZ013",
+       "IAZ014",
+       "IAZ021",
+       "IAZ022",
+       "IAZ032",
+       "MNZ071",
+       "MNZ072",
+       "MNZ080",
+       "MNZ081",
+       "MNZ089",
+       "MNZ090",
+       "MNZ097",
+       "MNZ098",
+       "SDZ039",
+       "SDZ040",
+       "SDZ054",
+       "SDZ055",
+       "SDZ056",
+       "SDZ061",
+       "SDZ062"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "town": "brookings_sd",
+   "read": "2026-07-25",
+   "query": "SDC011",
+   "kind": "county-only",
+   "feature": {
+    "geometry": null,
+    "properties": {
+     "id": "urn:oid:2.49.0.1.840.0.d94c27a2e80eea99007c32cd579f3a953a71508e.001.1",
+     "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.d94c27a2e80eea99007c32cd579f3a953a71508e.001.1",
+     "event": "Severe Thunderstorm Watch",
+     "sent": "2026-07-25T15:36:00-05:00",
+     "onset": "2026-07-25T15:36:00-05:00",
+     "effective": "2026-07-25T15:36:00-05:00",
+     "ends": "2026-07-25T23:00:00-05:00",
+     "expires": "2026-07-25T23:00:00-05:00",
+     "areaDesc": "Aurora, SD; Beadle, SD; Bon Homme, SD; Brookings, SD; Brule, SD; Charles Mix, SD; Clay, SD; Davison, SD; Douglas, SD; Gregory, SD; Hanson, SD; Hutchinson, SD; Jerauld, SD; Kingsbury, SD; Lake, SD; Lincoln, SD; McCook, SD; Miner, SD; Minnehaha, SD; Moody, SD; Sanborn, SD; Turner, SD; Union, SD; Yankton, SD",
+     "severity": "Severe",
+     "headline": "Severe Thunderstorm Watch issued July 25 at 3:36PM CDT until July 25 at 11:00PM CDT by NWS Sioux Falls SD",
+     "geocode": {
+      "UGC": [
+       "SDC003",
+       "SDC005",
+       "SDC009",
+       "SDC011",
+       "SDC015",
+       "SDC023",
+       "SDC027",
+       "SDC035",
+       "SDC043",
+       "SDC053",
+       "SDC061",
+       "SDC067",
+       "SDC073",
+       "SDC077",
+       "SDC079",
+       "SDC083",
+       "SDC087",
+       "SDC097",
+       "SDC099",
+       "SDC101",
+       "SDC111",
+       "SDC125",
+       "SDC127",
+       "SDC135"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "town": "brookings_sd",
+   "read": "2026-07-26",
+   "query": "SDC011",
+   "kind": "county-only",
+   "feature": {
+    "geometry": null,
+    "properties": {
+     "id": "urn:oid:2.49.0.1.840.0.c0c1b79c48e53159c4c1a022a893e3bf82c26acc.002.1",
+     "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.c0c1b79c48e53159c4c1a022a893e3bf82c26acc.002.1",
+     "event": "Severe Thunderstorm Watch",
+     "sent": "2026-07-25T19:58:00-05:00",
+     "onset": "2026-07-25T19:58:00-05:00",
+     "effective": "2026-07-25T19:58:00-05:00",
+     "ends": "2026-07-25T23:00:00-05:00",
+     "expires": "2026-07-25T23:00:00-05:00",
+     "areaDesc": "Aurora, SD; Beadle, SD; Bon Homme, SD; Brookings, SD; Brule, SD; Charles Mix, SD; Clay, SD; Davison, SD; Douglas, SD; Gregory, SD; Hanson, SD; Hutchinson, SD; Jerauld, SD; Kingsbury, SD; Lake, SD; Lincoln, SD; McCook, SD; Miner, SD; Minnehaha, SD; Moody, SD; Sanborn, SD; Turner, SD; Union, SD; Yankton, SD",
+     "severity": "Severe",
+     "headline": "Severe Thunderstorm Watch issued July 25 at 7:58PM CDT until July 25 at 11:00PM CDT by NWS Sioux Falls SD",
+     "geocode": {
+      "UGC": [
+       "SDC003",
+       "SDC005",
+       "SDC009",
+       "SDC011",
+       "SDC015",
+       "SDC023",
+       "SDC027",
+       "SDC035",
+       "SDC043",
+       "SDC053",
+       "SDC061",
+       "SDC067",
+       "SDC073",
+       "SDC077",
+       "SDC079",
+       "SDC083",
+       "SDC087",
+       "SDC097",
+       "SDC099",
+       "SDC101",
+       "SDC111",
+       "SDC125",
+       "SDC127",
+       "SDC135"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "town": "moreno_valley_ca",
+   "read": "2026-07-29",
+   "query": "CAC065",
+   "kind": "none",
+   "feature": {
+    "geometry": null,
+    "properties": {
+     "id": "2637867444630562",
+     "@id": "https://api.weather.gov/alerts/2637867444630562",
+     "event": "Child Abduction Emergency",
+     "sent": "2026-07-29T15:26:40-07:00",
+     "onset": null,
+     "effective": "2026-07-29T15:26:40-07:00",
+     "ends": null,
+     "expires": "2026-07-29T17:26:40-07:00",
+     "areaDesc": "Imperial, CA,Kern, CA,Los Angeles, CA,Orange, CA,Riverside, CA,San Bernardino, CA,San Diego, CA,San Luis Obispo, CA,Ventura, CA",
+     "severity": "Extreme",
+     "headline": "AMBER Alert",
+     "geocode": {
+      "UGC": []
+     }
+    }
+   }
+  },
+  {
+   "town": "brookings_sd",
+   "read": "2026-08-07",
+   "query": "SDC011",
+   "kind": "county-only",
+   "feature": {
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        -97,
+        44.2
+       ],
+       [
+        -97,
+        44.36
+       ],
+       [
+        -96.22,
+        44.45
+       ],
+       [
+        -96.21,
+        44.2
+       ],
+       [
+        -97,
+        44.2
+       ]
+      ]
+     ]
+    },
+    "properties": {
+     "id": "urn:oid:2.49.0.1.840.0.8413704bbba6499f3aa060fc5cb7d655a33cfa26.001.1",
+     "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.8413704bbba6499f3aa060fc5cb7d655a33cfa26.001.1",
+     "event": "Severe Thunderstorm Warning",
+     "sent": "2026-08-07T05:43:00-05:00",
+     "onset": "2026-08-07T05:43:00-05:00",
+     "effective": "2026-08-07T05:43:00-05:00",
+     "ends": "2026-08-07T06:30:00-05:00",
+     "expires": "2026-08-07T06:30:00-05:00",
+     "areaDesc": "Lincoln, MN; Brookings, SD",
+     "severity": "Severe",
+     "headline": "Severe Thunderstorm Warning issued August 7 at 5:43AM CDT until August 7 at 6:30AM CDT by NWS Sioux Falls SD",
+     "geocode": {
+      "UGC": [
+       "MNC081",
+       "SDC011"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "town": "brookings_sd",
+   "read": "2026-08-09",
+   "query": "SDC011",
+   "kind": "county-only",
+   "feature": {
+    "geometry": null,
+    "properties": {
+     "id": "urn:oid:2.49.0.1.840.0.44e2ab3b55cda7a19202adc2932c88aa9ae030d8.001.1",
+     "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.44e2ab3b55cda7a19202adc2932c88aa9ae030d8.001.1",
+     "event": "Severe Thunderstorm Watch",
+     "sent": "2026-08-09T00:04:00-05:00",
+     "onset": "2026-08-09T00:04:00-05:00",
+     "effective": "2026-08-09T00:04:00-05:00",
+     "ends": "2026-08-09T07:00:00-05:00",
+     "expires": "2026-08-09T07:00:00-05:00",
+     "areaDesc": "Beadle, SD; Brookings, SD; Kingsbury, SD",
+     "severity": "Severe",
+     "headline": "Severe Thunderstorm Watch issued August 9 at 12:04AM CDT until August 9 at 7:00AM CDT by NWS Sioux Falls SD",
+     "geocode": {
+      "UGC": [
+       "SDC005",
+       "SDC011",
+       "SDC077"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "town": "moreno_valley_ca",
+   "read": "2026-08-09",
+   "query": "CAC065",
+   "kind": "county-only",
+   "feature": {
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        -116.77,
+        33.57
+       ],
+       [
+        -116.59,
+        33.44
+       ],
+       [
+        -116.67,
+        33.35
+       ],
+       [
+        -116.72,
+        33.34
+       ],
+       [
+        -116.86,
+        33.46
+       ],
+       [
+        -116.77,
+        33.57
+       ]
+      ]
+     ]
+    },
+    "properties": {
+     "id": "urn:oid:2.49.0.1.840.0.f21f78eb4a5aa0a2ad9b2eb1acec53092c685468.001.1",
+     "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.f21f78eb4a5aa0a2ad9b2eb1acec53092c685468.001.1",
+     "event": "Flood Advisory",
+     "sent": "2026-08-09T13:21:00-07:00",
+     "onset": "2026-08-09T13:21:00-07:00",
+     "effective": "2026-08-09T13:21:00-07:00",
+     "ends": "2026-08-09T16:20:00-07:00",
+     "expires": "2026-08-09T16:30:00-07:00",
+     "areaDesc": "Riverside, CA; San Diego, CA",
+     "severity": "Minor",
+     "headline": "Flood Advisory issued August 9 at 1:21PM PDT until August 9 at 4:20PM PDT by NWS San Diego CA",
+     "geocode": {
+      "UGC": [
+       "CAC065",
+       "CAC073"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "town": "moreno_valley_ca",
+   "read": "2026-08-10",
+   "query": "CAC065",
+   "kind": "county-only",
+   "feature": {
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        -116.78,
+        33.53
+       ],
+       [
+        -116.63,
+        33.55
+       ],
+       [
+        -116.49,
+        33.32
+       ],
+       [
+        -116.57,
+        33.21
+       ],
+       [
+        -116.69,
+        33.22
+       ],
+       [
+        -116.77,
+        33.49
+       ],
+       [
+        -116.78,
+        33.53
+       ]
+      ]
+     ]
+    },
+    "properties": {
+     "id": "urn:oid:2.49.0.1.840.0.f6fcfc3c07aff2df02f315a8d63ae5333f0e805f.001.1",
+     "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.f6fcfc3c07aff2df02f315a8d63ae5333f0e805f.001.1",
+     "event": "Flood Advisory",
+     "sent": "2026-08-10T14:21:00-07:00",
+     "onset": "2026-08-10T14:21:00-07:00",
+     "effective": "2026-08-10T14:21:00-07:00",
+     "ends": "2026-08-10T16:21:00-07:00",
+     "expires": "2026-08-10T16:30:00-07:00",
+     "areaDesc": "Riverside, CA; San Diego, CA",
+     "severity": "Minor",
+     "headline": "Flood Advisory issued August 10 at 2:21PM PDT until August 10 at 4:21PM PDT by NWS San Diego CA",
+     "geocode": {
+      "UGC": [
+       "CAC065",
+       "CAC073"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "town": "moreno_valley_ca",
+   "read": "2026-08-10",
+   "query": "CAC065",
+   "kind": "county-only",
+   "feature": {
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        -116.59,
+        33.53
+       ],
+       [
+        -116.68,
+        33.67
+       ],
+       [
+        -116.56,
+        33.79
+       ],
+       [
+        -116.41,
+        33.58
+       ],
+       [
+        -116.59,
+        33.53
+       ]
+      ]
+     ]
+    },
+    "properties": {
+     "id": "urn:oid:2.49.0.1.840.0.4b8c0bab39d1688ad424215032636d6d68a41499.001.1",
+     "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.4b8c0bab39d1688ad424215032636d6d68a41499.001.1",
+     "event": "Severe Thunderstorm Warning",
+     "sent": "2026-08-10T15:28:00-07:00",
+     "onset": "2026-08-10T15:28:00-07:00",
+     "effective": "2026-08-10T15:28:00-07:00",
+     "ends": "2026-08-10T15:30:00-07:00",
+     "expires": "2026-08-10T15:38:00-07:00",
+     "areaDesc": "Riverside, CA",
+     "severity": "Severe",
+     "headline": "Severe Thunderstorm Warning issued August 10 at 3:28PM PDT until August 10 at 3:30PM PDT by NWS San Diego CA",
+     "geocode": {
+      "UGC": [
+       "CAC065"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "town": "moreno_valley_ca",
+   "read": "2026-08-10",
+   "query": "CAC065",
+   "kind": "county-only",
+   "feature": {
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        -116.48,
+        33.57
+       ],
+       [
+        -116.55,
+        33.56
+       ],
+       [
+        -116.58,
+        33.56
+       ],
+       [
+        -116.62,
+        33.61
+       ],
+       [
+        -116.64,
+        33.65
+       ],
+       [
+        -116.51,
+        33.72
+       ],
+       [
+        -116.44,
+        33.63
+       ],
+       [
+        -116.48,
+        33.57
+       ]
+      ]
+     ]
+    },
+    "properties": {
+     "id": "urn:oid:2.49.0.1.840.0.19edb96c61ed0c190849f69526b2b1d8d2e6973e.001.1",
+     "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.19edb96c61ed0c190849f69526b2b1d8d2e6973e.001.1",
+     "event": "Flash Flood Warning",
+     "sent": "2026-08-10T15:21:00-07:00",
+     "onset": "2026-08-10T15:21:00-07:00",
+     "effective": "2026-08-10T15:21:00-07:00",
+     "ends": "2026-08-10T17:45:00-07:00",
+     "expires": "2026-08-10T17:45:00-07:00",
+     "areaDesc": "Riverside, CA",
+     "severity": "Severe",
+     "headline": "Flash Flood Warning issued August 10 at 3:21PM PDT until August 10 at 5:45PM PDT by NWS San Diego CA",
+     "geocode": {
+      "UGC": [
+       "CAC065"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "town": "moreno_valley_ca",
+   "read": "2026-08-10",
+   "query": "CAC065",
+   "kind": "county-only",
+   "feature": {
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        -116.49,
+        33.54
+       ],
+       [
+        -116.62,
+        33.57
+       ],
+       [
+        -116.63,
+        33.65
+       ],
+       [
+        -116.52,
+        33.71
+       ],
+       [
+        -116.44,
+        33.63
+       ],
+       [
+        -116.49,
+        33.54
+       ]
+      ]
+     ]
+    },
+    "properties": {
+     "id": "urn:oid:2.49.0.1.840.0.3b7de8f51f6360756a0bcf29e2f3228d76a492e0.001.1",
+     "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.3b7de8f51f6360756a0bcf29e2f3228d76a492e0.001.1",
+     "event": "Flood Advisory",
+     "sent": "2026-08-10T15:03:00-07:00",
+     "onset": "2026-08-10T15:03:00-07:00",
+     "effective": "2026-08-10T15:03:00-07:00",
+     "ends": "2026-08-10T17:03:00-07:00",
+     "expires": "2026-08-10T17:15:00-07:00",
+     "areaDesc": "Riverside, CA",
+     "severity": "Minor",
+     "headline": "Flood Advisory issued August 10 at 3:03PM PDT until August 10 at 5:03PM PDT by NWS San Diego CA",
+     "geocode": {
+      "UGC": [
+       "CAC065"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "town": "moreno_valley_ca",
+   "read": "2026-08-11",
+   "query": "CAC065",
+   "kind": "county-only",
+   "feature": {
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        -114.58,
+        33.93
+       ],
+       [
+        -114.85,
+        33.76
+       ],
+       [
+        -114.95,
+        33.43
+       ],
+       [
+        -114.24,
+        33.12
+       ],
+       [
+        -114.17,
+        33.35
+       ],
+       [
+        -113.96,
+        33.52
+       ],
+       [
+        -114.58,
+        33.93
+       ]
+      ]
+     ]
+    },
+    "properties": {
+     "id": "urn:oid:2.49.0.1.840.0.043fce325128e7811bfa08f85dfdf2ce7297db61.001.1",
+     "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.043fce325128e7811bfa08f85dfdf2ce7297db61.001.1",
+     "event": "Dust Advisory",
+     "sent": "2026-08-10T22:26:00-07:00",
+     "onset": "2026-08-10T22:26:00-07:00",
+     "effective": "2026-08-10T22:26:00-07:00",
+     "ends": "2026-08-10T23:30:00-07:00",
+     "expires": "2026-08-10T23:30:00-07:00",
+     "areaDesc": "La Paz, AZ; Yuma, AZ; Imperial, CA; Riverside, CA",
+     "severity": "Moderate",
+     "headline": "Dust Advisory issued August 10 at 10:26PM MST until August 10 at 11:30PM MST by NWS Phoenix AZ",
+     "geocode": {
+      "UGC": [
+       "AZC012",
+       "AZC027",
+       "CAC025",
+       "CAC065"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "town": "moreno_valley_ca",
+   "read": "2026-08-11",
+   "query": "CAC065",
+   "kind": "county-only",
+   "feature": {
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        -116.29,
+        33.43
+       ],
+       [
+        -116.19,
+        33.43
+       ],
+       [
+        -116.17,
+        33.49
+       ],
+       [
+        -116.25,
+        33.58
+       ],
+       [
+        -116.38,
+        33.64
+       ],
+       [
+        -116.44,
+        33.63
+       ],
+       [
+        -116.47,
+        33.57
+       ],
+       [
+        -116.35,
+        33.48
+       ],
+       [
+        -116.29,
+        33.43
+       ]
+      ]
+     ]
+    },
+    "properties": {
+     "id": "urn:oid:2.49.0.1.840.0.4152dfdfec2f6e9d296aa77bff70bfdd075c8168.001.1",
+     "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.4152dfdfec2f6e9d296aa77bff70bfdd075c8168.001.1",
+     "event": "Flood Advisory",
+     "sent": "2026-08-11T12:44:00-07:00",
+     "onset": "2026-08-11T12:44:00-07:00",
+     "effective": "2026-08-11T12:44:00-07:00",
+     "ends": "2026-08-11T15:00:00-07:00",
+     "expires": "2026-08-11T15:00:00-07:00",
+     "areaDesc": "Riverside, CA",
+     "severity": "Minor",
+     "headline": "Flood Advisory issued August 11 at 12:44PM PDT until August 11 at 3:00PM PDT by NWS San Diego CA",
+     "geocode": {
+      "UGC": [
+       "CAC065"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "town": "moreno_valley_ca",
+   "read": "2026-08-11",
+   "query": "CAC065",
+   "kind": "county-only",
+   "feature": {
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        -116.32,
+        33.43
+       ],
+       [
+        -116.15,
+        33.43
+       ],
+       [
+        -116.18,
+        33.38
+       ],
+       [
+        -116.29,
+        33.37
+       ],
+       [
+        -116.32,
+        33.43
+       ]
+      ]
+     ]
+    },
+    "properties": {
+     "id": "urn:oid:2.49.0.1.840.0.98e6188d2ae68e415421764b8b11592952ada2db.001.1",
+     "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.98e6188d2ae68e415421764b8b11592952ada2db.001.1",
+     "event": "Flood Advisory",
+     "sent": "2026-08-11T13:21:00-07:00",
+     "onset": "2026-08-11T13:21:00-07:00",
+     "effective": "2026-08-11T13:21:00-07:00",
+     "ends": "2026-08-11T15:00:00-07:00",
+     "expires": "2026-08-11T15:00:00-07:00",
+     "areaDesc": "Riverside, CA; San Diego, CA",
+     "severity": "Minor",
+     "headline": "Flood Advisory issued August 11 at 1:21PM PDT until August 11 at 3:00PM PDT by NWS San Diego CA",
+     "geocode": {
+      "UGC": [
+       "CAC065",
+       "CAC073"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "town": "moreno_valley_ca",
+   "read": "2026-08-11",
+   "query": "CAC065",
+   "kind": "county-only",
+   "feature": {
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        -116.32,
+        33.43
+       ],
+       [
+        -116.33,
+        33.45
+       ],
+       [
+        -116.32,
+        33.46
+       ],
+       [
+        -116.21,
+        33.53
+       ],
+       [
+        -116.2,
+        33.53
+       ],
+       [
+        -116.17,
+        33.49
+       ],
+       [
+        -116.14,
+        33.44
+       ],
+       [
+        -116.15,
+        33.43
+       ],
+       [
+        -116.32,
+        33.43
+       ]
+      ]
+     ]
+    },
+    "properties": {
+     "id": "urn:oid:2.49.0.1.840.0.5d3c14c7e9c5c1e7d6a8c62ab4f5ca869245803f.001.1",
+     "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.5d3c14c7e9c5c1e7d6a8c62ab4f5ca869245803f.001.1",
+     "event": "Flood Advisory",
+     "sent": "2026-08-11T13:19:00-07:00",
+     "onset": "2026-08-11T13:19:00-07:00",
+     "effective": "2026-08-11T13:19:00-07:00",
+     "ends": "2026-08-11T15:00:00-07:00",
+     "expires": "2026-08-11T15:00:00-07:00",
+     "areaDesc": "Riverside, CA",
+     "severity": "Minor",
+     "headline": "Flood Advisory issued August 11 at 1:19PM PDT until August 11 at 3:00PM PDT by NWS San Diego CA",
+     "geocode": {
+      "UGC": [
+       "CAC065"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "town": "moreno_valley_ca",
+   "read": "2026-08-11",
+   "query": "CAC065",
+   "kind": "county-only",
+   "feature": {
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        -116.75,
+        33.43
+       ],
+       [
+        -116.74,
+        33.49
+       ],
+       [
+        -116.65,
+        33.54
+       ],
+       [
+        -116.55,
+        33.57
+       ],
+       [
+        -116.46,
+        33.59
+       ],
+       [
+        -116.41,
+        33.53
+       ],
+       [
+        -116.48,
+        33.46
+       ],
+       [
+        -116.58,
+        33.4
+       ],
+       [
+        -116.66,
+        33.39
+       ],
+       [
+        -116.61,
+        33.28
+       ],
+       [
+        -116.61,
+        33.26
+       ],
+       [
+        -116.69,
+        33.28
+       ],
+       [
+        -116.75,
+        33.41
+       ],
+       [
+        -116.75,
+        33.43
+       ]
+      ]
+     ]
+    },
+    "properties": {
+     "id": "urn:oid:2.49.0.1.840.0.cb831564b5ea6a3de9bbd8a04392a4aeda5ea86f.001.1",
+     "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.cb831564b5ea6a3de9bbd8a04392a4aeda5ea86f.001.1",
+     "event": "Flood Advisory",
+     "sent": "2026-08-11T14:23:00-07:00",
+     "onset": "2026-08-11T14:23:00-07:00",
+     "effective": "2026-08-11T14:23:00-07:00",
+     "ends": "2026-08-11T16:00:00-07:00",
+     "expires": "2026-08-11T16:00:00-07:00",
+     "areaDesc": "Riverside, CA; San Diego, CA",
+     "severity": "Minor",
+     "headline": "Flood Advisory issued August 11 at 2:23PM PDT until August 11 at 4:00PM PDT by NWS San Diego CA",
+     "geocode": {
+      "UGC": [
+       "CAC065",
+       "CAC073"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "town": "moreno_valley_ca",
+   "read": "2026-08-11",
+   "query": "CAC065",
+   "kind": "county-only",
+   "feature": {
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        -116.37,
+        33.43
+       ],
+       [
+        -116.43,
+        33.54
+       ],
+       [
+        -116.3,
+        33.59
+       ],
+       [
+        -116.17,
+        33.54
+       ],
+       [
+        -116.08,
+        33.48
+       ],
+       [
+        -116.09,
+        33.42
+       ],
+       [
+        -116.11,
+        33.37
+       ],
+       [
+        -116.2,
+        33.33
+       ],
+       [
+        -116.34,
+        33.38
+       ],
+       [
+        -116.37,
+        33.43
+       ]
+      ]
+     ]
+    },
+    "properties": {
+     "id": "urn:oid:2.49.0.1.840.0.40423cc4e11892db4447adb0d59c68b54494b86b.001.1",
+     "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.40423cc4e11892db4447adb0d59c68b54494b86b.001.1",
+     "event": "Flash Flood Warning",
+     "sent": "2026-08-11T13:54:00-07:00",
+     "onset": "2026-08-11T13:54:00-07:00",
+     "effective": "2026-08-11T13:54:00-07:00",
+     "ends": "2026-08-11T16:00:00-07:00",
+     "expires": "2026-08-11T16:00:00-07:00",
+     "areaDesc": "Riverside, CA; San Diego, CA",
+     "severity": "Severe",
+     "headline": "Flash Flood Warning issued August 11 at 1:54PM PDT until August 11 at 4:00PM PDT by NWS San Diego CA",
+     "geocode": {
+      "UGC": [
+       "CAC065",
+       "CAC073"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "town": "moreno_valley_ca",
+   "read": "2026-08-11",
+   "query": "CAC065",
+   "kind": "county-only",
+   "feature": {
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        -115.32,
+        34.07
+       ],
+       [
+        -115.01,
+        34.08
+       ],
+       [
+        -114.88,
+        33.77
+       ],
+       [
+        -115.17,
+        33.67
+       ],
+       [
+        -115.5,
+        34.06
+       ],
+       [
+        -115.38,
+        34.09
+       ],
+       [
+        -115.32,
+        34.07
+       ]
+      ]
+     ]
+    },
+    "properties": {
+     "id": "urn:oid:2.49.0.1.840.0.ed1b27d728016969c77ffe75615f50ea0a4d4cbf.001.1",
+     "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.ed1b27d728016969c77ffe75615f50ea0a4d4cbf.001.1",
+     "event": "Severe Thunderstorm Warning",
+     "sent": "2026-08-11T15:25:00-07:00",
+     "onset": "2026-08-11T15:25:00-07:00",
+     "effective": "2026-08-11T15:25:00-07:00",
+     "ends": "2026-08-11T16:15:00-07:00",
+     "expires": "2026-08-11T16:15:00-07:00",
+     "areaDesc": "Riverside, CA; San Bernardino, CA",
+     "severity": "Severe",
+     "headline": "Severe Thunderstorm Warning issued August 11 at 3:25PM PDT until August 11 at 4:15PM PDT by NWS Phoenix AZ",
+     "geocode": {
+      "UGC": [
+       "CAC065",
+       "CAC071"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "town": "moreno_valley_ca",
+   "read": "2026-08-13",
+   "query": "CAC065",
+   "kind": "county-only",
+   "feature": {
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        -116.05,
+        33.52
+       ],
+       [
+        -116.08,
+        33.5
+       ],
+       [
+        -116.03,
+        33.43
+       ],
+       [
+        -116.09,
+        33.42
+       ],
+       [
+        -116.08,
+        33.27
+       ],
+       [
+        -116.54,
+        33.68
+       ],
+       [
+        -116.24,
+        33.92
+       ],
+       [
+        -116.2,
+        33.92
+       ],
+       [
+        -116.13,
+        33.86
+       ],
+       [
+        -116.13,
+        33.83
+       ],
+       [
+        -116.01,
+        33.75
+       ],
+       [
+        -115.95,
+        33.74
+       ],
+       [
+        -115.95,
+        33.52
+       ],
+       [
+        -116.05,
+        33.52
+       ]
+      ]
+     ]
+    },
+    "properties": {
+     "id": "urn:oid:2.49.0.1.840.0.85d53c7a2cc5dad627fc438e10eda596b8ed6a20.001.1",
+     "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.85d53c7a2cc5dad627fc438e10eda596b8ed6a20.001.1",
+     "event": "Dust Storm Warning",
+     "sent": "2026-08-12T18:08:00-07:00",
+     "onset": "2026-08-12T18:08:00-07:00",
+     "effective": "2026-08-12T18:08:00-07:00",
+     "ends": "2026-08-12T19:00:00-07:00",
+     "expires": "2026-08-12T19:00:00-07:00",
+     "areaDesc": "Riverside, CA; San Diego, CA",
+     "severity": "Severe",
+     "headline": "Dust Storm Warning issued August 12 at 6:08PM PDT until August 12 at 7:00PM PDT by NWS San Diego CA",
+     "geocode": {
+      "UGC": [
+       "CAC065",
+       "CAC073"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "town": "moreno_valley_ca",
+   "read": "2026-08-13",
+   "query": "CAC065",
+   "kind": "county-only",
+   "feature": {
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        -115.64,
+        33.9
+       ],
+       [
+        -114.99,
+        33.72
+       ],
+       [
+        -115.03,
+        33.27
+       ],
+       [
+        -115.57,
+        33.4
+       ],
+       [
+        -116.08,
+        33.25
+       ],
+       [
+        -116.08,
+        33.42
+       ],
+       [
+        -116.03,
+        33.43
+       ],
+       [
+        -116.08,
+        33.5
+       ],
+       [
+        -116.05,
+        33.52
+       ],
+       [
+        -115.95,
+        33.52
+       ],
+       [
+        -115.94,
+        33.73
+       ],
+       [
+        -116,
+        33.74
+       ],
+       [
+        -116.1,
+        33.81
+       ],
+       [
+        -115.64,
+        33.9
+       ]
+      ]
+     ]
+    },
+    "properties": {
+     "id": "urn:oid:2.49.0.1.840.0.67e1a3eb86d48311d9bc8ed17c696b64dc7040b9.001.1",
+     "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.67e1a3eb86d48311d9bc8ed17c696b64dc7040b9.001.1",
+     "event": "Dust Storm Warning",
+     "sent": "2026-08-12T17:53:00-07:00",
+     "onset": "2026-08-12T17:53:00-07:00",
+     "effective": "2026-08-12T17:53:00-07:00",
+     "ends": "2026-08-12T19:00:00-07:00",
+     "expires": "2026-08-12T19:00:00-07:00",
+     "areaDesc": "Imperial, CA; Riverside, CA",
+     "severity": "Severe",
+     "headline": "Dust Storm Warning issued August 12 at 5:53PM PDT until August 12 at 7:00PM PDT by NWS Phoenix AZ",
+     "geocode": {
+      "UGC": [
+       "CAC025",
+       "CAC065"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "town": "moreno_valley_ca",
+   "read": "2026-08-13",
+   "query": "CAC065",
+   "kind": "county-only",
+   "feature": {
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        -114.55,
+        33.97
+       ],
+       [
+        -114.54,
+        34.08
+       ],
+       [
+        -114.44,
+        34.08
+       ],
+       [
+        -114.42,
+        34.11
+       ],
+       [
+        -114.39,
+        34.11
+       ],
+       [
+        -114.35,
+        34.13
+       ],
+       [
+        -114.32,
+        34.14
+       ],
+       [
+        -114.28,
+        34.17
+       ],
+       [
+        -114.26,
+        34.17
+       ],
+       [
+        -114.17,
+        34.13
+       ],
+       [
+        -114.4,
+        33.86
+       ],
+       [
+        -114.55,
+        33.97
+       ]
+      ]
+     ]
+    },
+    "properties": {
+     "id": "urn:oid:2.49.0.1.840.0.393d58691bdcb3b5576e73216539777159adf751.001.1",
+     "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.393d58691bdcb3b5576e73216539777159adf751.001.1",
+     "event": "Flash Flood Warning",
+     "sent": "2026-08-12T20:57:00-07:00",
+     "onset": "2026-08-12T20:57:00-07:00",
+     "effective": "2026-08-12T20:57:00-07:00",
+     "ends": "2026-08-12T22:30:00-07:00",
+     "expires": "2026-08-12T22:30:00-07:00",
+     "areaDesc": "La Paz, AZ; Riverside, CA",
+     "severity": "Severe",
+     "headline": "Flash Flood Warning issued August 12 at 8:57PM MST until August 12 at 10:30PM MST by NWS Phoenix AZ",
+     "geocode": {
+      "UGC": [
+       "AZC012",
+       "CAC065"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "town": "moreno_valley_ca",
+   "read": "2026-08-13",
+   "query": "CAC065",
+   "kind": "county-only",
+   "feature": {
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        -114.55,
+        33.97
+       ],
+       [
+        -114.54,
+        34.08
+       ],
+       [
+        -114.44,
+        34.08
+       ],
+       [
+        -114.42,
+        34.11
+       ],
+       [
+        -114.39,
+        34.11
+       ],
+       [
+        -114.35,
+        34.13
+       ],
+       [
+        -114.32,
+        34.14
+       ],
+       [
+        -114.28,
+        34.17
+       ],
+       [
+        -114.26,
+        34.17
+       ],
+       [
+        -114.17,
+        34.13
+       ],
+       [
+        -114.4,
+        33.86
+       ],
+       [
+        -114.55,
+        33.97
+       ]
+      ]
+     ]
+    },
+    "properties": {
+     "id": "urn:oid:2.49.0.1.840.0.9a989bfa3ee8de91855f0350cb6660fd58791d47.001.1",
+     "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.9a989bfa3ee8de91855f0350cb6660fd58791d47.001.1",
+     "event": "Flash Flood Warning",
+     "sent": "2026-08-12T22:24:00-07:00",
+     "onset": "2026-08-12T22:24:00-07:00",
+     "effective": "2026-08-12T22:24:00-07:00",
+     "ends": "2026-08-12T23:30:00-07:00",
+     "expires": "2026-08-12T23:30:00-07:00",
+     "areaDesc": "La Paz, AZ; Riverside, CA",
+     "severity": "Severe",
+     "headline": "Flash Flood Warning issued August 12 at 10:24PM MST until August 12 at 11:30PM MST by NWS Phoenix AZ",
+     "geocode": {
+      "UGC": [
+       "AZC012",
+       "CAC065"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "town": "moreno_valley_ca",
+   "read": "2026-08-16",
+   "query": "CAC065",
+   "kind": "county-only",
+   "feature": {
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        -115.37,
+        33.72
+       ],
+       [
+        -115.43,
+        33.76
+       ],
+       [
+        -115.37,
+        33.82
+       ],
+       [
+        -115.31,
+        33.82
+       ],
+       [
+        -115.21,
+        33.79
+       ],
+       [
+        -115.13,
+        33.75
+       ],
+       [
+        -115.25,
+        33.71
+       ],
+       [
+        -115.35,
+        33.7
+       ],
+       [
+        -115.37,
+        33.72
+       ]
+      ]
+     ]
+    },
+    "properties": {
+     "id": "urn:oid:2.49.0.1.840.0.fe1db3e5a7a3af3f9dea37f9091427ee1f20800c.001.1",
+     "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.fe1db3e5a7a3af3f9dea37f9091427ee1f20800c.001.1",
+     "event": "Flash Flood Warning",
+     "sent": "2026-08-15T17:26:00-07:00",
+     "onset": "2026-08-15T17:26:00-07:00",
+     "effective": "2026-08-15T17:26:00-07:00",
+     "ends": "2026-08-15T19:15:00-07:00",
+     "expires": "2026-08-15T19:15:00-07:00",
+     "areaDesc": "Riverside, CA",
+     "severity": "Severe",
+     "headline": "Flash Flood Warning issued August 15 at 5:26PM PDT until August 15 at 7:15PM PDT by NWS Phoenix AZ",
+     "geocode": {
+      "UGC": [
+       "CAC065"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "town": "brookings_sd",
+   "read": "2026-08-25",
+   "query": "SDC011",
+   "kind": "county-only",
+   "feature": {
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        -97.26,
+        44.45
+       ],
+       [
+        -96.76,
+        44.24
+       ],
+       [
+        -96.75,
+        43.85
+       ],
+       [
+        -97.04,
+        43.85
+       ],
+       [
+        -97.38,
+        44.16
+       ],
+       [
+        -97.38,
+        44.19
+       ],
+       [
+        -97.41,
+        44.19
+       ],
+       [
+        -97.43,
+        44.21
+       ],
+       [
+        -97.28,
+        44.32
+       ],
+       [
+        -97.26,
+        44.45
+       ]
+      ]
+     ]
+    },
+    "properties": {
+     "id": "urn:oid:2.49.0.1.840.0.9638c22a3af7c1150c39d3c24fa6af9db8bfaced.001.1",
+     "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.9638c22a3af7c1150c39d3c24fa6af9db8bfaced.001.1",
+     "event": "Severe Thunderstorm Warning",
+     "sent": "2026-08-25T03:23:00-05:00",
+     "onset": "2026-08-25T03:23:00-05:00",
+     "effective": "2026-08-25T03:23:00-05:00",
+     "ends": "2026-08-25T04:15:00-05:00",
+     "expires": "2026-08-25T04:15:00-05:00",
+     "areaDesc": "Brookings, SD; Kingsbury, SD; Lake, SD; Moody, SD",
+     "severity": "Severe",
+     "headline": "Severe Thunderstorm Warning issued August 25 at 3:23AM CDT until August 25 at 4:15AM CDT by NWS Sioux Falls SD",
+     "geocode": {
+      "UGC": [
+       "SDC011",
+       "SDC077",
+       "SDC079",
+       "SDC101"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "town": "broomfield_co",
+   "read": "2026-08-27",
+   "query": "COC014",
+   "kind": "county-only",
+   "feature": {
+    "geometry": null,
+    "properties": {
+     "id": "urn:oid:2.49.0.1.840.0.ef315fc5f2168dfb17d9e2dcb4b1708f6edc711f.001.1",
+     "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.ef315fc5f2168dfb17d9e2dcb4b1708f6edc711f.001.1",
+     "event": "Air Quality Alert",
+     "sent": "2026-08-26T16:11:00-06:00",
+     "onset": "2026-08-26T16:10:00-06:00",
+     "effective": "2026-08-26T16:10:00-06:00",
+     "ends": null,
+     "expires": "2026-08-27T16:00:00-06:00",
+     "areaDesc": "Weld, CO; Adams, CO; Boulder, CO; Jefferson, CO; Denver, CO; Douglas, CO; Arapahoe, CO; Larimer, CO; Broomfield, CO",
+     "severity": "Unknown",
+     "headline": "Air Quality Alert issued August 26 at 4:10PM MDT by NWS Denver CO",
+     "geocode": {
+      "UGC": [
+       "COC123",
+       "COC001",
+       "COC013",
+       "COC059",
+       "COC031",
+       "COC035",
+       "COC005",
+       "COC069",
+       "COC014"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "town": "broomfield_co",
+   "read": "2026-08-28",
+   "query": "COC014",
+   "kind": "county-only",
+   "feature": {
+    "geometry": null,
+    "properties": {
+     "id": "urn:oid:2.49.0.1.840.0.a17a27b506afd523954d57cd2deb7b4d9d4ce26d.001.1",
+     "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.a17a27b506afd523954d57cd2deb7b4d9d4ce26d.001.1",
+     "event": "Air Quality Alert",
+     "sent": "2026-08-27T16:20:03-06:00",
+     "onset": "2026-08-27T16:10:00-06:00",
+     "effective": "2026-08-27T16:10:00-06:00",
+     "ends": null,
+     "expires": "2026-08-28T16:00:00-06:00",
+     "areaDesc": "Broomfield, CO; Jefferson, CO; Denver, CO; Douglas, CO; Adams, CO; Boulder, CO; Weld, CO; Larimer, CO; Arapahoe, CO",
+     "severity": "Unknown",
+     "headline": "Air Quality Alert issued August 27 at 4:10PM MDT by NWS Denver CO",
+     "geocode": {
+      "UGC": [
+       "COC014",
+       "COC059",
+       "COC031",
+       "COC035",
+       "COC001",
+       "COC013",
+       "COC123",
+       "COC069",
+       "COC005"
+      ]
+     }
+    }
+   }
+  }
+ ]
+}
