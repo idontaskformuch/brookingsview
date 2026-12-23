@@ -167,7 +167,7 @@ const eventsJsonLd = city ? null : buildTicketmasterListJsonLd(
 //           tell Events and What's On apart" -- only one goes in primary nav
 //           per town, this line points to whichever one doesn't.
 ---
-<BaseLayout title={title} ogSlug="section-whats-on"
+<BaseLayout title={title} ogSlug="section-whats-on" noindex={!!siteConfig.cityEvenings && !siteConfig.cityEvenings.whatsOnIndexApproved}
   description={description}
   accentColor={SECTION_THEME.events.accent}>
   <div slot="band" class="wo-band">

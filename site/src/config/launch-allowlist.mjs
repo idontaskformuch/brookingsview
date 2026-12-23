@@ -18,7 +18,10 @@ const CHICAGO_BATCH_1 = [
 ];
 
 /** After batch 1 (owner 23 Dec 2026): /sports/ (home games by team), /weather/ (NWS forecast), /school-calendar/ (CPS). */
-const CHICAGO_ADDED = ['/sports/', '/weather/', '/school-calendar/'];
+const CHICAGO_ADDED = ['/sports/', '/weather/', '/school-calendar/',
+  // Owner 23 Dec 2026: on the list, still noindex by their own switch until the owner turns it on (site-config.ts chicago_il cityEvenings:
+  // indexApproved for the two evening pages after the live check 27-30 Dec, whatsOnIndexApproved in January).
+  '/tonight/', '/this-weekend/', '/whats-on/'];
 
 /** townId -> the pathnames that may be indexable. A town without an entry has no allowlist (every page follows its own rules). */
 export const LAUNCH_ALLOWLIST = {

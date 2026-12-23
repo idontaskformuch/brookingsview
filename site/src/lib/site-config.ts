@@ -487,8 +487,9 @@ export interface SiteConfig {
     placeholderPoints?: { lat: number; lon: number }[] };
   /** A big city's /tonight/ and /this-weekend/ on the /events/ pipeline (lib/city-days.ts), instead of the evening layer. The city boundary
    *  decides what is in the city; shows first, library and park programs after. Also: /whats-on/ lists the city's shows, the other towns' under
-   *  Nearby, and carries no Event JSON-LD (no row has a page of its own). indexApproved = the owner's yes to index the two evening pages. */
-  cityEvenings?: { indexApproved?: true };
+   *  Nearby, and carries no Event JSON-LD (no row has a page of its own). indexApproved = the owner's yes to index the two evening pages,
+   *  whatsOnIndexApproved = the same for /whats-on/; without it the page is noindex. */
+  cityEvenings?: { indexApproved?: true; whatsOnIndexApproved?: true };
   /** "Big shows nearby" (owner 2026-11-06): a separate Ticketmaster module on /events/, never mixed into the town's own events, and on /tonight the
    *  Ticketmaster rows are kept out of the "N things on tonight" count (a "+ N big shows nearby" line instead). Requires `ticketmaster.enabled`.
    *  maxMiles = straight-line miles from townCenter; the horizon is bigShows.horizonDays in lib/thresholds.mjs. See lib/big-shows.ts. */

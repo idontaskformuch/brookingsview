@@ -157,6 +157,16 @@ describe('A Christmas Carol is a play, not carol singing', () => {
   });
 });
 
+describe('indexing waits for the owner (23 Dec 2026)', () => {
+  it('the three pages are on the launch allowlist, and still held by their own switches', async () => {
+    const { launchAllowed } = await import('../config/launch-allowlist.mjs');
+    for (const p of ['/tonight/', '/this-weekend/', '/whats-on/']) expect(launchAllowed('chicago_il', p), p).toBe(true);
+    expect(chicago.cityEvenings).toEqual({});
+    const page = readFileSync(new URL('../pages/whats-on/index.astro', import.meta.url), 'utf8');
+    expect(page).toContain('noindex={!!siteConfig.cityEvenings && !siteConfig.cityEvenings.whatsOnIndexApproved}');
+  });
+});
+
 describe('the mirrors', () => {
   it('scripts/verify_city_evenings.mjs CITY_TOWNS = the towns with cityEvenings, each with What\'s On and no evening layer', () => {
     const src = readFileSync(new URL('../../../scripts/verify_city_evenings.mjs', import.meta.url), 'utf8');
