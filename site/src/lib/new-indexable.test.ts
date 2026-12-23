@@ -55,7 +55,10 @@ describe('new-indexable guard', () => {
   it('batch 1 (30 pages) against no live sitemap passes', async () => {
     const { LAUNCH_ALLOWLIST } = await import('../config/launch-allowlist.mjs');
     const live = await fetchLiveSitemapPaths('https://thechicagoview.com', (async () => new Response('', { status: 404 })) as typeof fetch);
-    const r = checkNewIndexable(LAUNCH_ALLOWLIST.chicago_il, live!, undefined);
+    const list: string[] = LAUNCH_ALLOWLIST.chicago_il;
+    const r = checkNewIndexable(list.slice(0, 30), live!, undefined);
     expect(r).toMatchObject({ ok: true, count: 30 });
+    // later additions (from /sports/, 23 Dec 2026) are counted against the live batch 1
+    expect(checkNewIndexable(list, list.slice(0, 30), undefined)).toMatchObject({ ok: true, count: list.length - 30 });
   });
 });

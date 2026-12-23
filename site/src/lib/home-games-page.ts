@@ -100,7 +100,7 @@ export async function homeGamesPage(): Promise<HubPage> {
   const title = `${city} sports: home games and tickets`;
   return {
     title, h1: title, meta: null, noindex: listed.length === 0,
-    description: listed.length ? `Upcoming home games for ${listed.slice(0, 5).map((t) => t.team.name).join(', ')}${listed.length > 5 ? ` and ${listed.length - 5} more teams` : ''}: date, time, venue and ticket link.` : title,
+    description: listed.length ? `Upcoming home games for the ${listed.slice(0, 3).map((t) => t.team.name).join(', ')}${listed.length > 3 ? ` and ${listed.length - 3} more teams` : ''}, with the date, time, venue and a ticket link.` : title,
     html: homeGamesHtml(list, title, locale, today, photoHtml(CATEGORY_IMAGES[siteConfig.townId as keyof typeof CATEGORY_IMAGES]?.sports?.[0])),
     aboutHtml: `<p>Home games as Ticketmaster lists them, read twice a day. Times are local; a game without a time has none announced in the listing. Playoff games are added when the opponent is known. Check the ticket page before you go.</p>`
       + (missing.length ? `<p data-home-games-missing>Teams without a home game in these listings: ${esc(missing.join(', '))}. Their tickets may be sold elsewhere.</p>` : '')
