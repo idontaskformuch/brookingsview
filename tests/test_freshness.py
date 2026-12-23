@@ -567,13 +567,15 @@ def test_a_school_holidays_file_without_dates_is_skipped(tmp_path):
 
 
 # ---------------------------------------------------------------- ops.contact-mail-failed (owner 23 Dec 2026)
-# Rows 13 and 14 are the real failed ones (greater_manchester, 23 Dec 05:56 and 08:05 UTC); 99 is row 14 with only its id changed.
+# The real failed rows, all the owner's tests: 1-3 (30 Aug) and 13-14 (23 Dec). 99 is row 14 with only its id changed.
 
+CONTACT_ROWS_AUGUST = [("moreno_valley_ca", 1, datetime(2026, 8, 30, 14, 49, 1)), ("broomfield_co", 2, datetime(2026, 8, 30, 14, 49, 34)),
+                       ("brookings_sd", 3, datetime(2026, 8, 30, 15, 29, 53))]
 CONTACT_ROWS = [("greater_manchester", 13, datetime(2026, 12, 23, 5, 56, 9)), ("greater_manchester", 14, datetime(2026, 12, 23, 8, 5, 56))]
 
 
-def test_the_two_test_rows_are_ignored_and_any_other_failed_row_is_reported():
-    assert cf.contact_mail_findings(CONTACT_ROWS) == []
+def test_the_owners_test_rows_are_ignored_and_any_other_failed_row_is_reported():
+    assert cf.contact_mail_findings([*CONTACT_ROWS_AUGUST, *CONTACT_ROWS]) == []
     (f,) = cf.contact_mail_findings([*CONTACT_ROWS, ("greater_manchester", 99, CONTACT_ROWS[1][2])])
     assert f["check"] == "ops.contact-mail-failed" and f["town"] == "greater_manchester"
     assert "row 99, 2026-12-23 08:05 UTC" in f["message"]

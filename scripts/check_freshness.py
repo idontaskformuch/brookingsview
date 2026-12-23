@@ -429,7 +429,9 @@ def stale_finding(kind: str, town: str, what: str, last: datetime | None, now: d
 
 
 # Failed rows that are dealt with (read by hand, or tests). Add a row's id here once it has been read; until then its town's issue stays open.
-CONTACT_FAILED_DONE = {13, 14}  # the owner's Manchester tests of 23 Dec 2026 (Resend key restricted to another domain)
+# 1-3: the owner's tests of 30 Aug 2026 (compared with the known test rows 23 Dec). 13, 14: the owner's Manchester tests of 23 Dec 2026 (Resend
+# key restricted to another domain).
+CONTACT_FAILED_DONE = {1, 2, 3, 13, 14}
 CONTACT_PATTERN = "contact-mail"  # every failed row of a town in one issue
 
 
