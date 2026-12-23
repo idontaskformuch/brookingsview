@@ -7,7 +7,7 @@
  *    BEFORE the "vs" is one of the team's own names (HomeTeam.names, copied from stored listings). Nothing is read from the visitor's side:
  *    "Chicago Cubs vs. Chicago White Sox" is a Cubs home game and never a White Sox one, and a watch party ("BEARS vs. LIONS in the
  *    Nightclub WATCH PARTY!") names no team this way.
- *  - Left out: a game Ticketmaster marks cancelled or postponed, and a conditional one ("Chicago Bears v TBD - NFC Championship Game"):
+ *  - Left out: a conditional game ("Chicago Bears v TBD - NFC Championship Game"):
  *    the visitor is not known, so nobody knows it will be played.
  *  - Day and time are Ticketmaster's own localDate/localTime; no time in the listing = no time shown. */
 import type { TicketmasterEvent, TicketmasterFeedItem } from './ticketmaster';
@@ -59,7 +59,7 @@ export function homeGames(items: TicketmasterFeedItem[], teams: HomeTeam[], toda
   for (const { ticketmasterEvent: e, occurs_at } of items) {
     const sides = sidesOf(e.title);
     const team = sides && byName.get(key(sides[0]));
-    if (!sides || !team || !e.localDate || e.localDate < today || e.offStatus || UNDECIDED.test(e.title)) continue;
+    if (!sides || !team || !e.localDate || e.localDate < today || UNDECIDED.test(e.title)) continue;
     const list = games.get(team)!;
     const localTime = e.localTime && !e.localTime.startsWith('00:00') ? e.localTime : null;
     // The same game listed twice; a doubleheader has two times and stays two games.

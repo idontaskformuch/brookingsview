@@ -562,10 +562,15 @@
       "born_from": "Chicago gap, owner 23 Dec 2026: the live thechicagoview.com/new-year/ (build edee099f, indexable, title 'New Year's Eve 2026 in Chicago: events and closures') was an H1 and a line of dates. The page read the evening layer and the Christmas page only, and Chicago has neither, while its database held 19 Park District and library events on 31 Dec, 61 Ticketmaster rows and the library's closure days. Fix: lib/new-year-days.ts + lib/stored-closures.ts. Fixture: tests/fixtures/qa_new_year_2026-12-23 (the served page, fails; the page as built after the fix, passes), tests/test_verify_new_year_page.py.",
       "what": "a built /new-year/ with nothing under its heading, or without events and closures from 20 to 31 December (scripts/verify_new_year_page.mjs in scripts/verify_dist.sh, every town)"
     },
+    "build.new-date-label": {
+      "severity": "hard",
+      "born_from": "Owner 23 Dec 2026: 66 stored events Ticketmaster had moved were listed like any other, and their JSON-LD said EventScheduled; 'postponed' was read nowhere. Fix: lib/ticketmaster.ts isOffListing (postponed is hidden until there is a new date) and `moved` (\"New date\" on every row, EventRescheduled, previousStartDate only when Ticketmaster states the old date). Fixture: tests/fixtures/qa_new_date_2026-12-23 (a page as built before the fix, fails), tests/test_verify_new_date_label.py; real rows in site/src/lib/ticketmaster-cancelled.test.ts.",
+      "what": "a moved event is listed without \"New date\", or its JSON-LD does not say EventRescheduled (scripts/verify_new_date_label.mjs in scripts/verify_dist.sh, every town)"
+    },
     "build.no-cancelled-tickets": {
       "severity": "hard",
       "born_from": "Chicago gap, owner 23 Dec 2026: Ticketmaster's own status 'cancelled' was read nowhere, so 43 stored future events in four towns could be listed as if they were on. Live that day: glasgowloop.co.uk/whats-on/ showed 2 (Jack Whitehall 14 Jan, Adrian Mills 27 Dec), broomfieldview.com/whats-on/ 3. Fix: lib/ticketmaster.ts isCancelledListing in normalizeTicketmasterRaw, the one step every list, group and JSON-LD reads. Fixtures: tests/fixtures/qa_tm_cancelled_2026-12-23 (the served Glasgow page, fails), tests/test_verify_no_cancelled_tickets.py; real rows in site/src/lib/ticketmaster-cancelled.test.ts.",
-      "what": "a built page or its JSON-LD links the ticket page of a listing Ticketmaster marks cancelled (scripts/verify_no_cancelled_tickets.mjs in scripts/verify_dist.sh, every town)"
+      "what": "a built page or its JSON-LD links the ticket page of a listing Ticketmaster marks cancelled, or postponed without a new date (scripts/verify_no_cancelled_tickets.mjs in scripts/verify_dist.sh, every town)"
     },
     "scrape.nws-asks-county": {
       "severity": "hard",

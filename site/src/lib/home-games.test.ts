@@ -78,13 +78,12 @@ describe('New Year in a town without an evening layer', () => {
     const s = splitEve(rows, (r) => r.h);
     expect([s.evening, s.daytime, s.rest].map((l) => l.map((r) => r.title))).toEqual([['Ravefurrest Chicago - NYE'], ["Noon Year's Eve Party"], ['Whethan']]);
   });
-  it('a listing Ticketmaster marks cancelled never arrives (ticketmaster-cancelled.test.ts); a postponed one says so', () => {
+  it('a listing Ticketmaster marks cancelled never arrives, nor does a postponed one (ticketmaster-cancelled.test.ts)', () => {
     expect(raw.some((r) => /^Vape!/.test(r.name) && r.dates?.status?.code === 'cancelled')).toBe(true);
     expect(items.some((i) => /^Vape!/.test(i.ticketmasterEvent.title) && i.ticketmasterEvent.localDate === '2027-01-01')).toBe(false);
     const rave = raw.find((r) => /Ravefurrest/.test(r.name))!;
-    const [off] = normalizeTicketmasterRaw([{ ...rave, dates: { ...rave.dates, status: { code: 'postponed' } } }]);
-    expect(off.ticketmasterEvent.offStatus).toBe('postponed');
-    expect(items.find((i) => /Ravefurrest/.test(i.ticketmasterEvent.title))!.ticketmasterEvent).not.toHaveProperty('offStatus');
+    expect(normalizeTicketmasterRaw([{ ...rave, dates: { ...rave.dates, status: { code: 'postponed' } } }])).toEqual([]);
+    expect(items.find((i) => /Ravefurrest/.test(i.ticketmasterEvent.title))!.ticketmasterEvent).not.toHaveProperty('moved');
   });
 });
 

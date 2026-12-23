@@ -11,7 +11,7 @@ import type { DayRow, RowFacts } from './event-day-view';
 import { linkTarget } from './ai-text';
 import { portalCredit } from './data-portal';
 import { eventClock, seriesKicker } from './time';
-import { distanceLabel, type TicketmasterFeedItem } from './ticketmaster';
+import { distanceLabel, newDateNote, type TicketmasterFeedItem } from './ticketmaster';
 import { ticketmasterHref, TICKET_LINK_REL } from './whats-on';
 import { runLabel, showDate } from './whats-on-dates';
 import { forCountry, type CountryId } from './country-profile';
@@ -98,7 +98,7 @@ export function rowFromFeedItem(item: FeedItem, env: RowEnv, facts: (item: FeedI
     const tm = rowFromTicketmaster(item, env);
     // A grouped listing keeps its range (A9 C3); the price never shows in a list.
     const run = item.ticketmasterEvent.run ? tm.extra.filter((x) => x !== item.ticketmasterEvent.priceRangeText) : [];
-    return { ...tm, title: f.title, place: f.venue ? [f.venue] : [], extra: run, category: f.cat ?? null };
+    return { ...tm, title: f.title, place: f.venue ? [f.venue] : [], extra: [...run, newDateNote(item.ticketmasterEvent)].filter((x): x is string => !!x && x !== '').filter((x, i, all) => all.indexOf(x) === i), category: f.cat ?? null };
   }
   if (item.sourceKind === 'arts') {
     const href = item.event.event_url || null;
@@ -192,7 +192,7 @@ export function rowFromTicketmaster(item: TicketmasterFeedItem, env: RowEnv, run
       : item.occurs_at && !e.localDate ? eventClock(item.occurs_at, env.tz, null, '', env.lowerClock) : '',
     title: e.title, href, rel: href ? TICKET_LINK_REL : null,
     place: [e.venueName ?? 'Venue TBA', distanceLabel(e.venueDistanceMiles, env.cityName)].filter((v): v is string => !!v),
-    extra: [run, e.priceRangeText].filter((v): v is string => !!v),
+    extra: [run, e.priceRangeText, newDateNote(e)].filter((v): v is string => !!v),
     category: null,
   };
 }

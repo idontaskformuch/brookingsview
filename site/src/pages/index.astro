@@ -55,7 +55,7 @@ import { townHasHolidayPages } from '../config/holiday-pages/registry';
 import { answerPagesFor } from '../config/city-answers';
 import { resolveImage, type ImageCategory } from '../lib/images';
 import { categoryImagesFor } from '../config/category-images';
-import { getTicketmasterEventsForTown, IN_TOWN_THRESHOLD_MILES } from '../lib/ticketmaster';
+import { getTicketmasterEventsForTown, IN_TOWN_THRESHOLD_MILES, newDateNote, type TicketmasterEvent } from '../lib/ticketmaster';
 import { rankTicketmasterEvents, collapseMarqueeRuns, ticketmasterResolvableImage, ticketmasterHref } from '../lib/whats-on';
 import { homeSectionsFor, type HomeBlockId } from '../config/home-sections';
 import { pickFromPools, dateBox, distinctBy, sportsItems, cityHallItems, gettingAroundItems, type BlockItem, type BlockImage } from '../lib/home-blocks';
@@ -94,6 +94,8 @@ const HOMEPAGE_MARQUEE_RADIUS_MILES = 25;
 const nearbyWhatsOnItems = (siteConfig.hasWhatsOn ? await getTicketmasterEventsForTown(siteConfig) : [])
   .filter((item) => { const miles = item.ticketmasterEvent.venueDistanceMiles; return miles == null || miles <= HOMEPAGE_MARQUEE_RADIUS_MILES; });
 const whatsOnEntries = collapseMarqueeRuns(rankTicketmasterEvents(nearbyWhatsOnItems, siteConfig.townId));
+/** The venue, and "New date" on a show that has moved. */
+const venueNote = (e: TicketmasterEvent): string | null => [e.venueName, newDateNote(e)].filter(Boolean).join(' · ') || null;
 const pools = categoryImagesFor(siteConfig.townId);
 const imageOpts = { town: siteConfig.townId, cityName: siteConfig.cityName, facilities, categoryImages: pools };
 
@@ -103,7 +105,7 @@ const bigEvents: FrontPageBigEvent[] = [
   ...(topEvent?.occurs_at ? [{ title: topEvent.title.split(': ').pop()!, startsAt: new Date(topEvent.occurs_at).toISOString(), url: itemLink({ sourceKind: 'story', occurs_at: topEvent.occurs_at, story: topEvent }) ?? '/events/', venue: null }] : []),
   // Only the marquee itself (the top-ranked show near the town), and only when it is in town: not every in-town show is big.
   ...whatsOnEntries.slice(0, 1).filter((e) => e.primary.occurs_at && e.primary.ticketmasterEvent.venueDistanceMiles != null && e.primary.ticketmasterEvent.venueDistanceMiles < IN_TOWN_THRESHOLD_MILES)
-    .map((e) => ({ title: e.primary.ticketmasterEvent.title, startsAt: e.primary.occurs_at!, url: ticketmasterHref(e.primary.ticketmasterEvent) ?? '/whats-on/', venue: e.primary.ticketmasterEvent.venueName })),
+    .map((e) => ({ title: e.primary.ticketmasterEvent.title, startsAt: e.primary.occurs_at!, url: ticketmasterHref(e.primary.ticketmasterEvent) ?? '/whats-on/', venue: venueNote(e.primary.ticketmasterEvent) })),
 ];
 
 // /help/ lines in the holiday lead (help-resources Phase 3, owner 2026-12-09): only where /help/ is built (the page's own gate).
@@ -191,7 +193,7 @@ const tmCands: Cand[] = whatsOnEntries.filter((e) => e.primary.occurs_at && inWi
     const found = resolveImage(ticketmasterResolvableImage(e.primary), { ...imageOpts, usedImagePaths: used });
     const img = found && !used.has(found.path) ? found : null;
     if (img) used.add(img.path);
-    return { href: ticketmasterHref(e.primary.ticketmasterEvent) ?? '/whats-on/', title: e.primary.ticketmasterEvent.title, kicker: fmtWhen(e.primary.occurs_at!), meta: e.primary.ticketmasterEvent.venueName ?? undefined, image: asBlock(img) ?? categoryImage('events', e.primary.ticketmasterEvent.title) };
+    return { href: ticketmasterHref(e.primary.ticketmasterEvent) ?? '/whats-on/', title: e.primary.ticketmasterEvent.title, kicker: fmtWhen(e.primary.occurs_at!), meta: venueNote(e.primary.ticketmasterEvent) ?? undefined, image: asBlock(img) ?? categoryImage('events', e.primary.ticketmasterEvent.title) };
   },
 }));
 // The lead's own event is not repeated as a card.

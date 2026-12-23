@@ -58,6 +58,8 @@ check sitemap-noindex-disjoint node "$here/verify_sitemap_noindex_disjoint.mjs" 
 # since A2 (owner 2026-12-11: "When A2 is green, switch build.ticketmaster-capped to blocking").
 # QA build.no-cancelled-tickets (owner 23 Dec 2026), from the same file.
 check no-cancelled-tickets node "$here/verify_no_cancelled_tickets.mjs" "$dist" "${TM_HORIZON_FILE:-}"
+# QA build.new-date-label (owner 23 Dec 2026), from the same file.
+check new-date-label node "$here/verify_new_date_label.mjs" "$dist" "${TM_HORIZON_FILE:-}"
 check ticketmaster-capped node "$here/verify_ticketmaster_horizon.mjs" "${TM_HORIZON_FILE:-}"
 if [ "${#failed[@]}" -gt 0 ]; then
   echo "[verify] ${#failed[@]} red: ${failed[*]}"

@@ -37,7 +37,7 @@ import type { Story, Game, RegionalGame, SdsuEvent, ProjectUpdate } from './db';
 import { calendarDateParts } from './db';
 import { meetingDayParts } from './meeting-day.mjs';
 import { localDateParts, utcMidnight, todayUtcMidnight, buildEventFeed, itemTitle, itemUrl, ticketmasterLocality } from './events';
-import type { TicketmasterFeedItem } from './ticketmaster';
+import { newDateNote, type TicketmasterFeedItem } from './ticketmaster';
 import { ticketmasterHref } from './whats-on';
 import { displayTitle } from './evening-names';
 import { selectWorthKnowing } from './homepage-curation';
@@ -244,6 +244,8 @@ export interface DayItem {
   categories?: string[];
   /** The source marks it as a repeating series (is_recurring_series, or a weekly/monthly recurrence): never a day's featured card. */
   recurring?: boolean;
+  /** "New date" on a moved Ticketmaster event (lib/ticketmaster.ts newDateNote). */
+  note?: string;
   /** In another town (a Ticketmaster venue within the nearby radius): the day's Nearby block (owner 2026-11-26 (9)). */
   nearby?: { city: string | null; ticket: boolean };
   /** A City Data Portal listing (lib/data-portal.ts portalCredit): the publisher, linked to the event's own page (owner 18-19 Dec 2026). */
@@ -326,6 +328,7 @@ export function buildWeekDays(
           // No comma: the week's shortVenue keeps the text before the first comma. The Nearby block's heading says "Nearby".
           venue: e.venueName ? (zone.zone === 'nearby' && city ? `${e.venueName} · ${city}` : e.venueName) : null,
           categories: [e.segment, e.genre].filter((v): v is string => !!v && v !== 'Undefined'),
+          ...(newDateNote(e) ? { note: newDateNote(e)! } : {}),
           ...(zone.zone === 'nearby' ? { nearby: { city: city || null, ticket: true } } : {}),
         });
         continue;

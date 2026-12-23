@@ -4,7 +4,7 @@
  *
  *  Resident question it answers: when does my team play at home next, where, and where do I get tickets? */
 import { siteConfig } from './site-config';
-import { getTicketmasterEventsForTown } from './ticketmaster';
+import { getTicketmasterEventsForTown, newDateNote } from './ticketmaster';
 import { ticketmasterHref, TICKET_LINK_REL } from './whats-on';
 import { clockFromLocalTime } from './event-row';
 import { rangeLabel, rowDate, type Locale } from './public-holidays';
@@ -47,7 +47,7 @@ function rowHtml(g: HomeGame, team: string, locale: Locale, sayVenue: boolean, s
   const href = ticketmasterHref(g.event);
   const time = clockFromLocalTime(g.localTime, locale === 'en-GB');
   const date = rowDate(g.day, locale);
-  const where = sayVenue ? place(g.venue, g.city) : '';
+  const where = [sayVenue ? place(g.venue, g.city) : '', newDateNote(g.event)].filter(Boolean).join(' · ');
   return `<li class="hg-row" data-home-game="${esc(g.day)}"><span class="hg-when"><time datetime="${esc(g.day)}"><b>${esc(date)}</b></time>${esc(time)}</span>`
     + `<span class="hg-opp">${esc(sayTeam ? `${team} vs. ${g.opponent}` : g.opponent)}${where ? `<span class="hg-meta">${esc(where)}</span>` : ''}</span>`
     + (href ? `<a href="${esc(href)}" rel="${TICKET_LINK_REL}" aria-label="${esc(`Tickets, ${team} vs. ${g.opponent}, ${date}`)}">Tickets</a>` : '<span></span>') + '</li>';

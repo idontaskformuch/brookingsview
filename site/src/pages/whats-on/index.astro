@@ -32,7 +32,7 @@ import { showDate } from '../../lib/whats-on-dates';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ShareButton from '../../components/ShareButton.astro';
 import { siteConfig } from '../../lib/site-config';
-import { getTicketmasterEventsForTown } from '../../lib/ticketmaster';
+import { getTicketmasterEventsForTown, newDateNote } from '../../lib/ticketmaster';
 import { rankTicketmasterEvents, splitMarquee, ticketmasterResolvableImage, dropEnded, collapseSeriesRows } from '../../lib/whats-on';
 import { getFacilities } from '../../lib/db';
 import { SECTION_THEME } from '../../lib/section-theme';
@@ -113,7 +113,7 @@ const marqueeCards = marqueeWithImages.map(({ entry, image }) => {
     : entry.primary.occurs_at ? showDate(entry.primary.occurs_at, rowEnv.tz, buildNow, true, rowEnv.country) : null;
   return {
     row, image, when: run ?? ([date, row.time].filter(Boolean).join(' · ') || null),
-    facts: [row.place[1], entry.primary.ticketmasterEvent.priceRangeText],
+    facts: [row.place[1], entry.primary.ticketmasterEvent.priceRangeText, newDateNote(entry.primary.ticketmasterEvent)],
   };
 });
 

@@ -11,7 +11,7 @@ import { formatClock, type ConfirmedEvent, type EventVenue } from './holiday-pag
 import { occurrenceDay } from './holiday-calendar';
 import type { HolidayPageDef } from '../config/holiday-pages/calendar';
 import { REGISTER_MAX_AGE_DAYS, showTitleKey, type RegisterRow } from './evening-items';
-import type { TicketmasterFeedItem } from './ticketmaster';
+import { NEW_DATE_LABEL, type TicketmasterFeedItem } from './ticketmaster';
 import { DAY_MS as DAY } from './units';
 
 
@@ -160,6 +160,7 @@ export function matchTicketmasterEvents(
     events.push({
       status: 'confirmed', name: e.title, date, venue, url: e.ticketUrl,
       ...(time !== '00:00' ? { startTime: time } : {}),
+      ...(e.moved ? { details: [`${NEW_DATE_LABEL}.`] } : {}),
       source: { name: 'Ticketmaster', url: e.ticketUrl },
       checkedOn: localParts(new Date(nowMs).toISOString(), timeZone).date, // read at this build
       fromCalendar: key, feed: true,

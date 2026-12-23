@@ -54,7 +54,9 @@ class TestSportsAndUpsellFilters:
     def test_is_non_event_listing_true_for_cancelled(self):
         raw = raw_event(classifications=[{"primary": True, "segment": {"name": "Music"}}])
         assert not is_non_event_listing(raw)
-        assert is_non_event_listing({**raw, "dates": {**raw.get("dates", {}), "status": {"code": "cancelled"}}})
+        for code in ("cancelled", "postponed"):
+            assert is_non_event_listing({**raw, "dates": {**raw.get("dates", {}), "status": {"code": code}}})
+        assert not is_non_event_listing({**raw, "dates": {**raw.get("dates", {}), "status": {"code": "rescheduled"}}})
 
     def test_is_non_event_listing_false_for_undefined_type(self):
         raw = raw_event(classifications=[{"primary": True, "segment": {"name": "Music"}, "type": {"name": "Undefined"}}])

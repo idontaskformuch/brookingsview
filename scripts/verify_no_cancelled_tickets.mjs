@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * QA build.no-cancelled-tickets (owner 23 Dec 2026): no built page links, or names in its JSON-LD, the ticket page of a listing
- * Ticketmaster marks cancelled. The build writes those listings as a {"cancelled": [...]} line to TM_HORIZON_FILE
- * (site/src/lib/ticketmaster.ts reportCancelled); each has its own ticket URL, so another date of the same show is not touched.
+ * Ticketmaster marks cancelled, or postponed without a new date. The build writes those listings as a {"cancelled": [...]} line to TM_HORIZON_FILE
+ * (site/src/lib/ticketmaster.ts reportStatuses); each has its own ticket URL, so another date of the same show is not touched.
  * No file, or no such line = no Ticketmaster query in this build: ok.
  *
  * Usage: node scripts/verify_no_cancelled_tickets.mjs <dist-dir> <horizon-file>
@@ -36,7 +36,7 @@ if (byUrl.size > 0) {
     const name = relative(dist, p).split(sep).join('/');
     for (const u of urlsIn(readFileSync(p, 'utf8'))) {
       const l = byUrl.get(u);
-      if (l) bad.push(`/${name} shows a cancelled event: ${l.name} (${l.date}) ${u}`);
+      if (l) bad.push(`/${name} shows a cancelled or postponed event: ${l.name} (${l.date}) ${u}`);
     }
   }
 }

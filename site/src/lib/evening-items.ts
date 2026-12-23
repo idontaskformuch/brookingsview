@@ -15,7 +15,7 @@ import { ownVenueMiles } from './own-venue-miles';
 import type { FeedItem } from './events';
 import { itemTitle, itemUrl, itemVenue } from './events';
 import { linkTarget } from './ai-text';
-import { distanceLabel, IN_TOWN_THRESHOLD_MILES, type TicketmasterFeedItem } from './ticketmaster';
+import { distanceLabel, IN_TOWN_THRESHOLD_MILES, NEW_DATE_LABEL, type TicketmasterFeedItem } from './ticketmaster';
 import { ticketmasterHref } from './whats-on';
 import { categorize } from './event-category';
 import { hasEnded, DEFAULT_EVENT_MS, localDayNumber, localHourOf, localInstantIso } from './local-day';
@@ -23,7 +23,7 @@ import type { EveningItem } from './evening-threshold';
 import { siteThresholds } from './thresholds.mjs';
 
 export type EveningGroup = 'Live music' | 'Comedy & shows' | 'Quiz & pub nights' | 'Clubs & late' | 'Theatre' | 'Sport' | 'Family' | 'Festivals & fairs' | 'Film';
-export type EveningLabel = 'Free' | '18+' | 'All ages';
+export type EveningLabel = 'Free' | '18+' | 'All ages' | typeof NEW_DATE_LABEL;
 export type EveningSource = 'ticketmaster' | 'own' | 'register' | 'season' | 'sport';
 
 export interface EveningEntry {
@@ -312,7 +312,7 @@ function ticketmasterEntry(item: TicketmasterFeedItem, o: EveningEntryOptions): 
     start: new Date(item.occurs_at).toISOString(),
     end: null,
     group: settleGroup(groupForTicketmaster(e.segment, e.genre, e.title), e.title, new Date(item.occurs_at).toISOString(), o.timezone),
-    labels: [],
+    labels: e.moved ? [NEW_DATE_LABEL] : [],
     venue: venueOf(e.venueName, o),
     href: ticketmasterHref(e),
     source: 'ticketmaster',

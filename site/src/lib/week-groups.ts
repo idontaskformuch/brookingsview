@@ -273,7 +273,7 @@ export function weekDayBlocks(
       const last = merged.rows[merged.rows.length - 1];
       allWeek.push({
         when: first.timeLabel ? `${formatDays(merged.days)} ${first.timeLabel}` : formatDays(merged.days),
-        title: first.title, href: first.item.href, external: first.item.external, venue: first.venue,
+        title: first.title, href: first.item.href, external: first.item.external, venue: [first.venue, first.item.note].filter(Boolean).join(' · ') || null,
         start: last.item.startsAt ?? localMidnightIso(allDays[last.dayIndex].date, timezone), end: last.item.endsAt ?? null,
         firstStart: first.item.startsAt ?? localMidnightIso(allDays[first.dayIndex].date, timezone),
         ...(first.item.credit ? { credit: first.item.credit } : {}),
@@ -290,7 +290,7 @@ export function weekDayBlocks(
         row: {
           start: r.item.startsAt ?? localMidnightIso(allDays[r.dayIndex].date, timezone), end: r.item.endsAt ?? null, day: ymd(r.dayIndex),
           time: r.timeLabel, title: r.title, href: r.item.href, rel: r.item.external ? 'noopener' : null,
-          place: r.venue ? [r.venue] : [], extra: merged.days.length > 1 ? [formatDays(merged.days)] : [], category,
+          place: r.venue ? [r.venue] : [], extra: [merged.days.length > 1 ? formatDays(merged.days) : null, r.item.note].filter((x): x is string => !!x), category,
           ...(r.item.recurring ? { recurring: true } : {}),
           ...(elsewhere ? { nearby: elsewhere } : {}),
           ...(r.item.credit ? { credit: r.item.credit } : {}),

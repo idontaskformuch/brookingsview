@@ -5,14 +5,14 @@
  *  - A day is built from that day's own listings, a run's slots of that day included (getTicketmasterEventsForTown perSlot): /events/
  *    shows a run once, on its next date, and a show that runs to Jan 3 would be missing on New Year's Eve.
  *  - Dec 31 opens with the rows whose title names the night (EVE_TITLE), the evening ones first; everything else that day follows.
- *  - Sport: the home games of the town's teams (lib/home-games.ts), so no stadium tours. Cancelled or postponed listings are left out. */
+ *  - Sport: the home games of the town's teams (lib/home-games.ts), so no stadium tours. */
 import { getFacilities, getPortalEventStories, getUpcomingStories } from './db';
 import { buildTownEntries } from './events-town-view';
 import { buildEventsView, type DayRow } from './event-day-view';
 import { rowEnvFor, rowFromDayRow, mixedCategories, type DayGroupData, type EventRowData } from './event-row';
 import { makeRowFacts } from './event-row-facts';
 import { neighborhoodsFor } from './neighborhoods';
-import { getTicketmasterEventsForTown, groupRepeatSlots, type TicketmasterFeedItem } from './ticketmaster';
+import { getTicketmasterEventsForTown, groupRepeatSlots, NEW_DATE_LABEL, type TicketmasterFeedItem } from './ticketmaster';
 import { homeGames } from './home-games';
 import { siteConfig } from './site-config';
 import { cleanCity } from './evening-items';
@@ -34,7 +34,7 @@ export function splitEve<T extends { title: string; start: string | null }>(rows
 
 /** One day's Ticketmaster listings: on, sport only as home games, that day's slots of one show folded together. */
 export function ticketmasterOn(items: TicketmasterFeedItem[], iso: string): TicketmasterFeedItem[] {
-  const day = items.filter((i) => i.ticketmasterEvent.localDate === iso && !i.ticketmasterEvent.offStatus);
+  const day = items.filter((i) => i.ticketmasterEvent.localDate === iso);
   const games = new Set(homeGames(day, siteConfig.homeGames?.teams ?? [], iso, siteConfig.cityName).flatMap((t) => t.games.map((g) => g.event.id)));
   return groupRepeatSlots(day.filter((i) => i.ticketmasterEvent.segment !== 'Sports' || games.has(i.ticketmasterEvent.id)));
 }
@@ -65,7 +65,7 @@ export async function newYearDayLists(isos: string[]): Promise<NewYearLists> {
     const plain = (r: DayRow, place?: string | null): EventRowData => {
       const row = rowFromDayRow(r, env, facts, place);
       const run = r.item.sourceKind === 'ticketmaster' ? r.item.ticketmasterEvent.run : undefined;
-      return run ? { ...row, time: r.timeLabel, extra: [`${run.slots} start times`] } : row;
+      return run ? { ...row, time: r.timeLabel, extra: [`${run.slots} start times`, ...row.extra.filter((x) => x === NEW_DATE_LABEL)] } : row;
     };
     const here = rowsOf(t.here).map((r) => plain(r));
     const nearby = rowsOf(t.nearby).map((r): EventRowData => {

@@ -78,7 +78,9 @@ export function buildTicketmasterEventJsonLd(
     url: ticketUrl ?? pageUrl,
     name: e.title,
     startDate: item.occurs_at,
-    eventStatus: 'https://schema.org/EventScheduled',
+    // Moved (owner 23 Dec 2026): the old start only when Discovery states it, never guessed.
+    eventStatus: e.moved ? 'https://schema.org/EventRescheduled' : 'https://schema.org/EventScheduled',
+    ...(e.moved?.from ? { previousStartDate: e.moved.from } : {}),
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     ...(location ? { location } : {}),
     ...(e.imageUrl ? { image: [e.imageUrl] } : {}),
