@@ -7,11 +7,11 @@ import { chicagoAreaRecords } from '../lib/chicago-areas';
 describe('launch allowlist', () => {
   const list: string[] = LAUNCH_ALLOWLIST.chicago_il;
 
-  it('Chicago: batch 1 (30 paths, the new-indexable limit) and /sports/ (owner 23 Dec 2026), all distinct', () => {
-    expect(list).toHaveLength(31);
-    expect(new Set(list).size).toBe(31);
-    expect(list.slice(30)).toEqual(['/sports/']);
-    expect(list.length - 1).toBeLessThanOrEqual(MAX_NEW_INDEXABLE);
+  it('Chicago: batch 1 (30 paths, the new-indexable limit) and the pages added since (owner 23 Dec 2026), all distinct', () => {
+    expect(list).toHaveLength(33);
+    expect(new Set(list).size).toBe(33);
+    expect(list.slice(30)).toEqual(['/sports/', '/weather/', '/school-calendar/']);
+    expect(list.length - 3).toBeLessThanOrEqual(MAX_NEW_INDEXABLE);
     expect(list).toContain('/area/loop/');
     expect(list).not.toContain('/area/new-city/');
   });

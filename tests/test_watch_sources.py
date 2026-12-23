@@ -6,6 +6,7 @@ from pathlib import Path
 
 from qa.report import fingerprint, group, plan_actions
 from scrapers.polite_fetch import Fetched, Refused
+from scripts import school_calendar_watch as scw
 from scripts import watch_sources as w
 
 FIX = Path(__file__).parent / "fixtures" / "source_watch" / "broomfield-4401-holiday-tree-recycling-2026-11-19.html"
@@ -91,6 +92,8 @@ def test_the_config_is_valid():
         assert watch["id"] and watch["town"] and watch["rules"]
         if w.is_help_watch(watch):   # tests/test_help_freshness.py
             assert [r["kind"] for r in watch["rules"]] == [w.HELP_KIND] and "url" not in watch
+            continue
+        if scw.is_calendar_watch(watch):   # tests/test_school_calendar_watch.py
             continue
         assert watch["url"].startswith("https://")
         assert all(r["kind"] in w.RULES for r in watch["rules"])

@@ -11,6 +11,8 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { siteConfig } from '../lib/site-config';
 import { todayIn } from '../lib/city-answers';
+import { getSchoolCalendarCheckedOn } from '../lib/db';
+import { usDate } from '../lib/school-calendar-us';
 import { schoolHolidaysFor, schoolHolidaysMeta, schoolPageSlug, currentYears, rowRange, rowNote, schoolClosuresLink } from '../lib/school-holidays';
 
 export function getStaticPaths() {
@@ -23,7 +25,10 @@ const today = todayIn(siteConfig.timezone);
 const years = currentYears(data, today);
 const { title, description, h1, firstLine } = schoolHolidaysMeta(data, siteConfig.cityName, today);
 const us = data.locale === 'en-US';
-const checked = data.checkedOn ? rowRange(data, data.checkedOn, data.checkedOn) : '';
+// US: the monthly re-read (scripts/school_calendar_watch.py) moves the date on when nothing had changed; never before the day the dates were read.
+const reread = us ? await getSchoolCalendarCheckedOn() : null;
+const checkedOn = reread && reread > data.checkedOn! ? reread : data.checkedOn;
+const checked = checkedOn ? (us ? usDate(checkedOn) : rowRange(data, checkedOn, checkedOn)) : '';
 const KIND: Record<string, string> = us
   ? { holiday: 'No school', inservice: 'No school', return: '', last_day: '', info: '' }
   : { holiday: 'Holiday', inservice: 'In-service day', return: 'Back to school', early_close: 'Early close', teachers_return: 'Teachers' };
@@ -35,7 +40,9 @@ const closures = schoolClosuresLink(siteConfig.townId);
     <h1>{h1}</h1>
     {firstLine && <h2 class="sh-status" data-school-next>{firstLine}</h2>}
     {closures && <p class="sh-closures"><a href={closures.url} rel="noopener" data-school-closures>{closures.label}</a></p>}
-    <p class="sh-checked">From {data.authority}{us ? "'" : "'s"} {us ? 'calendar' : 'term dates'}, checked {checked}</p>
+    {us
+      ? <p class="sh-checked" data-school-source>Source: <a href={data.source.url} rel="noopener">{data.authority}</a>, last checked {checked}</p>
+      : <p class="sh-checked">From {data.authority}'s term dates, checked {checked}</p>}
   </header>
 
   {years.map((y) => (

@@ -17,8 +17,8 @@ const CHICAGO_BATCH_1 = [
   '/area/west-town/', '/area/logan-square/', '/area/near-north-side/', '/area/west-ridge/', '/area/grand-boulevard/', '/area/loop/',
 ];
 
-/** After batch 1: /sports/, home games by team (owner 23 Dec 2026). */
-const CHICAGO_ADDED = ['/sports/'];
+/** After batch 1 (owner 23 Dec 2026): /sports/ (home games by team), /weather/ (NWS forecast), /school-calendar/ (CPS). */
+const CHICAGO_ADDED = ['/sports/', '/weather/', '/school-calendar/'];
 
 /** townId -> the pathnames that may be indexable. A town without an entry has no allowlist (every page follows its own rules). */
 export const LAUNCH_ALLOWLIST = {

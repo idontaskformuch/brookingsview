@@ -540,7 +540,7 @@ def test_collect_schoolcal_summary_survives_a_council_entry_without_last_break()
     findings, lines = cf.collect(None, datetime(2026, 12, 10, 12, tzinfo=timezone.utc), {"schoolcal"}, date(2026, 12, 10))
     assert findings == []
     text = "\n".join(lines)
-    assert "schoolcal: 0 of 4 district snapshot(s) need a refresh" in text
+    assert "schoolcal: 0 of 5 district snapshot(s) need a refresh" in text
     assert "glasgow/council: latest school year 2027/28, next (2028/29) due by 2028-05-01" in text
     assert "brookings_sd/district: latest no-school day 2027-04-16, year ends 2027-05-21" in text
 

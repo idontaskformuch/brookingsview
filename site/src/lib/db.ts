@@ -2683,6 +2683,13 @@ export const getSystemClosureRows = perBuild(async (): Promise<{ date: string; r
      ORDER BY e.date
   `) as { date: string; reason: string | null; branches: number; checked: string }[]);
 
+/** The day a school calendar was last re-read and found unchanged (scripts/school_calendar_watch.py, monthly; the town's own calendar
+ *  day), or null before the first re-read. */
+export const getSchoolCalendarCheckedOn = perBuild(async (): Promise<string | null> => ((await sql`
+    SELECT (checked_at AT TIME ZONE ${siteConfig.timezone})::date::text AS day FROM help_source_checks
+     WHERE town_id = ${TOWN_ID} AND source_id LIKE '%-school-calendar' AND http_status = 200 ORDER BY checked_at DESC LIMIT 1
+  `) as { day: string }[])[0]?.day ?? null);
+
 export interface PlaceGuardrailRow {
   slug: string;
   source_url: string | null;

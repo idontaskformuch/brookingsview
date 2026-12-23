@@ -689,6 +689,26 @@ def main_help(help_watches: list[dict], fetcher_for, today, write: bool) -> None
         conn.close()
 
 
+def main_calendars(watches: list[dict], fetcher_for, today, write: bool) -> None:
+    """The monthly school calendar checks (scripts/school_calendar_watch.py). Its own check id, so the daily page watches never count a
+    clean run for it; its issue closes after one clean monthly check."""
+    from db.db import connect
+    from qa.report import report
+    from scripts import school_calendar_watch as scw
+    repo, run_id = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GITHUB_RUN_ID")
+    run_url = f"https://github.com/{repo}/actions/runs/{run_id}" if repo and run_id else ""
+    conn = connect()
+    try:
+        for w in watches:
+            got = scw.run(w, fetcher_for(w["town"]), conn, today, write,
+                          lambda found, w=w: report(found, report_only=False, scope_towns={w["town"]}, clean_to_close=1, run_url=run_url,
+                                                    scope_checks=lambda c: c == scw.CHECK_ID))
+            if got is None:
+                print(f"[source-watch] {w['id']}: not due")
+    finally:
+        conn.close()
+
+
 def main(argv: list[str] | None = None) -> int:
     from datetime import date, datetime, timezone
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -711,7 +731,10 @@ def main(argv: list[str] | None = None) -> int:
             return fetchers.setdefault("cache", CacheOnly(args.from_cache))
         return fetchers.setdefault(town, PoliteFetcher("evidence", town))
 
+    from scripts import school_calendar_watch as scw
     everything = load()
+    calendars = [x for x in everything if scw.is_calendar_watch(x)]
+    everything = [x for x in everything if not scw.is_calendar_watch(x)]
     help_watches = [x for x in everything if is_help_watch(x) and (args.all_towns or due(x, today))]
     watches = [x for x in everything if not is_help_watch(x)]
     if args.help_only:
@@ -725,6 +748,12 @@ def main(argv: list[str] | None = None) -> int:
             help_failed = 1
     if args.help_only:
         return help_failed
+    if calendars and not args.write_baseline:
+        try:
+            main_calendars(calendars, fetcher_for, today, write=not args.dry_run)
+        except Exception as exc:   # as above: the page watches still run, the run ends red
+            print(f"[source-watch] school calendar check failed: {exc.__class__.__name__}: {exc}", file=sys.stderr)
+            help_failed = 1
     if args.write_baseline:
         w = next((x for x in watches if x["id"] == args.write_baseline), None)
         if w is None:

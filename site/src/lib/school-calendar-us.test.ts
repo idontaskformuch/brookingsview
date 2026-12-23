@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { rowRange, schoolHolidaysFor, schoolHolidaysMeta, schoolPageHref, schoolPageSlug, type SchoolHolidaysData } from './school-holidays';
-import { usBreaks } from './school-calendar-us';
+import { usBreaks, usDate } from './school-calendar-us';
 import { enabledSections } from './nav-sections';
 import { ALL_CONFIGS } from './site-config';
 
@@ -71,14 +71,35 @@ describe.each(data.years.map((y) => [y.schoolYear, y] as const))('%s: every date
 
 describe('/school-calendar/ in US words (owner 23 Dec 2026)', () => {
   const meta = (day: string) => schoolHolidaysMeta(approved, 'Chicago', day);
-  it('23 Dec 2026: the winter break, last day and first day back, Jan 4 counted as a day off', () => {
-    expect(meta('2026-12-23')).toEqual({
+  it('before the winter break, through the last school day: last day and first day back, Jan 4 counted as a day off', () => {
+    for (const d of ['2026-12-17', '2026-12-18']) expect(meta(d), d).toEqual({
       title: 'Chicago Public Schools winter break: last day Dec 18, back Jan 5',
       description: 'CPS winter break: last school day Fri, Dec 18, 2026, first day back Tue, Jan 5, 2027. Then no school: Jan 18, Jan 29, Feb 15, Feb 23.',
       h1: 'Chicago Public Schools winter break: last day Fri, Dec 18, back Tue, Jan 5',
       firstLine: 'Last school day Fri, Dec 18, 2026. First day back Tue, Jan 5, 2027.',
     });
-    expect(meta('2027-01-05').title).toContain('winter break');
+  });
+  it('during the break and on the return day the return date leads (owner 23 Dec 2026); the day after it rolls on', () => {
+    for (const d of ['2026-12-19', '2026-12-23', '2027-01-04', '2027-01-05']) {
+      expect(meta(d), d).toEqual({
+        title: 'Chicago Public Schools (CPS) winter break: back Tue, Jan 5',
+        description: 'CPS winter break: first day back Tue, Jan 5, 2027, last school day was Fri, Dec 18, 2026. Then no school: Jan 18, Jan 29, Feb 15, Feb 23.',
+        h1: 'Chicago Public Schools (CPS) winter break: back Tue, Jan 5',
+        firstLine: 'First day back Tue, Jan 5, 2027. Last school day was Fri, Dec 18, 2026.',
+      });
+    }
+    expect(meta('2027-01-06').title).not.toContain('winter break');
+    expect(meta('2027-11-24').title).toBe('Chicago Public Schools (CPS) Thanksgiving break: back Mon, Nov 29');
+    expect(meta('2027-07-01').title).toMatch(/summer break: back Mon, Aug 23$/);
+  });
+  it("owner's change: no report-card row on Jan 28, 2028, the professional development day stays", () => {
+    expect(data.years[1].entries.filter((e) => e.start === '2028-01-28').map((e) => e.name)).toEqual(['Professional development day']);
+  });
+  it('the source line: the district, linked to its calendar, with the last check', () => {
+    const page = readFileSync(fileURLToPath(new URL('../pages/[schoolholidays].astro', import.meta.url)), 'utf8');
+    expect(page).toContain('Source: <a href={data.source.url} rel="noopener">{data.authority}</a>, last checked {checked}');
+    expect(page).toContain('reread && reread > data.checkedOn!');
+    expect([data.source.url, usDate(data.checkedOn!)]).toEqual(['https://www.cps.edu/calendar/', 'Wed, Dec 23, 2026']);
   });
   it('rolls on: a holiday, a professional development day, spring break, summer', () => {
     expect(meta('2027-01-06')).toMatchObject({ title: 'CPS: no school Mon, Jan 18, Martin Luther King Jr. Day', firstLine: 'No school Mon, Jan 18, 2027: Martin Luther King Jr. Day.' });

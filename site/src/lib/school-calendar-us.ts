@@ -12,6 +12,8 @@ const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const ms = (iso: string) => Date.parse(`${iso}T00:00:00Z`);
 const md = (iso: string) => { const d = new Date(ms(iso)); return `${MON[d.getUTCMonth()]} ${d.getUTCDate()}`; };
 const wd = (iso: string) => `${WD[new Date(ms(iso)).getUTCDay()]}, ${md(iso)}`;
+/** "Wed, Dec 23, 2026". */
+export const usDate = (iso: string): string => `${wd(iso)}, ${iso.slice(0, 4)}`;
 const wdy = (iso: string) => `${wd(iso)}, ${iso.slice(0, 4)}`;
 /** "Nov 2–3", "Dec 21–Jan 4", "Jan 18". */
 const span = (a: string, b: string) => (a === b ? md(a) : a.slice(0, 7) === b.slice(0, 7) ? `${md(a)}–${Number(b.slice(8))}` : `${md(a)}–${md(b)}`);
@@ -60,7 +62,7 @@ const yearLabel = (b: UsBreak) => {
 };
 
 /** Title, description, H1 and first line, all naming the next stretch without school and rolling on by themselves; a break stays
- *  through its first day back. */
+ *  through its first day back. Up to and including the last school day: last day and back; from the day after it: the return date first. */
 export function usSchoolMeta(data: SchoolHolidaysData, todayIso: string): { title: string; description: string; h1: string; firstLine: string | null } {
   const name = data.authority, short = data.short ?? name;
   const years = data.years.filter((y) => y.entries.some((e) => e.end >= todayIso)).map((y) => y.schoolYear).join(' and ');
@@ -75,7 +77,14 @@ export function usSchoolMeta(data: SchoolHolidaysData, todayIso: string): { titl
   if (!b) return standing;
   const label = lower(b.label);
   let titles: string[], h1: string, firstLine: string, lead: string;
-  if (b.close && b.back) {
+  if (b.close && b.back && todayIso > b.close.start) {
+    // During the break, first day back included (owner 23 Dec 2026): the return date leads.
+    const back = (f: (iso: string) => string) => `back ${f(b.back!.start)}`;
+    titles = [`${name} (${short}) ${label}: ${back(wd)}`, `${name} (${short}) ${label}: ${back(md)}`, `${short} ${label}: ${back(wd)}`];
+    h1 = titles[0];
+    firstLine = `First day back ${wdy(b.back.start)}. Last school day was ${wdy(b.close.start)}.`;
+    lead = `${short} ${label}: first day back ${wdy(b.back.start)}, last school day was ${wdy(b.close.start)}.`;
+  } else if (b.close && b.back) {
     const days = (f: (iso: string) => string) => `last day ${f(b.close!.start)}, back ${f(b.back!.start)}`;
     titles = [`${name} ${label}: ${days(wd)}`, `${name} ${label}: ${days(md)}`, `${short} ${label} ${yearLabel(b)}: ${days(wd)}`, `${short} ${label} ${yearLabel(b)}: ${days(md)}`];
     h1 = `${name} ${label}: ${days(wd)}`;

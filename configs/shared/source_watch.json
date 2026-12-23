@@ -37,6 +37,14 @@
       "town": "glasgow",
       "weekday": "Thu",
       "rules": [ { "kind": "help_freshness", "max_age_days": 45, "min_entries": 6 } ]
+    },
+    {
+      "id": "cps-school-calendar",
+      "town": "chicago_il",
+      "name": "Chicago Public Schools calendar (https://www.cps.edu/calendar/)",
+      "why": "The dates on /school-calendar/ (owner 23 Dec 2026): once a month, are both PDFs byte for byte the ones the approved dates were read from, and does the district's page still link them and no other family calendar? Alerts only, never updates a date. See scripts/school_calendar_watch.py.",
+      "rules": [ { "kind": "school_calendar", "every_days": 28, "file": "site/src/config/school-holidays/chicago_il.json", "baselines": "configs/shared/source_watch",
+        "links": "https://cdn\\.bfldr\\.com/[^\"\\s]*Calend_Fam_SY\\d\\d-\\d\\d_D_EN_SP[^\"\\s]*" } ]
     }
   ]
 }
