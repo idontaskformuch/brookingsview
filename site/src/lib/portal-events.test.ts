@@ -1,6 +1,7 @@
 /** QA build.portal-event-rows (owner 19 Dec 2026, fourth message). Real rows only (rule 15):
  *  tests/fixtures/chicago_portal_events/portal_events_2026-12-19.json, events table chicago_il read 19 Dec (ids named per test),
  *  and the branch closures of four CPL places (place_hours_exceptions written 19 Dec from the "Library Closures" records). */
+import { LIBRARY_EARLY_CLOSE } from '../config/library-early-close';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -154,5 +155,24 @@ describe('CPL branch page thin rule, option (a) (owner 19 Dec 2026)', () => {
     expect(cplBranchListedEnough({ ...albany, hasHours: false })).toBe(false); // only hours changed
     expect(cplBranchListedEnough({ ...albany, hasStreetAddress: false })).toBe(false); // only address changed
     expect(cplBranchListedEnough({ ...albany, verificationMethod: 'cpd_portal' })).toBe(false); // a park, not a branch
+  });
+});
+
+describe('every library branch closes at 3 PM on 24 and 31 Dec 2026 (owner 24 Dec 2026)', () => {
+  const FIX24 = JSON.parse(readFileSync(new URL('./fixtures/cpl-early-close-2026-12-24.json', import.meta.url), 'utf8')).records as PortalEventRecord[];
+  // The stored place row, read 24 Dec 2026 (the 19 Dec fixture holds four branches only).
+  const bee: BranchClosures = { name: 'Chicago Bee Branch, Chicago Public Library', lat: 41.82824306445502, lon: -87.6263495444489, dates: new Set() };
+  const run = (title: string, earlyClose = LIBRARY_EARLY_CLOSE.chicago_il as typeof LIBRARY_EARLY_CLOSE.chicago_il | null, source = 'chicago_public_library') =>
+    portalStories(FIX24.filter((r) => r.title!.startsWith(title)), [...branches, bee], { tz: TZ, from: FROM, cplSource: source, earlyClose }).stories;
+  const on = (day: string) => (s: { occurs_at?: string | null }) => String(s.occurs_at).startsWith(day);
+  it('ESL Practice at Bridgeport, 31 Dec 5:30 PM, is not listed; without the rule it was', () => {
+    expect(run('ESL Practice', null).filter(on('2026-12-31'))).toHaveLength(1);
+    expect(run('ESL Practice').filter(on('2026-12-31'))).toHaveLength(0);
+  });
+  it('Basic Computer Skills Help at Chicago Bee, 24 Dec noon to 5 PM, stays and ends at 3 PM', () => {
+    expect(run('Basic Computer').find(on('2026-12-24'))!.ends_at).toBe('2026-12-24T21:00:00.000Z');
+  });
+  it('a park program is not one of the library (the same row read as another source)', () => {
+    expect(run('ESL Practice', LIBRARY_EARLY_CLOSE.chicago_il, 'other').filter(on('2026-12-31'))).toHaveLength(1);
   });
 });

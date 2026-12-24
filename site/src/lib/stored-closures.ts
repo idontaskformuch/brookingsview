@@ -9,6 +9,7 @@
 import type { MatrixView } from './holiday-festive';
 import type { ChangeLink } from './public-holidays';
 import { PORTAL_SOURCES } from './data-portal';
+import type { LibraryEarlyClose } from '../config/library-early-close';
 
 export interface ClosureRow { date: string; reason: string | null; branches: number; checked: string }
 export interface SystemClosures { name: string; short: string; href: string; days: string[]; checked: string; source: { name: string; href: string } }
@@ -30,20 +31,21 @@ export function systemClosures(rows: ClosureRow[]): SystemClosures | null {
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-/** The closure table of /new-year/: the days with a record, and the `check` days (Dec 24 and 31, owner 24 Dec 2026), whose hours the record
- *  does not hold: those say "Check", so no cell claims "Normal". Null without a record in the window. */
-export function closureMatrix(c: SystemClosures | null, window: { from: string; to: string }, check: string[] = []): MatrixView | null {
+/** The closure table of /new-year/: the days with a record, and the days every branch closes early
+ *  (config/library-early-close.ts: Dec 24 and 31, owner 24 Dec 2026), so no cell claims "Normal". Null without a record in the window. */
+export function closureMatrix(c: SystemClosures | null, window: { from: string; to: string }, early: LibraryEarlyClose | null = null): MatrixView | null {
   const closed = (c?.days ?? []).filter((d) => d >= window.from && d <= window.to);
   if (!c || closed.length === 0) return null;
-  const days = [...new Set([...closed, ...check])].sort();
+  const days = [...new Set([...closed, ...(early?.days ?? []).filter((d) => d >= window.from && d <= window.to)])].sort();
+  const closes = early ? `Closes ${early.hour > 12 ? early.hour - 12 : early.hour} ${early.hour >= 12 ? 'PM' : 'AM'}` : '';
   return {
     days: days.map((iso) => {
       const d = new Date(`${iso}T00:00:00Z`);
       return { iso, weekday: WD[d.getUTCDay()], label: `${MON[d.getUTCMonth()]} ${d.getUTCDate()}`, name: null };
     }),
-    rows: [{ name: c.name, href: c.href, cells: days.map((d) => (closed.includes(d) ? { kind: 'closed' as const, text: 'Closed' } : { kind: 'unconfirmed' as const, text: 'Check' })) }],
+    rows: [{ name: c.name, href: c.href, cells: days.map((d) => (closed.includes(d) ? { kind: 'closed' as const, text: 'Closed' } : { kind: 'hours' as const, text: closes })) }],
     notes: [], checked: c.checked,
-    ...(check.length > 0 ? { key: 'Check = the closure list has no entry for this day. See the branch’s own page for its hours.' } : {}),
+    key: 'Days not in the table: see the branch’s own page.',
   };
 }
 

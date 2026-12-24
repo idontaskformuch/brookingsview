@@ -19,6 +19,7 @@
  *    whose point is within BRANCH_RADIUS_M of the record's; an off-site venue ("Map Room") matches neither and is kept.
  *  - title: a trailing " at <place>" that only repeats the venue is dropped ("Cookies, Cocoa, and Crafts at Rutherford Sayre" at
  *    Rutherford Sayre Park -> "Cookies, Cocoa, and Crafts"), since the row prints the venue beside it. */
+import type { LibraryEarlyClose } from '../config/library-early-close';
 import type { Story } from './db';
 
 export const PORTAL_GENERATED_BY = 'portal';
@@ -121,10 +122,18 @@ export function branchListings(stories: Story[], branchName: string, max: number
   return stories.filter((s) => (s.meta as Record<string, unknown> | null | undefined)?.cplBranch === branchName).slice(0, max);
 }
 
+/** The instant every branch closes on the day of `start` when that is an early-closing day, else null. */
+function earlyCloseAt(start: string, early: LibraryEarlyClose | null | undefined, tz: string): number | null {
+  if (!early?.days.includes(townDay(start, tz))) return null;
+  const at = new Date(start);
+  const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(at).split(':').map(Number);
+  return at.getTime() + (early.hour * 60 - h * 60 - m) * 60_000;
+}
+
 /** The feed items of the stored portal records: one per occurrence starting at or after `from`. `cplSource` names the CPL source
  *  (events.source) whose occurrences are checked against branch closures. */
 export function portalStories(
-  records: PortalEventRecord[], branches: BranchClosures[], opts: { tz: string; from: Date; cplSource: string | null },
+  records: PortalEventRecord[], branches: BranchClosures[], opts: { tz: string; from: Date; cplSource: string | null; earlyClose?: LibraryEarlyClose | null },
 ): PortalBuildResult {
   const out: Story[] = [];
   let closedDropped = 0;
@@ -139,9 +148,12 @@ export function portalStories(
     const branch = r.source === opts.cplSource ? branchOf(venue, point ?? (typeof raw.lat === 'number' ? { lat: raw.lat, lon: raw.lon } : null), branches) : null;
     const title = titleWithoutVenue((r.title ?? '').trim(), venue);
     const audience = audienceOf(raw);
-    occ.forEach(([start, end, url], i) => {
+    occ.forEach(([start, listedEnd, url], i) => {
       if (!start || Date.parse(start) < opts.from.getTime()) return;
       if (branch && branch.dates.has(townDay(start, opts.tz))) { closedDropped++; closedRecords.add(r.id); return; }
+      const shut = branch ? earlyCloseAt(start, opts.earlyClose, opts.tz) : null;
+      if (shut !== null && Date.parse(start) >= shut) { closedDropped++; closedRecords.add(r.id); return; }
+      const end = shut !== null && listedEnd && Date.parse(listedEnd) > shut ? new Date(shut).toISOString() : listedEnd;
       out.push({
         id: -(r.id * 1000 + i), title, slug: `portal-${r.id}-${i}`, body: '', source_type: 'event',
         source_url: url, occurs_at: iso(start), ends_at: iso(end), published_at: iso(start)!,

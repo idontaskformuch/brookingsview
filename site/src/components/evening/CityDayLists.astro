@@ -27,6 +27,7 @@ const rowAttrs = (r: (typeof day.programs)[number]) => ({ 'data-pop-row': '', 'd
 {day.shows.length + day.nearby.length + day.programs.length > 0 && (
   <section class="cd" aria-labelledby={`${id}-h`} hidden={hidden || undefined} {...attrs}>
     <h2 id={`${id}-h`}><span data-evening-heading>{heading}</span> <span class="cd__date">{dateLabel}</span></h2>
+    <slot />
     {day.shows.length + day.nearby.length > 0 && (
       <EventDays groups={[{ key: day.iso, label: 'Shows and games', rows: shows, nearby: day.nearby }]} tz={tz} idPrefix={id} level={3} showCategory
         isTop={(r) => r === top} compact={compact} moreLabel="more" moreNearbyHref="/whats-on/" />

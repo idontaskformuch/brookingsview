@@ -1352,6 +1352,11 @@
       "born_from": "Owner 24 Dec 2026, Chicago's live /new-year/: New Year's Eve listed only shows with 'New Year' or 'NYE' in the title, nothing about the fireworks; 'Guaranteed Rate Field' (now Rate Field); '2 Day Pass' and 'Package' listed as shows. Fixes: lib/city-days.ts cityNewYear + TICKET_TYPE, config/new-year/facts.ts, lib/ticketmaster.ts currentVenueName. Fixtures: tests/fixtures/qa_new_year_2026-12-23/after (fails), tests/fixtures/qa_city_evenings_2026-12-24 (passes), site/src/lib/fixtures/tm-chicago-new-year-2026-12-24.json; tests/test_verify_city_evenings.py, site/src/lib/city-days.test.ts.",
       "what": "a big city's /new-year/ has no list of the evening's shows or no fireworks facts from 20 to 31 December, or one of its evening pages lists a kind of ticket as a show or writes a venue's former name (scripts/verify_city_evenings.mjs)"
     },
+    "data.library-program-after-early-close": {
+      "severity": "hard",
+      "born_from": "24 Dec 2026, Chicago /new-year/: 'ESL Practice' at the Bridgeport branch listed for 31 Dec 5:30 PM (events 339290) while the branches close at 3 PM that day (chipublib.org/locations/34 and /37, read by the owner). Fix: config/library-early-close.ts, applied in lib/portal-events.ts portalStories. Fixture: site/src/lib/fixtures/cpl-early-close-2026-12-24.json, site/src/lib/portal-events.test.ts.",
+      "what": "a library program is listed at or after the hour every branch closes early, or runs past it"
+    },
     "lists.largest-venue-first": {
       "severity": "hard",
       "born_from": "Owner 24 Dec 2026: on Chicago's /this-weekend/ the Bulls game of Sat 26 Dec lay under '10 more', because the open rows were the day's earliest and no Chicago venue had a size. Fix: lib/venue-tiers.ts chicago_il + lib/city-days.ts topShow/largestOpen. Fixture: the stored rows of that Saturday, site/src/lib/city-days.test.ts 'the largest venues are seen first'.",

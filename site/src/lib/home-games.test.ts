@@ -5,6 +5,7 @@ import fixture from './fixtures/chicago-gap-2026-12-23.json';
 import { gamesBetween, homeGames, sharedVenue, sidesOf, visitorName } from './home-games';
 import { homeGamesHtml } from './home-games-page';
 import { closureChange, closureMatrix, systemClosures } from './stored-closures';
+import { LIBRARY_EARLY_CLOSE } from '../config/library-early-close';
 import { EVE_TITLE } from './new-year-days';
 import { groupRepeatSlots, normalizeTicketmasterRaw, type RawTicketmasterEvent } from './ticketmaster';
 import { CHICAGO_HOME_TEAMS } from '../config/home-teams/chicago_il';
@@ -91,10 +92,10 @@ describe('stored closure days', () => {
     expect(m.rows[0].cells.every((x) => x.kind === 'closed')).toBe(true);
     expect(closureMatrix(c, { from: '2027-01-02', to: '2027-01-04' })).toBeNull();
   });
-  it('Dec 24 and 31 are columns too, never said to be closed or normal (owner 24 Dec 2026)', () => {
-    const m = closureMatrix(c, { from: '2026-12-24', to: '2027-01-04' }, ['2026-12-24', '2026-12-31'])!;
+  it('Dec 24 and 31 are columns too: every branch closes at 3 PM (owner 24 Dec 2026)', () => {
+    const m = closureMatrix(c, { from: '2026-12-24', to: '2027-01-04' }, LIBRARY_EARLY_CLOSE.chicago_il)!;
     expect(m.days.map((d) => `${d.weekday} ${d.label}`)).toEqual(['Thu Dec 24', 'Fri Dec 25', 'Thu Dec 31', 'Fri Jan 1']);
-    expect(m.rows[0].cells.map((x) => x.text)).toEqual(['Check', 'Closed', 'Check', 'Closed']);
+    expect(m.rows[0].cells.map((x) => x.text)).toEqual(['Closes 3 PM', 'Closed', 'Closes 3 PM', 'Closed']);
   });
   it('/holidays/: a line on those days, none on others', () => {
     expect(closureChange(c, '2027-01-18')!.line).toBe('Closed: all Chicago Public Library locations.');

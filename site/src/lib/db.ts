@@ -44,6 +44,7 @@ import { schoolAlertsSourceFor } from './about-sources';
 import { SHARED_CONTENT_SOURCE_TYPES } from './cross-site-canonical';
 import { resolveCluster } from './clusters';
 import { ownPageHref, linkTarget, publicBody } from './ai-text';
+import { LIBRARY_EARLY_CLOSE } from '../config/library-early-close';
 import { portalStories, PORTAL_HORIZON_DAYS, type BranchClosures, type PortalEventRecord } from './portal-events';
 import { runningPortalSourceNames } from './data-portal';
 import { calendarDayDiff, seriesKicker } from './time';
@@ -4115,9 +4116,9 @@ async function loadPortalEventStories(): Promise<Story[]> {
   const branches: BranchClosures[] = closures.map((b) => ({
     name: b.name, lat: b.lat == null ? null : Number(b.lat), lon: b.lon == null ? null : Number(b.lon), dates: new Set(b.dates),
   }));
-  const { stories, closedDropped, closedRecords } = portalStories(records, branches, { tz: siteConfig.timezone, from, cplSource: cpl });
+  const { stories, closedDropped, closedRecords } = portalStories(records, branches, { tz: siteConfig.timezone, from, cplSource: cpl, earlyClose: LIBRARY_EARLY_CLOSE[TOWN_ID] });
   const listed = stories.filter((s) => Date.parse(s.occurs_at!) < until.getTime());
   console.log(`[portal] ${TOWN_ID}: ${records.length} records -> ${listed.length} listings (${PORTAL_HORIZON_DAYS} d); `
-    + `${closedDropped} CPL occurrences of ${closedRecords} records dropped on branch closure days`);
+    + `${closedDropped} CPL occurrences of ${closedRecords} records dropped on branch closure days or after an early closing`);
   return listed;
 }

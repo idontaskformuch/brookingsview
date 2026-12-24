@@ -2,33 +2,31 @@
  *  organizers' own pages say for this season, and what they say we could not read, as a link to check. Shown on /new-year/ only in the
  *  season it is written for. Resident question: where are the fireworks at midnight, and how do I get there and home?
  *
- *  - `facts`: read on the source's own page on `checkedOn`; the evidence file is named in the comment.
- *  - `check`: the official page we may not fetch (www.chicago.gov answers 403) or that had no text for this year yet. Never a claim
- *    about this year. A row moves to `facts` when the owner confirms its text. */
+ *  - `events`: free or public things that night, at the top of the evening's list. `travel`: bridges and transit, under "Check before you go".
+ *  - Every row names its source and was read on `checkedOn`. www.chicago.gov answers 403 to our fetcher and is never fetched: its rows were
+ *    read by the owner (message of 24 Dec 2026). navypier.org was read by our fetcher too (.claude/evidence/chicago-new-year-2026-12-24/). */
 import type { Source } from '../../lib/holiday-page';
 
 export interface NewYearFact { label: string; text: string; source: Source }
-export interface NewYearCheck { label: string; text: string; link: Source }
 /** A show the venue's own page says is sold out while the ticket listing does not. `title` and `venue` as Ticketmaster writes them. */
 export interface SoldOut { title: string; venue: string; source: Source }
-export interface NewYearFacts { townId: string; year: number; checkedOn: string; facts: NewYearFact[]; check: NewYearCheck[]; soldOut: SoldOut[] }
+export interface NewYearFacts { townId: string; year: number; checkedOn: string; events: NewYearFact[]; travel: NewYearFact[]; soldOut: SoldOut[] }
 
 const PIER: Source = { name: 'Navy Pier: New Year’s Eve', url: 'https://navypier.org/nye-at-navy-pier/' };
 
-// Evidence: .claude/evidence/chicago-new-year-2026-12-24/ (navypier-nye.html, navypier-show.html, cta-*.html).
+const CITY: Source = { name: 'City of Chicago: New Year’s Eve', url: 'https://www.chicago.gov/nye' };
+
 const CHICAGO: NewYearFacts = {
   townId: 'chicago_il', year: 2026, checkedOn: '2026-12-24',
-  facts: [
-    { label: 'Fireworks at Navy Pier', text: 'Free on the lakefront: a drone show at 11:53 PM, then fireworks at midnight. The Pier says to arrive early for a good spot.',
-      source: { name: 'Navy Pier: drone and fireworks show', url: 'https://navypier.org/pier-events/new-years-eve-fireworks/' } },
-    { label: 'Televised show at Navy Pier', text: 'All tickets for the live show in Crystal Gardens are claimed. It is shown on screens around the Pier.', source: PIER },
+  events: [
+    { label: 'Navy Pier fireworks', text: 'Free drone and fireworks show over Lake Michigan. Starts at 11:53 PM, countdown at midnight.',
+      source: { name: 'Navy Pier', url: 'https://navypier.org/pier-locations/navy-pier/' } },
+    { label: 'Chicago River fireworks', text: 'Free at midnight, from the bridges between Franklin Street and Columbus Drive. No ticket needed.', source: CITY },
+    { label: 'TV party in Crystal Gardens, Navy Pier', text: 'All tickets are gone. Live music out on the pier from 6 PM is open to everyone.', source: CITY },
   ],
-  check: [
-    { label: 'Chicago River fireworks and closed bridges', text: 'The City lists this year’s fireworks, street and bridge closures on its New Year’s Eve page.',
-      link: { name: 'City of Chicago: New Year’s Eve', url: 'https://www.chicago.gov/nye' } },
-    // CTA press releases of 28 Dec 2023, 26 Dec 2024 and 24 Dec 2025: free rides 10 p.m. to 4 a.m. No 2026 release on 24 Dec.
-    { label: 'Free CTA rides', text: 'Trains and buses were free from 10 PM to 4 AM in 2023, 2024 and 2025. Check this year’s hours before you go.',
-      link: { name: 'CTA', url: 'https://www.transitchicago.com/' } },
+  travel: [
+    { label: 'Bridges', text: 'Franklin, LaSalle, Clark, Dearborn, State and Columbus are expected to close completely from 11:30 PM to 12:30 AM. One sidewalk on each closes at 4:30 PM. Times can change.', source: CITY },
+    { label: 'CTA', text: 'Trains and buses are free from 10 PM to 4 AM. Buses 29, 65, 66 and 124 run extra trips on changed routes.', source: CITY },
   ],
   soldOut: [{ title: 'Whethan', venue: 'Navy Pier', source: PIER }],
 };
