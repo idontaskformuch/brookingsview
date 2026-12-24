@@ -54,6 +54,14 @@ export function seasonOf(year: number): NewYearSeason {
   };
 }
 
+/** A big city's front page (owner 24 Dec 2026: "till och med 1 jan"): the day its New Year block is about, from Dec 20 (the day /new-year/ must
+ *  hold the evening's list, scripts/verify_city_evenings.mjs). Dec 31 until that day is over, then Jan 1; null outside. `year` = Dec 31's year. */
+export function newYearFrontDay(todayIso: string): { iso: string; year: number } | null {
+  const y = Number(todayIso.slice(0, 4)), md = todayIso.slice(5);
+  if (md === '01-01') return { iso: todayIso, year: y - 1 };
+  return md >= '12-20' ? { iso: `${y}-12-31`, year: y } : null;
+}
+
 const inRange = (iso: string, r: { from: string; to: string }) => iso >= r.from && iso <= r.to;
 
 /** ISO days from `from` to `to`, inclusive. */

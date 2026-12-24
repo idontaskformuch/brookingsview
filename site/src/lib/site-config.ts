@@ -82,6 +82,8 @@ export interface SiteConfig {
    *  .claude/spec-section-nav.md. Required: every town gets the shared SectionNav and
    *  resolveNav() fails the build when the config disagrees with the section registry. */
   nav: NavConfig;
+  /** Sections the footer lists besides layouts/BaseLayout.astro's own rows, by the footer group's label (Chicago, owner 24 Dec 2026). */
+  footerExtra?: Record<string, string[]>;
   /** Visningsnamn, t.ex. "Moreno Valley" */
   cityName: string;
   /** Section ids (lib/nav-sections.ts SECTIONS) switched off for this town: they leave the
@@ -1093,14 +1095,17 @@ const CITIES: Record<string, SiteConfig> = {
       },
     },
     nav: {
-      tabs: ['today', 'events', 'thisweek'],
+      tabs: ['today', 'events', 'tonight'],
+      // Owner 24 Dec 2026: This week out of the top menu (last here = clipped into All); New Year goes by itself after Jan 1.
+      desktop: ['weekend', 'newyear', 'whatson', 'areas', 'cityhall', 'sports', 'weather', 'traffic', 'facilities', 'holidays',
+        ...(townHasSchoolHolidays('chicago_il') ? ['schoolcal'] : []), 'thisweek'],
       groups: {
-        Now: ['today', 'tonight', 'weekend', 'events', 'whatson', 'thisweek', 'sports', 'weather'],
-        // holidays: once Chicago has holiday pages (config/holiday-pages, C3/C4).
+        Now: ['today', 'tonight', 'weekend', 'newyear', 'events', 'whatson', 'thisweek', 'sports', 'weather'],
         // schoolcal: listed once the owner has approved the CPS dates (config/school-holidays/chicago_il.json approvedOn).
-        City: ['areas', 'cityhall', 'traffic', 'facilities', ...(townHasSchoolHolidays('chicago_il') ? ['schoolcal'] : [])],
+        City: ['areas', 'cityhall', 'traffic', 'facilities', 'holidays', ...(townHasSchoolHolidays('chicago_il') ? ['schoolcal'] : [])],
       },
     },
+    footerExtra: { 'Today & events': ['tonight', 'weekend', 'newyear'], City: ['areas', 'holidays', 'schoolcal'] },
     navLabels: { traffic: 'Transit alerts' },
     // No source behind these yet (C3); the content track is never built here. 'areas' is on since C4 (owner 19 Dec, eleventh message):
     // the /area/ index (pages/[area].astro) + "Neighborhoods" in the nav. 'facilities' is on since the CPL branches (owner's yes

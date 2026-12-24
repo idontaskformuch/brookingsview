@@ -18,14 +18,17 @@ interface Props {
   min?: number;
   /** Text links under the items, in the words people search for ("What's on in <town> tonight"); shown with the block only. */
   links?: { href: string; label: string }[];
+  /** The last town-local day ("YYYY-MM-DD") the block may be seen (lib/client/city-front.ts). */
+  until?: string;
 }
-const { id, kicker, title, seeAllHref, seeAllLabel = 'See all', variant, max = 4, links = [] } = Astro.props;
+const { id, kicker, title, seeAllHref, seeAllLabel = 'See all', variant, max = 4, links = [], until } = Astro.props;
 const min = Astro.props.min ?? (variant === 'cards' ? 3 : 1);
 const items = Astro.props.items.slice(0, max);
+const pop = variant === 'list' && items.length > 0 && items.every((i) => i.start);
 const ext = (href: string) => /^https?:/i.test(href);
 ---
 {items.length >= min && (
-  <section class:list={['sb', `sb--${variant}`]} aria-labelledby={`sb-${id}`}>
+  <section class:list={['sb', `sb--${variant}`]} aria-labelledby={`sb-${id}`} data-until={until} data-pop-group={pop ? '' : undefined}>
     <header class="sb__head">
       <div>
         {kicker && <p class="sb__kicker">{kicker}</p>}
@@ -55,8 +58,8 @@ const ext = (href: string) => /^https?:/i.test(href);
     ) : (
       <ul class="sb__list">
         {items.map((it) => (
-          <li>
-            <a class="sb__row" href={it.href} rel={ext(it.href) ? 'noopener' : undefined}>
+          <li data-pop-row={it.start ? '' : undefined} data-start={it.start} data-end={it.end}>
+            <a class="sb__row" href={it.href} rel={it.rel ?? (ext(it.href) ? 'noopener' : undefined)}>
               {it.date && <span class="sb__date"><span class="sb__date-top">{it.date.top}</span><span class="sb__date-day">{it.date.day}</span></span>}
               <span class="sb__rowtext">
                 {it.kicker && <span class="sb__ck">{it.kicker}</span>}

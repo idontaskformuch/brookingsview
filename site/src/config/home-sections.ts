@@ -20,6 +20,8 @@ export interface HomeSections {
   beside: HomeBlockId[];
   lower: HomeBlockId[];
   guides: HomeGuideCard[];
+  /** A big city's own front page (components/evening/CityFront.astro) in place of the lead and these blocks; needs siteConfig.cityEvenings. */
+  cityFront?: true;
 }
 
 const HOLIDAYS: HomeGuideCard = { title: 'Holiday hours and closures', href: '/holidays/', meta: 'What is open and closed on the next holiday', image: 'city_hall' };
@@ -51,10 +53,10 @@ export const HOME_SECTIONS_BY_TOWN: Record<string, HomeSections> = {
     upper: ['tonight_weekend'], beside: ['cityhall', 'sports'], lower: ['guides', 'places', 'getting_around'],
     guides: [HOLIDAYS, FREE, FACILITIES],
   },
-  // Chicago C2 skeleton: no source runs yet, so only the blocks every town builds; C3/C4 adds the rest.
+  // Owner 24 Dec 2026: New Year, tonight, this weekend, neighborhoods, calendars, then City Hall and the weather.
   chicago_il: {
     upper: [], beside: ['cityhall'], lower: [],
-    guides: [],
+    guides: [], cityFront: true,
   },
   // Manchester M2 skeleton: as Chicago's C2 skeleton, only the blocks every town builds; M7 adds the rest.
   greater_manchester: {

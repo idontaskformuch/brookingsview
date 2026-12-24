@@ -18,6 +18,11 @@ export interface BlockItem {
   /** Town-local day ("YYYY-MM-DD") the browser turns into " · in 5 days" after `meta` (lib/client/time-status.ts, Fas 3: never at build). */
   relDay?: string;
   image?: BlockImage | null;
+  /** rel of an outside link (ticket pages); default noopener. */
+  rel?: string;
+  /** ISO instants: with `start` the browser takes the row away once it is over (lib/event-pop-client.ts). */
+  start?: string;
+  end?: string;
   /** List variant: a date box (three-letter weekday or month + day of month). */
   date?: { top: string; day: string };
 }

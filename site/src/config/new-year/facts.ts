@@ -7,7 +7,8 @@
  *    read by the owner (message of 24 Dec 2026). navypier.org was read by our fetcher too (.claude/evidence/chicago-new-year-2026-12-24/). */
 import type { Source } from '../../lib/holiday-page';
 
-export interface NewYearFact { label: string; text: string; source: Source }
+/** `fireworks`: also on the city's front page (lib/city-front.ts). */
+export interface NewYearFact { label: string; text: string; source: Source; fireworks?: true }
 /** A show the venue's own page says is sold out while the ticket listing does not. `title` and `venue` as Ticketmaster writes them. */
 export interface SoldOut { title: string; venue: string; source: Source }
 /** A New Year's Eve show with the venue's own start times ("HH:MM", town clock), where the ticket listing has others or none. It replaces any
@@ -26,9 +27,9 @@ const SECOND_CITY: Source = { name: 'The Second City', url: 'https://www.secondc
 const CHICAGO: NewYearFacts = {
   townId: 'chicago_il', year: 2026, checkedOn: '2026-12-24',
   events: [
-    { label: 'Navy Pier fireworks', text: 'Free drone and fireworks show over Lake Michigan. Starts at 11:53 PM, countdown at midnight.',
+    { label: 'Navy Pier fireworks', text: 'Free drone and fireworks show over Lake Michigan. Starts at 11:53 PM, countdown at midnight.', fireworks: true,
       source: { name: 'Navy Pier', url: 'https://navypier.org/pier-locations/navy-pier/' } },
-    { label: 'Chicago River fireworks', text: 'Free at midnight, from the bridges between Franklin Street and Columbus Drive. No ticket needed.', source: CITY },
+    { label: 'Chicago River fireworks', text: 'Free at midnight, from the bridges between Franklin Street and Columbus Drive. No ticket needed.', source: CITY, fireworks: true },
     { label: 'TV party in Crystal Gardens, Navy Pier', text: 'All tickets are gone. Live music out on the pier from 6 PM is open to everyone.', source: CITY },
   ],
   travel: [

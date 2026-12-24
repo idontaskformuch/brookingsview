@@ -158,7 +158,7 @@ const creditLines = footerCredits(siteConfig.townId);
 // City of Chicago Data Portal (owner 18 Dec 2026): the City's disclaimer on every page while a portal source runs (lib/data-portal.ts).
 const portalFooter = portalFooterFor(siteConfig.townId);
 const footerGroups = FOOTER_GROUPS
-  .map((group) => ({ label: group.label, items: nav.filter((item) => group.hrefs.includes(item.href)) }))
+  .map((group) => ({ label: group.label, items: nav.filter((item) => group.hrefs.includes(item.href) || siteConfig.footerExtra?.[group.label]?.includes(item.id)) }))
   .filter((group) => group.items.length > 0);
 // ---- Notes on the template below (moved here 2026-11-25: a JS comment inside an Astro template can drop all CSS from a
 // build; scripts/verify_astro_template_comments.mjs). Each note names the markup it is about.

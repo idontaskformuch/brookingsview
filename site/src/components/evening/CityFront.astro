@@ -1,0 +1,49 @@
+---
+/** The front page of a big city (config/home-sections.ts `cityFront`; rules in lib/city-front.ts), under the page's H1: New Year, tonight, this
+ *  weekend, the open neighborhoods, holidays and school calendar, then City Hall and the weather. No lead photo and no generated text; a
+ *  block without rows is left out with its heading (ui/SectionBlock). */
+import SectionBlock from '../ui/SectionBlock.astro';
+import RailLayout from '../RailLayout.astro';
+import RailModules from '../rail/RailModules.astro';
+import { siteConfig } from '../../lib/site-config';
+import { loadCityDays } from '../../lib/city-days';
+import { cityFront, openAreaItems, townFacts, FRONT_LIST_MAX } from '../../lib/city-front';
+import { loadAreas } from '../../lib/areas-data';
+import { newYearProfile } from '../../lib/country-profile';
+import { enabledSections } from '../../lib/nav-sections';
+import { launchAllowed } from '../../config/launch-allowlist.mjs';
+import type { BlockItem } from '../../lib/home-blocks';
+import type { RailModuleKind } from '../../config/home-rail';
+
+interface Props { now: Date; cityHall: BlockItem[] }
+const { now, cityHall } = Astro.props;
+const front = cityFront(await loadCityDays(), newYearProfile(siteConfig.country, siteConfig.nation).eve, townFacts(siteConfig.townId));
+const blocks = [front.newYear, front.tonight, front.weekend].filter((b) => b !== null);
+const areasData = await loadAreas();
+const open = new Set((areasData?.hubs ?? []).filter((h) => h.decision.indexable).map((h) => `/area/${h.area.slug}/`));
+const areas = areasData ? openAreaItems(areasData.areas.list, areasData.areas.aliases, (p) => open.has(p) && launchAllowed(siteConfig.townId, p)) : [];
+const on = new Set(enabledSections(siteConfig).map((s) => s.href));
+const calendars: BlockItem[] = [
+  { href: '/holidays/', title: 'Holidays', meta: 'Dates of the public holidays' },
+  { href: '/school-calendar/', title: 'School calendar', meta: 'Days off and breaks' },
+].filter((i) => on.has(i.href));
+// Only the weather is left of the rail: the meetings are the block beside it.
+const omit: RailModuleKind[] = ['meeting', 'meetings_more', 'holiday', 'sport', 'numbers'];
+console.log(`[front] ${siteConfig.townId}: ${blocks.map((b) => `${b.id} ${b.items.length}`).join(', ')}, neighborhoods ${areas.length}, calendars ${calendars.length}, city hall ${cityHall.length}`);
+---
+{blocks.map((b) => (
+  <SectionBlock id={b.id} kicker={b.kicker} title={b.title} seeAllHref={b.seeAllHref} variant="list" items={b.items} max={FRONT_LIST_MAX + 1} until={b.until} />
+))}
+<SectionBlock id="neighborhoods" title={areasData?.areas.label ?? ''} seeAllHref="/area/" variant="cards" items={areas} min={1} max={areas.length} />
+<SectionBlock id="calendars" title="Holidays and school" variant="list" items={calendars} />
+<RailLayout>
+  <SectionBlock id="cityhall" kicker="City Hall" title="Meetings and decisions" seeAllHref="/city-hall/" seeAllLabel="All meetings" variant="list" items={cityHall} />
+  <RailModules slot="rail" now={now} omit={omit} meetingsData={null} />
+</RailLayout>
+<script>
+  import { sweepCityFront } from '../../lib/client/city-front';
+  const tz = document.documentElement.dataset.timezone || 'America/Chicago';
+  const tick = () => sweepCityFront(document, new Date(), tz);
+  tick();
+  setInterval(tick, 60_000);
+</script>

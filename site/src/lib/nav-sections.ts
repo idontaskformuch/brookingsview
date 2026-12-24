@@ -9,7 +9,8 @@
  *  disagrees with the registry. */
 import type { SiteConfig } from './site-config';
 import { ELECTION_BY_TOWN } from '../config/election';
-import { townHasHolidayPages } from '../config/holiday-pages/registry';
+import { townHasHolidayData, townHasHolidayPages } from '../config/holiday-pages/registry';
+import { newYearFrontDay } from './new-year';
 import { townHasSchoolCalendar } from './school-calendar';
 import { schoolPageHref } from './school-holidays';
 import { isVoteOver, todayIn } from './election';
@@ -25,7 +26,7 @@ export type NavGate = Pick<SiteConfig, 'townId' | 'cityEvenings' | 'townPages' |
 
 /** Sections whose page exists only when the build's data says so (/gigs/, owner 4 dec 2026: no page and no link under the threshold). A
  *  town lists them in its nav config; resolveNav() drops them silently while they are off instead of failing the build. */
-const DATA_GATED = new Set(['gigs']);
+const DATA_GATED = new Set(['gigs', 'newyear']);
 
 /** Election 2026 (/vote) is in the nav until Election Day is over in the town (owner B4, 2026-11-11). */
 /** Area hubs (A7a): in the nav only on a site with 2+ areas; a single-area site's one hub has no nav entry. */
@@ -64,6 +65,8 @@ export const SECTIONS: NavSection[] = [
   { id: 'tonight', href: '/tonight/', label: 'Tonight', enabled: (c) => c.eveningLayer?.mode === 'threshold' || !!c.cityEvenings },
   // Only where the big-city pages are on (siteConfig.cityEvenings); the other towns reach it from /tonight/.
   { id: 'weekend', href: '/this-weekend/', label: 'This weekend', enabled: (c) => !!c.cityEvenings },
+  // A big city's New Year page, Dec 20 to Jan 1 (owner 24 Dec 2026); the page itself is permanent.
+  { id: 'newyear', href: '/new-year/', label: 'New Year', enabled: (c) => !!c.cityEvenings && newYearFrontDay(c.today ?? todayIn(c.timezone ?? 'UTC')) !== null },
   { id: 'gigs', href: '/gigs/', label: 'Gigs', enabled: (c) => !!c.gigsBuilt },
   { id: 'whatson', href: '/whats-on/', label: "What's On", enabled: (c) => !!c.hasWhatsOn },
   { id: 'gameday', href: '/game-day/', label: 'Game day', enabled: townPage('game-day') },
@@ -91,7 +94,7 @@ export const SECTIONS: NavSection[] = [
   // the groups in site-config.ts when the new election block goes in.
   // Holiday pages (/thanksgiving/, /veterans-day/, ...): one entry in the All sheet, never a tab (owner 2026-11-04).
   // On only for a town with at least one holiday page (a confirmed row from an official source).
-  { id: 'holidays', href: '/holidays/', label: 'Holidays', enabled: (c) => townHasHolidayPages(c.townId) },
+  { id: 'holidays', href: '/holidays/', label: 'Holidays', enabled: (c) => townHasHolidayPages(c.townId) || (!!c.cityEvenings && townHasHolidayData(c.townId)) },
   // /school-calendar/ (owner 2026-12-05 p2b): on for a town with a school-calendar snapshot (config/school-calendar/<town>.json), or a US district in config/school-holidays/ whose dates the owner approved (Chicago).
   { id: 'schoolcal', href: '/school-calendar/', label: 'School calendar', enabled: (c) => townHasSchoolCalendar(c.townId) || schoolPageHref(c.townId) === '/school-calendar/' },
   // /school-holidays/ (owner 2026-12-08, Glasgow): on once config/school-holidays/<town>.json has dates.

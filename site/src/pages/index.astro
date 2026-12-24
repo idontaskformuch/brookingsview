@@ -17,6 +17,7 @@ import SafetyNotices from '../components/SafetyNotices.astro';
 import TopEventCard from '../components/TopEventCard.astro';
 import { selectTopEvent } from '../lib/top-event';
 import OrientationHeader from '../components/OrientationHeader.astro';
+import CityFront from '../components/evening/CityFront.astro';
 import RailLayout from '../components/RailLayout.astro';
 import RailModules from '../components/rail/RailModules.astro';
 import SectionBlock from '../components/ui/SectionBlock.astro';
@@ -167,7 +168,8 @@ const thumbs: (BlockImage | null)[] = frontPage.secondaries.map((s, idx) => {
   return categoryImage(s.type === 'guide' ? guideCategory(s.url) : SECONDARY_CATEGORY[s.type], `secondary-${s.url}`);
 });
 
-const featuredMeetingIds = new Set([frontPage.lead, ...frontPage.secondaries].flatMap((it) => (/^\/city-hall\/#meeting-(.+)$/.exec(it.url)?.[1] ?? [])));
+// The big city's page has no lead, so its City Hall block starts with the next meeting.
+const featuredMeetingIds = new Set(sections.cityFront ? [] : [frontPage.lead, ...frontPage.secondaries].flatMap((it) => (/^\/city-hall\/#meeting-(.+)$/.exec(it.url)?.[1] ?? [])));
 const featuredHolidaySlugs = new Set([frontPage.lead, ...frontPage.secondaries].flatMap((it) => (it.type === 'holiday' && it.pageSlug ? [it.pageSlug] : [])));
 
 // ---- Tonight & this weekend (cards): today's events and the coming weekend's, own events and Ticketmaster shows near the town.
@@ -264,12 +266,14 @@ const nextRegional = regional.filter((g) => g.relevance_tier === 'primary' && g.
   .sort((a, b) => regionalDay(a).localeCompare(regionalDay(b)))[0];
 const nextMeeting = meetingsData ? railMeetings(meetingsData.meetings, meetingsData.todayYmd).next : null;
 const regionalWhen = (g: RegionalGame) => { const b = dateBox(`${regionalDay(g)}T12:00:00Z`, 'UTC', locale); return `${b.top} ${b.day}`; };
-const statusItems: { label: string; text: string; href: string }[] = [
+const allStatusItems: { label: string; text: string; href: string }[] = [
   ...(alerts[0] ? [{ label: 'Alert', text: alerts[0].title, href: '/weather/' }] : []),
   ...(nextGame ? [{ label: 'Next game', text: `${nextGame.home_away === 'away' ? 'at' : 'vs'} ${nextGame.opponent}, ${fmtWhen(nextGame.starts_at!)}`, href: '/jackrabbits/' }]
     : nextRegional ? [{ label: 'Next game', text: `${nextRegional.team_name} ${nextRegional.home_away === 'home' ? 'vs' : 'at'} ${nextRegional.opponent_name}, ${regionalWhen(nextRegional)}`, href: '/sports/' }] : []),
   ...(nextMeeting ? [{ label: 'Next meeting', text: `${nextMeeting.bodyLabel}, ${nextMeeting.dateLabel}${nextMeeting.time ? ` ${nextMeeting.time}` : ''}`, href: `/city-hall/#meeting-${nextMeeting.id}` }] : []),
 ];
+// The big city's page has its meetings at the bottom (owner 24 Dec 2026): only an active alert stays at the top.
+const statusItems = sections.cityFront ? allStatusItems.filter((s) => s.label === 'Alert') : allStatusItems;
 // ---- Notes on the template below (moved here 2026-11-25: a JS comment inside an Astro template can drop all CSS from a
 // build; scripts/verify_astro_template_comments.mjs). Each note names the markup it is about.
 // [at: <script type="application/ld+json" is:inline set:html={JSON.stringify({]
@@ -278,7 +282,7 @@ const statusItems: { label: string; text: string; href: string }[] = [
 ---
 
 <BaseLayout title={`${siteConfig.siteName} — what's happening in ${placeAbbr(siteConfig)}`} wide description={siteConfig.description}>
-  {leadPhoto && (
+  {leadPhoto && !sections.cityFront && (
     <link slot="head" rel="preload" as="image" href={leadPhoto.src} imagesrcset={leadPhoto.srcset} imagesizes={leadPhoto.srcset ? CITY_PHOTO_SIZES.lead : undefined} fetchpriority="high" />
   )}
   <OrientationHeader now={now} />
@@ -291,6 +295,7 @@ const statusItems: { label: string; text: string; href: string }[] = [
   {siteConfig.safetyNotices && <SafetyNotices townId={siteConfig.townId} timezone={tz} variant="compact" onlyWhenActive />}
   <SchoolAlertBanner alerts={schoolAlerts} />
 
+  {sections.cityFront ? <CityFront now={now} cityHall={cityHallBlock} /> : (<>
   <FrontPageLead page={frontPage} cityImage={cityImage} thumbs={thumbs} />
 
   {topEvent && frontPage.lead.type !== 'big_event' && <TopEventCard story={topEvent} timezone={tz} />}
@@ -303,6 +308,7 @@ const statusItems: { label: string; text: string; href: string }[] = [
   </RailLayout>
 
   {sections.lower.map((id) => <SectionBlock id={id} {...BLOCKS[id]} />)}
+  </>)}
 
   <script type="application/ld+json" is:inline set:html={JSON.stringify(buildWebSiteJsonLd(siteConfig))} />
 </BaseLayout>
