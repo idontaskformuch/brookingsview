@@ -36,7 +36,8 @@ import HeroStat from '../ui/HeroStat.astro';
 import InsightLine from '../ui/InsightLine.astro';
 import { showTimeGb } from '../../lib/whats-on-dates';
 import { placesFromSnapshot, openLateRows, openLateCounts, decorateOpenLate } from '../../lib/osm-open-late';
-import { openTonightRows, openTonightSection, isHolidayDay } from '../../lib/open-tonight';
+import { openTonightRows, openTonightSection } from '../../lib/open-tonight';
+import { usualHoursOff } from '../../lib/usual-hours-off';
 import { neighborhoodsFor, withNeighborhoods } from '../../lib/neighborhoods';
 import { gettingHomeFor } from '../../lib/getting-home';
 import { buildSummary, openAfterOneCount, lastSubwayTime } from '../../lib/evening-summary';
@@ -81,7 +82,7 @@ const nearMiles = layer.cards ? layer.nearMiles : (layer.nearMiles ?? IN_TOWN_TH
 const sections = buildEveningSections(entries, now, tz, nearMiles);
 const anyFree = sections.some((s) => [...s.highlights, ...s.groups.flatMap((g) => g.entries), ...s.farGroups.flatMap((g) => g.entries)].some((e) => e.labels.includes('Free')));
 // Open tonight (owner 2026-11-07): open after 18:00, closing time shown only for recent data, no list at all under 3 places, no times on holidays.
-const lateBySection = new Map(sections.map((s) => [s.day, openTonightSection(decorateOpenLate(openTonightRows(osm, { day: s.day, tz, now, holiday: isHolidayDay(siteConfig.country, s.day) }), siteConfig.townId, areaData), now, tz)]));
+const lateBySection = new Map(sections.map((s) => [s.day, openTonightSection(decorateOpenLate(openTonightRows(osm, { day: s.day, tz, now, holiday: usualHoursOff(siteConfig, s.day) }), siteConfig.townId, areaData), now, tz)]));
 const anyLate = [...lateBySection.values()].some((r) => r.length > 0);
 const anyRows = sections.some((s) => s.count > 0) || anyLate;
 const home = gettingHomeFor(siteConfig.townId, now);
@@ -122,7 +123,7 @@ if (cards && regionOrder.length > 0) {
 }
 // A pair names the place's closing time, so only places with a shown time and a sweep instant qualify.
 const pairs = cards ? pairNights(tonightEvents, (lateBySection.get(tonight.day) ?? []).flatMap((p) => (p.closing && p.end ? [{ ...p, end: p.end }] : [])), now, tz) : [];
-const tonightLate = isHolidayDay(siteConfig.country, tonight.day) ? [] : openLateRows(osm, tonight.day, tz, Number.MAX_SAFE_INTEGER);
+const tonightLate = usualHoursOff(siteConfig, tonight.day) ? [] : openLateRows(osm, tonight.day, tz, Number.MAX_SAFE_INTEGER);
 const isSunday = new Intl.DateTimeFormat('en-GB', { timeZone: tz, weekday: 'short' }).format(now) === 'Sun';
 const lastTrain = lastSubwayTime(home, isSunday);
 const summary = buildSummary({

@@ -8,6 +8,7 @@ import newYear from './fixtures/tm-chicago-new-year-2026-12-24.json';
 import { ALL_CONFIGS } from './site-config';
 import { resolvePageMeta } from './page-meta';
 import { dayRange } from './evening-meta';
+import { newYearFactsFor } from '../config/new-year/facts';
 
 vi.mock('./site-config', async (orig) => {
   const real = await orig<typeof import('./site-config')>();
@@ -157,6 +158,18 @@ describe('/new-year/ (owner 24 Dec 2026)', () => {
     const sc = stored.filter((r) => r.name.startsWith("The Second City's"));
     expect(sc.map((r) => r.dates!.start!.localDate).sort()).toEqual(['2026-12-24', '2026-12-25', '2026-12-31']);
     expect(sc.every((r) => isNonEventListing(r))).toBe(true);
+  });
+  it('the Second City with the theater\'s own times, and no 8 PM from Ticketmaster (owner 24 Dec 2026)', () => {
+    const shows = newYearFactsFor('chicago_il', 2026)!.shows;
+    // EDGE (id changed on the stored 31 Dec 8 PM listing): Ticketmaster lists the same show again under a new id, which no exclusion knows.
+    const again = goingOut(normalizeTicketmasterRaw([{ ...stored.find((r) => r.id === 'Z7r9jZ1A7rep7')!, id: 'new-id' }], { includeSports: true }));
+    expect(again).toHaveLength(1);
+    const day = cityNewYear(['2026-12-31'], { ...nyInput, ticketmaster: [...nyInput.ticketmaster, ...again] }, [], shows);
+    const rows = (d: typeof day.evening) => d.shows.filter((r) => /second city|pandemonium|reality detox/i.test([r.title, ...r.place].join(' '))).map((r) => [r.time, r.title]);
+    expect(rows(day.evening)).toEqual([['7 PM & 10 PM', 'Pandemonium, Please Hold'], ['7 PM & 10 PM', 'Reality Detox: The Improv Experience']]);
+    expect(rows(day.daytime)).toEqual([['3 PM', 'Best of The Second City']]);
+    expect(day.evening.shows.map((r) => r.start)).toEqual([...day.evening.shows.map((r) => r.start)].sort());
+    expect(day.evening.shows.find((r) => r.title === 'Pandemonium, Please Hold')).toMatchObject({ start: '2027-01-01T01:00:00.000Z', href: shows[1].source.url });
   });
   it('the White Sox park has its present name', () => {
     expect(stored.some((r) => r._embedded!.venues![0].name === 'Guaranteed Rate Field - Parking Lot A')).toBe(true);

@@ -45,7 +45,8 @@ import { viewFor } from '../../lib/weather-html';
 import { formatCalendarDate } from '../../lib/db';
 import type { MeetingView } from '../../lib/meetings-view';
 import { placesFromSnapshot, decorateOpenLate } from '../../lib/osm-open-late';
-import { cafeRows, isHolidayDay, openLatePageIndexable, OPEN_TONIGHT_MIN_PLACES } from '../../lib/open-tonight';
+import { cafeRows, openLatePageIndexable, OPEN_TONIGHT_MIN_PLACES } from '../../lib/open-tonight';
+import { usualHoursOff } from '../../lib/usual-hours-off';
 import { neighborhoodsFor } from '../../lib/neighborhoods';
 
 interface Props {
@@ -135,7 +136,7 @@ const wxToday = wxAll.slice(0, 2);
 // Open now: today's cafes from the OpenStreetMap snapshot (evening places are the page's own Open tonight list); the browser keeps the
 // ones open at that moment.
 const osmPlaces = placesFromSnapshot(osmSnapshot ?? null, now) ?? [];
-const osmOpts = { day: today, tz, now, holiday: isHolidayDay(siteConfig.country, today) };
+const osmOpts = { day: today, tz, now, holiday: usualHoursOff(siteConfig, today) };
 const openNowRows = osmPlaces.length > 0 ? decorateOpenLate(cafeRows(osmPlaces, osmOpts), siteConfig.townId, neighborhoodsFor(siteConfig.townId)) : [];
 const openNowMax = (Astro.props.page ? PAGE_RAIL[Astro.props.page].openNowMax : undefined) ?? 5;
 

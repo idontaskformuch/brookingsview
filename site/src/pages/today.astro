@@ -45,6 +45,7 @@ import RailModules from '../components/rail/RailModules.astro';
 import { PAGE_RAIL } from '../config/home-rail';
 import { placesFromSnapshot, decorateOpenLate } from '../lib/osm-open-late';
 import { openTonightRows, openTonightSection, isHolidayDay, openLatePageIndexable } from '../lib/open-tonight';
+import { usualHoursOff } from '../lib/usual-hours-off';
 import { localDayNumber } from '../lib/local-day';
 import { neighborhoodsFor } from '../lib/neighborhoods';
 
@@ -90,9 +91,11 @@ const candidates = [...pick(townEntries.here, 6, 40), ...pick(townEntries.nearby
 const osmSnapshot = await getOsmSnapshot();
 const osm = placesFromSnapshot(osmSnapshot, now) ?? [];
 const osmDay = localDayNumber(now, siteConfig.timezone);
-const osmOpts = { day: osmDay, tz: siteConfig.timezone, now, holiday: isHolidayDay(siteConfig.country, osmDay) };
+const osmOpts = { day: osmDay, tz: siteConfig.timezone, now, holiday: usualHoursOff(siteConfig, osmDay) };
 const areaData = neighborhoodsFor(siteConfig.townId);
 const openTonight = openTonightSection(decorateOpenLate(openTonightRows(osm, osmOpts), siteConfig.townId, areaData), now, siteConfig.timezone);
+// Hidden on a holiday or the day before one, the block still counts for indexing as on any other day (owner 24 Dec 2026).
+const openTonightCounts = openTonightSection(openTonightRows(osm, { ...osmOpts, holiday: false }), now, siteConfig.timezone).length > 0;
 // Cafes open now are the rail's list (owner 2026-11-20: one list, up to 8 there), not a second one here.
 const osmChecked = osmSnapshot ? osmSnapshot.fetchedAt.slice(0, 10) : '';
 
@@ -116,7 +119,7 @@ if (todayCfg) {
   const places = await Promise.all(withHours.map(async (f) => ({
     slug: f.slug, name: f.name, verified_date: f.verified_date, hours: rows.filter((r) => r.place_id === f.id), exceptions: await getUpcomingPlaceHoursExceptions(f.id),
   })));
-  hoursLines = hoursToday(places, now, siteConfig.timezone, (siteConfig.placeStaleness ?? { hoursDays: 45 }).hoursDays, osmOpts.holiday, gb,
+  hoursLines = hoursToday(places, now, siteConfig.timezone, (siteConfig.placeStaleness ?? { hoursDays: 45 }).hoursDays, isHolidayDay(siteConfig.country, osmDay), gb,
     holidayGuardDates(siteConfig.townId, siteConfig.country, siteConfig.nation, dateLine!.iso));
 }
 const inTodayOrTonight = (start: string | null | undefined, end: string | null | undefined) => {
@@ -132,7 +135,7 @@ const verdict = todayCfg ? todayIndexVerdict(todayCfg, {
   hours: hoursLines.length > 0,
   traffic: (trafficIncidents?.length ?? 0) > 0,
   events: eventsToday,
-  openTonight: openTonight.length > 0,
+  openTonight: openTonightCounts,
 }, osm.length > 0, dateLine!.iso) : null;
 if (verdict) {
   writeTodayVerdict(siteConfig.townId, verdict.indexable);

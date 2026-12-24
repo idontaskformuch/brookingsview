@@ -1364,8 +1364,13 @@
     },
     "data.second-city-holiday-listings": {
       "severity": "hard",
-      "born_from": "Owner 24 Dec 2026: Ticketmaster listed the Second City Mainstage on 24 Dec 8 PM, 25 Dec 10 PM and 31 Dec 8 PM; the theater's own page has nothing on the 24th and 25th and 7 PM + 10 PM on the 31st (.claude/evidence/chicago-new-year-2026-12-24/sc-chicago.html, sc-show.html). Fix: EXCLUDED_TICKETMASTER_IDS. Fixture: site/src/lib/city-days.test.ts. A general check is not possible: it would need the venue's own calendar for every listing.",
+      "born_from": "Owner 24 Dec 2026: Ticketmaster listed the Second City Mainstage on 24 Dec 8 PM, 25 Dec 10 PM and 31 Dec 8 PM; the theater's own page has nothing on the 24th and 25th and 7 PM + 10 PM on the 31st (.claude/evidence/chicago-new-year-2026-12-24/sc-chicago.html, sc-show.html). Fix: EXCLUDED_TICKETMASTER_IDS, and the theater's own 31 Dec shows and times in config/new-year/facts.ts (they replace any ticket listing of the same show that night, also under a new id). Fixture: site/src/lib/city-days.test.ts. A general check is not possible: it would need the venue's own calendar for every listing.",
       "what": "one of the three Second City listings the theater's own page contradicts is shown"
+    },
+    "data.no-usual-hours-on-holidays": {
+      "severity": "hard",
+      "born_from": "Owner 24 Dec 2026: Broomfield's /today/ and /tonight/ listed OpenStreetMap's usual hours on Christmas Eve, with '24 places open late' on top; only Dec 25 of the Christmas and New Year days was held back. Fix: site/src/lib/usual-hours-off.ts (the /facilities/ holiday guard dates plus Dec 24, 25, 31 and Jan 1 in every town). Fixture: site/src/lib/usual-hours-off.test.ts.",
+      "what": "a page lists places as open tonight, open late or open now from their usual hours on a public holiday or the day before one (vitest usual-hours-off.test.ts)"
     },
     "ci.launched-towns-in-daily-checks": {
       "severity": "hard",

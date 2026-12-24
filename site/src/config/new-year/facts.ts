@@ -10,11 +10,18 @@ import type { Source } from '../../lib/holiday-page';
 export interface NewYearFact { label: string; text: string; source: Source }
 /** A show the venue's own page says is sold out while the ticket listing does not. `title` and `venue` as Ticketmaster writes them. */
 export interface SoldOut { title: string; venue: string; source: Source }
-export interface NewYearFacts { townId: string; year: number; checkedOn: string; events: NewYearFact[]; travel: NewYearFact[]; soldOut: SoldOut[] }
+/** A New Year's Eve show with the venue's own start times ("HH:MM", town clock), where the ticket listing has others or none. It replaces any
+ *  ticket listing of that night whose title holds `title`. `place`: the stage, then the area, as a row shows them. */
+export interface VenueShow { title: string; place: string[]; times: string[]; source: Source }
+export interface NewYearFacts { townId: string; year: number; checkedOn: string; events: NewYearFact[]; travel: NewYearFact[]; soldOut: SoldOut[]; shows: VenueShow[] }
 
 const PIER: Source = { name: 'Navy Pier: New Year’s Eve', url: 'https://navypier.org/nye-at-navy-pier/' };
 
 const CITY: Source = { name: 'City of Chicago: New Year’s Eve', url: 'https://www.chicago.gov/nye' };
+
+/** Read by the owner 24 Dec 2026 (the page fills its list in the browser, so our fetcher gets it empty). The theater's page for Pandemonium says 7 PM
+ *  and 10 PM too (.claude/evidence/chicago-new-year-2026-12-24/sc-show.html). */
+const SECOND_CITY: Source = { name: 'The Second City', url: 'https://www.secondcity.com/show-finder?location=chicago&dates=2026-12-31' };
 
 const CHICAGO: NewYearFacts = {
   townId: 'chicago_il', year: 2026, checkedOn: '2026-12-24',
@@ -29,6 +36,11 @@ const CHICAGO: NewYearFacts = {
     { label: 'CTA', text: 'Trains and buses are free from 10 PM to 4 AM. Buses 29, 65, 66 and 124 run extra trips on changed routes.', source: CITY },
   ],
   soldOut: [{ title: 'Whethan', venue: 'Navy Pier', source: PIER }],
+  shows: [
+    { title: 'Best of The Second City', place: ['The Second City', 'Lincoln Park'], times: ['15:00'], source: SECOND_CITY },
+    { title: 'Pandemonium, Please Hold', place: ['The Second City: Mainstage', 'Lincoln Park'], times: ['19:00', '22:00'], source: SECOND_CITY },
+    { title: 'Reality Detox: The Improv Experience', place: ['The Second City: e.t.c. Theater', 'Lincoln Park'], times: ['19:00', '22:00'], source: SECOND_CITY },
+  ],
 };
 
 export const NEW_YEAR_FACTS: NewYearFacts[] = [CHICAGO];

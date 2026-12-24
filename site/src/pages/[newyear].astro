@@ -58,7 +58,7 @@ const days = await newYearEveningDays(isos, words.eve);
 // What the organizers say about midnight, for this season only (config/new-year/facts.ts).
 const facts = newYearFactsFor(siteConfig.townId, season.year);
 // A big city: the same day lists as /tonight/ and /this-weekend/ (lib/city-days.ts), Dec 31 from 5 PM with every show.
-const lists = siteConfig.cityEvenings ? cityNewYear(isos, await loadCityDays(), facts?.soldOut) : null;
+const lists = siteConfig.cityEvenings ? cityNewYear(isos, await loadCityDays(), facts?.soldOut, facts?.shows) : null;
 const rowsOf = (d: CityDay) => d.shows.length + d.nearby.length + d.programs.length;
 const also = lists ? [
   { id: 'ny-daytime', heading: `${words.eve}, before 5 PM`, day: lists.daytime },
@@ -76,7 +76,7 @@ const description = `${h1}: ${anyEvents ? 'events from 31 Dec to 2 Jan, ' : ''}$
 const sources = [
   ...(page ? newYearSources(page, season.closures) : stored && matrix ? [stored.source] : []),
   ...(matrix && !page ? earlyClose?.sources ?? [] : []).map((x) => ({ name: x.name, href: x.url })),
-  ...[...(facts?.events ?? []), ...(facts?.travel ?? [])].map((f) => ({ name: f.source.name, href: f.source.url })),
+  ...[...(facts?.events ?? []), ...(facts?.travel ?? []), ...(facts?.shows ?? [])].map((f) => ({ name: f.source.name, href: f.source.url })),
 ].filter((x, i, all) => all.findIndex((o) => o.href === x.href) === i);
 // Seasonal errand pages (owner 13 Dec 2026): Christmas tree recycling runs through the New Year days.
 const errands = seasonalErrandsFor(siteConfig.townId);

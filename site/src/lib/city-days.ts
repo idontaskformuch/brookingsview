@@ -17,7 +17,8 @@ import { getTicketmasterEventsForTown, groupRepeatSlots, tmSeriesKey, type Ticke
 import { groupForTicketmaster, type EveningGroup } from './evening-items';
 import type { EveningItem } from './evening-threshold';
 import { siteConfig } from './site-config';
-import { DEFAULT_EVENT_MS, localHourOf, TONIGHT_FROM_HOUR } from './local-day';
+import { DEFAULT_EVENT_MS, localHourOf, localMidnightIso, TONIGHT_FROM_HOUR } from './local-day';
+import { eventClock } from './time';
 import type { EventRowData } from './event-row';
 import { inTownVerdict, townGeo } from './place-locality';
 import { areaOfPlace } from './areas';
@@ -25,7 +26,7 @@ import { DAY_MS } from './units';
 import { buildNow } from './build-clock.mjs';
 import { isRecurring } from './day-digest';
 import { venueTierFor, venueTierRank } from './venue-tiers';
-import type { SoldOut } from '../config/new-year/facts';
+import type { SoldOut, VenueShow } from '../config/new-year/facts';
 
 /** A show in the city with its venue's size (lib/venue-tiers.ts: 0 small, 1 medium, 2 large). */
 export type CityShow = EventRowData & { size?: number };
@@ -194,16 +195,36 @@ export interface CityNewYear { evening: CityDay; daytime: CityDay; after: CityDa
 /** The programs that name the night ("Noon Year's Eve Party") before the day's others, each part in its own order. */
 const namedFirst = (d: CityDay): CityDay => ({ ...d, programs: [...d.programs.filter((r) => EVE_TITLE.test(r.title)), ...d.programs.filter((r) => !EVE_TITLE.test(r.title))] });
 
+/** The day with the shows whose times come from the venue itself: each one as a row in time order, and no ticket listing of the same show
+ *  (owner 24 Dec 2026: Ticketmaster had the Second City at 8 PM, the theater at 7 and 10 PM). */
+function withVenueShows(day: CityDay, venueShows: VenueShow[], fromHour: number, toHour: number, tz: string): CityDay {
+  const [y, m, d] = day.iso.split('-').map(Number);
+  const midnight = Date.parse(localMidnightIso({ y, m, d }, tz));
+  const own = venueShows.flatMap((s): CityShow[] => {
+    const starts = s.times.filter((t) => Number(t.slice(0, 2)) >= fromHour && Number(t.slice(0, 2)) < toHour)
+      .map((t) => new Date(midnight + (Number(t.slice(0, 2)) * 60 + Number(t.slice(3))) * 60_000).toISOString());
+    if (starts.length === 0) return [];
+    return [{
+      start: starts[0], end: new Date(Date.parse(starts[starts.length - 1]) + DEFAULT_EVENT_MS).toISOString(), day: day.iso,
+      time: starts.map((x) => eventClock(x, tz)).join(' & '), title: s.title, href: s.source.url, rel: 'noopener', place: s.place, extra: [], category: 'arts',
+    }];
+  });
+  const theirs = (r: CityShow) => venueShows.some((s) => r.title.toLowerCase().includes(s.title.toLowerCase()));
+  const shows = [...day.shows.filter((r) => !theirs(r)), ...own].sort((a, b) => (a.start ?? '').localeCompare(b.start ?? ''));
+  return { ...day, shows };
+}
+
 /** /new-year/ in a big city (owner 24 Dec 2026): New Year's Eve from 5 PM with every show, as /tonight/ has it, not only the ones with "New
- *  Year" in the title; the same day before 5 PM; then Jan 1 and 2. `soldOut`: shows the venue itself says are sold out. */
-export function cityNewYear(isos: string[], d: CityDaysInput, soldOut: SoldOut[] = []): CityNewYear {
+ *  Year" in the title; the same day before 5 PM; then Jan 1 and 2. `soldOut`: shows the venue itself says are sold out. `venueShows`: that
+ *  night's shows with the venue's own times. */
+export function cityNewYear(isos: string[], d: CityDaysInput, soldOut: SoldOut[] = [], venueShows: VenueShow[] = []): CityNewYear {
   const repeating = repeatingSeries(d.ticketmaster);
   const [eve, ...later] = isos;
-  const evening = cityDay(eve, TONIGHT_FROM_HOUR, d, repeating);
+  const evening = withVenueShows(cityDay(eve, TONIGHT_FROM_HOUR, d, repeating), venueShows, TONIGHT_FROM_HOUR, 24, d.tz);
   const gone = (r: CityShow) => soldOut.some((s) => s.title === r.title && s.venue === r.place[0]);
   return {
     evening: { ...evening, shows: evening.shows.map((r) => (gone(r) ? { ...r, extra: [...r.extra, SOLD_OUT_LABEL] } : r)) },
-    daytime: namedFirst(cityDay(eve, 0, d, repeating, TONIGHT_FROM_HOUR)),
+    daytime: namedFirst(withVenueShows(cityDay(eve, 0, d, repeating, TONIGHT_FROM_HOUR), venueShows, 0, TONIGHT_FROM_HOUR, d.tz)),
     after: later.map((iso) => cityDay(iso, 0, d, repeating)),
   };
 }
