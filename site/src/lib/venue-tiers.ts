@@ -458,6 +458,35 @@ const CHICAGO_VENUE_TIERS_BY_NAME: Record<string, VenueTier> = {
 };
 VENUE_TIERS.chicago_il = CHICAGO_VENUE_TIERS_BY_NAME;
 
+/** Seats or standing places, per town and venue name (owner 24 Dec 2026: with the tiers alone House of Blues and Arie Crown were equal, and
+ *  the clock decided). Pages read 24 Dec 2026 in .claude/evidence/chicago-venue-capacity-2026-12-24/; "search" = the page refused our fetcher
+ *  or did not answer, and the figure is from its search result. A venue with a tier and no figure counts as its tier's smallest. */
+const VENUE_CAPACITY: Record<string, Record<string, number>> = {
+  chicago_il: {
+    'united center': 23500, // Ticketmaster's guide to Chicago's concert venues
+    'allstate arena': 18500, // same guide
+    'credit union 1 arena at uic': 10300, // uicflames.com, concerts (8,000 for basketball)
+    'aragon ballroom': 5000, // Ticketmaster's guide
+    'arie crown theater': 4188, // ariecrown.com, technical information
+    'the salt shed outdoors (fairgrounds)': 4000, // saltshedchicago.com, private events
+    'radius - chicago': 3800, // AXS, its ticket seller (search); radius-chicago.com gives none; Choose Chicago's 5,000 is the whole building
+    'the chicago theatre': 3600, // Ticketmaster's guide
+    'civic opera house': 3563, // enjoyillinois.com (lyricopera.org refused); Wikipedia says 3,276 today
+    'the salt shed indoors (shed)': 3000, // saltshedchicago.com, private events, standing
+    'cadillac palace': 2344, // Broadway In Chicago's 2023 page (search)
+    'james m. nederlander theatre': 2253, // same page (search)
+    'cibc theatre': 1800, // Ticketmaster's guide
+    'ramova theatre': 1500, // ramovachicago.com
+    'house of blues chicago': 1400, // Ticketmaster's venue guide
+  },
+};
+const TIER_FLOOR: Record<VenueTier, number> = { small: 0, medium: 1000, large: 10000 };
+
+/** The venue's size as a number, for ranking within a tier too; 0 = a small or unknown venue. */
+export function venueSizeFor(townId: string, venueName: string | null | undefined, venueId?: string | null): number {
+  return VENUE_CAPACITY[townId]?.[normalizeVenueName(venueName ?? '')] ?? TIER_FLOOR[venueTierFor(townId, venueName, venueId)];
+}
+
 /**
  * `venueName` is whatever a FeedItem's own venue field holds -- a
  * SdsuEvent's `location`, a Story's `venue_raw`, or a TicketmasterEvent's

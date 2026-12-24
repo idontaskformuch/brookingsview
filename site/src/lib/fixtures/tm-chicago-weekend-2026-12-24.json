@@ -1,0 +1,1321 @@
+{
+ "_doc": "Chicago rows of tm_events, stored, read 24 Dec 2026: every listing of 26 and 27 Dec at United Center, Radius - Chicago, Civic Opera House, Cadillac Palace, James M. Nederlander Theatre, House of Blues Chicago, Credit Union 1 Arena at UIC. Fields the site does not read are cut.",
+ "events": [
+  {
+   "id": "Z7r9jZ1AA76Ot",
+   "name": "Joffrey Ballet w/ The Nutcracker",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AA76Ot",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Arts & Theatre"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-26T20:00:00Z",
+     "localDate": "2026-12-26",
+     "localTime": "14:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "Z6r9jZ7AAe",
+      "name": "Civic Opera House",
+      "address": {
+       "line1": "20 N. Wacker Dr."
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60606",
+      "location": {
+       "latitude": "41.881802000",
+       "longitude": "-87.636703000"
+      },
+      "distance": 3.99
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9171oIV",
+      "name": "Joffrey Ballet"
+     }
+    ]
+   }
+  },
+  {
+   "id": "vv1A7ZkftGkeibain",
+   "name": "MVP Court Pass (Check In By 1:30PM)",
+   "url": "https://www.ticketmaster.com/mvp-court-pass-check-in-by-chicago-illinois-12-26-2026/event/04006529AC609B2A",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Miscellaneous"
+     },
+     "genre": {
+      "name": "Undefined"
+     },
+     "type": {
+      "name": "Upsell"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-26T20:00:00Z",
+     "localDate": "2026-12-26",
+     "localTime": "14:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpa2Bpe",
+      "name": "Credit Union 1 Arena at UIC",
+      "address": {
+       "line1": "525 South Racine"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60607",
+      "location": {
+       "latitude": "41.87509170",
+       "longitude": "-87.65681650"
+      },
+      "distance": 3.02
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917_hE0",
+      "name": "Harlem Globetrotters MVP Court Pass"
+     }
+    ]
+   }
+  },
+  {
+   "id": "vv1A7ZkftGkesiQKt",
+   "name": "Ultimate Fan Pass: 30-min Exclusive On-court Access From 12:30pm-1pm",
+   "url": "https://www.ticketmaster.com/ultimate-fan-pass-30min-exclusive-oncourt-chicago-illinois-12-26-2026/event/04006529B1B1A4E9",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Miscellaneous"
+     },
+     "genre": {
+      "name": "Undefined"
+     },
+     "type": {
+      "name": "Upsell"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-26T20:00:00Z",
+     "localDate": "2026-12-26",
+     "localTime": "14:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpa2Bpe",
+      "name": "Credit Union 1 Arena at UIC",
+      "address": {
+       "line1": "525 South Racine"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60607",
+      "location": {
+       "latitude": "41.87509170",
+       "longitude": "-87.65681650"
+      },
+      "distance": 3.02
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917CD37",
+      "name": "Harlem Globetrotters Ultimate Fan Pass"
+     }
+    ]
+   }
+  },
+  {
+   "id": "vv1A7ZkftGketvaf7",
+   "name": "Limited Edition Rivals Replica Game Ball From Spalding®",
+   "url": "https://www.ticketmaster.com/limited-edition-rivals-replica-game-ball-chicago-illinois-12-26-2026/event/04006529A9049504",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Miscellaneous"
+     },
+     "genre": {
+      "name": "Undefined"
+     },
+     "type": {
+      "name": "Upsell"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-26T20:00:00Z",
+     "localDate": "2026-12-26",
+     "localTime": "14:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpa2Bpe",
+      "name": "Credit Union 1 Arena at UIC",
+      "address": {
+       "line1": "525 South Racine"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60607",
+      "location": {
+       "latitude": "41.87509170",
+       "longitude": "-87.65681650"
+      },
+      "distance": 3.02
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917rhcf",
+      "name": "Harlem Globetrotters Replica Game Ball"
+     }
+    ]
+   }
+  },
+  {
+   "id": "vv1FvZvP1vqeZ7u581",
+   "name": "Harlem Globetrotters: Rivalry Tour Presented By Sprite",
+   "url": "https://www.ticketmaster.com/harlem-globetrotters-rivalry-tour-presented-by-chicago-illinois-12-26-2026/event/040065281742CAF9",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Miscellaneous"
+     },
+     "genre": {
+      "name": "Family"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-26T20:00:00Z",
+     "localDate": "2026-12-26",
+     "localTime": "14:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpa2Bpe",
+      "name": "Credit Union 1 Arena at UIC",
+      "address": {
+       "line1": "525 South Racine"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60607",
+      "location": {
+       "latitude": "41.87509170",
+       "longitude": "-87.65681650"
+      },
+      "distance": 3.02
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ91718MV",
+      "name": "Harlem Globetrotters"
+     }
+    ]
+   }
+  },
+  {
+   "id": "vvG1jZ_ukcA6bT",
+   "name": "The Sound of Music (Chicago)",
+   "url": "https://www.ticketmaster.com/the-sound-of-music-chicago-chicago-illinois-12-26-2026/event/070064D1AD14763F",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Arts & Theatre"
+     },
+     "genre": {
+      "name": "Theatre"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-26T20:00:00Z",
+     "localDate": "2026-12-26",
+     "localTime": "14:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpZAFAJkA",
+      "name": "Cadillac Palace",
+      "address": {
+       "line1": "151 W Randolph Street"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60601",
+      "location": {
+       "latitude": "41.88437800",
+       "longitude": "-87.63287700"
+      },
+      "distance": 4.25
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917f2if",
+      "name": "The Sound of Music (Chicago)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "vvG1jZ_CMekK_n",
+   "name": "Dr. Seuss' How the Grinch Stole Christmas the Musical (Chicago)",
+   "url": "https://www.ticketmaster.com/dr-seuss-how-the-grinch-stole-chicago-illinois-12-26-2026/event/070064EDC219366A",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Arts & Theatre"
+     },
+     "genre": {
+      "name": "Theatre"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-26T21:00:00Z",
+     "localDate": "2026-12-26",
+     "localTime": "15:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpZAFAJ7A",
+      "name": "James M. Nederlander Theatre",
+      "address": {
+       "line1": "24 W Randolph"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60601",
+      "location": {
+       "latitude": "41.88460930",
+       "longitude": "-87.62875280"
+      },
+      "distance": 4.41
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9172LzV",
+      "name": "Dr. Seuss' How the Grinch Stole Christmas the Musical (Chicago)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "Z7r9jZ1AA76OY",
+   "name": "Joffrey Ballet w/ The Nutcracker",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AA76OY",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Arts & Theatre"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-27T01:00:00Z",
+     "localDate": "2026-12-26",
+     "localTime": "19:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "Z6r9jZ7AAe",
+      "name": "Civic Opera House",
+      "address": {
+       "line1": "20 N. Wacker Dr."
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60606",
+      "location": {
+       "latitude": "41.881802000",
+       "longitude": "-87.636703000"
+      },
+      "distance": 3.99
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9171oIV",
+      "name": "Joffrey Ballet"
+     }
+    ]
+   }
+  },
+  {
+   "id": "vv178Z_8GkDIYww8",
+   "name": "Chicago Bulls vs. Detroit Pistons",
+   "url": "https://www.ticketmaster.com/chicago-bulls-vs-detroit-pistons-chicago-illinois-12-26-2026/event/0400650EE8C32C90",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Sports"
+     },
+     "genre": {
+      "name": "Basketball"
+     },
+     "type": {
+      "name": "Group"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-27T01:00:00Z",
+     "localDate": "2026-12-26",
+     "localTime": "19:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpa2M7e",
+      "name": "United Center",
+      "address": {
+       "line1": "1901 W Madison"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60612",
+      "location": {
+       "latitude": "41.88124412",
+       "longitude": "-87.67427375"
+      },
+      "distance": 3.1
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ91718X0",
+      "name": "Chicago Bulls"
+     }
+    ]
+   }
+  },
+  {
+   "id": "vvG1jZ_CMe7N_0",
+   "name": "Dr. Seuss' How the Grinch Stole Christmas the Musical (Chicago)",
+   "url": "https://www.ticketmaster.com/dr-seuss-how-the-grinch-stole-chicago-illinois-12-26-2026/event/070064EDC2123664",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Arts & Theatre"
+     },
+     "genre": {
+      "name": "Theatre"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-27T01:30:00Z",
+     "localDate": "2026-12-26",
+     "localTime": "19:30:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpZAFAJ7A",
+      "name": "James M. Nederlander Theatre",
+      "address": {
+       "line1": "24 W Randolph"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60601",
+      "location": {
+       "latitude": "41.88460930",
+       "longitude": "-87.62875280"
+      },
+      "distance": 4.41
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9172LzV",
+      "name": "Dr. Seuss' How the Grinch Stole Christmas the Musical (Chicago)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "vvG1jZ_ukcdMbB",
+   "name": "The Sound of Music (Chicago)",
+   "url": "https://www.ticketmaster.com/the-sound-of-music-chicago-chicago-illinois-12-26-2026/event/070064D1AD0F763A",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Arts & Theatre"
+     },
+     "genre": {
+      "name": "Theatre"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-27T01:30:00Z",
+     "localDate": "2026-12-26",
+     "localTime": "19:30:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpZAFAJkA",
+      "name": "Cadillac Palace",
+      "address": {
+       "line1": "151 W Randolph Street"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60601",
+      "location": {
+       "latitude": "41.88437800",
+       "longitude": "-87.63287700"
+      },
+      "distance": 4.25
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917f2if",
+      "name": "The Sound of Music (Chicago)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "Z7r9jZ1AAkkC4",
+   "name": "Green Velvet (18+ Event)",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAkkC4",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Music"
+     },
+     "genre": {
+      "name": "Other"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-27T04:00:00Z",
+     "localDate": "2026-12-26",
+     "localTime": "22:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "Z7r9jZa77B",
+      "name": "Radius - Chicago",
+      "address": {
+       "line1": "640 West Cermak Rd"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60616",
+      "location": {
+       "latitude": "41.846600000",
+       "longitude": "-87.625999000"
+      },
+      "distance": 3.16
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9175u9V",
+      "name": "Green Velvet"
+     }
+    ]
+   }
+  },
+  {
+   "id": "vvG18Z_CEFquET",
+   "name": "World Famous Gospel Brunch at House of Blues (CHI)",
+   "url": "https://www.ticketmaster.com/world-famous-gospel-brunch-at-house-chicago-illinois-12-27-2026/event/040064E9C874D9FF",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Music"
+     },
+     "genre": {
+      "name": "Religious"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-27T16:00:00Z",
+     "localDate": "2026-12-27",
+     "localTime": "10:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpZAEAIlA",
+      "name": "House of Blues Chicago",
+      "address": {
+       "line1": "329 N Dearborn St"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60654",
+      "location": {
+       "latitude": "41.88811537",
+       "longitude": "-87.62931962"
+      },
+      "distance": 4.57
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9175svf",
+      "name": "House of Blues Gospel Brunch"
+     }
+    ]
+   }
+  },
+  {
+   "id": "vvG18Z_CEFrWIa",
+   "name": "World Famous Gospel Brunch at House of Blues (CHI)",
+   "url": "https://www.ticketmaster.com/world-famous-gospel-brunch-at-house-chicago-illinois-12-27-2026/event/040064E9C87BDA09",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Music"
+     },
+     "genre": {
+      "name": "Religious"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-27T18:30:00Z",
+     "localDate": "2026-12-27",
+     "localTime": "12:30:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpZAEAIlA",
+      "name": "House of Blues Chicago",
+      "address": {
+       "line1": "329 N Dearborn St"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60654",
+      "location": {
+       "latitude": "41.88811537",
+       "longitude": "-87.62931962"
+      },
+      "distance": 4.57
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9175svf",
+      "name": "House of Blues Gospel Brunch"
+     }
+    ]
+   }
+  },
+  {
+   "id": "Z7r9jZ1AA76Os",
+   "name": "Joffrey Ballet w/ The Nutcracker",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AA76Os",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Arts & Theatre"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-27T19:00:00Z",
+     "localDate": "2026-12-27",
+     "localTime": "13:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "Z6r9jZ7AAe",
+      "name": "Civic Opera House",
+      "address": {
+       "line1": "20 N. Wacker Dr."
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60606",
+      "location": {
+       "latitude": "41.881802000",
+       "longitude": "-87.636703000"
+      },
+      "distance": 3.99
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9171oIV",
+      "name": "Joffrey Ballet"
+     }
+    ]
+   }
+  },
+  {
+   "id": "vvG1jZ_CMeaN_g",
+   "name": "Dr. Seuss' How the Grinch Stole Christmas the Musical (Chicago)",
+   "url": "https://www.ticketmaster.com/dr-seuss-how-the-grinch-stole-chicago-illinois-12-27-2026/event/070064EDC2263675",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Arts & Theatre"
+     },
+     "genre": {
+      "name": "Theatre"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-27T19:00:00Z",
+     "localDate": "2026-12-27",
+     "localTime": "13:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpZAFAJ7A",
+      "name": "James M. Nederlander Theatre",
+      "address": {
+       "line1": "24 W Randolph"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60601",
+      "location": {
+       "latitude": "41.88460930",
+       "longitude": "-87.62875280"
+      },
+      "distance": 4.41
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9172LzV",
+      "name": "Dr. Seuss' How the Grinch Stole Christmas the Musical (Chicago)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "vvG1jZ_ukc6M_Q",
+   "name": "The Sound of Music (Chicago)",
+   "url": "https://www.ticketmaster.com/the-sound-of-music-chicago-chicago-illinois-12-27-2026/event/070064D1AD1F765A",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Arts & Theatre"
+     },
+     "genre": {
+      "name": "Theatre"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-27T19:00:00Z",
+     "localDate": "2026-12-27",
+     "localTime": "13:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpZAFAJkA",
+      "name": "Cadillac Palace",
+      "address": {
+       "line1": "151 W Randolph Street"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60601",
+      "location": {
+       "latitude": "41.88437800",
+       "longitude": "-87.63287700"
+      },
+      "distance": 4.25
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917f2if",
+      "name": "The Sound of Music (Chicago)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "vvG18Z_2e8OMNa",
+   "name": "Chicago Blackhawks vs. Philadelphia Flyers",
+   "url": "https://www.ticketmaster.com/chicago-blackhawks-vs-philadelphia-flyers-chicago-illinois-12-27-2026/event/040064F0908378C9",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Sports"
+     },
+     "genre": {
+      "name": "Hockey"
+     },
+     "type": {
+      "name": "Group"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-27T20:00:00Z",
+     "localDate": "2026-12-27",
+     "localTime": "14:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpa2M7e",
+      "name": "United Center",
+      "address": {
+       "line1": "1901 W Madison"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60612",
+      "location": {
+       "latitude": "41.88124412",
+       "longitude": "-87.67427375"
+      },
+      "distance": 3.1
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9171oz0",
+      "name": "Chicago Blackhawks"
+     }
+    ]
+   }
+  },
+  {
+   "id": "vvG1jZ_ukckE_1",
+   "name": "The Sound of Music (Chicago)",
+   "url": "https://www.ticketmaster.com/the-sound-of-music-chicago-chicago-illinois-12-27-2026/event/070064D1AD1A764A",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Arts & Theatre"
+     },
+     "genre": {
+      "name": "Theatre"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-28T00:30:00Z",
+     "localDate": "2026-12-27",
+     "localTime": "18:30:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpZAFAJkA",
+      "name": "Cadillac Palace",
+      "address": {
+       "line1": "151 W Randolph Street"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60601",
+      "location": {
+       "latitude": "41.88437800",
+       "longitude": "-87.63287700"
+      },
+      "distance": 4.25
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917f2if",
+      "name": "The Sound of Music (Chicago)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "Z7r9jZ1AAkAA7",
+   "name": "I Hate Models (18 and Over with Valid Government ID)",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAkAA7",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Music"
+     },
+     "genre": {
+      "name": "Dance/Electronic"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-28T04:00:00Z",
+     "localDate": "2026-12-27",
+     "localTime": "22:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "Z7r9jZa77B",
+      "name": "Radius - Chicago",
+      "address": {
+       "line1": "640 West Cermak Rd"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60616",
+      "location": {
+       "latitude": "41.846600000",
+       "longitude": "-87.625999000"
+      },
+      "distance": 3.16
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917QwEf",
+      "name": "I Hate Models"
+     }
+    ]
+   }
+  }
+ ]
+}

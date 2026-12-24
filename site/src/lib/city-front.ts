@@ -2,16 +2,15 @@
  *  Resident question: what can I go to tonight, this weekend and on New Year's Eve, and where is my neighborhood's page?
  *
  *  The same rows as /new-year/, /tonight/ and /this-weekend/ (lib/city-days.ts, loaded once per build; nothing is fetched here), a few of
- *  each: the largest venues first, and an event is on the page once (a run that plays tonight and on Saturday is under Tonight only).
+ *  each: the largest venues first (byVenueSize), one event per venue in a block (games aside), and an event is on the page once (a run that plays tonight and on Saturday is under Tonight only).
  *  Only shows, never the library and park programs: those are the second list on the pages themselves. A block without rows is left out. */
-import { cityDay, cityNewYear, isoOfDay, repeatingSeries, SOLD_OUT_LABEL, type CityDaysInput, type CityShow } from './city-days';
+import { byVenueSize, cityDay, cityNewYear, isoOfDay, repeatingSeries, type CityDaysInput, type CityShow } from './city-days';
 import { newYearFactsFor, type NewYearFacts } from '../config/new-year/facts';
 import { newYearFrontDay } from './new-year';
 import { newYearDateLabel, newYearHeading } from './new-year-events';
 import { dayRange } from './evening-meta';
 import { weekendFriday } from './evening-weekend';
 import { hasEnded, localDayNumber, TONIGHT_FROM_HOUR } from './local-day';
-import { isRecurring } from './day-digest';
 import { dateBox, type BlockItem } from './home-blocks';
 import type { AreaRecord } from './site-config';
 
@@ -29,13 +28,6 @@ export interface CityFrontBlock {
 }
 export interface CityFront { newYear: CityFrontBlock | null; tonight: CityFrontBlock | null; weekend: CityFrontBlock | null }
 
-/** The largest venues first; of equals the ones on that day only, then the earliest. A sold-out show comes last. */
-export function byVenueSize(shows: CityShow[]): CityShow[] {
-  const gone = (r: CityShow) => Number(r.extra.includes(SOLD_OUT_LABEL));
-  return [...shows].sort((a, b) => gone(a) - gone(b) || (b.size ?? 0) - (a.size ?? 0) || Number(isRecurring(a)) - Number(isRecurring(b))
-    || (a.start ?? '').localeCompare(b.start ?? ''));
-}
-
 const showKey = (r: CityShow) => `${r.title.trim().toLowerCase()}|${r.place[0] ?? ''}`;
 
 const itemOf = (r: CityShow, tz: string, withDay: boolean): BlockItem => ({
@@ -49,9 +41,14 @@ export function cityFront(d: CityDaysInput & { now: Date }, eveName: string, fac
   const seen = new Set<string>();
   const pick = (shows: CityShow[], max: number, withDay = false): BlockItem[] => {
     const out: BlockItem[] = [];
+    const venues = new Set<string>();
     for (const r of byVenueSize(shows)) {
       if (out.length === max) break;
       if (!r.href || (r.start && hasEnded({ start: r.start, end: r.end }, now, tz)) || seen.has(showKey(r))) continue;
+      if (!r.game && r.place[0]) {
+        if (venues.has(r.place[0])) continue;
+        venues.add(r.place[0]);
+      }
       seen.add(showKey(r));
       out.push(itemOf(r, tz, withDay));
     }

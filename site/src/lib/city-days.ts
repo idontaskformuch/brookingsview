@@ -7,7 +7,7 @@
  *  - A day is built from that day's own slots (perSlot): a run shown once, on its next date, would be missing on every later evening.
  *  - Shows (Ticketmaster) are the list. Library and park programs are their own list under them, never counted with the shows: on Mon 28 Dec
  *    2026 the city has 5 shows and 22 programs after 5 PM.
- *  - A show that plays on several dates is marked `recurring`, so the day's featured card is something that is on that day only. A game is
+ *  - A show that plays on several dates is marked `recurring`: at venues of one size it comes after the ones on that day only. A game is
  *    never a run: the Bulls meet the Pistons at home twice a season under one title.
  *  - Ticketmaster gives no end: a show with several start times stays in the list until the last of them is over.
  *  - Neither list has a page of its own on this site, so the pages carry no Event JSON-LD (owner's rule, 19 and 23 Dec 2026). */
@@ -25,11 +25,11 @@ import { areaOfPlace } from './areas';
 import { DAY_MS } from './units';
 import { buildNow } from './build-clock.mjs';
 import { isRecurring } from './day-digest';
-import { venueTierFor, venueTierRank } from './venue-tiers';
+import { venueSizeFor } from './venue-tiers';
 import type { SoldOut, VenueShow } from '../config/new-year/facts';
 
-/** A show in the city with its venue's size (lib/venue-tiers.ts: 0 small, 1 medium, 2 large). */
-export type CityShow = EventRowData & { size?: number };
+/** A show in the city with its venue's size (lib/venue-tiers.ts venueSizeFor: places, 0 = small or unknown). `game`: a sport listing. */
+export type CityShow = EventRowData & { size?: number; game?: boolean };
 
 export interface CityDay {
   iso: string;
@@ -98,12 +98,18 @@ function inHours(at: string | null, from: number, to: number, tz: string): boole
 
 export const SOLD_OUT_LABEL = 'Sold out';
 
-/** The show a day opens with: the one at the largest venue that is on that day only and not sold out, the earliest of equals; null when
- *  none of them is at a medium or large venue (the day block then picks as everywhere else). */
+/** The one ranking of a day's shows (owner 24 Dec 2026), for the front page's lists and the day's featured card: the largest venues first; at
+ *  one size the shows on that day only, then the earliest. A sold-out show comes last. */
+export function byVenueSize(shows: CityShow[]): CityShow[] {
+  const gone = (r: CityShow) => Number(r.extra.includes(SOLD_OUT_LABEL));
+  return [...shows].sort((a, b) => gone(a) - gone(b) || (b.size ?? 0) - (a.size ?? 0) || Number(isRecurring(a)) - Number(isRecurring(b))
+    || (a.start ?? '').localeCompare(b.start ?? ''));
+}
+
+/** The show a day opens with: the first of byVenueSize; null when no show left to buy is at a medium or large venue (the day block then picks
+ *  as everywhere else). */
 export function topShow(shows: CityShow[]): CityShow | null {
-  let top: CityShow | null = null;
-  for (const r of shows) if (r.href && (r.size ?? 0) > (top?.size ?? 0) && !isRecurring(r) && !r.extra.includes(SOLD_OUT_LABEL)) top = r;
-  return top;
+  return byVenueSize(shows).find((r) => r.href && (r.size ?? 0) > 0 && !r.extra.includes(SOLD_OUT_LABEL)) ?? null;
 }
 
 /** The day's shows with the `open` that are seen without a click first: the largest venues (owner 24 Dec 2026: the Bulls lay under "10 more"
@@ -134,12 +140,12 @@ export function neighborhoodOf(i: TicketmasterFeedItem): string | null {
 }
 
 /** The folded listings of a day, by ticket link: when the last start time is over, whether the show plays on other dates too, and where it is. */
-function facts(folded: TicketmasterFeedItem[], repeating: Set<string>): Map<string, { end: string | null; recurring: boolean; area: string | null; size: number }> {
+function facts(folded: TicketmasterFeedItem[], repeating: Set<string>): Map<string, { end: string | null; recurring: boolean; area: string | null; size: number; game: boolean }> {
   return new Map(folded.map((i) => {
     const e = i.ticketmasterEvent;
     const last = e.run && e.run.slots > 1 ? e.run.lastOccursAt : null;
     return [e.ticketUrl, { end: last ? new Date(Date.parse(last) + DEFAULT_EVENT_MS).toISOString() : null, recurring: e.segment !== 'Sports' && repeating.has(tmSeriesKey(e)), area: neighborhoodOf(i),
-      size: venueTierRank(venueTierFor(siteConfig.townId, e.venueName, e.venueId)) }];
+      size: venueSizeFor(siteConfig.townId, e.venueName, e.venueId), game: e.segment === 'Sports' }];
   }));
 }
 
@@ -151,7 +157,7 @@ export function cityDay(iso: string, fromHour: number, d: CityDaysInput, repeati
   const extra = facts(folded, repeating);
   const mark = (r: EventRowData): CityShow => {
     const f = r.href ? extra.get(r.href) : undefined;
-    return f ? { ...r, place: f.area ? [...r.place, f.area] : r.place, end: r.end ?? f.end, size: f.size, ...(f.recurring ? { recurring: true } : {}) } : r;
+    return f ? { ...r, place: f.area ? [...r.place, f.area] : r.place, end: r.end ?? f.end, size: f.size, ...(f.game ? { game: true } : {}), ...(f.recurring ? { recurring: true } : {}) } : r;
   };
   const shows = d.rowsFor(iso, [], folded);
   const dayOf = new Intl.DateTimeFormat('en-CA', { timeZone: d.tz, year: 'numeric', month: '2-digit', day: '2-digit' });

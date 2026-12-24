@@ -1,9 +1,10 @@
 /** Chicago's front page (owner 23-24 Dec 2026, .claude/specs/chicago-front-page-23dec.md). Every show is a stored Ticketmaster row: 26 Dec 2026
- *  (fixtures/tm-chicago-evenings-2026-12-23.json) and 31 Dec (fixtures/tm-chicago-new-year-2026-12-24.json). */
+ *  (fixtures/tm-chicago-evenings-2026-12-23.json, tm-chicago-weekend-2026-12-24.json with the 27th) and 31 Dec (fixtures/tm-chicago-new-year-2026-12-24.json). */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import evenings from './fixtures/tm-chicago-evenings-2026-12-23.json';
 import newYear from './fixtures/tm-chicago-new-year-2026-12-24.json';
+import weekend from './fixtures/tm-chicago-weekend-2026-12-24.json';
 import { ALL_CONFIGS } from './site-config';
 import { HOME_SECTIONS_BY_TOWN } from '../config/home-sections';
 import { LAUNCH_ALLOWLIST, launchAllowed } from '../config/launch-allowlist.mjs';
@@ -23,7 +24,7 @@ const { normalizeTicketmasterRaw, withoutPlaceholderPoints } = await import('./t
 type Raw = import('./ticketmaster').RawTicketmasterEvent;
 const TZ = 'America/Chicago';
 const chicago = ALL_CONFIGS.find((c) => c.townId === 'chicago_il')!;
-const raw = [...evenings.events, ...newYear.events] as unknown as Raw[];
+const raw = [...evenings.events, ...weekend.events, ...newYear.events] as unknown as Raw[];
 const unique = [...new Map(raw.map((r) => [r.id, r])).values()];
 const ticketmaster = goingOut(withoutPlaceholderPoints(normalizeTicketmasterRaw(unique, { includeSports: true }), chicago.ticketmaster!.placeholderPoints));
 const at = (iso: string) => {
@@ -62,6 +63,16 @@ describe('the blocks', () => {
   it('the browser hides a block after its last day, on the town clock', () => {
     expect(isPastUntil('2026-12-26', new Date('2026-12-27T05:59:00Z'), TZ)).toBe(false);
     expect(isPastUntil('2026-12-26', new Date('2026-12-27T06:01:00Z'), TZ)).toBe(true);
+  });
+});
+
+describe('the largest venues, by capacity (owner 24 Dec 2026)', () => {
+  it('New Year\'s Eve: Arie Crown, Radius and the Salt Shed, not House of Blues and Ramova at an earlier hour', () => {
+    expect(at('2026-12-24T18:00:00Z').newYear!.items.slice(2).map((i) => i.meta!.split(' · ')[0])).toEqual(['Arie Crown Theater', 'Radius - Chicago', 'The Salt Shed Indoors (Shed)']);
+  });
+  it('This weekend: the Bulls, the Blackhawks, the Globetrotters, Green Velvet, The Nutcracker; one show at Radius, both games at the United Center', () => {
+    expect(titles(at('2026-12-24T18:00:00Z').weekend)).toEqual([expect.stringMatching(/^Chicago Bulls/), expect.stringMatching(/^Chicago Blackhawks/),
+      expect.stringMatching(/^Harlem Globetrotters/), expect.stringMatching(/^Green Velvet/), expect.stringMatching(/Nutcracker/)]);
   });
 });
 

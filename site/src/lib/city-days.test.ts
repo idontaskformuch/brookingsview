@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import fixture from './fixtures/tm-chicago-evenings-2026-12-23.json';
 import newYear from './fixtures/tm-chicago-new-year-2026-12-24.json';
+import weekend from './fixtures/tm-chicago-weekend-2026-12-24.json';
 import { ALL_CONFIGS } from './site-config';
 import { resolvePageMeta } from './page-meta';
 import { dayRange } from './evening-meta';
@@ -15,7 +16,7 @@ vi.mock('./site-config', async (orig) => {
   return { ...real, siteConfig: real.ALL_CONFIGS.find((c) => c.townId === 'chicago_il')! };
 });
 
-const { cityDay, cityNewYear, cityThresholdItems, goingOut, largestOpen, neighborhoodOf, topShow, repeatingSeries, slotsOn } = await import('./city-days');
+const { byVenueSize, cityDay, cityNewYear, cityThresholdItems, goingOut, largestOpen, neighborhoodOf, topShow, repeatingSeries, slotsOn } = await import('./city-days');
 const { cityShows } = await import('./city-shows');
 const { dayRowBuilder } = await import('./new-year-days');
 const { groupRepeatSlots, isClosureNoticeTitle, isNonEventListing, normalizeTicketmasterRaw, withoutPlaceholderPoints } = await import('./ticketmaster');
@@ -121,6 +122,14 @@ describe('the largest venues are seen first (owner 24 Dec 2026)', () => {
     expect(open.slice(0, 2).map((r) => r.title).join()).toContain('Bulls');
     expect(open).toHaveLength(day.shows.length);
   });
+  it('by capacity, also when the show plays on other dates too: The Nutcracker before House of Blues', () => {
+    const stored = goingOut(normalizeTicketmasterRaw(weekend.events as unknown as Raw[], { includeSports: true }));
+    const sun = cityDay('2026-12-27', 0, { ...input, ticketmaster: stored }).shows;
+    const theaters = sun.filter((r) => ['Civic Opera House', 'Cadillac Palace', 'James M. Nederlander Theatre', 'House of Blues Chicago'].includes(r.place[0]));
+    expect(byVenueSize(theaters).map((r) => r.place[0])).toEqual(['Civic Opera House', 'Cadillac Palace', 'James M. Nederlander Theatre', 'House of Blues Chicago']);
+    expect(topShow(theaters)!.title).toContain('Nutcracker');
+    expect(topShow(sun)!.title).toMatch(/^Chicago Blackhawks/);
+  });
   it('a home game against a team that comes back later in the season still opens the day', () => {
     // EDGE (id and localDate changed on the stored Bulls-Pistons game): the same title on a second date.
     const bulls = input.ticketmaster.find((i) => i.ticketmasterEvent.title.startsWith('Chicago Bulls'))!;
@@ -152,7 +161,7 @@ describe('/new-year/ (owner 24 Dec 2026)', () => {
     const w = ny.evening.shows.filter((r) => r.title === 'Whethan');
     expect(w).toHaveLength(1);
     expect(w[0].extra).toEqual(['Sold out']); // not "2 start times"
-    expect(topShow(ny.evening.shows)!.title).not.toBe('Whethan');
+    expect(topShow(ny.evening.shows)!.title).toMatch(/^DeRay Davis/); // Arie Crown, the night's largest
   });
   it('the Second City\'s listings its own page contradicts are gone (24, 25, 31 Dec)', () => {
     const sc = stored.filter((r) => r.name.startsWith("The Second City's"));
