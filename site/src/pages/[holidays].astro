@@ -107,7 +107,7 @@ const modified = [dataset?.checkedOn, ...entries.map((e) => e.page.dataUpdatedOn
           </tbody>
         </table>
       </div>
-      {local && <p class="ph-credit">Dates marked “{local.label}” are the council’s: <a href={local.source.url}>{local.source.name}</a></p>}
+      {local && <p class="ph-credit">Dates marked “{local.label}” {local.credit}: <a href={local.source.url}>{local.source.name}</a></p>}
     </section>
   ))}
   {otherPages.length > 0 && (

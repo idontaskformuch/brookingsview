@@ -5,7 +5,7 @@ import fixture from './fixtures/chicago-gap-2026-12-23.json';
 import { gamesBetween, homeGames, sharedVenue, sidesOf, visitorName } from './home-games';
 import { homeGamesHtml } from './home-games-page';
 import { closureChange, closureMatrix, systemClosures } from './stored-closures';
-import { EVE_TITLE, splitEve } from './new-year-days';
+import { EVE_TITLE } from './new-year-days';
 import { groupRepeatSlots, normalizeTicketmasterRaw, type RawTicketmasterEvent } from './ticketmaster';
 import { CHICAGO_HOME_TEAMS } from '../config/home-teams/chicago_il';
 import { ALL_CONFIGS } from './site-config';
@@ -73,11 +73,6 @@ describe('New Year in a town without an evening layer', () => {
     for (const t of ['Ravefurrest Chicago - NYE', "Noon Year's Eve Party", 'Reggies Rooftop New Years Eve Package', "New Year's at Noon"]) expect(EVE_TITLE.test(t), t).toBe(true);
     for (const t of ['Whethan', 'Chair Yoga', 'A Christmas Carol']) expect(EVE_TITLE.test(t), t).toBe(false);
   });
-  it('evening first, a row without a time counts as daytime, the rest follows', () => {
-    const rows = [["Noon Year's Eve Party", 11], ['Whethan', 19], ['Ravefurrest Chicago - NYE', 21]].map(([title, h]) => ({ title: String(title), start: null, h: Number(h) }));
-    const s = splitEve(rows, (r) => r.h);
-    expect([s.evening, s.daytime, s.rest].map((l) => l.map((r) => r.title))).toEqual([['Ravefurrest Chicago - NYE'], ["Noon Year's Eve Party"], ['Whethan']]);
-  });
   it('a listing Ticketmaster marks cancelled never arrives, nor does a postponed one (ticketmaster-cancelled.test.ts)', () => {
     expect(raw.some((r) => /^Vape!/.test(r.name) && r.dates?.status?.code === 'cancelled')).toBe(true);
     expect(items.some((i) => /^Vape!/.test(i.ticketmasterEvent.title) && i.ticketmasterEvent.localDate === '2027-01-01')).toBe(false);
@@ -95,6 +90,11 @@ describe('stored closure days', () => {
     expect(m.rows).toHaveLength(1);
     expect(m.rows[0].cells.every((x) => x.kind === 'closed')).toBe(true);
     expect(closureMatrix(c, { from: '2027-01-02', to: '2027-01-04' })).toBeNull();
+  });
+  it('Dec 24 and 31 are columns too, never said to be closed or normal (owner 24 Dec 2026)', () => {
+    const m = closureMatrix(c, { from: '2026-12-24', to: '2027-01-04' }, ['2026-12-24', '2026-12-31'])!;
+    expect(m.days.map((d) => `${d.weekday} ${d.label}`)).toEqual(['Thu Dec 24', 'Fri Dec 25', 'Thu Dec 31', 'Fri Jan 1']);
+    expect(m.rows[0].cells.map((x) => x.text)).toEqual(['Check', 'Closed', 'Check', 'Closed']);
   });
   it('/holidays/: a line on those days, none on others', () => {
     expect(closureChange(c, '2027-01-18')!.line).toBe('Closed: all Chicago Public Library locations.');

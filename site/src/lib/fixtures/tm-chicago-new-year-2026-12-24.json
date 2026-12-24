@@ -1,0 +1,2437 @@
+{
+ "_doc": "Chicago rows of tm_events, stored, read 24 Dec 2026: every listing of 31 Dec (of the Balloon Museum's slots the last two), and the Second City's of 24 and 25 Dec. Fields the site does not read are cut.",
+ "events": [
+  {
+   "id": "Z7r9jZ1A7reqg",
+   "name": "The Second City's: Pandemonium, Please Hold",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1A7reqg",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Arts & Theatre"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-25T02:00:00Z",
+     "localDate": "2026-12-24",
+     "localTime": "20:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "ZFr9jZFkdd",
+      "name": "Second City-Chicago: Mainstage",
+      "address": {
+       "line1": "1616 N. Wells St."
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60614",
+      "location": {
+       "latitude": "41.922501000",
+       "longitude": "-87.651001000"
+      },
+      "distance": 6.16
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9171KK7",
+      "name": "Second City"
+     }
+    ]
+   }
+  },
+  {
+   "id": "Z7r9jZ1A7reb8",
+   "name": "The Second City's: Pandemonium, Please Hold",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1A7reb8",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Arts & Theatre"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-26T04:00:00Z",
+     "localDate": "2026-12-25",
+     "localTime": "22:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "ZFr9jZFkdd",
+      "name": "Second City-Chicago: Mainstage",
+      "address": {
+       "line1": "1616 N. Wells St."
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60614",
+      "location": {
+       "latitude": "41.922501000",
+       "longitude": "-87.651001000"
+      },
+      "distance": 6.16
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9171KK7",
+      "name": "Second City"
+     }
+    ]
+   }
+  },
+  {
+   "id": "1AtZk4NGkdUTY0k",
+   "name": "Classic Stadium Tour",
+   "url": "https://www.ticketweb.com/event/classic-stadium-tour-soldier-field-tickets/14415684?REFERRAL_ID=tmfeed",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Sports"
+     },
+     "genre": {
+      "name": "Miscellaneous"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-31T17:00:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "11:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpZAF6tIA",
+      "name": "Soldier Field",
+      "address": {
+       "line1": "1410 S. Museum Campus Drive"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60605",
+      "location": {
+       "latitude": "41.86205404",
+       "longitude": "-87.61682143"
+      },
+      "distance": 3.95
+     }
+    ],
+    "attractions": []
+   }
+  },
+  {
+   "id": "16e0Z_bOyG7lZlx",
+   "name": "Classic Stadium Tour",
+   "url": "https://www.ticketweb.com/event/classic-stadium-tour-soldier-field-tickets/15101083?REFERRAL_ID=tmfeed",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Sports"
+     },
+     "genre": {
+      "name": "Miscellaneous"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-31T18:00:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "12:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpZAF6tIA",
+      "name": "Soldier Field",
+      "address": {
+       "line1": "1410 S. Museum Campus Drive"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60605",
+      "location": {
+       "latitude": "41.86205404",
+       "longitude": "-87.61682143"
+      },
+      "distance": 3.95
+     }
+    ],
+    "attractions": []
+   }
+  },
+  {
+   "id": "1AtZk4NGkdz5O0n",
+   "name": "Classic Stadium Tour",
+   "url": "https://www.ticketweb.com/event/classic-stadium-tour-soldier-field-tickets/14415714?REFERRAL_ID=tmfeed",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Sports"
+     },
+     "genre": {
+      "name": "Miscellaneous"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-31T18:45:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "12:45:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpZAF6tIA",
+      "name": "Soldier Field",
+      "address": {
+       "line1": "1410 S. Museum Campus Drive"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60605",
+      "location": {
+       "latitude": "41.86205404",
+       "longitude": "-87.61682143"
+      },
+      "distance": 3.95
+     }
+    ],
+    "attractions": []
+   }
+  },
+  {
+   "id": "vvG1jZ_CUyiNet",
+   "name": "Potted Potter (Chicago)",
+   "url": "https://www.ticketmaster.com/potted-potter-chicago-chicago-illinois-12-31-2026/event/070064EDB9B230A9",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Arts & Theatre"
+     },
+     "genre": {
+      "name": "Theatre"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-31T19:00:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "13:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpZAFAJEA",
+      "name": "Broadway Playhouse at Water Tower Place",
+      "address": {
+       "line1": "175 E. Chestnut St"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60611",
+      "location": {
+       "latitude": "41.89839490",
+       "longitude": "-87.62285710"
+      },
+      "distance": 5.33
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9178kS7",
+      "name": "Potted Potter (Chicago)"
+     },
+     {
+      "id": "K8vZ917uP4V",
+      "name": "Broadway In Chicago"
+     }
+    ]
+   }
+  },
+  {
+   "id": "1k18vPxdGA1UZli",
+   "name": "Classic Stadium Tour",
+   "url": "https://www.ticketweb.com/event/classic-stadium-tour-soldier-field-tickets/15101123?REFERRAL_ID=tmfeed",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Sports"
+     },
+     "genre": {
+      "name": "Miscellaneous"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-31T19:30:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "13:30:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpZAF6tIA",
+      "name": "Soldier Field",
+      "address": {
+       "line1": "1410 S. Museum Campus Drive"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60605",
+      "location": {
+       "latitude": "41.86205404",
+       "longitude": "-87.61682143"
+      },
+      "distance": 3.95
+     }
+    ],
+    "attractions": []
+   }
+  },
+  {
+   "id": "Z7r9jZ1AAZyoZ",
+   "name": "A Christmas Carol (Children under 5 are not permitted in the theater)",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAZyoZ",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Miscellaneous"
+     },
+     "genre": {
+      "name": "Holiday"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-31T20:00:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "14:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "Z6r9jZ6kFe",
+      "name": "Goodman Theatre - Albert",
+      "address": {
+       "line1": "170 N. Dearborn St."
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60601",
+      "location": {
+       "latitude": "41.885799000",
+       "longitude": "-87.622902000"
+      },
+      "distance": 4.67
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9171fv7",
+      "name": "A Christmas Carol"
+     }
+    ]
+   }
+  },
+  {
+   "id": "vv17jZ_eGkDDcafr",
+   "name": "Music Theater Works Presents: Hairspray",
+   "url": "https://www.ticketmaster.com/music-theater-works-presents-hairspray-skokie-illinois-12-31-2026/event/0700642EFBB4951E",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Arts & Theatre"
+     },
+     "genre": {
+      "name": "Theatre"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-31T20:00:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "14:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpZA1FldA",
+      "name": "George Van Dusen Theatre at North Shore Center",
+      "address": {
+       "line1": "9501 Skokie Blvd"
+      },
+      "city": {
+       "name": "Skokie"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60077",
+      "location": {
+       "latitude": "42.06254120",
+       "longitude": "-87.74678480"
+      },
+      "distance": 15.88
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917rBAV",
+      "name": "Music Theater Works Presents: Hairspray"
+     }
+    ]
+   }
+  },
+  {
+   "id": "LvZ18Q4TKs8TpWZZvb6Pw",
+   "name": "Light Of Christmas Drive Thru",
+   "url": "https://www.universe.com/events/light-of-christmas-drive-thru-tickets-1TXL9D?ref=ticketmaster",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Miscellaneous"
+     },
+     "genre": {
+      "name": "Holiday"
+     },
+     "type": {
+      "name": "Event Style"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-31T23:00:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "17:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ917ASTs",
+      "name": "Guaranteed Rate Field - Parking Lot A",
+      "address": {
+       "line1": "3326 S Wentworth Ave"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60616",
+      "location": {
+       "latitude": "41.83350418",
+       "longitude": "-87.63218195"
+      },
+      "distance": 2.78
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917q2sf",
+      "name": "Light of Christmas Drive Thru"
+     }
+    ]
+   }
+  },
+  {
+   "id": "rZ7HnEZ1Afvoe7",
+   "name": "Kingston Mines New Year's Eve Blues Bash",
+   "url": "https://www.ticketweb.com/event/kingston-mines-new-years-eve-kingston-mines-chicago-tickets/14051084",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Music"
+     },
+     "genre": {
+      "name": "Blues"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    },
+    {
+     "primary": false,
+     "segment": {
+      "name": "Music"
+     },
+     "genre": {
+      "name": "Blues"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    },
+    {
+     "primary": false,
+     "segment": {
+      "name": "Music"
+     },
+     "genre": {
+      "name": "Blues"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-01T00:00:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "18:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "rZ7HnEZa7JQ",
+      "name": "Kingston Mines - Chicago Blues Center",
+      "address": {
+       "line1": "2548 North Halsted"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60614",
+      "location": {
+       "latitude": "41.929086",
+       "longitude": "-87.648951"
+      },
+      "distance": 6.63
+     }
+    ],
+    "attractions": []
+   }
+  },
+  {
+   "id": "Z7r9jZ1A7POuE",
+   "name": "Drunk Shakespeare: A Drunk Christmas Carol (21+ Event)",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1A7POuE",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Arts & Theatre"
+     },
+     "genre": {
+      "name": "Miscellaneous"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-01T01:00:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "19:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "Z7r9jZakkl",
+      "name": "The Lion Theatre",
+      "address": {
+       "line1": "182 N Wabash Ave"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60601",
+      "location": {
+       "latitude": "41.885799000",
+       "longitude": "-87.622902000"
+      },
+      "distance": 4.67
+     }
+    ],
+    "attractions": [
+     {
+      "id": "Z7r9jZaajZ",
+      "name": "Drunk Shakespeare"
+     }
+    ]
+   }
+  },
+  {
+   "id": "Z7r9jZ1AAeZCk",
+   "name": "Whethan",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAeZCk",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Music"
+     },
+     "genre": {
+      "name": "Other"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-01T01:00:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "19:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "ZFr9jZeeFF",
+      "name": "Navy Pier",
+      "address": {
+       "line1": "600 E. Grand Ave."
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60611",
+      "location": {
+       "latitude": "41.894600000",
+       "longitude": "-87.618698000"
+      },
+      "distance": 5.27
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9174C6f",
+      "name": "Whethan"
+     }
+    ]
+   }
+  },
+  {
+   "id": "vv1A6ZkfgGkd0zk8g",
+   "name": "Whethan",
+   "url": "https://www.tixr.com/groups/navypiereventcenter/events/whethan-207828",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Music"
+     },
+     "genre": {
+      "name": "Dance/Electronic"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-01T01:00:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "19:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpabk8e",
+      "name": "Navy Pier",
+      "address": {
+       "line1": "600 E Grand Ave"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60611",
+      "location": {
+       "latitude": "41.89154900",
+       "longitude": "-87.60882590"
+      },
+      "distance": 5.47
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9174C6f",
+      "name": "Whethan"
+     }
+    ]
+   }
+  },
+  {
+   "id": "LvZ18QINUMuSogX_zVUT0",
+   "name": "R&B ONLY LIVE - Chicago, IL",
+   "url": "https://www.universe.com/events/r-b-only-live-chicago-il-tickets-CWX3V2?ref=ticketmaster",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Music"
+     },
+     "genre": {
+      "name": "R&B"
+     },
+     "type": {
+      "name": "Event Style"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-01T02:00:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "20:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpZAEAIlA",
+      "name": "House of Blues Chicago",
+      "address": {
+       "line1": "329 N Dearborn St"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60654",
+      "location": {
+       "latitude": "41.88811537",
+       "longitude": "-87.62931962"
+      },
+      "distance": 4.57
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917bcfV",
+      "name": "R&B ONLY"
+     },
+     {
+      "id": "K8vZfZ71F7k",
+      "name": "R&B ONLY LIVE"
+     }
+    ]
+   }
+  },
+  {
+   "id": "Z7r9jZ1A7rep7",
+   "name": "The Second City's: Pandemonium, Please Hold",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1A7rep7",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Arts & Theatre"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-01T02:00:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "20:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "ZFr9jZFkdd",
+      "name": "Second City-Chicago: Mainstage",
+      "address": {
+       "line1": "1616 N. Wells St."
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60614",
+      "location": {
+       "latitude": "41.922501000",
+       "longitude": "-87.651001000"
+      },
+      "distance": 6.16
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9171KK7",
+      "name": "Second City"
+     }
+    ]
+   }
+  },
+  {
+   "id": "Z7r9jZ1AAASQp",
+   "name": "Roy Davis Jr - Ages 21+",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAASQp",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Undefined"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-01T02:00:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "20:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "Z7r9jZaA4T",
+      "name": "Ramova Theatre",
+      "address": {
+       "line1": "3520 S. Halsted St"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60609",
+      "location": {
+       "latitude": "41.812099000",
+       "longitude": "-87.654198000"
+      },
+      "distance": 2.39
+     }
+    ],
+    "attractions": [
+     {
+      "id": "Z7r9jZa4uO",
+      "name": "Roy Davis Jr"
+     }
+    ]
+   }
+  },
+  {
+   "id": "vv178Z_fGklOkFmU",
+   "name": "Pure Soul Presents: Stop Making Sense",
+   "url": "https://www.ticketmaster.com/pure-soul-presents-stop-making-sense-chicago-illinois-12-31-2026/event/0400654AE0188BB6",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Music"
+     },
+     "genre": {
+      "name": "Rock"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-01T02:00:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "20:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ917AY3o",
+      "name": "Garcia's Chicago",
+      "address": {
+       "line1": "1001 W Washington Blvd"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60607",
+      "location": {
+       "latitude": "41.88300000",
+       "longitude": "-87.65256000"
+      },
+      "distance": 3.6
+     }
+    ],
+    "attractions": []
+   }
+  },
+  {
+   "id": "vv1A6Zk4eGkeyrpK6",
+   "name": "DeRay Davis' Funny And Famous Chi Town Comedy Countdown ",
+   "url": "https://www.ticketmaster.com/deray-davis-funny-and-famous-chi-chicago-illinois-12-31-2026/event/07006542B97964C7",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Arts & Theatre"
+     },
+     "genre": {
+      "name": "Comedy"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-01T02:00:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "20:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpZAJ61JA",
+      "name": "Arie Crown Theater",
+      "address": {
+       "line1": "2301 Lake Shore Dr At McCormick PL"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60616",
+      "location": {
+       "latitude": "41.85193900",
+       "longitude": "-87.61165900"
+      },
+      "distance": 3.96
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917CV07",
+      "name": "DeRay Davis"
+     },
+     {
+      "id": "K8vZ917u9Y0",
+      "name": "Lil Duval"
+     },
+     {
+      "id": "K8vZ917ohX7",
+      "name": "Comedian CP"
+     },
+     {
+      "id": "K8vZ917GDX7",
+      "name": "Tony Roberts"
+     },
+     {
+      "id": "K8vZ9179pK0",
+      "name": "Skeet Carter"
+     },
+     {
+      "id": "K8vZ917Cv3f",
+      "name": "G-Thang"
+     },
+     {
+      "id": "K8vZ917GgR0",
+      "name": "Michael Blackson"
+     }
+    ]
+   }
+  },
+  {
+   "id": "vvG18Z_CM8Huwe",
+   "name": "Greensky Bluegrass with Holly Bowling 2 Day Pass (Valid 12/30 - 12/31)",
+   "url": "https://www.ticketmaster.com/greensky-bluegrass-with-holly-bowling-2-chicago-illinois-12-31-2026/event/040064EDD0F0DC82",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Music"
+     },
+     "genre": {
+      "name": "Country"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-01T02:30:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "20:30:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ917AI5F",
+      "name": "The Salt Shed Indoors (Shed)",
+      "address": {
+       "line1": "1357 N Elston Ave"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60642",
+      "location": {
+       "latitude": "41.90630000",
+       "longitude": "-87.65900000"
+      },
+      "distance": 4.97
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917GiAV",
+      "name": "Greensky Bluegrass"
+     },
+     {
+      "id": "K8vZ917fxYf",
+      "name": "Holly Bowling"
+     }
+    ]
+   }
+  },
+  {
+   "id": "16tZkpeaoZACvuud",
+   "name": "Neko Nye (Anime Rave)",
+   "url": "https://www.ticketweb.com/event/neko-nye-anime-rave-reggies-music-joint-tickets/15086303?REFERRAL_ID=tmfeed",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Miscellaneous"
+     },
+     "genre": {
+      "name": "Hobby/Special Interest Expos"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-01T03:00:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "21:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpZAFEeFA",
+      "name": "Reggies Music Joint",
+      "address": {
+       "line1": "2105 South State Street"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60616",
+      "location": {
+       "latitude": "41.853988",
+       "longitude": "-87.62706"
+      },
+      "distance": 3.25
+     }
+    ],
+    "attractions": []
+   }
+  },
+  {
+   "id": "1AtZk44GkdzXOMG",
+   "name": "Reggies Rooftop New Years Eve Package",
+   "url": "https://www.ticketweb.com/event/reggies-rooftop-new-years-eve-reggies-music-joint-tickets/15050543?REFERRAL_ID=tmfeed",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Miscellaneous"
+     },
+     "genre": {
+      "name": "Community/Civic"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-01T03:00:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "21:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpZAFEeFA",
+      "name": "Reggies Music Joint",
+      "address": {
+       "line1": "2105 South State Street"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60616",
+      "location": {
+       "latitude": "41.853988",
+       "longitude": "-87.62706"
+      },
+      "distance": 3.25
+     }
+    ],
+    "attractions": []
+   }
+  },
+  {
+   "id": "Z7r9jZ1AAAdPz",
+   "name": "DJ LEX (18 and Over)",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAAdPz",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Music"
+     },
+     "genre": {
+      "name": "Dance/Electronic"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-01T03:00:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "21:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "ZFr9jZed1k",
+      "name": "Park West",
+      "address": {
+       "line1": "322 W. Armitage"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60614",
+      "location": {
+       "latitude": "41.922501000",
+       "longitude": "-87.651001000"
+      },
+      "distance": 6.16
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917qDW7",
+      "name": "DJ LEX"
+     }
+    ]
+   }
+  },
+  {
+   "id": "Z7r9jZ1AAkAok",
+   "name": "D.O.D. (Ages 18 & Over w/ Valid Government ID)",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAkAok",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Music"
+     },
+     "genre": {
+      "name": "Dance/Electronic"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-01T03:00:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "21:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "Z7r9jZa77B",
+      "name": "Radius - Chicago",
+      "address": {
+       "line1": "640 West Cermak Rd"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60616",
+      "location": {
+       "latitude": "41.846600000",
+       "longitude": "-87.625999000"
+      },
+      "distance": 3.16
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917oa37",
+      "name": "D.O.D"
+     }
+    ]
+   }
+  },
+  {
+   "id": "rZ7HnEZ1A4v_vK",
+   "name": "New Year's Eve in the SIDEBAR w/ ENVIRONMENTAL ENCROACHMENT's 33rd Anniversary!",
+   "url": "https://www.ticketweb.com/event/new-years-eve-in-the-fitzgeralds-sidebar-tickets/15059053",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Music"
+     },
+     "genre": {
+      "name": "Jazz"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-01T03:00:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "21:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "rZ7HnEZ17f7Zg",
+      "name": "FITZGERALDS SIDEBAR",
+      "address": {
+       "line1": "6615 W Roosevelt Road"
+      },
+      "city": {
+       "name": "Berwyn"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60402",
+      "location": {
+       "latitude": "41.864890",
+       "longitude": "-87.789520"
+      },
+      "distance": 5.66
+     }
+    ],
+    "attractions": []
+   }
+  },
+  {
+   "id": "rZ7HnEZ1A4vwGd",
+   "name": "HONEY NEW YEAR'S EVE",
+   "url": "https://www.ticketweb.com/event/honey-new-years-eve-three-top-lounge-tickets/15072303",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Music"
+     },
+     "genre": {
+      "name": "R&B"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-01T03:00:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "21:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "rZ7HnEZ17_Skd",
+      "name": "Three Top Lounge",
+      "address": {
+       "line1": "1357 N Elston Avenue"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60642",
+      "location": {
+       "latitude": "41.90673",
+       "longitude": "-87.65923"
+      },
+      "distance": 5
+     }
+    ],
+    "attractions": []
+   }
+  },
+  {
+   "id": "rZ7HnEZ1Af86pf",
+   "name": "House Calls 'In the Round' with Paul Woolford AKA. Special Request",
+   "url": "https://www.ticketweb.com/event/house-calls-in-the-round-thalia-hall-tickets/14407594",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Music"
+     },
+     "genre": {
+      "name": "Other"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    },
+    {
+     "primary": false,
+     "segment": {
+      "name": "Music"
+     },
+     "genre": {
+      "name": "Dance/Electronic"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-01T03:00:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "21:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "rZ7HnEZ17aJq7",
+      "name": "Thalia Hall",
+      "address": {
+       "line1": "1807 S Allport St"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60608",
+      "location": {
+       "latitude": "41.857717",
+       "longitude": "-87.657459"
+      },
+      "distance": 2.04
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917u7e7",
+      "name": "Paul Woolford"
+     }
+    ]
+   }
+  },
+  {
+   "id": "rZ7HnEZ1AfuYFV",
+   "name": "New Year's Eve w/ ERIC LINDELL & The West Side Summer League",
+   "url": "https://www.ticketweb.com/event/new-years-eve-w-eric-fitzgeralds-nightclub-tickets/14370234",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Music"
+     },
+     "genre": {
+      "name": "Rock"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-01T03:00:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "21:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "rZ7HnEZ17f7Z4",
+      "name": "FITZGERALDS NIGHTCLUB",
+      "address": {
+       "line1": "6615 W Roosevelt Road"
+      },
+      "city": {
+       "name": "Berwyn"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60402",
+      "location": {
+       "latitude": "41.864890",
+       "longitude": "-87.789520"
+      },
+      "distance": 5.66
+     }
+    ],
+    "attractions": []
+   }
+  },
+  {
+   "id": "vv178Z_pGkmquIg8",
+   "name": "Ravefurrest Chicago - NYE",
+   "url": "https://www.ticketmaster.com/ravefurrest-chicago-nye-chicago-illinois-12-31-2026/event/0400656B9D368D50",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Music"
+     },
+     "genre": {
+      "name": "Dance/Electronic"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-01T03:00:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "21:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ917ARdB",
+      "name": "Outset",
+      "address": {
+       "line1": "1675 N Elston Ave"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60642",
+      "location": {
+       "latitude": "41.91287000",
+       "longitude": "-87.66340000"
+      },
+      "distance": 5.36
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917xuj0",
+      "name": "Russelbuck"
+     },
+     {
+      "id": "K8vZ917LeG0",
+      "name": "passengerprincess"
+     },
+     {
+      "id": "K8vZ917xujV",
+      "name": "Sixwing"
+     },
+     {
+      "id": "K8vZ917La9f",
+      "name": "Kittenhouse"
+     },
+     {
+      "id": "K8vZ917LFn7",
+      "name": "Demifiend"
+     },
+     {
+      "id": "K8vZ917xuq7",
+      "name": "Sulffffffur"
+     },
+     {
+      "id": "K8vZ917x5jV",
+      "name": "Care_Online"
+     }
+    ]
+   }
+  },
+  {
+   "id": "1AtZk4YGkdtNsQ4",
+   "name": "Jamiah Rogers & the Dirty CHXRCH Band, Demetria Taylor & Her Bad Boys",
+   "url": "https://www.ticketweb.com/event/jamiah-rogers-the-dirty-reggies-banannas-shack-tickets/14449974?REFERRAL_ID=tmfeed",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Music"
+     },
+     "genre": {
+      "name": "Blues"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-01T03:30:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "21:30:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpZAdIe1A",
+      "name": "Reggies Bananna's Shack ",
+      "address": {
+       "line1": "2105 South State Street"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60616",
+      "location": {
+       "latitude": "41.853865",
+       "longitude": "-87.626767"
+      },
+      "distance": 3.26
+     }
+    ],
+    "attractions": []
+   }
+  },
+  {
+   "id": "rZ7HnEZ1AfCZFV",
+   "name": "Knockaround the Clock: A New Year's Eve Party with The Knockaround Band",
+   "url": "https://www.ticketweb.com/event/knockaround-the-clock-a-new-carols-pub-tickets/14380234",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Music"
+     },
+     "genre": {
+      "name": "Country"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-01T03:30:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "21:30:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "rZ7HnEZ17oEag",
+      "name": "Carol's Pub",
+      "address": {
+       "line1": "4659 North Clark Street"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60640",
+      "location": {
+       "latitude": "41.966640",
+       "longitude": "-87.666980"
+      },
+      "distance": 9
+     }
+    ],
+    "attractions": []
+   }
+  },
+  {
+   "id": "rZ7HnEZ1AfCvF7",
+   "name": "New Year's Eve with Sixteen Candles",
+   "url": "https://www.ticketweb.com/event/new-years-eve-with-sixteen-joes-live-rosemont-tickets/14381204",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Music"
+     },
+     "genre": {
+      "name": "Rock"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-01T03:30:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "21:30:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "rZ7HnEZ178sug",
+      "name": "Joe's Live Rosemont",
+      "address": {
+       "line1": "5441 Park Pl"
+      },
+      "city": {
+       "name": "Rosemont"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60018",
+      "location": {
+       "latitude": "41.979238",
+       "longitude": "-87.867325"
+      },
+      "distance": 13.54
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9175zWV",
+      "name": "Sixteen Candles"
+     }
+    ]
+   }
+  },
+  {
+   "id": "rZ7HnEZ1AfGK_V",
+   "name": "Ben Kweller w. Case Oats - NYE Show",
+   "url": "https://www.ticketweb.com/event/ben-kweller-w-case-oats-space-tickets/14313674",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Music"
+     },
+     "genre": {
+      "name": "Rock"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    },
+    {
+     "primary": false,
+     "segment": {
+      "name": "Music"
+     },
+     "genre": {
+      "name": "Alternative"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-01T03:30:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "21:30:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "rZ7HnEZa5n1",
+      "name": "SPACE",
+      "address": {
+       "line1": "1245 Chicago Avenue"
+      },
+      "city": {
+       "name": "Evanston"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60202",
+      "location": {
+       "latitude": "42.040884",
+       "longitude": "-87.680254"
+      },
+      "distance": 14.08
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9175aQ7",
+      "name": "Ben Kweller"
+     },
+     {
+      "id": "K8vZ917rKWV",
+      "name": "Case Oats"
+     }
+    ]
+   }
+  },
+  {
+   "id": "vvG18Z_CM8BqsV",
+   "name": "Greensky Bluegrass with Holly Bowling",
+   "url": "https://www.ticketmaster.com/greensky-bluegrass-with-holly-bowling-chicago-illinois-12-31-2026/event/040064EDD0E9DC74",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Music"
+     },
+     "genre": {
+      "name": "Country"
+     },
+     "type": {
+      "name": "Undefined"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-01T03:30:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "21:30:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ917AI5F",
+      "name": "The Salt Shed Indoors (Shed)",
+      "address": {
+       "line1": "1357 N Elston Ave"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60642",
+      "location": {
+       "latitude": "41.90630000",
+       "longitude": "-87.65900000"
+      },
+      "distance": 4.97
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917GiAV",
+      "name": "Greensky Bluegrass"
+     },
+     {
+      "id": "K8vZ917fxYf",
+      "name": "Holly Bowling"
+     }
+    ]
+   }
+  },
+  {
+   "id": "LvZ18Qt6lwLx2C_m0H3zl",
+   "name": "Balloon Museum | EmotionAir - Art You Can Feel - Chicago",
+   "url": "https://www.universe.com/events/balloon-museum-emotionair-art-you-can-feel-chicago-tickets-XZFMJ7?ref=ticketmaster",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Miscellaneous"
+     },
+     "genre": {
+      "name": "Family"
+     },
+     "type": {
+      "name": "Event Style"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-31T22:45:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "16:45:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ917AV_N",
+      "name": "The Fields Studios",
+      "address": {
+       "line1": "4120 W Diversey Ave"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60639",
+      "location": {
+       "latitude": "41.93307591",
+       "longitude": "-87.73113280"
+      },
+      "distance": 7.02
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917hYyf",
+      "name": "Balloon Museum"
+     },
+     {
+      "id": "K8vZ917qyR0",
+      "name": "EmotionAir"
+     }
+    ]
+   }
+  },
+  {
+   "id": "LvZ18Qt6lwLx2C_m0H3zi",
+   "name": "Balloon Museum | EmotionAir - Art You Can Feel - Chicago",
+   "url": "https://www.universe.com/events/balloon-museum-emotionair-art-you-can-feel-chicago-tickets-XZFMJ7?ref=ticketmaster",
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Miscellaneous"
+     },
+     "genre": {
+      "name": "Family"
+     },
+     "type": {
+      "name": "Event Style"
+     }
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2026-12-31T23:00:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "17:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ917AV_N",
+      "name": "The Fields Studios",
+      "address": {
+       "line1": "4120 W Diversey Ave"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "postalCode": "60639",
+      "location": {
+       "latitude": "41.93307591",
+       "longitude": "-87.73113280"
+      },
+      "distance": 7.02
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917hYyf",
+      "name": "Balloon Museum"
+     },
+     {
+      "id": "K8vZ917qyR0",
+      "name": "EmotionAir"
+     }
+    ]
+   }
+  }
+ ]
+}

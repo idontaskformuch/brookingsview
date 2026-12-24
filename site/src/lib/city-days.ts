@@ -7,11 +7,12 @@
  *  - A day is built from that day's own slots (perSlot): a run shown once, on its next date, would be missing on every later evening.
  *  - Shows (Ticketmaster) are the list. Library and park programs are their own list under them, never counted with the shows: on Mon 28 Dec
  *    2026 the city has 5 shows and 22 programs after 5 PM.
- *  - A show that plays on several dates is marked `recurring`, so the day's featured card is something that is on that day only.
+ *  - A show that plays on several dates is marked `recurring`, so the day's featured card is something that is on that day only. A game is
+ *    never a run: the Bulls meet the Pistons at home twice a season under one title.
  *  - Ticketmaster gives no end: a show with several start times stays in the list until the last of them is over.
  *  - Neither list has a page of its own on this site, so the pages carry no Event JSON-LD (owner's rule, 19 and 23 Dec 2026). */
 import { getFacilities, getPortalEventStories, type Story } from './db';
-import { dayRowBuilder } from './new-year-days';
+import { dayRowBuilder, EVE_TITLE } from './new-year-days';
 import { getTicketmasterEventsForTown, groupRepeatSlots, tmSeriesKey, type TicketmasterFeedItem } from './ticketmaster';
 import { groupForTicketmaster, type EveningGroup } from './evening-items';
 import type { EveningItem } from './evening-threshold';
@@ -22,10 +23,16 @@ import { inTownVerdict, townGeo } from './place-locality';
 import { areaOfPlace } from './areas';
 import { DAY_MS } from './units';
 import { buildNow } from './build-clock.mjs';
+import { isRecurring } from './day-digest';
+import { venueTierFor, venueTierRank } from './venue-tiers';
+import type { SoldOut } from '../config/new-year/facts';
+
+/** A show in the city with its venue's size (lib/venue-tiers.ts: 0 small, 1 medium, 2 large). */
+export type CityShow = EventRowData & { size?: number };
 
 export interface CityDay {
   iso: string;
-  shows: EventRowData[];
+  shows: CityShow[];
   nearby: EventRowData[];
   programs: EventRowData[];
 }
@@ -35,6 +42,11 @@ export interface CityDay {
 const NOT_A_GAME = /\bstadium tour\b|\bTBD\b/i;
 /** A hotel package for a show that is listed on its own ("Dru Hill | Official Caesars Ticket + Hotel Packages"). */
 const HOTEL_PACKAGE = /\bticket \+ hotel packages?\b/i;
+
+/** A kind of ticket sold as its own listing, not a show: "Greensky Bluegrass with Holly Bowling 2 Day Pass (Valid 12/30 - 12/31)", "Reggies
+ *  Rooftop New Years Eve Package", "MVP Court Pass (Check In By 1:30PM)", "Ultimate Fan Pass: 30-min Exclusive On-court Access ...",
+ *  "Limited Edition Rivals Replica Game Ball From Spalding" (owner 24 Dec 2026). */
+const TICKET_TYPE = /\b(?:\d+|two|three)[- ]day\b.*\bpass\b|\b(?:court|fan|festival) pass\b|\bpackage\b|\breplica game ball\b/i;
 
 /** An age limit after the title: "3BallMTY (18+ Event)". */
 const AGE_NOTE = /\s*\(\d{2}\+[^)]*\)\s*$/;
@@ -52,18 +64,55 @@ export function withoutAgeTwins(items: TicketmasterFeedItem[]): TicketmasterFeed
 /** A drive-in's film without a segment is a film ("ChiTown Drive-In Presents - The Odyssey"), not a band that "presents". */
 const DRIVE_IN = /\bdrive-in\b/i;
 
-/** The listings an evening may show. */
-export function goingOut(items: TicketmasterFeedItem[]): TicketmasterFeedItem[] {
-  return withoutAgeTwins(items).filter((i) => {
+/** One night sold on two sites under one title ("Whethan", Navy Pier, 31 Dec, 7 PM, on Ticketmaster and Tixr) is one show with one start
+ *  time, not "2 start times": the first listing stays. */
+function withoutSameNight(items: TicketmasterFeedItem[]): TicketmasterFeedItem[] {
+  const seen = new Set<string>();
+  return items.filter((i) => {
     const e = i.ticketmasterEvent;
-    return !HOTEL_PACKAGE.test(e.title) && !(e.segment === 'Sports' && NOT_A_GAME.test(e.title));
+    const key = `${e.title.trim().toLowerCase()}|${e.venueName}|${i.occurs_at ?? e.localDate}`;
+    return !seen.has(key) && !!seen.add(key);
   });
 }
 
-/** The day's slots from `fromHour` on (town clock), by the venue's own date; a listing without a clock time only on a whole day. */
-export function slotsOn(items: TicketmasterFeedItem[], iso: string, fromHour: number, tz: string): TicketmasterFeedItem[] {
-  return items.filter((i) => i.ticketmasterEvent.localDate === iso
-    && (fromHour === 0 || (!!i.occurs_at && localHourOf(new Date(i.occurs_at), tz) >= fromHour)));
+/** The listings an evening may show. */
+export function goingOut(items: TicketmasterFeedItem[]): TicketmasterFeedItem[] {
+  return withoutSameNight(withoutAgeTwins(items)).filter((i) => {
+    const e = i.ticketmasterEvent;
+    return !HOTEL_PACKAGE.test(e.title) && !TICKET_TYPE.test(e.title) && !(e.segment === 'Sports' && NOT_A_GAME.test(e.title));
+  });
+}
+
+/** The day's slots from `fromHour` to before `toHour` (town clock), by the venue's own date; a listing without a clock time only when the
+ *  part of the day starts at midnight. */
+export function slotsOn(items: TicketmasterFeedItem[], iso: string, fromHour: number, tz: string, toHour = 24): TicketmasterFeedItem[] {
+  return items.filter((i) => i.ticketmasterEvent.localDate === iso && inHours(i.occurs_at, fromHour, toHour, tz));
+}
+
+function inHours(at: string | null, from: number, to: number, tz: string): boolean {
+  if (!at) return from === 0;
+  const h = localHourOf(new Date(at), tz);
+  return h >= from && h < to;
+}
+
+export const SOLD_OUT_LABEL = 'Sold out';
+
+/** The show a day opens with: the one at the largest venue that is on that day only and not sold out, the earliest of equals; null when
+ *  none of them is at a medium or large venue (the day block then picks as everywhere else). */
+export function topShow(shows: CityShow[]): CityShow | null {
+  let top: CityShow | null = null;
+  for (const r of shows) if (r.href && (r.size ?? 0) > (top?.size ?? 0) && !isRecurring(r) && !r.extra.includes(SOLD_OUT_LABEL)) top = r;
+  return top;
+}
+
+/** The day's shows with the `open` that are seen without a click first: the largest venues (owner 24 Dec 2026: the Bulls lay under "10 more"
+ *  because the list opened with the day's earliest), printed by time; the rest follow, by time too. */
+export function largestOpen(shows: CityShow[], open: number): CityShow[] {
+  if (shows.length <= open) return shows;
+  const top = topShow(shows);
+  const size = (r: CityShow) => (r === top ? Infinity : r.size ?? 0);
+  const seen = new Set([...shows].sort((a, b) => (size(a) === size(b) ? 0 : size(b) - size(a))).slice(0, open));
+  return [...shows.filter((r) => seen.has(r)), ...shows.filter((r) => !seen.has(r))];
 }
 
 /** The series (title + venue) that play on more than one date. */
@@ -84,27 +133,28 @@ export function neighborhoodOf(i: TicketmasterFeedItem): string | null {
 }
 
 /** The folded listings of a day, by ticket link: when the last start time is over, whether the show plays on other dates too, and where it is. */
-function facts(folded: TicketmasterFeedItem[], repeating: Set<string>): Map<string, { end: string | null; recurring: boolean; area: string | null }> {
+function facts(folded: TicketmasterFeedItem[], repeating: Set<string>): Map<string, { end: string | null; recurring: boolean; area: string | null; size: number }> {
   return new Map(folded.map((i) => {
     const e = i.ticketmasterEvent;
     const last = e.run && e.run.slots > 1 ? e.run.lastOccursAt : null;
-    return [e.ticketUrl, { end: last ? new Date(Date.parse(last) + DEFAULT_EVENT_MS).toISOString() : null, recurring: repeating.has(tmSeriesKey(e)), area: neighborhoodOf(i) }];
+    return [e.ticketUrl, { end: last ? new Date(Date.parse(last) + DEFAULT_EVENT_MS).toISOString() : null, recurring: e.segment !== 'Sports' && repeating.has(tmSeriesKey(e)), area: neighborhoodOf(i),
+      size: venueTierRank(venueTierFor(siteConfig.townId, e.venueName, e.venueId)) }];
   }));
 }
 
 export interface CityDaysInput { ticketmaster: TicketmasterFeedItem[]; programs: Story[]; rowsFor: ReturnType<typeof dayRowBuilder>; tz: string }
 
 /** One day: shows in the city, shows in other towns, and the libraries' and parks' own programs. */
-export function cityDay(iso: string, fromHour: number, d: CityDaysInput, repeating = repeatingSeries(d.ticketmaster)): CityDay {
-  const folded = groupRepeatSlots(slotsOn(d.ticketmaster, iso, fromHour, d.tz));
+export function cityDay(iso: string, fromHour: number, d: CityDaysInput, repeating = repeatingSeries(d.ticketmaster), toHour = 24): CityDay {
+  const folded = groupRepeatSlots(slotsOn(d.ticketmaster, iso, fromHour, d.tz, toHour));
   const extra = facts(folded, repeating);
-  const mark = (r: EventRowData): EventRowData => {
+  const mark = (r: EventRowData): CityShow => {
     const f = r.href ? extra.get(r.href) : undefined;
-    return f ? { ...r, place: f.area ? [...r.place, f.area] : r.place, end: r.end ?? f.end, ...(f.recurring ? { recurring: true } : {}) } : r;
+    return f ? { ...r, place: f.area ? [...r.place, f.area] : r.place, end: r.end ?? f.end, size: f.size, ...(f.recurring ? { recurring: true } : {}) } : r;
   };
   const shows = d.rowsFor(iso, [], folded);
   const dayOf = new Intl.DateTimeFormat('en-CA', { timeZone: d.tz, year: 'numeric', month: '2-digit', day: '2-digit' });
-  const own = d.programs.filter((s) => s.occurs_at && dayOf.format(new Date(s.occurs_at)) === iso && localHourOf(new Date(s.occurs_at), d.tz) >= fromHour);
+  const own = d.programs.filter((s) => s.occurs_at && dayOf.format(new Date(s.occurs_at)) === iso && inHours(s.occurs_at, fromHour, toHour, d.tz));
   return { iso, shows: shows.here.map(mark), nearby: shows.nearby.map(mark), programs: d.rowsFor(iso, own, []).here };
 }
 
@@ -137,4 +187,23 @@ export function loadCityDays(): Promise<CityDaysInput & { now: Date }> {
     return { ticketmaster: goingOut(ticketmaster), programs, rowsFor: dayRowBuilder(facilities, now), tz: siteConfig.timezone, now };
   })();
   return memo;
+}
+
+export interface CityNewYear { evening: CityDay; daytime: CityDay; after: CityDay[] }
+
+/** The programs that name the night ("Noon Year's Eve Party") before the day's others, each part in its own order. */
+const namedFirst = (d: CityDay): CityDay => ({ ...d, programs: [...d.programs.filter((r) => EVE_TITLE.test(r.title)), ...d.programs.filter((r) => !EVE_TITLE.test(r.title))] });
+
+/** /new-year/ in a big city (owner 24 Dec 2026): New Year's Eve from 5 PM with every show, as /tonight/ has it, not only the ones with "New
+ *  Year" in the title; the same day before 5 PM; then Jan 1 and 2. `soldOut`: shows the venue itself says are sold out. */
+export function cityNewYear(isos: string[], d: CityDaysInput, soldOut: SoldOut[] = []): CityNewYear {
+  const repeating = repeatingSeries(d.ticketmaster);
+  const [eve, ...later] = isos;
+  const evening = cityDay(eve, TONIGHT_FROM_HOUR, d, repeating);
+  const gone = (r: CityShow) => soldOut.some((s) => s.title === r.title && s.venue === r.place[0]);
+  return {
+    evening: { ...evening, shows: evening.shows.map((r) => (gone(r) ? { ...r, extra: [...r.extra, SOLD_OUT_LABEL] } : r)) },
+    daytime: namedFirst(cityDay(eve, 0, d, repeating, TONIGHT_FROM_HOUR)),
+    after: later.map((iso) => cityDay(iso, 0, d, repeating)),
+  };
 }

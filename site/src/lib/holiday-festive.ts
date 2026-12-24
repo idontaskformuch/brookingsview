@@ -117,6 +117,8 @@ export interface MatrixView {
   /** numbered footnotes, 1 first: the full source text of every cell that was too long */
   notes: string[];
   checked: string;
+  /** The line under the table when "Normal = ..." does not explain its cells (/new-year/ in Chicago: "Check"). */
+  key?: string;
 }
 
 /** The cell word in place of a too-long text: no wording of our own beyond the kind of change. */

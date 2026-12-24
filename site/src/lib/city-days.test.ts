@@ -4,6 +4,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import fixture from './fixtures/tm-chicago-evenings-2026-12-23.json';
+import newYear from './fixtures/tm-chicago-new-year-2026-12-24.json';
 import { ALL_CONFIGS } from './site-config';
 import { resolvePageMeta } from './page-meta';
 import { dayRange } from './evening-meta';
@@ -13,7 +14,7 @@ vi.mock('./site-config', async (orig) => {
   return { ...real, siteConfig: real.ALL_CONFIGS.find((c) => c.townId === 'chicago_il')! };
 });
 
-const { cityDay, cityThresholdItems, goingOut, neighborhoodOf, repeatingSeries, slotsOn } = await import('./city-days');
+const { cityDay, cityNewYear, cityThresholdItems, goingOut, largestOpen, neighborhoodOf, topShow, repeatingSeries, slotsOn } = await import('./city-days');
 const { cityShows } = await import('./city-shows');
 const { dayRowBuilder } = await import('./new-year-days');
 const { groupRepeatSlots, isClosureNoticeTitle, isNonEventListing, normalizeTicketmasterRaw, withoutPlaceholderPoints } = await import('./ticketmaster');
@@ -109,6 +110,63 @@ describe('one evening', () => {
   });
 });
 
+describe('the largest venues are seen first (owner 24 Dec 2026)', () => {
+  const day = cityDay(DAY, 0, input);
+  it('Saturday 26 Dec: the Bulls open the day and are never under "more"', () => {
+    expect(topShow(day.shows)!.title).toMatch(/^Chicago Bulls/);
+    // Two rows open: by time alone the Bulls (7 PM) are not among the first two.
+    expect(day.shows.slice(0, 2).map((r) => r.title).join()).not.toContain('Bulls');
+    const open = largestOpen(day.shows, 2);
+    expect(open.slice(0, 2).map((r) => r.title).join()).toContain('Bulls');
+    expect(open).toHaveLength(day.shows.length);
+  });
+  it('a home game against a team that comes back later in the season still opens the day', () => {
+    // EDGE (id and localDate changed on the stored Bulls-Pistons game): the same title on a second date.
+    const bulls = input.ticketmaster.find((i) => i.ticketmasterEvent.title.startsWith('Chicago Bulls'))!;
+    const again = { ...bulls, occurs_at: '2027-03-02T01:00:00.000Z', ticketmasterEvent: { ...bulls.ticketmasterEvent, id: 'x', localDate: '2027-03-01' } };
+    expect(topShow(cityDay(DAY, 0, { ...input, ticketmaster: [...input.ticketmaster, again] }).shows)!.title).toMatch(/^Chicago Bulls/);
+  });
+  it('the open rows and the rest each stay in time order', () => {
+    const open = largestOpen(day.shows, 5);
+    for (const part of [open.slice(0, 5), open.slice(5)]) expect(part.map((r) => r.start)).toEqual([...part.map((r) => r.start)].sort());
+  });
+});
+
+describe('/new-year/ (owner 24 Dec 2026)', () => {
+  const stored = newYear.events as unknown as Raw[];
+  const nyInput = { ...input, ticketmaster: goingOut(withoutPlaceholderPoints(normalizeTicketmasterRaw(stored, { includeSports: true }), points)) };
+  const ny = cityNewYear(['2026-12-31', '2027-01-01', '2027-01-02'], nyInput, [{ title: 'Whethan', venue: 'Navy Pier', source: { name: '', url: '' } }]);
+  const titles = ny.evening.shows.map((r) => r.title);
+  it('every show from 5 PM, with or without "New Year" in its title', () => {
+    for (const t of ["Kingston Mines New Year's Eve Blues Bash", 'Roy Davis Jr', 'Greensky Bluegrass with Holly Bowling', 'DJ LEX', 'Ravefurrest Chicago - NYE']) {
+      expect(titles.some((x) => x.startsWith(t)), t).toBe(true);
+    }
+    expect(ny.evening.nearby.map((r) => r.title)).toContain('Ben Kweller w. Case Oats - NYE Show');
+  });
+  it('a kind of ticket is not a show', () => {
+    expect(stored.map((r) => r.name)).toEqual(expect.arrayContaining(['Greensky Bluegrass with Holly Bowling 2 Day Pass (Valid 12/30 - 12/31)', 'Reggies Rooftop New Years Eve Package']));
+    expect(titles.filter((t) => /pass|package/i.test(t))).toEqual([]);
+  });
+  it('Whethan, sold on two sites, is one row, "Sold out", and not the night\'s card', () => {
+    const w = ny.evening.shows.filter((r) => r.title === 'Whethan');
+    expect(w).toHaveLength(1);
+    expect(w[0].extra).toEqual(['Sold out']); // not "2 start times"
+    expect(topShow(ny.evening.shows)!.title).not.toBe('Whethan');
+  });
+  it('the Second City\'s listings its own page contradicts are gone (24, 25, 31 Dec)', () => {
+    const sc = stored.filter((r) => r.name.startsWith("The Second City's"));
+    expect(sc.map((r) => r.dates!.start!.localDate).sort()).toEqual(['2026-12-24', '2026-12-25', '2026-12-31']);
+    expect(sc.every((r) => isNonEventListing(r))).toBe(true);
+  });
+  it('the White Sox park has its present name', () => {
+    expect(stored.some((r) => r._embedded!.venues![0].name === 'Guaranteed Rate Field - Parking Lot A')).toBe(true);
+    expect(ny.evening.shows.find((r) => r.title === 'Light Of Christmas Drive Thru')!.place[0]).toBe('Rate Field - Parking Lot A');
+  });
+  it('stadium tours are not in the daytime list', () => {
+    expect(ny.daytime.shows.filter((r) => /stadium tour/i.test(r.title))).toEqual([]);
+  });
+});
+
 describe('what is not an evening out', () => {
   // EDGE (one field changed: the title of the Bulls game) with titles stored on 23 Dec.
   const titled = (title: string, segment = 'Sports') => {
@@ -159,11 +217,11 @@ describe('A Christmas Carol is a play, not carol singing', () => {
   });
 });
 
-describe('indexing waits for the owner (23 Dec 2026)', () => {
-  it('the three pages are on the launch allowlist, and still held by their own switches', async () => {
+describe('indexing: the owner\'s yes per page', () => {
+  it('the three pages are on the launch allowlist; the evening pages are on, What\'s On is held by its own switch', async () => {
     const { launchAllowed } = await import('../config/launch-allowlist.mjs');
     for (const p of ['/tonight/', '/this-weekend/', '/whats-on/']) expect(launchAllowed('chicago_il', p), p).toBe(true);
-    expect(chicago.cityEvenings).toEqual({});
+    expect(chicago.cityEvenings).toEqual({ indexApproved: true }); // owner 24 Dec 2026; /whats-on/ waits for January
     const page = readFileSync(new URL('../pages/whats-on/index.astro', import.meta.url), 'utf8');
     expect(page).toContain('noindex={!!siteConfig.cityEvenings && !siteConfig.cityEvenings.whatsOnIndexApproved}');
   });

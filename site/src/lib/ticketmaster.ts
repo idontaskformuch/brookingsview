@@ -461,7 +461,19 @@ function reportStatuses(raw: RawTicketmasterEvent[]): void {
  *  2026-12-11: moved here from the /christmas/ excludes). */
 export const EXCLUDED_TICKETMASTER_IDS: Record<string, string> = {
   LvZ18QmN5TaNuM3aFzl_h: "King Tut's New Years Revolution - Golden Ticket: a festival pass, not an event (owner 2026-11-15, everywhere 2026-12-11)",
+  // The Second City's own pages (read 24 Dec 2026, .claude/evidence/chicago-new-year-2026-12-24/sc-*.html): the next Mainstage show after the 23rd is
+  // Dec 26, 6:30 PM, and New Year's Eve has shows at 7 and 10 PM. Ticketmaster lists its usual weekday times (owner 24 Dec 2026).
+  Z7r9jZ1A7reqg: "The Second City's: Pandemonium, Please Hold, 24 Dec 2026 8 PM: no show that day on the theater's own page",
+  Z7r9jZ1A7reb8: "The Second City's: Pandemonium, Please Hold, 25 Dec 2026 10 PM: no show that day on the theater's own page",
+  Z7r9jZ1A7rep7: "The Second City's: Pandemonium, Please Hold, 31 Dec 2026 8 PM: the theater's own page has 7 PM and 10 PM",
 };
+
+/** Venue names Ticketmaster still writes the old way, each with the venue's own page. The start of the name is replaced, so a part of the
+ *  venue keeps its own words: "Guaranteed Rate Field - Parking Lot A" -> "Rate Field - Parking Lot A" (owner 24 Dec 2026;
+ *  mlb.com/whitesox/ballpark: "Rate Field: Home of the White Sox"). */
+const RENAMED_VENUES: [RegExp, string][] = [[/^Guaranteed Rate Field\b/i, 'Rate Field']];
+export const currentVenueName = (name: string | null | undefined): string | null =>
+  (name == null ? null : RENAMED_VENUES.reduce((n, [old, now]) => n.replace(old, now), name));
 
 /** A placeholder listing titled exactly "Test" (OVO Hydro, 31 Dec 2026, ticketmaster.co.uk event 360064448B94348A, seen on /whats-on/
  *  and /new-year/ 2026-12-10). Whole title only, case-insensitive after trim: "Test Match" is a real event and stays (owner 2026-12-11). */
@@ -534,7 +546,7 @@ export function normalizeTicketmasterEvent(raw: RawTicketmasterEvent): Ticketmas
     title: displayTitle(cleanTicketmasterTitle(raw.name)),
     attractionId: raw._embedded?.attractions?.[0]?.id ?? null,
     venueId: venue?.id ?? null,
-    venueName: venue?.name ?? null,
+    venueName: currentVenueName(venue?.name),
     venueLatitude: parseCoordinate(venue?.location?.latitude),
     venueLongitude: parseCoordinate(venue?.location?.longitude),
     venueAddress: venue?.address?.line1 ?? null,

@@ -17,10 +17,11 @@ import { countryProfile, newYearProfile } from '../lib/country-profile';
 import { todayIn } from '../lib/city-answers';
 import { rangeLabel, type Locale } from '../lib/public-holidays';
 import { daysBetween, fillNewYear, newYearMatrix, newYearSeason, newYearSources, officialLinks, seasonEntry, toCheck } from '../lib/new-year';
-import { newYearEveningDays } from '../lib/new-year-events';
+import { newYearDateLabel, newYearEveningDays, newYearHeading } from '../lib/new-year-events';
 import { seasonalErrandsFor } from '../lib/seasonal-errands';
-import EventDays from '../components/events/EventDays.astro';
-import { newYearDayLists } from '../lib/new-year-days';
+import CityDayLists from '../components/evening/CityDayLists.astro';
+import { cityNewYear, loadCityDays, type CityDay } from '../lib/city-days';
+import { newYearFactsFor } from '../config/new-year/facts';
 import { closureMatrix, systemClosures } from '../lib/stored-closures';
 import { getSystemClosureRows } from '../lib/db';
 
@@ -45,24 +46,36 @@ const entry = seasonEntry(holidayPageFor('christmas', siteConfig.townId), season
 const page = entry?.page ?? null;
 // Without a Christmas page: the closure days the place reader stored (Chicago Public Library, owner 23 Dec 2026).
 const stored = page ? null : systemClosures(await getSystemClosureRows());
-const matrix = page ? newYearMatrix(holidayMatrix(page, page.season ? seasonClosureGrid(page) : closureGrid(page)), season.closures) : closureMatrix(stored, season.closures);
+const matrix = page ? newYearMatrix(holidayMatrix(page, page.season ? seasonClosureGrid(page) : closureGrid(page)), season.closures) : closureMatrix(stored, season.closures, [season.closures.from, season.events.from]);
 const check = page ? toCheck(page) : [];
 const links = page ? officialLinks(page) : [];
 const linkGroups = [...new Set(links.map((l) => l.group!))];
 
 const isos = daysBetween(season.events.from, season.events.to);
 const days = await newYearEveningDays(isos, words.eve);
-// Without an evening layer: the /events/ pipeline on the same days, with each portal row's credit (lib/new-year-days.ts).
-const lists = siteConfig.eveningLayer ? null : await newYearDayLists(isos);
-const anyEvents = days.some((d) => d.count > 0) || (lists != null && lists.eve.length + lists.days.length > 0);
+// What the organizers say about midnight, for this season only (config/new-year/facts.ts).
+const facts = newYearFactsFor(siteConfig.townId, season.year);
+// A big city: the same day lists as /tonight/ and /this-weekend/ (lib/city-days.ts), Dec 31 from 5 PM with every show.
+const lists = siteConfig.cityEvenings ? cityNewYear(isos, await loadCityDays(), facts?.soldOut) : null;
+const rowsOf = (d: CityDay) => d.shows.length + d.nearby.length + d.programs.length;
+const also = lists ? [
+  { id: 'ny-daytime', heading: `${words.eve}, before 5 PM`, day: lists.daytime },
+  ...lists.after.map((day) => ({ id: `ny-${day.iso}`, heading: newYearHeading(day.iso, words.eve), day })),
+].filter((x) => rowsOf(x.day) > 0) : [];
+if (lists) console.log(`[new-year] ${siteConfig.townId}: ${[lists.evening, lists.daytime, ...lists.after].map((d) => `${d.iso} shows ${d.shows.length}, nearby ${d.nearby.length}, programs ${d.programs.length}`).join('; ')}`);
+const anyEvents = days.some((d) => d.count > 0) || (lists != null && rowsOf(lists.evening) + also.length > 0);
 // Official pages for what the stored data does not say (no Christmas page = none of its links): from the town's own config.
 const configLinks = page ? [] : [
+  ...(stored && matrix ? [{ label: 'Library hours on Dec 24 and 31', url: 'https://www.chipublib.org/locations/', linkText: 'each branch’s page at the Chicago Public Library', own: null }] : []),
   ...(siteConfig.transitAlerts ? [{ label: 'Buses and trains', url: siteConfig.transitAlerts.url, linkText: `${siteConfig.transitAlerts.operator} service alerts`, own: { href: '/traffic/', label: 'alerts we list' } }] : []),
   ...(siteConfig.areas?.wasteLink ? [{ label: 'Garbage and recycling', url: siteConfig.areas.wasteLink.href, linkText: siteConfig.areas.wasteLink.label, own: null }] : []),
 ];
 
 const description = `${h1}: ${anyEvents ? 'events from 31 Dec to 2 Jan, ' : ''}${matrix || page ? 'what is open and closed' : 'what to check'} from ${rangeLabel(season.closures.from, season.closures.to, locale)}.`;
-const sources = page ? newYearSources(page, season.closures) : stored && matrix ? [stored.source] : [];
+const sources = [
+  ...(page ? newYearSources(page, season.closures) : stored && matrix ? [stored.source] : []),
+  ...(facts?.facts ?? []).map((f) => ({ name: f.source.name, href: f.source.url })),
+];
 // Seasonal errand pages (owner 13 Dec 2026): Christmas tree recycling runs through the New Year days.
 const errands = seasonalErrandsFor(siteConfig.townId);
 ---
@@ -75,21 +88,26 @@ const errands = seasonalErrandsFor(siteConfig.townId);
       farGroups={d.farGroups} count={d.count} tz={tz} moreHref="/events/" moreLabel="on the full events list" />
   ))}
 
-  {lists && lists.eve.length > 0 && (
-    <section class="ny-sec" aria-labelledby="ny-eve">
-      <h2 id="ny-eve">{words.eve} events</h2>
-      <EventDays groups={lists.eve} tz={tz} idPrefix="ny-eve" level={3} showCategory={lists.showCategory} />
+  {facts && (
+    <section class="ny-sec ny-facts" aria-labelledby="ny-midnight" data-new-year-facts>
+      <h2 id="ny-midnight">Fireworks and getting around</h2>
+      <dl>
+        {facts.facts.map((f) => <div><dt>{f.label}</dt><dd>{f.text} <a href={f.source.url} rel="noopener">{f.source.name}</a></dd></div>)}
+        {facts.check.map((c) => <div><dt>{c.label}</dt><dd>{c.text} <a href={c.link.url} rel="noopener">{c.link.name}</a></dd></div>)}
+      </dl>
     </section>
+  )}
+
+  {lists && rowsOf(lists.evening) > 0 && (
+    <CityDayLists id="ny-eve" heading={`${words.eve}, from 5 PM`} dateLabel={newYearDateLabel(lists.evening.iso, locale)} day={lists.evening} tz={tz}
+      showsOpen={lists.evening.shows.length} />
   )}
 
   {matrix && <HolidayMatrix matrix={matrix} heading={`Open and closed, ${rangeLabel(season.closures.from, season.closures.to, locale)}`} />}
 
-  {lists && lists.days.length > 0 && (
-    <section class="ny-sec" aria-labelledby="ny-also">
-      <h2 id="ny-also">{lists.eve.length > 0 ? 'Also on' : 'Events'}, {rangeLabel(season.events.from, season.events.to, locale)}</h2>
-      <EventDays groups={lists.days} tz={tz} idPrefix="ny-also" level={3} showCategory={lists.showCategory} />
-    </section>
-  )}
+  {also.map((x) => (
+    <CityDayLists id={x.id} heading={x.heading} dateLabel={newYearDateLabel(x.day.iso, locale, !newYearDateLabel(x.day.iso, locale).startsWith(x.heading))} day={x.day} tz={tz} />
+  ))}
 
   {configLinks.length > 0 && (
     <section class="ny-sec" aria-labelledby="ny-official">
@@ -119,7 +137,12 @@ const errands = seasonalErrandsFor(siteConfig.townId);
 <style>
   .ny-dates { margin: 0 0 1.25rem; font-family: var(--font-ui); color: var(--ink-soft); }
   .ny-sec { margin: 1.5rem 0; }
+  :global(.hm + .cd) { margin-top: 2.5rem; }
   .ny-sec > h2 { margin-bottom: 0.75rem; }
   .ny-note { color: var(--ink-soft); font-size: 0.9375rem; }
   .ny-sec ul { padding-left: 1.125rem; }
+  .ny-facts dl { margin: 0; }
+  .ny-facts dl > div { padding: 0.625rem 0; border-top: var(--ui-hairline); }
+  .ny-facts dt { font-family: var(--font-ui); font-weight: 600; }
+  .ny-facts dd { margin: 0.125rem 0 0; }
 </style>

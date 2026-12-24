@@ -157,6 +157,16 @@ describe('Glasgow local holidays (configs/glasgow.json rules, owner 2026-12-10)'
     expect(localRuleDate(rule('Glasgow Fair'), 2026)).toBe('2026-07-18');
     expect(localRuleDate(rule('Glasgow Fair'), 2027)).toBe('2027-07-17');
   });
+  it('Chicago: Lincoln’s Birthday 12 Feb and Pulaski Day 1 Mar 2027, the days the library’s closure records name; 2027 first (owner 24 Dec 2026)', () => {
+    const chicago = localHolidaysFor('chicago_il')!;
+    const ds = DATASETS['us-federal'];
+    const own = publicHolidayRows(ds, [2026, 2027], '2026-12-24', 'chicago_il', [], { local: chicago }).filter((r) => r.local);
+    expect(own.map((r) => [r.date, r.name, r.local])).toEqual([
+      ['2026-02-12', 'Lincoln’s Birthday', 'City of Chicago holiday'], ['2026-03-02', 'Pulaski Day', 'City of Chicago holiday'],
+      ['2027-02-12', 'Lincoln’s Birthday', 'City of Chicago holiday'], ['2027-03-01', 'Pulaski Day', 'City of Chicago holiday'],
+    ]);
+    expect(yearsInOrder([2026, 2027], '2026-12-24', chicago, ds)).toEqual([2027, 2026]);
+  });
   it('Fair Monday, 19 July 2027, is its own row and is marked as not on the council’s list', () => {
     expect(rows.find((r) => r.date === '2027-07-17')).toMatchObject({ name: 'Glasgow Fair', local: 'Glasgow local holiday' });
     const fair = rows.find((r) => r.date === '2027-07-19')!;

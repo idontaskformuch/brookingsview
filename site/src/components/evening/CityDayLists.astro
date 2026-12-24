@@ -3,17 +3,23 @@
  *  card, rows, Nearby last), then the libraries' and parks' own programs as a second, shorter list with each row's credit. */
 import EventDays from '../events/EventDays.astro';
 import EventRow from '../ui/EventRow.astro';
-import type { CityDay } from '../../lib/city-days';
+import { largestOpen, topShow, type CityDay } from '../../lib/city-days';
 
 interface Props {
   id: string; heading: string; dateLabel: string; day: CityDay; tz: string; hidden?: boolean;
+  /** Rows open before "N more" (default SHOWS_OPEN). */
+  showsOpen?: number;
   /** The page's own data attributes (the browser script finds the section through them). */
   attrs?: Record<string, string | number | undefined>;
 }
-const { id, heading, dateLabel, day, tz, hidden = false, attrs = {} } = Astro.props;
-/** Rows open before "N more": the shows are the page, the programs are the second list. */
+const { id, heading, dateLabel, day, tz, hidden = false, attrs = {}, showsOpen } = Astro.props;
+/** Rows open under the featured card before "N more": the shows are the page, the programs are the second list. */
 const SHOWS_OPEN = 11;
 const PROGRAMS_OPEN = 5;
+const compact = showsOpen ?? SHOWS_OPEN;
+// The largest venues are the ones seen without a click, and the day's card (owner 24 Dec 2026).
+const shows = largestOpen(day.shows, compact + 1);
+const top = topShow(shows);
 const open = day.programs.slice(0, PROGRAMS_OPEN);
 const more = day.programs.slice(PROGRAMS_OPEN);
 const rowAttrs = (r: (typeof day.programs)[number]) => ({ 'data-pop-row': '', 'data-start': r.start ?? undefined, 'data-end': r.end ?? undefined, 'data-tz': tz, 'data-day-key': day.iso });
@@ -22,8 +28,8 @@ const rowAttrs = (r: (typeof day.programs)[number]) => ({ 'data-pop-row': '', 'd
   <section class="cd" aria-labelledby={`${id}-h`} hidden={hidden || undefined} {...attrs}>
     <h2 id={`${id}-h`}><span data-evening-heading>{heading}</span> <span class="cd__date">{dateLabel}</span></h2>
     {day.shows.length + day.nearby.length > 0 && (
-      <EventDays groups={[{ key: day.iso, label: 'Shows and games', rows: day.shows, nearby: day.nearby }]} tz={tz} idPrefix={id} level={3} showCategory
-        compact={SHOWS_OPEN} moreLabel="more" moreNearbyHref="/whats-on/" />
+      <EventDays groups={[{ key: day.iso, label: 'Shows and games', rows: shows, nearby: day.nearby }]} tz={tz} idPrefix={id} level={3} showCategory
+        isTop={(r) => r === top} compact={compact} moreLabel="more" moreNearbyHref="/whats-on/" />
     )}
     {day.programs.length > 0 && (
       <div class="cd__programs" data-pop-group>

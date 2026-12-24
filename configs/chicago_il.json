@@ -67,5 +67,17 @@
     "comments": { "enabled": false },
     "games": { "enabled": false }
   },
+  "local_holidays": {
+    "_notes": "Owner 24 Dec 2026: the two city holidays that are not federal ones. Dates and closures: every Chicago Public Library location is closed on both (City Data Portal vsdy-d8k7, 'All CPL locations are closed Friday, February 12 for Lincoln's Birthday' and 'Monday, March 1 for Pulaski Day'; fixture tests/fixtures/chicago_library_branches/cpl-closures_2026-12-19.json). www.chicago.gov answers 403 to our fetcher and is never fetched. Pulaski Day = the first Monday in March. No in-lieu day is computed.",
+    "label": "City of Chicago holiday",
+    "tableLabel": "City of Chicago holidays",
+    "credit": "are not federal holidays. The library closes on both",
+    "nextYearFirstFrom": "10-01",
+    "source": { "name": "Chicago Public Library (via the City of Chicago Data Portal)", "url": "https://data.cityofchicago.org/d/vsdy-d8k7" },
+    "rules": [
+      { "name": "Lincoln’s Birthday", "kind": "fixed", "month": 2, "day": 12 },
+      { "name": "Pulaski Day", "kind": "nth_weekday", "month": 3, "weekday": 1, "n": 1 }
+    ]
+  },
   "local_theaters": []
 }

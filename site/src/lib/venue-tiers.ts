@@ -416,6 +416,48 @@ const GLASGOW_VENUE_TIERS_BY_NAME: Record<string, VenueTier> = {
 };
 Object.assign(VENUE_TIERS.glasgow, GLASGOW_VENUE_TIERS_BY_NAME);
 
+/** Chicago (owner 24 Dec 2026: the largest venues are seen first on /tonight/ and /this-weekend/; before this every Chicago venue was
+ *  'small' and the Bulls lay under "10 more"). By name, as the stored listings write it (tm_events, read 24 Dec). large = about 10,000
+ *  seats or more, medium = about 1,000 to 10,000; anything not here is small (Goodman's Albert 850, Chicago Shakespeare, the clubs). */
+const CHICAGO_VENUE_TIERS_BY_NAME: Record<string, VenueTier> = {
+  'united center': 'large',
+  'soldier field': 'large',
+  'wrigley field': 'large',
+  'rate field': 'large',
+  'allstate arena': 'large',
+  'wintrust arena': 'large',
+  'the pavilion at northerly island': 'large',
+  'credit union 1 arena at uic': 'medium',
+  'gentile arena': 'medium',
+  'welsh-ryan arena/mcgaw hall': 'medium',
+  'the chicago theatre': 'medium',
+  'the auditorium': 'medium',
+  'auditorium theatre': 'medium',
+  'cadillac palace': 'medium',
+  'cibc theatre': 'medium',
+  'james m. nederlander theatre': 'medium',
+  'civic opera house': 'medium',
+  'symphony center': 'medium',
+  'arie crown theater': 'medium',
+  'harris theater': 'medium',
+  'copernicus center': 'medium',
+  'rosemont theatre': 'medium',
+  'aragon ballroom': 'medium',
+  'the salt shed indoors (shed)': 'medium',
+  'the salt shed outdoors (fairgrounds)': 'medium',
+  'radius - chicago': 'medium',
+  'riviera theatre': 'medium',
+  'vic theatre': 'medium',
+  'house of blues chicago': 'medium',
+  'concord music hall': 'medium',
+  'ramova theatre': 'medium',
+  'metro': 'medium',
+  'navy pier': 'medium',
+  'festival hall at navy pier': 'medium',
+  'the venue at horseshoe casino': 'medium',
+};
+VENUE_TIERS.chicago_il = CHICAGO_VENUE_TIERS_BY_NAME;
+
 /**
  * `venueName` is whatever a FeedItem's own venue field holds -- a
  * SdsuEvent's `location`, a Story's `venue_raw`, or a TicketmasterEvent's

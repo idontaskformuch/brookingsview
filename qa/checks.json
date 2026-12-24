@@ -1347,6 +1347,21 @@
       "born_from": "Chicago /tonight/, /this-weekend/, /whats-on/ (owner 23 Dec 2026). Found while building, in the stored Ticketmaster rows: 'Closed for Christmas Holiday' (Kingston Mines, 24 and 25 Dec) listed as a concert, and three Rosemont venues with three addresses on one shared map point inside the city's O'Hare area (55 slots counted as Chicago). Fixes: lib/ticketmaster.ts isClosureNoticeTitle, SiteConfig.ticketmaster.placeholderPoints. Fixture: site/src/lib/fixtures/tm-chicago-evenings-2026-12-23.json, site/src/lib/city-days.test.ts; the dist check: tests/test_verify_city_evenings.py.",
       "what": "a big city's evening page is missing or a stub, weighs 100 KB gzipped or more, carries Event JSON-LD, lists a closed night as a show, or puts library and park programs before the shows (scripts/verify_city_evenings.mjs in scripts/verify_dist.sh)"
     },
+    "build.city-new-year": {
+      "severity": "hard",
+      "born_from": "Owner 24 Dec 2026, Chicago's live /new-year/: New Year's Eve listed only shows with 'New Year' or 'NYE' in the title, nothing about the fireworks; 'Guaranteed Rate Field' (now Rate Field); '2 Day Pass' and 'Package' listed as shows. Fixes: lib/city-days.ts cityNewYear + TICKET_TYPE, config/new-year/facts.ts, lib/ticketmaster.ts currentVenueName. Fixtures: tests/fixtures/qa_new_year_2026-12-23/after (fails), tests/fixtures/qa_city_evenings_2026-12-24 (passes), site/src/lib/fixtures/tm-chicago-new-year-2026-12-24.json; tests/test_verify_city_evenings.py, site/src/lib/city-days.test.ts.",
+      "what": "a big city's /new-year/ has no list of the evening's shows or no fireworks facts from 20 to 31 December, or one of its evening pages lists a kind of ticket as a show or writes a venue's former name (scripts/verify_city_evenings.mjs)"
+    },
+    "lists.largest-venue-first": {
+      "severity": "hard",
+      "born_from": "Owner 24 Dec 2026: on Chicago's /this-weekend/ the Bulls game of Sat 26 Dec lay under '10 more', because the open rows were the day's earliest and no Chicago venue had a size. Fix: lib/venue-tiers.ts chicago_il + lib/city-days.ts topShow/largestOpen. Fixture: the stored rows of that Saturday, site/src/lib/city-days.test.ts 'the largest venues are seen first'.",
+      "what": "in a big city's day list a show at the largest venue is folded away while smaller venues are open (vitest city-days.test.ts)"
+    },
+    "data.second-city-holiday-listings": {
+      "severity": "hard",
+      "born_from": "Owner 24 Dec 2026: Ticketmaster listed the Second City Mainstage on 24 Dec 8 PM, 25 Dec 10 PM and 31 Dec 8 PM; the theater's own page has nothing on the 24th and 25th and 7 PM + 10 PM on the 31st (.claude/evidence/chicago-new-year-2026-12-24/sc-chicago.html, sc-show.html). Fix: EXCLUDED_TICKETMASTER_IDS. Fixture: site/src/lib/city-days.test.ts. A general check is not possible: it would need the venue's own calendar for every listing.",
+      "what": "one of the three Second City listings the theater's own page contradicts is shown"
+    },
     "ci.launched-towns-in-daily-checks": {
       "severity": "hard",
       "born_from": "Planning inventory 23 Dec 2026: Chicago launched 20 Dec but was in neither qa-daily.yml (sweep and index-snapshot) nor source-staleness-check.yml, so nothing swept the live site or watched its sources. Test: tests/test_daily_checks_cover_launched_towns.py (fails on the workflows before the fix).",

@@ -30,17 +30,20 @@ export function systemClosures(rows: ClosureRow[]): SystemClosures | null {
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-/** The closure table of /new-year/: only the days with a record, so no cell claims "Normal". Null without one in the window. */
-export function closureMatrix(c: SystemClosures | null, window: { from: string; to: string }): MatrixView | null {
-  const days = (c?.days ?? []).filter((d) => d >= window.from && d <= window.to);
-  if (!c || days.length === 0) return null;
+/** The closure table of /new-year/: the days with a record, and the `check` days (Dec 24 and 31, owner 24 Dec 2026), whose hours the record
+ *  does not hold: those say "Check", so no cell claims "Normal". Null without a record in the window. */
+export function closureMatrix(c: SystemClosures | null, window: { from: string; to: string }, check: string[] = []): MatrixView | null {
+  const closed = (c?.days ?? []).filter((d) => d >= window.from && d <= window.to);
+  if (!c || closed.length === 0) return null;
+  const days = [...new Set([...closed, ...check])].sort();
   return {
     days: days.map((iso) => {
       const d = new Date(`${iso}T00:00:00Z`);
       return { iso, weekday: WD[d.getUTCDay()], label: `${MON[d.getUTCMonth()]} ${d.getUTCDate()}`, name: null };
     }),
-    rows: [{ name: c.name, href: c.href, cells: days.map(() => ({ kind: 'closed' as const, text: 'Closed' })) }],
+    rows: [{ name: c.name, href: c.href, cells: days.map((d) => (closed.includes(d) ? { kind: 'closed' as const, text: 'Closed' } : { kind: 'unconfirmed' as const, text: 'Check' })) }],
     notes: [], checked: c.checked,
+    ...(check.length > 0 ? { key: 'Check = the closure list has no entry for this day. See the branch’s own page for its hours.' } : {}),
   };
 }
 

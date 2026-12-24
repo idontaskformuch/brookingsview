@@ -29,6 +29,6 @@ describe('eveningLayer config per town', () => {
     const approved = ALL_CONFIGS.filter((c) => c.eveningLayer?.indexApproved).map((c) => c.townId).sort();
     expect(approved).toEqual(['broomfield_co', 'glasgow']);
     const qa = JSON.parse(readFileSync(new URL('../../../qa/evening-index-approved.json', import.meta.url), 'utf8')) as Record<string, string[]>;
-    for (const c of ALL_CONFIGS) expect(qa[c.townId] ?? [], c.townId).toEqual(c.eveningLayer?.indexApproved ? ['/tonight/', '/this-weekend/'] : []);
+    for (const c of ALL_CONFIGS) expect(qa[c.townId] ?? [], c.townId).toEqual(c.eveningLayer?.indexApproved || c.cityEvenings?.indexApproved ? ['/tonight/', '/this-weekend/'] : []);
   });
 });

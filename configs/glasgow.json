@@ -406,6 +406,7 @@
     "label": "Glasgow local holiday",
     "tableLabel": "Glasgow local holidays",
     "title": "{city} public holidays {y}: Fair Monday, September weekend",
+    "credit": "are the council’s",
     "nextYearFirstFrom": "10-01",
     "source": { "name": "Glasgow City Council: Public holidays", "url": "https://glasgow.gov.uk/article/20989/Public-Holidays" },
     "rules": [

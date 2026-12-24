@@ -88,11 +88,14 @@ export interface PublicHolidayRow {
 /** A local holiday rule from the town's config. weekday 0 = Sunday; n 1-5 or -1 = last; offsetDays moves the result. */
 export type LocalHolidayRule =
   | { name: string; kind: 'easter'; offsetDays?: number; note?: string }
+  | { name: string; kind: 'fixed'; month: number; day: number; offsetDays?: number; note?: string }
   | { name: string; kind: 'nth_weekday'; month: number; weekday: number; n: number; offsetDays?: number;
     /** The row's own small line instead of `label`: a day that is not on the town's own list (Fair Monday, owner 23 Dec 2026). */
     note?: string };
 export interface LocalHolidays {
   label: string; tableLabel: string; source: Source; rules: LocalHolidayRule[];
+  /** The words between the label and the source link under the table ("are the council’s"). */
+  credit: string;
   /** The page's <title> where the town has its own ({city}, {y} = the year shown first), else the country profile's. */
   title?: string;
   /** MM-DD from which next year's table comes before this year's (Glasgow: after the September weekend). None = always this year first. */
@@ -128,6 +131,8 @@ export function localRuleDate(rule: LocalHolidayRule, year: number): string {
   let day: number;
   if (rule.kind === 'easter') {
     day = easterSunday(year);
+  } else if (rule.kind === 'fixed') {
+    day = Date.UTC(year, rule.month - 1, rule.day);
   } else if (rule.n > 0) {
     const first = Date.UTC(year, rule.month - 1, 1);
     day = first + (((rule.weekday - new Date(first).getUTCDay() + 7) % 7) + (rule.n - 1) * 7) * DAY;
