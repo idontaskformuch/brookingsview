@@ -559,6 +559,16 @@ function pricesOf(raw: RawTicketmasterEvent): Pick<TicketmasterEvent, 'priceRang
   return { priceRangeText: formatPriceRange(p?.min, p?.max, p?.currency), priceMin: p?.min ?? null, priceMax: p?.max ?? null, priceCurrency: p?.currency ?? null };
 }
 
+/** "20:01" is how a box office writes 8 PM (owner 25 Dec 2026: STS9, Mission Ballroom, 8:00 PM at AXS; Yohay Sponder, Vic Theatre, 7:00 PM at
+ *  jamusa.com). A start at one minute past the hour is the hour, clock and instant both, so rows, order, JSON-LD and the double-listing rule
+ *  agree. Not sport: a puck really drops at 19:07 (Augustana), and a 19:01 would be a start too. No other odd minute is touched. */
+function onTheHour(raw: RawTicketmasterEvent): RawTicketmasterEvent {
+  const start = raw.dates?.start;
+  if (!start?.localTime || !/^\d{2}:01(?::00)?$/.test(start.localTime) || isSportsEvent(raw)) return raw;
+  const at = start.dateTime ? new Date(Date.parse(start.dateTime) - 60_000).toISOString().replace('.000Z', 'Z') : undefined;
+  return { ...raw, dates: { ...raw.dates, start: { ...start, localTime: `${start.localTime.slice(0, 2)}:00:00`, ...(at ? { dateTime: at } : {}) } } };
+}
+
 /** Pure -- unit-tested directly against captured fixture responses (see
  *  ticketmaster.test.ts), no network. `dates.start.dateTime` is Discovery
  *  API's own UTC instant when present; a small number of listings only
@@ -566,7 +576,8 @@ function pricesOf(raw: RawTicketmasterEvent): Pick<TicketmasterEvent, 'priceRang
  *  API response itself for those) -- occurs_at is null rather than guessed
  *  in that case, same "never fabricate a time" rule dayIndex()/localHour()
  *  already enforce in lib/events.ts. */
-export function normalizeTicketmasterEvent(raw: RawTicketmasterEvent): TicketmasterFeedItem {
+export function normalizeTicketmasterEvent(listed: RawTicketmasterEvent): TicketmasterFeedItem {
+  const raw = onTheHour(listed);
   const image = bestImage(raw.images);
   const venue = raw._embedded?.venues?.[0];
   const said = { ...splitSoldOut(cleanTicketmasterTitle(raw.name)), fixed: isFixedTitle(raw.name) }; // a title corrected by hand is not re-cased
