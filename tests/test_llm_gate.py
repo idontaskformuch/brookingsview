@@ -225,6 +225,7 @@ def _conn(rows):
 def _patch(monkeypatch, calls):
     monkeypatch.setattr(publish, "load_given_up_records", lambda *a: {})
     monkeypatch.setattr(publish, "load_registry", lambda *a: {})
+    monkeypatch.setattr(publish, "series_venues", lambda conn, town: {})
     monkeypatch.setattr(publish, "has_substance", lambda *a: True)
     monkeypatch.setattr(publish, "is_current", lambda *a: True)
     monkeypatch.setattr(publish, "already_has_a_story", lambda *a: False)
