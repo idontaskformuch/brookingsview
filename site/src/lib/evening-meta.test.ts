@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   dayRange, monthYear, tonightTitle, tonightDescription, weekendTitle, weekendDescription, whatsOnTitle, whatsOnDescription, topVenues,
-  gigsTitle, gigsHeading, gigsDescription, thisWeekTitle, eveningLinks, gigsLinkLabel, inTownRows, EVENING_TITLE_MAX,
+  gigsTitle, gigsHeading, gigsDescription, thisWeekTitle, eveningLinks, gigsLinkLabel, inTownRows, cityShowsTitle, EVENING_TITLE_MAX,
 } from './evening-meta';
 import { DESCRIPTION_MAX } from './meta-description';
+import { localDayNumber } from './local-day';
 import type { EveningGroup } from './evening-items';
 
 /** Real rows from Glasgow's /tonight/ build of 2026-12-04 (baseline build before this change; ids as the page's data-id). Venue = the
@@ -34,6 +35,15 @@ describe('dayRange / monthYear', () => {
     expect(dayRange(fri30Oct, fri30Oct + 2, 'gb')).toBe('30 Oct–1 Nov');
     expect(dayRange(fri30Oct, fri30Oct + 2, 'us')).toBe('Oct 30–Nov 1');
     expect(monthYear(FRI_4_DEC)).toBe('December 2026');
+  });
+});
+
+describe('/whats-on/ in Chicago: the month in the title is the city\'s own (owner 25 Dec 2026)', () => {
+  const at = (iso: string) => cityShowsTitle('Chicago', localDayNumber(new Date(iso), 'America/Chicago'), 'The Chicago View');
+  it('December until midnight in Chicago on 31 Dec, then January 2027', () => {
+    expect(at('2026-12-25T18:00:00Z')).toContain('Concerts and shows in Chicago, December 2026');
+    expect(at('2027-01-01T05:59:00Z')).toContain('December 2026');
+    expect(at('2027-01-01T06:00:00Z')).toContain('Concerts and shows in Chicago, January 2027');
   });
 });
 

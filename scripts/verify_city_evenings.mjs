@@ -8,6 +8,7 @@
  *  - lists a venue's closed night as a show ("Closed for Christmas Holiday");
  *  - prints the library and park programs before the shows of the same day;
  *  - lists a kind of ticket as a show ("... 2 Day Pass", "MVP Court Pass") or writes a venue's former name ("Guaranteed Rate Field").
+ * /whats-on/ (owner 25 Dec 2026): its "This weekend" is the front page's own block (same shows, same order) and gives no "~N miles away".
  * /new-year/ in the same town (owner 24 Dec 2026): the same rules, and from Dec 20 to 31 it lists New Year's Eve's shows from 5 PM (section
  * ny-eve) and says where the fireworks are (data-new-year-facts).
  * CITY_TOWNS mirrors site-config.ts; src/lib/city-days.test.ts holds them together.
@@ -41,6 +42,18 @@ export function pageProblems(html) {
   return out;
 }
 
+const weekendTitles = (html) => [...(/<section[^>]*aria-labelledby="sb-this-weekend"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '')
+  .matchAll(/class="sb__rt"[^>]*>([^<]*)</g)].map((m) => m[1].trim());
+
+/** /whats-on/ against the front page of the same build. */
+export function weekendProblems(whatsOn, front) {
+  const out = [];
+  if (/~\d+ miles? away/.test(whatsOn)) out.push('gives a distance in miles for a show ("~N miles away")');
+  const a = weekendTitles(whatsOn), b = weekendTitles(front);
+  if (a.join('|') !== b.join('|')) out.push(`"This weekend" is not the front page's: ${JSON.stringify(a)} against ${JSON.stringify(b)}`);
+  return out;
+}
+
 /** /new-year/ : pageProblems, plus what the page must hold in its season. `md` = the build day as MM-DD. */
 export function newYearProblems(html, md) {
   const out = pageProblems(html);
@@ -61,6 +74,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const problems = existsSync(file) ? pageProblems(readFileSync(file, 'utf8')) : ['is missing'];
     for (const m of problems) { bad++; console.error(`::error::[city-evenings] ${town} /${p}/ ${m}`); }
     if (!problems.length) console.log(`[city-evenings] ok: /${p}/ ${Math.round(gzipSync(readFileSync(file)).length / 1000)} KB gzipped`);
+  }
+  const [whatsOn, front] = [join(dist, 'whats-on', 'index.html'), join(dist, 'index.html')];
+  if (existsSync(whatsOn) && existsSync(front)) {
+    for (const m of weekendProblems(readFileSync(whatsOn, 'utf8'), readFileSync(front, 'utf8'))) { bad++; console.error(`::error::[city-evenings] ${town} /whats-on/ ${m}`); }
   }
   const ny = join(dist, 'new-year', 'index.html');
   const at = process.argv.indexOf('--today');

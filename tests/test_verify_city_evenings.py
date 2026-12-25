@@ -77,3 +77,34 @@ def test_another_town_is_skipped(tmp_path):
 
 def test_it_runs_in_verify_dist():
     assert 'check city-evenings node "$here/verify_city_evenings.mjs" "$dist" "$town"' in (ROOT / "scripts" / "verify_dist.sh").read_text(encoding="utf-8")
+
+
+WEEKEND = ROOT / "tests" / "fixtures" / "qa_city_weekend_2026-12-25"
+FRONT, WHATS_ON = ((WEEKEND / f).read_text(encoding="utf-8") for f in ("front.html", "whats-on.html"))
+
+
+def run_weekend(tmp_path, whats_on):
+    """QA build.city-weekend-block: "This weekend" as built 25 Dec on the front page and on /whats-on/."""
+    (tmp_path / "index.html").write_text(FRONT, encoding="utf-8")
+    (tmp_path / "whats-on").mkdir()
+    (tmp_path / "whats-on" / "index.html").write_text(whats_on, encoding="utf-8")
+    r = subprocess.run(["node", str(ROOT / "scripts" / "verify_city_evenings.mjs"), str(tmp_path), "chicago_il"], capture_output=True, text=True, encoding="utf-8")
+    return r.stdout + r.stderr
+
+
+def test_whats_on_has_the_front_pages_weekend(tmp_path):
+    out = run_weekend(tmp_path, WHATS_ON)
+    assert "ok: /whats-on/" in out and "/whats-on/ \"This weekend\"" not in out and "distance" not in out
+
+
+def test_another_order_fails(tmp_path):
+    head, *rows = WHATS_ON.split("<li")
+    last, tail = rows[-1].split("</li>", 1)
+    swapped = "<li".join([head, last + "</li>", *rows[1:-1], rows[0].split("</li>", 1)[0] + "</li>" + tail])
+    assert "is not the front page's" in run_weekend(tmp_path, swapped)
+
+
+def test_the_old_block_fails(tmp_path):
+    """The rail module before 25 Dec: no block of the front page, and a distance on each row."""
+    out = run_weekend(tmp_path, '<section class="rail-mod rail-wknd" aria-label="This weekend"><span>Radius - Chicago · ~2 miles away</span></section>')
+    assert "is not the front page's" in out and "distance in miles" in out

@@ -69,8 +69,8 @@ const city = siteConfig.cityEvenings ? cityShows(dropEnded(items, buildNow)) : n
 const cityTop = city ? cityMarquee(city.here, buildNow, MARQUEE_SIZE) : null;
 const ranked = rankTicketmasterEvents(dropEnded(items, buildNow), siteConfig.townId);
 // The city's runs are already one listing each (groupRepeatSlots): splitMarquee would fold two drive-in films into one "3 dates" card.
-const { marquee, alsoOn } = cityTop
-  ? { marquee: cityTop.marquee.map((primary) => ({ primary, members: [primary] })), alsoOn: cityTop.rest }
+const { marquee, alsoOn, gaveUpCard } = cityTop
+  ? { marquee: cityTop.marquee.map((primary) => ({ primary, members: [primary] })), alsoOn: cityTop.rest, gaveUpCard: new Set<(typeof items)[number]>() }
   : splitMarquee(ranked);
 
 // A marquee event without a picture of its own keeps its place as a card without one (owner 25 Dec 2026).
@@ -80,11 +80,11 @@ const { marquee, alsoOn } = cityTop
 // A big city lists 30 days too (owner 23 Dec 2026: under 100 KB gzipped).
 const ALSO_ON_DAYS = siteConfig.country === 'gb' || city ? 30 : 60;
 const ALSO_ON_HORIZON_MS = ALSO_ON_DAYS * 86_400_000;
-// Marquee cards keep the venue-rank order (date order in a big city, cityMarquee); "Also on" is by date (owner 2026-10-28), so the dates never restart halfway down.
+// Marquee cards are in date order, one per venue; "Also on" is by date (owner 2026-10-28), so the dates never restart halfway down.
 const allAlsoOnRows = collapseSeriesRows(alsoOn).sort((x, y) =>
   (x.primary.occurs_at ? new Date(x.primary.occurs_at).getTime() : Infinity) - (y.primary.occurs_at ? new Date(y.primary.occurs_at).getTime() : Infinity)
   || x.primary.ticketmasterEvent.title.localeCompare(y.primary.ticketmasterEvent.title));
-const alsoOnRows = allAlsoOnRows.filter((r) => !r.primary.occurs_at || new Date(r.primary.occurs_at).getTime() <= buildNow.getTime() + ALSO_ON_HORIZON_MS);
+const alsoOnRows = allAlsoOnRows.filter((r) => gaveUpCard.has(r.primary) || !r.primary.occurs_at || new Date(r.primary.occurs_at).getTime() <= buildNow.getTime() + ALSO_ON_HORIZON_MS);
 const laterCount = allAlsoOnRows.length - alsoOnRows.length;
 
 // Designsystem Fas 1 (owner 2026-11-20): the marquee is EventCards; "Also on" is one DayGroup per date with EventRows under it (the date

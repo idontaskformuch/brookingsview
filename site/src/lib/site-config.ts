@@ -1136,8 +1136,8 @@ const CITIES: Record<string, SiteConfig> = {
       // which lies inside the city's O'Hare area: 55 slots counted as Chicago (found 23 Dec 2026).
       placeholderPoints: [{ lat: 42.004002, lon: -87.895401 }] },
     // /tonight/, /this-weekend/, /whats-on/ (owner 23 Dec 2026, .claude/specs/chicago-tonight-23dec.md).
-    // indexApproved: the owner's yes of 24 Dec 2026, after the live check. /whats-on/ waits for January (whatsOnIndexApproved).
-    cityEvenings: { indexApproved: true },
+    // The owner's yes after the live check: indexApproved 24 Dec 2026, whatsOnIndexApproved 25 Dec 2026.
+    cityEvenings: { indexApproved: true, whatsOnIndexApproved: true },
     hasWhatsOn: true,
     // 30 days of Park District + CPL rows (lib/portal-events.ts) made /events/ 1.2 MB: later days go to week pages (owner 19 Dec).
     eventsWeekPages: true,

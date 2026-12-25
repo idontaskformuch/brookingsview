@@ -8,6 +8,13 @@ export function isPastUntil(until: string, now: Date, tz: string): boolean {
   return n !== null && n < 0;
 }
 
+/** Sweeps the page now and every minute, on the town's clock. */
+export function startCityFrontSweep(): void {
+  const tick = () => sweepCityFront(document, new Date(), document.documentElement.dataset.timezone || 'America/Chicago');
+  tick();
+  setInterval(tick, 60_000);
+}
+
 export function sweepCityFront(doc: Document, now: Date, tz: string): void {
   applyEventPop(doc, now, tz);
   // After the row sweep, which shows a group again that still has rows.

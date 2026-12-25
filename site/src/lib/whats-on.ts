@@ -22,7 +22,7 @@
  *  and scripts/dump-event-ranking.ts's "unmapped venues" section for how
  *  that's now surfaced at review time instead of staying invisible. */
 import { venueTierFor, venueTierRank } from './venue-tiers';
-import { tmSeriesKey, type TicketmasterFeedItem, type TicketmasterEvent } from './ticketmaster';
+import { sameVenue, tmSeriesKey, type TicketmasterFeedItem, type TicketmasterEvent } from './ticketmaster';
 import type { ResolvableStory } from './images';
 import { WHATS_ON_ENDED_AFTER_MS as ENDED_AFTER_MS } from './constants';
 import { siteThresholds } from './thresholds.mjs';
@@ -201,18 +201,30 @@ export interface MarqueeSplit {
    *  cards, and each one is still a real, individually bookable date with
    *  its own detail page -- so showing it is more honest than hiding it. */
   alsoOn: TicketmasterFeedItem[];
+  /** The part of `alsoOn` that gave up a card because its venue has one already: listed whatever its date (Brookings: Garth Brooks in April at
+   *  the PREMIER Center lies beyond the page's 60 days, and would otherwise be gone from the page). */
+  gaveUpCard: Set<TicketmasterFeedItem>;
 }
 
+/** One card per venue, in date order (owner 25 Dec 2026, every town, as Chicago's cityMarquee): the venue's first entry in rank order. A venue's
+ *  other shows are under "Also on". A venue under two names is one ("Toyota Arena", "Toyota Arena-CA"). */
 export function splitMarquee(ranked: RankedTicketmasterEvent[], marqueeSize: number = MARQUEE_SIZE): MarqueeSplit {
-  const allEntries = collapseMarqueeRuns(ranked);
-  const marquee = allEntries.slice(0, marqueeSize);
+  const entries = collapseMarqueeRuns(ranked);
+  const marquee: MarqueeEntry[] = [];
+  for (const entry of entries) {
+    if (marquee.length === marqueeSize) break;
+    if (!marquee.some((m) => sameVenue(m.primary.ticketmasterEvent, entry.primary.ticketmasterEvent))) marquee.push(entry);
+  }
+  const gaveUpCard = new Set(entries.slice(0, marqueeSize).filter((e) => !marquee.includes(e)).flatMap((e) => e.members));
+  const at = (e: MarqueeEntry) => (e.primary.occurs_at ? Date.parse(e.primary.occurs_at) : Infinity);
+  marquee.sort((a, b) => (at(a) === at(b) ? 0 : at(a) - at(b)));
   // Owner 2026-10-23: nothing appears in BOTH Marquee and Also on. A Marquee card stands for the whole run (its label says
   // "6 dates, ..."), so every date of that run leaves Also on, not only the date shown on the card.
   const inMarquee = new Set(marquee.flatMap((entry) => entry.members.map((m) => m.ticketmasterEvent.id)));
   const alsoOn = ranked
     .map((r) => r.item)
     .filter((item) => !inMarquee.has(item.ticketmasterEvent.id));
-  return { marquee, alsoOn };
+  return { marquee, alsoOn, gaveUpCard };
 }
 
 

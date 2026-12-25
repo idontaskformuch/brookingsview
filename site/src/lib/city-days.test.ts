@@ -241,10 +241,10 @@ describe('A Christmas Carol is a play, not carol singing', () => {
 });
 
 describe('indexing: the owner\'s yes per page', () => {
-  it('the three pages are on the launch allowlist; the evening pages are on, What\'s On is held by its own switch', async () => {
+  it('the three pages are on the launch allowlist and open for search', async () => {
     const { launchAllowed } = await import('../config/launch-allowlist.mjs');
     for (const p of ['/tonight/', '/this-weekend/', '/whats-on/']) expect(launchAllowed('chicago_il', p), p).toBe(true);
-    expect(chicago.cityEvenings).toEqual({ indexApproved: true }); // owner 24 Dec 2026; /whats-on/ waits for January
+    expect(chicago.cityEvenings).toEqual({ indexApproved: true, whatsOnIndexApproved: true }); // owner 24 and 25 Dec 2026
     const page = readFileSync(new URL('../pages/whats-on/index.astro', import.meta.url), 'utf8');
     expect(page).toContain('noindex={!!siteConfig.cityEvenings && !siteConfig.cityEvenings.whatsOnIndexApproved}');
   });

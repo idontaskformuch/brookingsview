@@ -75,8 +75,8 @@ describe('postponed and rescheduled', () => {
     for (const r of rows(moved)) expect(r.extra.filter((x) => x === 'New date')).toHaveLength(1);
     for (const r of rows(on)) expect(r.extra).not.toContain('New date');
   });
-  it('the title is left as Ticketmaster writes it ("MOVED TO ...", a real title on the real moved row)', () => {
+  it('a moved row says "New date"; "MOVED TO <venue>" is taken out of its title (owner 25 Dec 2026, withMovedVenues)', () => {
     const name = 'MOVED TO ARAGON BALLROOM - SAINT LEVANT - AFANDI WORLD TOUR';
-    expect(one({ ...toby, name })[0].ticketmasterEvent.title.toUpperCase()).toBe(name);
+    expect(one({ ...toby, name })[0].ticketmasterEvent.title.toUpperCase()).toBe('SAINT LEVANT - AFANDI WORLD TOUR');
   });
 });

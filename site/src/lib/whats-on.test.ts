@@ -248,9 +248,8 @@ describe('splitMarquee', () => {
 
   it('a collapsed run occupies exactly one Marquee slot, freeing room for other distinct acts -- the exact crowding bug this follow-up fixes', () => {
     // Same real shape as the live problem: 6 same-run large-tier events plus
-    // 4 other DISTINCT large-tier acts (no attractionId -- distinct
-    // one-off shows), all at the same curated venue so they tie on tier
-    // and would otherwise compete on date order alone.
+    // 4 other DISTINCT acts (no attractionId -- distinct one-off shows),
+    // each at a venue of its own (one card per venue, owner 25 Dec 2026).
     const runStops = Array.from({ length: 6 }, (_, i) =>
       tmItem(`2026-12-0${i + 1}T16:00:00Z`, {
         id: `run-${i}`, title: 'Disney On Ice presents Find Your Hero',
@@ -258,7 +257,7 @@ describe('splitMarquee', () => {
       }));
     const distinctActs = ['Jonas Brothers', 'Lindsey Stirling', 'Bert Kreischer', 'TobyMac'].map((title, i) =>
       tmItem(`2026-12-1${i}T16:00:00Z`, {
-        id: `distinct-${i}`, title, venueId: 'KovZpZAJAl7A', venueName: 'Denny Sanford PREMIER Center',
+        id: `distinct-${i}`, title, venueName: ['Orpheum Theater Sioux Falls', 'Washington Pavilion of Arts & Science', 'The District', 'Grand Falls Casino Resort'][i],
       }));
     const ranked = rankTicketmasterEvents([...runStops, ...distinctActs], 'brookings_sd');
     const { marquee } = splitMarquee(ranked); // default cutoff, 6

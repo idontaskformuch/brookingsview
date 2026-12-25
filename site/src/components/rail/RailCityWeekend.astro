@@ -1,0 +1,14 @@
+---
+/** Rail module of a big city's /whats-on/ (owner 25 Dec 2026): the front page's "This weekend" block itself (lib/city-front.ts), so the two pages
+ *  never list different shows or another order; the place is the venue and its neighborhood, no distance. */
+import SectionBlock from '../ui/SectionBlock.astro';
+import type { CityFrontBlock } from '../../lib/city-front';
+
+interface Props { block: CityFrontBlock }
+const { block: b } = Astro.props;
+---
+<SectionBlock id={b.id} kicker={b.kicker} title={b.title} seeAllHref={b.seeAllHref} variant="list" items={b.items} max={b.items.length} until={b.until} />
+<script>
+  import { startCityFrontSweep } from '../../lib/client/city-front';
+  startCityFrontSweep();
+</script>

@@ -41,9 +41,6 @@ console.log(`[front] ${siteConfig.townId}: ${blocks.map((b) => `${b.id} ${b.item
   <RailModules slot="rail" now={now} omit={omit} meetingsData={null} />
 </RailLayout>
 <script>
-  import { sweepCityFront } from '../../lib/client/city-front';
-  const tz = document.documentElement.dataset.timezone || 'America/Chicago';
-  const tick = () => sweepCityFront(document, new Date(), tz);
-  tick();
-  setInterval(tick, 60_000);
+  import { startCityFrontSweep } from '../../lib/client/city-front';
+  startCityFrontSweep();
 </script>

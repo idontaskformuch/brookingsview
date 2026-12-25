@@ -9,7 +9,7 @@
 import { appendFileSync } from 'node:fs';
 import { formatPriceRange } from './text-hygiene';
 import { displayTitle } from './evening-names';
-import { cleanTicketmasterTitle, hasAgeNote, hasLostCharacters, isFixedTitle, isTicketProduct, sameOrPrefix, saysFree, splitSoldOut, ticketBase, titleWords } from './ticketmaster-titles';
+import { cleanTicketmasterTitle, hasAgeNote, hasLostCharacters, isFixedTitle, isTicketProduct, movedTo, sameOrPrefix, saysFree, seatingShow, splitSoldOut, ticketBase, titleWords } from './ticketmaster-titles';
 export { cleanTicketmasterTitle };
 import { cachedPostcode, normalizePostcode, type PostcodeAuthority } from './place-locality';
 import { buildNow } from './build-clock.mjs';
@@ -412,12 +412,13 @@ export function isSportsEvent(raw: RawTicketmasterEvent): boolean {
  *  meet-and-greets, shuttle passes) was found in that same live check --
  *  if one appears later with a different signal, it needs its own check,
  *  not a broadened version of this one. Same "primary classification,
- *  fallback to first entry" precedence as isSportsEvent() above -- an
+ *  fallback to first entry" precedence as isSportsEvent() above ('Merchandise', the same signal: "Broadway In Chicago Membership", the only
+ *  one of five towns' stored rows, 25 Dec 2026) -- an
  *  event with no classifications at all is kept, never excluded on missing
  *  data. */
 export function isNonEventListing(raw: RawTicketmasterEvent): boolean {
   const classification = raw.classifications?.find((c) => c.primary) ?? raw.classifications?.[0];
-  return isOffListing(raw) || classification?.type?.name === 'Upsell' || isUpgradeProductTitle(raw.name) || isTicketProduct(raw.name)
+  return isOffListing(raw) || classification?.type?.name === 'Upsell' || classification?.type?.name === 'Merchandise' || isUpgradeProductTitle(raw.name) || isTicketProduct(raw.name)
     || isVenueTourTitle(raw.name, raw._embedded?.venues?.[0]?.name)
     || isPlaceholderTitle(raw.name) || isClosureNoticeTitle(raw.name) || Object.hasOwn(EXCLUDED_TICKETMASTER_IDS, raw.id);
 }
@@ -485,6 +486,9 @@ export const EXCLUDED_TICKETMASTER_IDS: Record<string, string> = {
   Z7r9jZ1A7rep7: "The Second City's: Pandemonium, Please Hold, 31 Dec 2026 8 PM: the theater's own page has 7 PM and 10 PM",
   // jamusa.com (the promoter, read 25 Dec 2026, .claude/evidence/whats-on-2026-12-25/jam.html): "Jam & Kickstand Present Seb Lowe", The Vic, doors
   // 6:30, show 7:30 PM. subt.net/events/ has another night on 22 Jan (subt-events.html).
+  // The owner, 25 Dec 2026, from metrochicago.com/event/tally-hall/the-salt-shed/chicago-illinois/ and gigsinscotland.com (Twisted Teens).
+  Z7r9jZ1AA7t8o: 'Tally Hall, Metro, 18 Apr 2027: the show is at the Salt Shed, 7 PM (vv178Z_4GkUvAe26)',
+  LvZ18Qw8FrUqrqc9c1NDW: "Twisted Teens, Art School Glasgow, 19 Jun 2027: the show is at King Tut's Wah Wah Hut, 7:30 PM (LvZ18QRsjoDB265rg29LV)",
   Z7r9jZ1AAev4x: 'Seb Lowe w/ Kate Couriel, Subterranean, 22 Jan 2027 8 PM: the promoter has the show at the Vic Theatre, 7:30 PM (owner 25 Dec 2026)',
 };
 
@@ -814,17 +818,17 @@ export function groupRepeatSlots(items: TicketmasterFeedItem[]): TicketmasterFee
  *  (source "api") or from tm_events (source "db"). Sports is dropped unless asked for; non-event listings always. Sorted by
  *  compareTicketmasterRaw first, so both sources give the same order. */
 export function normalizeTicketmasterRaw(raw: RawTicketmasterEvent[], opts: { includeSports?: boolean } = {}): TicketmasterFeedItem[] {
-  return withoutDoubleListings(withoutDaysTickets([...raw]
+  return withoutDoubleListings(withMovedVenues(withoutSeatingTickets(withoutDaysTickets([...raw]
     .sort(compareTicketmasterRaw)
     .filter((r) => (opts.includeSports || !isSportsEvent(r)) && !isNonEventListing(r))
-    .map(normalizeTicketmasterEvent)));
+    .map(normalizeTicketmasterEvent)))));
 }
 
 const venueWords = (n: string | null) => titleWords((n ?? '').replace(/['’]/g, '').replace(/theatre/gi, 'theater')).replace(/^the /, '');
 /** One venue under two names: one is the other's first words ("Meow Wolf Denver" and "Meow Wolf  Denver Convergence Station", "Oran Mor" and
- *  "Oran Mor Auditorium") or a room in it ("Festival Hall At Navy Pier"), or the two are one place on the map. Only for two listings that
- *  already share the show and the start. */
-const sameVenue = (a: TicketmasterEvent, b: TicketmasterEvent) => {
+ *  "Oran Mor Auditorium") or a room in it ("Festival Hall At Navy Pier"), or the two are one place on the map. For listings that already
+ *  share the show, and for the cards of one marquee (lib/whats-on.ts splitMarquee). */
+export const sameVenue = (a: TicketmasterEvent, b: TicketmasterEvent) => {
   const [x, y] = [venueWords(a.venueName), venueWords(b.venueName)].sort((p, q) => p.length - q.length);
   return (!!x && (x === y || y.startsWith(`${x} `) || y.endsWith(` at ${x}`))) || tmSamePlace(a, b);
 };
@@ -843,6 +847,47 @@ export function withoutDaysTickets(items: TicketmasterFeedItem[]): TicketmasterF
     const sold = base[n].days && items.some((o, k) => !base[k].days && Math.abs(dayOf(o) - dayOf(item)) <= DAYS_TICKET_REACH
       && sameOrPrefix(base[k].title, base[n].title) && sameVenue(o.ticketmasterEvent, e));
     return sold ? [] : [{ ...item, ticketmasterEvent: { ...e, title: base[n].title } }];
+  });
+}
+
+const dayOfListing = (i: TicketmasterFeedItem): string => i.ticketmasterEvent.localDate ?? (i.occurs_at ?? '').slice(0, 10);
+
+/** Club seats sold beside a show are not a show (owner 25 Dec 2026: "Paramount Theatre Club Seating: David Spade", Denver, 8 Jan): gone when the
+ *  show has a row of its own that day at the same place. When it is the only row, the show stays under its own name. */
+export function withoutSeatingTickets(items: TicketmasterFeedItem[]): TicketmasterFeedItem[] {
+  return items.flatMap((item) => {
+    const e = item.ticketmasterEvent;
+    const show = seatingShow(e.title);
+    if (!show) return [item];
+    const listed = items.some((o) => o !== item && dayOfListing(o) === dayOfListing(item) && !seatingShow(o.ticketmasterEvent.title)
+      && ` ${titleWords(o.ticketmasterEvent.title)} `.includes(` ${titleWords(show)} `) && sameVenue(o.ticketmasterEvent, e));
+    return listed ? [] : [{ ...item, ticketmasterEvent: { ...e, title: show } }];
+  });
+}
+
+const VENUE_WORD = /\b(?:theat(?:er|re)|ballroom|hall|arena|auditorium|club|lounge|amphitheat(?:er|re)|stadium|center|centre|academy|room)\b/i;
+
+/** "MOVED TO <venue>" in a title (owner 25 Dec 2026, every town). The show has a row at the new venue that day: the old row goes (Saint Levant,
+ *  House of Blues -> Aragon Ballroom). It has none: the row stays, at the new venue (Elder, Denver -> Oriental Theater), with the place as
+ *  another listing there has it, else by name only: never the old venue's address or distance. Words that name no venue change nothing. */
+export function withMovedVenues(items: TicketmasterFeedItem[]): TicketmasterFeedItem[] {
+  return items.flatMap((item) => {
+    const e = item.ticketmasterEvent;
+    const moved = movedTo(e.title);
+    if (!moved) return [item];
+    const at = (o: TicketmasterFeedItem) => venueWords(o.ticketmasterEvent.venueName) === venueWords(moved.venue);
+    const known = at(item) ? item : items.find((o) => o !== item && at(o));
+    if (!known && !VENUE_WORD.test(moved.venue)) return [item];
+    if (!at(item) && items.some((o) => o !== item && at(o) && dayOfListing(o) === dayOfListing(item)
+      && sameOrPrefix(movedTo(o.ticketmasterEvent.title)?.title ?? o.ticketmasterEvent.title, moved.title))) return [];
+    const v = known?.ticketmasterEvent;
+    return [{ ...item, ticketmasterEvent: {
+      ...e, title: moved.title,
+      venueId: v?.venueId ?? null, venueName: v?.venueName ?? displayTitle(moved.venue), venueAddress: v?.venueAddress ?? null,
+      venueLatitude: v?.venueLatitude ?? null, venueLongitude: v?.venueLongitude ?? null, venuePostalCode: v?.venuePostalCode ?? null,
+      venueCity: v?.venueCity ?? null, venueStateCode: v?.venueStateCode ?? null, venueCountryCode: v?.venueCountryCode ?? null,
+      venueDistanceMiles: v?.venueDistanceMiles ?? null,
+    } }];
   });
 }
 

@@ -22,6 +22,9 @@ import RailClosureStatus from './RailClosureStatus.astro';
 import { closureStatusLine } from '../../lib/closure-watch';
 import RailOpenNow from './RailOpenNow.astro';
 import RailShowsWeekend from './RailShowsWeekend.astro';
+import RailCityWeekend from './RailCityWeekend.astro';
+import { cityFront, townFacts } from '../../lib/city-front';
+import { loadCityDays } from '../../lib/city-days';
 import { getTicketmasterEventsForTown } from '../../lib/ticketmaster';
 import { weekendShows, dropEnded } from '../../lib/whats-on';
 import { rowFromTicketmaster, rowEnvFor, groupByDay } from '../../lib/event-row';
@@ -40,7 +43,7 @@ import { localDayNumber } from '../../lib/local-day';
 import { holidayPageDef } from '../../config/holiday-pages/calendar';
 import { holidayBandImage } from '../../lib/city-face';
 import { weekInfoForInstant } from '../../lib/this-week';
-import { countryProfile } from '../../lib/country-profile';
+import { countryProfile, newYearProfile } from '../../lib/country-profile';
 import { viewFor } from '../../lib/weather-html';
 import { formatCalendarDate } from '../../lib/db';
 import type { MeetingView } from '../../lib/meetings-view';
@@ -89,7 +92,7 @@ const [traffic, games, regionalNext, sdsuNext, prices, regional, weather, number
   wants.has('numbers') ? loadTownNumbers(now) : Promise.resolve([]),
   !wants.has('open_now') ? Promise.resolve(null) : Astro.props.osmSnapshot !== undefined ? Promise.resolve(Astro.props.osmSnapshot) : getOsmSnapshot(),
   // Memoized per build (lib/ticketmaster.ts): What's On's own call already fetched it.
-  wants.has('shows_weekend') && siteConfig.hasWhatsOn && siteConfig.ticketmaster ? getTicketmasterEventsForTown(siteConfig) : Promise.resolve([]),
+  wants.has('shows_weekend') && siteConfig.hasWhatsOn && siteConfig.ticketmaster && !siteConfig.cityEvenings ? getTicketmasterEventsForTown(siteConfig) : Promise.resolve([]),
 ]);
 const closureFull = wants.has('closure_status') && siteConfig.hasClosureWatch && siteConfig.closureWatch ? await getClosureWatchStatus() : null;
 const closureStatus = closureFull ? closureStatusLine(closureFull) : null;
@@ -144,6 +147,10 @@ const openNowMax = (Astro.props.page ? PAGE_RAIL[Astro.props.page].openNowMax : 
 const rowEnv = rowEnvFor(siteConfig, now);
 const weekendDays = groupByDay(weekendShows(dropEnded(tmItems, now), todayDate.toISOString().slice(0, 10)).map((i) => rowFromTicketmaster(i, rowEnv)), rowEnv);
 
+// A big city: the front page's own block (lib/city-front.ts).
+const cityWeekend = wants.has('shows_weekend') && siteConfig.cityEvenings
+  ? cityFront(await loadCityDays(), newYearProfile(siteConfig.country, siteConfig.nation).eve, townFacts(siteConfig.townId)).weekend : null;
+
 const plan = planRail(cfg, {
   meeting: nextMeeting !== null,
   meetings_more: moreMeetings.length > 0,
@@ -153,7 +160,7 @@ const plan = planRail(cfg, {
   weather: wxDays.length >= RAIL_WEATHER_DAYS,
   weather_today: wxToday.length > 0,
   open_now: openNowRows.length >= OPEN_TONIGHT_MIN_PLACES,
-  shows_weekend: weekendDays.length > 0,
+  shows_weekend: weekendDays.length > 0 || cityWeekend !== null,
   closure_status: closureStatus !== null,
   traffic: traffic.length > 0,
   markets: prices.length > 0,
@@ -196,7 +203,7 @@ const plan = planRail(cfg, {
         {m === 'weather_today' && <RailWeatherToday days={wxToday} tz={tz} />}
         {m === 'closure_status' && closureStatus && <RailClosureStatus line={closureStatus.line} tone={closureStatus.tone} href={closureStatus.href} checked={closureChecked} />}
         {m === 'open_now' && <RailOpenNow rows={openNowRows} osmChecked={osmSnapshot ? osmSnapshot.fetchedAt.slice(0, 10) : ''} lateHref={openLatePageIndexable(osmPlaces) ? '/open-late/' : null} max={openNowMax} />}
-        {m === 'shows_weekend' && <RailShowsWeekend days={weekendDays} />}
+        {m === 'shows_weekend' && (cityWeekend ? <RailCityWeekend block={cityWeekend} /> : <RailShowsWeekend days={weekendDays} />)}
         {m === 'traffic' && <a class="rail-mod__link" href="/traffic/"><TrafficWidget incidents={traffic} /></a>}
         {m === 'markets' && (
           <a class="rail-mod rail-mod__link" href="/farm-report/">

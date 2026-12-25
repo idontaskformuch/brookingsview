@@ -48,8 +48,9 @@ export function splitSoldOut(title: string): { title: string; soldOut: boolean }
 
 /** Something sold beside a show, never the show itself: "MVP Court Pass (Check In By 1:30PM)", "Reggies Rooftop New Years Eve Package", "Dru Hill |
  *  Official Caesars Ticket + Hotel Packages", "The Pre-Show Speakeasy with Hazlett - *Not a Concert Ticket*", "Deacon Blue - Merch Bundle Upgrade
- *  (No Ticket Included)", "STEPS - Official VIP & Premium Ticket Experiences", "2027 National Western Stock Show Season Grounds Pass Jan 9-24". */
-const TICKET_PRODUCT = /\b(?:court|fan) pass\b|\bpackages?\b(?!\s+tour)|\breplica game ball\b|\bnot a concert ticket\b|\bno ticket included\b|\bnot include event ticket\b|\bpremium ticket experiences?\b|\bvip upgrades?\s*$|\bseason (?:grounds )?pass\b/i;
+ *  (No Ticket Included)", "STEPS - Official VIP & Premium Ticket Experiences", "2027 National Western Stock Show Season Grounds Pass Jan 9-24",
+ *  "2027 Stock Show Gift Certificates". */
+const TICKET_PRODUCT = /\b(?:court|fan) pass\b|\bpackages?\b(?!\s+tour)|\breplica game ball\b|\bnot a concert ticket\b|\bno ticket included\b|\bnot include event ticket\b|\bpremium ticket experiences?\b|\bvip upgrades?\s*$|\bseason (?:grounds )?pass\b|\bgift (?:certificate|card|voucher)s?\b/i;
 export const isTicketProduct = (title: string | null | undefined): boolean => !!title && TICKET_PRODUCT.test(title);
 
 /** One ticket for several days: "Led Zeppelin 2 - 2 Day Ticket", "Dark Star Orchestra: 2-DAY Ticket", "Kiltro (TWO-DAY TICKETS)", "Mt. Joy - 2 DAY
@@ -63,6 +64,24 @@ export function ticketBase(title: string): { title: string; days: boolean } {
   const show = title.replace(DAYS_TICKET, '').trim();
   if (show && show !== title) return { title: show, days: true };
   return { title: title.replace(SINGLE_DAY, '').trim() || title, days: false };
+}
+
+/** A seat section sold beside the show, with the hall's name first: "Paramount Theatre Club Seating: David Spade" -> "David Spade" (owner 25 Dec
+ *  2026). Null for any other title. */
+const SEATING = /^(?:.*\s)?club (?:level )?seating\s*[:\-–—]\s*(.+)$/i;
+export const seatingShow = (title: string): string | null => SEATING.exec(title)?.[1].trim() ?? null;
+
+/** "MOVED TO <venue>" in a title, before or after the show (owner 25 Dec 2026): "MOVED TO ARAGON BALLROOM - SAINT LEVANT - AFANDI WORLD TOUR",
+ *  "Elder - Moved to Oriental Theater", "Mayday Parade - MOVED TO THE SALT SHED OUTDOORS (FAIRGROUNDS)". Null without its dash, colon or
+ *  bracket: a show may be called "Moved to Tears". */
+const MOVED_FIRST = /^moved to (.+?)\s*(?:\s[-–—|]|:)\s+(.+)$/i;
+const MOVED_LAST = /^(.+?)\s*(?:\s[-–—|]|:)\s+moved to (.+)$/i;
+const MOVED_BRACKET = /^(.+?)\s*[([]\s*moved to (.+)[)\]]$/i;
+export function movedTo(title: string): { title: string; venue: string } | null {
+  const first = MOVED_FIRST.exec(title);
+  if (first) return { title: first[2].trim(), venue: first[1].trim() };
+  const last = MOVED_BRACKET.exec(title) ?? MOVED_LAST.exec(title);
+  return last && { title: last[1].trim(), venue: last[2].trim() };
 }
 
 /** An age limit after a title: "3BallMTY (18+ Event)", "Greensky Bluegrass - Ages 16+", "Chad Daniels - Ages: 21+". */
