@@ -20,7 +20,7 @@ import {
   getWeather, getActiveAlerts, getClosureWatchStatus, getActiveTrafficIncidents,
   getUpcomingStories, getPortalEventStories, getUpcomingArtsEvents, getFacilities, getOsmSnapshot, getAllPlaceHoursForTown, getUpcomingPlaceHoursExceptions, isPublicPlace,
 } from '../lib/db';
-import { todayDate, weatherToday, hoursToday, todayIndexVerdict, writeTodayVerdict } from '../lib/today-page';
+import { todayDate, weatherToday, hoursToday, todayBlocksByDay, todayIndexingForTown, type TodayHoursPlace } from '../lib/today-page';
 import { holidayGuardDates } from '../lib/public-holidays';
 import { loadUpcomingMeetings } from '../lib/meetings-data';
 import { meetingTitle } from '../lib/meetings-view';
@@ -44,8 +44,10 @@ import OpenTonight from '../components/OpenTonight.astro';
 import RailModules from '../components/rail/RailModules.astro';
 import { PAGE_RAIL } from '../config/home-rail';
 import { placesFromSnapshot, decorateOpenLate } from '../lib/osm-open-late';
-import { openTonightRows, openTonightSection, isHolidayDay, openLatePageIndexable } from '../lib/open-tonight';
+import { openTonightRows, openTonightSection, openLatePageIndexable } from '../lib/open-tonight';
 import { usualHoursOff } from '../lib/usual-hours-off';
+import { withVenueDays } from '../lib/venue-closures';
+import { DAY_MS } from '../lib/units';
 import { localDayNumber } from '../lib/local-day';
 import { neighborhoodsFor } from '../lib/neighborhoods';
 
@@ -95,7 +97,7 @@ const osmOpts = { day: osmDay, tz: siteConfig.timezone, now, holiday: usualHours
 const areaData = neighborhoodsFor(siteConfig.townId);
 const openTonight = openTonightSection(decorateOpenLate(openTonightRows(osm, osmOpts), siteConfig.townId, areaData), now, siteConfig.timezone);
 // Hidden on a holiday or the day before one, the block still counts for indexing as on any other day (owner 24 Dec 2026).
-const openTonightCounts = openTonightSection(openTonightRows(osm, { ...osmOpts, holiday: false }), now, siteConfig.timezone).length > 0;
+const openTonightOn = (iso: string) => openTonightSection(openTonightRows(osm, { ...osmOpts, day: Date.parse(`${iso}T00:00:00Z`) / DAY_MS, holiday: false }), now, siteConfig.timezone).length > 0;
 // Cafes open now are the rail's list (owner 2026-11-20: one list, up to 8 there), not a second one here.
 const osmChecked = osmSnapshot ? osmSnapshot.fetchedAt.slice(0, 10) : '';
 
@@ -103,25 +105,28 @@ const osmChecked = osmSnapshot ? osmSnapshot.fetchedAt.slice(0, 10) : '';
 const noEventsThisWeek = candidates.filter((e) => !nearbySet.has(e)).length === 0;
 
 // SiteConfig.todayPage (Broomfield, owner 2026-11-12): today's date, forecast, meetings and hours are written into the page, and the page
-// is indexable only with enough of them filled (lib/today-page.ts). Other towns keep the rule above.
+// is indexable only with enough of them filled on the median day of the next two weeks (lib/today-page.ts). Other towns keep the rule above.
 const todayCfg = siteConfig.todayPage;
 const gb = siteConfig.country === 'gb';
 const dateLine = todayCfg ? todayDate(now, siteConfig.timezone, gb) : undefined;
 const weatherLines = todayCfg ? weatherToday(periods, now, siteConfig.timezone) : [];
-const meetingsToday = todayCfg
-  ? ((await loadUpcomingMeetings())?.meetings ?? []).filter((m) => m.ymd === dateLine!.iso && !m.quorumNotice)
-  : [];
-let hoursLines: { slug: string; name: string; text: string }[] = [];
+const meetings = todayCfg ? ((await loadUpcomingMeetings())?.meetings ?? []).filter((m) => !m.quorumNotice) : [];
+const meetingsToday = meetings.filter((m) => m.ymd === dateLine?.iso);
+let hoursPlaces: TodayHoursPlace[] = [];
+let hoursGuard: string[] = [];
 if (todayCfg) {
   const rows = await getAllPlaceHoursForTown();
   // Public places only: a bar's hours never sit next to the library's (venue categories, lib/db.ts).
   const withHours = facilities.filter((f) => isPublicPlace(f) && f.hours_confidence === 'structured' && rows.some((r) => r.place_id === f.id));
-  const places = await Promise.all(withHours.map(async (f) => ({
-    slug: f.slug, name: f.name, verified_date: f.verified_date, hours: rows.filter((r) => r.place_id === f.id), exceptions: await getUpcomingPlaceHoursExceptions(f.id),
+  hoursPlaces = await Promise.all(withHours.map(async (f) => ({
+    slug: f.slug, name: f.name, verified_date: f.verified_date, hours: rows.filter((r) => r.place_id === f.id),
+    // The operator's own holiday hours (Glasgow Life) speak for a day no exception row covers.
+    exceptions: withVenueDays(siteConfig.townId, f.name, await getUpcomingPlaceHoursExceptions(f.id)),
   })));
-  hoursLines = hoursToday(places, now, siteConfig.timezone, (siteConfig.placeStaleness ?? { hoursDays: 45 }).hoursDays, isHolidayDay(siteConfig.country, osmDay), gb,
-    holidayGuardDates(siteConfig.townId, siteConfig.country, siteConfig.nation, dateLine!.iso));
+  hoursGuard = holidayGuardDates(siteConfig.townId, siteConfig.country, siteConfig.nation, dateLine!.iso);
 }
+const hoursOn = (iso?: string) => hoursToday(hoursPlaces, now, siteConfig.timezone, (siteConfig.placeStaleness ?? { hoursDays: 45 }).hoursDays, gb, hoursGuard, iso);
+const hoursLines = hoursOn();
 const inTodayOrTonight = (start: string | null | undefined, end: string | null | undefined) => {
   const b = start ? bucketOf({ start, end: end ?? null }, now, siteConfig.timezone) : null;
   return b === 'today' || b === 'tonight';
@@ -129,18 +134,22 @@ const inTodayOrTonight = (start: string | null | undefined, end: string | null |
 const todayCount = countEventsToday(countableEntries(townEntries), now, siteConfig.timezone);
 const eventsToday = todayCount.town + todayCount.nearby > 0
   || candidates.some((e) => !nearbySet.has(e) && e.item.sourceKind === 'ticketmaster' && inTodayOrTonight(e.occ[0]?.start, e.occ[0]?.end));
-const verdict = todayCfg ? todayIndexVerdict(todayCfg, {
-  weather: weatherLines.length > 0,
-  meetings: meetingsToday.some((m) => !m.cancelled && !m.postponed),
-  hours: hoursLines.length > 0,
-  traffic: (trafficIncidents?.length ?? 0) > 0,
-  events: eventsToday,
-  openTonight: openTonightCounts,
-}, osm.length > 0, dateLine!.iso) : null;
-if (verdict) {
-  writeTodayVerdict(siteConfig.townId, verdict.indexable);
-  console.log(`[build] /today/: ${verdict.indexable ? 'indexable' : `noindex (${verdict.reason})`}, filled: ${verdict.filled.join(', ') || 'none'}`);
-}
+// The days ahead with an event the page would list: own events (nearby too, as in the count) and the town's own Ticketmaster shows.
+const eventDays = new Set([...townEntries.here, ...townEntries.nearby.filter((e) => e.item.sourceKind !== 'ticketmaster')]
+  .flatMap((e) => e.occ.map((o) => todayDate(new Date(o.start), siteConfig.timezone).iso)));
+if (dateLine) { if (eventsToday) eventDays.add(dateLine.iso); else eventDays.delete(dateLine.iso); }
+const verdict = todayCfg ? await todayIndexingForTown({
+  townId: siteConfig.townId, siteUrl: siteConfig.siteUrl, cfg: todayCfg, openTonightHasData: osm.length > 0, todayIso: dateLine!.iso, now,
+  blocksByDay: todayBlocksByDay({
+    firstIso: dateLine!.iso,
+    weather: weatherLines.length > 0,
+    trafficToday: (trafficIncidents?.length ?? 0) > 0,
+    meetingDays: new Set(meetings.filter((m) => !m.cancelled && !m.postponed).map((m) => m.ymd)),
+    eventDays,
+    hoursOn: (iso) => hoursOn(iso).length > 0,
+    openTonightOn,
+  }),
+}) : null;
 const pageNoindex = verdict ? !verdict.indexable : noEventsThisWeek;
 const canonicalUrl = new URL('/today/', Astro.site ?? siteConfig.siteUrl).href;
 const breadcrumbTrail: BreadcrumbEntry[] = buildClusterBreadcrumbTrail('today', siteConfig, { label: 'Today', href: canonicalUrl });

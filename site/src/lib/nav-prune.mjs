@@ -4,11 +4,17 @@
  *  pruneNavInDist() after the build, which follows redirect stubs to their target and drops every nav/footer entry whose target is
  *  missing or carries noindex. scripts/verify_nav_links.mjs checks the result.
  *
+ *  /today/ always stays (owner 25 Dec 2026: on Christmas Day the first tab was gone from broomfieldview.com, menu and footer); a page that is
+ *  not built is dropped all the same.
+ *
  *  Only the towns listed here (other towns keep their nav unchanged until the owner says otherwise). */
 import fs from 'node:fs';
 import path from 'node:path';
 
 export const NAV_ONLY_INDEXABLE_TOWNS = new Set(['broomfield_co']);
+
+/** Linked from the menu and the footer whatever its robots tag says. */
+export const NAV_ALWAYS = new Set(['/today/']);
 
 const REFRESH_RE = /<meta\s+http-equiv=["']refresh["']\s+content=["']\d+;\s*url=([^"']+)["']/i;
 const NOINDEX_RE = /<meta\s+name="robots"\s+content="noindex/i;
@@ -45,7 +51,7 @@ export function resolveNavTarget(href, readPage) {
       pathname = next.pathname;
       continue;
     }
-    if (NOINDEX_RE.test(html)) return { ok: false, href: pathname, reason: 'noindex' };
+    if (NOINDEX_RE.test(html) && !NAV_ALWAYS.has(pathname)) return { ok: false, href: pathname, reason: 'noindex' };
     return { ok: true, href: pathname };
   }
   return { ok: false, href: pathname, reason: 'redirect-loop' };

@@ -650,12 +650,22 @@
     "build.nav-links": {
       "severity": "hard",
       "born_from": "Broomfield AdSense audit 2026-11-11 (F3; owner B3): the first tab on broomfieldview.com was /today/ (noindex, \"Turn on JavaScript\"), and the menu also led to /traffic/, /jobs/ and /vail-resorts/ (noindex) and /this-week/ (a redirect). Rule: site/src/lib/nav-prune.mjs drops a menu/footer entry whose built target is missing or noindex. Regression fixture: tests/fixtures/qa_nav_links_2026-11-12/before (the served pages, build 5beb348), tests/test_verify_nav_links.py; unit tests site/src/lib/nav-prune.test.ts.",
-      "what": "a link in the main menu or the footer of a town in NAV_ONLY_INDEXABLE_TOWNS goes to a path that is not built, is a redirect stub, or carries noindex (scripts/verify_nav_links.mjs on dist/)"
+      "what": "a link in the main menu or the footer of a town in NAV_ONLY_INDEXABLE_TOWNS goes to a path that is not built, is a redirect stub, or carries noindex, /today/ aside (scripts/verify_nav_links.mjs on dist/); in any town, a front page whose menu or footer does not link /today/ (owner 25 Dec 2026)"
     },
     "build.today-page": {
       "severity": "hard",
       "born_from": "Broomfield AdSense audit 2026-11-11 (F3; owner yes 2026-11-12): /today/, the first menu tab, showed only \"Turn on JavaScript to see today's and tomorrow's events\". Now written into the HTML for towns with SiteConfig.todayPage (lib/today-page.ts). Regression fixture: tests/fixtures/qa_today_page_2026-11-12/before (the served page, build 5beb348), tests/test_verify_today_page.py; unit tests site/src/lib/today-page.test.ts, today-buckets.test.ts.",
       "what": "/today/ of a town in TODAY_PAGE_TOWNS says \"Turn on JavaScript\" or shows no date (<time datetime=\"YYYY-MM-DD\">) (scripts/verify_today_page.mjs on dist/)"
+    },
+    "build.today-index-stable": {
+      "severity": "hard",
+      "born_from": "Broomfield, 25 Dec 2026: 'Hours today' was hidden on a public holiday, so /today/ had two blocks of three, went noindex and fell out of the sitemap, the menu and the footer for Christmas Day (Moreno Valley and Glasgow went noindex too). Now the median over 14 days with /tonight/'s inertia (site/src/lib/today-page.ts todayIndexingForTown), 'Closed today' where a place states it, and /today/ always linked (nav-prune.mjs NAV_ALWAYS). Fixtures: site/src/lib/today-page.test.ts, nav-prune.test.ts, tests/test_verify_nav_links.py (fail before the fix).",
+      "what": "/today/ changes its robots tag or loses its menu and footer link because of one thin day, or hides a place's stated holiday closure"
+    },
+    "build.city-whats-on-marquee": {
+      "severity": "hard",
+      "born_from": "Owner 25 Dec 2026, Chicago's live /whats-on/: the marquee opened with Joey Cash (Outset) and the Matt Martin Duo (Carol's Pub) while Katseye at the United Center lay far down the list: soonest first, no size. Now lib/city-shows.ts cityMarquee: the six largest venues within 14 days, one show per venue, in date order. The same test keeps '2 Day Pass', 'Package' and other kinds of ticket off the page. Fixture: site/src/lib/fixtures/tm-chicago-marquee-2026-12-25.json, site/src/lib/city-shows.test.ts (fails before the fix).",
+      "what": "a big city's /whats-on/ marquee passes over a larger venue for a smaller one, shows a venue twice, or a kind of ticket is listed as a show"
     },
     "build.hours-schema-fresh": {
       "severity": "hard",

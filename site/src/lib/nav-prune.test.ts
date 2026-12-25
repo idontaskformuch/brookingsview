@@ -23,8 +23,12 @@ describe('resolveNavTarget', () => {
     expect(resolve('/this-week/')).toEqual({ ok: true, href: '/this-week/2026-w46/' });
   });
   it('rejects a noindex page and a path nothing is built at', () => {
-    expect(resolve('/today/')).toMatchObject({ ok: false, reason: 'noindex' });
+    expect(resolve('/traffic/')).toMatchObject({ ok: false, reason: 'noindex' });
     expect(resolve('/sports/')).toMatchObject({ ok: false, reason: 'missing' });
+  });
+  it('/today/ stays when it is noindex, never when it is not built (owner 25 Dec 2026: gone from the menu and footer on Christmas Day)', () => {
+    expect(resolve('/today/')).toEqual({ ok: true, href: '/today/' });
+    expect(resolveNavTarget('/today/', () => null)).toMatchObject({ ok: false, reason: 'missing' });
   });
   it('leaves links that are not site paths alone', () => {
     expect(resolve('https://www.broomfield.org/')).toEqual({ ok: true, href: 'https://www.broomfield.org/' });
@@ -33,14 +37,15 @@ describe('resolveNavTarget', () => {
 
 describe('pruneNav (QA build.nav-links)', () => {
   it('drops tab-row entries whose target is noindex', () => {
-    const { html, removed } = pruneNav(ROW, resolve);
-    expect(html).not.toContain('/today/');
+    const { html, removed } = pruneNav(ROW.replace('</div>', '<a href="/traffic/" data-nav-id="traffic">Traffic</a></div>'), resolve);
+    expect(html).not.toContain('/traffic/');
     expect(html).toContain('<a href="/tonight/" data-nav-id="tonight">Tonight</a>');
-    expect(removed).toEqual([{ href: '/today/', reason: 'noindex' }]);
+    expect(html).toContain('<a href="/today/" data-nav-id="today">Today</a>');
+    expect(removed).toEqual([{ href: '/traffic/', reason: 'noindex' }]);
   });
   it('drops the <li> with the link, points a redirect at its target, and drops a group left empty', () => {
     const { html, rewritten } = pruneNav(GROUPS, resolve);
-    expect(html).not.toContain('<li><a href="/today/"');
+    expect(html).toContain('<li><a href="/today/"');
     expect(html).toContain('<li><a href="/this-week/2026-w46/" data-nav-id="thisweek">This week</a></li>');
     expect(html).not.toContain('Community');
     expect(html).toContain('Now');

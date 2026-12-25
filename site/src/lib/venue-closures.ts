@@ -7,6 +7,7 @@
 import glasgow from '../config/venue-closures/glasgow.json';
 import { listWords } from './holiday-page';
 import { DAY_MS } from './units';
+import type { PlaceHoursException } from './db';
 
 type Hours = [string, string] | null;
 type Venues = Record<string, Record<string, Hours>>;
@@ -26,6 +27,15 @@ function local(instant: string | Date, tz: string): { iso: string; clock: string
   }).formatToParts(new Date(instant));
   const get = (t: string) => p.find((x) => x.type === t)!.value;
   return { iso: `${get('year')}-${get('month')}-${get('day')}`, clock: `${get('hour')}:${get('minute')}` };
+}
+
+/** A place's exception rows plus the operator's holiday hours for the dates no row covers. Only for hours by the day (/today/). */
+export function withVenueDays(townId: string, venue: string, rows: PlaceHoursException[]): PlaceHoursException[] {
+  const covered = new Set(rows.map((r) => String(r.date).slice(0, 10)));
+  const added = Object.entries(venueDays(townId, venue.replace(/^the\s+/i, '')) ?? venueDays(townId, venue) ?? {})
+    .filter(([iso]) => !covered.has(iso))
+    .map(([iso, h]): PlaceHoursException => ({ date: iso, opens: h?.[0] ?? null, closes: h?.[1] ?? null, reason: null, source_url: null, last_verified_at: null }));
+  return [...rows, ...added];
 }
 
 /** True when the venue is closed that day, or the start is outside the hours it keeps that day. A date-only row (local midnight) is

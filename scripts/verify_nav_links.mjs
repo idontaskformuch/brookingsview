@@ -2,22 +2,35 @@
 /**
  * QA build.nav-links (Broomfield AdSense plan F3, 2026-11-12): every link in the main menu ("Sections") and the footer ("All sections",
  * "About this site") goes to a page that is built, is not a redirect stub and does not carry noindex. Runs for the towns in
- * NAV_ONLY_INDEXABLE_TOWNS (site/src/lib/nav-prune.mjs); other towns keep their nav as it was and are skipped.
+ * NAV_ONLY_INDEXABLE_TOWNS (site/src/lib/nav-prune.mjs); NAV_ALWAYS (/today/) may be noindex but must be linked from the menu and
+ * the footer, in every town (owner 25 Dec 2026). Other towns keep the rest of their nav as it was.
  *
  * Usage: node scripts/verify_nav_links.mjs <dist-dir> <town_id>
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { NAV_ONLY_INDEXABLE_TOWNS, distReader } from '../site/src/lib/nav-prune.mjs';
+import { NAV_ALWAYS, NAV_ONLY_INDEXABLE_TOWNS, distReader } from '../site/src/lib/nav-prune.mjs';
 
 const [distDir, townId] = process.argv.slice(2);
 if (!distDir || !townId) {
   console.error('Usage: node scripts/verify_nav_links.mjs <dist-dir> <town_id>');
   process.exit(2);
 }
+// Every town: the front page's menu and footer both link the pages of NAV_ALWAYS.
+const home = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
+let unlinked = 0;
+for (const label of ['Sections', 'All sections']) {
+  const open = home.indexOf(`aria-label="${label}"`);
+  const region = open === -1 ? '' : home.slice(open, home.indexOf('</nav>', open));
+  for (const href of NAV_ALWAYS) {
+    if (region.includes(`href="${href}"`)) continue;
+    unlinked++;
+    console.error(`[nav-links] ${townId}: ${href} (not linked) in "${label}" on /`);
+  }
+}
 if (!NAV_ONLY_INDEXABLE_TOWNS.has(townId)) {
-  console.log(`[nav-links] ${townId}: not in NAV_ONLY_INDEXABLE_TOWNS, skipped`);
-  process.exit(0);
+  console.log(`[nav-links] ${townId}: not in NAV_ONLY_INDEXABLE_TOWNS, only ${[...NAV_ALWAYS].join(', ')} checked: ${unlinked} missing`);
+  process.exit(unlinked ? 1 : 0);
 }
 
 const NAV_LABELS = ['Sections', 'All sections', 'About this site'];
@@ -30,7 +43,7 @@ function problem(pathname) {
   const html = readPage(pathname);
   if (html === null) return 'missing';
   if (REFRESH_RE.test(html)) return 'redirect stub';
-  if (NOINDEX_RE.test(html)) return 'noindex';
+  if (NOINDEX_RE.test(html) && !NAV_ALWAYS.has(pathname)) return 'noindex';
   return null;
 }
 
@@ -65,4 +78,4 @@ if (checked.size === 0) {
 }
 for (const [href, f] of failures) console.error(`[nav-links] ${townId}: ${href} (${f.why}) in "${f.label}", e.g. on ${f.page}`);
 console.log(`[nav-links] ${townId}: ${checked.size} menu/footer target(s), ${failures.size} failing`);
-process.exit(failures.size ? 1 : 0);
+process.exit(failures.size + unlinked ? 1 : 0);

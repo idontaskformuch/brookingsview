@@ -815,6 +815,16 @@ export default defineConfig({
             const v = JSON.parse(fs.readFileSync(EVENING_VERDICT_PATH, 'utf8'));
             if (v.townId === activeCity && v.state) fs.writeFileSync(path.join(fileURLToPath(dir), 'evening-state.json'), JSON.stringify(v.state));
           } catch { /* no verdict this build */ }
+          // /today/'s own count (lib/today-page.ts, owner 25 Dec 2026) is a part of the same file.
+          try {
+            const t = JSON.parse(fs.readFileSync(TODAY_VERDICT_PATH, 'utf8'));
+            if (t.townId === activeCity && t.state) {
+              const file = path.join(fileURLToPath(dir), 'evening-state.json');
+              const evening = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : { townId: activeCity, belowSince: null, belowBuilds: 0 };
+              const { belowSince, belowBuilds, indexed } = t.state;
+              fs.writeFileSync(file, JSON.stringify({ ...evening, today: { belowSince, belowBuilds, indexed } }));
+            }
+          } catch { /* no /today/ verdict this build */ }
           // /traffic/ inertia (lib/traffic-verdict.ts, owner 2026-11-15): same hand-off, only for a town with the 'inertia' rule.
           try {
             const t = JSON.parse(fs.readFileSync(TRAFFIC_VERDICT_PATH, 'utf8'));
