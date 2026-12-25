@@ -7,7 +7,10 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 WORKFLOWS = ["tests.yml", "deploy.yml", "broomfield-deploy.yml", "glasgow-deploy.yml", "chicago-deploy.yml", "moval-deploy.yml",
-             "scrape.yml", "broomfield-scrape.yml", "glasgow-scrape.yml", "moval-scrape.yml"]
+             "scrape.yml", "broomfield-scrape.yml", "glasgow-scrape.yml", "moval-scrape.yml",
+             "closure-watch-morning.yml", "moval-closure-watch-morning.yml", "weekly-roundup.yml", "broomfield-weekly-roundup.yml",
+             "moval-weekly-roundup.yml", "brookings-sports.yml", "moval-sports-digest.yml", "brookings-university-digest.yml",
+             "moval-workplace-watch-digest.yml"]
 
 
 def test_nvmrc_is_the_astro_7_version():

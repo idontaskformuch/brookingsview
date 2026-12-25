@@ -2,7 +2,8 @@
 
 Reads the outcome line scripts/build_verify.sh wrote to the outcome file and
 
-  * 2b: when the checks were red on both builds (outcome red-twice), sends ONE alert via ALERT_WEBHOOK naming the workflow, the town, the
+  * 2b: when the checks were red on both builds (outcome red-twice, or red-twice-deployed: a closure morning that deployed
+    anyway, owner 25 Dec 2026), sends ONE alert via ALERT_WEBHOOK naming the workflow, the town, the
     red checks and the link to the run. Through scrapers/alert_state.reconcile, one key per town + workflow, so the same fault alerts once,
     then once a day while it lasts, and "resolved" on the first later run whose checks are green (green or green-after-rebuild). A run that
     did not build or whose build itself failed says nothing about the checks: no reconcile, nothing opened or closed. If the alert state
@@ -33,6 +34,7 @@ from scrapers.alert_state import reconcile
 from scrapers.alerts import send_alert
 
 GREEN = {"green", "green-after-rebuild"}
+RED = {"red-twice", "red-twice-deployed"}
 
 
 def alert_key(town: str, workflow: str) -> str:
@@ -64,18 +66,19 @@ def last_outcome(path: Path, town: str) -> dict | None:
     return found
 
 
-def message(town: str, workflow: str, failed: str, ref: str, url: str) -> str:
+def message(town: str, workflow: str, failed: str, ref: str, url: str, deployed: bool = False) -> str:
     """One line (alert_state's "resolved" message repeats the first line of the last one)."""
-    return (f"{town}: build checks red on two builds in a row in {_slug(workflow)} (branch {_slug(ref) or '?'}); no deploy, the previous "
-            f"version stays live. Red checks: {_slug(failed) or 'unknown'}. Run: {url}")
+    what = "deployed anyway, the fault is not in the school closures" if deployed else "no deploy, the previous version stays live"
+    return (f"{town}: build checks red on two builds in a row in {_slug(workflow)} (branch {_slug(ref) or '?'}); {what}. "
+            f"Red checks: {_slug(failed) or 'unknown'}. Run: {url}")
 
 
 def active_for(outcome: dict | None, town: str, workflow: str, ref: str, url: str) -> dict[str, str] | None:
     """{key: message} when red twice, {} when green (closes an open alert), None when the checks did not decide (no reconcile)."""
     if outcome is None:
         return None
-    if outcome.get("outcome") == "red-twice":
-        return {alert_key(town, workflow): message(town, workflow, outcome.get("failed", ""), ref, url)}
+    if outcome.get("outcome") in RED:
+        return {alert_key(town, workflow): message(town, workflow, outcome.get("failed", ""), ref, url, outcome["outcome"] == "red-twice-deployed")}
     if outcome.get("outcome") in GREEN:
         return {}
     return None  # build-failed / build-failed-on-rebuild: the checks never ran on a whole build

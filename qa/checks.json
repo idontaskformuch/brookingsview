@@ -1536,6 +1536,16 @@
       "severity": "hard",
       "born_from": "Owner 25 Dec 2026, Glasgow's /this-weekend/: the panto at Oran Mor, 27 Dec 12:00 and 14:00, under 'Nights out & live music'. Fix: lib/evening-weekend.ts weekendGroupOf, theatre before 17:00 is 'Daytime theatre'. Test: site/src/lib/evening-weekend.test.ts (fails before the fix).",
       "what": "a play that starts before 5 PM is listed as a night out (vitest evening-weekend.test.ts)"
+    },
+    "ci.side-deploys-check": {
+      "severity": "hard",
+      "born_from": "25 Dec 2026: nine scheduled workflows (closure mornings, weekly roundups, sports, digests) deployed a plain astro build with no check and no alert, so one of them could put out the very page another run had just stopped. Fix: scripts/build_verify.sh + scripts/verify_run_report.py in all nine. Test: tests/test_side_deploys.py (fails before the fix).",
+      "what": "a workflow deploys a site without scripts/build_verify.sh and its alert (pytest test_side_deploys.py, every workflow file)"
+    },
+    "build.closures-page": {
+      "severity": "hard",
+      "born_from": "Owner 25 Dec 2026: the closure mornings in Brookings and Moreno Valley deploy even when a check is red, but not when the fault is in the closures. Checks: scripts/verify_closures_page.mjs, scripts/closures_fault.mjs. Test: tests/test_side_deploys.py.",
+      "what": "/closures/ is missing, a stub, without a status line or without CSS in a town with Closure Watch (scripts/verify_closures_page.mjs in scripts/verify_dist.sh)"
     }
   }
 }

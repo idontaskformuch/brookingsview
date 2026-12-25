@@ -16,7 +16,10 @@ jobs:
       DATABASE_URL:      ${{ secrets.DATABASE_URL }}
       USER_AGENT:        "ViewMediaBot (+https://broomfieldview.com/contact)"
       AI_BUDGET_STATE:   ".ai_budget_broomfield_co.json"
+      ALERT_WEBHOOK: ${{ secrets.ALERT_WEBHOOK }}  # the build-check alert (scripts/verify_run_report.py)
     steps:
+      - name: Start time (run time in the verify-outcome artifact)
+        run: echo "RUN_T0=$(date +%s)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
@@ -40,25 +43,46 @@ jobs:
       # now the only deploy path.
       - uses: actions/setup-node@v4
         if: steps.changed.outputs.changed == 'true'
+        with:
+          node-version-file: site/.nvmrc
       - name: Install site deps
         if: steps.changed.outputs.changed == 'true'
         working-directory: site
         run: npm ci
-      - name: Build (Broomfield)
+      # Owner 25 Dec 2026: the same build + checks as the scrape and deploy workflows, with ONE rebuild on red. Red twice = this step fails,
+      # the deploy below is skipped and the previous version stays live.
+      - name: Build (Broomfield) + build checks (one rebuild on red; scripts/build_verify.sh)
         if: steps.changed.outputs.changed == 'true'
         working-directory: site
         env:
+          VERIFY_OUTCOME_FILE: ${{ runner.temp }}/verify-outcome.jsonl  # green / green-after-rebuild / red-twice
           SITE_CITY: broomfield_co
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           IMAGE_HISTORY_WRITE: '1'  # production build: may record this week's image (site/src/lib/db.ts)
-        run: npx astro build
+        run: bash ../scripts/build_verify.sh broomfield_co
       - name: Deploy to Cloudflare Workers (Broomfield)
-        if: steps.changed.outputs.changed == 'true'
+        # deploy only ever from main: a dispatch on another branch builds and checks but never deploys (owner 3 dec (8))
+        if: steps.changed.outputs.changed == 'true' && github.ref == 'refs/heads/main'
         working-directory: site
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: bash ../scripts/wrangler_deploy_retry.sh --env broomfield
+      - name: Build-check alert + run line
+        if: always()
+        env:
+          BUILT: ${{ steps.changed.outputs.changed }}
+        run: >-
+          python -m scripts.verify_run_report --town broomfield_co --workflow broomfield-weekly-roundup
+          --outcome-file "$RUNNER_TEMP/verify-outcome.jsonl" --built "${BUILT:-false}" --job-status "${{ job.status }}"
+      - name: Keep the build-check outcome (green-after-rebuild counts as a flake)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-outcome-broomfield_co-${{ github.run_id }}
+          path: ${{ runner.temp }}/verify-outcome.jsonl
+          if-no-files-found: ignore
+          retention-days: 90
       # A6 step 2c (owner 13 Dec): IndexNow is pinged here, last, not inside the deploy step: it waits only what is left of the 20 s
       # since the deploy (scripts/indexnow_after_deploy.sh) and can never fail or hold up the job. No recorded deploy = no ping.
       - name: IndexNow ping (after the deploy; never fails the job)

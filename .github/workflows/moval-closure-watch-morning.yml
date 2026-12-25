@@ -18,7 +18,10 @@ jobs:
       ANTHROPIC_API_KEY:  ${{ secrets.ANTHROPIC_API_KEY }}
       USER_AGENT:         "ViewMediaBot (+https://morenovalleyview.com/contact)"
       AI_BUDGET_STATE:    ".ai_budget_moreno_valley_ca.json"
+      ALERT_WEBHOOK: ${{ secrets.ALERT_WEBHOOK }}  # the build-check alert (scripts/verify_run_report.py)
     steps:
+      - name: Start time (run time in the verify-outcome artifact)
+        run: echo "RUN_T0=$(date +%s)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
@@ -40,19 +43,27 @@ jobs:
           DEPLOY_CHECK_SECRET: ${{ secrets.DEPLOY_CHECK_SECRET }}
         run: python -m scripts.ci_changed after moreno_valley_ca --preset data
       - uses: actions/setup-node@v4
+        with:
+          node-version-file: site/.nvmrc
       - name: Install site deps
         working-directory: site
         run: npm ci
-      - name: Build (Moreno Valley)
+      # Owner 25 Dec 2026: the same build + checks + ONE rebuild as the scrape and deploy workflows, but red twice still deploys here, with the
+      # alert, unless the fault is in the closures themselves (scripts/closures_fault.mjs). A failed build stops the deploy as everywhere.
+      - name: Build (Moreno Valley) + build checks (one rebuild on red; scripts/build_verify.sh)
         working-directory: site
         env:
+          VERIFY_OUTCOME_FILE: ${{ runner.temp }}/verify-outcome.jsonl  # green / green-after-rebuild / red-twice
+          DEPLOY_UNLESS_FAULT: node ../scripts/closures_fault.mjs
           SITE_CITY: moreno_valley_ca
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           IMAGE_HISTORY_WRITE: '1'  # production build: may record this week's image (site/src/lib/db.ts)
           # See closure-watch-morning.yml's identical fix/comment -- same
           # missing-key bug, same fix, same reasoning.
-        run: npx astro build
+        run: bash ../scripts/build_verify.sh moreno_valley_ca
       - name: Deploy to Cloudflare Workers (Moreno Valley)
+        # deploy only ever from main: a dispatch on another branch builds and checks but never deploys (owner 3 dec (8))
+        if: github.ref == 'refs/heads/main'
         working-directory: site
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -70,6 +81,19 @@ jobs:
           CLOUDFLARE_CACHE_PURGE_TOKEN: ${{ secrets.CLOUDFLARE_CACHE_PURGE_TOKEN }}
           CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID_MORENO_VALLEY }}
         run: python -m scripts.purge_cloudflare_cache --town moreno_valley_ca
+      - name: Build-check alert + run line
+        if: always()
+        run: >-
+          python -m scripts.verify_run_report --town moreno_valley_ca --workflow moval-closure-watch-morning
+          --outcome-file "$RUNNER_TEMP/verify-outcome.jsonl" --built true --job-status "${{ job.status }}"
+      - name: Keep the build-check outcome (green-after-rebuild counts as a flake)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-outcome-moreno_valley_ca-${{ github.run_id }}
+          path: ${{ runner.temp }}/verify-outcome.jsonl
+          if-no-files-found: ignore
+          retention-days: 90
       # A6 step 2c (owner 13 Dec): IndexNow is pinged here, last, not inside the deploy step: it waits only what is left of the 20 s
       # since the deploy (scripts/indexnow_after_deploy.sh) and can never fail or hold up the job. No recorded deploy = no ping.
       - name: IndexNow ping (after the deploy; never fails the job)

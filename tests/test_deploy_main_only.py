@@ -8,7 +8,10 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 WORKFLOWS = ["broomfield-scrape.yml", "broomfield-deploy.yml", "scrape.yml", "deploy.yml", "moval-scrape.yml", "moval-deploy.yml",
-             "glasgow-scrape.yml", "glasgow-deploy.yml", "chicago-deploy.yml"]
+             "glasgow-scrape.yml", "glasgow-deploy.yml", "chicago-deploy.yml",
+             "closure-watch-morning.yml", "moval-closure-watch-morning.yml", "weekly-roundup.yml", "broomfield-weekly-roundup.yml",
+             "moval-weekly-roundup.yml", "brookings-sports.yml", "moval-sports-digest.yml", "brookings-university-digest.yml",
+             "moval-workplace-watch-digest.yml"]
 MAIN_ONLY = "github.ref == 'refs/heads/main'"
 
 

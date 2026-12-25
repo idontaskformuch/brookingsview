@@ -33,6 +33,8 @@ check event-jsonld-on-page node "$here/verify_event_jsonld_on_page.mjs" "$dist"
 # QA build.weather-no-forecast (owner 22 Dec 2026): no forecast = the official links as a list.
 check weather-page node "$here/verify_weather_page.mjs" "$dist"
 check page-css node "$here/verify_page_css.mjs" "$dist"
+# QA build.closures-page (owner 25 Dec 2026): the page the closure mornings deploy for.
+check closures-page node "$here/verify_closures_page.mjs" "$dist" "$town"
 check internal-notes node "$here/verify_no_internal_notes.mjs" "$dist"
 # QA build.cf-web-analytics-beacon (owner 2026-12-16): Cloudflare injects the Web Analytics beacon; a hand-added one displaces it.
 check no-manual-cwa-beacon node "$here/verify_no_manual_cwa_beacon.mjs" "$dist"
