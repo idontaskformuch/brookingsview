@@ -865,7 +865,7 @@ export function withoutSeatingTickets(items: TicketmasterFeedItem[]): Ticketmast
   });
 }
 
-const VENUE_WORD = /\b(?:theat(?:er|re)|ballroom|hall|arena|auditorium|club|lounge|amphitheat(?:er|re)|stadium|center|centre|academy|room)\b/i;
+const VENUE_WORD = /\b(?:theat(?:er|re)|ballroom|hall|arena|auditorium|club|lounge|amphitheat(?:er|re)|stadium|center|centre|academy|room)\b/i; // gb-spelling: venue names in Glasgow too
 
 /** "MOVED TO <venue>" in a title (owner 25 Dec 2026, every town). The show has a row at the new venue that day: the old row goes (Saint Levant,
  *  House of Blues -> Aragon Ballroom). It has none: the row stays, at the new venue (Elder, Denver -> Oriental Theater), with the place as
