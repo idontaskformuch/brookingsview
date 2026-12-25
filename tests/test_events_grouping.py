@@ -173,3 +173,70 @@ def test_refresh_moves_only_a_flagged_series_story_and_only_when_the_date_differ
     assert "is_recurring_series" in sql and "IS DISTINCT FROM" in sql and sql.lstrip().startswith("UPDATE stories")
     assert params == (nxt, "glasgow", "event-series-abc", nxt)
     assert _refresh_series_occurs_at(conn, "glasgow", "event-series-abc", None) == 0 and len(conn.log) == 1
+
+
+# --- QA data.series-one-venue (owner 25 Dec 2026): Glasgow Life has an "Arts & Crafts Club" at Riddrie Library (Mondays 3:15pm) and one at
+# Barmulloch Library (Saturdays 2pm). One title + source was one series, so Riddrie's page got Barmulloch's Saturday. Real events rows
+# (ids, titles, venues, times), read live 25 Dec 2026.
+from ai_pipeline.venue_closures import closed_at  # noqa: E402
+
+RIDDRIE_SLUG = "event-series-7051366276818077"
+CHRISTMAS_DAY = datetime(2026, 12, 25, 9, 0, tzinfo=UTC)
+
+
+def _clubs():
+    rows = [(337774, "Riddrie Library", datetime(2026, 12, 14, 15, 15, tzinfo=UTC)), (337779, "Barmulloch Library", datetime(2026, 12, 19, 14, 0, tzinfo=UTC)),
+            (337775, "Riddrie Library", datetime(2026, 12, 21, 15, 15, tzinfo=UTC)), (338259, "Barmulloch Library", datetime(2026, 12, 26, 14, 0, tzinfo=UTC)),
+            (337776, "Riddrie Library", datetime(2026, 12, 28, 15, 15, tzinfo=UTC)), (338260, "Barmulloch Library", datetime(2027, 1, 2, 14, 0, tzinfo=UTC)),
+            (337777, "Riddrie Library", datetime(2027, 1, 4, 15, 15, tzinfo=UTC)), (338261, "Barmulloch Library", datetime(2027, 1, 9, 14, 0, tzinfo=UTC)),
+            (337778, "Riddrie Library", datetime(2027, 1, 11, 15, 15, tzinfo=UTC)), (338262, "Barmulloch Library", datetime(2027, 1, 16, 14, 0, tzinfo=UTC))]
+    return [{"id": i, "title": "Arts & Crafts Club", "source": "glasgow_life", "venue": v, "starts_at": at, "raw_data": {}} for i, v, at in rows]
+
+
+def _is_closed(r):
+    return closed_at("glasgow", r["venue"], r["starts_at"], LONDON)
+
+
+def test_two_libraries_with_the_same_club_name_are_two_series_and_the_old_page_keeps_its_library():
+    out = group_recurring_events(_clubs(), LONDON, now=CHRISTMAS_DAY, stored_venues={RIDDRIE_SLUG: "Riddrie Library"})
+    by_venue = {r["venue"]: r for r in out}
+    assert len(out) == 2
+    assert f"event-{by_venue['Riddrie Library']['id']}" == RIDDRIE_SLUG
+    assert by_venue["Riddrie Library"]["starts_at"] == datetime(2026, 12, 28, 15, 15, tzinfo=UTC)
+    assert by_venue["Barmulloch Library"]["id"] != by_venue["Riddrie Library"]["id"]
+    # the next run knows both pages and gives the same slugs
+    stored = {f"event-{r['id']}": r["venue"] for r in out}
+    again = group_recurring_events(_clubs(), LONDON, now=CHRISTMAS_DAY, stored_venues=stored)
+    assert {r["id"]: r["venue"] for r in again} == {r["id"]: r["venue"] for r in out}
+
+
+def test_barmulloch_never_moves_riddries_page_when_riddrie_has_no_coming_date():
+    rows = [r for r in _clubs() if r["venue"] == "Barmulloch Library" or r["starts_at"] < CHRISTMAS_DAY]
+    out = group_recurring_events(rows, LONDON, now=CHRISTMAS_DAY, stored_venues={RIDDRIE_SLUG: "Riddrie Library"})
+    assert [(r["venue"], f"event-{r['id']}" == RIDDRIE_SLUG) for r in out] == [("Barmulloch Library", False)]
+
+
+def test_the_next_date_skips_the_days_the_library_is_closed():
+    out = group_recurring_events(_clubs(), LONDON, now=CHRISTMAS_DAY, stored_venues={RIDDRIE_SLUG: "Riddrie Library"}, is_closed=_is_closed)
+    assert {r["venue"]: r["starts_at"] for r in out} == {
+        "Riddrie Library": datetime(2027, 1, 11, 15, 15, tzinfo=UTC), "Barmulloch Library": datetime(2027, 1, 9, 14, 0, tzinfo=UTC)}
+
+
+def test_one_place_written_two_ways_stays_one_series():
+    # Moreno Valley's calendar, both spellings live 25 Dec 2026 (series event-series-853f88d2be3669dc)
+    a = "Building Up Lives Foundation,23185 Hemlock Ave suite a, Moreno Valley, CA 92557, USA"
+    b = "Building Up Lives Foundation, 23185 Hemlock Ave suite a, Moreno Valley, CA 92557, USA"
+    rows = [{"id": i, "title": "Shop for a Cause Fundraiser", "source": "city_events", "venue": v, "raw_data": {},
+             "starts_at": datetime(2026, 12, 26 + i, 2, 0, tzinfo=UTC)} for i, v in enumerate([a, b, a, b])]
+    [series] = group_recurring_events(rows, PACIFIC, now=CHRISTMAS_DAY, stored_venues={"event-series-853f88d2be3669dc": a})
+    assert series["id"] == "series-853f88d2be3669dc" and series["series_count"] == 4
+
+
+def test_closed_at_reads_short_days_and_leaves_unknown_venues_alone():
+    evening = datetime(2026, 12, 31, 18, 0, tzinfo=UTC)
+    assert closed_at("glasgow", "Bridgeton Library", evening, LONDON) is True  # shuts at 1:30pm
+    assert closed_at("glasgow", "Library at The Bridge", evening, LONDON) is True
+    assert closed_at("glasgow", "Shettleston Library", datetime(2026, 12, 29, 18, 0, tzinfo=UTC), LONDON) is False
+    assert closed_at("glasgow", "Kelvin Hall", datetime(2026, 12, 30, tzinfo=UTC), LONDON) is False  # date only
+    assert closed_at("glasgow", "SWG3", datetime(2026, 12, 25, 19, 0, tzinfo=UTC), LONDON) is False
+    assert closed_at("moreno_valley_ca", "Main Library", evening, LONDON) is False

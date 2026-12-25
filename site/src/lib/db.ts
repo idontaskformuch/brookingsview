@@ -67,6 +67,7 @@ import type { DateYMD } from './holidays';
 import type { HolidayImage } from '../config/holidays';
 import type { MeetingDecision } from './meeting-decisions';
 import { FROZEN_EVENT_SOURCES, hiddenFrozenSlugs } from './frozen-sources.mjs';
+import { hasVenueClosures, venueClosedAt } from './venue-closures';
 import { buildNow, buildNowMs, pinnedNowIso } from './build-clock.mjs';
 import { STALLED_AFTER_DAYS } from './constants';
 import { withReadCache } from './query-cache';
@@ -139,6 +140,23 @@ export function frozenHidden(): Promise<string[]> {
     return hiddenFrozenSlugs(rows, frozen, siteConfig.timezone);
   })();
   return frozenHiddenPromise;
+}
+
+/** Everything a LIST leaves out: the frozen slugs, plus events dated on a day or at an hour their building is closed (owner 25 Dec 2026,
+ *  lib/venue-closures.ts). getAllStories keeps frozenHidden: the program's own page stays built and says when it is closed. */
+let listHiddenPromise: Promise<string[]> | null = null;
+export function listHidden(): Promise<string[]> {
+  if (!hasVenueClosures(TOWN_ID)) return frozenHidden();
+  listHiddenPromise ??= (async () => {
+    const rows = (await sql`
+      SELECT slug, venue_raw, occurs_at
+        FROM stories
+       WHERE town_id = ${TOWN_ID} AND source_type = 'event' AND venue_raw IS NOT NULL AND occurs_at IS NOT NULL
+    `) as { slug: string; venue_raw: string; occurs_at: string }[];
+    const closed = rows.filter((r) => venueClosedAt(TOWN_ID, r.venue_raw, r.occurs_at, siteConfig.timezone)).map((r) => r.slug);
+    return [...new Set([...(await frozenHidden()), ...closed])];
+  })();
+  return listHiddenPromise;
 }
 
 export type SourceType =
@@ -458,7 +476,7 @@ export async function getUpcomingStories(
   limit = 20,
   { excludeRecurring = false }: { excludeRecurring?: boolean } = {},
 ): Promise<Story[]> {
-  const hidden = await frozenHidden();
+  const hidden = await listHidden();
   return (await sql`
     SELECT id, title, slug, body, source_type, source_url, occurs_at, published_at, generated_by,
            byline, image_path, image_alt, rating, ingredients, instructions,
@@ -491,7 +509,7 @@ export async function getUpcomingStories(
  *  just gathers real, town-scoped candidates.
  */
 export async function getWorthKnowingCandidates(limit = 12): Promise<Story[]> {
-  const hidden = await frozenHidden();
+  const hidden = await listHidden();
   const rows = (await sql`
     SELECT id, title, slug, body, source_type, source_url, occurs_at, published_at,
            generated_by, byline, image_path, image_alt, rating, ingredients, instructions, featured
@@ -590,7 +608,7 @@ export async function getPastStories(
   limit = 20,
   maxAgeDays: number | null = null, // "Recently" only: with a paused source nothing refreshes the list, so it must not drift into old news (owner 2026-11-24)
 ): Promise<Story[]> {
-  const hidden = await frozenHidden();
+  const hidden = await listHidden();
   return (await sql`
     SELECT id, title, slug, body, source_type, source_url, occurs_at, published_at, generated_by,
            byline, image_path, image_alt, rating, ingredients, instructions,
@@ -671,7 +689,7 @@ export async function getContentByType(sourceTypes: SourceType[], limit = 40): P
  *  series replaced is listed on its own date, a merged cross-source duplicate is not; owner 2026-11-19). Same columns and filters as
  *  getContentByType(['event'], ...) had, without its LIMIT and without "superseded_by_slug IS NULL". Ordered by published_at DESC. */
 export async function getEventArchiveStories(): Promise<Story[]> {
-  const hidden = await frozenHidden(); // not built, so never listed (today only rows dated after now, so nothing changes yet)
+  const hidden = await listHidden(); // not built, so never listed (today only rows dated after now, so nothing changes yet)
   const rows = (await sql`
     SELECT id, title, slug, body, source_type, source_url, occurs_at, published_at, generated_by,
            byline, image_path, image_alt, rating, ingredients, instructions,
@@ -694,7 +712,7 @@ export async function getEventArchiveStories(): Promise<Story[]> {
 export async function getEventStoriesOccurringBetween(start: Date, end: Date): Promise<Story[]> {
   // Occurrences, not stories (lib/event-occurrence.mjs, owner 2026-11-19): a past occurrence superseded by its series still counts.
   // FROZEN_FILTER (owner 2026-11-19 "grinden ska räkna exakt det som visas"): a row the site does not build is not counted either.
-  const hidden = await frozenHidden();
+  const hidden = await listHidden();
   const rows = (await sql`
     SELECT id, title, slug, body, source_type, source_url, occurs_at, published_at, generated_by,
            byline, image_path, image_alt, rating, ingredients, instructions,
@@ -740,7 +758,7 @@ export async function getEarliestPublishedDate(sourceTypes: SourceType[]): Promi
  *  build -- no reason to fetch the whole stories table just to throw away
  *  everything older than 2 days. */
 export async function getStoriesForNewsSitemap(): Promise<Story[]> {
-  const hidden = await frozenHidden();
+  const hidden = await listHidden();
   return (await sql`
     SELECT id, title, slug, body, source_type, source_url, occurs_at, published_at, generated_by,
            byline, image_path, image_alt, rating, ingredients, instructions,
@@ -1003,7 +1021,7 @@ async function recordThisWeekImageUse(isoYearWeek: string, imageId: string): Pro
  *  once, filter in TS" pattern as getSeasonGames/getRegionalSports/
  *  getAllArtsEvents above. */
 export async function getStoriesForWeekly(sourceTypes: SourceType[]): Promise<Story[]> {
-  const hidden = await frozenHidden();
+  const hidden = await listHidden();
   // Superseded rows: an event occurrence a series replaced is still listed on its day (lib/event-occurrence.mjs listedEventRows(),
   // owner 2026-11-19); every other superseded row stays out, as before. lib/week-count.mjs counts with the same rule.
   const rows = (await sql`
@@ -1076,7 +1094,7 @@ interface RelatedPoolRow { id: number; us: bigint; story: Story }
 /** The candidates for getRelatedStories(): the WHERE of the old per-page queries minus "not this slug" and "this source type",
  *  which getRelatedStories() applies itself. Ties on distance go to the lower id (the old query's ORDER BY ..., id). */
 const relatedPool = perBuild(async (): Promise<RelatedPoolRow[]> => {
-  const hidden = await frozenHidden();
+  const hidden = await listHidden();
   const rows = (await sql`
     SELECT id, title, slug, body, source_type, source_url, occurs_at, published_at, generated_by,
            byline, image_path, image_alt, rating, ingredients, instructions,
@@ -3104,7 +3122,7 @@ export interface SignData {
  *  comment on that column) so a merged-away duplicate doesn't inflate
  *  the count. */
 export async function getSignData(): Promise<SignData> {
-  const hidden = await frozenHidden();
+  const hidden = await listHidden();
   const [periods, alerts, games, todayRows] = await Promise.all([
     getWeather(),
     getActiveAlerts(),
@@ -4007,7 +4025,7 @@ export async function getOkReadStarts(sourceKey: string, since: Date): Promise<{
 
 /** occurs_at of every event occurrence in [start, end): the same WHERE and filter as getEventStoriesOccurringBetween(), only the date. */
 export async function getEventOccurrencesBetween(start: Date, end: Date): Promise<string[]> {
-  const hidden = await frozenHidden();
+  const hidden = await listHidden();
   const rows = (await sql`
     SELECT slug, superseded_by_slug, occurs_at FROM stories
      WHERE town_id = ${TOWN_ID}

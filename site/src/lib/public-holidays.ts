@@ -49,9 +49,23 @@ export const DATASETS: Record<string, HolidayDataset> = {
 export const dayOf = (iso: string): number => Date.parse(`${iso}T00:00:00Z`);
 const isoOf = (day: number): string => new Date(day).toISOString().slice(0, 10);
 
+/** The day a holiday really is, where the list has only the day off for it: GOV.UK's 28 Dec 2026 is a substitute for Boxing Day, OPM's
+ *  3 Jul 2026 the observed Independence Day. Places close on the real day too (owner 25 Dec 2026: 26 Dec and 2 Jan in Scotland). */
+const FIXED_DATE: Record<string, string> = {
+  'New Year’s Day': '01-01', '2nd January': '01-02', 'St Andrew’s Day': '11-30', 'Christmas Day': '12-25', 'Boxing Day': '12-26',
+  'Juneteenth National Independence Day': '06-19', 'Independence Day': '07-04', 'Veterans Day': '11-11',
+};
+export function realHolidayDate(row: Pick<OfficialHoliday, 'date' | 'name'>): string {
+  const mmdd = FIXED_DATE[row.name.replace(/'/g, '’')];
+  if (!mmdd) return row.date;
+  const y = Number(row.date.slice(0, 4));
+  const gap = (iso: string) => Math.abs(dayOf(iso) - dayOf(row.date));
+  return [y - 1, y, y + 1].map((n) => `${n}-${mmdd}`).reduce((a, b) => (gap(b) < gap(a) ? b : a));
+}
+
 /** The dates on which no open/closed status may come from weekly hours (lib/holiday-guard.ts, owner 13 Dec 2026): every public
- *  holiday /holidays/ lists for the town (its official dataset plus its local rules) from the build year to the next, and the day
- *  before each. A town whose country has no dataset gets []. */
+ *  holiday /holidays/ lists for the town (its official dataset plus its local rules) from the build year to the next, the real day of
+ *  one that has a substitute day off, and the day before each. A town whose country has no dataset gets []. */
 export function holidayGuardDates(townId: string, country: CountryId | undefined, nation: string | undefined, todayIso: string): string[] {
   const profile = publicHolidayProfile(country, nation);
   const dataset = profile ? DATASETS[profile.dataset] ?? null : null;
@@ -59,7 +73,7 @@ export function holidayGuardDates(townId: string, country: CountryId | undefined
   const [y1, y2] = yearsShown(todayIso);
   const years = [y1 - 1, y1, y2]; // the year before too, so Jan 1 guards Dec 31 when the build runs on Jan 1
   const inYears = (iso: string) => years.includes(Number(iso.slice(0, 4)));
-  const days = dataset.rows.map((r) => r.date).filter(inYears);
+  const days = dataset.rows.filter((r) => inYears(r.date)).flatMap((r) => [r.date, realHolidayDate(r)]);
   const local = localHolidaysFor(townId);
   if (local) for (const y of years) for (const rule of local.rules) days.push(localRuleDate(rule, y));
   return guardDatesFrom(days).filter((d) => d >= isoOf(dayOf(todayIso) - 2 * DAY));

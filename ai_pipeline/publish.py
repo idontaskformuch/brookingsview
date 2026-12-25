@@ -56,6 +56,7 @@ import json
 import os
 import re
 import sys
+from collections.abc import Callable
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlparse
@@ -77,6 +78,7 @@ from ai_pipeline.format_prompt import FormatResult, format_record, TEMPLATERS
 from scrapers.llm_gate import LlmGate
 from scrapers.alerts import send_alert
 from scrapers.meeting_sources import meetings_have_time
+from ai_pipeline.venue_closures import closed_at
 from ai_pipeline.venue_registry import close_resolved_queue_rows, is_virtual, load_registry, normalize_venue, queue_for_review, resolve_venue
 from db.db import content_hash
 
@@ -524,8 +526,39 @@ def frozen_show_until(cfg: dict) -> dict[str, date]:
     }
 
 
+def _venue_identity(venue: str | None) -> str:
+    """The venue for telling two programs apart: letters and digits only, so "Foundation, 23185 Hemlock" and "Foundation,23185 Hemlock"
+    (Moreno Valley's calendar writes both) are one place."""
+    return re.sub(r"[^a-z0-9]", "", (venue or "").lower())
+
+
+def _split_by_venue(
+    legacy_slug: str, own_slug: Callable[[str], str], members: list[dict], upcoming: list[dict], stored: dict[str, str | None],
+) -> list[tuple[str, list[dict]]]:
+    """[(series slug, its rows)] for one title of one source. Two buildings with a program of the same name are two programs: Glasgow Life
+    has an "Arts & Crafts Club" at Riddrie Library (Mondays 3:15pm) and one at Barmulloch Library (Saturdays 2pm), and the
+    Riddrie page got Barmulloch's Saturday (owner 25 Dec 2026).
+
+    The title's old slug (legacy_slug) stays with the venue its published story names (stored: slug -> venue_raw); every other venue gets a
+    slug of its own. Only venues with a coming date count; a row without a venue follows the old slug."""
+    venues = list(dict.fromkeys(v for v in (_venue_identity(m.get("venue")) for m in upcoming) if v))
+    holder = _venue_identity(stored.get(legacy_slug))
+    known = {_venue_identity(m.get("venue")) for m in members}
+    if not venues or (len(venues) == 1 and holder in ("", venues[0]) and own_slug(venues[0]) not in stored):
+        return [(legacy_slug, members)]
+    if not holder or (holder not in venues and holder not in known):
+        holder = next((v for v in venues if own_slug(v) not in stored), "")
+    groups = [(legacy_slug if v == holder else own_slug(v), [m for m in members if _venue_identity(m.get("venue")) == v]) for v in venues]
+    loose = [m for m in members if not _venue_identity(m.get("venue"))]
+    if loose:
+        at = next((i for i, (slug, _) in enumerate(groups) if slug == legacy_slug), 0)
+        groups[at] = (groups[at][0], groups[at][1] + loose)
+    return groups
+
+
 def group_recurring_events(
     rows: list[dict], tz: ZoneInfo, now: datetime | None = None, show_until: dict[str, date] | None = None,
+    stored_venues: dict[str, str | None] | None = None, is_closed: Callable[[dict], bool] | None = None,
 ) -> list[dict]:
     """Kollapsa ett återkommande programs många nästan identiska instanser
     till EN kanonisk serie-rad. Körs EFTER group_event_slots (som bara
@@ -542,6 +575,9 @@ def group_recurring_events(
     show_until (frozen_show_until): för en fryst källa listar series_dates/series_count bara datum t.o.m. källans
     sista visade dag (ägaren 2026-11-14). Nästa förekomst (occurs_at) räknas som förut, så en serie vars nästa
     datum ligger efter gränsen döljs av sajtens frozen-filter i stället för att hamna under "Recently".
+
+    stored_venues (publicerade seriers slug -> venue_raw): samma titel i två byggnader är två serier, se _split_by_venue.
+    is_closed (ai_pipeline/venue_closures.py): en förekomst när byggnaden är stängd är ingen kommande förekomst.
     """
     now = now or datetime.now(timezone.utc)
     today_local = now.astimezone(tz).date()
@@ -557,35 +593,42 @@ def group_recurring_events(
 
     merged: list[dict] = []
     for key in order:
-        members = groups[key]
-        if len(members) < _MIN_RECURRING_OCCURRENCES:
-            merged.extend(members)
+        if len(groups[key]) < _MIN_RECURRING_OCCURRENCES:
+            merged.extend(groups[key])
             continue
 
-        members = sorted(members, key=lambda r: (r.get("starts_at") or datetime.max, r["id"]))
-        upcoming = [
-            m for m in members
-            if isinstance(m.get("starts_at"), datetime) and m["starts_at"].astimezone(tz).date() >= today_local
-        ]
-        shown = upcoming or members
-        base_row = dict(shown[0])
+        def is_coming(m: dict) -> bool:
+            return isinstance(m.get("starts_at"), datetime) and m["starts_at"].astimezone(tz).date() >= today_local
+
+        everyone = sorted(groups[key], key=lambda r: (r.get("starts_at") or datetime.max, r["id"]))
         # Stabil serie-slug: hash på (källa, bastitel) -- INTE en specifik
         # instans-id, som skulle driva iväg sluggen så fort just den äldsta
         # instansen rullar ur fönstret eller tas bort ur events-tabellen.
-        series_hash = content_hash("event-series", key[1] or "", key[0])[:16]
-        base_row["id"] = f"series-{series_hash}"
-        base_row["title"], _ = strip_slot(base_row.get("title") or "")
-        base_row["is_recurring_series"] = True
-        base_row["series_has_upcoming"] = bool(upcoming)
-        limit = (show_until or {}).get(key[1])
-        listed = shown if limit is None else [
-            m for m in shown if isinstance(m.get("starts_at"), datetime) and m["starts_at"].astimezone(tz).date() <= limit
-        ]
-        base_row["series_dates"] = [
-            fmt_dt(m.get("starts_at"), with_time=True, tz=tz) for m in listed[:_MAX_SERIES_DATES_SHOWN]
-        ]
-        base_row["series_count"] = len(listed)
-        merged.append(base_row)
+        legacy = f"event-series-{content_hash('event-series', key[1] or '', key[0])[:16]}"
+
+        def own_slug(venue: str, key: tuple = key) -> str:
+            return f"event-series-{content_hash('event-series', key[1] or '', key[0], venue)[:16]}"
+
+        for slug, members in _split_by_venue(legacy, own_slug, everyone, [m for m in everyone if is_coming(m)], stored_venues or {}):
+            if len(members) < _MIN_RECURRING_OCCURRENCES and slug not in (stored_venues or {}):
+                merged.extend(members)
+                continue
+            upcoming = [m for m in members if is_coming(m) and not (is_closed and is_closed(m))]
+            shown = upcoming or members
+            base_row = dict(shown[0])
+            base_row["id"] = slug.removeprefix("event-")
+            base_row["title"], _ = strip_slot(base_row.get("title") or "")
+            base_row["is_recurring_series"] = True
+            base_row["series_has_upcoming"] = bool(upcoming)
+            limit = (show_until or {}).get(key[1])
+            listed = shown if limit is None else [
+                m for m in shown if isinstance(m.get("starts_at"), datetime) and m["starts_at"].astimezone(tz).date() <= limit
+            ]
+            base_row["series_dates"] = [
+                fmt_dt(m.get("starts_at"), with_time=True, tz=tz) for m in listed[:_MAX_SERIES_DATES_SHOWN]
+            ]
+            base_row["series_count"] = len(listed)
+            merged.append(base_row)
     return merged
 
 
@@ -726,6 +769,13 @@ def existing_slugs(conn, town_id: str) -> set[str]:
     with conn.cursor() as cur:
         cur.execute("SELECT slug FROM stories WHERE town_id = %s", (town_id,))
         return {r[0] for r in cur.fetchall()}
+
+
+def series_venues(conn, town_id: str) -> dict[str, str | None]:
+    """slug -> venue_raw of the town's published series (see _split_by_venue)."""
+    with conn.cursor() as cur:
+        cur.execute("SELECT slug, venue_raw FROM stories WHERE town_id = %s AND is_recurring_series", (town_id,))
+        return {r[0]: r[1] for r in cur.fetchall()}
 
 
 def existing_meeting_ids(conn, town_id: str) -> set[int]:
@@ -970,7 +1020,11 @@ def publish_table(
 
     if table == "events":
         rows = group_event_slots(rows, tz)
-        rows = group_recurring_events(rows, tz, show_until=frozen_show_until(cfg))
+        def is_closed(r: dict) -> bool:
+            return closed_at(town_id, r.get("venue"), r.get("starts_at"), tz)
+
+        rows = group_recurring_events(rows, tz, show_until=frozen_show_until(cfg), stored_venues=series_venues(conn, town_id), is_closed=is_closed)
+        rows = [r for r in rows if r.get("is_recurring_series") or not is_closed(r)]  # a single date at a closed building is no event
         rows = dedupe_cross_source_events(rows, tz, venue_registry)
     # S5 F2 (owner 2026-12-04): an event naming a team with a game that day is the game, already shown from sport_events.
     sport_index = sport_event_overlap.load_index(conn, cfg) if table == "events" else {}

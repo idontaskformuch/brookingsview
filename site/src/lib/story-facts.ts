@@ -17,6 +17,10 @@ interface FactsContext {
   timeUnknown?: boolean;
   /** Series with a real clock time ("6pm"): its own row, since whenText has only the cadence. */
   seriesTime?: string;
+  /** "Closed 25 to 28 December and 1 to 4 January.": the building's closed days still ahead (lib/venue-closures.ts). */
+  closedLine?: string | null;
+  /** The next date of a series ("Mon, Jan 11"), shown while the building has closed days ahead. */
+  nextText?: string | null;
 }
 
 const isUrl = (s: string | undefined): s is string => !!s && /^https?:\/\//i.test(s.trim());
@@ -47,11 +51,13 @@ export function storyFacts(story: FactsInput, ctx: FactsContext): FactRow[] {
       const rec = (m.recurrence ?? m.when ?? '').replace(/\s+from\s+\d.*$/i, '');
       add('When', rec || ctx.whenText);
       if (ctx.seriesTime && !ctx.timeUnknown) add('Time', ctx.seriesTime);
+      add('Next', ctx.nextText);
     } else {
       add('When', ctx.whenText);
       if (m.when && !ctx.whenText.includes(m.when)) add('Dates', m.when);
     }
     add('Where', [m.venue, m.address].filter(Boolean).join(', '));
+    add('Holidays', ctx.closedLine);
     add('Cost', tidyCost(m.cost));
     if (ctx.timeUnknown) {
       rows.push({ label: 'Time', text: 'Time not listed, check with the venue.', href: story.source_url ?? undefined, linkText: 'Original listing' });

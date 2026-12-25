@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { computePlaceOpenStatus, hoursOnDate } from './place-hours';
 import { computeOpenStatus } from './facility-hours';
 import { guardDatesFrom } from './holiday-guard';
-import { holidayGuardDates } from './public-holidays';
+import { holidayGuardDates, realHolidayDate } from './public-holidays';
 import { rowState } from './client/facilities-week';
 import type { PlaceHoursException, PlaceHoursRow } from './db';
 import type { StoredHours } from './hours-spec';
@@ -40,6 +40,16 @@ describe('holidayGuardDates: the /holidays/ list plus the day before each', () =
   it('Glasgow reads GOV.UK Scotland: the substitute days Dec 28 and Jan 4 and the day before each are guarded', () => {
     const glasgow = holidayGuardDates('glasgow', 'gb', 'scotland', '2026-12-13');
     for (const d of ['2026-12-24', '2026-12-25', '2026-12-27', '2026-12-28', '2027-01-03', '2027-01-04']) expect(glasgow).toContain(d);
+  });
+  it('Glasgow: the real days too, 26 Dec and 2 Jan, when GOV.UK gives the substitute 28 Dec and 4 Jan (owner 25 Dec 2026)', () => {
+    const glasgow = holidayGuardDates('glasgow', 'gb', 'scotland', '2026-12-25');
+    for (const d of ['2026-12-26', '2027-01-02', '2027-01-01']) expect(glasgow, d).toContain(d);
+    expect(glasgow).not.toContain('2026-12-29');
+  });
+  it('an observed day keeps its own year: OPM 31 Dec 2027 is New Year\'s Day 2028, 3 Jul 2026 is Independence Day', () => {
+    expect(realHolidayDate({ date: '2027-12-31', name: 'New Year’s Day' })).toBe('2028-01-01');
+    expect(realHolidayDate({ date: '2026-07-03', name: 'Independence Day' })).toBe('2026-07-04');
+    expect(realHolidayDate({ date: '2027-03-26', name: 'Good Friday' })).toBe('2027-03-26');
   });
   it('guardDatesFrom adds the day before across a year boundary', () => {
     expect(guardDatesFrom(['2027-01-01'])).toEqual(['2026-12-31', '2027-01-01']);
