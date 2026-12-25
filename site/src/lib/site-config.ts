@@ -239,6 +239,10 @@ export interface SiteConfig {
    *  operator's own suggested credit wording; `notAffiliated` the sentence that says we are not them (CTA licence: never imply
    *  affiliation). sourceKey: the data_sources key whose scrape_runs give the read time. */
   transitAlerts?: { operator: string; url: string; credit: string; notAffiliated: string; sourceKey: string };
+  /** /warming-centers/ from the city's own list (Chicago, owner 25 Dec 2026; lib/warming-centers.ts). `cityPage`: the city's rules (32°F, city
+   *  holidays, 311), linked and never fetched. indexApproved false = the page is built, noindex and linked from nowhere; the owner's yes turns
+   *  on the index, the sitemap, the link on /weather/ and the All menu together. */
+  warmingCenters?: { datasetUrl: string; cityPage: string; indexApproved: boolean };
   /** /sports/ = these teams' upcoming home games from the stored Ticketmaster listings, by team (Chicago, owner 23 Dec 2026;
    *  lib/home-games.ts). Mirrored in astro.config.mjs TOWN_GATED_PAGES '/sports/' (home-games.test.ts). */
   homeGames?: { teams: HomeTeam[] };
@@ -1102,7 +1106,7 @@ const CITIES: Record<string, SiteConfig> = {
       groups: {
         Now: ['today', 'tonight', 'weekend', 'newyear', 'events', 'whatson', 'thisweek', 'sports', 'weather'],
         // schoolcal: listed once the owner has approved the CPS dates (config/school-holidays/chicago_il.json approvedOn).
-        City: ['areas', 'cityhall', 'traffic', 'facilities', 'holidays', ...(townHasSchoolHolidays('chicago_il') ? ['schoolcal'] : [])],
+        City: ['areas', 'cityhall', 'traffic', 'facilities', 'warming', 'holidays', ...(townHasSchoolHolidays('chicago_il') ? ['schoolcal'] : [])],
       },
     },
     footerExtra: { 'Today & events': ['tonight', 'weekend', 'newyear'], City: ['areas', 'holidays', 'schoolcal'] },
@@ -1118,6 +1122,11 @@ const CITIES: Record<string, SiteConfig> = {
       sourceKey: 'transit_alerts',
     },
     homeGames: { teams: CHICAGO_HOME_TEAMS },
+    warmingCenters: {
+      datasetUrl: 'https://data.cityofchicago.org/d/h243-v2q5',
+      cityPage: 'https://www.chicago.gov/city/en/depts/oem/supp_info/severe-weather-public-safety.html',
+      indexApproved: false,
+    },
     contentTrackRetired: true,
     help: { enabled: false, foodTerm: 'Food pantries', postcodeSearch: false },
     renderWindow: NO_RENDER_WINDOW,

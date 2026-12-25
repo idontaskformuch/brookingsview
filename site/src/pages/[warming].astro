@@ -1,0 +1,86 @@
+---
+/** /warming-centers/ (owner 25 Dec 2026). Resident question: "It is freezing: where can I get warm, when is it open, and whom do I call?"
+ *  Data: the city's own list, read by scrapers/chicago_warming_centers.py; every word about a row comes from lib/warming-centers.ts.
+ *  Order: the rule (32°F, 311) -> the city's service centers -> the places the city can open when needed. Built only when a list is stored: a
+ *  root dynamic route, as [openlate].astro, so elsewhere it is a real 404. noindex until warmingCenters.indexApproved.
+ *  Library hours are our own (the Chicago Public Library data on /facilities/), never this list's. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import SectionRule from '../components/SectionRule.astro';
+import WarmingPlaces from '../components/WarmingPlaces.astro';
+import AboutThisPage from '../components/ui/AboutThisPage.astro';
+import { siteConfig } from '../lib/site-config';
+import { getAllPlaceHoursForTown, getFacilities, getUpcomingPlaceHoursExceptions, getWarmingCenters } from '../lib/db';
+import { dateWords, libraryName, warmingView, type OwnLibrary } from '../lib/warming-centers';
+import { DATASETS, localHolidaysFor, localRuleDate } from '../lib/public-holidays';
+import { todayIn } from '../lib/city-answers';
+
+export async function getStaticPaths() {
+  return (await getWarmingCenters()) ? [{ params: { warming: 'warming-centers' } }] : [];
+}
+
+const conf = siteConfig.warmingCenters!;
+const snapshot = (await getWarmingCenters())!;
+const today = todayIn(siteConfig.timezone);
+
+const [facilities, hours] = await Promise.all([getFacilities(), getAllPlaceHoursForTown()]);
+const libraries: OwnLibrary[] = await Promise.all(facilities.filter((f) => f.category === 'library' && f.street_address).map(async (f) => ({
+  name: libraryName(f.name), href: `/facilities/${f.slug}/`, street: f.street_address!, hoursText: f.hours_text,
+  hours: hours.filter((h) => Number(h.place_id) === Number(f.id)), exceptions: await getUpcomingPlaceHoursExceptions(Number(f.id)),
+})));
+
+// The city's holidays: the federal days (OPM's list) and the city's own two (configs/chicago_il.json local_holidays).
+const local = localHolidaysFor(siteConfig.townId);
+const year = Number(today.slice(0, 4));
+const holidays = [
+  ...DATASETS['us-federal'].rows.map((r) => ({ date: r.date, name: r.name })),
+  ...[year, year + 1].flatMap((y) => (local?.rules ?? []).map((r) => ({ date: localRuleDate(r, y), name: r.name }))),
+];
+const names = new Map((siteConfig.areas?.list ?? []).map((a) => [a.slug, a.name]));
+const view = warmingView(snapshot, { today, areaName: (slug) => names.get(slug) ?? null, libraries, holidays });
+
+const longDate = (iso: string) => new Intl.DateTimeFormat('en-US', { timeZone: siteConfig.timezone, month: 'long', day: 'numeric', year: 'numeric' }).format(new Date(iso));
+const holidayDays = dateWords(view.holidays.map((h) => h.date), true);
+const canonicalUrl = new URL('/warming-centers/', Astro.site ?? siteConfig.siteUrl).href;
+const title = `Warming centers in ${siteConfig.cityName}: addresses, hours and phone numbers`;
+const description = `Where to get warm in ${siteConfig.cityName}: ${view.centers.length} city centers that open at 32°F or below, plus senior centers, colleges, libraries and parks. After hours, call 311.`;
+---
+<BaseLayout title={title} description={description} noindex={!conf.indexApproved}>
+  <Breadcrumbs trail={[{ label: 'Home', href: '/' }, { label: 'Warming centers', href: canonicalUrl }]} />
+  <header class="wc-head">
+    <h1>Warming centers in {siteConfig.cityName}</h1>
+    <h2 class="wc-status">Open at 32°F or below{view.centerHours && `, ${view.centerHours}`}</h2>
+    <ul class="wc-rules">
+      <li><strong>Evenings, weekends and city holidays:</strong> call <a href="tel:311">311</a>.</li>
+      {holidayDays && <li><strong>{holidayDays}</strong> {view.holidays.length === 1 ? 'is a city holiday' : 'are city holidays'}: the city’s centers are normally closed. Call 311.</li>}
+    </ul>
+    <p class="wc-updated">City’s list last updated {longDate(view.updated)}</p>
+  </header>
+
+  <SectionRule label="City service centers" />
+  <WarmingPlaces places={view.centers} />
+
+  <h2 class="wc-more">Other places the city can open</h2>
+  <p class="wc-note">The city opens these as warming centers when they are needed. The hours are the building’s own. Call 311 before you go, and always on a city holiday.</p>
+  {view.sections.map((s) => (
+    <section id={s.id} class="wc-section">
+      <SectionRule label={s.heading} />
+      {s.note && <p class="wc-note">{s.note}</p>}
+      <WarmingPlaces places={s.places} fold={s.places.length > 22 ? `All ${s.places.length}, by neighborhood` : null} />
+    </section>
+  ))}
+
+  <AboutThisPage slot="about" sources={[{ name: 'City of Chicago, Warming Centers', href: conf.datasetUrl }, { name: 'City of Chicago, Severe Weather Public Safety', href: conf.cityPage }]}>
+    <p>The places, addresses and hours are the city’s own list, read every day. Library hours are the Chicago Public Library’s. Where the list’s hours are for one past day or cannot be right, they are left out.</p>
+    <p>The neighborhood is worked out from the address. A place whose address we could not match has none.</p>
+  </AboutThisPage>
+</BaseLayout>
+
+<style>
+  .wc-head { margin: 0 0 1.5rem; }
+  .wc-status { margin: 0.75rem 0 0.5rem; font-size: 1.375rem; }
+  .wc-rules { margin: 0; padding-left: 1.25rem; display: grid; gap: 0.375rem; }
+  .wc-updated { margin: 0.75rem 0 0; font-family: var(--font-ui); font-size: 0.8125rem; color: var(--ink-soft); }
+  .wc-more { margin: 2.5rem 0 0.5rem; font-size: 1.375rem; }
+  .wc-note { margin: 0 0 0.75rem; color: var(--ink-soft); }
+</style>

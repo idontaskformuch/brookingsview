@@ -1,0 +1,34 @@
+---
+/** Rows of /warming-centers/ (lib/warming-centers.ts WarmingPlace): name, where, hours or status, closed days. `fold`: the summary of a long list
+ *  that starts closed (the rows stay in the HTML). */
+import { dateWords, type WarmingPlace } from '../lib/warming-centers';
+
+interface Props { places: WarmingPlace[]; fold?: string | null }
+const { places, fold = null } = Astro.props;
+const Wrap = fold ? 'details' : 'div';
+---
+<Wrap class="wp-wrap">
+  {fold && <summary>{fold}</summary>}
+  <ul class="wp">
+    {places.map((p) => (
+      <li>
+        <span class="wp-name">{p.href ? <a href={p.href}>{p.name}</a> : p.name}</span>
+        {(p.status ?? p.hours) && <span class:list={['wp-hours', p.status && 'wp-hours--shut']}>{p.status ?? p.hours}</span>}
+        <span class="wp-where">{[p.address, p.area].filter(Boolean).join(' · ')}{p.phone && <> · <a href={`tel:+1-${p.phone}`}>{p.phone}</a></>}</span>
+        {p.closed.length > 0 && <span class="wp-closed">Closed {dateWords(p.closed)}</span>}
+      </li>
+    ))}
+  </ul>
+</Wrap>
+
+<style>
+  .wp { list-style: none; margin: 0; padding: 0; }
+  .wp li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.125rem 1rem; padding: 0.625rem 0; border-top: 1px solid var(--rule); }
+  .wp li:first-child { border-top: 0; }
+  .wp-name { font-weight: 600; }
+  .wp-hours { text-align: right; font-family: var(--font-ui); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+  .wp-hours--shut { color: var(--status-bad); font-weight: 600; }
+  .wp-where, .wp-closed { grid-column: 1 / -1; color: var(--ink-soft); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+  .wp-wrap summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-family: var(--font-ui); font-weight: 600; color: var(--navy); }
+  @media (max-width: 30rem) { .wp li { grid-template-columns: 1fr; } .wp-hours { text-align: left; } }
+</style>

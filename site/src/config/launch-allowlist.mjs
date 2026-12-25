@@ -21,7 +21,9 @@ const CHICAGO_BATCH_1 = [
 const CHICAGO_ADDED = ['/sports/', '/weather/', '/school-calendar/',
   // Owner 23 Dec 2026: on the list, each with its own switch (site-config.ts chicago_il cityEvenings): the two evening pages are on since
   // 24 Dec (indexApproved), /whats-on/ since 25 Dec (whatsOnIndexApproved).
-  '/tonight/', '/this-weekend/', '/whats-on/'];
+  '/tonight/', '/this-weekend/', '/whats-on/',
+  // Owner 25 Dec 2026: indexable once warmingCenters.indexApproved is true.
+  '/warming-centers/'];
 
 /** townId -> the pathnames that may be indexable. A town without an entry has no allowlist (every page follows its own rules). */
 export const LAUNCH_ALLOWLIST = {

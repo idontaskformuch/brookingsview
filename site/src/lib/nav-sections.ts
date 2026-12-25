@@ -17,7 +17,7 @@ import { isVoteOver, todayIn } from './election';
 import { isSectionBuilt } from './sections';
 import { hasTownPage, type TownPageId } from './town-pages';
 
-export type NavGate = Pick<SiteConfig, 'townId' | 'cityEvenings' | 'townPages' | 'hasWhatsOn' | 'hasClosureWatch' | 'hasNewInTown' | 'hasWorkplaceWatch' | 'disabledSections' | 'quietSections' | 'navLabels' | 'eveningLayer' | 'safetyNotices' | 'trafficSource' | 'help' | 'areas'>
+export type NavGate = Pick<SiteConfig, 'townId' | 'cityEvenings' | 'townPages' | 'hasWhatsOn' | 'hasClosureWatch' | 'hasNewInTown' | 'hasWorkplaceWatch' | 'disabledSections' | 'quietSections' | 'navLabels' | 'eveningLayer' | 'safetyNotices' | 'trafficSource' | 'help' | 'areas' | 'warmingCenters'>
   & Partial<Pick<SiteConfig, 'timezone'>> & {
     /** YYYY-MM-DD; tests pin it, the build uses the town's today. */ today?: string;
     /** /gigs/ is built in this build (lib/gigs.ts: GIGS_TOWNS and at least GIGS_MIN gigs); BaseLayout passes it from lib/evening-load.ts. */
@@ -26,7 +26,7 @@ export type NavGate = Pick<SiteConfig, 'townId' | 'cityEvenings' | 'townPages' |
 
 /** Sections whose page exists only when the build's data says so (/gigs/, owner 4 dec 2026: no page and no link under the threshold). A
  *  town lists them in its nav config; resolveNav() drops them silently while they are off instead of failing the build. */
-const DATA_GATED = new Set(['gigs', 'newyear']);
+const DATA_GATED = new Set(['gigs', 'newyear', 'warming']);
 
 /** Election 2026 (/vote) is in the nav until Election Day is over in the town (owner B4, 2026-11-11). */
 /** Area hubs (A7a): in the nav only on a site with 2+ areas; a single-area site's one hub has no nav entry. */
@@ -87,6 +87,8 @@ export const SECTIONS: NavSection[] = [
   { id: 'workplace', href: '/workplace-watch/', label: 'Worker Pulse', enabled: (c) => !!c.hasWorkplaceWatch },
   { id: 'traffic', href: '/traffic/', label: 'Traffic', enabled: (c) => isSectionBuilt('traffic', c) }, // no source, no page (owner 2026-11-07)
   { id: 'weather', href: '/weather/', label: 'Weather', enabled: (c) => isSectionBuilt('weather', c) },
+  // Chicago (owner 25 Dec 2026): in the All sheet once the owner has read and approved the page.
+  { id: 'warming', href: '/warming-centers/', label: 'Warming centers', enabled: (c) => !!c.warmingCenters?.indexApproved },
   // Wildfires near the town and the air-quality index (Moreno Valley, Broomfield; public-safety plan, owner 2026-10-29).
   { id: 'safety', href: '/safety/', label: 'Fire & air', enabled: (c) => !!c.safetyNotices },
   // Election 2026 (/vote): temporary, see voteInNav. Once it is off, resolveNav() fails the build while 'vote' is

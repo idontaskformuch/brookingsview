@@ -72,6 +72,10 @@ const official = profile.weather.officialLink;
 
   <WeatherOfficialLinks hasForecast={!!region} hasAlerts={alerts.length > 0} authority={authority} official={official} />
 
+  {siteConfig.warmingCenters?.indexApproved && (
+    <p class="wx-note">Need a place to get warm? <a href="/warming-centers/">Warming centers in {siteConfig.cityName}</a></p>
+  )}
+
   {siteConfig.hasHeatAdvisory && alerts.some((a) => /heat/i.test(a.title)) && (
     <p class="wx-note">Active heat alert: see <a href="/workplace-watch/">Worker Pulse</a> for outdoor and loading-dock work risk guidance.</p>
   )}

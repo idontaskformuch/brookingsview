@@ -17,6 +17,7 @@
  * Alla frågor filtreras på town_id från configen, så samma kod betjänar nästa
  * ort utan ändring.
  */
+import type { WarmingRow, WarmingSnapshot } from './warming-centers';
 import type { StoredHours } from './hours-spec';
 import { isCountedOccurrence, listedEventRows } from './event-occurrence.mjs';
 import type { MeetingRow } from './meetings-view';
@@ -2492,6 +2493,18 @@ export async function getOsmSnapshot(): Promise<{ fetchedAt: string; elements: u
     return null;
   }
 }
+
+/** The city's warming center list as last read well (scrapers/chicago_warming_centers.py), or null before the first read. A read that fails stops
+ *  the build (retried by build_retry.sh): a page must not vanish because the database was away. WARMING_CENTERS_FILE: the reader's dry-run
+ *  file, for a local build before anything is stored; set in no workflow. */
+export const getWarmingCenters = perBuild(async (): Promise<WarmingSnapshot | null> => {
+  if (!siteConfig.warmingCenters) return null;
+  const file = process.env.WARMING_CENTERS_FILE;
+  const row = file
+    ? JSON.parse((await import('node:fs')).readFileSync(file, 'utf8'))
+    : ((await sql`SELECT source_updated_at, fetched_at, rows FROM warming_centers WHERE town_id = ${TOWN_ID}`) as { source_updated_at: string | Date; fetched_at: string | Date; rows: WarmingRow[] }[])[0];
+  return row ? { sourceUpdatedAt: new Date(row.source_updated_at).toISOString(), fetchedAt: new Date(row.fetched_at).toISOString(), rows: row.rows } : null;
+});
 
 /** Register venues that are actually read: last check passed robots and the identity check (status 'ok', the same rule as
  *  getEveningRegister). /about credits only these (owner 2026-12-02). Empty when the table is unreadable: nothing is linked. */
