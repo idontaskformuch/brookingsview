@@ -121,6 +121,8 @@ def write_result(cur, town_id: str, venue: dict, res: VenueResult) -> None:
     )
     if res.status != "ok":
         return
+    # A row turned off by hand (active = false while its last confirmation is recent) stays off when the page still lists it: owner 25 Dec 2026,
+    # It's A Wonderful Life at Oran Mor, whose page gives the doors. A row that went inactive by age (INACTIVE_AFTER_DAYS) comes back.
     for r in res.rules:
         cur.execute(
             "INSERT INTO evening_register_entries (town_id, venue_id, entry_key, kind, title, weekdays, on_date, times, price, age, "
@@ -128,9 +130,11 @@ def write_result(cur, town_id: str, venue: dict, res: VenueResult) -> None:
             "ON CONFLICT (town_id, venue_id, entry_key) DO UPDATE SET title = EXCLUDED.title, weekdays = EXCLUDED.weekdays, "
             "on_date = EXCLUDED.on_date, times = EXCLUDED.times, price = EXCLUDED.price, age = EXCLUDED.age, "
             "default_group = EXCLUDED.default_group, source_url = EXCLUDED.source_url, evidence = EXCLUDED.evidence, "
-            "weeks_of_month = EXCLUDED.weeks_of_month, valid_until = EXCLUDED.valid_until, last_confirmed_at = now(), active = true",
+            "weeks_of_month = EXCLUDED.weeks_of_month, valid_until = EXCLUDED.valid_until, last_confirmed_at = now(), "
+            "active = evening_register_entries.active OR evening_register_entries.last_confirmed_at < now() - make_interval(days => %s)",
             (town_id, venue["venue_id"], r.key, r.kind, r.title, r.weekdays, r.on_date, r.times, r.price, r.age,
-             venue["default_group"], r.source_url or res.final_url or venue["url"], r.quote, r.weeks_of_month, r.valid_until),
+             venue["default_group"], r.source_url or res.final_url or venue["url"], r.quote, r.weeks_of_month, r.valid_until,
+             INACTIVE_AFTER_DAYS),
         )
     for durl in res.detail_urls:
         cur.execute("INSERT INTO evening_register_detail_fetches (url, town_id, fetched_at) VALUES (%s, %s, now()) "

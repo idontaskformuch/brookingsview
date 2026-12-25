@@ -744,3 +744,23 @@ def test_a_page_about_one_show_keeps_all_its_dates():
          "date_quote": "Thu 24 December 2026"}
     kept, rej = er.validate_extraction(reply(e), page_text, DEC23)
     assert not rej and [r.on_date.day for r in kept] == [24, 27, 28, 29]  # Dec 30 at 5:00 pm is "Sold Out"
+
+
+def test_a_row_turned_off_by_hand_is_not_turned_on_by_the_next_run():
+    # Owner 25 Dec 2026: rows 432-434, 436, 438 (Oran Mor, "It's A Wonderful Life….Mostly") were turned off; the page still lists them.
+    class Cur:
+        calls = []
+
+        def execute(self, sql, params=None):
+            self.calls.append((sql, params))
+
+    rule = er.Rule("dated", "It's A Wonderful Life….Mostly", [], date(2026, 12, 28), ["19:00"], None, None,
+                   "Mon 28 Dec\n19:00\nIt's A Wonderful Life….Mostly", key="dated|its a wonderful life mostly||2026-12-28")
+    venue = {"venue_id": "oran-mor", "name": "Òran Mór", "url": "https://oran-mor.co.uk/whats-on/", "default_group": "Live music"}
+    cur = Cur()
+    refresh.write_result(cur, "glasgow", venue, er.VenueResult("oran-mor", "ok", "1 rules kept", [rule]))
+    sql, params = next((s, p) for s, p in cur.calls if "INTO evening_register_entries" in s)
+    update = sql.split("DO UPDATE SET", 1)[1]
+    assert "active = true" not in update
+    assert "active = evening_register_entries.active OR evening_register_entries.last_confirmed_at < now() - make_interval(days => %s)" in update
+    assert sql.count("%s") == len(params) and params[-1] == refresh.INACTIVE_AFTER_DAYS

@@ -424,7 +424,8 @@ export function registerEntries(rows: RegisterRow[], o: EveningEntryOptions): Ev
  *  night twice, "Frankie Mack Ultimate Christmas Cracker" and "Frankie Mack – The Ultimate Christmas Cracker" (owner 2026-11-14:
  *  merged in code, the register table is not changed). */
 export function showTitleKey(t: string): string {
-  return t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/\b(the|a|an)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  // Accents are folded: "Fonn Mor" and "Fonn Mór" are one name (Òran Mór's Hogmanay, owner 25 Dec 2026).
+  return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/\b(the|a|an)\b/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
 /** The same show listed by two sources ("DF Concerts Presents: NOAHFINNCE" from the venue's calendar and "NOAHFINNCE" from
@@ -435,14 +436,46 @@ export function sameShow(a: EveningEntry, b: EveningEntry): boolean {
   return x.length > 0 && y.length > 0 && (x === y || x.includes(y) || y.includes(x));
 }
 
+/** How far apart the doors and the start of one show can be. */
+const DOORS_TO_START_MS = 2 * 3_600_000;
+
+/** One show in both the venue register and Ticketmaster (owner 25 Dec 2026: "It's A Wonderful Life….Mostly", Òran Mór: the venue's page says
+ *  19:00, the doors; Ticketmaster 19:45, the start). The same title at the same venue on the same day is one row, Ticketmaster's, which has the
+ *  ticket link. Its time is the start: of two times at most two hours apart the later one, since the doors come first (Bahookie, 30 Dec:
+ *  Ticketmaster 19:30, the venue 21:00); further apart it is Ticketmaster's. With several shows a day the register row joins the nearest.
+ *  A day Ticketmaster does not list keeps the register's row. A register row with several times is left alone. */
+export function mergeRegisterShows(tm: EveningEntry[], register: EveningEntry[], timezone: string): EveningEntry[] {
+  const dayOf = (e: EveningEntry) => localDayNumber(new Date(e.start), timezone);
+  const oneVenue = (a: string | null, b: string | null) => {
+    const [x, y] = [showTitleKey(a ?? ''), showTitleKey(b ?? '')].sort((p, q) => p.length - q.length);
+    return !!x && (x === y || y.startsWith(`${x} `) || y.endsWith(` ${x}`)); // "SWG3" is the Galvanizers SWG3 too
+  };
+  const oneTitle = (a: string, b: string) => {
+    const [x, y] = [showTitleKey(a), showTitleKey(b)];
+    return !!x && !!y && (x.includes(y) || y.includes(x));
+  };
+  const shows = [...tm];
+  const kept = register.filter((r) => {
+    if (r.laterStarts?.length) return true;
+    const gap = (i: number) => Math.abs(Date.parse(shows[i].start) - Date.parse(r.start));
+    const same = shows.flatMap((s, i) => (dayOf(s) === dayOf(r) && oneTitle(s.title, r.title) && oneVenue(s.venue, r.venue) ? [i] : []));
+    if (!same.length) return true;
+    const at = same.reduce((best, i) => (gap(i) < gap(best) ? i : best));
+    const show = shows[at];
+    const start = gap(at) <= DOORS_TO_START_MS && r.start > show.start ? r.start : show.start;
+    shows[at] = { ...show, start, title: r.title.length < show.title.length ? r.title : show.title, labels: [...new Set([...show.labels, ...r.labels])] };
+    return false;
+  });
+  return [...shows, ...kept];
+}
+
 /** All evening candidates, passed events dropped, one row per show (same start and overlapping title; the shorter title is kept),
  *  sorted by start. The same title at the same venue and start, listed twice by one source (a series row), counts once too. */
 export function buildEveningEntries(o: EveningEntryOptions): EveningEntry[] {
   const out: EveningEntry[] = [];
   const candidates = [
     ...o.feed.map((i) => ownEntry(i, o)),
-    ...(o.ticketmaster ?? []).map((i) => ticketmasterEntry(i, o)),
-    ...registerEntries(o.register ?? [], o),
+    ...mergeRegisterShows((o.ticketmaster ?? []).flatMap((i) => ticketmasterEntry(i, o) ?? []), registerEntries(o.register ?? [], o), o.timezone),
     ...(o.sport ?? []).map((g) => sportEntry(g, o)),
   ];
   for (const c of candidates) {

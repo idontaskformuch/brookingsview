@@ -1477,6 +1477,16 @@
       "born_from": "Owner 25 Dec 2026, Broomfield's /whats-on/: 'Grounds Admission - Sat. Jan. 9' sixteen times without the name of the event, and rodeos with their date and time in the title. Fix: lib/ticketmaster-titles.ts withoutOwnDate, withEventName, every town. Fixture: site/src/lib/fixtures/tm-marquee-horizon-2026-12-25.json, site/src/lib/whats-on-horizon.test.ts (fails before the fix).",
       "what": "a listing's title repeats its own date or time, or says only 'Grounds Admission' (vitest whats-on-horizon.test.ts)"
     },
+    "data.register-tm-one-row": {
+      "severity": "hard",
+      "born_from": "Owner 25 Dec 2026, Glasgow: It's A Wonderful Life at Oran Mor stood twice a night, 19:00 from the venue's page (the doors) and 19:45 from Ticketmaster (the start). Fix: lib/evening-items.ts mergeRegisterShows, every town. Fixture: site/src/lib/fixtures/register-tm-same-show-2026-12-25.json, site/src/lib/evening-register-merge.test.ts (fails before the fix).",
+      "what": "a show that both the venue register and Ticketmaster have on a day is two rows, or one with the doors' time (vitest evening-register-merge.test.ts)"
+    },
+    "data.register-hand-off-stays": {
+      "severity": "hard",
+      "born_from": "Owner 25 Dec 2026: five register rows were turned off by hand and the weekly run would have turned them on again (active = true on every confirmed row). Fix: scripts/refresh_evening_register.py write_result. Test: tests/test_evening_register.py test_a_row_turned_off_by_hand_is_not_turned_on_by_the_next_run (fails before the fix).",
+      "what": "the weekly register run turns on a row that was turned off by hand (pytest test_evening_register.py)"
+    },
     "build.city-weekend-block": {
       "severity": "hard",
       "born_from": "Owner 25 Dec 2026: 'This weekend' beside Chicago's /whats-on/ gave '~5 miles away' for venues in the city and opened with the day's earliest small rooms, not the front page's shows. Fix: components/rail/RailCityWeekend.astro shows lib/city-front.ts's own block. Fixture: tests/fixtures/qa_city_weekend_2026-12-25, tests/test_verify_city_evenings.py.",
