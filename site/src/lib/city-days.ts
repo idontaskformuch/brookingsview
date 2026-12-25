@@ -13,7 +13,7 @@
  *  - Neither list has a page of its own on this site, so the pages carry no Event JSON-LD (owner's rule, 19 and 23 Dec 2026). */
 import { getFacilities, getPortalEventStories, type Story } from './db';
 import { dayRowBuilder, EVE_TITLE } from './new-year-days';
-import { getTicketmasterEventsForTown, groupRepeatSlots, tmSeriesKey, type TicketmasterFeedItem } from './ticketmaster';
+import { getTicketmasterEventsForTown, groupRepeatSlots, SOLD_OUT_LABEL, tmSeriesKey, type TicketmasterFeedItem } from './ticketmaster';
 import { groupForTicketmaster, type EveningGroup } from './evening-items';
 import type { EveningItem } from './evening-threshold';
 import { siteConfig } from './site-config';
@@ -41,47 +41,13 @@ export interface CityDay {
 /** Sport listings that are not an event to go and watch: stadium tours ("Vip Stadium Tour", Wrigley Field), and a game that may never be
  *  played ("Chicago Bears v TBD - NFC Championship Game"). */
 const NOT_A_GAME = /\bstadium tour\b|\bTBD\b/i;
-/** A hotel package for a show that is listed on its own ("Dru Hill | Official Caesars Ticket + Hotel Packages"). */
-const HOTEL_PACKAGE = /\bticket \+ hotel packages?\b/i;
-
-/** A kind of ticket sold as its own listing, not a show: "Greensky Bluegrass with Holly Bowling 2 Day Pass (Valid 12/30 - 12/31)", "Reggies
- *  Rooftop New Years Eve Package", "MVP Court Pass (Check In By 1:30PM)", "Ultimate Fan Pass: 30-min Exclusive On-court Access ...",
- *  "Limited Edition Rivals Replica Game Ball From Spalding" (owner 24 Dec 2026). */
-const TICKET_TYPE = /\b(?:\d+|two|three)[- ]day\b.*\bpass\b|\b(?:court|fan|festival) pass\b|\bpackage\b|\breplica game ball\b/i;
-
-/** An age limit after the title: "3BallMTY (18+ Event)". */
-const AGE_NOTE = /\s*\(\d{2}\+[^)]*\)\s*$/;
-/** The same night sold twice, once with an age limit in the title ("3BallMTY" and "3BallMTY (18+ Event)", Navy Pier, 2 Jan 2027, 7 PM): the
- *  one without it stays. */
-export function withoutAgeTwins(items: TicketmasterFeedItem[]): TicketmasterFeedItem[] {
-  const key = (i: TicketmasterFeedItem, title: string) => `${title.trim().toLowerCase()}|${i.ticketmasterEvent.venueName}|${i.occurs_at}`;
-  const plain = new Set(items.map((i) => key(i, i.ticketmasterEvent.title)));
-  return items.filter((i) => {
-    const base = i.ticketmasterEvent.title.replace(AGE_NOTE, '');
-    return base === i.ticketmasterEvent.title || !plain.has(key(i, base));
-  });
-}
-
 /** A drive-in's film without a segment is a film ("ChiTown Drive-In Presents - The Odyssey"), not a band that "presents". */
 const DRIVE_IN = /\bdrive-in\b/i;
 
-/** One night sold on two sites under one title ("Whethan", Navy Pier, 31 Dec, 7 PM, on Ticketmaster and Tixr) is one show with one start
- *  time, not "2 start times": the first listing stays. */
-function withoutSameNight(items: TicketmasterFeedItem[]): TicketmasterFeedItem[] {
-  const seen = new Set<string>();
-  return items.filter((i) => {
-    const e = i.ticketmasterEvent;
-    const key = `${e.title.trim().toLowerCase()}|${e.venueName}|${i.occurs_at ?? e.localDate}`;
-    return !seen.has(key) && !!seen.add(key);
-  });
-}
-
-/** The listings an evening may show. */
+/** The listings an evening may show. Kinds of ticket, double listings and closed nights are already gone (lib/ticketmaster.ts
+ *  normalizeTicketmasterRaw, every town). */
 export function goingOut(items: TicketmasterFeedItem[]): TicketmasterFeedItem[] {
-  return withoutSameNight(withoutAgeTwins(items)).filter((i) => {
-    const e = i.ticketmasterEvent;
-    return !HOTEL_PACKAGE.test(e.title) && !TICKET_TYPE.test(e.title) && !(e.segment === 'Sports' && NOT_A_GAME.test(e.title));
-  });
+  return items.filter((i) => !(i.ticketmasterEvent.segment === 'Sports' && NOT_A_GAME.test(i.ticketmasterEvent.title)));
 }
 
 /** The day's slots from `fromHour` to before `toHour` (town clock), by the venue's own date; a listing without a clock time only when the
@@ -95,8 +61,6 @@ function inHours(at: string | null, from: number, to: number, tz: string): boole
   const h = localHourOf(new Date(at), tz);
   return h >= from && h < to;
 }
-
-export const SOLD_OUT_LABEL = 'Sold out';
 
 /** The one ranking of a day's shows (owner 24 Dec 2026), for the front page's lists and the day's featured card: the largest venues first; at
  *  one size the shows on that day only, then the earliest. A sold-out show comes last. */
@@ -229,7 +193,7 @@ export function cityNewYear(isos: string[], d: CityDaysInput, soldOut: SoldOut[]
   const evening = withVenueShows(cityDay(eve, TONIGHT_FROM_HOUR, d, repeating), venueShows, TONIGHT_FROM_HOUR, 24, d.tz);
   const gone = (r: CityShow) => soldOut.some((s) => s.title === r.title && s.venue === r.place[0]);
   return {
-    evening: { ...evening, shows: evening.shows.map((r) => (gone(r) ? { ...r, extra: [...r.extra, SOLD_OUT_LABEL] } : r)) },
+    evening: { ...evening, shows: evening.shows.map((r) => (gone(r) && !r.extra.includes(SOLD_OUT_LABEL) ? { ...r, extra: [...r.extra, SOLD_OUT_LABEL] } : r)) },
     daytime: namedFirst(withVenueShows(cityDay(eve, 0, d, repeating, TONIGHT_FROM_HOUR), venueShows, 0, TONIGHT_FROM_HOUR, d.tz)),
     after: later.map((iso) => cityDay(iso, 0, d, repeating)),
   };

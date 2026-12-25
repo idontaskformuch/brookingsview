@@ -56,7 +56,7 @@ import { townHasHolidayPages } from '../config/holiday-pages/registry';
 import { answerPagesFor } from '../config/city-answers';
 import { resolveImage, type ImageCategory } from '../lib/images';
 import { categoryImagesFor } from '../config/category-images';
-import { getTicketmasterEventsForTown, IN_TOWN_THRESHOLD_MILES, newDateNote, type TicketmasterEvent } from '../lib/ticketmaster';
+import { getTicketmasterEventsForTown, IN_TOWN_THRESHOLD_MILES, stateNote, type TicketmasterEvent } from '../lib/ticketmaster';
 import { rankTicketmasterEvents, collapseMarqueeRuns, ticketmasterResolvableImage, ticketmasterHref } from '../lib/whats-on';
 import { homeSectionsFor, type HomeBlockId } from '../config/home-sections';
 import { pickFromPools, dateBox, distinctBy, sportsItems, cityHallItems, gettingAroundItems, type BlockItem, type BlockImage } from '../lib/home-blocks';
@@ -96,7 +96,7 @@ const nearbyWhatsOnItems = (siteConfig.hasWhatsOn ? await getTicketmasterEventsF
   .filter((item) => { const miles = item.ticketmasterEvent.venueDistanceMiles; return miles == null || miles <= HOMEPAGE_MARQUEE_RADIUS_MILES; });
 const whatsOnEntries = collapseMarqueeRuns(rankTicketmasterEvents(nearbyWhatsOnItems, siteConfig.townId));
 /** The venue, and "New date" on a show that has moved. */
-const venueNote = (e: TicketmasterEvent): string | null => [e.venueName, newDateNote(e)].filter(Boolean).join(' · ') || null;
+const venueNote = (e: TicketmasterEvent): string | null => [e.venueName, stateNote(e)].filter(Boolean).join(' · ') || null;
 const pools = categoryImagesFor(siteConfig.townId);
 const imageOpts = { town: siteConfig.townId, cityName: siteConfig.cityName, facilities, categoryImages: pools };
 
@@ -165,6 +165,7 @@ const thumbs: (BlockImage | null)[] = frontPage.secondaries.map((s, idx) => {
     const band = def ? holidayBandImage(siteConfig.townId, def.holidayId, todayDate, photoWeek.slug, cityImage?.id ?? null) : null;
     if (band && !used.has(band.path)) { used.add(band.path); return asBlock(band); }
   }
+  if (s.type === 'big_event') return null; // a named event never gets the town's general event photo (owner 25 Dec 2026)
   return categoryImage(s.type === 'guide' ? guideCategory(s.url) : SECONDARY_CATEGORY[s.type], `secondary-${s.url}`);
 });
 
@@ -173,6 +174,7 @@ const featuredMeetingIds = new Set(sections.cityFront ? [] : [frontPage.lead, ..
 const featuredHolidaySlugs = new Set([frontPage.lead, ...frontPage.secondaries].flatMap((it) => (it.type === 'holiday' && it.pageSlug ? [it.pageSlug] : [])));
 
 // ---- Tonight & this weekend (cards): today's events and the coming weekend's, own events and Ticketmaster shows near the town.
+// An event without a picture of its own (or its venue's) is a card without one, never the town's general event photo (owner 25 Dec 2026).
 const townEvents = buildTownEventsView(quickLinkEvents, quickLinkArtsEvents, facilities);
 const weekendAnchor = weekendAnchorOffset(quickLinkDate);
 const evBlocks = homeBlocks(townEvents.view, weekendAnchor);
@@ -186,7 +188,7 @@ const rowCands: Cand[] = [...evBlocks.today, ...evBlocks.weekend].flatMap((d) =>
     const found = r.item.sourceKind === 'story' ? resolveImage(r.item.story, { ...imageOpts, usedImagePaths: used }) : null;
     const own = found && !used.has(found.path) ? found : null; // never a photo already on the page
     if (own) used.add(own.path);
-    return { href: itemLink(r.item) ?? '/events/', title: r.title, kicker: r.allDay ? r.dateLabel : fmtWhen(r.start), meta: r.venue ?? undefined, image: asBlock(own) ?? categoryImage(r.item.sourceKind === 'arts' ? 'university' : 'events', r.title) };
+    return { href: itemLink(r.item) ?? '/events/', title: r.title, kicker: r.allDay ? r.dateLabel : fmtWhen(r.start), meta: r.venue ?? undefined, image: asBlock(own) };
   },
 }));
 const tmCands: Cand[] = whatsOnEntries.filter((e) => e.primary.occurs_at && inWindow(e.primary.occurs_at) && notOver(e.primary.occurs_at)).map((e) => ({
@@ -195,7 +197,7 @@ const tmCands: Cand[] = whatsOnEntries.filter((e) => e.primary.occurs_at && inWi
     const found = resolveImage(ticketmasterResolvableImage(e.primary), { ...imageOpts, usedImagePaths: used });
     const img = found && !used.has(found.path) ? found : null;
     if (img) used.add(img.path);
-    return { href: ticketmasterHref(e.primary.ticketmasterEvent) ?? '/whats-on/', title: e.primary.ticketmasterEvent.title, kicker: fmtWhen(e.primary.occurs_at!), meta: venueNote(e.primary.ticketmasterEvent) ?? undefined, image: asBlock(img) ?? categoryImage('events', e.primary.ticketmasterEvent.title) };
+    return { href: ticketmasterHref(e.primary.ticketmasterEvent) ?? '/whats-on/', title: e.primary.ticketmasterEvent.title, kicker: fmtWhen(e.primary.occurs_at!), meta: venueNote(e.primary.ticketmasterEvent) ?? undefined, image: asBlock(img) };
   },
 }));
 // The lead's own event is not repeated as a card.

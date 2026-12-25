@@ -1077,7 +1077,7 @@ describe('Ticketmaster A2: adaptive windows, horizon, dedupe, one query per town
     vi.stubEnv('TICKETMASTER_API_KEY', 'fake-key-for-test');
     const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
     const all = stream(1100, 5);
-    all.push(realFixture({ id: 'on-the-boundary', dates: { start: { localDate: '2027-06-12', dateTime: '2027-06-12T08:00:00Z' } } }));
+    all.push(realFixture({ id: 'on-the-boundary', name: 'On The Boundary', dates: { start: { localDate: '2027-06-12', dateTime: '2027-06-12T08:00:00Z' } } }));
     fakeApi(all);
     const got = await fetchTicketmasterEvents(39.9205, -105.0866, 25, { includeSports: true, now: NOW });
     expect(got.filter((g) => g.ticketmasterEvent.id === 'on-the-boundary')).toHaveLength(1);
@@ -1103,7 +1103,7 @@ describe('Ticketmaster A2: adaptive windows, horizon, dedupe, one query per town
     vi.stubEnv('TM_HORIZON_FILE', file);
     vi.spyOn(console, 'log').mockImplementation(() => {});
     // 1200 events inside one hour: no window can get under the cap
-    const crowd = Array.from({ length: 1200 }, (_, i) => realFixture({ id: `c${i}`, dates: { start: { localDate: '2026-12-12', dateTime: '2026-12-12T03:00:00Z' } } }));
+    const crowd = Array.from({ length: 1200 }, (_, i) => realFixture({ id: `c${i}`, name: `Crowd ${i}`, dates: { start: { localDate: '2026-12-12', dateTime: '2026-12-12T03:00:00Z' } } }));
     fakeApi(crowd);
     const got = await fetchTicketmasterEvents(55.8642, -4.2518, 15, { includeSports: true, now: NOW });
     expect(got).toHaveLength(1000);

@@ -14,9 +14,11 @@ const items = normalizeTicketmasterRaw(raw, { includeSports: true });
 const cancelled = raw.filter((r) => status(r) === 'cancelled');
 
 describe('cancelled Ticketmaster listings', () => {
-  it('are dropped in every town; every other row stays', () => {
+  it('are dropped in every town; every other row stays, one show under two ids once', () => {
     expect(new Set(fixture.rows.filter((r) => r.raw.dates.status.code === 'cancelled').map((r) => r.town)).size).toBe(4);
-    expect(items.map((i) => i.ticketmasterEvent.id).sort()).toEqual(raw.filter((r) => status(r) !== 'cancelled').map((r) => r.id).sort());
+    // HARDY, Galvanizers SWG3, 11 Apr 2027, 7 PM is stored under two ids (withoutDoubleListings, 25 Dec 2026).
+    const twin = 'LvZ18QYZfzHby7K1L9mdJ';
+    expect(items.map((i) => i.ticketmasterEvent.id).sort()).toEqual(raw.filter((r) => status(r) !== 'cancelled' && r.id !== twin).map((r) => r.id).sort());
   });
   it('a run keeps its other dates and never counts or shows the cancelled ones', () => {
     const king = (list: typeof items) => list.filter((i) => /Lion King/.test(i.ticketmasterEvent.title));

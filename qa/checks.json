@@ -1426,6 +1426,36 @@
       "severity": "hard",
       "born_from": "Owner 24 Dec 2026: Broomfield's evening pages credited Neighbourhoods to OpenStreetMap. Fixture: site/src/lib/area-credit-spelling.test.ts.",
       "what": "a US town's area credit is in British spelling, or a UK town's in American (vitest area-credit-spelling.test.ts)"
+    },
+    "build.ticket-kinds": {
+      "severity": "hard",
+      "born_from": "Owner 25 Dec 2026: Chicago's /whats-on/ listed 'Led Zeppelin 2 - 2 Day Ticket' (8 Jan) beside the two nights; the filter knew 'Pass' only, and only in Chicago. Broomfield and Moreno Valley listed two-day tickets and rodeo packages. Fix: lib/ticketmaster-titles.ts isTicketProduct + ticketBase, lib/ticketmaster.ts withoutDaysTickets, every town. Fixture: site/src/lib/fixtures/tm-listings-2026-12-25.json, site/src/lib/ticketmaster-listings.test.ts (fails before the fix).",
+      "what": "a kind of ticket (several days, package, merch) is listed as a show beside the show itself, or a festival sold only as a pass disappears (vitest ticketmaster-listings.test.ts)"
+    },
+    "build.lost-characters": {
+      "severity": "hard",
+      "born_from": "Owner 25 Dec 2026: 'Path??tique' and 'Trevonâ..S' on Chicago's /whats-on/. The source sends them broken; each title has its own line in TITLE_FIXES, and the build log names any new one. Fixture: site/src/lib/fixtures/tm-listings-2026-12-25.json, site/src/lib/ticketmaster-listings.test.ts (fails before the fix).",
+      "what": "a listing title shows characters the source lost (vitest ticketmaster-listings.test.ts)"
+    },
+    "build.no-zero-price": {
+      "severity": "hard",
+      "born_from": "Owner 25 Dec 2026: '$0' on Chicago's /whats-on/, also on paid and sold-out shows: the source sends 0 when it has no price. 'Free' only when the seller's text says so. Fixture: site/src/lib/fixtures/tm-listings-2026-12-25.json, site/src/lib/ticketmaster-listings.test.ts (fails before the fix).",
+      "what": "a ticket listing shows a price of 0, or 'Free' without the seller saying it (vitest ticketmaster-listings.test.ts)"
+    },
+    "build.sold-out-label": {
+      "severity": "hard",
+      "born_from": "Owner 25 Dec 2026: '*SOLD OUT* Earlybirds Club' stood as a title. Now the label 'Sold out' on every row (lib/ticketmaster.ts stateNotes). Fixture: site/src/lib/fixtures/tm-listings-2026-12-25.json, site/src/lib/ticketmaster-listings.test.ts (fails before the fix).",
+      "what": "'SOLD OUT' stands in a listing's title instead of as the label (vitest ticketmaster-listings.test.ts)"
+    },
+    "build.double-listings": {
+      "severity": "hard",
+      "born_from": "Owner 25 Dec 2026: Jess Williamson twice at Thalia Hall on 21 Jan, Seb Lowe on 22 Jan at two venues (the promoter: Vic Theatre 7:30 PM). The same in the other towns' stored rows: one venue under two names, one row under two ids. Fix: lib/ticketmaster.ts withoutDoubleListings, EXCLUDED_TICKETMASTER_IDS. Fixture: site/src/lib/fixtures/tm-listings-2026-12-25.json, site/src/lib/ticketmaster-listings.test.ts (fails before the fix).",
+      "what": "one show is listed twice at the same start and place (vitest ticketmaster-listings.test.ts)"
+    },
+    "data.event-own-image": {
+      "severity": "hard",
+      "born_from": "Owner 25 Dec 2026: The Nutcracker in Chicago's marquee under a photo of the Blues Festival. Fix: lib/images.ts resolveImage gives a named event no photo from the town's pool, in any town; the card keeps its place without one. Fixture: site/src/lib/fixtures/tm-listings-2026-12-25.json, site/src/lib/ticketmaster-listings.test.ts (fails before the fix).",
+      "what": "a named event is shown with the town's general event photo (vitest ticketmaster-listings.test.ts, images.test.ts)"
     }
   }
 }

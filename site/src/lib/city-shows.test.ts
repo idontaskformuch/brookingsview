@@ -54,7 +54,6 @@ describe('a kind of ticket is never on /whats-on/', () => {
   it('"2 Day Pass", "Package", "Court Pass", "Fan Pass" and the game ball are stored, and on neither list', () => {
     const TICKET = /2 Day Pass|Package|Court Pass|Fan Pass|Replica Game Ball/;
     expect(raw.filter((r) => TICKET.test(r.name))).toHaveLength(5);
-    expect(items.filter((i) => TICKET.test(i.ticketmasterEvent.title)).length).toBeGreaterThan(0); // the listings do reach the page's filter
     expect(names([...marquee, ...rest]).filter((n) => TICKET.test(n))).toEqual([]);
   });
 });

@@ -4,9 +4,11 @@
  *  changes one field and says so. */
 import { describe, expect, it } from 'vitest';
 import fixture from './fixtures/tm-chicago-bartersville-2026-12-19.json';
-import { groupRepeatSlots, normalizeTicketmasterRaw, type RawTicketmasterEvent } from './ticketmaster';
+import { groupRepeatSlots, normalizeTicketmasterEvent, normalizeTicketmasterRaw, type RawTicketmasterEvent } from './ticketmaster';
 
-const items = normalizeTicketmasterRaw(fixture.events as unknown as RawTicketmasterEvent[], { includeSports: true });
+const raw = fixture.events as unknown as RawTicketmasterEvent[];
+// The rows before withoutDoubleListings: what these tests are about is the series merge.
+const items = raw.map(normalizeTicketmasterEvent);
 
 describe('same title, two venue ids, one place = one listing', () => {
   it('Chicago Shakespeare Theater (ZFr9jZFvkk) + The Yard at Chicago Shakespeare (Z7r9jZadzo), same point: 1 listing, 4 slots', () => {
@@ -16,6 +18,10 @@ describe('same title, two venue ids, one place = one listing', () => {
     expect(g[0].ticketmasterEvent.title).toBe('Reunion in Bartersville');
     expect(g[0].ticketmasterEvent.run).toMatchObject({ slots: 4, days: 2, lastLocalDate: '2027-05-09' });
     expect(g[0].ticketmasterEvent.localDate).toBe('2027-04-11');
+  });
+
+  it('the four rows are two performances, each sold under both ids: two listings from the list step (owner 25 Dec 2026)', () => {
+    expect(groupRepeatSlots(normalizeTicketmasterRaw(raw, { includeSports: true }))[0].ticketmasterEvent.run).toMatchObject({ slots: 2, days: 2 });
   });
 
   it('EDGE (one field changed: venueLatitude of The Yard rows, +0.01 = ~1.1 km): another place stays its own listing', () => {

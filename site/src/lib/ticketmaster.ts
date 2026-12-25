@@ -9,6 +9,8 @@
 import { appendFileSync } from 'node:fs';
 import { formatPriceRange } from './text-hygiene';
 import { displayTitle } from './evening-names';
+import { cleanTicketmasterTitle, hasAgeNote, hasLostCharacters, isFixedTitle, isTicketProduct, sameOrPrefix, saysFree, splitSoldOut, ticketBase, titleWords } from './ticketmaster-titles';
+export { cleanTicketmasterTitle };
 import { cachedPostcode, normalizePostcode, type PostcodeAuthority } from './place-locality';
 import { buildNow } from './build-clock.mjs';
 import { TM_PAGE_SIZE as PAGE_SIZE, TM_MAX_PAGES as MAX_PAGES, TM_MAX_REQUESTS_PER_SECOND as MAX_REQUESTS_PER_SECOND, TM_DAILY_CALL_LIMIT as DAILY_CALL_LIMIT, TM_MIN_WINDOW_MS as MIN_WINDOW_MS, TM_MAX_WINDOWS as MAX_WINDOWS, TM_RETRY_MAX as RETRY_MAX, TM_RETRY_429_BASE_MS as RETRY_429_BASE_MS, TM_RETRY_429_JITTER as RETRY_429_JITTER, TM_RETRY_AFTER_MAX_MS as RETRY_AFTER_MAX_MS, TM_VENUE_POSTCODE_MAX_RADIUS_FACTOR as VENUE_POSTCODE_MAX_RADIUS_FACTOR } from './constants';
@@ -161,6 +163,9 @@ export interface RawTicketmasterEvent {
   dates?: { start?: { dateTime?: string; localDate?: string; localTime?: string; noSpecificTime?: boolean; timeTBA?: boolean; dateTBA?: boolean; dateTBD?: boolean }; end?: { dateTime?: string; localDate?: string; localTime?: string }; status?: { code?: string };
     /** The date before a move, on some rescheduled listings (31 of 66 on 23 Dec 2026; never on ticketmaster.co.uk's). */
     initialStartDate?: { dateTime?: string; localDate?: string } };
+  /** The seller's own text about the event; read only for "FREE SHOW!" (lib/ticketmaster-titles.ts saysFree). */
+  info?: string;
+  pleaseNote?: string;
   priceRanges?: { min?: number; max?: number; currency?: string }[];
   /** When the public sale opens (`sales.public.startDateTime`, UTC ISO): the Offer's validFrom (owner 2026-11-26). */
   sales?: { public?: { startDateTime?: string; startTBD?: boolean } };
@@ -313,6 +318,9 @@ export interface TicketmasterEvent {
   /** The event has moved to the date shown (Discovery 'rescheduled'; owner 23 Dec 2026): every row says NEW_DATE_LABEL and the JSON-LD says
    *  EventRescheduled. `from` = the old start when Discovery gives one, else null. Absent = not moved. */
   moved?: { from: string | null };
+  /** The source's title says it is sold out ("*SOLD OUT* Earlybirds Club"): the title is without it and every row says SOLD_OUT_LABEL
+   *  (owner 25 Dec 2026). On a grouped listing: every date of it is. Absent = not said. */
+  soldOut?: true;
   /** Set only on a listing that stands for several time slots (groupRepeatSlots, A9 C3): this event is the next slot, `slots` the
    *  folded listings, `days` their distinct local dates, `lastOccursAt` / `lastLocalDate` the last slot's. Absent = one listing. */
   run?: { slots: number; days: number; lastOccursAt: string | null; lastLocalDate: string | null };
@@ -409,7 +417,7 @@ export function isSportsEvent(raw: RawTicketmasterEvent): boolean {
  *  data. */
 export function isNonEventListing(raw: RawTicketmasterEvent): boolean {
   const classification = raw.classifications?.find((c) => c.primary) ?? raw.classifications?.[0];
-  return isOffListing(raw) || classification?.type?.name === 'Upsell' || isUpgradeProductTitle(raw.name)
+  return isOffListing(raw) || classification?.type?.name === 'Upsell' || isUpgradeProductTitle(raw.name) || isTicketProduct(raw.name)
     || isVenueTourTitle(raw.name, raw._embedded?.venues?.[0]?.name)
     || isPlaceholderTitle(raw.name) || isClosureNoticeTitle(raw.name) || Object.hasOwn(EXCLUDED_TICKETMASTER_IDS, raw.id);
 }
@@ -417,6 +425,12 @@ export function isNonEventListing(raw: RawTicketmasterEvent): boolean {
 export const NEW_DATE_LABEL = 'New date';
 /** "New date" for a moved event, else null: the extra word a row prints. */
 export const newDateNote = (e: Pick<TicketmasterEvent, 'moved'>): string | null => (e.moved ? NEW_DATE_LABEL : null);
+export const SOLD_OUT_LABEL = 'Sold out';
+/** What a row says about the listing's state, in order: "Sold out", "New date". */
+export const stateNotes = (e: Pick<TicketmasterEvent, 'moved' | 'soldOut'>): string[] =>
+  [...(e.soldOut ? [SOLD_OUT_LABEL] : []), ...(e.moved ? [NEW_DATE_LABEL] : [])];
+/** The same on one line, else null. */
+export const stateNote = (e: Pick<TicketmasterEvent, 'moved' | 'soldOut'>): string | null => stateNotes(e).join(' · ') || null;
 
 /** The listing's date is a new one: its old date is stated and differs, and the new one is not "to be announced". */
 function hasNewDate(raw: RawTicketmasterEvent): boolean {
@@ -442,6 +456,9 @@ function movedOf(raw: RawTicketmasterEvent): { from: string | null } | null {
 /** The off and the moved listings of one query, as a JSON line next to the horizon line, for the checks of the finished build:
  *  scripts/verify_no_cancelled_tickets.mjs (no page links an off one) and scripts/verify_new_date_label.mjs (a moved one says so). */
 function reportStatuses(raw: RawTicketmasterEvent[]): void {
+  for (const t of new Set(raw.map((r) => cleanTicketmasterTitle(r.name)).filter(hasLostCharacters))) {
+    console.warn(`::warning::[ticketmaster] title with lost characters, needs its own line in TITLE_FIXES (lib/ticketmaster-titles.ts): ${JSON.stringify(t)}`);
+  }
   const line = (r: RawTicketmasterEvent) => ({ name: r.name, date: r.dates?.start?.localDate ?? null, url: r.url ?? '' });
   const cancelled = raw.filter(isOffListing).map(line);
   const rescheduled = raw.filter((r) => !isOffListing(r) && movedOf(r)).map(line);
@@ -466,6 +483,9 @@ export const EXCLUDED_TICKETMASTER_IDS: Record<string, string> = {
   Z7r9jZ1A7reqg: "The Second City's: Pandemonium, Please Hold, 24 Dec 2026 8 PM: no show that day on the theater's own page",
   Z7r9jZ1A7reb8: "The Second City's: Pandemonium, Please Hold, 25 Dec 2026 10 PM: no show that day on the theater's own page",
   Z7r9jZ1A7rep7: "The Second City's: Pandemonium, Please Hold, 31 Dec 2026 8 PM: the theater's own page has 7 PM and 10 PM",
+  // jamusa.com (the promoter, read 25 Dec 2026, .claude/evidence/whats-on-2026-12-25/jam.html): "Jam & Kickstand Present Seb Lowe", The Vic, doors
+  // 6:30, show 7:30 PM. subt.net/events/ has another night on 22 Jan (subt-events.html).
+  Z7r9jZ1AAev4x: 'Seb Lowe w/ Kate Couriel, Subterranean, 22 Jan 2027 8 PM: the promoter has the show at the Vic Theatre, 7:30 PM (owner 25 Dec 2026)',
 };
 
 /** Venue names Ticketmaster still writes the old way, each with the venue's own page. The start of the name is replaced, so a part of the
@@ -521,12 +541,15 @@ export function isUpgradeProductTitle(title: string | null | undefined): boolean
   return !!title && (UPGRADE_PRODUCT.test(title.trim()) || UPGRADE_SUFFIX.test(title.trim()));
 }
 
-/** Ticketmaster's own data sometimes carries "?" where a character was lost on their side ("Tim Burton???s The Nightmare Before
- *  Christmas", "D??a de Muertos Festival"; seen live 2026-10-29, Q3 on /tonight). Only the one known pattern is repaired (a lost
- *  apostrophe inside a contraction); every other character is left exactly as the source has it (owner 2026-10-29: never remove
- *  characters). Also collapses the CR/LF the feed puts inside titles. */
-export function cleanTicketmasterTitle(name: string): string {
-  return name.replace(/\s+/g, ' ').trim().replace(/(\w)\?{2,}(s|t|re|ve|ll|d|m)\b/gi, '$1\u2019$2');
+/** The price fields. Never 0 (owner 25 Dec 2026: "$0" stood on 194 stored rows, paid and sold-out shows among them): a range that starts at 0 is no
+ *  price. "Free" when every price is 0 and the seller's own text says so. */
+function pricesOf(raw: RawTicketmasterEvent): Pick<TicketmasterEvent, 'priceRangeText' | 'priceMin' | 'priceMax' | 'priceCurrency'> {
+  const p = raw.priceRanges?.[0];
+  if (p && (p.min === 0 || p.max === 0)) {
+    const free = !p.min && !p.max && saysFree([raw.info, raw.pleaseNote].filter(Boolean).join(' '));
+    return { priceRangeText: free ? 'Free' : null, priceMin: null, priceMax: null, priceCurrency: null };
+  }
+  return { priceRangeText: formatPriceRange(p?.min, p?.max, p?.currency), priceMin: p?.min ?? null, priceMax: p?.max ?? null, priceCurrency: p?.currency ?? null };
 }
 
 /** Pure -- unit-tested directly against captured fixture responses (see
@@ -539,11 +562,11 @@ export function cleanTicketmasterTitle(name: string): string {
 export function normalizeTicketmasterEvent(raw: RawTicketmasterEvent): TicketmasterFeedItem {
   const image = bestImage(raw.images);
   const venue = raw._embedded?.venues?.[0];
-  const priceRange = raw.priceRanges?.[0];
+  const said = { ...splitSoldOut(cleanTicketmasterTitle(raw.name)), fixed: isFixedTitle(raw.name) }; // a title corrected by hand is not re-cased
   const primary = raw.classifications?.find((c) => c.primary) ?? raw.classifications?.[0];
   const event: TicketmasterEvent = {
     id: raw.id,
-    title: displayTitle(cleanTicketmasterTitle(raw.name)),
+    title: said.fixed ? said.title : displayTitle(said.title),
     attractionId: raw._embedded?.attractions?.[0]?.id ?? null,
     venueId: venue?.id ?? null,
     venueName: currentVenueName(venue?.name),
@@ -559,10 +582,7 @@ export function normalizeTicketmasterEvent(raw: RawTicketmasterEvent): Ticketmas
     imageUrl: image?.url ?? null,
     imageWidth: image?.width ?? null,
     imageHeight: image?.height ?? null,
-    priceRangeText: formatPriceRange(priceRange?.min, priceRange?.max, priceRange?.currency),
-    priceMin: priceRange?.min ?? null,
-    priceMax: priceRange?.max ?? null,
-    priceCurrency: priceRange?.currency ?? null,
+    ...pricesOf(raw),
     segment: primary?.segment?.name ?? null,
     genre: primary?.genre?.name ?? null,
     attractionNames: (raw._embedded?.attractions ?? []).flatMap((a) => (a.name?.trim() ? [cleanTicketmasterTitle(a.name)] : [])),
@@ -571,6 +591,7 @@ export function normalizeTicketmasterEvent(raw: RawTicketmasterEvent): Ticketmas
     onSaleFrom: raw.sales?.public?.startTBD ? null : raw.sales?.public?.startDateTime ?? null,
     promoterName: raw.promoter?.name?.trim() || null,
     ...(movedOf(raw) ? { moved: movedOf(raw)! } : {}),
+    ...(said.soldOut ? { soldOut: true as const } : {}),
   };
   return {
     sourceKind: 'ticketmaster',
@@ -664,8 +685,9 @@ function compareTicketmasterRaw(a: RawTicketmasterEvent, b: RawTicketmasterEvent
 
 /** One series of Ticketmaster listings: the same title (case and spacing folded) at the same venue (its id, else its name). Shared by
  *  What's On's "Also on" fold (lib/whats-on.ts collapseSeriesRows) and the C3 slot grouping below, so both name the same series. */
-export function tmSeriesKey(e: Pick<TicketmasterEvent, 'title' | 'venueId' | 'venueName'>): string {
-  return `${e.title.toLowerCase().replace(/\s+/g, ' ').trim()}::${e.venueId ?? e.venueName ?? ''}`;
+export function tmSeriesKey(e: Pick<TicketmasterEvent, 'title' | 'venueId' | 'venueName' | 'soldOut'>): string {
+  // A sold-out date is not folded into the dates that still have tickets.
+  return `${e.title.toLowerCase().replace(/\s+/g, ' ').trim()}::${e.venueId ?? e.venueName ?? ''}${e.soldOut ? '::sold out' : ''}`;
 }
 
 /** The head of a title: the part before the first " | " or ":" ("Balloon Museum | EmotionAir - Art You Can Feel - Chicago" ->
@@ -701,7 +723,7 @@ const foldTitle = (t: string) => t.toLowerCase().replace(/\s+/g, ' ').trim();
 function mergeSameTitleAcrossVenues(groups: Map<string, TicketmasterFeedItem[]>): Map<string, string> {
   const byTitle = new Map<string, string[]>();
   for (const [key, g] of groups) {
-    const t = foldTitle(g[0].ticketmasterEvent.title);
+    const t = `${foldTitle(g[0].ticketmasterEvent.title)}${g[0].ticketmasterEvent.soldOut ? '::sold out' : ''}`;
     (byTitle.get(t) ?? byTitle.set(t, []).get(t)!).push(key);
   }
   const out = new Map<string, string>();
@@ -739,7 +761,7 @@ function foldShortTitles(groups: Map<string, TicketmasterFeedItem[]>): Map<strin
   for (const [key, g] of groups) {
     const e = g[0].ticketmasterEvent;
     const longs = (byHead.get(e.title.toLowerCase().replace(/\s+/g, ' ').trim()) ?? [])
-      .filter((k) => k !== key && tmSamePlace(e, groups.get(k)![0].ticketmasterEvent));
+      .filter((k) => k !== key && !e.soldOut === !groups.get(k)![0].ticketmasterEvent.soldOut && tmSamePlace(e, groups.get(k)![0].ticketmasterEvent));
     const titles = new Set(longs.map((k) => groups.get(k)![0].ticketmasterEvent.title.toLowerCase().replace(/\s+/g, ' ').trim()));
     if (titles.size === 1) out.set(key, longs[0]);
   }
@@ -792,10 +814,67 @@ export function groupRepeatSlots(items: TicketmasterFeedItem[]): TicketmasterFee
  *  (source "api") or from tm_events (source "db"). Sports is dropped unless asked for; non-event listings always. Sorted by
  *  compareTicketmasterRaw first, so both sources give the same order. */
 export function normalizeTicketmasterRaw(raw: RawTicketmasterEvent[], opts: { includeSports?: boolean } = {}): TicketmasterFeedItem[] {
-  return [...raw]
+  return withoutDoubleListings(withoutDaysTickets([...raw]
     .sort(compareTicketmasterRaw)
     .filter((r) => (opts.includeSports || !isSportsEvent(r)) && !isNonEventListing(r))
-    .map(normalizeTicketmasterEvent);
+    .map(normalizeTicketmasterEvent)));
+}
+
+const venueWords = (n: string | null) => titleWords((n ?? '').replace(/['’]/g, '').replace(/theatre/gi, 'theater')).replace(/^the /, '');
+/** One venue under two names: one is the other's first words ("Meow Wolf Denver" and "Meow Wolf  Denver Convergence Station", "Oran Mor" and
+ *  "Oran Mor Auditorium") or a room in it ("Festival Hall At Navy Pier"), or the two are one place on the map. Only for two listings that
+ *  already share the show and the start. */
+const sameVenue = (a: TicketmasterEvent, b: TicketmasterEvent) => {
+  const [x, y] = [venueWords(a.venueName), venueWords(b.venueName)].sort((p, q) => p.length - q.length);
+  return (!!x && (x === y || y.startsWith(`${x} `) || y.endsWith(` at ${x}`))) || tmSamePlace(a, b);
+};
+/** The days of one ticket for several days are sold on their own within this many days of it. */
+const DAYS_TICKET_REACH = 4;
+
+/** One ticket for several days is not a show (owner 25 Dec 2026: "Led Zeppelin 2 - 2 Day Ticket", House of Blues, 8 Jan): it goes when a day of
+ *  the same show is listed at the same place. When it is the only listing ("Evanston Folk Festival 2027 (2-Day Pass)") the festival stays,
+ *  without the ticket's words. */
+export function withoutDaysTickets(items: TicketmasterFeedItem[]): TicketmasterFeedItem[] {
+  const base = items.map((i) => ticketBase(i.ticketmasterEvent.title));
+  const dayOf = (i: TicketmasterFeedItem) => Date.parse(i.ticketmasterEvent.localDate ?? i.occurs_at ?? '') / DAY_MS;
+  return items.flatMap((item, n) => {
+    const e = item.ticketmasterEvent;
+    if (base[n].title === e.title) return [item];
+    const sold = base[n].days && items.some((o, k) => !base[k].days && Math.abs(dayOf(o) - dayOf(item)) <= DAYS_TICKET_REACH
+      && sameOrPrefix(base[k].title, base[n].title) && sameVenue(o.ticketmasterEvent, e));
+    return sold ? [] : [{ ...item, ticketmasterEvent: { ...e, title: base[n].title } }];
+  });
+}
+
+/** One show listed twice (owner 25 Dec 2026: Jess Williamson, Thalia Hall, 21 Jan): the same start at the same place, and one title is the other's
+ *  first words, or both begin with the same headliner ("Absolutely: Paracosm the Tour" and "Absolutely w/ Noah Noah"). The seller's own
+ *  listing stays before a resale one (ids "Z7r9...", ticketmaster.com for a show another box office sells), then one without an age limit in
+ *  its title, one with a picture, and the longer title. A listing without a start time is left alone. */
+export function withoutDoubleListings(items: TicketmasterFeedItem[]): TicketmasterFeedItem[] {
+  const byStart = new Map<string, TicketmasterFeedItem[]>();
+  for (const i of items) if (i.occurs_at) (byStart.get(i.occurs_at) ?? byStart.set(i.occurs_at, []).get(i.occurs_at)!).push(i);
+  const headliner = (e: TicketmasterEvent) => titleWords(e.attractionNames?.[0] ?? '');
+  const sameShow = (a: TicketmasterEvent, b: TicketmasterEvent) => {
+    if (!sameVenue(a, b)) return false;
+    if (sameOrPrefix(a.title, b.title)) return true;
+    const act = headliner(a);
+    return !!act && act === headliner(b) && [a, b].every((e) => `${titleWords(e.title)} `.startsWith(`${act} `));
+  };
+  const rank = (e: TicketmasterEvent) => [e.id.startsWith('Z7r9') ? 1 : 0, hasAgeNote(e.title) ? 1 : 0, e.imageUrl ? 0 : 1, -titleWords(e.title).length];
+  const better = (a: TicketmasterEvent, b: TicketmasterEvent) => {
+    const ra = rank(a), rb = rank(b);
+    for (let i = 0; i < ra.length; i++) if (ra[i] !== rb[i]) return ra[i] < rb[i];
+    return a.id < b.id;
+  };
+  const gone = new Set<TicketmasterFeedItem>();
+  for (const group of byStart.values()) {
+    for (let i = 0; i < group.length; i++) for (let j = i + 1; j < group.length && !gone.has(group[i]); j++) {
+      if (gone.has(group[j])) continue;
+      const a = group[i].ticketmasterEvent, b = group[j].ticketmasterEvent;
+      if (sameShow(a, b)) gone.add(better(a, b) ? group[j] : group[i]);
+    }
+  }
+  return items.filter((i) => !gone.has(i));
 }
 
 /** One leaf window of a query (tm_events T2). `complete`: every page arrived and the API total is under the cap. `capped`: every page

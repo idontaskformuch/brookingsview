@@ -7,7 +7,7 @@ import { buildEventsView, type DayRow } from './event-day-view';
 import { rowEnvFor, rowFromDayRow, type EventRowData } from './event-row';
 import { makeRowFacts } from './event-row-facts';
 import { neighborhoodsFor } from './neighborhoods';
-import { NEW_DATE_LABEL, type TicketmasterFeedItem } from './ticketmaster';
+import { stateNotes, type TicketmasterFeedItem } from './ticketmaster';
 import { siteConfig } from './site-config';
 import { cleanCity } from './evening-items';
 import { ownVenueCity } from './events';
@@ -31,7 +31,8 @@ export function dayRowBuilder(facilities: Facility[], now: Date): (iso: string, 
     const plain = (r: DayRow, place?: string | null): EventRowData => {
       const row = rowFromDayRow(r, env, facts, place);
       const run = r.item.sourceKind === 'ticketmaster' ? r.item.ticketmasterEvent.run : undefined;
-      return run ? { ...row, time: r.timeLabel, extra: [`${run.slots} start times`, ...row.extra.filter((x) => x === NEW_DATE_LABEL)] } : row;
+      const notes = r.item.sourceKind === 'ticketmaster' ? stateNotes(r.item.ticketmasterEvent) : [];
+      return run ? { ...row, time: r.timeLabel, extra: [`${run.slots} start times`, ...notes] } : row;
     };
     return {
       here: rowsOf(t.here).map((r) => plain(r)),

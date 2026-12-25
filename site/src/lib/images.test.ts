@@ -565,7 +565,7 @@ describe('resolveImage', () => {
     const storyB: ResolvableStory & { slug: string } = {
       slug: 'event-bbb', title: 'Event B', source_type: 'event', image_path: null, image_alt: null, venue_raw: null,
     };
-    const options = { ...baseOptions, categoryImages: { events: pool } };
+    const options = { ...baseOptions, category: 'events' as const, categoryImages: { events: pool } };
     const resultA = resolveImage(storyA, options);
     const resultB = resolveImage(storyB, options);
     // Not asserting a SPECIFIC index (that's pickFromPool's own contract,
@@ -585,7 +585,7 @@ describe('resolveImage', () => {
     const story: ResolvableStory & { slug: string } = {
       slug: 'event-stable', title: 'Event', source_type: 'event', image_path: null, image_alt: null, venue_raw: null,
     };
-    const options = { ...baseOptions, categoryImages: { events: pool } };
+    const options = { ...baseOptions, category: 'events' as const, categoryImages: { events: pool } };
     const first = resolveImage(story, options);
     const second = resolveImage(story, options);
     expect(first).toEqual(second);
@@ -609,7 +609,7 @@ describe('resolveImage', () => {
     const story: ResolvableStory & { slug: string } = {
       slug: 'event-x', title: 'Event X', source_type: 'event', image_path: null, image_alt: null, venue_raw: null,
     };
-    const options = { ...baseOptions, categoryImages: { events: pool } };
+    const options = { ...baseOptions, category: 'events' as const, categoryImages: { events: pool } };
     const withoutExclusion = resolveImage(story, options)!;
     const withExclusion = resolveImage(story, { ...options, usedImagePaths: new Set([withoutExclusion.path]) })!;
     expect(withExclusion.path).not.toBe(withoutExclusion.path);
@@ -628,7 +628,7 @@ describe('resolveImage', () => {
     const story: ResolvableStory & { slug: string } = {
       slug: 'event-y', title: 'Event Y', source_type: 'event', image_path: null, image_alt: null, venue_raw: null,
     };
-    const options = { ...baseOptions, categoryImages: { events: pool } };
+    const options = { ...baseOptions, category: 'events' as const, categoryImages: { events: pool } };
     const canonical = resolveImage(story, options);
     const stillResolved = resolveImage(story, { ...options, usedImagePaths: new Set([A, B]) });
     expect(stillResolved).toEqual(canonical);
@@ -646,7 +646,7 @@ describe('resolveImage', () => {
       title: 'Event', source_type: 'event', image_path: null, image_alt: null,
       venue_raw: null, category_image_index: 1,
     };
-    const result = resolveImage(story, { ...baseOptions, categoryImages: { events: pool } });
+    const result = resolveImage(story, { ...baseOptions, category: 'events' as const, categoryImages: { events: pool } });
     expect(result?.path).toBe(B);
   });
 
@@ -659,7 +659,7 @@ describe('resolveImage', () => {
       title: 'Event', source_type: 'event', image_path: null, image_alt: null,
       venue_raw: null, category_image_index: 5, // 5 % 2 === 1
     };
-    const result = resolveImage(story, { ...baseOptions, categoryImages: { events: pool } });
+    const result = resolveImage(story, { ...baseOptions, category: 'events' as const, categoryImages: { events: pool } });
     expect(result?.path).toBe(B);
   });
 
@@ -672,7 +672,7 @@ describe('resolveImage', () => {
       title: 'Event', source_type: 'event', image_path: null, image_alt: null,
       venue_raw: null, category_image_index: 0,
     };
-    const result = resolveImage(story, { ...baseOptions, categoryImages: { events: pool } });
+    const result = resolveImage(story, { ...baseOptions, category: 'events' as const, categoryImages: { events: pool } });
     expect(result?.path).toBe(A);
   });
 
@@ -684,7 +684,7 @@ describe('resolveImage', () => {
       title: 'Event', source_type: 'event', image_path: null, image_alt: null,
       venue_raw: null, category_image_index: null,
     };
-    const result = resolveImage(story, { ...baseOptions, categoryImages: { events: pool } });
+    const result = resolveImage(story, { ...baseOptions, category: 'events' as const, categoryImages: { events: pool } });
     expect(result?.path).toBe(EXISTING_IMAGE);
   });
 
@@ -698,7 +698,7 @@ describe('resolveImage', () => {
       venue_raw: null, category_image_index: 0,
     };
     const result = resolveImage(story, {
-      ...baseOptions, categoryImages: { events: pool }, usedImagePaths: new Set([A]),
+      ...baseOptions, category: 'events', categoryImages: { events: pool }, usedImagePaths: new Set([A]),
     });
     expect(result?.path).toBe(B);
   });
@@ -964,9 +964,10 @@ describe('resolveImage -- Glasgow landmark pools', () => {
     expect(resolveImage(event, opts('glasgow'))).toBeNull();
     expect(resolveImage({ ...event, source_type: 'meeting' }, opts('glasgow'))).toBeNull();
   });
-  it('still serves a section hero from the pool, and other towns are unchanged', () => {
+  it('still serves a section hero from the pool; a single meeting elsewhere too, a named event nowhere (owner 25 Dec 2026)', () => {
     expect(resolveImage(event, { ...opts('glasgow'), category: 'events' })?.alt).toBe('The Armadillo');
-    expect(resolveImage(event, opts('brookings_sd'))?.alt).toBe('The Armadillo');
+    expect(resolveImage({ ...event, source_type: 'meeting' }, opts('brookings_sd'))?.alt).toBe('City Chambers');
+    expect(resolveImage(event, opts('brookings_sd'))).toBeNull();
   });
 });
 

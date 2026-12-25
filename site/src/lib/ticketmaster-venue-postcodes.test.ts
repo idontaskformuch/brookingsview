@@ -97,6 +97,7 @@ describe('UK venue postcode sanity filter (owner 2026-12-12)', () => {
     unknown._embedded!.venues![0] = { ...unknown._embedded!.venues![0], postalCode: 'G4 0RB' };
     const us = higginsonPark();
     us.id = 'us-zip';
+    us.name = 'Another show'; // else the two are one show listed twice
     us._embedded!.venues![0] = { ...us._embedded!.venues![0], postalCode: '57006', country: { countryCode: 'US' } };
     serve([unknown, us]);
     const got = await getTicketmasterEventsForTown(glasgow, { includeSports: true });

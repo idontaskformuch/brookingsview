@@ -198,7 +198,8 @@ describe('what is not an evening out', () => {
   it('stadium tours, a game against TBD and hotel packages are left out', () => {
     expect(titled('Vip Stadium Tour')).toBe(0);
     expect(titled('Chicago Bears v TBD - NFC Championship Game')).toBe(0);
-    expect(titled('Dru Hill | Official Caesars Ticket + Hotel Packages', 'Music')).toBe(0);
+    // Gone before this step, in every town (EDGE: the name of the first stored row).
+    expect(normalizeTicketmasterRaw([{ ...raw[0], name: 'Dru Hill | Official Caesars Ticket + Hotel Packages' }], { includeSports: true })).toEqual([]);
   });
   it('wrestling and monster trucks stay', () => {
     expect(titled('ALL Elite Wrestling presents Dynamite & Collision')).toBe(1);
@@ -212,7 +213,7 @@ describe('2 January', () => {
     expect(cityDay('2027-01-02', 17, input).shows.map((r) => r.title).filter((t) => t.startsWith('3BallMTY'))).toEqual(['3BallMTY']);
   });
   it('an age limit alone never drops a show', () => {
-    expect(goingOut(all.filter((i) => i.ticketmasterEvent.title === '3BallMTY (18+ Event)'))).toHaveLength(1);
+    expect(normalizeTicketmasterRaw(raw.filter((r) => r.name === '3BallMTY (18+ Event)'), { includeSports: true })).toHaveLength(1);
   });
   it('a drive-in film without a segment counts as Film', () => {
     const film = raw.find((r) => r.name === 'ChiTown Drive-In Presents - The Odyssey')!;

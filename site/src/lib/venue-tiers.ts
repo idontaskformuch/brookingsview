@@ -472,7 +472,7 @@ const VENUE_CAPACITY: Record<string, Record<string, number>> = {
     'radius - chicago': 3800, // AXS, its ticket seller (search); radius-chicago.com gives none; Choose Chicago's 5,000 is the whole building
     'the chicago theatre': 3600, // Ticketmaster's guide
     'civic opera house': 3563, // enjoyillinois.com (lyricopera.org refused); Wikipedia says 3,276 today
-    'the salt shed indoors (shed)': 3000, // saltshedchicago.com, private events, standing
+    'the salt shed indoors (shed)': 3000, // the venue's own figure, standing (saltshedchicago.com, private events; read again 25 Dec 2026: /venue, /about, /faq give no other). 3,600 in other sources is not the venue's
     'cadillac palace': 2344, // Broadway In Chicago's 2023 page (search)
     'james m. nederlander theatre': 2253, // same page (search)
     'cibc theatre': 1800, // Ticketmaster's guide
