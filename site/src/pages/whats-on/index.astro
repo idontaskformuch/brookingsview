@@ -43,7 +43,7 @@ import { resolveImage } from '../../lib/images';
 import { categoryImagesFor } from '../../config/category-images';
 import { resolvePageMeta } from '../../lib/page-meta';
 import { whatsOnTitle, whatsOnDescription, topVenues, cityShowsTitle, cityShowsDescription } from '../../lib/evening-meta';
-import { cityShows } from '../../lib/city-shows';
+import { cityShows, cityMarquee } from '../../lib/city-shows';
 import { localDayNumber } from '../../lib/local-day';
 import { buildNow as clockNow } from '../../lib/build-clock.mjs';
 
@@ -64,13 +64,14 @@ const [items, facilities] = await Promise.all([
 ]);
 // Listings that already happened are dropped (a run's first date can be months old); see lib/whats-on.ts dropEnded().
 const buildNow = clockNow();
-// A big city (siteConfig.cityEvenings): the city's own shows are the page, one-night shows before long runs in the marquee; the other
-// towns' are a list of their own at the end (lib/city-shows.ts).
+// A big city (siteConfig.cityEvenings): the city's own shows are the page, the largest venues of the next 14 days in the marquee; the
+// other towns' are a list of their own at the end (lib/city-shows.ts).
 const city = siteConfig.cityEvenings ? cityShows(dropEnded(items, buildNow)) : null;
+const cityTop = city ? cityMarquee(city.here, buildNow, MARQUEE_SIZE) : null;
 const ranked = rankTicketmasterEvents(dropEnded(items, buildNow), siteConfig.townId);
 // The city's runs are already one listing each (groupRepeatSlots): splitMarquee would fold two drive-in films into one "3 dates" card.
-const { marquee, alsoOn } = city
-  ? { marquee: city.here.slice(0, MARQUEE_SIZE).map((primary) => ({ primary, members: [primary] })), alsoOn: city.here.slice(MARQUEE_SIZE) }
+const { marquee, alsoOn } = cityTop
+  ? { marquee: cityTop.marquee.map((primary) => ({ primary, members: [primary] })), alsoOn: cityTop.rest }
   : splitMarquee(ranked);
 
 // Sitewide presentation-layer pass: Marquee cards need a real resolved
@@ -102,7 +103,7 @@ for (const entry of marquee) {
 // A big city lists 30 days too (owner 23 Dec 2026: under 100 KB gzipped).
 const ALSO_ON_DAYS = siteConfig.country === 'gb' || city ? 30 : 60;
 const ALSO_ON_HORIZON_MS = ALSO_ON_DAYS * 86_400_000;
-// Marquee cards keep the venue-rank order; "Also on" is by date (owner 2026-10-28), so the dates never restart halfway down.
+// Marquee cards keep the venue-rank order (date order in a big city, cityMarquee); "Also on" is by date (owner 2026-10-28), so the dates never restart halfway down.
 const allAlsoOnRows = collapseSeriesRows([...demotedToAlsoOn, ...alsoOn]).sort((x, y) =>
   (x.primary.occurs_at ? new Date(x.primary.occurs_at).getTime() : Infinity) - (y.primary.occurs_at ? new Date(y.primary.occurs_at).getTime() : Infinity)
   || x.primary.ticketmasterEvent.title.localeCompare(y.primary.ticketmasterEvent.title));
