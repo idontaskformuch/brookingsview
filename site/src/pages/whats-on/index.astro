@@ -33,7 +33,7 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ShareButton from '../../components/ShareButton.astro';
 import { siteConfig } from '../../lib/site-config';
 import { getTicketmasterEventsForTown, stateNotes } from '../../lib/ticketmaster';
-import { rankTicketmasterEvents, splitMarquee, MARQUEE_SIZE, ticketmasterResolvableImage, dropEnded, collapseSeriesRows } from '../../lib/whats-on';
+import { rankTicketmasterEvents, splitMarquee, alsoOnShown, MARQUEE_SIZE, ticketmasterResolvableImage, dropEnded, collapseSeriesRows } from '../../lib/whats-on';
 import { getFacilities } from '../../lib/db';
 import { SECTION_THEME } from '../../lib/section-theme';
 import { buildBreadcrumbJsonLd, type BreadcrumbEntry } from '../../lib/article-jsonld';
@@ -68,23 +68,24 @@ const buildNow = clockNow();
 const city = siteConfig.cityEvenings ? cityShows(dropEnded(items, buildNow)) : null;
 const cityTop = city ? cityMarquee(city.here, buildNow, MARQUEE_SIZE) : null;
 const ranked = rankTicketmasterEvents(dropEnded(items, buildNow), siteConfig.townId);
+// Only the next 60 days are listed: a show a year away crowds out this week (Q3 2026-10-28: 100+ rows to October 2027).
+// Glasgow lists 30 days (owner 2026-10-28: the 60-day list was still ~100 rows); the US towns keep 60.
+// A big city lists 30 days too (owner 23 Dec 2026: under 100 KB gzipped). The marquee has the same limit (owner 25 Dec 2026).
+const ALSO_ON_DAYS = siteConfig.country === 'gb' || city ? 30 : 60;
+const ALSO_ON_HORIZON_MS = ALSO_ON_DAYS * 86_400_000;
+const listWindow = { now: buildNow, days: ALSO_ON_DAYS };
 // The city's runs are already one listing each (groupRepeatSlots): splitMarquee would fold two drive-in films into one "3 dates" card.
 const { marquee, alsoOn, gaveUpCard } = cityTop
   ? { marquee: cityTop.marquee.map((primary) => ({ primary, members: [primary] })), alsoOn: cityTop.rest, gaveUpCard: new Set<(typeof items)[number]>() }
-  : splitMarquee(ranked);
+  : splitMarquee(ranked, MARQUEE_SIZE, listWindow);
 
 // A marquee event without a picture of its own keeps its place as a card without one (owner 25 Dec 2026).
 // Daily and repeated rows (same title, same venue, 3+ dates) become one row with the date range and the next date.
-// Only the next 60 days are listed: a show a year away crowds out this week (Q3 2026-10-28: 100+ rows to October 2027).
-// Glasgow lists 30 days (owner 2026-10-28: the 60-day list was still ~100 rows); the US towns keep 60.
-// A big city lists 30 days too (owner 23 Dec 2026: under 100 KB gzipped).
-const ALSO_ON_DAYS = siteConfig.country === 'gb' || city ? 30 : 60;
-const ALSO_ON_HORIZON_MS = ALSO_ON_DAYS * 86_400_000;
 // Marquee cards are in date order, one per venue; "Also on" is by date (owner 2026-10-28), so the dates never restart halfway down.
 const allAlsoOnRows = collapseSeriesRows(alsoOn).sort((x, y) =>
   (x.primary.occurs_at ? new Date(x.primary.occurs_at).getTime() : Infinity) - (y.primary.occurs_at ? new Date(y.primary.occurs_at).getTime() : Infinity)
   || x.primary.ticketmasterEvent.title.localeCompare(y.primary.ticketmasterEvent.title));
-const alsoOnRows = allAlsoOnRows.filter((r) => gaveUpCard.has(r.primary) || !r.primary.occurs_at || new Date(r.primary.occurs_at).getTime() <= buildNow.getTime() + ALSO_ON_HORIZON_MS);
+const alsoOnRows = alsoOnShown(allAlsoOnRows, gaveUpCard, listWindow);
 const laterCount = allAlsoOnRows.length - alsoOnRows.length;
 
 // Designsystem Fas 1 (owner 2026-11-20): the marquee is EventCards; "Also on" is one DayGroup per date with EventRows under it (the date

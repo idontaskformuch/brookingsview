@@ -13,7 +13,7 @@ const named = (town: string, word: string, rows = raw[town]) => list(town, rows)
 
 describe('what is sold beside a show is not a show', () => {
   it('"2027 Stock Show Gift Certificates" and "Broadway In Chicago Membership" go; a day at the stock show stays', () => {
-    expect(list('broomfield_co').map((e) => e.title)).toContain('Grounds Admission - Sat. Jan. 9');
+    expect(list('broomfield_co').map((e) => e.title)).toContain('National Western Stock Show: Grounds Admission');
     expect(named('broomfield_co', 'gift')).toEqual([]);
     expect(named('chicago_il', 'membership')).toEqual([]);
     expect(isTicketProduct('Temples: The BLISS Tour with GIFT')).toBe(false); // the band GIFT, Thalia Hall, 3 May 2027

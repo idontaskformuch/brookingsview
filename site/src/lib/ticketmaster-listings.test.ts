@@ -26,8 +26,8 @@ describe('a kind of ticket is not a show, in any town', () => {
   });
   it('what is sold beside a show goes: rodeo and hotel packages, a merch bundle', () => {
     const denver = titles(list('broomfield_co'));
-    expect(denver).toContain('PRCA Pro Rodeo - Tue. Jan. 19 7pm');
-    expect(denver).toContain('Grounds Admission - Tue. Jan. 19'); // a day at the stock show is an event
+    expect(denver).toContain('PRCA Pro Rodeo');
+    expect(denver).toContain('National Western Stock Show: Grounds Admission'); // a day at the stock show is an event
     expect(denver.filter((t) => /package/i.test(t))).toEqual([]);
     expect(titles(list('glasgow')).filter((t) => t.startsWith('Deacon Blue'))).toEqual([]);
   });

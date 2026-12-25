@@ -201,21 +201,33 @@ export interface MarqueeSplit {
    *  cards, and each one is still a real, individually bookable date with
    *  its own detail page -- so showing it is more honest than hiding it. */
   alsoOn: TicketmasterFeedItem[];
-  /** The part of `alsoOn` that gave up a card because its venue has one already: listed whatever its date (Brookings: Garth Brooks in April at
-   *  the PREMIER Center lies beyond the page's 60 days, and would otherwise be gone from the page). */
+  /** The part of `alsoOn` that would have a card but for its venue having one already or its date being too far ahead: listed whatever its date
+   *  (Brookings: Garth Brooks in April, Luke Combs in June), or it would be gone from the page. */
   gaveUpCard: Set<TicketmasterFeedItem>;
 }
 
-/** One card per venue, in date order (owner 25 Dec 2026, every town, as Chicago's cityMarquee): the venue's first entry in rank order. A venue's
- *  other shows are under "Also on". A venue under two names is one ("Toyota Arena", "Toyota Arena-CA"). */
-export function splitMarquee(ranked: RankedTicketmasterEvent[], marqueeSize: number = MARQUEE_SIZE): MarqueeSplit {
+/** How far ahead a card may be (owner 25 Dec 2026: Luke Combs on 19 June and Oasis on 21 May had cards in December). */
+export interface MarqueeWindow { now: Date; days: number }
+
+/** Whether a listing starts within the window. One without a start time does not: nothing says it is near. */
+const startsWithin = (i: TicketmasterFeedItem, w: MarqueeWindow): boolean =>
+  !!i.occurs_at && Date.parse(i.occurs_at) <= w.now.getTime() + w.days * 86_400_000;
+
+/** One card per venue, in date order (owner 25 Dec 2026, every town, as Chicago's cityMarquee): the venue's first entry in rank order, among the
+ *  entries whose next date is within `window` (60 days in the US, 30 in Glasgow, the page's own list). Fewer than `marqueeSize`: fewer cards.
+ *  A venue's other shows are under "Also on". A venue under two names is one ("Toyota Arena", "Toyota Arena-CA"). */
+export function splitMarquee(ranked: RankedTicketmasterEvent[], marqueeSize: number = MARQUEE_SIZE, window?: MarqueeWindow): MarqueeSplit {
   const entries = collapseMarqueeRuns(ranked);
-  const marquee: MarqueeEntry[] = [];
-  for (const entry of entries) {
-    if (marquee.length === marqueeSize) break;
-    if (!marquee.some((m) => sameVenue(m.primary.ticketmasterEvent, entry.primary.ticketmasterEvent))) marquee.push(entry);
-  }
-  const gaveUpCard = new Set(entries.slice(0, marqueeSize).filter((e) => !marquee.includes(e)).flatMap((e) => e.members));
+  const onePerVenue = (from: MarqueeEntry[]) => {
+    const cards: MarqueeEntry[] = [];
+    for (const entry of from) {
+      if (cards.length === marqueeSize) break;
+      if (!cards.some((m) => sameVenue(m.primary.ticketmasterEvent, entry.primary.ticketmasterEvent))) cards.push(entry);
+    }
+    return cards;
+  };
+  const marquee = onePerVenue(window ? entries.filter((e) => startsWithin(e.primary, window)) : entries);
+  const gaveUpCard = new Set([...entries.slice(0, marqueeSize), ...onePerVenue(entries)].filter((e) => !marquee.includes(e)).flatMap((e) => e.members));
   const at = (e: MarqueeEntry) => (e.primary.occurs_at ? Date.parse(e.primary.occurs_at) : Infinity);
   marquee.sort((a, b) => (at(a) === at(b) ? 0 : at(a) - at(b)));
   // Owner 2026-10-23: nothing appears in BOTH Marquee and Also on. A Marquee card stands for the whole run (its label says
@@ -227,6 +239,10 @@ export function splitMarquee(ranked: RankedTicketmasterEvent[], marqueeSize: num
   return { marquee, alsoOn, gaveUpCard };
 }
 
+/** The "Also on" rows the page prints: within the window, without a date, or listed whatever the date because they gave up a card. */
+export function alsoOnShown(rows: SeriesRow[], gaveUpCard: Set<TicketmasterFeedItem>, window: MarqueeWindow): SeriesRow[] {
+  return rows.filter((r) => !r.primary.occurs_at || startsWithin(r.primary, window) || r.members.some((m) => gaveUpCard.has(m)));
+}
 
 /** Drops listings that have already happened (owner 2026-10-28, Q3: a run's first date from August was still listed on 28 October).
  *  A listing with no start time is kept: nothing says it is over. */

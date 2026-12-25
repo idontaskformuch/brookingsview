@@ -1467,6 +1467,16 @@
       "born_from": "Owner 25 Dec 2026: all six marquee cards of Broomfield's /whats-on/ were Mission Ballroom (Moreno Valley: Toyota Arena, Brookings: the PREMIER Center). Fix: lib/whats-on.ts splitMarquee, every town. Fixture: site/src/lib/fixtures/tm-seating-moved-2026-12-25.json, site/src/lib/ticketmaster-seating-moved.test.ts (fails before the fix).",
       "what": "a venue has two cards in the marquee of /whats-on/, or a show that gave up its card is gone from the page (vitest ticketmaster-seating-moved.test.ts)"
     },
+    "build.marquee-horizon": {
+      "severity": "hard",
+      "born_from": "Owner 25 Dec 2026: the marquee of /whats-on/ had cards for Luke Combs on 19 June (Broomfield) and Oasis on 21 May (Glasgow). Fix: lib/whats-on.ts splitMarquee takes the page's own window, 60 days in the US and 30 in Glasgow; a show that loses its card is listed under 'Also on' whatever its date (alsoOnShown). Fixture: site/src/lib/fixtures/tm-marquee-horizon-2026-12-25.json, site/src/lib/whats-on-horizon.test.ts (fails before the fix).",
+      "what": "a marquee card outside Chicago is further ahead than the page's list, or a show that lost its card for it is gone from the page (vitest whats-on-horizon.test.ts)"
+    },
+    "build.title-own-date": {
+      "severity": "hard",
+      "born_from": "Owner 25 Dec 2026, Broomfield's /whats-on/: 'Grounds Admission - Sat. Jan. 9' sixteen times without the name of the event, and rodeos with their date and time in the title. Fix: lib/ticketmaster-titles.ts withoutOwnDate, withEventName, every town. Fixture: site/src/lib/fixtures/tm-marquee-horizon-2026-12-25.json, site/src/lib/whats-on-horizon.test.ts (fails before the fix).",
+      "what": "a listing's title repeats its own date or time, or says only 'Grounds Admission' (vitest whats-on-horizon.test.ts)"
+    },
     "build.city-weekend-block": {
       "severity": "hard",
       "born_from": "Owner 25 Dec 2026: 'This weekend' beside Chicago's /whats-on/ gave '~5 miles away' for venues in the city and opened with the day's earliest small rooms, not the front page's shows. Fix: components/rail/RailCityWeekend.astro shows lib/city-front.ts's own block. Fixture: tests/fixtures/qa_city_weekend_2026-12-25, tests/test_verify_city_evenings.py.",

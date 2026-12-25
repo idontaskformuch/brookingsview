@@ -9,7 +9,7 @@
 import { appendFileSync } from 'node:fs';
 import { formatPriceRange } from './text-hygiene';
 import { displayTitle } from './evening-names';
-import { cleanTicketmasterTitle, hasAgeNote, hasLostCharacters, isFixedTitle, isTicketProduct, movedTo, sameOrPrefix, saysFree, seatingShow, splitSoldOut, ticketBase, titleWords } from './ticketmaster-titles';
+import { cleanTicketmasterTitle, hasAgeNote, hasLostCharacters, isFixedTitle, isTicketProduct, movedTo, sameOrPrefix, saysFree, seatingShow, splitSoldOut, ticketBase, titleWords, withEventName, withoutOwnDate } from './ticketmaster-titles';
 export { cleanTicketmasterTitle };
 import { cachedPostcode, normalizePostcode, type PostcodeAuthority } from './place-locality';
 import { buildNow } from './build-clock.mjs';
@@ -568,9 +568,10 @@ export function normalizeTicketmasterEvent(raw: RawTicketmasterEvent): Ticketmas
   const venue = raw._embedded?.venues?.[0];
   const said = { ...splitSoldOut(cleanTicketmasterTitle(raw.name)), fixed: isFixedTitle(raw.name) }; // a title corrected by hand is not re-cased
   const primary = raw.classifications?.find((c) => c.primary) ?? raw.classifications?.[0];
+  const named = withEventName(withoutOwnDate(said.title, raw.dates?.start?.localDate, raw.dates?.start?.localTime), raw._embedded?.attractions?.[0]?.name);
   const event: TicketmasterEvent = {
     id: raw.id,
-    title: said.fixed ? said.title : displayTitle(said.title),
+    title: said.fixed ? said.title : displayTitle(named),
     attractionId: raw._embedded?.attractions?.[0]?.id ?? null,
     venueId: venue?.id ?? null,
     venueName: currentVenueName(venue?.name),

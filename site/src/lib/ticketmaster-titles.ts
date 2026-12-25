@@ -84,6 +84,35 @@ export function movedTo(title: string): { title: string; venue: string } | null 
   return last && { title: last[1].trim(), venue: last[2].trim() };
 }
 
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+/** The listing's own date, and time, after a dash at the end of the title: "PRCA Pro Rodeo - Thur. Jan. 14 7pm", "CO v the World Rodeo Finals- Sat.
+ *  Jan. 9 8pm", "Grounds Admission - Sat. Jan. 9". */
+const OWN_DATE = new RegExp(String.raw`\s*[-–—]\s*(?:(${WEEKDAYS.join('|')})[a-z]*\.?,?\s+)?(${MONTHS.join('|')})[a-z]*\.?\s+(\d{1,2})(?:,?\s+(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\.?)?$`, 'i');
+
+/** A title without the date and time its row already says (owner 25 Dec 2026, the National Western Stock Show). Only when they ARE the listing's
+ *  own: another date or time in a title says something the row does not, and stays. */
+export function withoutOwnDate(title: string, localDate: string | null | undefined, localTime: string | null | undefined): string {
+  const m = OWN_DATE.exec(title);
+  if (!m || !m.index || !localDate) return title;
+  const [, weekday, month, day, hour, minute, half] = m;
+  const date = new Date(`${localDate}T12:00:00Z`);
+  if (date.getUTCMonth() !== MONTHS.indexOf(month.toLowerCase()) || date.getUTCDate() !== Number(day)) return title;
+  if (weekday && WEEKDAYS[date.getUTCDay()] !== weekday.toLowerCase()) return title;
+  if (hour) {
+    const at = `${String((Number(hour) % 12) + (half.toLowerCase() === 'p' ? 12 : 0)).padStart(2, '0')}:${minute ?? '00'}`;
+    if (localTime?.slice(0, 5) !== at) return title;
+  }
+  return title.slice(0, m.index).trim();
+}
+
+/** "Grounds Admission" names no event: the seller's own name for it goes first, without its sponsor (owner 25 Dec 2026): "National Western Stock
+ *  Show presented by CommonSpirit Health" -> "National Western Stock Show: Grounds Admission". */
+export function withEventName(title: string, attraction: string | null | undefined): string {
+  const event = attraction?.replace(/\s+presented by\s.*$/i, '').trim();
+  return event && /^grounds admission\b/i.test(title) ? `${event}: ${title}` : title;
+}
+
 /** An age limit after a title: "3BallMTY (18+ Event)", "Greensky Bluegrass - Ages 16+", "Chad Daniels - Ages: 21+". */
 export const hasAgeNote = (title: string): boolean => /(?:\(\d{2}\+[^)]*\)|[-–—]\s*(?:ages:?\s*)?\d{2}\+)\s*$/i.test(title);
 
