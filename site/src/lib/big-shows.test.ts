@@ -125,7 +125,7 @@ describe('Ticketmaster: in the lists, never in the counts', () => {
   });
   it('the counters filter it: EventsGlance and the shared count (header ticker, /today/, front page) take own events only', () => {
     const glance = readFileSync(join(__dirname, '..', 'components/events/EventsGlance.astro'), 'utf8');
-    expect(glance).toMatch(/\.filter\(\(r\) => isOwnEvent\(r\.item\)\)/);
+    expect(glance).toContain('...(isOwnEvent(r.item) ? {} : { listed: true })'); // `listed` is never in a count: events-glance.test.ts
     expect(read('events-town-view.ts')).toMatch(/t\.here\.filter\(\(e\) => isOwnEvent\(e\.item\)\)/);
     // The week's noindex count (lib/week-count.mjs, also the sitemap's) never reads Ticketmaster.
     expect(read('week-count.mjs')).not.toMatch(/ticketmaster/i);

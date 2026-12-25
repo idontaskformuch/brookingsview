@@ -33,7 +33,7 @@ describe('C3 grouping: same title at the same venue = one listing', () => {
     expect(grouped.filter((i) => i.ticketmasterEvent.title.startsWith('Balloon Museum'))).toHaveLength(1);
     expect(balloon.ticketmasterEvent.id).toBe('LvZ18Qt6lwLx2C_m0H3V4'); // 18 Dec 15:30, the longer title's soonest slot
     expect(balloon.ticketmasterEvent.title).toBe('Balloon Museum | EmotionAir - Art You Can Feel - Chicago');
-    expect(balloon.ticketmasterEvent.run).toEqual({ slots: 6, days: 2, lastOccursAt: byId('LvZ18Qt6zA9Hw2btoza3K').occurs_at, lastLocalDate: '2027-01-19' });
+    expect(balloon.ticketmasterEvent.run).toMatchObject({ slots: 6, days: 2, lastOccursAt: byId('LvZ18Qt6zA9Hw2btoza3K').occurs_at, lastLocalDate: '2027-01-19' });
   });
 
   it('same place = within ~100 m, or the same venue name + street + postcode (Z7r9jZakxm is 2.5 km off, same address)', () => {

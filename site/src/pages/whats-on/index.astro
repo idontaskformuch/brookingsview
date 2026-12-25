@@ -27,7 +27,7 @@ import EventCard from '../../components/ui/EventCard.astro';
 import EventRow from '../../components/ui/EventRow.astro';
 import DayGroup from '../../components/ui/DayGroup.astro';
 import RailModules from '../../components/rail/RailModules.astro';
-import { rowFromTicketmaster, rowEnvFor, groupByDay, labelOfDay } from '../../lib/event-row';
+import { rowFromTicketmaster, rowFromRun, rowEnvFor, groupByDay, labelOfDay } from '../../lib/event-row';
 import { showDate } from '../../lib/whats-on-dates';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ShareButton from '../../components/ShareButton.astro';
@@ -95,8 +95,10 @@ const rowOf = (item: Parameters<typeof rowFromTicketmaster>[0], runSize: number,
   const row = rowFromTicketmaster(item, rowEnv, runSize, last);
   return city ? { ...row, place: [row.place[0], city.placeOf(item)].filter((p): p is string => !!p) } : row;
 };
-const alsoOnDays = groupByDay(alsoOnRows.map((r) => rowOf(r.primary, r.members.length, r.members[r.members.length - 1].occurs_at)), rowEnv);
-const nearbyDays = city ? groupByDay(city.nearby.filter((i) => i.occurs_at && Date.parse(i.occurs_at) <= buildNow.getTime() + ALSO_ON_HORIZON_MS).map((i) => rowOf(i, 1, null)), rowEnv) : [];
+// A folded row: the times of its day, then the run, as on /events/ (owner 26 Dec 2026). The cards keep their own line.
+const listRow = (item: Parameters<typeof rowFromTicketmaster>[0], members: (typeof item)[]) => ({ ...rowFromRun(item, members, rowEnv), place: rowOf(item, 1, null).place });
+const alsoOnDays = groupByDay(alsoOnRows.map((r) => listRow(r.primary, r.members)), rowEnv);
+const nearbyDays = city ? groupByDay(city.nearby.filter((i) => i.occurs_at && Date.parse(i.occurs_at) <= buildNow.getTime() + ALSO_ON_HORIZON_MS).map((i) => listRow(i, [i])), rowEnv) : [];
 const marqueeCards = marquee.map((entry) => {
   // "Sold out" on a run's card only when every date of it is.
   const soldOut = entry.members.every((m) => m.ticketmasterEvent.soldOut);

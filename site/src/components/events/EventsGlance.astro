@@ -18,10 +18,11 @@ const strings = eventsStrings(siteConfig.country);
 const link = (d: { dayKey: string }) => `${base}#${idPrefix}-${d.dayKey}`;
 // Each listed entry once, with the occurrences still to come at build (at most 8: enough for the window the page lists).
 const now = buildNow();
-// Own events only: listings from the ticket feed are in the day lists, never in these counts (isOwnEvent, owner 2026-11-26).
-const entries: GlanceEntry[] = view.days.flatMap((d) => d.rows).filter((r) => isOwnEvent(r.item)).map((r) => ({
+// Own events make the counts (isOwnEvent, owner 2026-11-26); a ticket feed's listing is marked `listed` and only moves the pointer to the next day.
+const entries: GlanceEntry[] = view.days.flatMap((d) => d.rows).map((r) => ({
   occ: r.occ.filter((o) => !hasEnded(o, now, siteConfig.timezone)).slice(0, 8).map((o) => ({ start: o.start, end: o.end ?? null })),
   ...(r.free ? { free: true } : {}),
+  ...(isOwnEvent(r.item) ? {} : { listed: true }),
 })).filter((e) => e.occ.length > 0);
 ---
 {(view.todayCount > 0 || view.nextDay || view.showDayStrip) && (

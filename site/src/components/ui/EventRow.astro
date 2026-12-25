@@ -10,8 +10,8 @@ const { row, showCategory = false, level = 3 } = Astro.props;
 const Title = `h${level}` as 'h3' | 'h4';
 const meta = [...row.place, ...row.extra];
 // Several times a day ("3 PM & 7 PM") ran out of the time column over the title (Fas 4 screenshots 2026-11-21): each time stays whole,
-// the list wraps after "&".
-const times = row.time.split(' & ').map((t, i, all) => (i < all.length - 1 ? `${t} &` : t));
+// the list wraps after "&", a comma or a dash ("11 AM, 3:30 PM & 8 PM" was wider than the column until 26 Dec 2026).
+const times = row.time.split(/(?<=[,&–]) /);
 ---
 <article class="ev-row" data-start={row.start ?? undefined} data-end={row.end ?? undefined}>
   <span class="ev-row__time">{row.time && row.start

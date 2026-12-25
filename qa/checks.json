@@ -1487,6 +1487,26 @@
       "born_from": "Owner 25 Dec 2026: five register rows were turned off by hand and the weekly run would have turned them on again (active = true on every confirmed row). Fix: scripts/refresh_evening_register.py write_result. Test: tests/test_evening_register.py test_a_row_turned_off_by_hand_is_not_turned_on_by_the_next_run (fails before the fix).",
       "what": "the weekly register run turns on a row that was turned off by hand (pytest test_evening_register.py)"
     },
+    "data.one-start-time": {
+      "severity": "hard",
+      "born_from": "Owner 26 Dec 2026, Glasgow: Bahookie on 30 Dec was 7:30pm on /today/ and /events/ (Ticketmaster, the doors) and 9pm on /tonight/ (the venue). Fix: lib/register-times.ts corrects the listing in getTicketmasterEventsForTown, for every page. Test: site/src/lib/register-times.test.ts (fails before the fix).",
+      "what": "a show has another start time on /today/, /events/ or /whats-on/ than on /tonight/ (vitest register-times.test.ts)"
+    },
+    "build.folded-row-times": {
+      "severity": "hard",
+      "born_from": "Owner 26 Dec 2026: a folded row on /whats-on/ had its dates and no time of day (PRCA Pro Rodeo, 19 shows). Fix: lib/event-row.ts rowFromRun, the format of /events/. Test: site/src/lib/register-times.test.ts (fails before the fix).",
+      "what": "a folded row on /whats-on/ lacks the clock times of the day it is listed under (vitest register-times.test.ts)"
+    },
+    "build.next-day-pointer": {
+      "severity": "hard",
+      "born_from": "Owner 26 Dec 2026, Glasgow's /events/: 'Next on the calendar: Tue: 1 thing' stood over four events on Saturday. Fix: lib/client/events-glance.ts counts ticket listings for the pointer. Test: site/src/lib/client/events-glance.test.ts (fails before the fix).",
+      "what": "the pointer to the next day on /events/ passes over a day that has events on the page (vitest events-glance.test.ts)"
+    },
+    "data.department-label": {
+      "severity": "hard",
+      "born_from": "Owner 26 Dec 2026, Glasgow's /events/: 'Celtic Connections proudly presents the TMSA House of Song' was Sports, from Glasgow Life's label 'Sport & leisure'. Fix: lib/event-category.ts BROAD_LABEL. Test: site/src/lib/event-category.test.ts (fails before the fix).",
+      "what": "an event's category comes from a department's label although its title names another (vitest event-category.test.ts)"
+    },
     "build.city-weekend-block": {
       "severity": "hard",
       "born_from": "Owner 25 Dec 2026: 'This weekend' beside Chicago's /whats-on/ gave '~5 miles away' for venues in the city and opened with the day's earliest small rooms, not the front page's shows. Fix: components/rail/RailCityWeekend.astro shows lib/city-front.ts's own block. Fixture: tests/fixtures/qa_city_weekend_2026-12-25, tests/test_verify_city_evenings.py.",

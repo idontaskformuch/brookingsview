@@ -145,7 +145,7 @@ describe('EventRow time column (Fas 4 screenshots 2026-11-21)', () => {
   it('several times a day ("3 PM & 7 PM", History Club 20s Event on /events/ Nov 20) wrap after "&", each time kept whole', async () => {
     const { readFileSync } = await import('node:fs');
     const src = readFileSync(new URL('../components/ui/EventRow.astro', import.meta.url), 'utf8');
-    expect(src).toMatch(/row\.time\.split\(' & '\)/);
+    expect(src).toContain('row.time.split(/(?<=[,&–]) /)');
     expect(src).toMatch(/\.ev-row__t \{ white-space: nowrap; \}/);
     expect(src).not.toMatch(/\.ev-row__time \{[^}]*white-space: nowrap/);
   });

@@ -91,3 +91,13 @@ describe('a New Year party filed as sport is nightlife; real sport stays sport (
     expect(cat('Hogmanay: Chicago Dogs vs. Gary Southshore Railcats')).toBe('sports');
   });
 });
+
+describe('a department\'s label does not outweigh the title (owner 26 Dec 2026)', () => {
+  it('story 4503, Glasgow Life "Sport & leisure": Celtic Connections is music', () => {
+    expect(categorize({ source: ['Sport & leisure'], title: 'Celtic Connections proudly presents the TMSA House of Song', venue: 'Novotel Glasgow Centre' })).toBe('music');
+  });
+  it('a title that says nothing keeps the label', () => {
+    // EDGE (title replaced): no stored row under this label has a title without a category.
+    expect(categorize({ source: ['Sport & leisure'], title: 'Open day' })).toBe('sports');
+  });
+});

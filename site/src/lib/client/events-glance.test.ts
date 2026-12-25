@@ -57,3 +57,19 @@ describe('wiring', () => {
     expect(src).toContain("import { applyEventsGlance } from '../../lib/client/events-glance'");
   });
 });
+
+describe('the pointer counts what the page lists (owner 26 Dec 2026)', () => {
+  // Glasgow /events/ built 25 Dec 2026: Board Games More Games (own, Tue 29) and Saturday's four ticket listings.
+  const BOARD_GAMES = e('2026-12-29T18:00:00.000Z');
+  const SATURDAY = ['11:00', '15:00', '16:00', '22:00'].map((t): GlanceEntry => ({ ...e(`2026-12-26T${t}:00.000Z`), listed: true }));
+  const xmas = new Date('2026-12-25T18:00:00Z');
+  it('"Tomorrow: 4 things", not "Tue: 1 thing"', () => {
+    const c = glanceCounts([BOARD_GAMES, ...SATURDAY], xmas, LON);
+    expect(c.today).toBe(0);
+    expect(glanceHtml(c, opts(xmas))).toContain('Tomorrow: 4 things');
+  });
+  it('a listed show never counts as one of today\'s things, and no later day is "next" while it is on', () => {
+    const c = glanceCounts([BOARD_GAMES, ...SATURDAY], new Date('2026-12-26T10:00:00Z'), LON);
+    expect(c).toEqual({ today: 0, tonight: 0, free: 0, next: null });
+  });
+});

@@ -14,7 +14,7 @@ const RULES: Array<[Category, RegExp]> = [
   // "board" alone is a game, not a body ("Board Games More Games" was filed as civic): it needs "board meeting" / "board of ...".
   ['civic', words(['council', 'commissions?', 'committees?', 'board meetings?', 'board of', 'hearings?', 'city hall', 'public meetings?', 'town hall', 'elections?', 'voting', 'ballots?'])],
   ['sports', words(['game', 'match(?:es)?', 'football', 'basketball', 'volleyball', 'soccer', 'baseball', 'hockey', 'tournaments?', '5k', '10k', 'marathons?', 'races?', 'run/walk', 'swim', 'golf', 'pickleball', 'jackrabbits', 'rugby', 'athletics', 'sports?'])],
-  ['music', words(['concerts?', 'choirs?', 'bands?', 'orchestras?', 'symphon(?:y|ies)', 'jazz', 'music', 'musical', 'recitals?', 'singers?', 'songwriters?', 'gigs?', 'live music', 'djs?', 'carols?'])],
+  ['music', words(['celtic connections', 'concerts?', 'choirs?', 'bands?', 'orchestras?', 'symphon(?:y|ies)', 'jazz', 'music', 'musical', 'recitals?', 'singers?', 'songwriters?', 'gigs?', 'live music', 'djs?', 'carols?'])],
   ['nightlife', words(['comedy', 'stand-?up', 'karaoke', 'open mic', 'trivia', 'pub quiz', 'club nights?', 'bingo', 'drag'])],
   // Food before family (the week page's rule since 2026-10-23, now everyone's): "American Legion Family Breakfast" is a breakfast.
   ['food', words(['farmers? market', 'markets?', 'tastings?', 'dinners?', 'breakfasts?', 'brunch', 'lunch', 'suppers?', 'food', 'brew', 'beer', 'wine', 'cooking', 'bake', 'bbq', 'potlucks?', 'pancake', 'chili'])],
@@ -55,6 +55,10 @@ function isMislabelledParty(source: (string | null | undefined)[], title: string
  *  was filed as Music; found 23 Dec 2026). "A Christmas Carol Service" and "... Concert" stay with the title rules. */
 const CHRISTMAS_CAROL_RE = /\ba\s+(?:[\w'’]+\s+)?christmas\s+carol\b(?!\s+(?:service|concert|sing))/i;
 
+/** A label that names a whole department, not the event: Glasgow Life files "Celtic Connections proudly presents the TMSA House of Song" under
+ *  "Sport & leisure" (owner 26 Dec 2026). The title goes first; the label only speaks for a title that says nothing. */
+const BROAD_LABEL = /^sports?\s*(?:&|and)\s*leisure$/i;
+
 /** The one category function (see the module comment for the order). */
 export function categorize({ source = [], title, venue = null }: CategoryInput): Category | null {
   if (isMislabelledParty(source, title)) return 'nightlife';
@@ -63,7 +67,7 @@ export function categorize({ source = [], title, venue = null }: CategoryInput):
     if (!label) continue;
     const bySegment = SEGMENT[label.toLowerCase()];
     if (bySegment) return bySegment;
-    const byLabel = categoryOfText(label);
+    const byLabel = (BROAD_LABEL.test(label) ? categoryOfText(title) : null) ?? categoryOfText(label);
     if (byLabel) return byLabel;
   }
   if (CHRISTMAS_CAROL_RE.test(title)) return 'arts';

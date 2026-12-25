@@ -7,13 +7,19 @@ import { bucketOf, countEventsToday, hasEnded, localDayNumber, type TimedEvent }
 import { eventsStrings, thingsOnToday } from '../events-strings';
 import { heroHtml } from '../ui/ui-html';
 
-export interface GlanceEntry { occ: TimedEvent[]; free?: boolean }
+export interface GlanceEntry {
+  occ: TimedEvent[];
+  free?: boolean;
+  /** A ticket seller's listing: on the page's lists, never in today's counts (isOwnEvent); the pointer to the next day counts it. */
+  listed?: boolean;
+}
 
 export interface GlanceCounts {
   today: number;
   tonight: number;
   free: number;
-  /** The first later town day with something on, and how many entries are on it. */
+  /** The first later town day with something on the page, and how many entries are on it (owner 26 Dec 2026: "Next on the calendar: Tue: 1 thing"
+   *  stood over four concerts on Saturday). Null too while a listed show is on today: today's list is next. */
   next: { day: number; count: number } | null;
 }
 
@@ -21,18 +27,21 @@ export function glanceCounts(entries: GlanceEntry[], now: Date, tz: string): Gla
   const todayNo = localDayNumber(now, tz);
   let tonight = 0;
   let free = 0;
+  let listedToday = false;
   const later = new Map<number, number>();
   for (const e of entries) {
     const buckets = e.occ.map((o) => bucketOf(o, now, tz));
-    const on = buckets.some((b) => b === 'today' || b === 'tonight');
+    const onToday = buckets.some((b) => b === 'today' || b === 'tonight');
+    if (onToday && e.listed) listedToday = true;
+    const on = onToday && !e.listed;
     if (on && buckets.includes('tonight')) tonight++;
     if (on && e.free) free++;
     const days = new Set(e.occ.filter((o) => !hasEnded(o, now, tz)).map((o) => localDayNumber(new Date(o.start), tz)).filter((d) => d > todayNo));
     for (const d of days) later.set(d, (later.get(d) ?? 0) + 1);
   }
-  const today = countEventsToday(entries.map((e) => ({ occ: e.occ })), now, tz).town;
+  const today = countEventsToday(entries.filter((e) => !e.listed).map((e) => ({ occ: e.occ })), now, tz).town;
   const first = [...later.keys()].sort((a, b) => a - b)[0];
-  return { today, tonight, free, next: first === undefined ? null : { day: first, count: later.get(first)! } };
+  return { today, tonight, free, next: first === undefined || listedToday ? null : { day: first, count: later.get(first)! } };
 }
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);

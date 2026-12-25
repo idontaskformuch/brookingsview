@@ -11,7 +11,8 @@ import type { DayRow, RowFacts } from './event-day-view';
 import { linkTarget } from './ai-text';
 import { portalCredit } from './data-portal';
 import { eventClock, seriesKicker } from './time';
-import { distanceLabel, stateNotes, type TicketmasterFeedItem } from './ticketmaster';
+import { distanceLabel, runTimes, stateNotes, type TicketmasterFeedItem } from './ticketmaster';
+import { joinTimes, seriesLabel } from './event-entries';
 import { ticketmasterHref, TICKET_LINK_REL } from './whats-on';
 import { runLabel, showDate } from './whats-on-dates';
 import { forCountry, type CountryId } from './country-profile';
@@ -194,6 +195,25 @@ export function rowFromTicketmaster(item: TicketmasterFeedItem, env: RowEnv, run
     place: [e.venueName ?? 'Venue TBA', distanceLabel(e.venueDistanceMiles, env.cityName)].filter((v): v is string => !!v),
     extra: [run, e.priceRangeText, ...stateNotes(e)].filter((v): v is string => !!v),
     category: null,
+  };
+}
+
+/** More starts than this on one day are entry slots (the Balloon Museum, Chicago: 32 a day), printed as the first and the last. */
+const MAX_TIMES = 8;
+
+/** A folded /whats-on/ row in /events/' format (owner 26 Dec 2026): the clock times of the day it is listed under in the time column, "12pm & 2pm",
+ *  and the run after the place, "6 dates, 26–31 Dec". Several shows on one day are just their times. */
+export function rowFromRun(item: TicketmasterFeedItem, members: TicketmasterFeedItem[], env: RowEnv): EventRowData {
+  const own = item.ticketmasterEvent.run;
+  const last = members[members.length - 1]?.occurs_at ?? null;
+  const row = rowFromTicketmaster(item, env, members.length, last);
+  if (members.length < 2 && !own) return row;
+  const { dates, dayTimes } = members.length > 1 ? runTimes(item, members) : { dates: own!.dates ?? [], dayTimes: own!.dayTimes ?? [] };
+  const clocks = dayTimes.map((t) => clockFromLocalTime(t, env.lowerClock)).filter(Boolean);
+  const e = item.ticketmasterEvent;
+  return {
+    ...row, time: clocks.length > MAX_TIMES ? `${clocks[0]} – ${clocks[clocks.length - 1]}` : joinTimes(clocks),
+    extra: [seriesLabel(dates, forCountry(env.country, false, true)), e.priceRangeText, ...stateNotes(e)].filter((v): v is string => !!v),
   };
 }
 

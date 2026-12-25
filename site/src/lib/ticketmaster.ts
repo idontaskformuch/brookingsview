@@ -323,7 +323,7 @@ export interface TicketmasterEvent {
   soldOut?: true;
   /** Set only on a listing that stands for several time slots (groupRepeatSlots, A9 C3): this event is the next slot, `slots` the
    *  folded listings, `days` their distinct local dates, `lastOccursAt` / `lastLocalDate` the last slot's. Absent = one listing. */
-  run?: { slots: number; days: number; lastOccursAt: string | null; lastLocalDate: string | null };
+  run?: { slots: number; days: number; lastOccursAt: string | null; lastLocalDate: string | null; dates?: string[]; dayTimes?: string[] };
 }
 
 function parseCoordinate(value: string | undefined): number | null {
@@ -774,6 +774,16 @@ function foldShortTitles(groups: Map<string, TicketmasterFeedItem[]>): Map<strin
   return out;
 }
 
+/** The days of a run and the clock times on the day it is listed under, as Ticketmaster gives them (localDate, localTime). */
+export function runTimes(first: TicketmasterFeedItem, members: TicketmasterFeedItem[]): { dates: string[]; dayTimes: string[] } {
+  const day = first.ticketmasterEvent.localDate;
+  const uniq = (xs: (string | null | undefined)[]) => [...new Set(xs.filter((x): x is string => !!x))].sort();
+  return {
+    dates: uniq(members.map((m) => m.ticketmasterEvent.localDate)),
+    dayTimes: uniq(members.filter((m) => m.ticketmasterEvent.localDate === day).map((m) => m.ticketmasterEvent.localTime)),
+  };
+}
+
 /** A9 C3 grouping rule (owner 17 Dec,.claude/specs/chicago-a9-plan.md): repeated time slots of the same event name at the same venue
  *  (tmSeriesKey) are ONE listing with a date range and a ticket link. First case: the Balloon Museum at The Fields Studios, ~32 timed-entry
  *  slots a day sold as separate Discovery events (1,134 of Chicago's 3,146 in-city listings, C0). The group is shown as its next slot
@@ -808,7 +818,7 @@ export function groupRepeatSlots(items: TicketmasterFeedItem[]): TicketmasterFee
       ...first,
       ticketmasterEvent: {
         ...first.ticketmasterEvent,
-        run: { slots: sorted.length, days, lastOccursAt: last.occurs_at, lastLocalDate: last.ticketmasterEvent.localDate ?? null },
+        run: { slots: sorted.length, days, lastOccursAt: last.occurs_at, lastLocalDate: last.ticketmasterEvent.localDate ?? null, ...runTimes(first, sorted) },
       },
     });
   }
@@ -1356,12 +1366,23 @@ type TownTicketmasterConfig = {
   timezone?: string;
   ticketmaster?: { enabled: boolean; latitude: number; longitude: number; radiusMiles: number; source?: 'api' | 'db'; groupRepeats?: boolean; placeholderPoints?: { lat: number; lon: number }[] };
   bigShows?: { enabled: boolean; maxMiles: number };
+  /** A town with a venue register: its start times go before Ticketmaster's door times (lib/register-times.ts). */
+  townId?: string;
+  cityName?: string;
+  eveningLayer?: { register?: boolean };
 };
 
 /** The radius the town's one query uses: the largest any caller of this town asks for. */
 export function townFetchRadiusMiles(siteConfig: TownTicketmasterConfig, wanted?: number): number {
   const tm = siteConfig.ticketmaster!;
   return Math.max(tm.radiusMiles, siteConfig.bigShows?.enabled ? siteConfig.bigShows.maxMiles : 0, wanted ?? 0);
+}
+
+/** The listings with the venue register's start where Ticketmaster gives the doors. Imported when needed: the register's rule reads this module. */
+async function startsFromRegister(items: TicketmasterFeedItem[], town: TownTicketmasterConfig): Promise<TicketmasterFeedItem[]> {
+  if (!town.eveningLayer?.register || !town.townId || !town.timezone) return items;
+  const [{ withRegisterTimes }, { getEveningRegister }] = await Promise.all([import('./register-times'), import('./db')]);
+  return withRegisterTimes(items, await getEveningRegister(), { townId: town.townId, cityName: town.cityName ?? '', timezone: town.timezone }, buildNow());
 }
 
 /** The actual "is this reachable from a real page" gate: checks
@@ -1391,7 +1412,8 @@ export async function getTicketmasterEventsForTown(
       : fetchTicketmasterEvents(latitude, longitude, fetchRadius, { includeSports: true, countWithinMiles: inner });
     const group = siteConfig.ticketmaster.groupRepeats === true;
     const slots = items
-      .then((items) => { reportUncachedVenuePostcodes(items); return dropMisplacedVenues(withoutPlaceholderPoints(items, siteConfig.ticketmaster!.placeholderPoints), { latitude, longitude }, fetchRadius); });
+      .then((items) => { reportUncachedVenuePostcodes(items); return dropMisplacedVenues(withoutPlaceholderPoints(items, siteConfig.ticketmaster!.placeholderPoints), { latitude, longitude }, fetchRadius); })
+      .then((items) => startsFromRegister(items, siteConfig));
     _slotsCache.set(cacheKey, slots);
     cached = slots
       .then((items) => {
