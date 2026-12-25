@@ -290,7 +290,7 @@ const activeClosureClass = showClosureLine && closureState ? `today-block__closu
   {forecastText !== undefined && <p class="today-block__forecast" data-weather-today hidden={!forecastText}>{forecastText}</p>}
 
   {rightNowHasContent && (
-    <div class="today-block__right-now">
+    <div class="today-block__right-now" data-right-now>
       <p class="today-block__section-label" data-right-now-label data-asof={asOf.toISOString()}>Right now</p>
 
       <ul class="today-block__list">
@@ -421,6 +421,8 @@ const activeClosureClass = showClosureLine && closureState ? `today-block__closu
     }
 </script>
 <script>
+  import { watchRightNow } from '../lib/client/right-now';
+  watchRightNow(document);
   const rn = document.querySelector<HTMLElement>('[data-right-now-label]');
   if (rn && rn.dataset.asof) {
     const asOf = Date.parse(rn.dataset.asof);

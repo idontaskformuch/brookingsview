@@ -4,6 +4,7 @@
  *  OPEN_TONIGHT_GROUP_MAX rows per group before "Show all (N)", closed places gone and "closes soon" under an hour: decided in the
  *  browser (lib/client/open-tonight-list.ts), because a static page cannot know the time. */
 import type { OpenLateKind, OpenLateRow } from './osm-open-late';
+import type { CountryId } from './country-profile';
 import { planChips } from './ui/ui-helpers';
 import { CLOSES_SOON_MS } from './constants';
 import { siteThresholds } from './thresholds.mjs';
@@ -17,19 +18,26 @@ const CHIP_ORDER = ['Bars', 'Pubs', 'Restaurants', 'Nightclubs'];
 
 export interface OpenTonightGroup { key: string; label: string; rows: OpenLateRow[] }
 
-/** The group heading for a row's closing label: "Open until 01:00" -> "Until 01:00", "Open until 00:00" -> "Until midnight",
+/** A closing time in the town's own clock: "22:00" in the UK, "10 PM" / "1:30 AM" in a US town. */
+export function closingClock(hhmm: string, country: CountryId): string {
+  if (country !== 'us') return hhmm;
+  const [h, m] = hhmm.split(':').map(Number);
+  return `${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''} ${h < 12 ? 'AM' : 'PM'}`;
+}
+
+/** The group heading for a row's closing label: "Open until 01:00" -> "Until 01:00" ("Until 1 AM" in a US town), "Open until 00:00" -> "Until midnight",
  *  "Open 24 hours" stays. Rows without a trusted closing time (closing '') go under "Open late". */
-export function groupLabelOf(closing: string): string {
+export function groupLabelOf(closing: string, country: CountryId): string {
   const m = /^Open until (\d{2}:\d{2})$/.exec(closing);
-  if (m) return m[1] === '00:00' ? 'Until midnight' : `Until ${m[1]}`;
+  if (m) return m[1] === '00:00' ? 'Until midnight' : `Until ${closingClock(m[1], country)}`;
   return closing === 'Open 24 hours' ? closing : 'Open late';
 }
 
 /** Rows (already latest-closing first, lib/open-tonight.ts) into groups in that order. */
-export function groupByClosing(rows: OpenLateRow[]): OpenTonightGroup[] {
+export function groupByClosing(rows: OpenLateRow[], country: CountryId): OpenTonightGroup[] {
   const groups: OpenTonightGroup[] = [];
   for (const r of rows) {
-    const label = groupLabelOf(r.closing);
+    const label = groupLabelOf(r.closing, country);
     let g = groups.find((x) => x.label === label);
     if (!g) groups.push((g = { key: label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), label, rows: [] }));
     g.rows.push(r);

@@ -26,7 +26,7 @@ from scrapers.user_agent import user_agent
 
 ROOT = Path(__file__).resolve().parent.parent
 ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
-ATTRIBUTION = "Neighbourhoods: © OpenStreetMap contributors (ODbL)"
+ATTRIBUTION = "Neighbourhoods: © OpenStreetMap contributors (ODbL)"  # UK; US towns: "Neighborhoods: ..." (site/src/lib/neighborhoods.test.ts)
 MAX_VENUE_AREA_KM = 1.5
 
 

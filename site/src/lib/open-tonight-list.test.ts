@@ -31,14 +31,18 @@ const ROWS = [BLOC, ORAN, KEBAB, BANK, CALABASH, STRAV, ...MIDNIGHT];
 
 describe('groups by closing time, time in the heading (owner 2026-11-25)', () => {
   it('"Until 03:00" ... "Until midnight", latest first, never "Open until" in a heading', () => {
-    const g = groupByClosing(ROWS);
+    const g = groupByClosing(ROWS, 'gb');
     expect(g.map((x) => x.label)).toEqual(['Until 03:00', 'Until 02:00', 'Until 01:00', 'Until midnight']);
     expect(g.map((x) => x.rows.length)).toEqual([1, 2, 3, 11]);
     expect(g.map((x) => x.key)).toEqual(['until-03-00', 'until-02-00', 'until-01-00', 'until-midnight']);
   });
   it('a row without a trusted closing time goes under "Open late"; 24 hours keeps its words', () => {
-    expect(groupLabelOf('')).toBe('Open late');
-    expect(groupLabelOf('Open 24 hours')).toBe('Open 24 hours');
+    expect(groupLabelOf('', 'gb')).toBe('Open late');
+    expect(groupLabelOf('Open 24 hours', 'gb')).toBe('Open 24 hours');
+  });
+  it('QA evening.us-closing-clock: a US town reads "Until 10 PM", never "Until 22:00" (Broomfield, owner 24 Dec 2026)', () => {
+    expect(['Open until 22:00', 'Open until 01:30', 'Open until 00:00'].map((c) => groupLabelOf(c, 'us'))).toEqual(['Until 10 PM', 'Until 1:30 AM', 'Until midnight']);
+    expect(groupLabelOf('Open until 22:00', 'gb')).toBe('Until 22:00');
   });
 });
 

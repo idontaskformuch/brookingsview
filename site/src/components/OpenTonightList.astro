@@ -9,6 +9,7 @@ import DayGroup from './ui/DayGroup.astro';
 import type { OpenLateRow } from '../lib/osm-open-late';
 import { KIND_CHIP, groupByClosing, kindChips, rowHref, rowMeta } from '../lib/open-tonight-list';
 import { OPEN_TONIGHT_MIN_PLACES } from '../lib/open-tonight';
+import { siteConfig } from '../lib/site-config';
 
 interface Props {
   rows: OpenLateRow[];
@@ -20,7 +21,7 @@ interface Props {
   listAttrs?: Record<string, unknown>;
 }
 const { rows, idPrefix, level = 3, rowAttrs = () => ({}), listAttrs = {} } = Astro.props;
-const groups = groupByClosing(rows);
+const groups = groupByClosing(rows, siteConfig.country);
 const chips = kindChips(rows);
 ---
 {rows.length > 0 && (

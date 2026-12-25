@@ -31,7 +31,7 @@ const halves = (w: string) => { const i = w.indexOf('–'); return i < 0 ? [w, '
           </tr>
         </thead>
         {rows.map((r) => (
-          <tbody data-fwm-row data-hours={r.statusJson} data-label={r.label} data-count={r.count} data-closed-days={r.closedDays.join(',')}>
+          <tbody data-fwm-row data-hours={r.statusJson} data-exceptions={r.exceptionsJson} data-label={r.label} data-count={r.count} data-closed-days={r.closedDays.join(',')}>
             <tr>
               <th scope="rowgroup" colspan="7" class="fwm__place">
                 {r.href ? <a href={r.href}>{r.label}</a> : <span>{r.label}</span>}
@@ -58,7 +58,7 @@ const halves = (w: string) => { const i = w.indexOf('–'); return i < 0 ? [w, '
   ) : (
     <ul class="fwm-lines" id={id}>
       {rows.map((r) => (
-        <li class="fwm-lines__row" data-fwm-row data-hours={r.statusJson} data-label={r.label} data-count={r.count} data-closed-days={r.closedDays.join(',')}>
+        <li class="fwm-lines__row" data-fwm-row data-hours={r.statusJson} data-exceptions={r.exceptionsJson} data-label={r.label} data-count={r.count} data-closed-days={r.closedDays.join(',')}>
           {r.href ? <a class="fwm-lines__name" href={r.href}>{r.label}</a> : <span class="fwm-lines__name">{r.label}</span>}
           <span class="fwm-lines__time">{r.daily ? `Daily · ${r.daily}` : r.line}</span>
           {r.note && <span class="fwm__note">{r.note}</span>}

@@ -2,6 +2,7 @@
  *  and nowhere else (standards.md). `upper` blocks run full width under the lead; `beside` blocks share the row with the rail (from 62rem);
  *  `lower` blocks run full width after it. A block without data is not shown (SectionBlock `min`). Guides list only pages the town builds
  *  (home-sections.test.ts checks them against src/pages and lib/sections.ts). */
+import { GLASGOW_FACILITIES_META } from './gb/front-page-glasgow';
 import type { ImageCategory } from '../lib/images';
 
 export type HomeBlockId = 'tonight_weekend' | 'sports' | 'cityhall' | 'guides' | 'places' | 'getting_around';
@@ -51,7 +52,7 @@ export const HOME_SECTIONS_BY_TOWN: Record<string, HomeSections> = {
   },
   glasgow: {
     upper: ['tonight_weekend'], beside: ['cityhall', 'sports'], lower: ['guides', 'places', 'getting_around'],
-    guides: [HOLIDAYS, FREE, FACILITIES],
+    guides: [HOLIDAYS, FREE, { ...FACILITIES, meta: GLASGOW_FACILITIES_META }],
   },
   // Owner 24 Dec 2026: New Year, tonight, this weekend, neighborhoods, calendars, then City Hall and the weather.
   chicago_il: {

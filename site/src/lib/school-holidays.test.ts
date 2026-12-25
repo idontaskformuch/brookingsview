@@ -125,9 +125,18 @@ describe('/school-holidays/ next break in title, description, H1 and first line 
     expect(meta('2026-12-15')).toEqual(CHRISTMAS);
   });
   it('the Christmas break stays from well before it up to and including the first day back (5 Jan 2027), then rolls on', () => {
-    for (const d of ['2026-10-17', '2026-12-18', '2027-01-04', '2027-01-05']) {
+    for (const d of ['2026-10-17', '2026-12-18']) {
       expect(meta(d).title, d).toBe(CHRISTMAS.title);
       expect(meta(d).h1, d).toBe(CHRISTMAS.h1);
+    }
+    // During the break title and H1 start with the return (owner 23 Dec 2026, Search Console: 1,542 impressions, 0 clicks).
+    for (const d of ['2026-12-19', '2026-12-25', '2027-01-04', '2027-01-05']) {
+      expect(meta(d), d).toEqual({
+        title: 'Glasgow schools go back Tue 5 Jan 2027: school holidays',
+        description: 'Schools in Glasgow go back Tue 5 Jan 2027. Next: February mid-term break 15–17 Feb, Good Friday 26 Mar, Easter Monday 29 Mar, Spring Break 5–16 Apr.',
+        h1: 'Glasgow schools go back Tue 5 Jan 2027',
+        firstLine: 'Christmas break: no school Mon 21 Dec 2026 to Mon 4 Jan 2027.',
+      });
     }
     expect(meta('2027-01-06')).toEqual({
       title: 'Glasgow school holidays: February mid-term break 15–17 Feb',
@@ -162,6 +171,7 @@ describe('/school-holidays/ next break in title, description, H1 and first line 
       const m = meta(d);
       expect(m.title, d).not.toMatch(/ to .*(break up|back)|(break up|back).* to /);
       if (/Christmas|Spring|Summer/.test(m.title)) expect(m.title, d).toMatch(/^Glasgow school holidays: (Christmas|Spring|Summer), break up .+, back .+$/);
+      if (/go back/.test(m.title)) expect(m.title, d).toMatch(/^Glasgow schools go back \w{3} \d+ \w{3} \d{4}: school holidays$/);
     }
   }); // loops every day of both school years: ~1.2 s alone, 5.5-6.5 s under the full battery; testTimeout 20 s in vitest.config.ts
   it('every title and description fits (65 / 155) on every day of both school years; no break left = the standing title and plain H1', () => {

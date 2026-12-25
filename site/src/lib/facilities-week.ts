@@ -11,6 +11,7 @@ import type { PlaceHoursRow } from './db';
 import { clockWord } from './facility-lede';
 import { weeklyHoursLine } from './facilities-hub';
 import { isRoundTheClock } from './facility-hours';
+import { DAY_MS } from './units';
 import { FACILITIES_MERGE_MIN as MERGE_MIN, FACILITIES_MEMBER_NAMES_SHOWN as MEMBER_NAMES_SHOWN } from './constants';
 export { MERGE_MIN, MEMBER_NAMES_SHOWN };
 
@@ -23,6 +24,9 @@ export type WeekCell =
   | { kind: 'closed' }
   | { kind: 'unknown' };
 
+/** One dated exception as the browser reads it: opens null = closed that day. */
+export interface DayException { date: string; opens: string | null; closes: string | null }
+
 export interface MatrixPlace {
   slug: string;
   name: string;
@@ -30,6 +34,8 @@ export interface MatrixPlace {
   rows: PlaceHoursRow[];
   /** What the open/closed status reads (EffectiveHours.pillRows), as JSON for the browser. */
   statusJson: string;
+  /** The place's dated exceptions for the days the status can speak of (exceptionsJson); places with different ones never share a row. */
+  exceptionsJson?: string;
   /** Said under the name: the season ("Apr 1–Dec 31"), "Next 7 days" for dated rows, or the town's park rule. */
   note: string | null;
 }
@@ -49,6 +55,7 @@ export interface WeekRow {
   /** Weekdays (0 = Sunday) the source says the place is closed: the browser's "closed today" in the digest. */
   closedDays: number[];
   statusJson: string;
+  exceptionsJson: string;
   /** Places this row stands for (1, or the merged count): the digest counts places, not rows. */
   count: number;
   /** For a merged row: the slugs it stands for (listed under the matrix). */
@@ -120,7 +127,7 @@ export function weekMatrixRows(places: MatrixPlace[], mergeMin = MERGE_MIN): Wee
     const cells = weekCells(p.rows);
     // Grouped by the times shown, whatever their source (owner 3 Dec (2)): Dakota Nature Park's own 6am–11pm joins the five parks
     // under the town's park rule. The source is still said on each place's own page.
-    return { p, cells, key: JSON.stringify(cells) };
+    return { p, cells, key: JSON.stringify(cells) + (p.exceptionsJson ?? '[]') };
   });
   const size = new Map<string, number>();
   for (const k of keyed) size.set(k.key, (size.get(k.key) ?? 0) + 1);
@@ -128,7 +135,7 @@ export function weekMatrixRows(places: MatrixPlace[], mergeMin = MERGE_MIN): Wee
   const mergedAt = new Map<string, { row: WeekRow; names: string[] }>();
   const base = (p: MatrixPlace, cells: WeekCell[]) => ({
     note: p.note, cells, daily: dailyWindow(p.rows), line: weeklyHoursLine(p.rows) ?? '',
-    closedDays: WEEK_ORDER.filter((_, i) => cells[i].kind === 'closed') as number[], statusJson: p.statusJson,
+    closedDays: WEEK_ORDER.filter((_, i) => cells[i].kind === 'closed') as number[], statusJson: p.statusJson, exceptionsJson: p.exceptionsJson ?? '[]',
   });
   for (const { p, cells, key } of keyed) {
     const n = size.get(key)!;
@@ -160,6 +167,17 @@ export function showAsMatrix(rows: WeekRow[]): boolean {
  *  place's week look different and kept six identical Glasgow museums apart (2026-12-02). */
 export function statusRowsJson(rows: PlaceHoursRow[]): string {
   return JSON.stringify(rows.map(({ day_of_week, opens, closes, valid_from, valid_to }) => ({ day_of_week, opens, closes, valid_from, valid_to })));
+}
+
+/** Days ahead of the build the browser may need an exception for: the status looks 7 days ahead, and a page can be a day old. */
+const EXCEPTION_DAYS = 9;
+
+/** A place's exceptions from the day before the build (a window past midnight) through EXCEPTION_DAYS, as JSON for the browser. */
+export function exceptionsJson(list: readonly DayException[], buildDay: string): string {
+  const at = Date.parse(`${buildDay}T00:00:00Z`);
+  return JSON.stringify(list
+    .filter((e) => { const d = (Date.parse(`${e.date}T00:00:00Z`) - at) / DAY_MS; return d >= -1 && d <= EXCEPTION_DAYS; })
+    .map(({ date, opens, closes }) => ({ date, opens, closes })));
 }
 
 /** Slugs that stand in a merged row (listed under the matrix, without an hours line of their own). */

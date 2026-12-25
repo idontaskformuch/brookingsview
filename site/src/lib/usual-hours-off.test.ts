@@ -21,6 +21,16 @@ describe('usualHoursOff', () => {
     const broomfield = ALL_CONFIGS.find((c) => c.townId === 'broomfield_co')!;
     for (const d of ['2026-12-23', '2026-12-26', '2026-12-29', '2026-12-30', '2027-01-02']) expect(usualHoursOff(broomfield, dayOf(d)), d).toBe(false);
   });
+  it('Broomfield: the list shows on the MLK weekend (17 + 18 Jan 2027), is hidden on 31 Dec, 4 July and Thanksgiving (owner 24 Dec)', () => {
+    const broomfield = ALL_CONFIGS.find((c) => c.townId === 'broomfield_co')!;
+    for (const d of ['2027-01-17', '2027-01-18', '2027-07-03', '2027-07-05', '2027-11-24']) expect(usualHoursOff(broomfield, dayOf(d)), d).toBe(false);
+    for (const d of ['2026-12-31', '2027-07-04', '2026-11-26', '2027-11-25']) expect(usualHoursOff(broomfield, dayOf(d)), d).toBe(true);
+  });
+  it('Glasgow: also 26 Dec and 2 Jan, not the substitute days off (28 Dec, 4 Jan)', () => {
+    const glasgow = ALL_CONFIGS.find((c) => c.townId === 'glasgow')!;
+    for (const d of ['2026-12-26', '2027-01-02']) expect(usualHoursOff(glasgow, dayOf(d)), d).toBe(true);
+    for (const d of ['2026-12-27', '2026-12-28', '2027-01-03', '2027-01-04', '2027-07-04']) expect(usualHoursOff(glasgow, dayOf(d)), d).toBe(false);
+  });
 });
 
 describe('a hidden list leaves no text and no index change', () => {

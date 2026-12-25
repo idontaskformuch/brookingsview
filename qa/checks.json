@@ -1374,13 +1374,48 @@
     },
     "data.no-usual-hours-on-holidays": {
       "severity": "hard",
-      "born_from": "Owner 24 Dec 2026: Broomfield's /today/ and /tonight/ listed OpenStreetMap's usual hours on Christmas Eve, with '24 places open late' on top; only Dec 25 of the Christmas and New Year days was held back. Fix: site/src/lib/usual-hours-off.ts (the /facilities/ holiday guard dates plus Dec 24, 25, 31 and Jan 1 in every town). Fixture: site/src/lib/usual-hours-off.test.ts.",
-      "what": "a page lists places as open tonight, open late or open now from their usual hours on a public holiday or the day before one (vitest usual-hours-off.test.ts)"
+      "born_from": "Owner 24 Dec 2026: Broomfield's /today/ and /tonight/ listed OpenStreetMap's usual hours on Christmas Eve, with '24 places open late' on top; only Dec 25 of the Christmas and New Year days was held back. Fix: site/src/lib/usual-hours-off.ts. Narrowed the same day (owner): only Dec 24, 25, 31 and Jan 1, plus July 4 and Thanksgiving in the US, Dec 26 in the UK and Jan 2 in Scotland; other holidays keep the list. Fixture: site/src/lib/usual-hours-off.test.ts.",
+      "what": "a page lists places as open tonight, open late or open now from their usual hours on one of those days, or hides them on another holiday (vitest usual-hours-off.test.ts)"
     },
     "ci.launched-towns-in-daily-checks": {
       "severity": "hard",
       "born_from": "Planning inventory 23 Dec 2026: Chicago launched 20 Dec but was in neither qa-daily.yml (sweep and index-snapshot) nor source-staleness-check.yml, so nothing swept the live site or watched its sources. Test: tests/test_daily_checks_cover_launched_towns.py (fails on the workflows before the fix).",
       "what": "a launched town (noindexSite not true in site/src/lib/town-registry.mjs) is missing from a town matrix in qa-daily.yml or source-staleness-check.yml"
+    },
+    "data.series-one-venue": {
+      "severity": "hard",
+      "born_from": "Owner 25 Dec 2026: Glasgow's Arts & Crafts Club at Riddrie Library (Mondays 3:15pm) was shown on Sat 26 Dec 14:00. Barmulloch Library has a club of the same name on Saturdays, and ai_pipeline/publish.py grouped a series by title + source only. Fix: _split_by_venue. Fixture: tests/test_events_grouping.py (the two clubs' real rows).",
+      "what": "two programs with the same name in different buildings share one series page (pytest test_events_grouping.py)"
+    },
+    "data.program-at-closed-venue": {
+      "severity": "hard",
+      "born_from": "Owner 25 Dec 2026: the same program stood on the front page, /this-weekend/ and its own page on a day the library was closed (Glasgow Life's festive hours page, read 5 and 25 Dec 2026). One rule for every list query (db.ts listHidden), the program's page and the pipeline's next date, from site/src/config/venue-closures/glasgow.json. Fixture: site/src/lib/venue-closures.test.ts.",
+      "what": "a program is listed on a day or at an hour its building is closed (vitest venue-closures.test.ts, pytest test_events_grouping.py)"
+    },
+    "data.holiday-guard-real-date": {
+      "severity": "hard",
+      "born_from": "Owner 25 Dec 2026: GOV.UK lists Boxing Day 2026 as 28 Dec and 2nd January 2027 as 4 Jan (substitute days), so 26 Dec and 2 Jan had no holiday guard in Glasgow. Fix: realHolidayDate in site/src/lib/public-holidays.ts. Fixture: site/src/lib/holiday-guard.test.ts.",
+      "what": "the holiday guard covers only the substitute or observed day, not the holiday's real date (vitest holiday-guard.test.ts)"
+    },
+    "data.facilities-read-exceptions": {
+      "severity": "hard",
+      "born_from": "Owner 24 Dec 2026: Chicago's branches had a stored 3 PM closing for 24 and 31 Dec that /facilities/ never read (rowState got []). Fixture: site/src/lib/facilities-exceptions.test.ts (14:59 open, 15:01 closed on 31 Dec).",
+      "what": "/facilities/ ignores a stored exception for the day (vitest facilities-exceptions.test.ts)"
+    },
+    "data.no-empty-latest-check": {
+      "severity": "hard",
+      "born_from": "Owner 24 Dec 2026: Broomfield /today/ showed the heading Latest check with nothing under it. Fix: site/src/lib/client/right-now.ts. Fixture: site/src/lib/right-now.test.ts.",
+      "what": "the Right now / Latest check heading shows over an empty block (vitest right-now.test.ts)"
+    },
+    "evening.us-closing-clock": {
+      "severity": "hard",
+      "born_from": "Owner 24 Dec 2026: Broomfield's open-late list said Until 22:00. Fix: closingClock in site/src/lib/open-tonight-list.ts. Fixture: site/src/lib/open-tonight-list.test.ts.",
+      "what": "a US town's closing time is written in the 24-hour clock (vitest open-tonight-list.test.ts)"
+    },
+    "data.us-area-credit-spelling": {
+      "severity": "hard",
+      "born_from": "Owner 24 Dec 2026: Broomfield's evening pages credited Neighbourhoods to OpenStreetMap. Fixture: site/src/lib/area-credit-spelling.test.ts.",
+      "what": "a US town's area credit is in British spelling, or a UK town's in American (vitest area-credit-spelling.test.ts)"
     }
   }
 }

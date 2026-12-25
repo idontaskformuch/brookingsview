@@ -151,6 +151,7 @@ export function nextBreak(data: SchoolHolidaysData, todayIso: string, breaks: Sc
  *  - description: last school day (with the early-closing time), first day back, then the next breaks while it fits
  *    META_DESCRIPTION_MAX; the standing description if even the first part does not fit.
  *  - h1: the title's words with weekdays; firstLine: the description's first part. No break left: the standing title and a plain h1.
+ *  - during a break with a return row, title and H1 start with the return: "Glasgow schools go back Tue 5 Jan 2027" (owner 23 Dec 2026).
  *  Every date comes from a data row; nothing is derived from a calendar. */
 export function schoolHolidaysMeta(data: SchoolHolidaysData, city: string, todayIso: string): { title: string; description: string; h1: string; firstLine: string | null } {
   if (data.locale === 'en-US') return usSchoolMeta(data, todayIso);
@@ -165,6 +166,8 @@ export function schoolHolidaysMeta(data: SchoolHolidaysData, city: string, today
   const breaks = schoolBreaks(data);
   const b = nextBreak(data, todayIso, breaks);
   if (!b) return standing;
+  // During the break (the day after the last school day, through the first day back) the question is when they go back (owner 23 Dec 2026).
+  const goBack = b.back && todayIso <= b.back.start && (b.close ? todayIso > b.close.start : b.first !== null && todayIso >= b.first) ? b.back : null;
   const from = (b.close && b.back ? b.close.start : b.first ?? b.close!.start);
   const to = (b.close && b.back ? b.back.start : b.last ?? b.back!.start);
   const range = (f: (iso: string) => string) => (from === to ? f(from) : `${f(from)} to ${f(to)}`);
@@ -176,10 +179,18 @@ export function schoolHolidaysMeta(data: SchoolHolidaysData, city: string, today
   // Later breaks by their days off; the summer break (no days-off rows) by its last school day and first day back.
   const later = breaks.slice(breaks.indexOf(b) + 1)
     .map((x) => `${x.label} ${x.first && x.last ? span(x.first, x.last) : span(x.close!.start, x.back!.start)}`);
-  let description = firstLine;
+  const lead = goBack ? `Schools in ${city} go back ${py(goBack.start)}.` : firstLine;
+  let description = lead;
   for (let i = later.length; i > 0; i--) {
-    const d = `${firstLine} Next: ${later.slice(0, i).join(', ')}.`;
+    const d = `${lead} Next: ${later.slice(0, i).join(', ')}.`;
     if (d.length <= META_MAX) { description = d; break; }
+  }
+  if (goBack) {
+    return {
+      title: `${city} schools go back ${py(goBack.start)}: school holidays`,
+      description, h1: `${city} schools go back ${py(goBack.start)}`,
+      firstLine: b.first && b.last ? `${b.label}: no school ${pyRange(b.first, b.last)}.` : null,
+    };
   }
   const short = `${city} school holidays: ${b.label} ${span(from, to)}`;
   const name = b.label.replace(/\s+break$/i, '');
