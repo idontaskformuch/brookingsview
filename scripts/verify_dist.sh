@@ -28,6 +28,8 @@ check new-year-page node "$here/verify_new_year_page.mjs" "$dist" --tz "$town_tz
 check home-games node "$here/verify_home_games.mjs" "$dist" --tz "$town_tz"
 # QA build.city-evenings (owner 23 Dec 2026): a big city's /tonight/, /this-weekend/, /whats-on/.
 check city-evenings node "$here/verify_city_evenings.mjs" "$dist" "$town"
+# QA build.event-jsonld-on-page (owner 25 Dec 2026): the Event list holds only events the page shows.
+check event-jsonld-on-page node "$here/verify_event_jsonld_on_page.mjs" "$dist"
 # QA build.weather-no-forecast (owner 22 Dec 2026): no forecast = the official links as a list.
 check weather-page node "$here/verify_weather_page.mjs" "$dist"
 check page-css node "$here/verify_page_css.mjs" "$dist"

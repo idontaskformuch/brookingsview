@@ -246,7 +246,7 @@ export function cleanCity(city: string | null | undefined): string | null {
 
 /** The group's name as the reader sees it: US towns write "Theater". The group value itself stays 'Theatre' (it is a key, not text). */
 export function groupLabel(group: string, country: string): string {
-  return group === 'Theatre' && country === 'us' ? 'Theater' : group;
+  return country === 'us' ? group.replace(/\btheatre$/i, (w) => (w[0] === 'T' ? 'Theater' : 'theater')) : group;
 }
 
 export function ageLabel(audience: string | null | undefined): EveningLabel | null {

@@ -77,7 +77,7 @@ const hasLocal = highlights.length > 0 || groups.length > 0 || late.length > 0;
       <h3 class="ev-far-name">{farHeading}</h3>
       {farGroups.map((g) => (
         <div class="ev-group">
-          <h4 class="ev-group-name">{g.name}</h4>
+          <h4 class="ev-group-name">{groupLabel(g.name, siteConfig.country)}</h4>
           <PopEventList days={popDays(g.entries, g.name)} tile="time" idPrefix={`${id}-far-${slug(g.name)}`} listAttrs={listAttrs} />
           {g.more ? <p class="ev-more">{g.more} more {moreHref ? <a href={moreHref}>{moreLabel ?? 'on the full list'}</a> : 'on the full list'}</p> : null}
         </div>

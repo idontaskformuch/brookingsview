@@ -2,18 +2,21 @@
  *  components as /tonight. Pure functions. Groups follow the spec (Nights out & live music, Sport, Markets & food, Family, Free) and are
  *  derived from the entry's own group, so no source is classified twice. Saturday and Sunday run all day, Friday from 17:00. */
 import type { EveningEntry } from './evening-items';
-import { localDayNumber, TONIGHT_FROM_HOUR } from './local-day';
+import { localDayNumber, localHourOf, TONIGHT_FROM_HOUR } from './local-day';
 import { pickHighlights, isNearEntry, seasonGroups, type EveningListGroup } from './evening-page';
 import { onEveningFrom } from './evening-threshold';
 import { siteThresholds } from './thresholds.mjs';
 
 export type WeekendKind = 'friday' | 'saturday' | 'sunday';
-export const WEEKEND_GROUP_ORDER = ['Nights out & live music', 'Sport', 'Markets & food', 'Family', 'Free', 'Also on'] as const;
+/** Theatre that starts before the evening does: a panto at 12 noon is no night out (owner 25 Dec 2026). */
+export const DAYTIME_THEATRE = 'Daytime theatre'; // gb-spelling: a key, printed through evening-items.ts groupLabel
+export const WEEKEND_GROUP_ORDER = ['Nights out & live music', DAYTIME_THEATRE, 'Sport', 'Markets & food', 'Family', 'Free', 'Also on'] as const;
 /** Rows shown per group and day; the rest are counted and pointed to the full lists. */
 export const WEEKEND_ROWS_PER_GROUP = siteThresholds().evening.weekendRowsPerGroup;
 
-export function weekendGroupOf(e: EveningEntry): string {
+export function weekendGroupOf(e: EveningEntry, tz: string): string {
   if (e.season) return e.season.label;
+  if (e.group === 'Theatre' && localHourOf(new Date(e.start), tz) < TONIGHT_FROM_HOUR) return DAYTIME_THEATRE;
   switch (e.group) {
     case 'Sport': return 'Sport';
     case 'Festivals & fairs': return 'Markets & food';
@@ -63,7 +66,7 @@ export function daySection(entries: EveningEntry[], day: number, tz: string, fro
   const order = [...WEEKEND_GROUP_ORDER.slice(0, -2), ...seasons.map((s) => s.name), ...WEEKEND_GROUP_ORDER.slice(-2)];
   const groupsOf = (list: EveningEntry[]) => {
     const byName = new Map<string, EveningEntry[]>();
-    for (const e of list) byName.set(weekendGroupOf(e), [...(byName.get(weekendGroupOf(e)) ?? []), e]);
+    for (const e of list) byName.set(weekendGroupOf(e, tz), [...(byName.get(weekendGroupOf(e, tz)) ?? []), e]);
     return order.filter((n) => byName.has(n)).map((name) => {
       const all = byName.get(name)!.sort((a, b) => a.start.localeCompare(b.start));
       const href = seasons.find((s) => s.name === name)?.href;
@@ -72,6 +75,12 @@ export function daySection(entries: EveningEntry[], day: number, tz: string, fro
   };
   const rest = dayEntries.filter((e) => !highlights.includes(e));
   return { day, highlights, groups: groupsOf(rest.filter((e) => isNearEntry(e, nearMiles))), farGroups: groupsOf(rest.filter((e) => !isNearEntry(e, nearMiles))), count: dayEntries.length, nearCount: near.length };
+}
+
+/** The rows /this-weekend/ prints, in page order: the days that are not over, the town's own rows. The regional ones (farGroups) are not printed,
+ *  so they are not in the page's Event list either (owner 25 Dec 2026). */
+export function weekendPrinted(sections: WeekendSection[], now: Date, tz: string): EveningEntry[] {
+  return sections.filter((s) => !weekendDayHidden(s.day, now, tz)).flatMap((s) => [...s.highlights, ...s.groups.flatMap((g) => g.entries)]);
 }
 
 /** A day that is over is hidden by the browser (the build can be a day old). */

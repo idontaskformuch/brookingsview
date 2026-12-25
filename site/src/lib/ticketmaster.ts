@@ -489,6 +489,9 @@ export const EXCLUDED_TICKETMASTER_IDS: Record<string, string> = {
   // The owner, 25 Dec 2026, from metrochicago.com/event/tally-hall/the-salt-shed/chicago-illinois/ and gigsinscotland.com (Twisted Teens).
   Z7r9jZ1AA7t8o: 'Tally Hall, Metro, 18 Apr 2027: the show is at the Salt Shed, 7 PM (vv178Z_4GkUvAe26)',
   LvZ18Qw8FrUqrqc9c1NDW: "Twisted Teens, Art School Glasgow, 19 Jun 2027: the show is at King Tut's Wah Wah Hut, 7:30 PM (LvZ18QRsjoDB265rg29LV)",
+  // decadencenye.com/info/about/ (the organizer, read 25 Dec 2026, .claude/evidence/decadence-2026-12-25/about.html): "Event Runs 6:00pm-2:00am Daily",
+  // 30 and 31 Dec. Both evenings have a row of their own; this third row, one minute to eleven, is no show (owner 25 Dec 2026).
+  Z7r9jZ1AAZUoa: 'Decadence, Colorado Convention Center, 30 Dec 2026 10:59 AM: the event runs 6 PM to 2 AM both days (Z7r9jZ1AAZUoF, Z7r9jZ1AAZUo6)',
   Z7r9jZ1AAev4x: 'Seb Lowe w/ Kate Couriel, Subterranean, 22 Jan 2027 8 PM: the promoter has the show at the Vic Theatre, 7:30 PM (owner 25 Dec 2026)',
 };
 

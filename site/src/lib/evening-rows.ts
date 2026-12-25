@@ -7,6 +7,7 @@ import type { EventRowData } from './event-row';
 import { eveningCategory } from './pop-categories';
 import { showTimeGb } from './whats-on-dates';
 import { TICKET_LINK_REL } from './whats-on';
+import { splitNearby } from './day-digest';
 
 /** In another town: the source states another venue city, or (no city stated) a drive time was worked out from a stated distance. */
 export function isNearbyEntry(e: Pick<EveningEntry, 'venueCity' | 'driveMinutes'>, homeCity: string): boolean {
@@ -27,4 +28,21 @@ export function eveningRow(e: EveningEntry, homeCity: string, tz: string): Event
     ...(e.recurring ? { recurring: true } : {}),
     ...(nearby ? { nearby: { city, ticket: e.source === 'ticketmaster' } } : {}),
   };
+}
+
+/** One evening of the /tonight/ cards: the town's events, then its Nearby block (day-digest.ts splitNearby: the first few, the rest of our own behind
+ *  "N more", the rest of the ticket listings only counted, with a link to What's On). Holiday rows are printed in their own group. */
+export function nightBlocks(entries: EveningEntry[], homeCity: string, tz: string) {
+  const main = entries.filter((e) => !e.season).sort((a, b) => a.start.localeCompare(b.start));
+  const town = main.filter((e) => !isNearbyEntry(e, homeCity));
+  const nearby = main.filter((e) => isNearbyEntry(e, homeCity));
+  const near = splitNearby(nearby.map((entry) => ({ ...eveningRow(entry, homeCity, tz), entry })));
+  return { main, town, nearby, near };
+}
+
+/** The rows an evening of the cards prints: every one but the nearby ticket listings that are only counted. The page's Event list is made of these
+ *  (owner 25 Dec 2026: Broomfield and Moreno Valley marked up shows the reader could not see). */
+export function nightPrinted(entries: EveningEntry[], homeCity: string, tz: string): Set<string> {
+  const { town, near } = nightBlocks(entries, homeCity, tz);
+  return new Set([...town, ...near.shown.map((r) => r.entry), ...near.moreOwn.map((r) => r.entry), ...entries.filter((e) => e.season)].map((e) => e.id));
 }

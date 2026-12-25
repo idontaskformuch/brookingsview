@@ -15,8 +15,8 @@ import { OPEN_LATE_MAX_ROWS } from '../../lib/osm-open-late';
 import { eveningPopDays } from '../../lib/pop-days';
 import { seasonGroups } from '../../lib/evening-page';
 import { bucketOf, isBigShow, cityScope, eventCityLabel, regionOf, type CardTown, type Regions } from '../../lib/tonight-cards';
-import { eveningRow, isNearbyEntry } from '../../lib/evening-rows';
-import { eventDigest, featuredIndex, MAX_COMPACT, splitNearby } from '../../lib/day-digest';
+import { eveningRow, nightBlocks } from '../../lib/evening-rows';
+import { eventDigest, featuredIndex, MAX_COMPACT } from '../../lib/day-digest';
 
 interface Props {
   id: string; entries: EveningEntry[]; late: OpenLateRow[]; tz: string; regions?: Regions; town: CardTown; osmChecked: string;
@@ -32,11 +32,9 @@ const attrsOf = (e: EveningEntry) => ({
 });
 const labelOf = town.cityLabels ? (e: EveningEntry) => eventCityLabel(e, town) : undefined;
 // holiday rows (lib/evening-season.ts) get their own group after the events, headed by the holiday's name and linking to its page
-const main = [...entries.filter((e) => !e.season)].sort((a, b) => a.start.localeCompare(b.start));
 const seasons = seasonGroups(entries).map((s) => ({ ...s, slug: s.href.replace(/\//g, ''), entries: entries.filter((e) => e.season?.label === s.name) }));
 // The town first, the evening's nearby events last in their own block (owner 2026-11-26 (9), (10)).
-const townEntries = main.filter((e) => !isNearbyEntry(e, town.homeCity));
-const nearEntries = main.filter((e) => isNearbyEntry(e, town.homeCity));
+const { main, town: townEntries, nearby: nearEntries, near } = nightBlocks(entries, town.homeCity, tz);
 const townRows = townEntries.map((e) => eveningRow(e, town.homeCity, tz));
 const fi = featuredIndex(townRows);
 const featured = fi < 0 ? null : townEntries[fi];
@@ -44,8 +42,6 @@ const rest = townEntries.filter((_, i) => i !== fi);
 const shown = rest.slice(0, MAX_COMPACT);
 const more = rest.slice(MAX_COMPACT);
 const digest = eventDigest(townRows, nearEntries.length);
-const nearRows = nearEntries.map((e) => eveningRow(e, town.homeCity, tz));
-const near = splitNearby(nearRows.map((r, i) => ({ ...r, entry: nearEntries[i] })));
 const pop = (list: EveningEntry[]) => eveningPopDays(list, tz, town.country, attrsOf, labelOf);
 ---
 {main.length > 0 && (

@@ -1516,6 +1516,26 @@
       "severity": "hard",
       "born_from": "Owner 25 Dec 2026: The Nutcracker in Chicago's marquee under a photo of the Blues Festival. Fix: lib/images.ts resolveImage gives a named event no photo from the town's pool, in any town; the card keeps its place without one. Fixture: site/src/lib/fixtures/tm-listings-2026-12-25.json, site/src/lib/ticketmaster-listings.test.ts (fails before the fix).",
       "what": "a named event is shown with the town's general event photo (vitest ticketmaster-listings.test.ts, images.test.ts)"
+    },
+    "build.event-jsonld-on-page": {
+      "severity": "hard",
+      "born_from": "Owner 25 Dec 2026: /this-weekend/ marked up the shows outside the town and never printed them (Broomfield 24, Moreno Valley 14); the check then found 8 and 2 on /tonight/, nearby shows that are only counted. Fix: lib/evening-weekend.ts weekendPrinted, lib/evening-rows.ts nightPrinted. Fixture: tests/fixtures/qa_event_jsonld_2026-12-25, tests/test_verify_event_jsonld_on_page.py.",
+      "what": "an event in a page's JSON-LD list is not on the page (scripts/verify_event_jsonld_on_page.mjs in scripts/verify_dist.sh, every page, every town)"
+    },
+    "build.marquee-card-time": {
+      "severity": "hard",
+      "born_from": "Owner 25 Dec 2026, Chicago's /whats-on/: the cards of Joffrey Ballet w/ The Nutcracker (26 Dec) and Greensky Bluegrass (30 Dec) had no time, the rows under them did. Fix: lib/event-row.ts cardFromRun. Test: site/src/lib/event-row-cards.test.ts (the function is new with the fix).",
+      "what": "a marquee card for several shows lacks the clock times of its day (vitest event-row-cards.test.ts)"
+    },
+    "data.decadence-pass": {
+      "severity": "hard",
+      "born_from": "Owner 25 Dec 2026, Broomfield's /whats-on/: Decadence at '10:59 AM & 6 PM' on 30 Dec. The organizer has 6 PM to 2 AM both days (.claude/evidence/decadence-2026-12-25). Fix: lib/ticketmaster.ts EXCLUDED_TICKETMASTER_IDS, by id: the row is called just 'Decadence', so no title rule can tell. Test: site/src/lib/event-row-cards.test.ts (fails before the fix).",
+      "what": "Decadence is listed at 10:59 AM (vitest event-row-cards.test.ts)"
+    },
+    "build.daytime-theatre-group": {
+      "severity": "hard",
+      "born_from": "Owner 25 Dec 2026, Glasgow's /this-weekend/: the panto at Oran Mor, 27 Dec 12:00 and 14:00, under 'Nights out & live music'. Fix: lib/evening-weekend.ts weekendGroupOf, theatre before 17:00 is 'Daytime theatre'. Test: site/src/lib/evening-weekend.test.ts (fails before the fix).",
+      "what": "a play that starts before 5 PM is listed as a night out (vitest evening-weekend.test.ts)"
     }
   }
 }

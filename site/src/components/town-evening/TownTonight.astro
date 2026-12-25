@@ -27,6 +27,7 @@ import { tonightTitle, tonightDescription, gigsLinkLabel, inTownRows } from '../
 import { eveningListJsonLd } from '../../lib/evening-jsonld';
 import { GIGS_TOWNS } from '../../lib/gigs';
 import { loadEveningData } from '../../lib/evening-load';
+import { nightPrinted } from '../../lib/evening-rows';
 import TonightRows from '../tonight/TonightRows.astro';
 import TonightStyles from '../tonight/TonightStyles.astro';
 import { chipPlan, countByRegion, cityScope, dayView, heroFor, pairNights, regionOf, scopeLine, unmappedAreas, isBigShow, bigShowsLine, partitionBig, type CardTown } from '../../lib/tonight-cards';
@@ -143,8 +144,10 @@ const canonicalUrl = new URL('/tonight/', Astro.site ?? siteConfig.siteUrl).href
 const metaCountry = siteConfig.country === 'gb' ? 'gb' : 'us';
 const title = tonightTitle(siteConfig.cityName, metaCountry, siteConfig.siteName);
 const description = tonightDescription(siteConfig.cityName, metaCountry, inTownRows(entries, siteConfig.cityName));
+// The cards only count some nearby ticket listings: those are not on the page, so not in the list (owner 25 Dec 2026).
+const printed = cards ? new Set(sections.flatMap((s) => [...nightPrinted(eveningOf.get(s.day) ?? [], town.homeCity, tz)])) : null;
 const eventList = eveningListJsonLd(
-  sections.flatMap((s) => [...s.highlights, ...s.groups.flatMap((g) => g.entries), ...s.farGroups.flatMap((g) => g.entries)]),
+  sections.flatMap((s) => [...s.highlights, ...s.groups.flatMap((g) => g.entries), ...s.farGroups.flatMap((g) => g.entries)]).filter((e) => !printed || printed.has(e.id)),
   { ticketmaster: tm, facilities, pageUrl: canonicalUrl, site: { cityName: siteConfig.cityName, stateAbbr: siteConfig.stateAbbr, region: siteConfig.region, addressCountry: countryProfile(siteConfig.country).addressCountry, timezone: tz } },
 );
 // /gigs/ only when it is built (lib/gigs.ts), with the words people search for

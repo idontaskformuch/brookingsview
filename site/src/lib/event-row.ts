@@ -217,6 +217,17 @@ export function rowFromRun(item: TicketmasterFeedItem, members: TicketmasterFeed
   };
 }
 
+/** A marquee card on /whats-on/, with the words of the rows under "Also on" (owner 25 Dec 2026: Joffrey Ballet w/ The Nutcracker, two shows on 26 Dec,
+ *  had a date and no time): the day and its clock times on the date line, the run's dates among the facts. */
+export function cardFromRun(item: TicketmasterFeedItem, members: TicketmasterFeedItem[], env: RowEnv): { row: EventRowData; when: string | null; facts: string[] } {
+  // "Sold out" on a run's card only when every date of it is.
+  const soldOut = members.every((m) => m.ticketmasterEvent.soldOut) ? true as const : undefined;
+  const row = rowFromRun({ ...item, ticketmasterEvent: { ...item.ticketmasterEvent, soldOut } }, members, env);
+  // The venue's own date (localDate); the instant in the town's zone only for a listing without one.
+  const day = row.day ?? (row.start ? dayKey(row.start, env.tz) : null);
+  return { row, when: [day && labelOfDay(day, env.now, env.country, env.tz), row.time].filter(Boolean).join(' · ') || null, facts: row.extra };
+}
+
 /** True when the rows carry more than one category: only then does a row print its category. */
 export function mixedCategories(rows: Pick<EventRowData, 'category'>[]): boolean {
   return new Set(rows.map((r) => r.category).filter(Boolean)).size > 1;
