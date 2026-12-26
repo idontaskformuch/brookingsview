@@ -246,8 +246,8 @@ export function alsoOnShown(rows: SeriesRow[], gaveUpCard: Set<TicketmasterFeedI
 
 /** Drops listings that have already happened (owner 2026-10-28, Q3: a run's first date from August was still listed on 28 October).
  *  A listing with no start time is kept: nothing says it is over. */
-export function dropEnded<T extends { occurs_at: string | null }>(items: T[], now: Date): T[] {
-  return items.filter((i) => !i.occurs_at || new Date(i.occurs_at).getTime() >= now.getTime() - ENDED_AFTER_MS);
+export function dropEnded<T extends { occurs_at: string | null; ticketmasterEvent?: Pick<TicketmasterEvent, 'sets'> }>(items: T[], now: Date): T[] {
+  return items.filter((i) => !i.occurs_at || Date.parse(i.ticketmasterEvent?.sets?.endsAt ?? '') > now.getTime() || new Date(i.occurs_at).getTime() >= now.getTime() - ENDED_AFTER_MS);
 }
 
 /** One "Also on" row: a single listing, or a series (the same title at the same venue on `minRun` or more dates) folded into one row. */

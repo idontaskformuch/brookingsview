@@ -59,7 +59,10 @@ _NO_ANSWER_WORDS = ("certificate has expired", "Hostname mismatch", "doesn't mat
 # facility catalog pages its list with a POST). Same robots.txt, UA, log and 403 rule as a GET; any other address is Refused.
 # postcodes.io bulk lookup (owner 2026-12-12, A4): up to 100 postcodes per request, the body is JSON ({"postcodes": [...]}), listed
 # in POST_JSON. Used by scripts/refresh_postcode_authorities.py for the in-town rule's postcode -> local authority step.
-POST_ALLOWLIST = {"https://www.cityofbrookings-sd.gov/Facilities/Facility/Search": 10.0, "https://api.postcodes.io/postcodes": 1.0}
+# Andy's Jazz Club (owner 2026-12-26): the "Load More" button of its front page, the only place its next month stands; its robots.txt asks for 30 s.
+POST_ALLOWLIST = {"https://www.cityofbrookings-sd.gov/Facilities/Facility/Search": 10.0, "https://api.postcodes.io/postcodes": 1.0,
+                  "https://andysjazzclub.com/wp-admin/admin-ajax.php": 30.0}
+MAX_FORM_IN_LOG = 2000  # a longer form (the button sends 29 kB of the calendar's own settings) stands in the log as its hash
 POST_JSON = {"https://api.postcodes.io/postcodes"}
 
 
@@ -264,7 +267,8 @@ class PoliteFetcher:
             return Refused(url, "POST only to an address in POST_ALLOWLIST (owner 2026-11-25)")
         domain = registrable(urlparse(url).netloc)
         self._delay[domain] = max(self._delay.get(domain, 0.0), POST_ALLOWLIST[url])
-        key = f"{url}#POST?{urlencode(sorted((k, '' if v is None else str(v)) for k, v in data.items()))}"
+        form = urlencode(sorted((k, '' if v is None else str(v)) for k, v in data.items()))
+        key = f"{url}#POST?{form if len(form) <= MAX_FORM_IN_LOG else 'sha256=' + _sha(form.encode())}"
         return self._polite(url, key, url, data, MAX_BYTES, ())
 
     def _polite(self, url: str, key: str, send_url: str | None, data: dict | None, cap: int, secret_keys: tuple,

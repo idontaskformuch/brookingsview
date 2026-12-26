@@ -184,14 +184,18 @@ export function rowFromTicketmaster(item: TicketmasterFeedItem, env: RowEnv, run
     runSize = e.run.days > 1 ? e.run.days : e.run.slots;
     lastOccursAt = e.run.lastOccursAt ?? noonOf(e.run.lastLocalDate);
     firstAt ??= noonOf(e.localDate);
+    // Sets after midnight: the run's evenings ("Sat, Dec 26"), not the dates of the instants.
+    if (e.sets?.late) { firstAt = noonOf(e.localDate); lastOccursAt = noonOf(e.run.lastLocalDate); }
   }
   const href = ticketmasterHref(e);
+  // An evening's own start times (a club's sets), also when the listing stands for more dates: the times of the date it is listed under.
+  const sets = e.sets ? joinTimes(e.sets.times.map((t) => clockFromLocalTime(t, env.lowerClock) || (env.lowerClock ? '12am' : '12 AM'))) : null;
   const run = runSize > 1 && firstAt && lastOccursAt ? runLabel(runSize, firstAt, lastOccursAt, env.tz, env.now, env.country) : null;
   return {
-    start: iso(item.occurs_at), end: null, day: e.localDate ?? null,
-    time: run ? '' : e.localTime ? clockFromLocalTime(e.localTime, env.lowerClock)
-      : item.occurs_at && !e.localDate ? eventClock(item.occurs_at, env.tz, null, '', env.lowerClock) : '',
-    title: e.title, href, rel: href ? TICKET_LINK_REL : null,
+    start: iso(item.occurs_at), end: e.sets?.endsAt ?? null, day: e.localDate ?? null,
+    time: sets ?? (run ? '' : e.localTime ? clockFromLocalTime(e.localTime, env.lowerClock)
+      : item.occurs_at && !e.localDate ? eventClock(item.occurs_at, env.tz, null, '', env.lowerClock) : ''),
+    title: e.title, href, rel: href ? (e.club ? 'noopener' : TICKET_LINK_REL) : null,
     place: [e.venueName ?? 'Venue TBA', distanceLabel(e.venueDistanceMiles, env.cityName)].filter((v): v is string => !!v),
     extra: [run, e.priceRangeText, ...stateNotes(e)].filter((v): v is string => !!v),
     category: null,

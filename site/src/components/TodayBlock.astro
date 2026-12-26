@@ -133,10 +133,10 @@ const {
 
 // Server-written buckets (serverNow): the same split the browser makes (lib/today-buckets.ts), from the build instant.
 const BUCKET_LIMIT = 5;
-const inBucket = (start: string | null | undefined, end: string | null | undefined, which: 'today' | 'tonight') =>
-  !!serverNow && !!start && bucketOf({ start, end: end ?? null }, serverNow, timezone) === which;
+const inBucket = (start: string | null | undefined, end: string | null | undefined, which: 'today' | 'tonight', evening?: string) =>
+  !!serverNow && !!start && bucketOf({ start, end: end ?? null, evening }, serverNow, timezone) === which;
 const serverBucket = (which: 'today' | 'tonight') => ({
-  items: candidates.filter((e) => { const o = serverNow ? liveOccurrence(e.occ, serverNow, timezone) : null; return !!o && inBucket(o.start, o.end, which); }),
+  items: candidates.filter((e) => { const o = serverNow ? liveOccurrence(e.occ, serverNow, timezone) : null; return !!o && inBucket(o.start, o.end, which, o.evening); }),
   shows: tmShows.filter((s) => inBucket(s.start, s.end, which)),
 });
 const serverToday = serverBucket('today');
@@ -183,7 +183,7 @@ const rowOf = (e: EventEntry): EventRowData => {
     extra: series ? [series, ...row.extra] : row.extra,
   };
 };
-const occAttr = (e: EventEntry) => (e.occ.length > 1 ? JSON.stringify(e.occ) : undefined);
+const occAttr = (e: EventEntry) => (e.occ.length > 1 || e.occ[0]?.evening ? JSON.stringify(e.occ) : undefined);
 // The day block (design lift rollout b, owner 2026-11-26 (10)): each bucket opens with its digest, then the town's featured event, its rows,
 // and its Nearby block (lib/today-buckets.ts planBucket, the same plan in the browser). A row's data-* carry what the plan reads.
 const topPatterns = (siteConfig.topEvents?.patterns ?? []).map((p) => p.toLowerCase());

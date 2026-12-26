@@ -10,6 +10,7 @@
  *  - A show that plays on several dates is marked `recurring`: at venues of one size it comes after the ones on that day only. A game is
  *    never a run: the Bulls meet the Pistons at home twice a season under one title.
  *  - Ticketmaster gives no end: a show with several start times stays in the list until the last of them is over.
+ *  - The clubs' own calendars (lib/club-shows.ts, owner 26 Dec 2026) are shows like any other: an evening's sets are one row.
  *  - Neither list has a page of its own on this site, so the pages carry no Event JSON-LD (owner's rule, 19 and 23 Dec 2026). */
 import { getFacilities, getPortalEventStories, type Story } from './db';
 import { dayRowBuilder, EVE_TITLE } from './new-year-days';
@@ -53,7 +54,9 @@ export function goingOut(items: TicketmasterFeedItem[]): TicketmasterFeedItem[] 
 /** The day's slots from `fromHour` to before `toHour` (town clock), by the venue's own date; a listing without a clock time only when the
  *  part of the day starts at midnight. */
 export function slotsOn(items: TicketmasterFeedItem[], iso: string, fromHour: number, tz: string, toHour = 24): TicketmasterFeedItem[] {
-  return items.filter((i) => i.ticketmasterEvent.localDate === iso && inHours(i.occurs_at, fromHour, toHour, tz));
+  return items.filter((i) => i.ticketmasterEvent.localDate === iso
+    // A set after midnight is the end of its evening (12:30 AM on Saturday night), never the morning of its date.
+    && (i.ticketmasterEvent.sets?.late ? toHour === 24 : inHours(i.occurs_at, fromHour, toHour, tz)));
 }
 
 function inHours(at: string | null, from: number, to: number, tz: string): boolean {
@@ -108,7 +111,7 @@ function facts(folded: TicketmasterFeedItem[], repeating: Set<string>): Map<stri
   return new Map(folded.map((i) => {
     const e = i.ticketmasterEvent;
     const last = e.run && e.run.slots > 1 ? e.run.lastOccursAt : null;
-    return [e.ticketUrl, { end: last ? new Date(Date.parse(last) + DEFAULT_EVENT_MS).toISOString() : null, recurring: e.segment !== 'Sports' && repeating.has(tmSeriesKey(e)), area: neighborhoodOf(i),
+    return [e.ticketUrl, { end: e.sets?.endsAt ?? (last ? new Date(Date.parse(last) + DEFAULT_EVENT_MS).toISOString() : null), recurring: e.segment !== 'Sports' && repeating.has(tmSeriesKey(e)), area: neighborhoodOf(i),
       size: venueSizeFor(siteConfig.townId, e.venueName, e.venueId), game: e.segment === 'Sports' }];
   }));
 }
@@ -153,7 +156,7 @@ export function loadCityDays(): Promise<CityDaysInput & { now: Date }> {
   memo ??= (async () => {
     const now = buildNow();
     const [ticketmaster, programs, facilities] = await Promise.all([
-      getTicketmasterEventsForTown(siteConfig, { includeSports: true, perSlot: true }), getPortalEventStories(), getFacilities(),
+      getTicketmasterEventsForTown(siteConfig, { includeSports: true, perSlot: true, clubs: true }), getPortalEventStories(), getFacilities(),
     ]);
     return { ticketmaster: goingOut(ticketmaster), programs, rowsFor: dayRowBuilder(facilities, now), tz: siteConfig.timezone, now };
   })();

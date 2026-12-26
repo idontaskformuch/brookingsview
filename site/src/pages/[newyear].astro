@@ -136,7 +136,7 @@ const errands = seasonalErrandsFor(siteConfig.townId);
   ))}
 
   <AboutThisPage slot="about" sources={sources} />
-  {anyEvents && <p class="ny-note" slot="about">Events: {siteConfig.hasWhatsOn || siteConfig.ticketmaster?.enabled ? 'local event calendars and Ticketmaster listings' : 'local event calendars'}. <a href="/how-we-gather-this/">How we gather this</a>.</p>}
+  {anyEvents && <p class="ny-note" slot="about">Events: {siteConfig.hasWhatsOn || siteConfig.ticketmaster?.enabled ? `local event calendars${siteConfig.clubCalendars ? ", the music clubs' own calendars" : ''} and Ticketmaster listings` : 'local event calendars'}. <a href="/how-we-gather-this/">How we gather this</a>.</p>}
 </BaseLayout>
 
 <style>

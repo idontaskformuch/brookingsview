@@ -27,7 +27,7 @@ import { meetingTitle } from '../lib/meetings-view';
 import { bucketOf } from '../lib/local-day';
 import SectionHeader from '../components/ui/SectionHeader.astro';
 import CompactRow from '../components/ui/CompactRow.astro';
-import { todayUtcMidnight, dayIndex } from '../lib/events';
+import { todayUtcMidnight } from '../lib/events';
 import { buildTownEntries, countableEntries } from '../lib/events-town-view';
 import { shownOccurrence } from '../lib/event-entries';
 import { countEventsToday } from '../lib/local-day';
@@ -48,7 +48,7 @@ import { openTonightRows, openTonightSection, openLatePageIndexable } from '../l
 import { usualHoursOff } from '../lib/usual-hours-off';
 import { withVenueDays } from '../lib/venue-closures';
 import { DAY_MS } from '../lib/units';
-import { localDayNumber } from '../lib/local-day';
+import { eventDayNumber, localDayNumber, localHourOf, TONIGHT_FROM_HOUR } from '../lib/local-day';
 import { neighborhoodsFor } from '../lib/neighborhoods';
 
 const [periods, alerts, upcomingEvents, artsEvents, trafficIncidents, closureStatus, facilities] = await Promise.all([
@@ -73,19 +73,23 @@ const today = todayUtcMidnight(siteConfig.timezone);
 // first unfinished time and, when those are empty, lists the nearest as "Coming up".
 // Ticketmaster in the same pipeline as /events/ (owner 2026-11-26 (10)): in town they are the town's rows, in another town the bucket's
 // Nearby block; never in a count. (Was: Glasgow only, at most 3 shows in the city, lib/today-shows.ts.)
-const ticketmaster = siteConfig.hasWhatsOn ? await getTicketmasterEventsForTown(siteConfig, { includeSports: true }) : [];
+const ticketmaster = siteConfig.hasWhatsOn ? await getTicketmasterEventsForTown(siteConfig, { includeSports: true, clubs: true }) : [];
 // City Data Portal listings (owner 19 Dec 2026): rows linking the publisher's page, no /s/ page (lib/portal-events.ts).
 const townEntries = buildTownEntries([...upcomingEvents, ...(await getPortalEventStories())], artsEvents, facilities, now, ticketmaster);
 const nearbySet = new Set(townEntries.nearby);
 const pick = (list: typeof townEntries.here, maxDay: number, max: number) => list
   .map((e) => ({ e, o: shownOccurrence(e, now, siteConfig.timezone) }))
-  .filter(({ o }) => { const d = dayIndex(o.start, today, siteConfig.timezone); return d >= 0 && d <= maxDay; })
+  .filter(({ o }) => { const d = eventDayNumber(o, siteConfig.timezone) - today.getTime() / DAY_MS; return d >= 0 && d <= maxDay; })
   .sort((a, b) => Date.parse(a.o.start) - Date.parse(b.o.start))
   .slice(0, max)
   .map(({ e }) => e);
 // The town's own and its in-town shows for the week (Coming up spans it); nearby only for today, tonight and tomorrow, and capped, so a
 // city's 60 shows never push the town's own events out of the template.
-const candidates = [...pick(townEntries.here, 6, 40), ...pick(townEntries.nearby, 2, 30)]
+// A big city's first 40 end in the afternoon (26 Dec 2026: at 6 PM, with 20 shows left that evening): its evening events of today and tomorrow are
+// all in the template, so Tonight has the clubs and "+N more tonight" is the real number.
+const inEvening = (e: (typeof townEntries.here)[number]) => { const o = shownOccurrence(e, now, siteConfig.timezone); return !!o.evening || localHourOf(new Date(o.start), siteConfig.timezone) >= TONIGHT_FROM_HOUR; };
+const cityEvening = siteConfig.cityEvenings ? pick(townEntries.here.filter(inEvening), 1, Infinity) : [];
+const candidates = [...new Set([...pick(townEntries.here, 6, 40), ...cityEvening]), ...pick(townEntries.nearby, 2, 30)]
   .sort((a, b) => Date.parse(shownOccurrence(a, now, siteConfig.timezone).start) - Date.parse(shownOccurrence(b, now, siteConfig.timezone).start));
 
 // Nothing in the next seven days (and no Ticketmaster show for Glasgow): the page has no events to offer, so it is not indexed (owner 2026-11-07).

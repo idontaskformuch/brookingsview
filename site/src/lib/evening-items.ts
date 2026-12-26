@@ -436,8 +436,19 @@ export function sameShow(a: EveningEntry, b: EveningEntry): boolean {
   return x.length > 0 && y.length > 0 && (x === y || x.includes(y) || y.includes(x));
 }
 
+/** One venue under two names: "SWG3" is the Galvanizers SWG3 too. */
+export const oneShowVenue = (a: string | null, b: string | null): boolean => {
+  const [x, y] = [showTitleKey(a ?? ''), showTitleKey(b ?? '')].sort((p, q) => p.length - q.length);
+  return !!x && (x === y || y.startsWith(`${x} `) || y.endsWith(` ${x}`));
+};
+/** One show under two titles: one contains the other. */
+export const oneShowTitle = (a: string, b: string): boolean => {
+  const [x, y] = [showTitleKey(a), showTitleKey(b)];
+  return !!x && !!y && (x.includes(y) || y.includes(x));
+};
+
 /** How far apart the doors and the start of one show can be. */
-const DOORS_TO_START_MS = 2 * 3_600_000;
+export const DOORS_TO_START_MS = 2 * 3_600_000;
 
 /** One show in both the venue register and Ticketmaster (owner 25 Dec 2026: "It's A Wonderful Life….Mostly", Òran Mór: the venue's page says
  *  19:00, the doors; Ticketmaster 19:45, the start). The same title at the same venue on the same day is one row, Ticketmaster's, which has the
@@ -446,19 +457,11 @@ const DOORS_TO_START_MS = 2 * 3_600_000;
  *  A day Ticketmaster does not list keeps the register's row. A register row with several times is left alone. */
 export function mergeRegisterShows(tm: EveningEntry[], register: EveningEntry[], timezone: string): EveningEntry[] {
   const dayOf = (e: EveningEntry) => localDayNumber(new Date(e.start), timezone);
-  const oneVenue = (a: string | null, b: string | null) => {
-    const [x, y] = [showTitleKey(a ?? ''), showTitleKey(b ?? '')].sort((p, q) => p.length - q.length);
-    return !!x && (x === y || y.startsWith(`${x} `) || y.endsWith(` ${x}`)); // "SWG3" is the Galvanizers SWG3 too
-  };
-  const oneTitle = (a: string, b: string) => {
-    const [x, y] = [showTitleKey(a), showTitleKey(b)];
-    return !!x && !!y && (x.includes(y) || y.includes(x));
-  };
   const shows = [...tm];
   const kept = register.filter((r) => {
     if (r.laterStarts?.length) return true;
     const gap = (i: number) => Math.abs(Date.parse(shows[i].start) - Date.parse(r.start));
-    const same = shows.flatMap((s, i) => (dayOf(s) === dayOf(r) && oneTitle(s.title, r.title) && oneVenue(s.venue, r.venue) ? [i] : []));
+    const same = shows.flatMap((s, i) => (dayOf(s) === dayOf(r) && oneShowTitle(s.title, r.title) && oneShowVenue(s.venue, r.venue) ? [i] : []));
     if (!same.length) return true;
     const at = same.reduce((best, i) => (gap(i) < gap(best) ? i : best));
     const show = shows[at];

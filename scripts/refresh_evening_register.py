@@ -48,8 +48,10 @@ def towns_with_register() -> list[dict[str, Any]]:
     for path in sorted(CONFIG_DIR.glob("*.json")):
         cfg = json.loads(path.read_text(encoding="utf-8"))
         reg = cfg.get("evening_register")
-        if reg and reg.get("venues") and generator_enabled(cfg, "evening_register"):
-            out.append({"town_id": cfg["town_id"], "timezone": cfg.get("timezone", "UTC"), "venues": reg["venues"]})
+        # A venue with a `reader` is read by scripts/refresh_club_calendars.py, never by a model (Chicago's clubs, owner 26 Dec 2026).
+        venues = [v for v in (reg or {}).get("venues", []) if not v.get("reader")]
+        if venues and generator_enabled(cfg, "evening_register"):
+            out.append({"town_id": cfg["town_id"], "timezone": cfg.get("timezone", "UTC"), "venues": venues})
     return out
 
 

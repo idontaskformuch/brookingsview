@@ -323,6 +323,11 @@ export interface TicketmasterEvent {
   soldOut?: true;
   /** Set only on a listing that stands for several time slots (groupRepeatSlots, A9 C3): this event is the next slot, `slots` the
    *  folded listings, `days` their distinct local dates, `lastOccursAt` / `lastLocalDate` the last slot's. Absent = one listing. */
+  /** A club's own calendar (lib/club-shows.ts), not a Ticketmaster listing: the link is the club's page, and no page says it is sold by Ticketmaster. */
+  club?: true;
+  /** An evening with its own start times ("6 PM, 8:15 PM & 10:30 PM"), local clock; `endsAt`: when the last set is over; `late`: it starts after midnight
+   *  and belongs to the evening before (localDate). */
+  sets?: { times: string[]; endsAt: string; late?: true };
   run?: { slots: number; days: number; lastOccursAt: string | null; lastLocalDate: string | null; dates?: string[]; dayTimes?: string[] };
 }
 
@@ -805,6 +810,9 @@ export function runTimes(first: TicketmasterFeedItem, members: TicketmasterFeedI
  *  listing passes through untouched. Expects ended listings already gone (the store's read rule does that), so the range is what is
  *  still to come. Order: the input's, at each group's first member. */
 export function groupRepeatSlots(items: TicketmasterFeedItem[]): TicketmasterFeedItem[] {
+  if (items.some((i) => i.ticketmasterEvent.club)) {
+    return [...groupRepeatSlots(items.filter((i) => !i.ticketmasterEvent.club)), ...foldClubNights(items.filter((i) => i.ticketmasterEvent.club))];
+  }
   const groups = new Map<string, TicketmasterFeedItem[]>();
   for (const item of items) {
     const key = tmSeriesKey(item.ticketmasterEvent);
@@ -837,6 +845,21 @@ export function groupRepeatSlots(items: TicketmasterFeedItem[]): TicketmasterFee
     });
   }
   return out;
+}
+
+/** A club's residency ("Soul Message", every Sunday) is one listing with its dates, as a Ticketmaster run is. Same title at the same club only: the title
+ *  fold above would take "Sheryl Youngblood Band" (15 Jan) for a date of "Sheryl Youngblood Band: The Warm-Up" (30 Dec, Rosa's). */
+function foldClubNights(items: TicketmasterFeedItem[]): TicketmasterFeedItem[] {
+  const groups = new Map<string, TicketmasterFeedItem[]>();
+  for (const i of items) { const k = tmSeriesKey(i.ticketmasterEvent); (groups.get(k) ?? groups.set(k, []).get(k)!).push(i); }
+  return [...groups.values()].map((g) => {
+    if (g.length < 2) return g[0];
+    const nights = [...g].sort((a, b) => a.occurs_at!.localeCompare(b.occurs_at!));
+    const last = nights[nights.length - 1];
+    const dates = [...new Set(nights.map((i) => i.ticketmasterEvent.localDate!))];
+    return { ...nights[0], ticketmasterEvent: { ...nights[0].ticketmasterEvent, run: { slots: nights.length, days: dates.length, lastOccursAt: last.occurs_at,
+      lastLocalDate: last.ticketmasterEvent.localDate ?? null, dates, dayTimes: nights[0].ticketmasterEvent.sets?.times } } };
+  });
 }
 
 /** Filters and normalizes raw Discovery events (tm_events T2): the same step whether the raw rows came from the API in this build
@@ -1365,6 +1388,7 @@ const _slotsCache = new Map<string, Promise<TicketmasterFeedItem[]>>();
 export function _resetTicketmasterCacheForTests(): void {
   _eventsCache.clear();
   _slotsCache.clear();
+  _clubSlots.clear();
 }
 
 /** SiteConfig.ticketmaster.placeholderPoints: map points Ticketmaster gives several venues of one town instead of their own. Such a point says
@@ -1384,6 +1408,7 @@ type TownTicketmasterConfig = {
   townId?: string;
   cityName?: string;
   eveningLayer?: { register?: boolean };
+  clubCalendars?: { stateCode: string };
 };
 
 /** The radius the town's one query uses: the largest any caller of this town asks for. */
@@ -1405,7 +1430,8 @@ async function startsFromRegister(items: TicketmasterFeedItem[], town: TownTicke
  *  `radiusMiles` defaults to the town's What's On radius; "Big shows nearby" passes its own. */
 export async function getTicketmasterEventsForTown(
   siteConfig: TownTicketmasterConfig,
-  opts: { includeSports?: boolean; radiusMiles?: number; /** Every date and time as its own listing, before groupRepeats folds a run into its next slot: for a page about given days (/new-year/). */ perSlot?: boolean } = {},
+  opts: { includeSports?: boolean; radiusMiles?: number; /** Every date and time as its own listing, before groupRepeats folds a run into its next slot: for a page about given days (/new-year/). */ perSlot?: boolean;
+    /** With the clubs' own calendars (lib/club-shows.ts): the pages the owner named, in a town that has them. */ clubs?: boolean } = {},
 ): Promise<TicketmasterFeedItem[]> {
   // TEMPORARY diagnostic (2026-09-08, "zero Ticketmaster log lines in production" investigation): is this function reached at all during a
   // real build? Remove once the real cause is confirmed.
@@ -1438,12 +1464,30 @@ export async function getTicketmasterEventsForTown(
       });
     _eventsCache.set(cacheKey, cached);
   }
-  const all = await (opts.perSlot ? _slotsCache.get(cacheKey)! : cached);
+  const all = opts.clubs && siteConfig.clubCalendars ? await withClubs(cacheKey, siteConfig, opts.perSlot === true) : await (opts.perSlot ? _slotsCache.get(cacheKey)! : cached);
   const inRadius = wanted >= fetchRadius ? all : all.filter((i) => {
     const miles = milesFromCentre(i.ticketmasterEvent, latitude, longitude);
     return miles == null || miles <= wanted;
   });
   return opts.includeSports ? inRadius : inRadius.filter((i) => i.ticketmasterEvent.segment !== 'Sports');
+}
+
+const _clubSlots = new Map<string, Promise<TicketmasterFeedItem[]>>();
+/** The town's slots with the clubs' own shows, read once per build; folded unless the page wants every night. */
+async function withClubs(cacheKey: string, town: TownTicketmasterConfig, perSlot: boolean): Promise<TicketmasterFeedItem[]> {
+  let slots = _clubSlots.get(cacheKey);
+  if (!slots) {
+    slots = (async () => {
+      const [{ withClubShows }, { clubVenues }, { getClubRows }, tm] = await Promise.all([import('./club-shows'), import('./register-venues'), import('./db'), _slotsCache.get(cacheKey)!]);
+      const { latitude, longitude } = town.ticketmaster!;
+      const out = withClubShows(tm, await getClubRows(), clubVenues(town.townId!), { cityName: town.cityName!, stateCode: town.clubCalendars!.stateCode, timezone: town.timezone!, center: { latitude, longitude } }, buildNow());
+      console.log(`[clubs] ${out.length - tm.length} evening(s) from the clubs' own calendars beside ${tm.length} Ticketmaster listing(s)`);
+      return out;
+    })();
+    _clubSlots.set(cacheKey, slots);
+  }
+  const all = await slots;
+  return perSlot || town.ticketmaster?.groupRepeats !== true ? all : groupRepeatSlots(all);
 }
 
 /** Source "db" (tm_events T2): the stored rows for this query_key through the read rule (lib/ticketmaster-store.ts), then the same

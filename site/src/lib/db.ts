@@ -2539,6 +2539,29 @@ export async function getEveningRegisterOkVenueIds(): Promise<Set<string>> {
   }
 }
 
+/** The clubs' own calendars (scripts/refresh_club_calendars.py): dated evenings of the venue's latest good reading only, so a show the club has taken
+ *  down is gone, and nothing once that reading is over a week old. Empty when unreadable: the pages then show Ticketmaster's shows alone. */
+export async function getClubRows(): Promise<import('./club-shows').ClubRow[]> {
+  try {
+    const rows = (await sql`
+      SELECT e.id, e.venue_id, e.title, e.on_date::text AS on_date, e.times, e.default_group, e.source_url, e.sold_out
+        FROM evening_register_entries e
+        JOIN evening_register_venues v ON v.town_id = e.town_id AND v.venue_id = e.venue_id
+       WHERE e.town_id = ${TOWN_ID} AND v.status = 'ok' AND e.active AND e.kind = 'dated'
+         AND e.last_confirmed_at >= v.last_ok_at AND v.last_ok_at > COALESCE(${pinnedNowIso()}::timestamptz, now()) - interval '7 days'
+       ORDER BY e.on_date, e.times, e.id
+    `) as Array<Record<string, unknown>>;
+    if (rows.length === 0) console.warn('::warning::[clubs] no club evening from the last week: the pages show Ticketmaster alone');
+    return rows.map((r) => ({
+      id: Number(r.id), venueId: String(r.venue_id), title: String(r.title), day: String(r.on_date), times: (r.times as string[]) ?? [],
+      group: String(r.default_group), url: String(r.source_url), soldOut: r.sold_out === true,
+    }));
+  } catch (e) {
+    console.warn(`::warning::[clubs] calendars left out, unreadable (${e instanceof Error ? e.message : String(e)})`);
+    return [];
+  }
+}
+
 /** The curated venue register for /tonight: validated rules from venues whose last check passed robots and the identity check
  *  (status 'ok'; flagged or skipped venues contribute nothing and are never linked). Empty when the tables do not exist yet. */
 export async function getEveningRegister(): Promise<RegisterRow[]> {

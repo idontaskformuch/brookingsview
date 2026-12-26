@@ -1,26 +1,28 @@
-"""Readers of five Chicago clubs' own calendars for the evening register (owner 26 Dec 2026): Green Mill, Buddy Guy's Legends, Andy's Jazz Club,
-Rosa's Lounge, Schubas and Lincoln Hall (one calendar). The pages carry their programme as structured markup, so no model reads them; otherwise as
+"""Readers of Chicago clubs' own calendars for the evening register (owner 26 Dec 2026): Green Mill, Buddy Guy's Legends, Andy's Jazz Club,
+Rosa's Lounge, and Schubas, Lincoln Hall and Subterranean (one calendar). Run by scripts/refresh_club_calendars.py. The pages carry their programme as structured markup, so no model reads them; otherwise as
 in Glasgow (scrapers/evening_register.py): PoliteFetcher, robots.txt, the venue's name on the page before every reading.
 
 Kept: name, date, start times, venue, link, sold out. Never a description or an image.
  - the same artist several times one evening is one row with all start times; a set by another artist is its own row;
  - a set after midnight belongs to the evening before, as the club lists it: "24:30" on Saturday = 12:30 AM Sunday (site: lib/local-day.ts
    localInstantIso gives Sunday's instant);
- - no artist (TBA, "New Years Eve 1st Seating") or no start time: no row, and the reader says so (Calendar.left_out)."""
+ - no artist in the title (TBA, "New Years Eve 1st Seating"): the event's own page is read; an artist named there gives the row, at the time after
+   "Showtimes" (the calendar has the time the tables open). Still none, or no start time: no row, and the reader says so (Calendar.left_out);
+ - sold out only where the source says so. That tickets are left is never said."""
 from __future__ import annotations
 
 import html
 import json
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta, timezone
 from typing import Callable
-from urllib.parse import parse_qs, urljoin, urlparse
+from urllib.parse import parse_qs, parse_qsl, urljoin, urlparse
 from zoneinfo import ZoneInfo
 
 from bs4 import BeautifulSoup
 
-from scrapers.evening_register import HORIZON_DAYS, identity_check
+from scrapers.evening_register import HORIZON_DAYS, identity_check, parse_page
 from scrapers.polite_fetch import PoliteFetcher, Refused
 
 TZ = ZoneInfo("America/Chicago")
@@ -51,10 +53,28 @@ _CLOSED = re.compile(r"\bclosed\b|\bopen for special events only\b|\bprivate (?:
 _NO_ARTIST = re.compile(r"^(?:tba|tbd|to be announced)\b|^new year'?s?'? eve (?:\d\w\w )?seating$|^late night holiday hangover$|\bkick-?off party$", re.I)
 
 
+DAYS_NEEDED = 18  # the pages show 14 days, and the calendars are read every third or fourth day
+ANDYS_FEED = "https://andysjazzclub.com/events/feed/"
+ANDYS_FRONT = "https://andysjazzclub.com/"
+ANDYS_MORE = "https://andysjazzclub.com/wp-admin/admin-ajax.php"
+MAX_MORE = 30  # presses of "Load More" in one reading
+
+
+class ReadFailed(Exception):
+    def __init__(self, reason: str, status: str = "skipped"):
+        super().__init__(reason)
+        self.status = status
+
+
+def _with(title: str) -> str:
+    """'BUDDY GUY w/BOBBY RUSH', 'Andy Brown w/Special Guest'."""
+    return re.sub(r"\bw/\s*", "with ", title, flags=re.I)
+
+
 def _one_case(title: str) -> str:
     """The Green Mill and Legends write names in capitals with small words between ("HAPPY HOUR with CHRIS FOREMAN", "BUDDY GUY w/BOBBY RUSH"). Whole
     in capitals here, so the site's own rule (lib/evening-names.ts displayTitle) cases every word."""
-    title = re.sub(r"\bw/\s*", "with ", title, flags=re.I)
+    title = _with(title)
     title = re.sub(r"\bnew years eve\b", "NEW YEAR'S EVE", title, flags=re.I)
     return title.upper() if re.search(r"\b[A-Z]{3,} [A-Z&]{1,}\b", title) else title
 
@@ -80,11 +100,23 @@ def _late(hhmm: str) -> str:
     return f"{int(hhmm[:2]) + 24}{hhmm[2:]}" if int(hhmm[:2]) < 5 else hhmm
 
 
-def _collect(rows: list[Show]) -> Calendar:
-    """One row per artist, venue and evening; what has no artist is left out and named."""
+def on_event_page(text: str) -> tuple[str | None, str | None]:
+    """(artist, start) in an event's own text: "... of the evening featuring Mario Abney & The Abney Effect." and "Showtimes: 8:30pm-9:45pm"."""
+    _, plain = parse_page(text, None)
+    who = next((m[1].strip() for m in re.finditer(r"(?:\bfeaturing|\bheadliner):?\s+([^.\n–]{2,70})", plain, re.I)
+                if m[1][:1].isupper() and not _NO_ARTIST.search(m[1].strip())), None)
+    at = re.search(r"\bshow\s?times?:\s*(.{4,9})", plain, re.I)
+    return who, clock(at[1]) if at else None
+
+
+def _collect(rows: list[Show], page_of: Callable[[str], str | None] = lambda url: None) -> Calendar:
+    """One row per artist, venue and evening; what has no artist is left out and named. `page_of`: the text of an event's own page."""
     cal = Calendar(until=max((r.day for r in rows), default=None))
     by_key: dict[tuple, list[Show]] = {}
     for r in rows:
+        if _NO_ARTIST.search(r.title) and (text := page_of(r.url)):
+            who, at = on_event_page(text)
+            r = replace(r, title=who or r.title, times=[_late(at)] if who and at else r.times)
         why = "closed" if _CLOSED.search(r.title) else "no artist" if _NO_ARTIST.search(r.title) else None if r.times else "no start time"
         if why:
             cal.left_out.append(f"{r.day} {r.title}: {why}")
@@ -157,20 +189,65 @@ def legends(pages: list[tuple[str, str]], venue: str, today: date) -> list[Show]
 _ANDYS_SET = re.compile(r"^(?:1st|2nd|3rd) set with |[\s,–-]+(?:1st|2nd|3rd|the late|late)\s+set$", re.I)
 
 
+def _andys_row(url: str, title: str, occurrence: str, time: str, venue: str) -> Show:
+    start = clock(time)
+    return Show(_with(_ANDYS_SET.sub("", _clean(title))), date.fromisoformat(occurrence), [_late(start)] if start else [], venue, url)
+
+
 def andys(pages: list[tuple[str, str]], venue: str) -> list[Show]:
-    """One entry per set: "Hans Luchs 1st Set", "Hans Luchs 2nd Set", "Hans Luchs The Late Set"."""
+    """The feed (mec:startDate, mec:startHour), then what "Load More" on the front page answers. One entry per set: "Hans Luchs 1st Set", "Hans Luchs
+    2nd Set", "Hans Luchs The Late Set"."""
     out, seen = [], set()
     for url, text in pages:
+        if "<rss" in text[:500]:
+            for item in re.findall(r"(?s)<item>(.*?)</item>", text):
+                g = {k: (m[1].strip() if (m := re.search(rf"(?s)<{k}>(.*?)</{k}>", item)) else "") for k in ("title", "link", "mec:startDate", "mec:startHour")}
+                link = html.unescape(g["link"])
+                if re.fullmatch(r"\d{4}-\d\d-\d\d", g["mec:startDate"]) and link not in seen:
+                    seen.add(link)
+                    out.append(_andys_row(link, g["title"], g["mec:startDate"], g["mec:startHour"], venue))
+            continue
         for art in _soup(text).select("article.mec-event-article"):
             a, t = art.select_one(".mec-event-title a[href]"), art.select_one(".mec-event-time")
             occ = parse_qs(urlparse(a["href"]).query).get("occurrence", [""])[0] if a else ""
             if not re.fullmatch(r"\d{4}-\d\d-\d\d", occ) or a["href"] in seen:
                 continue
             seen.add(a["href"])
-            start = clock(t.get_text(" ").split("-")[0]) if t else None
-            title = _ANDYS_SET.sub("", _clean(a.get_text(" ")))
-            out.append(Show(title, date.fromisoformat(occ), [_late(start)] if start else [], venue, urljoin(url, a["href"])))
+            out.append(_andys_row(urljoin(url, a["href"]), a.get_text(" "), occ, (t or art).get_text(" ").split("-")[0], venue))
     return out
+
+
+def _andys_pages(venue: dict, fetcher: PoliteFetcher, today: date) -> list[tuple[str, str]]:
+    """The feed has the next ten sets (three or four days). The rest is asked for as the front page's own "Load More" button does, three sets at a
+    time from where the feed ends, until DAYS_NEEDED days are read; 30 seconds between requests, as its robots.txt asks (PoliteFetcher)."""
+    front = _get(fetcher, ANDYS_FRONT)
+    ident = identity_check(venue["name"], front, tuple(venue.get("aliases", ())))
+    if not ident.ok:
+        raise ReadFailed(ident.reason, "flagged")
+    pages = [(ANDYS_FEED, _get(fetcher, ANDYS_FEED))]
+    at = front.find("mecListView(")
+    atts = re.search(r'\batts:\s*"([^"]*)"', front[at:]) if at >= 0 else None
+    rows = andys(pages, venue["name"])
+    if not atts or not rows:
+        raise ReadFailed("the feed or the front page's list has changed")
+    last = max(r.day for r in rows)
+    end, offset = last.isoformat(), sum(r.day == last for r in rows)
+    form = dict(parse_qsl(atts[1], keep_blank_values=True))
+    for _ in range(MAX_MORE):
+        if date.fromisoformat(end) > today + timedelta(days=DAYS_NEEDED):
+            return pages
+        got = fetcher.post(ANDYS_MORE, {**form, "action": "mec_list_load_more", "mec_start_date": end, "mec_offset": str(offset),
+                                        "current_month_divider": "0", "apply_sf_date": "0"})
+        if isinstance(got, Refused) or got.status != 200:
+            raise ReadFailed(f"Load More: {got.reason if isinstance(got, Refused) else got.status}")
+        answer = json.loads(got.text)
+        if not answer.get("count"):
+            return pages
+        pages.append((ANDYS_FRONT, answer["html"]))
+        end, offset = answer["end_date"], answer["offset"]
+        if not answer.get("has_more_event"):
+            return pages
+    raise ReadFailed(f"Load More pressed {MAX_MORE} times and still short of {DAYS_NEEDED} days")
 
 
 def rosas(pages: list[tuple[str, str]], venue: str) -> list[Show]:
@@ -216,7 +293,8 @@ def lincoln_hall(pages: list[tuple[str, str]], venue: str) -> list[Show]:
             link = c.select_one("a[href*='/shows/']")
             if not m or not link:
                 continue
-            start, title = clock(part(".tessera-showTime")), part(".card-title")
+            start = clock(part(".tessera-showTime"))
+            title = ", ".join(_clean(h.get_text(" ")) for h in c.select(".card-title"))  # every headliner: "Stuck, Cel Ray"
             sold = bool(re.search(r"sold.?out", part(".card-body") + part(".card-header"), re.I))
             out.append(Show(title, date(int(m[3]), int(m[1]), int(m[2])), [_late(start)] if start else [], c.get("data-venue") or venue,
                             urljoin(url, link["href"]), sold, _lh_group(title, part(".event-header"), c.get("data-tags", ""))))
@@ -226,29 +304,51 @@ def lincoln_hall(pages: list[tuple[str, str]], venue: str) -> list[Show]:
 READERS: dict[str, Callable] = {"green_mill": green_mill, "legends": legends, "andys": andys, "rosas": rosas, "lincoln_hall": lincoln_hall}
 
 
-def read_calendar(venue: dict, fetcher: PoliteFetcher, today: date) -> Calendar:
-    """robots -> fetch -> the venue's name on the page -> read. A page that answers without a single entry is 'skipped' (the markup changed), so an
-    empty reading never looks like a club without shows."""
+def _get(fetcher: PoliteFetcher, url: str) -> str:
+    got = fetcher.get(url)
+    if isinstance(got, Refused):
+        raise ReadFailed(got.reason, "flagged" if got.redirected_to else "skipped")
+    if got.status != 200 or got.cut:
+        raise ReadFailed("page larger than the size cap" if got.cut else f"page answered {got.status or 'nothing'}")
+    if got.llm_excluded:
+        raise ReadFailed("robots.txt names an AI crawler")
+    return got.text
+
+
+def _pages(venue: dict, fetcher: PoliteFetcher, today: date) -> list[tuple[str, str]]:
+    if venue["reader"] == "andys":
+        return _andys_pages(venue, fetcher, today)
     pages: list[tuple[str, str]] = []
     url: str | None = venue["url"]
     while url:
-        got = fetcher.get(url)
-        if isinstance(got, Refused):
-            return Calendar(status="flagged" if got.redirected_to else "skipped", reason=got.reason)
-        if got.status != 200 or got.cut:
-            return Calendar(status="skipped", reason="page larger than the size cap" if got.cut else f"page answered {got.status or 'nothing'}")
-        if got.llm_excluded:
-            return Calendar(status="skipped", reason="robots.txt names an AI crawler")
-        ident = identity_check(venue["name"], got.text, tuple(venue.get("aliases", ())))
+        text = _get(fetcher, url)
+        ident = identity_check(venue["name"], text, tuple(venue.get("aliases", ())))
         if not ident.ok:
-            return Calendar(status="flagged", reason=ident.reason)
-        pages.append((got.final_url, got.text))
-        url = green_mill_next(got.text, url) if venue["reader"] == "green_mill" and len(pages) < 2 else None
-    args = (today,) if venue["reader"] == "legends" else ()
-    rows = READERS[venue["reader"]](pages, venue["name"], *args)
+            raise ReadFailed(ident.reason, "flagged")
+        pages.append((url, text))
+        url = green_mill_next(text, url) if venue["reader"] == "green_mill" and len(pages) < 2 else None
+    return pages
+
+
+def read_calendar(venue: dict, fetcher: PoliteFetcher, today: date) -> Calendar:
+    """robots -> fetch -> the venue's name on the page -> read. A page that answers without a single entry is 'skipped' (the markup changed), so an
+    empty reading never looks like a club without shows. `rooms`: the rooms of a shared calendar that are this venue's."""
+    try:
+        pages = _pages(venue, fetcher, today)
+    except ReadFailed as exc:
+        return Calendar(status=exc.status, reason=str(exc))
+    rows = READERS[venue["reader"]](pages, venue["name"], *((today,) if venue["reader"] == "legends" else ()))
     if not rows:
         return Calendar(status="skipped", reason="no entries found: the page's markup has changed")
-    cal = _collect([r for r in rows if today <= r.day <= today + timedelta(days=HORIZON_DAYS)])
+    if rooms := venue.get("rooms"):
+        rows = [replace(r, venue=venue["name"]) for r in rows if r.venue in rooms]
+    near = {r.url for r in rows if today <= r.day <= today + timedelta(days=DAYS_NEEDED)}
+
+    def page_of(url: str) -> str | None:
+        got = fetcher.get(url) if url in near else None
+        return got.text if got and not isinstance(got, Refused) and got.status == 200 and not got.llm_excluded else None
+
+    cal = _collect([r for r in rows if today <= r.day <= today + timedelta(days=HORIZON_DAYS)], page_of)
     fixes = venue.get("title_fixes", {})
     for s in cal.shows:
         s.title = fixes.get(s.title, s.title)

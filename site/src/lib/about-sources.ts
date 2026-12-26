@@ -212,7 +212,7 @@ export function refStatus(config: any, ref: string): RefStatus {
   if (key === 'evening_register') {
     const v = (config.evening_register?.venues ?? []).find((x: any) => x?.venue_id === sub);
     if (!v) return 'missing';
-    return registerRuns(config) ? 'live' : 'off';
+    return v.reader || registerRuns(config) ? 'live' : 'off'; // a `reader` venue needs no model (scripts/refresh_club_calendars.py)
   }
   if (key === 'sports') {
     const s = (config.sports?.sources ?? []).find((x: any) => x?.program === sub);
@@ -242,7 +242,7 @@ export function runningRefs(config: any): string[] {
     for (const s of config.sports.sources ?? []) if (s?.program) out.push(`sports.${s.program}`);
   }
   if (refStatus(config, 'ticketmaster') === 'live') out.push('ticketmaster');
-  if (registerRuns(config)) for (const v of config.evening_register.venues) if (v?.venue_id) out.push(`evening_register.${v.venue_id}`);
+  for (const v of config.evening_register?.venues ?? []) if (v?.venue_id && (v.reader || registerRuns(config))) out.push(`evening_register.${v.venue_id}`);
   return out;
 }
 

@@ -498,6 +498,8 @@ export interface SiteConfig {
    *  Nearby, and carries no Event JSON-LD (no row has a page of its own). indexApproved = the owner's yes to index the two evening pages,
    *  whatsOnIndexApproved = the same for /whats-on/; without it the page is noindex. */
   cityEvenings?: { indexApproved?: true; whatsOnIndexApproved?: true };
+  /** The clubs' own calendars (configs/<town>.json evening_register venues with a `reader`; lib/club-shows.ts) beside Ticketmaster's shows. */
+  clubCalendars?: { stateCode: string };
   /** "Big shows nearby" (owner 2026-11-06): a separate Ticketmaster module on /events/, never mixed into the town's own events, and on /tonight the
    *  Ticketmaster rows are kept out of the "N things on tonight" count (a "+ N big shows nearby" line instead). Requires `ticketmaster.enabled`.
    *  maxMiles = straight-line miles from townCenter; the horizon is bigShows.horizonDays in lib/thresholds.mjs. See lib/big-shows.ts. */
@@ -1155,6 +1157,7 @@ const CITIES: Record<string, SiteConfig> = {
     // /tonight/, /this-weekend/, /whats-on/ (owner 23 Dec 2026, .claude/specs/chicago-tonight-23dec.md).
     // The owner's yes after the live check: indexApproved 24 Dec 2026, whatsOnIndexApproved 25 Dec 2026.
     cityEvenings: { indexApproved: true, whatsOnIndexApproved: true },
+    clubCalendars: { stateCode: 'IL' }, // owner 26 Dec 2026
     hasWhatsOn: true,
     // 30 days of Park District + CPL rows (lib/portal-events.ts) made /events/ 1.2 MB: later days go to week pages (owner 19 Dec).
     eventsWeekPages: true,

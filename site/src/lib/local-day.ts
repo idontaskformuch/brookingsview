@@ -17,6 +17,13 @@ export interface TimedEvent {
   start: string;
   /** ISO instant it ends, or null/'' when the source has no end. */
   end?: string | null;
+  /** The evening ("YYYY-MM-DD") a start after midnight belongs to: a club's 12:30 AM set on Saturday night (lib/club-shows.ts). Absent = the day of `start`. */
+  evening?: string;
+}
+
+/** The town day (a day number) a list puts the event under. */
+export function eventDayNumber(e: TimedEvent, timezone: string): number {
+  return e.evening ? Date.parse(`${e.evening}T00:00:00Z`) / 86_400_000 : localDayNumber(new Date(e.start), timezone);
 }
 
 export const TONIGHT_FROM_HOUR = siteThresholds().tonight.fromHour;
@@ -117,7 +124,9 @@ export type DayBucket = 'today' | 'tonight' | 'tomorrow' | null;
 export function bucketOf(e: TimedEvent, now: Date, timezone: string): DayBucket {
   if (hasEnded(e, now, timezone)) return null;
   const start = new Date(e.start);
-  const delta = localDayNumber(start, timezone) - localDayNumber(now, timezone);
+  const delta = eventDayNumber(e, timezone) - localDayNumber(now, timezone);
+  // After midnight the night before's late set is still tonight, until it is over.
+  if (e.evening && (delta === 0 || delta === -1)) return 'tonight';
   if (delta === 0 && localHourOf(start, timezone) >= TONIGHT_FROM_HOUR) return 'tonight';
   if (delta === 0) return 'today';
   if (delta === 1) return 'tomorrow';

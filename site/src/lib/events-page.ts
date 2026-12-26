@@ -43,7 +43,7 @@ async function build(): Promise<EventsPageLists> {
     getFacilities(),
   ]);
   // Ticketmaster listings join the lists (owner 2026-11-26 (8)); never in the counts (EventsGlance, lib/event-day-view.ts isOwnEvent).
-  const ticketmaster = await getTicketmasterEventsForTown(siteConfig, { includeSports: true });
+  const ticketmaster = await getTicketmasterEventsForTown(siteConfig, { includeSports: true, clubs: true });
   // City Data Portal listings (Park District, CPL; owner 19 Dec 2026): rows linking the publisher's page, no /s/ page (lib/portal-events.ts).
   const withPortal = [...upcoming, ...(await getPortalEventStories())];
   const { view, nearbyRows, distanceOf, displayed } = buildTownEventsView(withPortal, artsEvents, facilities, buildNow(), ticketmaster);

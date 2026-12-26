@@ -18,7 +18,7 @@ import { buildNow } from './build-clock.mjs';
 export function ticketmasterForTown(items: TicketmasterFeedItem[], now: Date, sports = siteConfig.eveningLayer?.includeTicketmasterSports ?? false): TicketmasterFeedItem[] {
   return items.filter((i) => i.occurs_at
     && (sports || i.ticketmasterEvent.segment !== 'Sports')
-    && new Date(i.occurs_at).getTime() + TM_ASSUMED_HOURS * 3_600_000 > now.getTime());
+    && (i.ticketmasterEvent.sets ? Date.parse(i.ticketmasterEvent.sets.endsAt) : new Date(i.occurs_at).getTime() + TM_ASSUMED_HOURS * 3_600_000) > now.getTime());
 }
 
 export interface TownEventsView {

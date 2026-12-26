@@ -52,7 +52,7 @@ console.log(`[tonight] ${siteConfig.townId}: ${evenings.map((e) => `${e.iso} sho
   ))}
   <p class="ev-more-links">More than tonight: <a href="/this-weekend/">this weekend</a> · <a href="/whats-on/">concerts and shows</a>{openLate && <> · <a href="/open-late/">4 AM bars and places open late</a></>} · the <a href="/events/">full events list</a>.</p>
   <EveningAbout>
-    <Fragment slot="sources">Shows and games: Ticketmaster. Library and park programs: the City of Chicago Data Portal, credited on each row. <a href="/how-we-gather-this/">How we gather this</a>.</Fragment>
+    <Fragment slot="sources">Shows and games: Ticketmaster{siteConfig.clubCalendars && ", and the music clubs' own calendars"}. Library and park programs: the City of Chicago Data Portal, credited on each row. <a href="/how-we-gather-this/">How we gather this</a>.</Fragment>
     <p class="ev-note">"In {siteConfig.cityName}" means inside the city limits. Shows in other towns are under Nearby, with straight-line miles from the center of the city.</p>
   </EveningAbout>
   <script type="application/ld+json" is:inline set:html={JSON.stringify(buildBreadcrumbJsonLd(trail, canonicalUrl))} />

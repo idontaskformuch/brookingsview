@@ -54,7 +54,8 @@ const iso = (v: string | Date) => new Date(v).toISOString();
 const endOf = (item: FeedItem): string | Date | null => itemEnd(item);
 const occOf = (item: FeedItem): TimedEvent => {
   const end = endOf(item);
-  return { start: iso(item.occurs_at!), end: end ? iso(end) : null };
+  const tm = item.sourceKind === 'ticketmaster' ? item.ticketmasterEvent : null;
+  return { start: iso(item.occurs_at!), end: end ? iso(end) : null, ...(tm?.sets?.late && tm.localDate ? { evening: tm.localDate } : {}) };
 };
 
 interface Work extends EventEntry { title: string; venue: string | null; raw: string | null; day: string }
@@ -74,7 +75,7 @@ export function buildEntries(items: FeedItem[], timezone: string): EventEntry[] 
     const title = itemTitle(item);
     const raw = itemVenue(item);
     const venue = venueKey(raw);
-    const day = dayOf(o.start, timezone);
+    const day = o.evening ?? dayOf(o.start, timezone);
     const sameDay = kept.filter((k) => k.day === day && venueMatch(k.venue, venue, k.raw, raw) !== false);
     const near = sameDay.find((k) => k.occ.some((x) => Math.abs(Date.parse(x.start) - Date.parse(o.start)) <= SAME_EVENT_MINUTES * 60_000)
       && titlesOverlap(k.title, title));
@@ -121,7 +122,7 @@ export function shownOccurrence(e: EventEntry, now: Date, timezone: string): Tim
 
 /** Distinct town days of the entry, in order. */
 export function entryDays(e: EventEntry, timezone: string): string[] {
-  return [...new Set(e.occ.map((o) => dayOf(o.start, timezone)))];
+  return [...new Set(e.occ.map((o) => o.evening ?? dayOf(o.start, timezone)))];
 }
 
 /** "3 PM & 7 PM", "1 PM, 3 PM & 7 PM": the times on one day, each from `clock`. */

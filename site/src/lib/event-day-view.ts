@@ -3,8 +3,9 @@
  *  Pure functions of (items, now, timezone). Every date here is the TOWN's local calendar day, taken from the event's start instant;
  *  nothing reads a date out of the story text (the stored AI text of a 19:00 Pacific event can name the UTC day, see
  *  bodyNamesWrongDay). Day arithmetic goes through localDateParts/dayIndex in events.ts, the one primitive every events page shares. */
-import { localDateParts, utcMidnight, dayIndex, type FeedItem } from './events';
-import { isAllDay, localHourOf, TONIGHT_FROM_HOUR, countEventsToday, eventEndsAt, type TimedEvent } from './local-day';
+import { localDateParts, utcMidnight, type FeedItem } from './events';
+import { isAllDay, localHourOf, TONIGHT_FROM_HOUR, countEventsToday, eventDayNumber, eventEndsAt, type TimedEvent } from './local-day';
+import { DAY_MS } from './units';
 import { buildEntries, shownOccurrence, entryDays, joinTimes, seriesLabel, countable, normTitle, type EventEntry } from './event-entries';
 import type { Story } from './db';
 import type { Category } from './ui/ui-helpers';
@@ -181,12 +182,14 @@ export function buildEventsView(input: FeedItem[] | EventEntry[], { now, timezon
   for (const { e, o } of placed) {
     const { item } = e;
     const start = o.start;
-    const offset = dayIndex(start, today, timezone);
+    const offsetOf = (x: TimedEvent) => eventDayNumber(x, timezone) - today.getTime() / DAY_MS;
+    const offset = offsetOf(o);
     if (offset < 0) continue;
     const f = facts(item);
-    const local = localDateParts(new Date(start), timezone);
+    const onDay = new Date(eventDayNumber(o, timezone) * DAY_MS);
+    const local = { y: onDay.getUTCFullYear(), m: onDay.getUTCMonth() + 1, d: onDay.getUTCDate() };
     const days_ = entryDays(e, timezone);
-    const sameDay = e.occ.filter((x) => dayIndex(x.start, today, timezone) === offset);
+    const sameDay = e.occ.filter((x) => offsetOf(x) === offset);
     const series = seriesLabel(days_, gb);
     const last = e.occ[e.occ.length - 1];
     const others = e.merged.map((m) => facts(m));
@@ -195,7 +198,7 @@ export function buildEventsView(input: FeedItem[] | EventEntry[], { now, timezon
       dateLabel: shortDateOfDay(utcMidnight(local), country),
       timeLabel: sameDay.length > 1 ? joinTimes(sameDay.map((x) => clockLabel(x.start, x.end, timezone, gb))) : clockLabel(start, o.end, timezone, gb),
       allDay: isAllDay(o, timezone),
-      tonight: offset === 0 && localHourOf(new Date(start), timezone) >= TONIGHT_FROM_HOUR,
+      tonight: offset === 0 && (!!o.evening || localHourOf(new Date(start), timezone) >= TONIGHT_FROM_HOUR),
       recurrence: item.sourceKind === 'story' ? recurrenceKind(item.story) : 'one_off',
       title: f.title, venue: f.venue ?? others.find((x) => x.venue)?.venue ?? null, area: f.area ?? others.find((x) => x.area)?.area ?? null,
       free: f.free || others.some((x) => x.free), kids: f.kids || others.some((x) => x.kids), teens: !!f.teens, cat: f.cat ?? null,

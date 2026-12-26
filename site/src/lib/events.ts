@@ -49,9 +49,9 @@ export type FeedItem =
 export type OwnFeedItem = Exclude<FeedItem, TicketmasterFeedItem>;
 export const isOwnFeedItem = (item: FeedItem): item is OwnFeedItem => item.sourceKind !== 'ticketmaster';
 
-/** When an item ends, as its source states it; null when it does not (Ticketmaster gives no end). */
+/** When an item ends, as its source states it; null when it does not (Ticketmaster gives no end; a club's evening ends with its last set). */
 export function itemEnd(item: FeedItem): string | null {
-  if (item.sourceKind === 'ticketmaster') return null;
+  if (item.sourceKind === 'ticketmaster') return item.ticketmasterEvent.sets?.endsAt ?? null;
   return (item.sourceKind === 'story' ? item.story.ends_at : item.event.ends_at) ?? null;
 }
 
