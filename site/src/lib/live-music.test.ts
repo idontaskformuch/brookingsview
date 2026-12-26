@@ -8,6 +8,7 @@ import { bucketOf } from './local-day';
 import { musicGroup } from './live-music';
 import { itemEnd } from './events';
 import { groupRepeatSlots, withKnownSoldOut, type TicketmasterEvent, type TicketmasterFeedItem } from './ticketmaster';
+import { ALL_CONFIGS } from './site-config';
 import { liveMusicTitle } from './evening-meta';
 
 const TZ = 'America/Chicago';
@@ -30,6 +31,17 @@ describe('what is a concert', () => {
     expect(group(item('Righteous Rooster Organ Trio', 'Green Mill', '2026-12-27', '00:30:00', 'Music', null, { club: true }))).toBe('Live music');
     for (const [i, g] of [[item('The Sound of Music (Chicago)', 'Cadillac Palace', '2026-12-26', '19:30:00', 'Arts & Theatre', 'Theatre'), 'Theatre'], [item('Chicago Bulls vs. Detroit Pistons', 'United Center', '2026-12-26', '19:00:00', 'Sports', 'Basketball'), 'Sport'],
       [item('ChiTown Drive-In Presents - The Odyssey', 'ChiTown Movies', '2026-12-26', '19:45:00', null), 'Film']] as const) expect(group(i)).toBe(g);
+  });
+  it("Chicago's own rules: Radius from 10 PM is a club night; no genre at City Winery is a concert, elsewhere it is not; \"DJs\" is \"DJ\"", () => {
+    const rules = ALL_CONFIGS.find((c) => c.townId === 'chicago_il')!.liveMusicPage;
+    const g = (...a: Parameters<typeof item>) => musicGroup(item(...a), TZ, rules);
+    expect(g('Green Velvet (18+ Event)', 'Radius - Chicago', '2026-12-26', '22:00:00')).toBe('Clubs & late');
+    expect(g('D.O.D. (Ages 18 & Over w/ Valid Government ID)', 'Radius - Chicago', '2026-12-31', '21:00:00')).toBe('Live music');
+    expect(g('PureSoul', 'City Winery - Chicago', '2026-12-27', '19:00:00', 'Undefined')).toBe('Live music');
+    expect(g('Jason Ladanye', 'City Winery - Chicago', '2027-06-03', '19:30:00', 'Arts & Theatre', 'Magic & Illusion')).toBe('Comedy & shows');
+    expect(g('Stand-up Comedy Night', 'City Winery - Chicago', '2026-12-27', '19:00:00', 'Undefined')).toBe('Comedy & shows'); // EDGE: only the title changed
+    expect(g('Roy Davis Jr - Ages 21+', 'Ramova Theatre', '2026-12-31', '20:00:00', 'Undefined')).toBeNull();
+    expect(g('Old Gold presents: The Glamorous Life III feat. Good Girls DJs (30+)', 'Three Top Lounge', '2026-12-27', '19:00:00', 'Music', 'Dance/Electronic')).toBe('Clubs & late');
   });
   it("the title is the owner's", () => expect(liveMusicTitle('Chicago')).toBe('Live Music in Chicago Tonight & This Week'));
 });

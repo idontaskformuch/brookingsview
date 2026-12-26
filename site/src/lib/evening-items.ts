@@ -166,7 +166,7 @@ export function settleGroup(group: EveningGroup | null, title: string, startIso:
 
 const QUIZ_RE = /\b(quiz|trivia|pub quiz|bingo)\b/i;
 const COMEDY_RE = /\b(comedy|comedian|stand-?up|improv|panel show)\b/i;
-const CLUB_RE = /\b(club night|dj set|\bdj\b|rave|disco|late night)\b/i;
+const CLUB_RE = /\b(club night|dj set|\bdjs?\b|rave|disco|late night)\b/i;
 const MUSIC_RE = /\b(live music|live band|concert|gig|open mic|open-mic|jam session|karaoke|choir|orchestra|symphony|folk night|jazz|acoustic)\b/i;
 const SPORT_RE = /\b(match|game day|tournament|league|derby|fixture|race night|vs\.?|v\.)\b/i;
 

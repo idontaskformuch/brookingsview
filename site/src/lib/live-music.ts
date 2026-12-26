@@ -4,22 +4,30 @@
  *  The rows of /tonight/ and /this-weekend/ (lib/city-days.ts: Ticketmaster and the clubs' own calendars), today first, GIGS_DAYS days. A concert = the
  *  "Live music" group, by /gigs/'s own rule: a DJ or club night is out when its title says so or when it starts at CLUB_FROM_HOUR or later
  *  (lib/evening-items.ts settleGroup). At the clubs whose calendars we read, the reader has already said which rows are club nights.
+ *  The town's config names the venues with a rule of their own (SiteConfig.liveMusicPage).
  *  Built and linked only with GIGS_MIN concerts, GIGS_MIN_IN_TOWN of them in the city: never an empty page. */
 import { cityDay, DRIVE_IN, isoOfDay, loadCityDays, repeatingSeries, slotsOn, type CityDaysInput, type CityShow } from './city-days';
 import { groupForTicketmaster, settleGroup, type EveningGroup } from './evening-items';
 import type { EventRowData } from './event-row';
 import { rowEnvFor, rowFromTicketmaster } from './event-row';
 import { GIGS_AROUND_MILES, GIGS_DAYS, GIGS_MIN, GIGS_MIN_IN_TOWN } from './gigs';
-import { hasEnded, localDayNumber } from './local-day';
+import { categorize } from './event-category';
+import { hasEnded, localDayNumber, localHourOf } from './local-day';
 import { siteConfig } from './site-config';
 import { groupRepeatSlots, type TicketmasterFeedItem } from './ticketmaster';
 
 export interface LiveMusicDay { day: number; iso: string; here: CityShow[]; nearby: EventRowData[] }
 
-export function musicGroup(i: TicketmasterFeedItem, tz: string): EveningGroup | null {
+export function musicGroup(i: TicketmasterFeedItem, tz: string, rules = siteConfig.liveMusicPage): EveningGroup | null {
   const e = i.ticketmasterEvent;
   if (DRIVE_IN.test(e.title)) return 'Film';
+  const at = (venue: string) => `${(e.venueName ?? '').toLowerCase()} `.startsWith(`${venue.toLowerCase()} `);
+  const hour = i.occurs_at ? localHourOf(new Date(i.occurs_at), tz) : null;
+  if (hour !== null && rules?.clubNights.some((c) => at(c.venue) && (hour >= c.fromHour || hour < 5))) return 'Clubs & late';
   const group = groupForTicketmaster(e.segment, e.genre, e.title);
+  // No genre at a music venue (PureSoul, City Winery): a concert when nothing else names what it is.
+  const unnamed = [e.segment, e.genre].every((s) => !s || /^undefined$/i.test(s));
+  if (!group && unnamed && rules?.concertVenues.some(at) && categorize({ source: [], title: e.title }) === null) return 'Live music';
   return e.club || !i.occurs_at ? group : settleGroup(group, e.title, i.occurs_at, tz);
 }
 

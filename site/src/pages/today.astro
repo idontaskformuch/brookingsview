@@ -27,7 +27,7 @@ import { meetingTitle } from '../lib/meetings-view';
 import { bucketOf } from '../lib/local-day';
 import SectionHeader from '../components/ui/SectionHeader.astro';
 import CompactRow from '../components/ui/CompactRow.astro';
-import { todayUtcMidnight } from '../lib/events';
+import { itemUrl, todayUtcMidnight } from '../lib/events';
 import { buildTownEntries, countableEntries } from '../lib/events-town-view';
 import { shownOccurrence } from '../lib/event-entries';
 import { countEventsToday } from '../lib/local-day';
@@ -48,7 +48,8 @@ import { openTonightRows, openTonightSection, openLatePageIndexable } from '../l
 import { usualHoursOff } from '../lib/usual-hours-off';
 import { withVenueDays } from '../lib/venue-closures';
 import { DAY_MS } from '../lib/units';
-import { eventDayNumber, localDayNumber } from '../lib/local-day';
+import { eventDayNumber, localDayNumber, TONIGHT_FROM_HOUR } from '../lib/local-day';
+import { cityDay, isoOfDay, loadCityDays, topShow } from '../lib/city-days';
 import { neighborhoodsFor } from '../lib/neighborhoods';
 
 const [periods, alerts, upcomingEvents, artsEvents, trafficIncidents, closureStatus, facilities] = await Promise.all([
@@ -90,6 +91,15 @@ const pick = (list: typeof townEntries.here, maxDay: number, max: number) => lis
 const nextTwoDays = siteConfig.todayFull ? pick(townEntries.here, 1, Infinity) : [];
 const candidates = [...new Set([...pick(townEntries.here, 6, 40), ...nextTwoDays]), ...pick(townEntries.nearby, 2, 30)]
   .sort((a, b) => Date.parse(shownOccurrence(a, now, siteConfig.timezone).start) - Date.parse(shownOccurrence(b, now, siteConfig.timezone).start));
+// A big city's large card under Tonight is /tonight/'s (owner 26 Dec 2026: the Bulls, not the evening's earliest): the first of its ranking that stands
+// under Tonight here. A show with a matinee stands under Today.
+const topTonight = siteConfig.cityEvenings ? await (async () => {
+  const data = await loadCityDays();
+  const tonight = new Map(townEntries.here.filter((e) => e.item.sourceKind === 'ticketmaster' && bucketOf(shownOccurrence(e, now, siteConfig.timezone), now, siteConfig.timezone) === 'tonight')
+    .map((e) => [itemUrl(e.item), e]));
+  const top = topShow(cityDay(isoOfDay(localDayNumber(now, siteConfig.timezone)), TONIGHT_FROM_HOUR, data).shows.filter((r) => tonight.has(r.href)));
+  return top ? tonight.get(top.href)! : null;
+})() : null;
 
 // Nothing in the next seven days (and no Ticketmaster show for Glasgow): the page has no events to offer, so it is not indexed (owner 2026-11-07).
 // Open tonight / cafes open now: from the weekly OpenStreetMap snapshot (no snapshot or an old one = no section). Places, not events: they never change the noindex rule below.
@@ -194,6 +204,7 @@ const moreLinks = enabledSections(siteConfig).filter((s) => ['cityhall', 'facili
     facilities={facilities}
     candidates={candidates}
     nearby={nearbySet}
+    topTonight={topTonight}
     forecastText={siteConfig.country === 'gb' ? forecastLine(periods, siteConfig.timezone, buildNow()) : undefined}
     headingLevel="h1"
     headingText={pageMeta.h1}
