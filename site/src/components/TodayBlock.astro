@@ -73,7 +73,7 @@ import { siteConfig } from '../lib/site-config';
 import { formatClockCompact } from '../lib/country-profile';
 import { bucketOf, liveOccurrence } from '../lib/local-day';
 import EventFeature from './ui/EventFeature.astro';
-import { isRecurring, isRun, withoutNearbyWord } from '../lib/day-digest';
+import { isRecurring, isRun, isSoldOut, withoutNearbyWord } from '../lib/day-digest';
 import { planBucket, type BucketRow } from '../lib/today-buckets';
 import { ownVenueCity } from '../lib/events';
 import { cleanCity } from '../lib/evening-items';
@@ -191,7 +191,7 @@ const keyOf = new Map(candidates.map((e, i) => [e, String(i)]));
 const nearbyCity = (e: EventEntry): string | null => (e.item.sourceKind === 'ticketmaster' ? cleanCity(e.item.ticketmasterEvent.venueCity) : ownVenueCity(e.item, facilities));
 const meta = (e: EventEntry, row: EventRowData) => {
   const near = nearby.has(e);
-  const rank = near || !row.href || isRecurring(row) ? null
+  const rank = near || !row.href || isRecurring(row) || isSoldOut(row) ? null
     : topPatterns.some((p) => row.title.toLowerCase().includes(p)) ? 0 : isRun(row) ? 2 : 1;
   return { near, rank, city: near ? nearbyCity(e) : null, ticket: e.item.sourceKind === 'ticketmaster' };
 };
@@ -347,7 +347,9 @@ const activeClosureClass = showClosureLine && closureState ? `today-block__closu
         {plan.featured && li(plan.featured, true)}
         {plan.shown.map((r) => li(r))}
         <Fragment slot="after">
-          {plan.more > 0 && <p class="day-group__more">+{plan.more} more {more}</p>}
+          {plan.more > 0 && (siteConfig.todayFull
+            ? <details class="day-group__fold"><summary>{plan.more} more {more}</summary><ul class="day-group__rows">{plan.rest.map((r) => li(r))}</ul></details>
+            : <p class="day-group__more">+{plan.more} more {more}</p>)}
           {plan.near.shown.length > 0 && (
             <div class="nearby-block" data-nearby-block>
               <p class="nearby-block__h">{plan.near.heading}</p>
@@ -366,7 +368,7 @@ const activeClosureClass = showClosureLine && closureState ? `today-block__closu
   {!serverNow && <noscript>
     <p class="today-block__quiet">Turn on JavaScript to see today's and tomorrow's events, or <a href="/events/">browse all events</a>.</p>
   </noscript>}
-  <template id="today-event-items" data-tz={timezone} data-whats-on={siteConfig.hasWhatsOn ? '/whats-on/' : undefined}>
+  <template id="today-event-items" data-tz={timezone} data-fold={siteConfig.todayFull ? '1' : undefined} data-whats-on={siteConfig.hasWhatsOn ? '/whats-on/' : undefined}>
     {candidates.map((item) => {
       const row = rowFor(item);
       return (

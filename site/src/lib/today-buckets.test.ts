@@ -64,6 +64,26 @@ describe.skipIf(!browser)('fillTodayBuckets in a real browser', { timeout: 30_00
     return out;
   }
 
+  it('"+N more tonight" opens where the town has data-fold, and is text elsewhere', async () => {
+    const lis = Array.from({ length: 9 }, (_, i) => `<li data-start="2026-10-22T0${i % 4 + 1}:0${i}:00Z"><a href="/${i}/">show ${i}</a></li>`).join('');
+    const seen = async (fold: boolean) => {
+      const page = await browser!.newPage();
+      await page.setContent(html(lis).replace('data-tz=', `${fold ? 'data-fold="1" ' : ''}data-tz=`));
+      await page.addScriptTag({ content: bundle });
+      const out = await page.evaluate(() => {
+        (window as any).TB.fillTodayBuckets(document, new Date('2026-10-21T20:00:00Z'));
+        const t = document.querySelector('#today-tonight')!;
+        return [t.querySelector('details summary')?.textContent ?? null, t.querySelectorAll('details li').length, t.querySelectorAll('li').length, t.querySelector('.day-group__more')?.textContent ?? null];
+      });
+      await page.close();
+      return out;
+    };
+    const [label, hidden, all, text] = await seen(true);
+    expect([label, all, text]).toEqual([`${hidden} more tonight`, 9, null]);
+    expect(hidden).toBeGreaterThan(0);
+    expect(await seen(false)).toEqual([null, 0, 9 - (hidden as number), `+${hidden} more tonight`]);
+  });
+
   // 2026-10-21 20:00Z = 14:00 Denver (Wed). Tonight needs local start >= 17:00.
   const NOW = '2026-10-21T20:00:00Z';
   it('fills Tonight and Tomorrow from a template with events', async () => {

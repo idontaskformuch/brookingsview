@@ -1574,7 +1574,7 @@
     },
     "data.club-calendars": {
       "severity": "hard",
-      "born_from": "Owner 26 Dec 2026, Chicago's club calendars: Green Mill's 12:30 AM set on Saturday must stand last on Saturday evening, never as Saturday morning; Andy's calendar has the time the tables open on New Year's Eve (5:15) and no artist; \"Righteous Rooster Organ Trio\" said \"7 dates, Sun, Dec 27\" on /events/ (built that day, before release). Tests: tests/test_chicago_calendars.py, site/src/lib/club-shows.test.ts.",
+      "born_from": "Owner 26 Dec 2026, Chicago's club calendars: Green Mill's 12:30 AM set on Saturday must stand last on Saturday evening, never as Saturday morning; Andy's calendar has the time the tables open on New Year's Eve (5:15) and no artist; \"Righteous Rooster Organ Trio\" said \"7 dates, Sun, Dec 27\" on /events/ (built that day, before release); Mr. Dave Baby Rave was the large card of 31 Dec, sold out; Radius stood in Near South Side (Ticketmaster's point is the middle of the postcode); Chicago's /today/ had no row in the city under Tonight and Tomorrow. Tests: site/src/lib/today-buckets.test.ts, tests/test_chicago_calendars.py, site/src/lib/club-shows.test.ts.",
       "what": "a club's evening is on the wrong day, its sets are several rows, a show Ticketmaster has too stands twice, a row says more than its source does about tickets, or a bad reading empties the programme (pytest test_chicago_calendars.py, vitest club-shows.test.ts)"
     },
     "data.osm-links": {

@@ -5,7 +5,7 @@
 import { CATEGORY_LABEL } from './category-label';
 import type { EventRowData } from './event-row';
 import type { Category } from './ui/ui-helpers';
-import { DIGEST_MAX_CATEGORIES as MAX_DIGEST_CATEGORIES } from './constants';
+import { DIGEST_MAX_CATEGORIES as MAX_DIGEST_CATEGORIES, SOLD_OUT_LABEL } from './constants';
 import { siteThresholds } from './thresholds.mjs';
 export { MAX_DIGEST_CATEGORIES };
 
@@ -66,6 +66,8 @@ export function splitNearby<T extends { nearby?: EventRowData['nearby'] | null; 
 export const RECURRING = /\b(weekly|monthly|daily|regular|every|dates?)\b/i;
 export const isRecurring = (r: Pick<EventRowData, 'extra' | 'recurring'>): boolean => !!r.recurring || r.extra.some((x) => RECURRING.test(x));
 
+export const isSoldOut = (r: Pick<EventRowData, 'extra'>): boolean => r.extra.includes(SOLD_OUT_LABEL);
+
 /** A run over several days (an exhibition, a panto season): its stated end is more than a day and a half after its start. */
 export const isRun = (r: Pick<EventRowData, 'start' | 'end'>): boolean =>
   !!r.start && !!r.end && Date.parse(r.end) - Date.parse(r.start) > 36 * 3_600_000;
@@ -75,14 +77,15 @@ type FeatureRow = Pick<EventRowData, 'href' | 'extra' | 'start' | 'end' | 'recur
 /** The day's featured row, as an index into `rows` (or -1 for none). In order: a row the caller marks as top (`isTop`: the town's top
  *  events); the first one-off with a link (not repeating, not a run of days); else the first run with a link. A repeating row (a
  *  weekly class) is never featured, and a day of one row has no card (one row is just a row). Rows come sorted by time, so "first" is
- *  the earliest. */
+ *  the earliest. A sold-out show is never the card (owner 26 Dec 2026: Mr. Dave Baby Rave, Lincoln Hall): nobody can go. */
 export function featuredIndex<T extends FeatureRow>(rows: T[], isTop: (r: T) => boolean = () => false): number {
   if (rows.length < 2) return -1;
-  const top = rows.findIndex((r) => isTop(r) && r.href);
+  const open = (r: T) => !!r.href && !isSoldOut(r);
+  const top = rows.findIndex((r) => isTop(r) && open(r));
   if (top >= 0) return top;
-  const oneOff = rows.findIndex((r) => !!r.href && !isRecurring(r) && !isRun(r));
+  const oneOff = rows.findIndex((r) => open(r) && !isRecurring(r) && !isRun(r));
   if (oneOff >= 0) return oneOff;
-  return rows.findIndex((r) => !!r.href && !isRecurring(r));
+  return rows.findIndex((r) => open(r) && !isRecurring(r));
 }
 
 /** A day split for the block: the featured row, the compact rows shown, and the ones behind "N more". */

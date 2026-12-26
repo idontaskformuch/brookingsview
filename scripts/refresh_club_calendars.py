@@ -58,15 +58,21 @@ def write(cur, venue: dict, cal: Calendar) -> None:
         (TOWN, venue["venue_id"], venue["name"], venue["url"], cal.status, cal.reason or f"{len(cal.shows)} shows until {cal.until}", ok))
     if not ok:
         return
+    by_hand = bool(venue.get("sold_out_by_hand"))
     for s in cal.shows:
         # active: a row turned off by hand stays off, as in scripts/refresh_evening_register.py
         cur.execute(
             "INSERT INTO evening_register_entries (town_id, venue_id, entry_key, kind, title, on_date, times, default_group, source_url, evidence, sold_out) "
-            "VALUES (%s, %s, %s, 'dated', %s, %s, %s, %s, %s, %s, %s) "
+            "VALUES (%s, %s, %s, 'dated', %s, %s, %s, %s, %s, %s, %s OR EXISTS (SELECT 1 FROM evening_register_entries o WHERE %s AND o.town_id = %s "
+            "AND o.venue_id = %s AND o.on_date = %s AND o.source_url = %s AND o.sold_out)) "
             "ON CONFLICT (town_id, venue_id, entry_key) DO UPDATE SET title = EXCLUDED.title, times = EXCLUDED.times, "
-            "default_group = EXCLUDED.default_group, source_url = EXCLUDED.source_url, evidence = EXCLUDED.evidence, sold_out = EXCLUDED.sold_out, "
+            "default_group = EXCLUDED.default_group, source_url = EXCLUDED.source_url, evidence = EXCLUDED.evidence, "
+            # lh-st.com adds "Sold Out" with a script our reader does not run (config `sold_out_by_hand`): what the owner has marked stays, also when the
+            # show gets a new title (the EXISTS above)
+            "sold_out = EXCLUDED.sold_out OR (%s AND evening_register_entries.sold_out), "
             "last_confirmed_at = now()",
-            (TOWN, venue["venue_id"], entry_key(s), s.title, s.day, s.times, s.group, s.url, f"calendar entry: {s.title}, {s.day}, {' & '.join(s.times)}", s.sold_out))
+            (TOWN, venue["venue_id"], entry_key(s), s.title, s.day, s.times, s.group, s.url, f"calendar entry: {s.title}, {s.day}, {' & '.join(s.times)}", s.sold_out,
+             by_hand, TOWN, venue["venue_id"], s.day, s.url, by_hand))
 
 
 def show(venue: dict, cal: Calendar, days: int, today: date) -> None:

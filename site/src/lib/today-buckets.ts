@@ -17,6 +17,8 @@ export interface BucketPlan<T> {
   shown: T[];
   /** town rows left out ("+N more today") */
   more: number;
+  /** those rows, for a town whose "N more" opens (SiteConfig.todayFull) */
+  rest: T[];
   near: { heading: string; shown: T[]; moreOwn: T[]; moreTickets: number };
 }
 
@@ -33,7 +35,7 @@ export function planBucket<T extends BucketRow>(rows: T[], limit: number): Bucke
   const rest = town.filter((r) => r !== featured);
   return {
     digest: eventDigest(town.map((r) => ({ category: r.category, extra: r.free ? ['Free'] : [] })), near.length),
-    featured, shown: rest.slice(0, limit), more: Math.max(0, rest.length - limit), near: splitNearby(near),
+    featured, shown: rest.slice(0, limit), more: Math.max(0, rest.length - limit), rest: rest.slice(limit), near: splitNearby(near),
   };
 }
 
@@ -102,7 +104,14 @@ export function fillTodayBuckets(doc: Document, now: Date = new Date()): number 
     const feat = plan.featured ? featureOf(plan.featured.li.dataset.key) : undefined;
     const townLis = [...(feat ? [feat] : plan.featured ? [plan.featured.li] : []), ...plan.shown.map((r) => r.li)];
     if (townLis.length > 0) body.appendChild(list(townLis));
-    if (plan.more > 0) {
+    if (plan.more > 0 && tpl.dataset.fold === '1') {
+      const fold = doc.createElement('details');
+      fold.className = 'day-group__fold';
+      const summary = doc.createElement('summary');
+      summary.textContent = `${plan.more} more ${which}`;
+      fold.append(summary, list(plan.rest.map((r) => r.li)));
+      body.appendChild(fold);
+    } else if (plan.more > 0) {
       const more = doc.createElement('p');
       more.className = 'day-group__more';
       more.textContent = `+${plan.more} more ${which === 'today' ? 'today' : which === 'tonight' ? 'tonight' : 'tomorrow'}`;

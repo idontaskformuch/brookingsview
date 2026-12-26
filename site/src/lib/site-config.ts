@@ -492,7 +492,12 @@ export interface SiteConfig {
     /** A9 C3 (owner 17 Dec): fold repeated time slots of one event at one venue into one listing (lib/ticketmaster.ts groupRepeatSlots). */
     groupRepeats?: boolean;
     /** Map points that are not the venue's own: lib/ticketmaster.ts withoutPlaceholderPoints. */
-    placeholderPoints?: { lat: number; lon: number }[] };
+    placeholderPoints?: { lat: number; lon: number }[];
+    /** The building's own point by street address, where Ticketmaster gives the middle of the postcode: lib/ticketmaster.ts withVenuePoints. */
+    venuePoints?: { street: string; lat: number; lon: number }[] };
+  /** /today/ in a big city (owner 26 Dec 2026): every event of today and tomorrow in the city is on the page, and "34 more today" opens. Without it the
+   *  first 40 of the week, and "+N more" as text. */
+  todayFull?: true;
   /** A big city's /tonight/ and /this-weekend/ on the /events/ pipeline (lib/city-days.ts), instead of the evening layer. The city boundary
    *  decides what is in the city; shows first, library and park programs after. Also: /whats-on/ lists the city's shows, the other towns' under
    *  Nearby, and carries no Event JSON-LD (no row has a page of its own). indexApproved = the owner's yes to index the two evening pages,
@@ -1153,7 +1158,10 @@ const CITIES: Record<string, SiteConfig> = {
     ticketmaster: { enabled: true, latitude: 41.8372, longitude: -87.686, radiusMiles: 20, source: 'db', groupRepeats: true,
       // Three Rosemont venues with three addresses (Impact Field, 9850 Balmoral Ave; Zanies, 5437 Park Pl; Joe's Live) carry this one point,
       // which lies inside the city's O'Hare area: 55 slots counted as Chicago (found 23 Dec 2026).
-      placeholderPoints: [{ lat: 42.004002, lon: -87.895401 }] },
+      placeholderPoints: [{ lat: 42.004002, lon: -87.895401 }],
+      // Ticketmaster has the middle of 60616 and 60609; these are the buildings (OpenStreetMap, 26 Dec 2026): Lower West Side and Bridgeport.
+      venuePoints: [{ street: '640 W Cermak', lat: 41.8532824, lon: -87.6426088 }, { street: '3520 S Halsted', lat: 41.8302989, lon: -87.6463185 }] },
+    todayFull: true,
     // /tonight/, /this-weekend/, /whats-on/ (owner 23 Dec 2026, .claude/specs/chicago-tonight-23dec.md).
     // The owner's yes after the live check: indexApproved 24 Dec 2026, whatsOnIndexApproved 25 Dec 2026.
     cityEvenings: { indexApproved: true, whatsOnIndexApproved: true },

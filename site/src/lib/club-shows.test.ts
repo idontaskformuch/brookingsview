@@ -11,6 +11,13 @@ import { clubVenues } from './register-venues';
 import { buildTicketmasterEventJsonLd } from './ticketmaster-jsonld';
 import { groupRepeatSlots, type TicketmasterFeedItem } from './ticketmaster';
 import { dropEnded } from './whats-on';
+import { featuredIndex } from './day-digest';
+import { withVenuePoints } from './ticketmaster';
+import { areaOfPlace } from './areas';
+import { townGeo } from './place-locality';
+import { ALL_CONFIGS } from './site-config';
+
+const CHICAGO = ALL_CONFIGS.find((c) => c.townId === 'chicago_il')!;
 
 const TZ = 'America/Chicago';
 const NOW = new Date('2026-12-26T18:00:00Z');
@@ -62,6 +69,14 @@ describe('what a row says about tickets', () => {
     expect(ld.startDate).toBe('2026-12-27T06:30:00Z');
     expect(JSON.stringify(ld)).not.toMatch(/offers|InStock|availability/);
   });
+  it("a sold-out show is never the day's card (Mr. Dave Baby Rave, 31 Dec); with no other one-off there is no card", () => {
+    const rave = { href: 'https://lh-st.com/shows/12-31-2026-mr-dave-baby-rave/', extra: ['Sold out'], start: '2026-12-31T17:00:00Z', end: null };
+    const second = { href: 'https://www.secondcity.com/show-finder', extra: [], start: '2026-12-31T21:00:00Z', end: null };
+    const museum = { href: 'https://www.ticketmaster.com/x', extra: ['28 start times'], start: '2026-12-31T16:00:00Z', end: null, recurring: true };
+    expect(featuredIndex([museum, rave, second])).toBe(2);
+    expect(featuredIndex([museum, rave])).toBe(-1);
+    expect(featuredIndex([museum, rave], (r) => r === rave)).toBe(-1);
+  });
   it("the link is the club's page, not a ticket seller's", () => expect(rowFromTicketmaster(shows([LUCHS])[0], ENV).rel).toBe('noopener'));
 });
 
@@ -86,4 +101,13 @@ it('Subterranean has its own address and is in West Town, not where Lincoln Hall
   const [sub, hall] = shows([row('subterranean', 'Gotts Street Park Presents: Somewhere Here Tour 2027 USA', '2027-04-08', ['20:00']), row('lincoln-hall', "Neptune's Core", '2026-12-29', ['20:00'])]);
   expect(sub.ticketmasterEvent.venueAddress).toBe('2011 W. North Ave.');
   expect(sub.ticketmasterEvent.venueLatitude).not.toBe(hall.ticketmasterEvent.venueLatitude);
+});
+
+it("a venue stands at its building, not in the middle of its postcode (Radius and Ramova Theatre, Ticketmaster's rows of 26 Dec)", () => {
+  // Ticketmaster's own address and point for each.
+  const at = (venueAddress: string, venueLatitude: number, venueLongitude: number): TicketmasterFeedItem => { const i = shows([LUCHS])[0]; return { ...i, ticketmasterEvent: { ...i.ticketmasterEvent, venueAddress, venueLatitude, venueLongitude } }; };
+  const points = CHICAGO.ticketmaster!.venuePoints!;
+  const got = withVenuePoints([at('640 West Cermak Rd', 41.8466, -87.625999), at('3520 S. Halsted St', 41.812099, -87.654198), at('200 E Cermak Road', 41.853079, -87.62201)], points);
+  const area = (i: TicketmasterFeedItem) => areaOfPlace({ town: 'Chicago', lat: i.ticketmasterEvent.venueLatitude, lon: i.ticketmasterEvent.venueLongitude }, CHICAGO.areas!, townGeo(CHICAGO))?.name;
+  expect(got.map(area)).toEqual(['Lower West Side', 'Bridgeport', 'Near South Side']);
 });

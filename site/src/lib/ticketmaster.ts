@@ -13,7 +13,7 @@ import { cleanTicketmasterTitle, hasAgeNote, hasLostCharacters, isFixedTitle, is
 export { cleanTicketmasterTitle };
 import { cachedPostcode, normalizePostcode, type PostcodeAuthority } from './place-locality';
 import { buildNow } from './build-clock.mjs';
-import { TM_PAGE_SIZE as PAGE_SIZE, TM_MAX_PAGES as MAX_PAGES, TM_MAX_REQUESTS_PER_SECOND as MAX_REQUESTS_PER_SECOND, TM_DAILY_CALL_LIMIT as DAILY_CALL_LIMIT, TM_MIN_WINDOW_MS as MIN_WINDOW_MS, TM_MAX_WINDOWS as MAX_WINDOWS, TM_RETRY_MAX as RETRY_MAX, TM_RETRY_429_BASE_MS as RETRY_429_BASE_MS, TM_RETRY_429_JITTER as RETRY_429_JITTER, TM_RETRY_AFTER_MAX_MS as RETRY_AFTER_MAX_MS, TM_VENUE_POSTCODE_MAX_RADIUS_FACTOR as VENUE_POSTCODE_MAX_RADIUS_FACTOR } from './constants';
+import { SOLD_OUT_LABEL, TM_PAGE_SIZE as PAGE_SIZE, TM_MAX_PAGES as MAX_PAGES, TM_MAX_REQUESTS_PER_SECOND as MAX_REQUESTS_PER_SECOND, TM_DAILY_CALL_LIMIT as DAILY_CALL_LIMIT, TM_MIN_WINDOW_MS as MIN_WINDOW_MS, TM_MAX_WINDOWS as MAX_WINDOWS, TM_RETRY_MAX as RETRY_MAX, TM_RETRY_429_BASE_MS as RETRY_429_BASE_MS, TM_RETRY_429_JITTER as RETRY_429_JITTER, TM_RETRY_AFTER_MAX_MS as RETRY_AFTER_MAX_MS, TM_VENUE_POSTCODE_MAX_RADIUS_FACTOR as VENUE_POSTCODE_MAX_RADIUS_FACTOR } from './constants';
 import { DAY_MS } from './units';
 import { siteThresholds } from './thresholds.mjs';
 export { MAX_REQUESTS_PER_SECOND, DAILY_CALL_LIMIT, RETRY_MAX, VENUE_POSTCODE_MAX_RADIUS_FACTOR };
@@ -431,7 +431,7 @@ export function isNonEventListing(raw: RawTicketmasterEvent): boolean {
 export const NEW_DATE_LABEL = 'New date';
 /** "New date" for a moved event, else null: the extra word a row prints. */
 export const newDateNote = (e: Pick<TicketmasterEvent, 'moved'>): string | null => (e.moved ? NEW_DATE_LABEL : null);
-export const SOLD_OUT_LABEL = 'Sold out';
+export { SOLD_OUT_LABEL };
 /** What a row says about the listing's state, in order: "Sold out", "New date". */
 export const stateNotes = (e: Pick<TicketmasterEvent, 'moved' | 'soldOut'>): string[] =>
   [...(e.soldOut ? [SOLD_OUT_LABEL] : []), ...(e.moved ? [NEW_DATE_LABEL] : [])];
@@ -1399,10 +1399,24 @@ export function withoutPlaceholderPoints(items: TicketmasterFeedItem[], points: 
     ? { ...i, ticketmasterEvent: { ...i.ticketmasterEvent, venueLatitude: null, venueLongitude: null } } : i));
 }
 
+/** "640 West Cermak Rd" and "640 W Cermak Road" -> "640 w cermak". */
+const streetKey = (a: string | null) => (a ?? '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\b(north|south|east|west)\b/g, (w) => w[0]).replace(/\s+/g, ' ').trim();
+/** SiteConfig.ticketmaster.venuePoints: the building's own point where Ticketmaster gives the middle of the postcode (owner 26 Dec 2026: Radius, 640 W
+ *  Cermak Rd, stood in Near South Side with every other venue of 60616). By street address, so a venue's second id has it too. */
+export function withVenuePoints(items: TicketmasterFeedItem[], points: { street: string; lat: number; lon: number }[] = [], center?: { latitude: number; longitude: number }): TicketmasterFeedItem[] {
+  if (points.length === 0) return items;
+  return items.map((i) => {
+    const street = streetKey(i.ticketmasterEvent.venueAddress);
+    const p = points.find((x) => `${street} `.startsWith(`${streetKey(x.street)} `));
+    return p ? { ...i, ticketmasterEvent: { ...i.ticketmasterEvent, venueLatitude: p.lat, venueLongitude: p.lon,
+      venueDistanceMiles: center ? haversineMiles(center.latitude, center.longitude, p.lat, p.lon) : i.ticketmasterEvent.venueDistanceMiles } } : i;
+  });
+}
+
 type TownTicketmasterConfig = {
   /** The town's IANA zone: source "db" needs it for date-only events (shown all of their local day); every SiteConfig has one. */
   timezone?: string;
-  ticketmaster?: { enabled: boolean; latitude: number; longitude: number; radiusMiles: number; source?: 'api' | 'db'; groupRepeats?: boolean; placeholderPoints?: { lat: number; lon: number }[] };
+  ticketmaster?: { enabled: boolean; latitude: number; longitude: number; radiusMiles: number; source?: 'api' | 'db'; groupRepeats?: boolean; placeholderPoints?: { lat: number; lon: number }[]; venuePoints?: { street: string; lat: number; lon: number }[] };
   bigShows?: { enabled: boolean; maxMiles: number };
   /** A town with a venue register: its start times go before Ticketmaster's door times (lib/register-times.ts). */
   townId?: string;
@@ -1452,7 +1466,7 @@ export async function getTicketmasterEventsForTown(
       : fetchTicketmasterEvents(latitude, longitude, fetchRadius, { includeSports: true, countWithinMiles: inner });
     const group = siteConfig.ticketmaster.groupRepeats === true;
     const slots = items
-      .then((items) => { reportUncachedVenuePostcodes(items); return dropMisplacedVenues(withoutPlaceholderPoints(items, siteConfig.ticketmaster!.placeholderPoints), { latitude, longitude }, fetchRadius); })
+      .then((items) => { reportUncachedVenuePostcodes(items); return dropMisplacedVenues(withVenuePoints(withoutPlaceholderPoints(items, siteConfig.ticketmaster!.placeholderPoints), siteConfig.ticketmaster!.venuePoints, { latitude, longitude }), { latitude, longitude }, fetchRadius); })
       .then((items) => startsFromRegister(items, siteConfig));
     _slotsCache.set(cacheKey, slots);
     cached = slots

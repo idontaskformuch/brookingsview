@@ -160,6 +160,21 @@ def test_a_bad_reading_leaves_the_stored_shows_alone():
     assert len(cur.sql) == 1 and "evening_register_entries" not in cur.sql[0]
 
 
+def test_what_the_owner_marked_sold_out_is_never_unset():
+    class Cur:
+        def __init__(self): self.calls = []
+        def execute(self, sql, params=None): self.calls.append((sql, params))
+    by_id = {v["venue_id"]: v for v in refresh.venues()}
+    assert {k for k, v in by_id.items() if v.get("sold_out_by_hand")} == {"schubas", "lincoln-hall", "subterranean"}
+    rave = cc.Show("Mr. Dave Baby Rave", date(2026, 12, 31), ["11:00"], "Lincoln Hall", "https://lh-st.com/shows/12-31-2026-mr-dave-baby-rave/")
+    for vid, hand in (("lincoln-hall", True), ("buddy-guys-legends", False)):
+        cur = Cur()
+        refresh.write(cur, by_id[vid], cc.Calendar(shows=[rave]))
+        sql, params = cur.calls[1]
+        assert "sold_out = EXCLUDED.sold_out OR (%s AND evening_register_entries.sold_out)" in sql
+        assert params[-1] is hand and params[10] is hand and sql.count("%s") == len(params)
+
+
 def test_no_model_reads_these_and_the_scrape_runs_it():
     from scripts.refresh_evening_register import towns_with_register
     assert not any(v.get("reader") for t in towns_with_register() for v in t["venues"])

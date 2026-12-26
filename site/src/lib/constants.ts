@@ -355,6 +355,9 @@ export const WEATHER_SMALL_CHANCE_POP = 15;
  *  (owner 2026-11-26 (7), principle 4: break the rhythm; a daily class is not news on each of its days). */
 export const WEEK_CAROUSEL_MIN_DAYS = 3;
 
+// ---- lib/ticketmaster.ts, lib/day-digest.ts (the browser loads the second, never the first) ----
+export const SOLD_OUT_LABEL = 'Sold out';
+
 // ---- lib/whats-on.ts ----
 /** A listing that started more than this long ago is over (no end time in the Discovery API for most listings). */
 export const WHATS_ON_ENDED_AFTER_MS = 3 * 3_600_000;

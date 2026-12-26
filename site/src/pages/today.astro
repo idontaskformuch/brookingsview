@@ -48,7 +48,7 @@ import { openTonightRows, openTonightSection, openLatePageIndexable } from '../l
 import { usualHoursOff } from '../lib/usual-hours-off';
 import { withVenueDays } from '../lib/venue-closures';
 import { DAY_MS } from '../lib/units';
-import { eventDayNumber, localDayNumber, localHourOf, TONIGHT_FROM_HOUR } from '../lib/local-day';
+import { eventDayNumber, localDayNumber } from '../lib/local-day';
 import { neighborhoodsFor } from '../lib/neighborhoods';
 
 const [periods, alerts, upcomingEvents, artsEvents, trafficIncidents, closureStatus, facilities] = await Promise.all([
@@ -85,11 +85,10 @@ const pick = (list: typeof townEntries.here, maxDay: number, max: number) => lis
   .map(({ e }) => e);
 // The town's own and its in-town shows for the week (Coming up spans it); nearby only for today, tonight and tomorrow, and capped, so a
 // city's 60 shows never push the town's own events out of the template.
-// A big city's first 40 end in the afternoon (26 Dec 2026: at 6 PM, with 20 shows left that evening): its evening events of today and tomorrow are
-// all in the template, so Tonight has the clubs and "+N more tonight" is the real number.
-const inEvening = (e: (typeof townEntries.here)[number]) => { const o = shownOccurrence(e, now, siteConfig.timezone); return !!o.evening || localHourOf(new Date(o.start), siteConfig.timezone) >= TONIGHT_FROM_HOUR; };
-const cityEvening = siteConfig.cityEvenings ? pick(townEntries.here.filter(inEvening), 1, Infinity) : [];
-const candidates = [...new Set([...pick(townEntries.here, 6, 40), ...cityEvening]), ...pick(townEntries.nearby, 2, 30)]
+// SiteConfig.todayFull: a big city's first 40 of the week end this afternoon (26 Dec 2026: at 6 PM, with 20 shows left that evening), so Tonight and
+// Tomorrow had no row in the city. All of today and tomorrow is on the page there, and the counts are the real ones.
+const nextTwoDays = siteConfig.todayFull ? pick(townEntries.here, 1, Infinity) : [];
+const candidates = [...new Set([...pick(townEntries.here, 6, 40), ...nextTwoDays]), ...pick(townEntries.nearby, 2, 30)]
   .sort((a, b) => Date.parse(shownOccurrence(a, now, siteConfig.timezone).start) - Date.parse(shownOccurrence(b, now, siteConfig.timezone).start));
 
 // Nothing in the next seven days (and no Ticketmaster show for Glasgow): the page has no events to offer, so it is not indexed (owner 2026-11-07).
