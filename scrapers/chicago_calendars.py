@@ -1,5 +1,5 @@
 """Readers of Chicago clubs' own calendars for the evening register (owner 26 Dec 2026): Green Mill, Buddy Guy's Legends, Andy's Jazz Club,
-Rosa's Lounge, and Schubas, Lincoln Hall and Subterranean (one calendar). Run by scripts/refresh_club_calendars.py. The pages carry their programme as structured markup, so no model reads them; otherwise as
+Rosa's Lounge, and Schubas, Lincoln Hall and Subterranean (one calendar); round two: Hideout, Martyrs', Metro and Beat Kitchen. Run by scripts/refresh_club_calendars.py. The pages carry their programme as structured markup, so no model reads them; otherwise as
 in Glasgow (scrapers/evening_register.py): PoliteFetcher, robots.txt, the venue's name on the page before every reading.
 
 Kept: name, date, start times, venue, link, sold out. Never a description or an image.
@@ -38,6 +38,7 @@ class Show:
     url: str
     sold_out: bool = False
     group: str = MUSIC
+    why_not: str = ""  # why the row cannot be shown ("doors 21:00, no start time"); it has no times then
 
 
 @dataclass
@@ -49,7 +50,7 @@ class Calendar:
     until: date | None = None  # the last day the pages list
 
 
-_CLOSED = re.compile(r"\bclosed\b|\bopen for special events only\b|\bprivate (?:event|party)\b", re.I)
+_CLOSED = re.compile(r"\bclosed\b|\bopen for special events only\b|\bprivate (?:event|party)\b|\bcancell?ed\b|\bpostponed\b", re.I)
 _NO_ARTIST = re.compile(r"^(?:tba|tbd|to be announced)\b|^new year'?s?'? eve (?:\d\w\w )?seating$|^late night holiday hangover$|\bkick-?off party$", re.I)
 
 
@@ -117,7 +118,7 @@ def _collect(rows: list[Show], page_of: Callable[[str], str | None] = lambda url
         if _NO_ARTIST.search(r.title) and (text := page_of(r.url)):
             who, at = on_event_page(text)
             r = replace(r, title=who or r.title, times=[_late(at)] if who and at else r.times)
-        why = "closed" if _CLOSED.search(r.title) else "no artist" if _NO_ARTIST.search(r.title) else None if r.times else "no start time"
+        why = "closed" if _CLOSED.search(r.title) else "no artist" if _NO_ARTIST.search(r.title) else None if r.times and not r.why_not else r.why_not or "no start time"
         if why:
             cal.left_out.append(f"{r.day} {r.title}: {why}")
         else:
@@ -301,7 +302,151 @@ def lincoln_hall(pages: list[tuple[str, str]], venue: str) -> list[Show]:
     return out
 
 
-READERS: dict[str, Callable] = {"green_mill": green_mill, "legends": legends, "andys": andys, "rosas": rosas, "lincoln_hall": lincoln_hall}
+# --- round two: Hideout, Martyrs', Metro, Beat Kitchen ------------------------------------------------------------------------------
+
+_COMEDY = re.compile(r"\bcomedy\b|\bcomedians?\b|\bstand-?up\b|\bjokes\b", re.I)
+_THEME_NIGHT = re.compile(r"\bdance party\b|\bnite\b|\bat the disco\b|\bdj (?:night|set)\b", re.I)
+CLUB_DOORS_FROM = "20:30"  # doors and "show" at one time this late: people come to dance, nobody goes on stage then
+
+
+def _group(title: str, doors: str | None, start: str | None) -> str:
+    if _COMEDY.search(title):
+        return COMEDY
+    late = doors is not None and doors >= CLUB_DOORS_FROM and start in (None, doors)
+    return CLUBS if late or _THEME_NIGHT.search(title) else MUSIC
+
+
+def _dated(weekday: str | None, month: str, day: str, today: date) -> tuple[date | None, str]:
+    """The next such date, for a list without years; and what is wrong when the weekday the source prints is not that date's."""
+    for year in range(today.year, today.year + 5):  # 5: February 29
+        try:
+            d = datetime.strptime(f"{month[:3]} {day} {year}", "%b %d %Y").date()
+        except ValueError:
+            continue
+        if d >= today:
+            wrong = weekday and d.strftime("%a").lower() != weekday[:3].lower()
+            return d, f"the source says {weekday}, {d:%b} {d.day} is a {d:%A}" if wrong else ""
+    return None, ""
+
+
+def _show(title: str, day: date, doors: str | None, start: str | None, venue: str, url: str, wrong: str = "", sold: bool = False, group: str | None = None) -> Show:
+    why = wrong or ("" if start else f"doors {doors}, no start time" if doors else "")
+    return Show(title, day, [_late(start)] if start and not why else [], venue, url, sold, group or _group(title, doors, start), why)
+
+
+def hideout(pages: list[tuple[str, str]], venue: str, today: date) -> list[Show]:
+    """The grid: each card has its date twice, with the show's start in the landscape half and the doors in the poster half (the half a visitor sees).
+    The later one is the start, as "Doors: 7:00 pm / Show: 8:00 pm" on the event's page. "[Night 1]" and "[Late Show]" are not part of the name."""
+    out = []
+    for url, text in pages:
+        for c in _soup(text).select(".uui-layout88_item"):
+            head, link = c.select_one("h3"), c.select_one("a[href^='/shows/']")
+            part = lambda name: _clean(e.get_text(" ")) if (e := c.select_one(name)) else ""  # noqa: B023, E731
+            day, wrong = _dated(part(".event-day-name"), part(".event-month"), part(".event-day"), today) if part(".event-month") else (None, "")
+            if not head or not link or day is None:
+                continue
+            clocks = sorted(t for e in c.select(".event-time-new") if (t := clock(e.get_text(" "))))
+            start = clocks[-1] if len(clocks) == 2 else None  # one clock alone could be the doors
+            title = re.sub(r"\s*\[(?:(?:night|day) \d+|late show|matinee)\]", "", _clean(head.get_text(" ")), flags=re.I)
+            out.append(_show(title, day, clocks[0] if clocks else None, start, venue, urljoin(url, link["href"]), wrong,
+                             bool(re.search(r"sold.?out", c.get_text(" "), re.I))))
+    return out
+
+
+_NOT_A_BAND = re.compile(r"^(?:click here|tickets on sale|featuring)\b", re.I)
+
+
+def martyrs(pages: list[tuple[str, str]], venue: str, today: date) -> list[Show]:
+    """"Sat, Dec 26th - Doors 8PM - Show 9PM - $25", "Sun, Dec 27 - 7pm - Tip the Band", "Jan, 3rd - Doors 2PM - Show 3PM": one clock without a word is the
+    start; doors alone are not. The bands are links, to their own sites: the row links to its place in the calendar."""
+    out = []
+    for url, text in pages:
+        for row in _soup(text).select(".views-row"):
+            line = _clean(e.get_text(" ")) if (e := row.select_one(".views-field-field-show-schedule-value")) else ""
+            m = re.match(r"(?:(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\w*,\s*)?([A-Z][a-z]{2,8})\.?,?\s+(\d{1,2})(?:st|nd|rd|th)?\b", line)
+            day, wrong = _dated(m[1], m[2], m[3], today) if m else (None, "")
+            title = ""
+            for a in row.select(".views-field-field-show-bands-nid td"):
+                name = re.sub(r"\s*\(\d+ sets!?\)", "", _with(_clean(a.get_text(" "))), flags=re.I)
+                if name and not _NOT_A_BAND.search(name):  # "Julia Morrison" + "plays Joni Mitchell ..." is one name
+                    title += (" " if name[0].islower() else ", ") * bool(title) + name
+            if day is None or not title:
+                continue
+            rest = line[m.end():]
+            doors, show = re.search(r"\bdoors\b\D{0,8}([\d:]+\s*[ap]m)", rest, re.I), re.search(r"\bshow\s+([\d:]+\s*[ap]m)", rest, re.I)
+            start = clock(show[1]) if show else None if doors else clock(rest)
+            anchor = row.select_one("[id^=teaser-line-]")
+            out.append(_show(title, day, clock(doors[1]) if doors else None, start, venue, f"{url}#{anchor['id']}" if anchor else url, wrong,
+                             bool(re.search(r"sold.?out", line, re.I))))
+    return out
+
+
+def metro(pages: list[tuple[str, str]], venue: str, today: date) -> list[Show]:
+    """The same list as Legends', with the room on every card: Metro's own, and shows it puts on elsewhere (config `rooms`, `rooms_elsewhere`)."""
+    out = []
+    for url, text in pages:
+        for w in _soup(text).select(".rhpSingleEvent"):
+            part = lambda sel: _clean(e.get_text(" ")) if (e := w.select_one(sel)) else ""  # noqa: B023, E731
+            m, link = re.match(r"(\w{3}), (\w{3}) (\d{1,2})$", part("#eventDate")), w.select_one("a.url[href]")
+            day, wrong = _dated(m[1], m[2], m[3], today) if m else (None, "")
+            if day is None or not link or not part("h2"):
+                continue
+            times = part(".rhp-event__time--list")
+            clocks = {k.lower(): clock(v) for k, v in re.findall(r"(doors|show):\s*([\d:]+\s*[ap]m)", times, re.I)}
+            room, doors, start = part(".rhpVenueContent") or venue, clocks.get("doors"), clocks.get("show")
+            cta = w.select_one(".rhp-event-cta")
+            group = CLUBS if re.search(r"^all-building event$|^smart ?bar$", room, re.I) else None
+            out.append(_show(part("h2"), day, doors, start, room, urljoin(url, link["href"]), wrong,
+                             bool(cta and re.search(r"sold.?out", cta.get_text(" ") + " ".join(cta.get("class", [])), re.I)), group))
+    return out
+
+
+def _beat_kitchen_event(plain: str) -> tuple[str | None, str | None]:
+    """(doors, start) in the text of an event's own page: "Doors 6:30 PM", "Show 7:30 PM"."""
+    at = {k: clock(m[1]) for k in ("Doors", "Show") if (m := re.search(rf"\b{k} (\d{{1,2}}:\d\d [AP]M)", plain))}
+    return at.get("Doors"), at.get("Show")
+
+
+def beat_kitchen(pages: list[tuple[str, str]], venue: str) -> list[Show]:
+    """The list's clock is the doors, under no word; the start stands on each event's own page, read in _pages for the days we need. An event without
+    its page here (later than that) is not returned."""
+    by_url, out = dict(pages[1:]), []
+    for url, text in pages[:1]:
+        for a in _soup(text).select('a[href^="/shows/"]'):
+            link = urljoin(url, a["href"])
+            if link not in by_url:
+                continue
+            page = _soup(by_url.pop(link))
+            plain = " ".join(page.get_text(" ").split())
+            m = re.search(r"\bDate (\w+day), (\w+) (\d{1,2}), (\d{4})", plain)
+            if not m or not page.select_one("h1"):
+                continue
+            day = datetime.strptime(f"{m[2]} {m[3]} {m[4]}", "%B %d %Y").date()
+            wrong = "" if f"{day:%A}" == m[1] else f"the source says {m[1]}, {day:%b} {day.day} is a {day:%A}"
+            out.append(_show(_clean(page.select_one("h1").get_text(" ")), day, *_beat_kitchen_event(plain), venue, link, wrong,
+                             bool(re.search(r"\bsold.?out\b", plain, re.I))))
+    return out
+
+
+_BK_LINK = re.compile(r"-([a-z]+-\d\d-\d{4})-\d+/$")
+
+
+def _beat_kitchen_pages(venue: dict, fetcher: PoliteFetcher, today: date) -> list[tuple[str, str]]:
+    front = _get(fetcher, venue["url"])
+    ident = identity_check(venue["name"], front, tuple(venue.get("aliases", ())))
+    if not ident.ok:
+        raise ReadFailed(ident.reason, "flagged")
+    pages = [(venue["url"], front)]
+    for href in dict.fromkeys(a["href"] for a in _soup(front).select('a[href^="/shows/"]')):
+        m = _BK_LINK.search(href)
+        if m and today <= datetime.strptime(m[1], "%B-%d-%Y").date() <= today + timedelta(days=DAYS_NEEDED):
+            pages.append((urljoin(venue["url"], href), _get(fetcher, urljoin(venue["url"], href))))
+    return pages
+
+
+READERS: dict[str, Callable] = {"green_mill": green_mill, "legends": legends, "andys": andys, "rosas": rosas, "lincoln_hall": lincoln_hall,
+                                "hideout": hideout, "martyrs": martyrs, "metro": metro, "beat_kitchen": beat_kitchen}
+NEEDS_TODAY = ("legends", "hideout", "martyrs", "metro")  # lists without a year
 
 
 def _get(fetcher: PoliteFetcher, url: str) -> str:
@@ -318,6 +463,8 @@ def _get(fetcher: PoliteFetcher, url: str) -> str:
 def _pages(venue: dict, fetcher: PoliteFetcher, today: date) -> list[tuple[str, str]]:
     if venue["reader"] == "andys":
         return _andys_pages(venue, fetcher, today)
+    if venue["reader"] == "beat_kitchen":
+        return _beat_kitchen_pages(venue, fetcher, today)
     pages: list[tuple[str, str]] = []
     url: str | None = venue["url"]
     while url:
@@ -337,10 +484,13 @@ def read_calendar(venue: dict, fetcher: PoliteFetcher, today: date) -> Calendar:
         pages = _pages(venue, fetcher, today)
     except ReadFailed as exc:
         return Calendar(status=exc.status, reason=str(exc))
-    rows = READERS[venue["reader"]](pages, venue["name"], *((today,) if venue["reader"] == "legends" else ()))
+    rows = READERS[venue["reader"]](pages, venue["name"], *((today,) if venue["reader"] in NEEDS_TODAY else ()))
     if not rows:
         return Calendar(status="skipped", reason="no entries found: the page's markup has changed")
+    unknown: list[str] = []
     if rooms := venue.get("rooms"):
+        if "rooms_elsewhere" in venue:  # a room nobody has placed yet is named, never dropped in silence
+            unknown = [f"{r.day} {r.title}: at {r.venue}, a place we have no address for" for r in rows if r.venue not in [*rooms, *venue["rooms_elsewhere"]]]
         rows = [replace(r, venue=venue["name"]) for r in rows if r.venue in rooms]
     near = {r.url for r in rows if today <= r.day <= today + timedelta(days=DAYS_NEEDED)}
 
@@ -349,7 +499,13 @@ def read_calendar(venue: dict, fetcher: PoliteFetcher, today: date) -> Calendar:
         return got.text if got and not isinstance(got, Refused) and got.status == 200 and not got.llm_excluded else None
 
     cal = _collect([r for r in rows if today <= r.day <= today + timedelta(days=HORIZON_DAYS)], page_of)
-    fixes = venue.get("title_fixes", {})
+    cal.left_out += unknown
+    fixes, groups, hidden = venue.get("title_fixes", {}), venue.get("groups", {}), venue.get("not_shown", {})
+    for s in cal.shows:
+        s.group = groups.get(s.title, s.group)
+        if s.title in hidden:
+            cal.left_out.append(f"{s.day} {s.title}: {hidden[s.title]}")
+    cal.shows = [s for s in cal.shows if s.title not in hidden]
     for s in cal.shows:
         s.title = fixes.get(s.title, s.title)
     return cal

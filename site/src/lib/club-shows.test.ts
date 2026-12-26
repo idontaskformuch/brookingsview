@@ -112,3 +112,12 @@ it("a venue stands at its building, not in the middle of its postcode (Ticketmas
   const area = (i: TicketmasterFeedItem) => areaOfPlace({ town: 'Chicago', lat: i.ticketmasterEvent.venueLatitude, lon: i.ticketmasterEvent.venueLongitude }, CHICAGO.areas!, townGeo(CHICAGO))?.name;
   expect(got.map(area)).toEqual(['Lower West Side', 'Bridgeport', 'Near South Side', 'Rogers Park', 'Near South Side', 'West Town', 'North Center', 'Avondale']);
 });
+
+it("Ticketmaster's age note in a title does not make one show two (Portugal. The Man, Metro, 13 Jan)", () => {
+  // Ticketmaster's listing Z7r9jZ1AA7tPO and Metro's own row, as read 26 Dec 2026
+  const [base] = shows([row('metro', 'x', '2027-01-13', ['20:00'])]);
+  const tm = { ...base, ticketmasterEvent: { ...base.ticketmasterEvent, id: 'Z7r9jZ1AA7tPO', title: 'Portugal the Man (18 and Over)', venueName: 'Metro', club: undefined, sets: undefined, ticketUrl: 'https://www.ticketmaster.com/event/Z7r9jZ1AA7tPO' } } as TicketmasterFeedItem;
+  const metro = row('metro', 'Portugal. The Man: In the Mountain In The Cloud – 15 Year Anniversary Tour', '2027-01-13', ['20:00'], { soldOut: true });
+  const got = shows([metro], [tm]);
+  expect(got.map((i) => [i.ticketmasterEvent.title, i.ticketmasterEvent.soldOut, i.ticketmasterEvent.ticketUrl])).toEqual([['Portugal the Man', true, 'https://www.ticketmaster.com/event/Z7r9jZ1AA7tPO']]);
+});

@@ -139,7 +139,7 @@ def test_one_calendar_three_houses_every_headliner_and_not_everything_is_music()
 
 def test_subterranean_has_its_own_address():
     v = {x["venue_id"]: x for x in refresh.venues()}
-    assert len({(x["address"], x["lat"], x["lon"]) for x in v.values()}) == len(v) == 7
+    assert len({(x["address"], x["lat"], x["lon"]) for x in v.values()}) == len(v) == 12
     assert v["subterranean"]["rooms"] == ["Subterranean"] and v["subterranean"]["address"].startswith("2011")
 
 
@@ -192,4 +192,80 @@ def test_a_page_that_cannot_be_read_never_looks_like_an_empty_programme(answer, 
 
 
 def test_no_description_or_picture_is_kept():
-    assert set(cc.Show.__dataclass_fields__) == {"title", "day", "times", "venue", "url", "sold_out", "group"}
+    assert set(cc.Show.__dataclass_fields__) == {"title", "day", "times", "venue", "url", "sold_out", "group", "why_not"}
+
+
+# --- round two: Hideout, Martyrs', Metro, Beat Kitchen (pages of 26 Dec 2026) ---------------------------------------------------------
+
+CONFIG = {v["venue_id"]: v for v in refresh.venues()}
+
+
+def page(name):
+    return (DIR / f"{name}.html").read_text(encoding="utf-8")
+
+
+def second(venue_id, text):
+    return cc.read_calendar(CONFIG[venue_id], Fetcher(text), TODAY)
+
+
+class Site:
+    """Beat Kitchen: the list and each event's own page."""
+    def __init__(self, pages): self.pages = pages
+
+    def get(self, url):
+        return Fetched(url, url, 200, self.pages[url].encode()) if url in self.pages else Fetched(url, url, 404)
+
+
+def beat_kitchen(events=None):
+    own = json.loads((DIR / "beat_kitchen_events.json").read_text(encoding="utf-8"))
+    return cc.read_calendar(CONFIG["beat-kitchen"], Site({CONFIG["beat-kitchen"]["url"]: page("beat_kitchen"), **own, **(events or {})}), TODAY)
+
+
+def test_hideout_the_start_not_the_doors_and_two_shows_an_evening_are_one_row():
+    cal = second("hideout", page("hideout"))
+    assert rows(cal, "2026-12-27") == [("Sarah Sherman Presents: Sarah Normal Activity", ["19:00", "21:30"])]
+    assert rows(cal, "2026-12-29") == [("Waco Brothers", ["20:00"])]  # doors 7 PM, the time the page shows
+    assert {s.title for s in cal.shows if s.group == cc.COMEDY} == {"Sarah Sherman Presents: Sarah Normal Activity", "50 First Jokes", "Jerrod Carmichael On Stage In CHICAGO"}
+    assert [s.title for s in cal.shows if s.group == cc.CLUBS] == ["Heart of Chicago Soul Club - New Year's Eve!"]
+    assert "2027-01-19 CANCELED!: closed" in cal.left_out and "2027-01-06 Soup & Bread: a soup supper, not a show" in cal.left_out
+
+
+def test_martyrs_doors_alone_are_no_start_time():
+    cal = second("martyrs", page("martyrs"))
+    assert cal.left_out == ["2026-12-31 MANWOLVES PRESENTS NYE!: doors 21:00, no start time"]
+    assert rows(cal, "2026-12-26") == [("Shoe Fest Holiday Jam!", ["21:00"])]
+    assert rows(cal, "2026-12-27") == [("The Hoyle Brothers", ["15:00"]), ("Julia Morrison plays Joni Mitchell", ["19:00"])]
+    assert rows(cal, "2027-01-03") == [("The Hoyle Brothers", ["15:00"])]  # "Jan, 3rd": no weekday
+    assert rows(cal, "2027-01-06") == [("Beat The Meatles", ["19:30"])]
+    assert len({s.url for s in cal.shows}) == len(cal.shows)
+
+
+def test_a_weekday_that_is_not_the_dates_hides_the_row_and_says_so():
+    # the page's own row "Sat, Dec 26th" with the weekday changed, the only change
+    cal = second("martyrs", page("martyrs").replace("Sat, Dec 26th - Doors 8PM", "Fri, Dec 26th - Doors 8PM"))
+    assert not rows(cal, "2026-12-26") and "2026-12-26 Shoe Fest Holiday Jam!: the source says Fri, Dec 26 is a Saturday" in cal.left_out
+
+
+def test_metro_sold_out_club_nights_and_rooms():
+    cal = second("metro", page("metro"))
+    by = {(s.title, s.day.isoformat()): s for s in cal.shows}
+    assert [d for (_, d), s in by.items() if s.sold_out] == ["2027-01-07", "2027-01-13", "2027-01-27"]
+    assert by["lake j", "2027-01-07"].times == ["20:30"] and by["lake j", "2027-01-07"].venue == "Metro"
+    assert {t for (t, _), s in by.items() if s.group == cc.CLUBS} == {"Sparkling Queen!: New Year’s Eve", "Bowie Ball", "Format x FRQNCY", "For Frankie",
+                                                                      "Can’t Feel My Face: 2010s Dance Party"}
+    assert not any(t.startswith("Romare") for t, _ in by) and cal.left_out == []
+    assert [(s.title, s.venue) for s in second("sleeping-village", page("metro")).shows] == [("Romare (Live)", "Sleeping Village")]
+
+
+def test_metro_a_room_nobody_has_placed_is_named():
+    text = page("metro").replace(">Sleeping Village<", ">Riviera Theatre<")  # the row's room, the only change
+    assert "2027-02-13 Romare (Live): at Riviera Theatre, a place we have no address for" in second("metro", text).left_out
+
+
+def test_beat_kitchen_the_list_has_the_doors_and_the_events_page_the_start():
+    cal = beat_kitchen()
+    assert rows(cal, "2026-12-26") == [("Dadderall", ["20:00"])]  # the list says 7 pm
+    assert rows(cal, "2027-01-02") == [("Charity Work", ["19:30"])]
+    assert [(s.title, s.group) for s in cal.shows if s.group != cc.MUSIC] == [("Chicago Underground Comedy", cc.COMEDY)]
+    assert "2026-12-31 Music for the Masses: Dark 80's New Wave Nite: doors 21:00, no start time" in cal.left_out
+    assert "2026-12-26 Bluegrass Brunch: doors 11:00, no start time" in cal.left_out

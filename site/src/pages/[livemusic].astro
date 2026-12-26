@@ -34,7 +34,7 @@ const title = liveMusicTitle(city);
 const description = liveMusicDescription(city, topVenues(days.flatMap((d) => d.here.map((r) => ({ venue: r.place[0] ?? null, group: 'Live music' }))), 3, ['Live music']));
 const canonicalUrl = new URL('/live-music/', Astro.site ?? siteConfig.siteUrl).href;
 const trail: BreadcrumbEntry[] = [{ label: 'Home', href: '/' }, { label: h1, href: canonicalUrl }];
-const clubs = clubVenues(siteConfig.townId).map((v) => v.name);
+const clubs = clubVenues(siteConfig.townId).filter((v) => !v.calendar_of).map((v) => v.name);
 const attrs = (r: { start: string | null; end: string | null }, iso: string) => ({ 'data-pop-row': '', 'data-start': r.start ?? undefined, 'data-end': r.end ?? undefined, 'data-tz': tz, 'data-day-key': iso });
 ---
 <BaseLayout title={title} canonicalUrl={canonicalUrl} description={description}>

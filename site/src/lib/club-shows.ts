@@ -1,5 +1,5 @@
 /** Clubs' own calendars on a big city's pages (owner 26 Dec 2026, Chicago: Green Mill, Buddy Guy's Legends, Andy's, Rosa's, Schubas, Lincoln Hall,
- *  Subterranean). Resident question: who plays at the jazz and blues clubs tonight, which Ticketmaster does not sell?
+ *  Subterranean; round two Hideout, Martyrs', Metro, Sleeping Village, Beat Kitchen). Resident question: who plays at the jazz and blues clubs tonight, which Ticketmaster does not sell?
  *
  *  The rows (evening_register_entries, written by scripts/refresh_club_calendars.py) become listings of the same kind as Ticketmaster's, so every
  *  page places, folds, ranks and counts them by the rules it has; `club` marks them, `sets` holds the evening's start times.
@@ -15,7 +15,8 @@ import type { TicketmasterEvent, TicketmasterFeedItem } from './ticketmaster';
 /** One stored evening of a club. `times`: "HH:MM", 24:00 and later = after midnight, still that evening. */
 export interface ClubRow { id: number; venueId: string; title: string; day: string; times: string[]; group: string; url: string; soldOut: boolean }
 /** The club as configs/<town>.json has it (lib/register-venues.ts clubVenues). */
-export interface ClubVenue { venue_id: string; name: string; address: string; postal_code: string; lat: number; lon: number }
+export interface ClubVenue { venue_id: string; name: string; address: string; postal_code: string; lat: number; lon: number;
+  /** Its shows are read from this other venue's calendar (Sleeping Village: Metro's), so its own is not credited as a source. */ calendar_of?: string }
 export interface ClubTown { cityName: string; stateCode: string; timezone: string; center: { latitude: number; longitude: number } }
 
 /** Ticketmaster's words for our group, so the one category rule (lib/event-category.ts) reads a club's row too. */
@@ -43,10 +44,14 @@ export function clubListing(row: ClubRow, venue: ClubVenue, town: ClubTown): Tic
   return { sourceKind: 'ticketmaster', occurs_at: starts[0].replace('.000Z', 'Z'), ticketmasterEvent: event };
 }
 
+/** Ticketmaster writes the age into some titles: "Portugal the Man (18 and Over)", "Missio (17+ Event)", "... Tour - Ages 18+". Metro's own title for
+ *  13 Jan 2027 has other words after the name, so with the age left in neither title contains the other and the show stood twice. */
+const withoutAge = (title: string) => title.replace(/\s*(?:-\s*)?\(?(?:ages?\s*)?\d\d\s*(?:\+|(?:and|&) over)(?:\s*event)?\)?$/i, '') || title;
+
 /** One show in both: Ticketmaster's row and link, the later of two times at most two hours apart (the doors come first), the shorter title unless
  *  the club's names more headliners ("Stuck, Cel Ray"), and the club's "sold out". */
 function merged(tm: TicketmasterFeedItem, club: TicketmasterFeedItem): TicketmasterFeedItem {
-  const [e, c] = [tm.ticketmasterEvent, club.ticketmasterEvent];
+  const [e, c] = [{ ...tm.ticketmasterEvent, title: withoutAge(tm.ticketmasterEvent.title) }, club.ticketmasterEvent];
   const several = (c.sets?.times.length ?? 0) > 1;
   const gap = Date.parse(club.occurs_at!) - Date.parse(tm.occurs_at ?? club.occurs_at!);
   const clubTime = !tm.occurs_at || several || (gap > 0 && gap <= DOORS_TO_START_MS);
@@ -71,7 +76,7 @@ export function withClubShows(tm: TicketmasterFeedItem[], rows: ClubRow[], venue
     const e = club.ticketmasterEvent;
     const near = (i: number) => Math.abs(Date.parse(out[i].occurs_at ?? club.occurs_at!) - Date.parse(club.occurs_at!));
     const same = out.flatMap((t, i) => (t.ticketmasterEvent.localDate === e.localDate && oneShowVenue(t.ticketmasterEvent.venueName, e.venueName)
-      && oneShowTitle(t.ticketmasterEvent.title, e.title) ? [i] : []));
+      && oneShowTitle(withoutAge(t.ticketmasterEvent.title), e.title) ? [i] : []));
     if (same.length === 0) { own.push(club); continue; }
     const at = same.reduce((best, i) => (near(i) < near(best) ? i : best));
     out[at] = merged(out[at], club);
