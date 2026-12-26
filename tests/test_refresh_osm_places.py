@@ -211,13 +211,13 @@ def test_a_partial_answer_is_a_failed_attempt():
 
 @pytest.mark.parametrize("got,stored,writes", [(400, 407, 1), (200, 407, 0)])  # Glasgow had 407 places on 23 Dec 2026
 def test_a_shrunken_answer_keeps_the_stored_list_and_alerts(monkeypatch, got, stored, writes):
-    sql, alerts = [], []
+    sql, alerts, links = [], [], []
 
     class Cur:
         def __enter__(self): return self
         def __exit__(self, *a): return False
         def execute(self, q, args=()): sql.append(q)
-        def fetchone(self): return (NOW - timedelta(days=30), stored)
+        def fetchone(self): return (NOW - timedelta(days=30), [{}] * stored)
 
     class Conn(Cur):
         def cursor(self): return Cur()
@@ -226,7 +226,10 @@ def test_a_shrunken_answer_keeps_the_stored_list_and_alerts(monkeypatch, got, st
     monkeypatch.setattr(r, "get_conn", Conn)
     monkeypatch.setattr(r, "fetch", lambda town: [{"type": "node", "id": i, "tags": {}} for i in range(got)])
     monkeypatch.setattr(r, "alert", lambda conn, town, problem: alerts.append(problem))
+    monkeypatch.setattr(r, "settle", lambda els, stored, town, today: (els, ["Dugan's: http://www.dugansonhalsted.com/ (not the place's page)"], None))
+    monkeypatch.setattr(r, "links_alert", lambda town, removed, problem: links.append(removed))
     monkeypatch.setattr("sys.argv", ["refresh_osm_places", "--town", "glasgow", "--apply"])
     assert r.main() == (0 if writes else 1)
     assert sum("INSERT INTO osm_places" in q for q in sql) == writes
     assert len(alerts) == 1 and (alerts[0] is None) == bool(writes)
+    assert len(links) == writes  # the message about removed links goes out only after they are stored

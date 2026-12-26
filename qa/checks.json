@@ -1571,6 +1571,11 @@
       "severity": "hard",
       "born_from": "Owner 26 Dec 2026, Chicago's /open-late/: the weekly read of the late-hour licenses and of OpenStreetMap gets the same guards and alert as the other lists read on their own; a license without a reviewed match, or a renamed place, is not shown and alerts. Test: tests/test_chicago_late_hours.py, tests/test_refresh_osm_places.py.",
       "what": "a bad or partial read replaces the stored licenses or places, or fails without an alert (pytest test_chicago_late_hours.py, test_refresh_osm_places.py)"
+    },
+    "data.osm-links": {
+      "severity": "hard",
+      "born_from": "Owner 26 Dec 2026: Dugan's on Chicago's /open-late/ linked dugansonhalsted.com, by then a gambling page; the sweep of that day found the same on Broomfield's rows (Lodo's, The Crab House, Zoe's, Twenty Brew) and over a dozen of Chicago's. Fix: scrapers/link_check.py in the weekly read, site/src/lib/osm-links.ts, site/src/config/osm-links.json. Tests: tests/test_link_check.py, site/src/lib/osm-links.test.ts.",
+      "what": "a website from OpenStreetMap is linked without having been checked, or a dead, moved, parked or gambling page passes (pytest test_link_check.py, vitest osm-links.test.ts)"
     }
   }
 }

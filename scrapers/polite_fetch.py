@@ -51,6 +51,10 @@ MIN_GAP_S = 1.0
 MAX_CRAWL_DELAY_S = 60.0
 TIMEOUT_S = 25
 BLOCKED_STATUSES = ("403", "challenge")
+# what a failed connection said, kept in the log next to the exception's name
+_NO_ANSWER_WORDS = ("certificate has expired", "Hostname mismatch", "doesn't match", "unable to get local issuer certificate", "self-signed certificate",
+                    "getaddrinfo failed", "Name or service not known", "No address associated", "Connection refused", "actively refused",
+                    "Connection reset", "forcibly closed", "Connection aborted")
 # POST is allowed only to these exact addresses, each with its minimum gap in seconds (owner 2026-11-25, order D 4: the Brookings
 # facility catalog pages its list with a POST). Same robots.txt, UA, log and 403 rule as a GET; any other address is Refused.
 # postcodes.io bulk lookup (owner 2026-12-12, A4): up to 100 postcodes per request, the body is JSON ({"postcodes": [...]}), listed
@@ -140,6 +144,7 @@ class Refused:
     url: str
     reason: str
     link_only: bool = False  # rule 13: show as a plain link, never fetch
+    redirected_to: str | None = None  # refused because the address led to another domain: where
 
 
 class Ledger(Protocol):
@@ -231,6 +236,7 @@ class PoliteFetcher:
         self._clock = clock or (lambda: datetime.now(timezone.utc))
         self._sleep = sleep
         self._robots: dict[str, tuple[int | None, str]] = {}
+        self._robots_error: dict[str, str | None] = {}  # origin -> why its robots.txt gave no answer
         self._last: dict[str, float] = {}
         self._delay: dict[str, float] = {}
         self._over_cap: dict[str, float] = {}  # host -> its Crawl-delay above MAX_CRAWL_DELAY_S
@@ -326,6 +332,11 @@ class PoliteFetcher:
             self._robots_verdict(url)
         return self._robots[origin]
 
+    def robots_error(self, url: str) -> str | None:
+        """Why the robots.txt that decides `url` gave no answer (Fetched.error), or None."""
+        parts = urlparse(url)
+        return self._robots_error.get(f"{parts.scheme}://{parts.netloc}")
+
     def _robots_verdict(self, url: str) -> _robots.Verdict:
         parts = urlparse(url)
         origin = f"{parts.scheme}://{parts.netloc}"
@@ -335,6 +346,7 @@ class PoliteFetcher:
                 self._robots[origin] = (403, "")
             else:
                 # any 2xx keeps its text: scrapers/robots.py parses a 2xx with content like a 200 (RFC 9309, owner 2026-12-03)
+                self._robots_error[origin] = got.error
                 self._robots[origin] = (got.status, got.text if got.status is not None and 200 <= got.status < 300 else "")
         status, body = self._robots[origin]
         verdict = _robots.verdict(status, body, url)
@@ -413,8 +425,9 @@ class PoliteFetcher:
             raw = getattr(res, "raw", None)
             body = raw.read(max_bytes, decode_content=True) if raw is not None else (res.content or b"")[:max_bytes]
         except Exception as exc:  # noqa: BLE001 -- any network failure is "no answer"
-            self._log(url, domain, purpose, None, b"", f"no answer: {type(exc).__name__}")
-            return Fetched(url, url, None, error=type(exc).__name__)
+            why = type(exc).__name__ + next((f" ({w})" for w in _NO_ANSWER_WORDS if w in str(exc)), "")
+            self._log(url, domain, purpose, None, b"", f"no answer: {why}")
+            return Fetched(url, url, None, error=why)
         final = getattr(res, "url", url) or url
         if secret_keys:
             final = _without_params(final, secret_keys)
@@ -427,7 +440,7 @@ class PoliteFetcher:
         note = f"API terms, not robots.txt: {terms.terms_url}" if terms else f"permission, not robots.txt: sources/{permit['id']}.json" if permit else ""
         self._log(url, domain, purpose, res.status_code, body, note)
         if same_domain and registrable(urlparse(final).netloc) != domain:
-            return Refused(url, f"redirected to another domain ({urlparse(final).netloc})")
+            return Refused(url, f"redirected to another domain ({urlparse(final).netloc})", redirected_to=final)
         got = Fetched(url, final, res.status_code, body, getattr(res, "encoding", None), cut=len(body) >= max_bytes)
         if purpose in DAY_LIMITED and res.status_code == 200:
             self._save(got)

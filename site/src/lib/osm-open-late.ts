@@ -5,6 +5,7 @@
  *
  *  Places whose hours we cannot read exactly (lib/osm-hours.ts) are left out. Open-late places are NOT events and never count toward the
  *  indexing threshold. */
+import { osmLink } from './osm-links';
 import { parseOpeningHoursLoose, lateRange, closingLabel, type WeekHours } from './osm-hours';
 import { localMidnightIso } from './local-day';
 import { canonicalVenue } from './evening-names';
@@ -58,7 +59,7 @@ export const OPEN_LATE_MIN_PER_AREA = siteThresholds().openLate.minPerArea;
 export const OPEN_LATE_MAX_PER_AREA = siteThresholds().openLate.maxPerArea;
 const KINDS: Record<string, OpenLateKind> = { pub: 'Pub', bar: 'Bar', nightclub: 'Nightclub', restaurant: 'Restaurant', cafe: 'Cafe' };
 
-export interface OverpassElement { type: string; id: number; timestamp?: string; tags?: Record<string, string>; lat?: number; lon?: number; center?: { lat: number; lon: number } }
+export interface OverpassElement { type: string; id: number; timestamp?: string; tags?: Record<string, string>; lat?: number; lon?: number; center?: { lat: number; lon: number }; /** the day the weekly read checked its link */ link_checked?: string }
 
 function coordOf(el: OverpassElement): { lat: number | null; lon: number | null } {
   const lat = el.center?.lat ?? el.lat;
@@ -79,7 +80,7 @@ export function placeOf(el: OverpassElement): OsmPlace | null {
   const t = el.tags;
   if (!t?.name || !t.amenity || !KINDS[t.amenity]) return null;
   const hours = parseOpeningHoursLoose(t.opening_hours);
-  return { osmId: `${el.type}/${el.id}`, name: t.name, kind: KINDS[t.amenity], week: hours?.week ?? Array.from({ length: 7 }, () => []), website: safeWebsite(t.website ?? t['contact:website']), ...coordOf(el),
+  return { osmId: `${el.type}/${el.id}`, name: t.name, kind: KINDS[t.amenity], week: hours?.week ?? Array.from({ length: 7 }, () => []), website: safeWebsite(osmLink(el)), ...coordOf(el),
     checkDate: /^\d{4}-\d{2}-\d{2}$/.test(t.check_date ?? '') ? (t.check_date ?? null) : null, editedAt: el.timestamp ?? null, holidayRule: hours?.holidayRule ?? false,
     address: t['addr:housenumber'] && t['addr:street'] ? `${t['addr:housenumber']} ${t['addr:street']}` : null };
 }

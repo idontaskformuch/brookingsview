@@ -11,6 +11,9 @@ A town that fails (both mirrors, ATTEMPTS each) gets one same-day retry: the cro
 the same Monday/Thursday (cron-dispatcher/src/schedule.ts OSM_RETRY_UTC_HOUR, owner 2026-12-18); this guard skips the towns 11:00
 refreshed, so only a failed town is asked again.
 
+Every website in the answer is read (scrapers/link_check.py, owner 26 Dec 2026): only a link that leads to the place's own page is stored, a new one
+only after it has passed, and one message goes out when a link that was shown is removed. Each stored place carries `link_checked`.
+
     python -m scripts.refresh_osm_places            # dry run: fetch and report, write nothing
     python -m scripts.refresh_osm_places --apply    # write (what the osm-open-late workflow runs)
     python -m scripts.refresh_osm_places --town glasgow --out snapshot.json     # one Overpass call, result to a file, DB untouched
@@ -32,6 +35,7 @@ from urllib.parse import urlparse
 from psycopg.types.json import Jsonb
 
 from db.db import get_conn
+from scrapers.link_check import settle
 from scrapers.polite_fetch import PoliteFetcher, Refused
 
 CONFIG_DIR = Path(__file__).resolve().parent.parent / "configs"
@@ -171,6 +175,14 @@ def alert(conn, town_id: str, problem: str | None) -> None:
         send_alert(active[key], title=title)
 
 
+def links_alert(town_id: str, removed: list[str], problem: str | None) -> None:
+    """One message the week a link goes: next week it is no longer shown, so there is nothing to remind about."""
+    from scrapers.alerts import send_alert
+    lines = [*([problem] if problem else []), *removed]
+    if lines:
+        send_alert("\n".join(lines), title=f"[{town_id}] {len(removed)} link(s) from OpenStreetMap removed", priority="default")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--apply", action="store_true", help="write to osm_places (default: dry run)")
@@ -188,42 +200,50 @@ def main() -> int:
 
     now = datetime.now(timezone.utc)
     failures = 0
-    with get_conn() as conn:
-        with conn.cursor() as cur:
-            for i, town in enumerate(t for t in towns_with_open_late() if not args.town or t["town_id"] == args.town):
-                cur.execute("SELECT fetched_at, jsonb_array_length(elements) FROM osm_places WHERE town_id = %s", (town["town_id"],))
-                row = cur.fetchone()
-                if not due(row[0] if row else None, now, args.force):
-                    print(f"  [skip]   {town['town_id']}: snapshot from {row[0]:%Y-%m-%d} is younger than {MIN_DAYS_BETWEEN_RUNS} days")
-                    continue
-                if i:
-                    time.sleep(PAUSE_BETWEEN_TOWNS_S)
-                if args.from_file:
-                    elements = read_snapshot_file(args.from_file)
-                else:
-                    try:
-                        elements = fetch(town)
-                        if row and len(elements) < KEEP_SHARE * row[1]:
-                            raise RuntimeError(f"{town['town_id']}: {len(elements)} places, {row[1]} stored: the last good list stays")
-                    except RuntimeError as e:
-                        print(f"  [FAILED] {e}")
-                        failures += 1
-                        if args.apply:
-                            alert(conn, town["town_id"], str(e))
-                        continue
-                print(f"  [ok]     {town['town_id']}: {len(elements)} places with opening hours within {town['radius_km']} km")
-                if args.out:
-                    write_snapshot_file(args.out, town["town_id"], elements, now)
-                    print(f"  [file]   {args.out}")
-                    continue
+    for i, town in enumerate(t for t in towns_with_open_late() if not args.town or t["town_id"] == args.town):
+        # A connection per step: the links take minutes, and an idle one would be closed under us.
+        with get_conn() as conn, conn.cursor() as cur:
+            cur.execute("SELECT fetched_at, elements FROM osm_places WHERE town_id = %s", (town["town_id"],))
+            row = cur.fetchone()
+        if not due(row[0] if row else None, now, args.force):
+            print(f"  [skip]   {town['town_id']}: snapshot from {row[0]:%Y-%m-%d} is younger than {MIN_DAYS_BETWEEN_RUNS} days")
+            continue
+        if i:
+            time.sleep(PAUSE_BETWEEN_TOWNS_S)
+        removed, links_problem = [], None
+        if args.from_file:
+            elements = read_snapshot_file(args.from_file)
+        else:
+            try:
+                elements = fetch(town)
+                if row and len(elements) < KEEP_SHARE * len(row[1]):
+                    raise RuntimeError(f"{town['town_id']}: {len(elements)} places, {len(row[1])} stored: the last good list stays")
+            except RuntimeError as e:
+                print(f"  [FAILED] {e}")
+                failures += 1
                 if args.apply:
+                    with get_conn() as conn:
+                        alert(conn, town["town_id"], str(e))
+                continue
+            elements, removed, links_problem = settle(elements, row[1] if row else None, town["town_id"], now.date().isoformat())
+        print(f"  [ok]     {town['town_id']}: {len(elements)} places with opening hours within {town['radius_km']} km")
+        for line in [*removed, *([links_problem] if links_problem else [])]:
+            print(f"  [link]   {line}")
+        if args.out:
+            write_snapshot_file(args.out, town["town_id"], elements, now)
+            print(f"  [file]   {args.out}")
+            continue
+        if args.apply:
+            with get_conn() as conn:
+                with conn.cursor() as cur:
                     cur.execute(
                         "INSERT INTO osm_places (town_id, fetched_at, radius_km, elements) VALUES (%s, now(), %s, %s) "
                         "ON CONFLICT (town_id) DO UPDATE SET fetched_at = now(), radius_km = EXCLUDED.radius_km, elements = EXCLUDED.elements",
                         (town["town_id"], town["radius_km"], Jsonb(elements)),
                     )
-                    conn.commit()
-                    alert(conn, town["town_id"], None)
+                conn.commit()
+                alert(conn, town["town_id"], None)
+            links_alert(town["town_id"], removed, links_problem)
     print("written to DB" if args.apply and not args.out else "DRY RUN -- nothing written to the database, pass --apply to write")
     return 1 if failures else 0
 

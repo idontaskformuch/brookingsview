@@ -9,7 +9,7 @@ const TZ = 'Europe/London';
 describe('placesFromOverpass', () => {
   it('keeps readable named places once per name and kind', () => {
     const places = placesFromOverpass([
-      el(1, { name: 'The Pub', amenity: 'pub', opening_hours: 'Mo-Su 12:00-24:00', website: 'thepub.example' }),
+      { ...el(1, { name: 'The Pub', amenity: 'pub', opening_hours: 'Mo-Su 12:00-24:00', website: 'thepub.example' }), link_checked: '2026-12-31' },
       { type: 'way', id: 2, tags: { name: 'The Pub', amenity: 'pub', opening_hours: 'Mo-Su 12:00-24:00' } },
       el(3, { name: 'Odd Hours', amenity: 'bar', opening_hours: 'Mo-Su sunrise-sunset' }),
       el(4, { amenity: 'bar', opening_hours: 'Mo-Su 12:00-24:00' }),
@@ -19,7 +19,7 @@ describe('placesFromOverpass', () => {
     expect(places[0].website).toBe('https://thepub.example/');
   });
   it('drops non-http websites', () => {
-    const [p] = placesFromOverpass([el(1, { name: 'X', amenity: 'bar', opening_hours: '24/7', website: 'javascript:alert(1)' })]);
+    const [p] = placesFromOverpass([{ ...el(1, { name: 'X', amenity: 'bar', opening_hours: '24/7', website: 'javascript:alert(1)' }), link_checked: '2026-12-31' }]);
     expect(p.website).toBeNull();
   });
 });
