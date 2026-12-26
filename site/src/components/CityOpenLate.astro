@@ -1,0 +1,63 @@
+---
+/** /open-late/ in a big city (Chicago, owner 26 Dec 2026): the law in one line, the trains, then two lists by neighborhood. What goes in which list:
+ *  lib/city-open-late.ts. Rows without hours say nothing about them; the license is said once, over the list. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import RegularHoursNote from './RegularHoursNote.astro';
+import SectionRule from './SectionRule.astro';
+import { siteConfig } from '../lib/site-config';
+import { nightsText } from '../lib/open-tonight';
+import type { CityOpenLateData } from '../lib/city-open-late-load';
+
+interface Props { data: CityOpenLateData }
+const { data } = Astro.props;
+const conf = siteConfig.cityOpenLate!;
+const canonicalUrl = new URL('/open-late/', Astro.site ?? siteConfig.siteUrl).href;
+const readOn = (iso: string) => new Intl.DateTimeFormat('en-US', { timeZone: siteConfig.timezone, month: 'long', day: 'numeric', year: 'numeric' }).format(new Date(iso));
+const lists = [
+  { id: 'four-am', heading: '4 AM bars', note: 'These have the late-hour license. Not all of them stay open that late every night, so check with the place.', groups: data.licensed },
+  { id: 'after-midnight', heading: 'Open after midnight', note: null, groups: data.after },
+].filter((l) => l.groups.length > 0);
+---
+<BaseLayout title={`4 AM bars in ${siteConfig.cityName} and places open after midnight`} canonicalUrl={canonicalUrl}
+  description={`${siteConfig.cityName} bars with the city's late-hour license, by neighborhood, and other places open after midnight, with closing times by night.`}>
+  <Breadcrumbs trail={[{ label: 'Home', href: '/' }, { label: 'Open late', href: canonicalUrl }]} />
+  <h1>Open late in {siteConfig.cityName}</h1>
+  <RegularHoursNote />
+  <p class="co-lead">Most bars close at 2 AM, Sat 3 AM. Those with the city’s <a href={conf.licensePage} rel="noopener">late-hour license</a> can stay open until 4 AM, Sat 5 AM.</p>
+  <p class="co-lead">The {conf.trains.map((t, i) => <>{i > 0 && ' and '}<a href={t.url} rel="noopener">{t.name}</a></>)} Lines run all night, every day.</p>
+  {lists.map((l) => (
+    <section id={l.id}>
+      <SectionRule label={l.heading} />
+      {l.note && <p class="co-note">{l.note}</p>}
+      {l.groups.map((g) => (
+        <>
+          <h3 class="co-area">{g.area}</h3>
+          <ul class="co">
+            {g.rows.map((r) => (
+              <li>
+                <span class="ol-name">{r.website ? <a href={r.website} rel="noopener">{r.name}</a> : r.name}</span>
+                <span class="co-meta">{[r.kind, r.address].filter(Boolean).join(' · ')}</span>
+                {r.nights.length > 0 && <span class="co-nights">{nightsText(r.nights, siteConfig.country)}</span>}
+              </li>
+            ))}
+          </ul>
+        </>
+      ))}
+    </section>
+  ))}
+  <p class="co-src">Licenses: <a href={conf.datasetUrl} rel="noopener">City of Chicago Data Portal</a>, read {readOn(data.licensesRead)}.
+    Names, addresses and hours: © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a>, read {readOn(data.osmRead)}. People edit them by hand, so check with the place before you go.</p>
+</BaseLayout>
+
+<style>
+  .co-lead { margin: 0 0 0.75rem; }
+  .co-note { margin: 0 0 0.5rem; color: var(--ink-soft); }
+  .co-area { margin: 1.5rem 0 0.25rem; font-size: 1.125rem; }
+  .co { list-style: none; margin: 0; padding: 0; }
+  .co li { display: grid; gap: 0.125rem; padding: 0.5rem 0; border-top: 1px solid var(--rule); }
+  .ol-name { font-weight: 600; }
+  .co-meta, .co-src { color: var(--ink-soft); font-size: 0.9375rem; }
+  .co-nights { font-family: var(--font-ui); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+  .co-src { margin: 2rem 0 0; }
+</style>

@@ -40,7 +40,32 @@ MIN_DAYS_BETWEEN_RUNS = 6
 PAUSE_BETWEEN_TOWNS_S = 10
 ATTEMPTS = 3
 TIMEOUT_S = 60  # as before b224e5b3; PoliteFetcher's 25 s is no more than the query's own [timeout:25] (owner 2026-12-22)
-KEEP_TAGS = ("name", "amenity", "opening_hours", "website", "contact:website", "check_date")
+KEEP_TAGS = ("name", "amenity", "opening_hours", "website", "contact:website", "check_date", "addr:housenumber", "addr:street")
+CITY_MAX_BYTES = 6_000_000  # a whole city's answer (Chicago, 26 Dec 2026: 1.1 MB, PoliteFetcher's usual cap is 1.5)
+KEEP_SHARE = 0.5  # an answer with fewer places than this share of the stored ones is a bad read
+
+
+def named_places(town_id: str) -> list[str]:
+    """OpenStreetMap ids asked for by id, opening hours or not: the reviewed places of the city's late-hour licenses (scrapers/chicago_late_hours.py)."""
+    if town_id != "chicago_il":
+        return []
+    from scrapers.chicago_late_hours import places
+    return sorted({p["id"] for lic in places().values() if not lic.get("leave_out") for p in lic["osm"]})
+
+
+def city_query(bbox: list[float], ids: list[str]) -> str:
+    by_type = {t: ",".join(i.split("/")[1] for i in ids if i.startswith(t + "/")) for t in ("node", "way", "relation")}
+    named = "".join(f"{t}(id:{v});" for t, v in by_type.items() if v)
+    return (
+        f'[out:json][timeout:25][bbox:{",".join(str(x) for x in bbox)}];(nwr["amenity"~"^(pub|bar|nightclub|restaurant|cafe)$"]["opening_hours"]["name"];'
+        f"{named});out tags center meta;"
+    )
+
+
+def in_city(elements: list[dict[str, Any]], town_id: str) -> list[dict[str, Any]]:
+    """Only the places inside one of the city's areas (the box takes in suburbs)."""
+    from scrapers.area_lookup import area_at
+    return [e for e in elements if area_at(e.get("lat"), e.get("lon"), town_id)]
 
 
 def overpass_query(lat: float, lon: float, radius_km: float) -> str:
@@ -59,12 +84,13 @@ def coordinates(el: dict[str, Any]) -> dict[str, float]:
     return {}
 
 
-def slim_elements(elements: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Only what the site reads: type, id, position, last-edit timestamp and six tags. Elements without a name or opening_hours are dropped."""
+def slim_elements(elements: list[dict[str, Any]], keep_ids: frozenset[str] = frozenset()) -> list[dict[str, Any]]:
+    """Only what the site reads: type, id, position, last-edit timestamp and KEEP_TAGS. Elements without a name are dropped, and those without
+    opening_hours unless asked for by id (`keep_ids`)."""
     out = []
     for el in elements:
         tags = el.get("tags") or {}
-        if not tags.get("name") or not tags.get("opening_hours"):
+        if not tags.get("name") or not (tags.get("opening_hours") or f"{el.get('type')}/{el.get('id')}" in keep_ids):
             continue
         # `timestamp` (from `out meta`) is the element's last edit in OpenStreetMap; `check_date` is the mapper's own "I checked this" tag.
         stamp = {"timestamp": el["timestamp"]} if el.get("timestamp") else {}
@@ -90,7 +116,7 @@ def towns_with_open_late() -> list[dict[str, Any]]:
         cfg = json.loads(path.read_text(encoding="utf-8"))
         ol, coords = cfg.get("open_late"), cfg.get("coordinates")
         if ol and coords:
-            towns.append({"town_id": cfg["town_id"], "lat": coords["lat"], "lon": coords["lon"], "radius_km": ol["radius_km"]})
+            towns.append({"town_id": cfg["town_id"], "lat": coords["lat"], "lon": coords["lon"], "radius_km": ol["radius_km"], "bbox": ol.get("bbox")})
     return towns
 
 
@@ -103,12 +129,14 @@ def fetch(town: dict[str, Any], fetcher: PoliteFetcher | None = None, sleep=time
     403/challenge = Refused, link only (CLAUDE.md 13): that host is not asked again. Every attempt is printed: host, status or error,
     seconds (owner 2026-12-22: on 21 Dec only the last error was in the log)."""
     fetcher = fetcher or PoliteFetcher("source", town["town_id"])
-    params = {"data": overpass_query(town["lat"], town["lon"], town["radius_km"])}
+    bbox, ids = town.get("bbox"), named_places(town["town_id"])
+    params = {"data": city_query(bbox, ids) if bbox else overpass_query(town["lat"], town["lon"], town["radius_km"])}
+    big = {"max_bytes": CITY_MAX_BYTES} if bbox else {}
     last = "no attempt made"
     for attempt in range(ATTEMPTS):
         endpoint = OVERPASS_ENDPOINTS[attempt % len(OVERPASS_ENDPOINTS)]
         t0 = time.monotonic()
-        got = fetcher.get(endpoint, params, timeout_s=TIMEOUT_S)
+        got = fetcher.get(endpoint, params, timeout_s=TIMEOUT_S, **big)
         seconds = time.monotonic() - t0
         outcome = f"refused: {got.reason}" if isinstance(got, Refused) else (
             f"{got.status}, {len(got.body)} bytes" if got.status else f"no answer: {got.error or 'unknown error'}")
@@ -117,7 +145,11 @@ def fetch(town: dict[str, Any], fetcher: PoliteFetcher | None = None, sleep=time
             last = f"{endpoint}: refused: {got.reason}"
         elif got.status == 200 and not got.cut:
             try:
-                return slim_elements(json.loads(got.body).get("elements", []))
+                doc = json.loads(got.body)
+                if "error" not in str(doc.get("remark", "")):
+                    slim = slim_elements(doc.get("elements", []), frozenset(ids))
+                    return in_city(slim, town["town_id"]) if bbox else slim
+                last = f"{endpoint}: a partial answer ({doc['remark']})"  # Overpass answers 200 when it runs out of time
             except ValueError:
                 last = f"{endpoint}: answer is not JSON ({len(got.body)} bytes)"
         else:
@@ -125,6 +157,16 @@ def fetch(town: dict[str, Any], fetcher: PoliteFetcher | None = None, sleep=time
         if attempt < ATTEMPTS - 1:
             sleep(30 * (attempt + 1))
     raise RuntimeError(f"{town['town_id']}: Overpass unavailable ({last})")
+
+
+def alert(conn, town_id: str, problem: str | None) -> None:
+    """One alert per town (alert_state: new, daily reminder, resolved), as for the other lists read on their own (owner 26 Dec 2026)."""
+    from scrapers.alert_state import reconcile
+    from scrapers.alerts import send_alert
+    key, title = f"osm-places|{town_id}|", f"[{town_id}] opening hours from OpenStreetMap not updated"
+    active = {key: f"{town_id}: the weekly read failed, the pages keep the last good one for up to 14 days. {problem}"} if problem else {}
+    if reconcile(conn, key, active, title=title) is None and active:
+        send_alert(active[key], title=title)
 
 
 def main() -> int:
@@ -147,7 +189,7 @@ def main() -> int:
     with get_conn() as conn:
         with conn.cursor() as cur:
             for i, town in enumerate(t for t in towns_with_open_late() if not args.town or t["town_id"] == args.town):
-                cur.execute("SELECT fetched_at FROM osm_places WHERE town_id = %s", (town["town_id"],))
+                cur.execute("SELECT fetched_at, jsonb_array_length(elements) FROM osm_places WHERE town_id = %s", (town["town_id"],))
                 row = cur.fetchone()
                 if not due(row[0] if row else None, now, args.force):
                     print(f"  [skip]   {town['town_id']}: snapshot from {row[0]:%Y-%m-%d} is younger than {MIN_DAYS_BETWEEN_RUNS} days")
@@ -159,9 +201,13 @@ def main() -> int:
                 else:
                     try:
                         elements = fetch(town)
+                        if row and len(elements) < KEEP_SHARE * row[1]:
+                            raise RuntimeError(f"{town['town_id']}: {len(elements)} places, {row[1]} stored: the last good list stays")
                     except RuntimeError as e:
                         print(f"  [FAILED] {e}")
                         failures += 1
+                        if args.apply:
+                            alert(conn, town["town_id"], str(e))
                         continue
                 print(f"  [ok]     {town['town_id']}: {len(elements)} places with opening hours within {town['radius_km']} km")
                 if args.out:
@@ -174,6 +220,8 @@ def main() -> int:
                         "ON CONFLICT (town_id) DO UPDATE SET fetched_at = now(), radius_km = EXCLUDED.radius_km, elements = EXCLUDED.elements",
                         (town["town_id"], town["radius_km"], Jsonb(elements)),
                     )
+                    conn.commit()
+                    alert(conn, town["town_id"], None)
     print("written to DB" if args.apply and not args.out else "DRY RUN -- nothing written to the database, pass --apply to write")
     return 1 if failures else 0
 

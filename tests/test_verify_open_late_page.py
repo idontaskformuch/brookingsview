@@ -56,3 +56,25 @@ def test_no_town_has_a_worker_redirect_that_hides_the_page(tmp_path):
 def test_verify_dist_runs_it_for_every_town():
     text = (ROOT / "scripts" / "verify_dist.sh").read_text(encoding="utf-8")
     assert '\ncheck open-late-page node "$here/verify_open_late_page.mjs" "$dist" "$town"\n' in text
+
+
+# QA build.open-late-words (owner 26 Dec 2026). IHOP's row as Broomfield's page had it that day.
+def page(tmp_path, body, town="broomfield_co"):
+    (tmp_path / "open-late").mkdir(exist_ok=True)
+    (tmp_path / "open-late" / "index.html").write_text(body, encoding="utf-8")
+    return run(tmp_path, town)
+
+
+def test_24_hours_is_not_a_midnight_closing(tmp_path):
+    row = '<li><span class="ol-name">IHOP</span><span class="ol-nights">Mon, Tue, Wed, Thu, Fri, Sat, Sun until 12 AM</span></li>'
+    assert 'says "until 12 AM"' in page(tmp_path, row).stderr
+    assert page(tmp_path, row.replace("Mon, Tue, Wed, Thu, Fri, Sat, Sun until 12 AM", "Open 24 hours")).returncode == 0
+
+
+def test_chicago_needs_both_lists_the_law_and_the_dates(tmp_path):
+    good = ('<p>Most bars close at 2 AM, Sat 3 AM.</p><section id="four-am"><span class="ol-name">Hopsmith</span></section>'
+            '<section id="after-midnight"></section><p>Licenses, read December 26, 2026. Hours, read December 26, 2026.</p>')
+    assert page(tmp_path, good, "chicago_il").returncode == 0
+    for part in ("Most bars close at 2 AM, Sat 3 AM.", 'id="after-midnight"', "Licenses, read December 26, 2026."):
+        assert page(tmp_path, good.replace(part, ""), "chicago_il").returncode == 1, part
+    assert page(tmp_path, good + "<p>Licensed until 4 AM</p>", "chicago_il").returncode == 1

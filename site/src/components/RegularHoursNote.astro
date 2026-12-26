@@ -1,0 +1,25 @@
+---
+/** "Regular hours. They can differ today." on /open-late/, every town, on the days of lib/usual-hours-off.ts (owner 26 Dec 2026). The lists stay up on
+ *  those days here, unlike "Open tonight" and the rail, which are left out. The browser decides, since a build can be from the day before. */
+import { siteConfig } from '../lib/site-config';
+import { buildNow } from '../lib/build-clock.mjs';
+import { localDayNumber } from '../lib/local-day';
+import { usualHoursOff } from '../lib/usual-hours-off';
+import { DAY_MS } from '../lib/units';
+
+const today = localDayNumber(buildNow(), siteConfig.timezone);
+const off = Array.from({ length: 15 }, (_, i) => today + i).filter((d) => usualHoursOff(siteConfig, d));
+const iso = (d: number) => new Date(d * DAY_MS).toISOString().slice(0, 10);
+---
+{off.length > 0 && (
+  <p class="rh" data-regular-hours={off.map(iso).join(' ')} data-tz={siteConfig.timezone} hidden={off[0] !== today}><strong>Regular hours. They can differ today.</strong></p>
+)}
+<script>
+  document.querySelectorAll<HTMLElement>('[data-regular-hours]').forEach((p) => {
+    const day = new Intl.DateTimeFormat('en-CA', { timeZone: p.dataset.tz }).format(new Date());
+    p.hidden = !p.dataset.regularHours!.split(' ').includes(day);
+  });
+</script>
+<style>
+  .rh { margin: 0 0 1rem; }
+</style>

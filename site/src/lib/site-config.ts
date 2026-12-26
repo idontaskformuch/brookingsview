@@ -242,6 +242,8 @@ export interface SiteConfig {
   /** /warming-centers/ from the city's own list (Chicago, owner 25 Dec 2026; lib/warming-centers.ts). `cityPage`: the city's rules (32°F, city
    *  holidays, 311), linked and never fetched. indexApproved false = the page is built, noindex and linked from nowhere; the owner's yes turns
    *  on the index, the sitemap, the link on /weather/ and the All menu together. */
+  /** A big city's /open-late/ (Chicago, owner 26 Dec 2026; lib/city-open-late.ts, components/CityOpenLate.astro). The rows: scrapers/chicago_late_hours.py. */
+  cityOpenLate?: { datasetUrl: string; licensePage: string; trains: { name: string; url: string }[] };
   warmingCenters?: { datasetUrl: string; cityPage: string; indexApproved: boolean };
   /** /sports/ = these teams' upcoming home games from the stored Ticketmaster listings, by team (Chicago, owner 23 Dec 2026;
    *  lib/home-games.ts). Mirrored in astro.config.mjs TOWN_GATED_PAGES '/sports/' (home-games.test.ts). */
@@ -1102,14 +1104,14 @@ const CITIES: Record<string, SiteConfig> = {
       tabs: ['today', 'events', 'tonight'],
       // Owner 24 Dec 2026: This week out of the top menu (last here = clipped into All); New Year goes by itself after Jan 1.
       desktop: ['weekend', 'newyear', 'whatson', 'areas', 'cityhall', 'sports', 'weather', 'traffic', 'facilities', 'holidays',
-        ...(townHasSchoolHolidays('chicago_il') ? ['schoolcal'] : []), 'warming', 'thisweek'],
+        ...(townHasSchoolHolidays('chicago_il') ? ['schoolcal'] : []), 'openlate', 'warming', 'thisweek'],
       groups: {
-        Now: ['today', 'tonight', 'weekend', 'newyear', 'events', 'whatson', 'thisweek', 'sports', 'weather'],
+        Now: ['today', 'tonight', 'weekend', 'openlate', 'newyear', 'events', 'whatson', 'thisweek', 'sports', 'weather'],
         // schoolcal: listed once the owner has approved the CPS dates (config/school-holidays/chicago_il.json approvedOn).
         City: ['areas', 'cityhall', 'traffic', 'facilities', 'warming', 'holidays', ...(townHasSchoolHolidays('chicago_il') ? ['schoolcal'] : [])],
       },
     },
-    footerExtra: { 'Today & events': ['tonight', 'weekend', 'newyear'], City: ['areas', 'holidays', 'schoolcal', 'warming'] },
+    footerExtra: { 'Today & events': ['tonight', 'weekend', 'openlate', 'newyear'], City: ['areas', 'holidays', 'schoolcal', 'warming'] },
     navLabels: { traffic: 'Transit alerts' },
     // No source behind these yet (C3); the content track is never built here. 'areas' is on since C4 (owner 19 Dec, eleventh message):
     // the /area/ index (pages/[area].astro) + "Neighborhoods" in the nav. 'facilities' is on since the CPL branches (owner's yes
@@ -1122,6 +1124,12 @@ const CITIES: Record<string, SiteConfig> = {
       sourceKey: 'transit_alerts',
     },
     homeGames: { teams: CHICAGO_HOME_TEAMS },
+    cityOpenLate: {
+      datasetUrl: 'https://data.cityofchicago.org/d/uupf-x98q',
+      licensePage: 'https://www.chicago.gov/city/en/depts/bacp/supp_info/late_hour_liquorlicenseapplicationprocess.html', // the owner's link; never fetched
+      // "Service at all times, every day" on both pages, read 26 Dec 2026.
+      trains: [{ name: 'Red', url: 'https://www.transitchicago.com/redline/' }, { name: 'Blue', url: 'https://www.transitchicago.com/blueline/' }],
+    },
     warmingCenters: {
       datasetUrl: 'https://data.cityofchicago.org/d/h243-v2q5',
       cityPage: 'https://www.chicago.gov/city/en/depts/oem/supp_info/severe-weather-public-safety.html',

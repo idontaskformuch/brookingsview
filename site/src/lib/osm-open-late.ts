@@ -8,7 +8,7 @@
 import { parseOpeningHoursLoose, lateRange, closingLabel, type WeekHours } from './osm-hours';
 import { localMidnightIso } from './local-day';
 import { canonicalVenue } from './evening-names';
-import { normVenue, type NeighborhoodData } from './neighborhoods';
+import { nearestNeighborhood, normVenue, type NeighborhoodData } from './neighborhoods';
 import { SNAPSHOT_MAX_AGE_DAYS, CHECK_DATE_MAX_MONTHS, LAST_EDIT_MAX_MONTHS } from './constants';
 import { DAY_MS } from './units';
 import { siteThresholds } from './thresholds.mjs';
@@ -32,6 +32,8 @@ export interface OsmPlace {
   editedAt: string | null;
   /** The hours string carried a public/school-holiday rule we read around: the weekly pattern counts, the times are never shown. */
   holidayRule: boolean;
+  /** "2050 West Division Street" from the addr tags; null when either is missing. */
+  address: string | null;
 }
 
 export interface OpenLateRow {
@@ -56,7 +58,7 @@ export const OPEN_LATE_MIN_PER_AREA = siteThresholds().openLate.minPerArea;
 export const OPEN_LATE_MAX_PER_AREA = siteThresholds().openLate.maxPerArea;
 const KINDS: Record<string, OpenLateKind> = { pub: 'Pub', bar: 'Bar', nightclub: 'Nightclub', restaurant: 'Restaurant', cafe: 'Cafe' };
 
-interface OverpassElement { type: string; id: number; timestamp?: string; tags?: Record<string, string>; lat?: number; lon?: number; center?: { lat: number; lon: number } }
+export interface OverpassElement { type: string; id: number; timestamp?: string; tags?: Record<string, string>; lat?: number; lon?: number; center?: { lat: number; lon: number } }
 
 function coordOf(el: OverpassElement): { lat: number | null; lon: number | null } {
   const lat = el.center?.lat ?? el.lat;
@@ -72,20 +74,37 @@ function safeWebsite(raw: string | undefined): string | null {
   } catch { return null; }
 }
 
-/** Overpass elements to places we can read. One row per name and kind: OSM often maps the same pub as a node and a building way. */
+/** One element as a place, its hours aside (`week` empty when they cannot be read exactly); null when it is no named place of our kinds. */
+export function placeOf(el: OverpassElement): OsmPlace | null {
+  const t = el.tags;
+  if (!t?.name || !t.amenity || !KINDS[t.amenity]) return null;
+  const hours = parseOpeningHoursLoose(t.opening_hours);
+  return { osmId: `${el.type}/${el.id}`, name: t.name, kind: KINDS[t.amenity], week: hours?.week ?? Array.from({ length: 7 }, () => []), website: safeWebsite(t.website ?? t['contact:website']), ...coordOf(el),
+    checkDate: /^\d{4}-\d{2}-\d{2}$/.test(t.check_date ?? '') ? (t.check_date ?? null) : null, editedAt: el.timestamp ?? null, holidayRule: hours?.holidayRule ?? false,
+    address: t['addr:housenumber'] && t['addr:street'] ? `${t['addr:housenumber']} ${t['addr:street']}` : null };
+}
+
+/** Two elements of one name and kind are the same place unless they stand apart: another street address, or more than this many metres. */
+const SAME_PLACE_M = 150;
+function samePlace(a: OsmPlace, b: OsmPlace): boolean {
+  if (a.address && b.address) return a.address === b.address;
+  if (a.lat == null || a.lon == null || b.lat == null || b.lon == null) return true;
+  return Math.hypot((a.lat - b.lat) * 111_200, (a.lon - b.lon) * 111_200 * Math.cos((a.lat * Math.PI) / 180)) <= SAME_PLACE_M;
+}
+
+/** Overpass elements to places we can read. One row per place: OSM often maps the same pub as a node and a building way. Every branch of a chain
+ *  is a place of its own (owner 26 Dec 2026; until then only the first of a name was kept). */
 export function placesFromOverpass(elements: OverpassElement[]): OsmPlace[] {
-  const seen = new Set<string>();
+  const seen = new Map<string, OsmPlace[]>();
   const out: OsmPlace[] = [];
   for (const el of elements) {
-    const t = el.tags;
-    if (!t?.name || !t.amenity || !KINDS[t.amenity]) continue;
-    const hours = parseOpeningHoursLoose(t.opening_hours);
-    if (!hours) continue;
-    const key = `${t.name.toLowerCase()}|${t.amenity}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    out.push({ osmId: `${el.type}/${el.id}`, name: t.name, kind: KINDS[t.amenity], week: hours.week, website: safeWebsite(t.website ?? t['contact:website']), ...coordOf(el),
-      checkDate: /^\d{4}-\d{2}-\d{2}$/.test(t.check_date ?? '') ? (t.check_date ?? null) : null, editedAt: el.timestamp ?? null, holidayRule: hours.holidayRule });
+    const place = placeOf(el);
+    if (!place || !parseOpeningHoursLoose(el.tags!.opening_hours)) continue;
+    const key = `${place.name.toLowerCase()}|${place.kind}`;
+    const same = seen.get(key) ?? [];
+    if (same.some((p) => samePlace(p, place))) continue;
+    seen.set(key, [...same, place]);
+    out.push(place);
   }
   return out;
 }
@@ -116,7 +135,11 @@ export function openLateRows(places: OsmPlace[], day: number, tz: string, max = 
 
 /** Canonical venue spelling (lib/evening-names.ts) and neighbourhood for each row. `areas.places` is keyed by the normalised OSM name. */
 export function decorateOpenLate(rows: OpenLateRow[], townId: string, areaData: NeighborhoodData | null | undefined): OpenLateRow[] {
-  return rows.map((r) => ({ ...r, name: canonicalVenue(r.name, townId) ?? r.name, area: areaData?.places?.[normVenue(r.name)] ?? null }));
+  // `places` knows a name once, so a chain's branches each take the neighbourhood of their own point.
+  const branches = (name: string) => rows.filter((r) => normVenue(r.name) === normVenue(name)).length;
+  const areaOf = (r: OpenLateRow) => (areaData && r.lat != null && r.lon != null && branches(r.name) > 1
+    ? nearestNeighborhood(r.lat, r.lon, areaData.areas) : areaData?.places?.[normVenue(r.name)] ?? null);
+  return rows.map((r) => ({ ...r, name: canonicalVenue(r.name, townId) ?? r.name, area: areaOf(r) }));
 }
 
 export interface OpenLateGroup { area: string | null; rows: OpenLateRow[] }

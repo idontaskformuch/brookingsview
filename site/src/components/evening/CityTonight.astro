@@ -9,6 +9,7 @@ import CityDayLists from './CityDayLists.astro';
 import { getWeather, getActiveAlerts } from '../../lib/db';
 import { siteConfig } from '../../lib/site-config';
 import { cityDay, cityThresholdItems, isoOfDay, loadCityDays, repeatingSeries } from '../../lib/city-days';
+import { loadCityOpenLate } from '../../lib/city-open-late-load';
 import { cityIndexing } from '../../lib/city-evening-index';
 import { EVENING_NIGHTS } from '../../lib/evening-threshold';
 import { localDayNumber, TONIGHT_FROM_HOUR } from '../../lib/local-day';
@@ -22,6 +23,7 @@ const data = await loadCityDays();
 const { now, tz } = data;
 const [periods, alerts] = await Promise.all([getWeather(), getActiveAlerts()]);
 const today = localDayNumber(now, tz);
+const openLate = await loadCityOpenLate();
 const repeating = repeatingSeries(data.ticketmaster);
 const evenings = [today, today + 1].map((day) => ({ day, ...cityDay(isoOfDay(day), TONIGHT_FROM_HOUR, data, repeating) }));
 const items = cityThresholdItems(data, today, EVENING_NIGHTS + 1);
@@ -48,7 +50,7 @@ console.log(`[tonight] ${siteConfig.townId}: ${evenings.map((e) => `${e.iso} sho
     <CityDayLists id={`tn-${i === 0 ? 'tonight' : 'tomorrow'}`} heading={i === 0 ? 'Tonight' : 'Tomorrow night'} dateLabel={newYearDateLabel(e.iso, 'en-US')}
       day={e} tz={tz} attrs={{ 'data-evening-day': e.day, 'data-tz': tz }} />
   ))}
-  <p class="ev-more-links">More than tonight: <a href="/this-weekend/">this weekend</a> · <a href="/whats-on/">concerts and shows</a> · the <a href="/events/">full events list</a>.</p>
+  <p class="ev-more-links">More than tonight: <a href="/this-weekend/">this weekend</a> · <a href="/whats-on/">concerts and shows</a>{openLate && <> · <a href="/open-late/">4 AM bars and places open late</a></>} · the <a href="/events/">full events list</a>.</p>
   <EveningAbout>
     <Fragment slot="sources">Shows and games: Ticketmaster. Library and park programs: the City of Chicago Data Portal, credited on each row. <a href="/how-we-gather-this/">How we gather this</a>.</Fragment>
     <p class="ev-note">"In {siteConfig.cityName}" means inside the city limits. Shows in other towns are under Nearby, with straight-line miles from the center of the city.</p>

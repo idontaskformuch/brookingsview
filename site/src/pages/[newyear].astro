@@ -25,6 +25,7 @@ import { newYearFactsFor } from '../config/new-year/facts';
 import { LIBRARY_EARLY_CLOSE } from '../config/library-early-close';
 import { closureMatrix, systemClosures } from '../lib/stored-closures';
 import { getSystemClosureRows } from '../lib/db';
+import { loadCityOpenLate } from '../lib/city-open-late-load';
 
 // A root dynamic route so it can be left unbuilt (a static page ignores getStaticPaths): a town with no holiday data gets no
 // /new-year/ (owner 20 Dec 2026: Manchester's M2 skeleton built one with nothing on it but '31 Dec - 2 Jan').
@@ -58,6 +59,7 @@ const days = await newYearEveningDays(isos, words.eve);
 // What the organizers say about midnight, for this season only (config/new-year/facts.ts).
 const facts = newYearFactsFor(siteConfig.townId, season.year);
 // A big city: the same day lists as /tonight/ and /this-weekend/ (lib/city-days.ts), Dec 31 from 5 PM with every show.
+const openLate = await loadCityOpenLate();
 const lists = siteConfig.cityEvenings ? cityNewYear(isos, await loadCityDays(), facts?.soldOut, facts?.shows) : null;
 const rowsOf = (d: CityDay) => d.shows.length + d.nearby.length + d.programs.length;
 const also = lists ? [
@@ -112,7 +114,7 @@ const errands = seasonalErrandsFor(siteConfig.townId);
       <h2 id="ny-official">Check before you go</h2>
       {facts && (
         <dl class="ny-facts">
-          {facts.travel.map((f) => <div><dt>{f.label}</dt><dd>{f.text} <a href={f.source.url} rel="noopener">{f.source.name}</a></dd></div>)}
+          {facts.travel.map((f) => <div><dt>{f.label}</dt><dd>{f.text} <a href={f.source.url} rel="noopener">{f.source.name}</a>{f.more && openLate && <> · <a href={f.more.href}>{f.more.label}</a></>}</dd></div>)}
         </dl>
       )}
       <ul>{configLinks.map((l) => <li>{l.label}: <a href={l.url} rel="noopener">{l.linkText}</a>{l.own && <>, or the <a href={l.own.href}>{l.own.label}</a></>}</li>)}</ul>

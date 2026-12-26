@@ -4,6 +4,8 @@
  *  - built: it lists at least one place and is no redirect stub;
  *  - not built (no OpenStreetMap snapshot, or one older than 14 days): no built page, sitemap or llms.txt mentions /open-late;
  *  - either way the Worker has no redirect row for it, which would hide a real page (Moreno Valley had one until 22 Dec 2026).
+ *  - QA build.open-late-words (owner 26 Dec 2026): never "until 12 AM"/"until 00:00" (open 24 hours, or midnight in words), never "Licensed until";
+ *    Chicago's page has both lists, the law in one line and the days the lists were read.
  * Before: an expired snapshot made it a redirect stub, build.stub-redirects went red, and no deploy ran until Overpass answered.
  *
  * Usage: node scripts/verify_open_late_page.mjs <dist-dir> <town_id>
@@ -31,6 +33,16 @@ if (built) {
   const html = readFileSync(page, 'utf8');
   if (/<meta http-equiv="refresh"/.test(html)) bad.push('/open-late/ is a redirect stub: leave the page unbuilt instead (pages/[openlate].astro getStaticPaths)');
   else if (!/class="ol-name"/.test(html)) bad.push('/open-late/ is built without a single place');
+  else {
+    const text = html.replace(/<(script|style)[\s\S]*?<\/>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    const word = /until 12 AM|until 00:00|licensed until/i.exec(text);
+    if (word) bad.push(`/open-late/ says "${word[0]}"`);
+    if (town === 'chicago_il') {
+      for (const id of ['four-am', 'after-midnight']) if (!html.includes(`id="${id}"`)) bad.push(`/open-late/ has no list "${id}"`);
+      if (!text.includes('Most bars close at 2 AM, Sat 3 AM.')) bad.push('/open-late/ does not say when bars close');
+      if ((text.match(/read [A-Z][a-z]+ \d{1,2}, \d{4}/g) ?? []).length < 2) bad.push('/open-late/ does not say when its lists were read');
+    }
+  }
 } else {
   for (const file of textFiles(dist)) {
     if (/\/open-late\b/.test(readFileSync(file, 'utf8'))) bad.push(`/${relative(dist, file).split(sep).join('/')} mentions /open-late/, which is not built`);

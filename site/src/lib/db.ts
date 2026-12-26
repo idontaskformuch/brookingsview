@@ -18,6 +18,7 @@
  * ort utan ändring.
  */
 import type { WarmingRow, WarmingSnapshot } from './warming-centers';
+import type { LateLicense, LateLicenseSnapshot } from './city-open-late';
 import type { StoredHours } from './hours-spec';
 import { isCountedOccurrence, listedEventRows } from './event-occurrence.mjs';
 import type { MeetingRow } from './meetings-view';
@@ -2484,6 +2485,7 @@ export async function getFacilities(): Promise<Facility[]> {
 /** The weekly OpenStreetMap snapshot for this town (scripts/refresh_osm_places.py), or null when there is none or the table is not there
  *  yet. Builds read this and never call Overpass; lib/osm-open-late.ts applies the 14-day freshness rule. */
 export async function getOsmSnapshot(): Promise<{ fetchedAt: string; elements: unknown[] } | null> {
+  if (siteConfig.cityOpenLate) return null; // a big city's snapshot is for /open-late/ only (getCityOsmSnapshot), not for /today/ or the rail
   try {
     const rows = (await sql`SELECT fetched_at, elements FROM osm_places WHERE town_id = ${TOWN_ID}`) as Array<{ fetched_at: string | Date; elements: unknown }>;
     if (rows.length === 0 || !Array.isArray(rows[0].elements)) return null;
@@ -2493,6 +2495,25 @@ export async function getOsmSnapshot(): Promise<{ fetchedAt: string; elements: u
     return null;
   }
 }
+
+/** The two lists behind a big city's /open-late/ (siteConfig.cityOpenLate; lib/city-open-late.ts), null before the first read. A read that fails
+ *  stops the build, as for the warming centers. *_FILE: the readers' dry-run files, for a local build before anything is stored; set in no workflow. */
+export const getCityOsmSnapshot = perBuild(async (): Promise<{ fetchedAt: string; elements: unknown[] } | null> => {
+  if (!siteConfig.cityOpenLate) return null;
+  const file = process.env.OSM_PLACES_FILE;
+  const row = file
+    ? JSON.parse((await import('node:fs')).readFileSync(file, 'utf8'))
+    : ((await sql`SELECT fetched_at, elements FROM osm_places WHERE town_id = ${TOWN_ID}`) as { fetched_at: string | Date; elements: unknown[] }[])[0];
+  return row ? { fetchedAt: new Date(row.fetched_at).toISOString(), elements: row.elements } : null;
+});
+export const getLateLicenses = perBuild(async (): Promise<LateLicenseSnapshot | null> => {
+  if (!siteConfig.cityOpenLate) return null;
+  const file = process.env.LATE_LICENSES_FILE;
+  const row = file
+    ? JSON.parse((await import('node:fs')).readFileSync(file, 'utf8'))
+    : ((await sql`SELECT fetched_at, rows FROM late_hour_licenses WHERE town_id = ${TOWN_ID}`) as { fetched_at: string | Date; rows: LateLicense[] }[])[0];
+  return row ? { fetchedAt: new Date(row.fetched_at).toISOString(), rows: row.rows } : null;
+});
 
 /** The city's warming center list as last read well (scrapers/chicago_warming_centers.py), or null before the first read. A read that fails stops
  *  the build (retried by build_retry.sh): a page must not vanish because the database was away. WARMING_CENTERS_FILE: the reader's dry-run

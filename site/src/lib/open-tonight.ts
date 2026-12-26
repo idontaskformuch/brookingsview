@@ -10,8 +10,11 @@ import { occurrenceDay } from './holiday-calendar';
 import { localMidnightIso, hasEnded } from './local-day';
 import { OPEN_LATE_MAX_ROWS, KIND_RANK, weekdayOf, hoursFresh, type OsmPlace, type OpenLateRow } from './osm-open-late';
 import type { HoursRange } from './osm-hours';
+import { MAX_OVERNIGHT_END_MIN } from './constants';
 import { DAY_MS as DAY } from './units';
 import { siteThresholds } from './thresholds.mjs';
+import { closingClock } from './open-tonight-list';
+import type { CountryId } from './country-profile';
 
 export const OPEN_TONIGHT_AFTER_MIN = siteThresholds().openTonight.afterMinutes;
 export const OPEN_TONIGHT_MIN_PLACES = siteThresholds().openTonight.minPlaces;
@@ -95,13 +98,47 @@ export function cafeRows(places: OsmPlace[], o: Opts, max = OPEN_LATE_MAX_ROWS):
 
 /** One evening's hours summed to the weekly pattern for the evergreen page: the nights a place stays open past 23:00 and its latest closing then. */
 export interface LateNight { weekday: number; end: number }
+/** `end` on every night of a place that never closes. */
+export const ALL_NIGHT = 2880;
+export const isFullDay = (r: HoursRange): boolean => r.start === 0 && r.end === 1440;
 export function lateNights(p: OsmPlace): LateNight[] {
+  // Open round the clock only when every day says so: a full day on some days only is 12 AM typed for noon (Mharsanta, "Fr,Sa 00:00-24:00").
+  if (p.week.every((day) => day.some(isFullDay))) return p.week.map((_, weekday) => ({ weekday, end: ALL_NIGHT }));
   const out: LateNight[] = [];
   for (let wd = 0; wd < 7; wd++) {
     const late = p.week[wd].filter((r) => r.end > 23 * 60);
-    if (late.length) out.push({ weekday: wd, end: Math.max(...late.map((r) => r.end)) });
+    if (!late.length) continue;
+    let end = Math.max(...late.map((r) => r.end));
+    // "Fr 17:00-24:00; Sa 00:00-02:00" is one night that ends at 2, not a midnight closing.
+    const next = end === 1440 ? p.week[(wd + 1) % 7].find((r) => r.start === 0 && r.end <= MAX_OVERNIGHT_END_MIN) : undefined;
+    if (next) end = 1440 + next.end;
+    out.push({ weekday: wd, end });
   }
   return out;
+}
+
+const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+/** Weekdays (0 = Monday) in words, the week from Sunday: all seven "Every night", three or more in a row "Sun to Fri", else "Thu, Fri". */
+export function daysText(days: number[]): string {
+  const on = new Set(days);
+  if (on.size === 7) return 'Every night';
+  const runs: number[][] = [];
+  for (const start of [6, 0, 1, 2, 3, 4, 5]) {
+    if (!on.has(start) || on.has((start + 6) % 7)) continue;
+    const run = [start];
+    while (on.has((run[run.length - 1] + 1) % 7)) run.push((run[run.length - 1] + 1) % 7);
+    runs.push(run);
+  }
+  return runs.map((r) => (r.length > 2 ? `${DAY_NAMES[r[0]]} to ${DAY_NAMES[r[r.length - 1]]}` : r.map((d) => DAY_NAMES[d]).join(', '))).join(', ');
+}
+
+/** A place's late nights on /open-late/, latest first: "Sat until 5 AM · Sun to Fri until 4 AM", "Every night until midnight", "Open 24 hours". */
+export function nightsText(nights: LateNight[], country: CountryId): string {
+  if (nights.some((n) => n.end === ALL_NIGHT)) return 'Open 24 hours';
+  const ends = [...new Set(nights.map((n) => n.end))].sort((a, b) => b - a);
+  const clock = (end: number) => (end === 1440 ? 'until midnight'
+    : `until ${closingClock(`${String(Math.floor((end % 1440) / 60)).padStart(2, '0')}:${String(end % 60).padStart(2, '0')}`, country)}`);
+  return ends.map((end) => `${daysText(nights.filter((n) => n.end === end).map((n) => n.weekday))} ${clock(end)}`).join(' · ');
 }
 
 /** The places on the evergreen "Open late in {Town}" page: pubs, bars, nightclubs and restaurants that stay open past 23:00 on at least one night of the week. */

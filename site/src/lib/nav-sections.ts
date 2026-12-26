@@ -22,11 +22,13 @@ export type NavGate = Pick<SiteConfig, 'townId' | 'cityEvenings' | 'townPages' |
     /** YYYY-MM-DD; tests pin it, the build uses the town's today. */ today?: string;
     /** /gigs/ is built in this build (lib/gigs.ts: GIGS_TOWNS and at least GIGS_MIN gigs); BaseLayout passes it from lib/evening-load.ts. */
     gigsBuilt?: boolean;
+    /** A big city's /open-late/ is built in this build (lib/city-open-late-load.ts). The other towns reach theirs from /today/. */
+    openLateBuilt?: boolean;
   };
 
 /** Sections whose page exists only when the build's data says so (/gigs/, owner 4 dec 2026: no page and no link under the threshold). A
  *  town lists them in its nav config; resolveNav() drops them silently while they are off instead of failing the build. */
-const DATA_GATED = new Set(['gigs', 'newyear', 'warming']);
+const DATA_GATED = new Set(['gigs', 'newyear', 'warming', 'openlate']);
 
 /** Election 2026 (/vote) is in the nav until Election Day is over in the town (owner B4, 2026-11-11). */
 /** Area hubs (A7a): in the nav only on a site with 2+ areas; a single-area site's one hub has no nav entry. */
@@ -65,6 +67,8 @@ export const SECTIONS: NavSection[] = [
   { id: 'tonight', href: '/tonight/', label: 'Tonight', enabled: (c) => c.eveningLayer?.mode === 'threshold' || !!c.cityEvenings },
   // Only where the big-city pages are on (siteConfig.cityEvenings); the other towns reach it from /tonight/.
   { id: 'weekend', href: '/this-weekend/', label: 'This weekend', enabled: (c) => !!c.cityEvenings },
+  // Chicago (owner 26 Dec 2026): the All menu and the footer.
+  { id: 'openlate', href: '/open-late/', label: 'Open late', enabled: (c) => !!c.openLateBuilt },
   // A big city's New Year page, Dec 20 to Jan 1 (owner 24 Dec 2026); the page itself is permanent.
   { id: 'newyear', href: '/new-year/', label: 'New Year', enabled: (c) => !!c.cityEvenings && newYearFrontDay(c.today ?? todayIn(c.timezone ?? 'UTC')) !== null },
   { id: 'gigs', href: '/gigs/', label: 'Gigs', enabled: (c) => !!c.gigsBuilt },

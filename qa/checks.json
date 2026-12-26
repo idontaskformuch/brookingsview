@@ -1561,6 +1561,16 @@
       "severity": "hard",
       "born_from": "Owner 25 Dec 2026: no answer, or under 200 rows, keeps the last list and alerts; never an empty list. Test: tests/test_chicago_warming_centers.py.",
       "what": "a bad read replaces the stored warming center list, or fails the scrape (pytest test_chicago_warming_centers.py)"
+    },
+    "build.open-late-words": {
+      "severity": "hard",
+      "born_from": "Owner 26 Dec 2026: IHOP in Broomfield, open 24 hours, was listed as 'until 12 AM' on /open-late/ (lateNights read '24/7' as a midnight closing), and only the first branch of a chain was listed. Fix: site/src/lib/open-tonight.ts lateNights + nightsText, site/src/lib/osm-open-late.ts samePlace. Test: site/src/lib/city-open-late.test.ts, tests/test_verify_open_late_page.py.",
+      "what": "/open-late/ says 'until 12 AM' or 'until 00:00', a license is written as a closing time, or Chicago's page lacks a list, the law line or the days the lists were read (scripts/verify_open_late_page.mjs in scripts/verify_dist.sh, every town)"
+    },
+    "data.late-hour-kept": {
+      "severity": "hard",
+      "born_from": "Owner 26 Dec 2026, Chicago's /open-late/: the weekly read of the late-hour licenses and of OpenStreetMap gets the same guards and alert as the other lists read on their own; a license without a reviewed match, or a renamed place, is not shown and alerts. Test: tests/test_chicago_late_hours.py, tests/test_refresh_osm_places.py.",
+      "what": "a bad or partial read replaces the stored licenses or places, or fails without an alert (pytest test_chicago_late_hours.py, test_refresh_osm_places.py)"
     }
   }
 }

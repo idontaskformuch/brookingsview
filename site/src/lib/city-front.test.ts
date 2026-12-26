@@ -86,11 +86,17 @@ describe('neighborhoods', () => {
 });
 
 describe('menu and footer, Chicago only', () => {
-  const on = (today: string) => ({ ...chicago, today });
+  const on = (today: string) => ({ ...chicago, today, openLateBuilt: true });
   it('Tonight in the top menu, This week only under All', () => {
     const nav = resolveNav(chicago.nav, on('2026-12-24'));
     expect(nav.tabs.map((t) => t.id)).toEqual(['today', 'events', 'tonight']);
     expect(nav.desktop.slice(-2).map((t) => t.id)).toEqual(['warming', 'thisweek']); // Warming centers: owner 26 Dec 2026, in the All menu
+  });
+  it('/open-late/ is in the All menu and the footer only in a build that has the page (owner 26 Dec 2026)', () => {
+    const ids = (openLateBuilt: boolean) => resolveNav(chicago.nav, { ...chicago, today: '2026-12-29', openLateBuilt }).groups.flatMap((g) => g.items.map((i) => i.id));
+    expect(ids(true)).toContain('openlate');
+    expect(ids(false)).not.toContain('openlate');
+    expect(enabledSections({ ...chicago, today: '2026-12-29' }).some((s) => s.href === '/open-late/')).toBe(false);
   });
   it('footer, City: Warming centers right after Facilities (owner 26 Dec 2026)', () => {
     const ids = enabledSections(on('2026-12-29')).map((s) => s.id);
@@ -99,7 +105,7 @@ describe('menu and footer, Chicago only', () => {
   });
   it('every footer addition is in the All menu too; New Year until Jan 1', () => {
     const ids = Object.values(chicago.footerExtra!).flat();
-    expect(ids.sort()).toEqual(['areas', 'holidays', 'newyear', 'schoolcal', 'tonight', 'warming', 'weekend']);
+    expect(ids.sort()).toEqual(['areas', 'holidays', 'newyear', 'openlate', 'schoolcal', 'tonight', 'warming', 'weekend']);
     const all = (d: string) => resolveNav(chicago.nav, on(d)).groups.flatMap((g) => g.items.map((i) => i.id));
     for (const id of ids) expect(all('2027-01-01'), id).toContain(id);
     expect(all('2027-01-02')).not.toContain('newyear');

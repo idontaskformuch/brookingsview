@@ -22,6 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      ALERT_WEBHOOK: ${{ secrets.ALERT_WEBHOOK }}  # a failed read (alert_state osm-places|<town>|, late-hour-*)
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -30,3 +31,7 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Refresh OpenStreetMap snapshot
         run: python -m scripts.refresh_osm_places --apply ${{ inputs.force && '--force' || '' }}
+      # Chicago's late-hour licenses (uupf-x98q, owner 26 Dec 2026), after the OpenStreetMap read it is compared with. Own weekly guard.
+      - name: Late-hour licenses (late_hour_licenses, the last good list stays on a bad read)
+        if: always()
+        run: python -m scrapers.chicago_late_hours --apply ${{ inputs.force && '--force' || '' }}

@@ -102,7 +102,7 @@ def test_one_run_per_town_per_week():
 
 def test_only_towns_with_open_late_in_config_are_fetched():
     ids = {t["town_id"] for t in r.towns_with_open_late()}
-    assert ids == {"glasgow", "broomfield_co", "brookings_sd", "moreno_valley_ca"}
+    assert ids == {"glasgow", "broomfield_co", "brookings_sd", "moreno_valley_ca", "chicago_il"}
     assert all(t["radius_km"] > 0 for t in r.towns_with_open_late())
 
 
@@ -199,3 +199,34 @@ def test_overpass_gets_60_seconds():
     s = FakeSession(FakeResponse(502), FakeResponse(502), FakeResponse(200, {"elements": []}))
     r.fetch(TOWN, fetcher(s), sleep=lambda _: None)
     assert s.timeouts == [60, 60, 60]
+
+
+# Owner 26 Dec 2026: the weekly read gets the same guards and alert as the other lists read on their own.
+def test_a_partial_answer_is_a_failed_attempt():
+    partial = {"elements": [{"type": "node", "id": 1, "tags": {"name": "A", "opening_hours": "24/7"}}], "remark": "runtime error: Query timed out"}
+    s = FakeSession(FakeResponse(200, partial), FakeResponse(200, partial), FakeResponse(200, partial))
+    with pytest.raises(RuntimeError, match="partial answer"):
+        r.fetch(TOWN, fetcher(s), sleep=lambda _: None)
+
+
+@pytest.mark.parametrize("got,stored,writes", [(400, 407, 1), (200, 407, 0)])  # Glasgow had 407 places on 23 Dec 2026
+def test_a_shrunken_answer_keeps_the_stored_list_and_alerts(monkeypatch, got, stored, writes):
+    sql, alerts = [], []
+
+    class Cur:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def execute(self, q, args=()): sql.append(q)
+        def fetchone(self): return (NOW - timedelta(days=30), stored)
+
+    class Conn(Cur):
+        def cursor(self): return Cur()
+        def commit(self): pass
+
+    monkeypatch.setattr(r, "get_conn", Conn)
+    monkeypatch.setattr(r, "fetch", lambda town: [{"type": "node", "id": i, "tags": {}} for i in range(got)])
+    monkeypatch.setattr(r, "alert", lambda conn, town, problem: alerts.append(problem))
+    monkeypatch.setattr("sys.argv", ["refresh_osm_places", "--town", "glasgow", "--apply"])
+    assert r.main() == (0 if writes else 1)
+    assert sum("INSERT INTO osm_places" in q for q in sql) == writes
+    assert len(alerts) == 1 and (alerts[0] is None) == bool(writes)

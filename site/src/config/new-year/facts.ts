@@ -8,7 +8,8 @@
 import type { Source } from '../../lib/holiday-page';
 
 /** `fireworks`: also on the city's front page (lib/city-front.ts). */
-export interface NewYearFact { label: string; text: string; source: Source; fireworks?: true }
+/** `more`: a page of ours on the same thing, linked only in a build that has it. */
+export interface NewYearFact { label: string; text: string; source: Source; fireworks?: true; more?: { label: string; href: '/open-late/' } }
 /** A show the venue's own page says is sold out while the ticket listing does not. `title` and `venue` as Ticketmaster writes them. */
 export interface SoldOut { title: string; venue: string; source: Source }
 /** A New Year's Eve show with the venue's own start times ("HH:MM", town clock), where the ticket listing has others or none. It replaces any
@@ -38,7 +39,8 @@ const CHICAGO: NewYearFacts = {
     { label: 'Metra', text: 'Trains to and from downtown are free after 6 PM on Dec 31. No alcohol on any train after 7 PM. The last trains leave downtown after 1 AM on BNSF, Metra Electric, Milwaukee District North and West, Rock Island, and Union Pacific North, Northwest and West. The last SouthWest Service train leaves at 12:42 AM. Jan 1: Sunday schedule, no Heritage Corridor, North Central or SouthWest trains.',
       source: { name: 'Metra, December 17, 2026', url: 'https://metra.com/newsroom/make-your-holiday-travel-plans-on-metra-with-family-fares-holiday-schedules-and-free-new-0' } },
     { label: 'Bars', text: 'Bars close at 2 AM. Those with a late-hour license can stay open until 4 AM.',
-      source: { name: 'City of Chicago: liquor licenses', url: 'https://www.chicago.gov/city/en/depts/bacp/supp_info/classes_of_liquorlicenses.html' } },
+      source: { name: 'City of Chicago: liquor licenses', url: 'https://www.chicago.gov/city/en/depts/bacp/supp_info/classes_of_liquorlicenses.html' },
+      more: { label: '4 AM bars by neighborhood', href: '/open-late/' } },
   ],
   soldOut: [{ title: 'Whethan', venue: 'Navy Pier', source: PIER }],
   shows: [

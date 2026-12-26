@@ -1,0 +1,1059 @@
+{
+ "_note": "The city's late-hour licenses (Data Portal uupf-x98q) matched by hand to OpenStreetMap places, by license number: same address and same name, 26 Dec 2026 (.claude/evidence/chicago-open-late-2026-12-26/). leave_out: never on the page, and neither are its OpenStreetMap places (owner 26 Dec 2026). A new license is not shown until it has a row here: scrapers/chicago_late_hours.py alerts.",
+ "licenses": {
+  "1582": {
+   "license": "1000 LIQUORS / BIG CITY TAP",
+   "address": "1000-1012 W BELMONT AVE 1ST",
+   "osm": [
+    {
+     "id": "node/5161056762",
+     "name": "Big City Tap"
+    }
+   ]
+  },
+  "1581": {
+   "license": "1000 LIQUORS / BIG CITY TAP",
+   "address": "1000-1012 W BELMONT AVE 1ST",
+   "osm": [
+    {
+     "id": "node/5161056762",
+     "name": "Big City Tap"
+    }
+   ]
+  },
+  "1873240": {
+   "license": "2Bears Tavern Uptown",
+   "address": "1140 W WILSON AVE",
+   "osm": [
+    {
+     "id": "node/6323134767",
+     "name": "2Bears Tavern"
+    }
+   ]
+  },
+  "1923": {
+   "license": "American Craft Kitchen & Bar",
+   "address": "151 E WACKER DR  PLAZA",
+   "leave_out": "not in OpenStreetMap",
+   "osm": []
+  },
+  "24204": {
+   "license": "AS TIME GOES BY II LTD.",
+   "address": "7706 W BELMONT AVE",
+   "leave_out": "not in OpenStreetMap",
+   "osm": []
+  },
+  "2355385": {
+   "license": "AZUL",
+   "address": "1177 N ELSTON AVE 1",
+   "osm": [
+    {
+     "id": "node/6286791027",
+     "name": "Azul"
+    }
+   ]
+  },
+  "3069573": {
+   "license": "BEAUMONT'S CHICAGO",
+   "address": "2020 N HALSTED ST 1-2",
+   "leave_out": "not in OpenStreetMap",
+   "osm": []
+  },
+  "28133": {
+   "license": "BLUELIGHT",
+   "address": "3251 N WESTERN AVE 1ST",
+   "osm": [
+    {
+     "id": "way/209464798",
+     "name": "Blue Light"
+    }
+   ]
+  },
+  "2185069": {
+   "license": "BOSS BAR",
+   "address": "418-420 N CLARK ST 1ST",
+   "osm": [
+    {
+     "id": "node/5458048963",
+     "name": "The Boss Bar"
+    }
+   ]
+  },
+  "2369042": {
+   "license": "BOURBON ON DIVISION",
+   "address": "2050 W DIVISION ST 1ST & 2ND",
+   "osm": [
+    {
+     "id": "node/11963960328",
+     "name": "Bourbon On Division"
+    }
+   ]
+  },
+  "4892": {
+   "license": "BREWBAKERS",
+   "address": "10350 S WESTERN AVE",
+   "leave_out": "not in OpenStreetMap",
+   "osm": []
+  },
+  "39759": {
+   "license": "BURTON PLACE",
+   "address": "1447 N WELLS ST",
+   "osm": [
+    {
+     "id": "way/210684661",
+     "name": "Burton Place"
+    }
+   ]
+  },
+  "278": {
+   "license": "BUTCH MC GUIRE'S, INC.",
+   "address": "20 W DIVISION ST",
+   "osm": [
+    {
+     "id": "node/6269380246",
+     "name": "Butch McGuire’s"
+    }
+   ]
+  },
+  "8405": {
+   "license": "Cafe Latin Bliss",
+   "address": "5515 N LINCOLN AVE",
+   "leave_out": "not in OpenStreetMap",
+   "osm": []
+  },
+  "32263": {
+   "license": "CAROL'S PUB",
+   "address": "4659 N CLARK ST 1ST",
+   "osm": [
+    {
+     "id": "node/4069272054",
+     "name": "Carol's Pub"
+    }
+   ]
+  },
+  "2762198": {
+   "license": "CELESTE & DISCO",
+   "address": "111 W HUBBARD ST 1-4",
+   "osm": [
+    {
+     "id": "node/5457612806",
+     "name": "Celeste"
+    }
+   ]
+  },
+  "35494": {
+   "license": "CHARLIES CHICAGO",
+   "address": "3726 N BROADWAY",
+   "osm": [
+    {
+     "id": "node/949089361",
+     "name": "Charlie's Chicago"
+    }
+   ]
+  },
+  "2943394": {
+   "license": "Chicago Eagle",
+   "address": "4703-4713 N BROADWAY  LL+1",
+   "osm": [
+    {
+     "id": "node/13240079366",
+     "name": "Chicago Eagle"
+    }
+   ]
+  },
+  "18053": {
+   "license": "CHRISTINA'S PLACE",
+   "address": "3759 N KEDZIE AVE 1",
+   "osm": [
+    {
+     "id": "way/163908811",
+     "name": "Christina's Place"
+    }
+   ]
+  },
+  "8919": {
+   "license": "CHUCK'S & ED'S TAVERN",
+   "address": "3556 W BELMONT AVE 1ST",
+   "leave_out": "not in OpenStreetMap",
+   "osm": []
+  },
+  "33765": {
+   "license": "CLARK STREET ALE HOUSE",
+   "address": "742 N CLARK ST",
+   "osm": [
+    {
+     "id": "node/5458017720",
+     "name": "Clark Street Ale House - River North"
+    }
+   ]
+  },
+  "2418166": {
+   "license": "CLEO'S",
+   "address": "1935 W CHICAGO AVE 1ST",
+   "osm": [
+    {
+     "id": "node/6282893511",
+     "name": "Cleos"
+    }
+   ]
+  },
+  "1947531": {
+   "license": "CONCORD MUSIC HALL",
+   "address": "2043-2051 N MILWAUKEE AVE 2,3, & BALCONY",
+   "leave_out": "concert venue",
+   "osm": [
+    {
+     "id": "way/209403865",
+     "name": "Concord Music Hall"
+    }
+   ]
+  },
+  "1898269": {
+   "license": "DERNO'S",
+   "address": "506 W DIVERSEY PKWY LL-1",
+   "leave_out": "not in OpenStreetMap",
+   "osm": []
+  },
+  "26749": {
+   "license": "DUBLIN BAR & GRILL",
+   "address": "1050 N STATE ST",
+   "osm": [
+    {
+     "id": "way/210679228",
+     "name": "Dublin's Bar and Grill"
+    }
+   ]
+  },
+  "42284": {
+   "license": "DUGAN'S",
+   "address": "128 S HALSTED ST 1ST",
+   "osm": [
+    {
+     "id": "node/6239083276",
+     "name": "Dugan's"
+    }
+   ]
+  },
+  "35843": {
+   "license": "EL MEXICO MODERN BALLROOM INC",
+   "address": "1643-1647 N CICERO AVE 1 & 2 BANQU",
+   "leave_out": "concert venue",
+   "osm": [
+    {
+     "id": "way/162385705",
+     "name": "El Mexico Moderno Ball Room"
+    }
+   ]
+  },
+  "1535": {
+   "license": "El Sinaloense",
+   "address": "2759 S PULASKI RD 1ST",
+   "leave_out": "not in OpenStreetMap",
+   "osm": []
+  },
+  "1330093": {
+   "license": "Ela Nightclub",
+   "address": "222 W ONTARIO ST 1",
+   "osm": [
+    {
+     "id": "node/6286203667",
+     "name": "Ela Nightclub"
+    }
+   ]
+  },
+  "19552": {
+   "license": "ESTELLES CAFE & PUB LTD",
+   "address": "2013 W NORTH AVE 1ST",
+   "osm": [
+    {
+     "id": "way/209868248",
+     "name": "Estelle's"
+    }
+   ]
+  },
+  "53946": {
+   "license": "FADO IRISH PUB",
+   "address": "100 W GRAND AVE  1ST &",
+   "osm": [
+    {
+     "id": "way/210680434",
+     "name": "Fado Irish Pub"
+    }
+   ]
+  },
+  "1649254": {
+   "license": "Fame / Lore Chicago",
+   "address": "157 W ONTARIO ST 1-2",
+   "leave_out": "OpenStreetMap has another name at the address",
+   "osm": [
+    {
+     "id": "way/210680469",
+     "name": "Mystique Night Club"
+    }
+   ]
+  },
+  "41516": {
+   "license": "FANTASY NIGHT CLUB",
+   "address": "3641 N HALSTED ST",
+   "leave_out": "OpenStreetMap has another name at the address",
+   "osm": [
+    {
+     "id": "node/949092165",
+     "name": "Circuit"
+    }
+   ]
+  },
+  "2452441": {
+   "license": "FIRESIDE TAVERN AND GRILL",
+   "address": "5739-5741 N RAVENSWOOD AVE 1ST",
+   "osm": [
+    {
+     "id": "node/5714334046",
+     "name": "Fireside"
+    }
+   ]
+  },
+  "53772": {
+   "license": "FROSTY'S",
+   "address": "1332 N HALSTED ST  1ST/M",
+   "leave_out": "not in OpenStreetMap",
+   "osm": []
+  },
+  "14822": {
+   "license": "Galeria",
+   "address": "9 W DIVISION ST  1",
+   "leave_out": "not in OpenStreetMap",
+   "osm": []
+  },
+  "40669": {
+   "license": "GIBSONS STEAK HOUSE",
+   "address": "1028 N RUSH ST 1ST",
+   "osm": [
+    {
+     "id": "node/6077923586",
+     "name": "Gibson's Bar & Steakhouse"
+    }
+   ]
+  },
+  "40080": {
+   "license": "Gold Coast Social",
+   "address": "7 W DIVISION ST 1",
+   "leave_out": "not in OpenStreetMap",
+   "osm": []
+  },
+  "8204": {
+   "license": "GREEN MILL JAZZ CLUB",
+   "address": "4802 N BROADWAY  1ST",
+   "osm": [
+    {
+     "id": "node/1370035488",
+     "name": "Green Mill Cocktail Lounge"
+    }
+   ]
+  },
+  "39418": {
+   "license": "Hideaway",
+   "address": "5 W DIVISION ST BASEMENT",
+   "leave_out": "not in OpenStreetMap",
+   "osm": []
+  },
+  "1198": {
+   "license": "HOPSMITH TAVERN",
+   "address": "15 W DIVISION ST 1 AND 2",
+   "osm": [
+    {
+     "id": "way/210679600",
+     "name": "Hopsmith"
+    }
+   ]
+  },
+  "51445": {
+   "license": "House of Blues Chicago, Inc.",
+   "address": "329 N DEARBORN ST L1-L4",
+   "leave_out": "concert venue",
+   "osm": [
+    {
+     "id": "way/1177923721",
+     "name": "House of Blues"
+    }
+   ]
+  },
+  "52749": {
+   "license": "HUGO'S FROG BAR",
+   "address": "1024 N RUSH ST",
+   "osm": [
+    {
+     "id": "node/6297766776",
+     "name": "Hugo’s Frog Bar & Fish House"
+    }
+   ]
+  },
+  "1919": {
+   "license": "Hyatt Regency Chicago",
+   "address": "151 E WACKER DR  SKYWA",
+   "leave_out": "hotel",
+   "osm": [
+    {
+     "id": "way/235920251",
+     "name": "Hyatt Regency Chicago"
+    }
+   ]
+  },
+  "2099332": {
+   "license": "HYDRATE & ELIXIR",
+   "address": "3452-3458 N HALSTED ST",
+   "osm": [
+    {
+     "id": "node/949094860",
+     "name": "Hydrate"
+    },
+    {
+     "id": "node/6286532079",
+     "name": "Elixir Lounge"
+    }
+   ]
+  },
+  "1985569": {
+   "license": "ICE HOUSE LIQUORS",
+   "address": "356 N CICERO AVE 1",
+   "leave_out": "not in OpenStreetMap",
+   "osm": []
+  },
+  "1194171": {
+   "license": "ICON BAR AND LOUNGE",
+   "address": "2247 N LINCOLN AVE 1",
+   "leave_out": "not in OpenStreetMap",
+   "osm": []
+  },
+  "2309114": {
+   "license": "JACKHAMMER",
+   "address": "6406 N CLARK ST 1 & BSMT",
+   "osm": [
+    {
+     "id": "node/9220193315",
+     "name": "Jackhammer"
+    }
+   ]
+  },
+  "37089": {
+   "license": "JEFFERSON TAP AND GRILLE AND THE LOFT",
+   "address": "323-325 N JEFFERSON ST 1",
+   "osm": [
+    {
+     "id": "way/210270316",
+     "name": "Jefferson Tap & Grille"
+    }
+   ]
+  },
+  "154": {
+   "license": "JEFFERY PUB",
+   "address": "7041 S JEFFERY BLVD",
+   "osm": [
+    {
+     "id": "node/4439615719",
+     "name": "Jeffery Pub"
+    }
+   ]
+  },
+  "37458": {
+   "license": "JEREZ SPORT BAR AND GRILL",
+   "address": "5726 W GRAND AVE",
+   "leave_out": "not in OpenStreetMap",
+   "osm": []
+  },
+  "2137313": {
+   "license": "JOE'S BAR",
+   "address": "940 W WEED ST 1ST&MEZZ",
+   "osm": [
+    {
+     "id": "node/6318996267",
+     "name": "Joe’s On Weed St"
+    }
+   ]
+  },
+  "1652": {
+   "license": "KINGSTON MINES",
+   "address": "2548-2550 N HALSTED ST 1",
+   "osm": [
+    {
+     "id": "way/210321648",
+     "name": "Kingston Mines"
+    }
+   ]
+  },
+  "2283386": {
+   "license": "LaCoco's Pizza & Wings",
+   "address": "3344-3352 W 47TH ST",
+   "leave_out": "not in OpenStreetMap",
+   "osm": []
+  },
+  "12571": {
+   "license": "LAS FUENTAS INC",
+   "address": "2554 N HALSTED ST # 1",
+   "osm": [
+    {
+     "id": "way/210321659",
+     "name": "Las Fuentes"
+    }
+   ]
+  },
+  "831": {
+   "license": "LAS VEGAS NITE CLUB INC",
+   "address": "3702 W ARMITAGE AVE 1",
+   "osm": [
+    {
+     "id": "node/3649622502",
+     "name": "Las Vegas Nightclub"
+    }
+   ]
+  },
+  "335": {
+   "license": "LATE BAR",
+   "address": "3534 W BELMONT AVE",
+   "osm": [
+    {
+     "id": "node/3551945144",
+     "name": "Late Bar"
+    }
+   ]
+  },
+  "2695078": {
+   "license": "LE NOCTURNE",
+   "address": "4810 N BROADWAY  1",
+   "leave_out": "not in OpenStreetMap",
+   "osm": []
+  },
+  "2523667": {
+   "license": "LIQUOR BOX",
+   "address": "873 N ORLEANS ST BSMT,1, 2, & MEZZ",
+   "leave_out": "not in OpenStreetMap",
+   "osm": []
+  },
+  "2288826": {
+   "license": "MAPLE & ASH/ EIGHT BAR",
+   "address": "6-8 W MAPLE ST",
+   "osm": [
+    {
+     "id": "node/6238840231",
+     "name": "Maple & Ash"
+    },
+    {
+     "id": "node/6285850463",
+     "name": "Eight Bar and Patio"
+    }
+   ]
+  },
+  "30815": {
+   "license": "MARIANNA'S PLACE",
+   "address": "5625 W 63RD ST 1ST",
+   "leave_out": "not in OpenStreetMap",
+   "osm": []
+  },
+  "2014311": {
+   "license": "Mark II Lounge/Red Room Comedy Club",
+   "address": "7436-7442 N WESTERN AVE 1ST",
+   "osm": [
+    {
+     "id": "way/209593070",
+     "name": "Mark II Lounge"
+    },
+    {
+     "id": "node/14145465903",
+     "name": "Red Room"
+    }
+   ]
+  },
+  "1824": {
+   "license": "Metro",
+   "address": "3730 N CLARK ST 2",
+   "leave_out": "concert venue",
+   "osm": [
+    {
+     "id": "node/368069209",
+     "name": "Metro"
+    }
+   ]
+  },
+  "2583465": {
+   "license": "MILLER'S PUB RESTAURANT",
+   "address": "134 S WABASH AVE 1",
+   "osm": [
+    {
+     "id": "node/2308952640",
+     "name": "Miller’s Pub"
+    }
+   ]
+  },
+  "31826": {
+   "license": "MOTHER HUBBARDS",
+   "address": "5 W HUBBARD ST 1",
+   "osm": [
+    {
+     "id": "way/154079709",
+     "name": "Mother Hubbard's Sports Pub"
+    }
+   ]
+  },
+  "24779": {
+   "license": "MOTHER'S FIRST VENTURE LTD",
+   "address": "26 W DIVISION ST 1",
+   "leave_out": "not in OpenStreetMap",
+   "osm": []
+  },
+  "42833": {
+   "license": "NICK'S BEER GARDEN",
+   "address": "1516 N MILWAUKEE AVE 1ST",
+   "osm": [
+    {
+     "id": "node/3077035639",
+     "name": "Nick’s Beer Garden"
+    }
+   ]
+  },
+  "1771596": {
+   "license": "O'CALLAGHAN'S",
+   "address": "29 W HUBBARD ST 1 & 2",
+   "osm": [
+    {
+     "id": "node/5443133144",
+     "name": "O'Callaghan's"
+    }
+   ]
+  },
+  "43115": {
+   "license": "O'HARE GASLIGHT CLUB",
+   "address": "4000 N O'HARE FIELD  1ST",
+   "leave_out": "not in OpenStreetMap",
+   "osm": []
+  },
+  "6284": {
+   "license": "OAKWOOD '83",
+   "address": "1959 W MONTROSE AVE 1",
+   "osm": [
+    {
+     "id": "node/6323788017",
+     "name": "Oakwood 83"
+    }
+   ]
+  },
+  "12306": {
+   "license": "OASIS, THE",
+   "address": "6809-6813 N SHERIDAN RD 1ST",
+   "osm": [
+    {
+     "id": "node/4939803967",
+     "name": "Oasis"
+    }
+   ]
+  },
+  "445": {
+   "license": "OLD TOWN ALE HOUSE INC",
+   "address": "219 W NORTH AVE 1ST",
+   "osm": [
+    {
+     "id": "node/6261019535",
+     "name": "Old Town Ale House"
+    }
+   ]
+  },
+  "7148": {
+   "license": "Pour Decisions",
+   "address": "2624 N LINCOLN AVE 1",
+   "leave_out": "OpenStreetMap has another name at the address",
+   "osm": [
+    {
+     "id": "node/6305252806",
+     "name": "The Barrelhouse Flat"
+    }
+   ]
+  },
+  "1249460": {
+   "license": "PROOF",
+   "address": "1045 N RUSH ST",
+   "leave_out": "not in OpenStreetMap",
+   "osm": []
+  },
+  "20547": {
+   "license": "PRYSM",
+   "address": "1543 N KINGSBURY ST 1-2 AND MEZ",
+   "osm": [
+    {
+     "id": "way/210315345",
+     "name": "PRYSM Chicago"
+    }
+   ]
+  },
+  "2559558": {
+   "license": "RADIUS / CERMAK HALL",
+   "address": "2120 S JEFFERSON ST 1",
+   "leave_out": "concert venue",
+   "osm": [
+    {
+     "id": "way/210224165",
+     "name": "Radius Chicago"
+    },
+    {
+     "id": "node/12277818066",
+     "name": "Cermak Hall"
+    }
+   ]
+  },
+  "8640": {
+   "license": "RAVENS",
+   "address": "2326 N CLARK ST BASEM #",
+   "osm": [
+    {
+     "id": "way/210686862",
+     "name": "Ravens"
+    }
+   ]
+  },
+  "2354003": {
+   "license": "REMEDY",
+   "address": "1910 N MILWAUKEE AVE",
+   "osm": [
+    {
+     "id": "way/209403393",
+     "name": "Remedy"
+    }
+   ]
+  },
+  "6607": {
+   "license": "RESTAURANTE ALANIS LTD",
+   "address": "4153 W 26TH ST 1ST #",
+   "leave_out": "OpenStreetMap has another name at the address",
+   "osm": [
+    {
+     "id": "node/6320042890",
+     "name": "La Cueva"
+    }
+   ]
+  },
+  "28269": {
+   "license": "Rick's Cabaret",
+   "address": "1531 N KINGSBURY ST 1",
+   "leave_out": "strip club",
+   "osm": [
+    {
+     "id": "node/3502294539",
+     "name": "Vip's Gentlemen's Club"
+    }
+   ]
+  },
+  "1696199": {
+   "license": "Rino Bar",
+   "address": "642-644 N CLARK ST 1ST, 2ND",
+   "osm": [
+    {
+     "id": "node/14488465157",
+     "name": "Rino Bar"
+    }
+   ]
+  },
+  "1271105": {
+   "license": "ROCBAR",
+   "address": "25 W HUBBARD ST LL + 1",
+   "osm": [
+    {
+     "id": "node/11167602655",
+     "name": "Rocbar"
+    }
+   ]
+  },
+  "40582": {
+   "license": "SHE-NANNIGAN'S HOUSE OF BEERS",
+   "address": "16 W DIVISION ST 1",
+   "osm": [
+    {
+     "id": "node/14385038960",
+     "name": "She-nannigans"
+    }
+   ]
+  },
+  "28865": {
+   "license": "SIDEKICKS",
+   "address": "4420  -04430 W MONTROSE AVE 1ST",
+   "osm": [
+    {
+     "id": "node/6297835323",
+     "name": "Sidekicks"
+    }
+   ]
+  },
+  "1305748": {
+   "license": "SOUND-BAR",
+   "address": "226 W ONTARIO ST",
+   "osm": [
+    {
+     "id": "node/5457978313",
+     "name": "Sound Bar"
+    }
+   ]
+  },
+  "15890": {
+   "license": "SPECTRUM SPORTS BAR & GRILL",
+   "address": "233 S HALSTED ST",
+   "osm": [
+    {
+     "id": "node/5448871115",
+     "name": "Spectrum Bar and Grill"
+    }
+   ]
+  },
+  "42730": {
+   "license": "SPY BAR",
+   "address": "303 W ERIE ST LL L101",
+   "leave_out": "not in OpenStreetMap",
+   "osm": []
+  },
+  "1542393": {
+   "license": "Stardust Lounge",
+   "address": "710 N CLARK ST 1",
+   "osm": [
+    {
+     "id": "node/14488465158",
+     "name": "Stardust"
+    }
+   ]
+  },
+  "1947530": {
+   "license": "Stay Cafe/Bad Habit/ Smoke & Mirrors",
+   "address": "2043-2051 N MILWAUKEE AVE BSMT-1",
+   "osm": [
+    {
+     "id": "node/11289409775",
+     "name": "Bad Habit"
+    },
+    {
+     "id": "node/11055871119",
+     "name": "Stay Café"
+    }
+   ]
+  },
+  "2698335": {
+   "license": "STREETERS TAVERN",
+   "address": "48-50 E CHICAGO AVE",
+   "osm": [
+    {
+     "id": "node/5458057244",
+     "name": "Streeter's Tavern"
+    }
+   ]
+  },
+  "1870": {
+   "license": "SUPAROSSA",
+   "address": "4250 N CENTRAL AVE 1ST",
+   "leave_out": "not in OpenStreetMap",
+   "osm": []
+  },
+  "1488545": {
+   "license": "TAI'S",
+   "address": "3611 N ASHLAND AVE",
+   "leave_out": "not in OpenStreetMap",
+   "osm": []
+  },
+  "17467": {
+   "license": "TAO CHICAGO",
+   "address": "632 N DEARBORN ST LL & 1",
+   "osm": [
+    {
+     "id": "node/6322128138",
+     "name": "TAO"
+    }
+   ]
+  },
+  "17472": {
+   "license": "TAO CHICAGO",
+   "address": "632 N DEARBORN ST 2",
+   "osm": [
+    {
+     "id": "node/6322128138",
+     "name": "TAO"
+    }
+   ]
+  },
+  "930": {
+   "license": "TEASER'S PUB",
+   "address": "7123 W HIGGINS AVE 1ST",
+   "leave_out": "not in OpenStreetMap",
+   "osm": []
+  },
+  "39233": {
+   "license": "The Belmont/Decibel",
+   "address": "954 W BELMONT AVE",
+   "leave_out": "not in OpenStreetMap",
+   "osm": []
+  },
+  "266": {
+   "license": "THE CLOSET",
+   "address": "3325 N BROADWAY  1ST",
+   "osm": [
+    {
+     "id": "node/4704620392",
+     "name": "The Closet"
+    }
+   ]
+  },
+  "2013503": {
+   "license": "THE CONTINENTAL LOUNGE",
+   "address": "2801 W CHICAGO AVE 1&2",
+   "osm": [
+    {
+     "id": "node/6306586520",
+     "name": "The Continental"
+    }
+   ]
+  },
+  "32275": {
+   "license": "THE HANGGE- UPPE, INC.",
+   "address": "14 W ELM ST 1",
+   "osm": [
+    {
+     "id": "node/6315254173",
+     "name": "The Hangge-Uppe"
+    }
+   ]
+  },
+  "2175": {
+   "license": "THE LODGE TAVERN",
+   "address": "21 W DIVISION ST 1",
+   "osm": [
+    {
+     "id": "node/6315657599",
+     "name": "The Lodge Tavern"
+    }
+   ]
+  },
+  "31931": {
+   "license": "THE MID",
+   "address": "306 N HALSTED ST 1ST",
+   "leave_out": "not in OpenStreetMap",
+   "osm": []
+  },
+  "1168108": {
+   "license": "THE MINE MUSIC HALL",
+   "address": "1431 W LAKE ST 1 AND MEZZ",
+   "leave_out": "not in OpenStreetMap",
+   "osm": []
+  },
+  "610": {
+   "license": "THE OWL BAR",
+   "address": "2521 N MILWAUKEE AVE 1ST",
+   "osm": [
+    {
+     "id": "node/6315688215",
+     "name": "The Owl"
+    }
+   ]
+  },
+  "31285": {
+   "license": "THE REDHEAD PIANO BAR",
+   "address": "16 W ONTARIO ST 1",
+   "osm": [
+    {
+     "id": "node/5456983087",
+     "name": "The Redhead Piano Bar"
+    }
+   ]
+  },
+  "1828": {
+   "license": "THE SMART BAR",
+   "address": "3730 N CLARK ST BASEMENT",
+   "osm": [
+    {
+     "id": "node/6298884587",
+     "name": "Smart Bar"
+    }
+   ]
+  },
+  "7020": {
+   "license": "THE STORE INC",
+   "address": "2002 N HALSTED ST",
+   "osm": [
+    {
+     "id": "node/6302665610",
+     "name": "The Store"
+    }
+   ]
+  },
+  "655": {
+   "license": "The Thirsty Tavern",
+   "address": "5368 N MILWAUKEE AVE",
+   "leave_out": "OpenStreetMap has another name at the address",
+   "osm": [
+    {
+     "id": "node/4263932173",
+     "name": "Zachary's"
+    }
+   ]
+  },
+  "287": {
+   "license": "THE UNFORGETTABLE BAR",
+   "address": "4206 W IRVING PARK RD 1",
+   "osm": [
+    {
+     "id": "node/6304130595",
+     "name": "The Unforgettable Bar"
+    }
+   ]
+  },
+  "41238": {
+   "license": "TIERRA MAR",
+   "address": "4807-4809 S PULASKI RD 1ST",
+   "leave_out": "not in OpenStreetMap",
+   "osm": []
+  },
+  "22813": {
+   "license": "TIMOTHY O'TOOLE'S",
+   "address": "622 N FAIRBANKS CT",
+   "osm": [
+    {
+     "id": "node/1648217475",
+     "name": "Timothy O’Toole’s Pub"
+    }
+   ]
+  },
+  "22921": {
+   "license": "TOUCHE'",
+   "address": "6412 N CLARK ST",
+   "osm": [
+    {
+     "id": "node/8991466459",
+     "name": "Touche"
+    }
+   ]
+  },
+  "1515315": {
+   "license": "TRACE",
+   "address": "3714 N CLARK ST 1ST",
+   "leave_out": "not in OpenStreetMap",
+   "osm": []
+  },
+  "2873133": {
+   "license": "Tune-Up",
+   "address": "3810 W BELMONT AVE 1",
+   "osm": [
+    {
+     "id": "node/14465669125",
+     "name": "Tune-Up"
+    }
+   ]
+  },
+  "2094098": {
+   "license": "UPTOWN LOUNGE",
+   "address": "1136-1140 W LAWRENCE AVE 1",
+   "osm": [
+    {
+     "id": "node/3021698643",
+     "name": "Uptown Lounge"
+    }
+   ]
+  },
+  "1820469": {
+   "license": "VLIVE",
+   "address": "2501-2513 S KEDZIE AVE",
+   "leave_out": "not in OpenStreetMap",
+   "osm": []
+  }
+ }
+}

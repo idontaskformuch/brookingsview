@@ -1,0 +1,554 @@
+{
+ "_note": "Real rows: OpenStreetMap (ODbL) and data.cityofchicago.org uupf-x98q, both read 26 Dec 2026.",
+ "elements": [
+  {
+   "type": "node",
+   "id": 1317862227,
+   "lat": 41.959724,
+   "lon": -87.682884,
+   "timestamp": "2026-05-08T12:06:14Z",
+   "tags": {
+    "name": "The Bad Apple",
+    "amenity": "restaurant",
+    "opening_hours": "Mo-We 16:30-24:00, Th-Sa 11:30-01:00, Su 11:30-24:00",
+    "website": "https://www.badapplebar.com/",
+    "addr:housenumber": "4300",
+    "addr:street": "North Lincoln Avenue"
+   }
+  },
+  {
+   "type": "node",
+   "id": 2308952640,
+   "lat": 41.879824,
+   "lon": -87.62636,
+   "timestamp": "2026-09-07T18:15:24Z",
+   "tags": {
+    "name": "Miller’s Pub",
+    "amenity": "restaurant",
+    "opening_hours": "Mo-Su 11:00-02:00",
+    "website": "http://millerspub.com",
+    "contact:website": "http://millerspub.com",
+    "check_date": "2026-09-07",
+    "addr:housenumber": "134",
+    "addr:street": "South Wabash Avenue"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5161056765,
+   "lat": 41.940049,
+   "lon": -87.653788,
+   "timestamp": "2026-03-28T01:34:12Z",
+   "tags": {
+    "name": "Cheesie's Pub & Grub",
+    "amenity": "bar",
+    "opening_hours": "Mo-We 11:00-02:00, Th 11:00-03:00, Fr,Sa 11:00-05:00, Su 11:00-02:00",
+    "website": "https://cheesies.com/",
+    "check_date": "2026-03-27",
+    "addr:housenumber": "958",
+    "addr:street": "West Belmont Avenue"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5457612806,
+   "lat": 41.889849,
+   "lon": -87.631628,
+   "timestamp": "2025-09-12T20:51:51Z",
+   "tags": {
+    "name": "Celeste",
+    "amenity": "nightclub",
+    "opening_hours": "Tu-Fr 17:00-04:00; Sa 17:00-05:00",
+    "website": "https://celestedisco.com",
+    "check_date": "2025-09-08",
+    "addr:housenumber": "111",
+    "addr:street": "West Hubbard Street"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5458048963,
+   "lat": 41.8899,
+   "lon": -87.63136,
+   "timestamp": "2025-09-12T20:51:51Z",
+   "tags": {
+    "name": "The Boss Bar",
+    "amenity": "bar",
+    "opening_hours": "Su-Mo 14:00-04:00; Tu-Fr 11:00-04:00; Sa 11:00-05:00",
+    "website": "https://www.thebossbar.com/",
+    "check_date": "2025-09-08",
+    "addr:housenumber": "420",
+    "addr:street": "North Clark Street"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6050592287,
+   "lat": 41.896324,
+   "lon": -87.631054,
+   "timestamp": "2026-12-13T17:52:19Z",
+   "tags": {
+    "name": "Celtic Crossing",
+    "amenity": "bar",
+    "opening_hours": "Mo-We 16:00-24:00, Sa,Su 00:00-00:00, Th,Fr 16:00-02:00",
+    "check_date": "2023-08-03",
+    "addr:housenumber": "751",
+    "addr:street": "North Clark Street"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6077923586,
+   "lat": 41.901408,
+   "lon": -87.628014,
+   "timestamp": "2025-02-06T19:41:38Z",
+   "tags": {
+    "name": "Gibson's Bar & Steakhouse",
+    "amenity": "restaurant",
+    "opening_hours": "Mo-Su 11:00-02:00",
+    "website": "https://www.gibsonssteakhouse.com/",
+    "addr:housenumber": "1028",
+    "addr:street": "North Rush Street"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6223590073,
+   "lat": 41.896772,
+   "lon": -87.636973,
+   "timestamp": "2025-11-02T16:38:01Z",
+   "tags": {
+    "name": "Griddle 24",
+    "amenity": "restaurant",
+    "opening_hours": "24/7",
+    "website": "https://griddle24.com/",
+    "check_date": "2025-10-31",
+    "addr:housenumber": "334",
+    "addr:street": "West Chicago Avenue"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6238840231,
+   "lat": 41.901966,
+   "lon": -87.628741,
+   "timestamp": "2026-08-14T20:53:03Z",
+   "tags": {
+    "name": "Maple & Ash",
+    "amenity": "restaurant",
+    "opening_hours": "Mo-Th 17:00-22:30; Fr-Sa 16:30-23:00; Su 10:30-14:00,17:00-22:30",
+    "website": "https://www.mapleandash.com/chicago/",
+    "addr:housenumber": "8",
+    "addr:street": "West Maple Street"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6285850463,
+   "lat": 41.902136,
+   "lon": -87.62875,
+   "timestamp": "2019-02-18T11:54:57Z",
+   "tags": {
+    "name": "Eight Bar and Patio",
+    "amenity": "bar",
+    "website": "https://www.eightbarchicago.com/",
+    "addr:housenumber": "8",
+    "addr:street": "West Maple Street"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6289447621,
+   "lat": 41.977413,
+   "lon": -87.668582,
+   "timestamp": "2026-03-22T20:39:40Z",
+   "tags": {
+    "name": "Farraguts",
+    "amenity": "bar",
+    "opening_hours": "Mo-Sa 00:00-02:00, 15:00-00:00; Su 00:00-03:00, 15:00-00:00",
+    "addr:housenumber": "5240",
+    "addr:street": "North Clark Street"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6298884587,
+   "lat": 41.949835,
+   "lon": -87.658908,
+   "timestamp": "2023-11-08T22:07:25Z",
+   "tags": {
+    "name": "Smart Bar",
+    "amenity": "bar",
+    "website": "https://smartbarchicago.com/",
+    "addr:housenumber": "3730",
+    "addr:street": "North Clark Street"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6397097757,
+   "lat": 41.889446,
+   "lon": -87.629288,
+   "timestamp": "2026-05-08T12:06:02Z",
+   "tags": {
+    "name": "Parlor Pizza Bar",
+    "amenity": "restaurant",
+    "opening_hours": "Mo 11:30-00:00; Tu-Th 11:30-01:00; Fr 11:30-01:30; Sa 10:30-01:30; Su 10:30-00:00",
+    "website": "https://parlorchicago.com/",
+    "check_date": "2025-03-08",
+    "addr:housenumber": "405",
+    "addr:street": "North Dearborn Street"
+   }
+  },
+  {
+   "type": "node",
+   "id": 11055871119,
+   "lat": 41.918523,
+   "lon": -87.689845,
+   "timestamp": "2023-07-20T00:59:43Z",
+   "tags": {
+    "name": "Stay Café",
+    "amenity": "cafe"
+   }
+  },
+  {
+   "type": "node",
+   "id": 11135151135,
+   "lat": 41.948958,
+   "lon": -87.712565,
+   "timestamp": "2025-08-27T18:11:50Z",
+   "tags": {
+    "name": "Burrito House",
+    "amenity": "restaurant",
+    "opening_hours": "Su-Th 10:30-02:00, Fr,Sa 10:30-04:00",
+    "check_date": "2024-11-09",
+    "addr:housenumber": "3718",
+    "addr:street": "North Elston Avenue"
+   }
+  },
+  {
+   "type": "node",
+   "id": 12105418226,
+   "lat": 41.923797,
+   "lon": -87.646109,
+   "timestamp": "2026-07-28T18:04:52Z",
+   "tags": {
+    "name": "The Bad Apple",
+    "amenity": "restaurant",
+    "opening_hours": "Su-We 11:00-24:00; Th-Sa 11:00-26:00",
+    "website": "https://www.badapplebar.com/",
+    "addr:housenumber": "658",
+    "addr:street": "West Belden Avenue"
+   }
+  },
+  {
+   "type": "way",
+   "id": 209853907,
+   "lat": 41.903521,
+   "lon": -87.673545,
+   "timestamp": "2026-09-04T20:28:21Z",
+   "tags": {
+    "name": "Parlor Pizza Bar",
+    "amenity": "restaurant",
+    "opening_hours": "Mo 11:30-23:00; Tu-We 17:00-23:00; Th-Fr 17:00-24:00; Sa 10:30-24:00; Su 10:30-23:00",
+    "website": "https://www.parlorchicago.com/locations-and-menus",
+    "check_date": "2026-09-04",
+    "addr:housenumber": "1824",
+    "addr:street": "West Division Street"
+   }
+  },
+  {
+   "type": "way",
+   "id": 210270316,
+   "lat": 41.887571,
+   "lon": -87.642553,
+   "timestamp": "2026-02-15T14:17:52Z",
+   "tags": {
+    "name": "Jefferson Tap & Grille",
+    "amenity": "pub",
+    "opening_hours": "Su-We 11:00-02:00; Th-Fr 11:00-04:00; Sa 11:00-05:00",
+    "website": "https://www.jeffersontap.com/",
+    "check_date": "2026-02-11",
+    "addr:housenumber": "325",
+    "addr:street": "North Jefferson Street"
+   }
+  },
+  {
+   "type": "way",
+   "id": 210679600,
+   "lat": 41.903722,
+   "lon": -87.629359,
+   "timestamp": "2024-01-15T06:08:54Z",
+   "tags": {
+    "name": "Hopsmith",
+    "amenity": "pub",
+    "opening_hours": "Su-Fr 11:00-04:00; Sa 11:00-05:00",
+    "addr:housenumber": "15",
+    "addr:street": "West Division Street"
+   }
+  },
+  {
+   "type": "way",
+   "id": 210680434,
+   "lat": 41.891795,
+   "lon": -87.631429,
+   "timestamp": "2026-12-14T03:35:04Z",
+   "tags": {
+    "name": "Fado Irish Pub",
+    "amenity": "bar",
+    "opening_hours": "Mo-Fr 11:30-02:00; Sa 07:30-03:00; Su 07:30-02:00",
+    "website": "https://www.fadoirishpub.com/chicago",
+    "addr:housenumber": "100",
+    "addr:street": "West Grand Avenue"
+   }
+  },
+  {
+   "type": "way",
+   "id": 331694624,
+   "lat": 41.883411,
+   "lon": -87.648889,
+   "timestamp": "2026-06-24T02:53:03Z",
+   "tags": {
+    "name": "Parlor Pizza Bar",
+    "amenity": "restaurant",
+    "opening_hours": "Su-Th 11:30-01:00; Fr 11:30-02:00; Sa 10:30-02:00",
+    "website": "https://parlorchicago.com/",
+    "check_date": "2024-09-09",
+    "addr:housenumber": "108",
+    "addr:street": "North Green Street"
+   }
+  },
+  {
+   "type": "node",
+   "id": 368069209,
+   "lat": 41.9497837,
+   "lon": -87.6590034,
+   "timestamp": "2024-08-23T11:06:17Z",
+   "tags": {
+    "addr:housenumber": "3730",
+    "addr:street": "North Clark Street",
+    "amenity": "theatre",
+    "name": "Metro"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6305252806,
+   "lat": 41.9294688,
+   "lon": -87.6547325,
+   "timestamp": "2023-11-08T22:00:29Z",
+   "tags": {
+    "addr:housenumber": "2624",
+    "addr:street": "North Lincoln Avenue",
+    "amenity": "restaurant",
+    "name": "The Barrelhouse Flat",
+    "website": "https://www.barrelhouseflat.com/"
+   }
+  },
+  {
+   "type": "node",
+   "id": 3502294539,
+   "lat": 41.9089669,
+   "lon": -87.6522817,
+   "timestamp": "2026-07-16T22:04:53Z",
+   "tags": {
+    "addr:housenumber": "1531",
+    "addr:street": "North Kingsbury Street",
+    "amenity": "stripclub",
+    "name": "Vip's Gentlemen's Club"
+   }
+  }
+ ],
+ "licenses": [
+  {
+   "number": "28269",
+   "name": "Rick's Cabaret",
+   "address": "1531 N KINGSBURY ST 1",
+   "start": "2026-11-16",
+   "end": "2028-11-15",
+   "osm": [
+    {
+     "id": "node/3502294539",
+     "name": "Vip's Gentlemen's Club"
+    }
+   ],
+   "leave_out": "strip club"
+  },
+  {
+   "number": "1824",
+   "name": "Metro",
+   "address": "3730 N CLARK ST 2",
+   "start": "2026-06-16",
+   "end": "2028-06-15",
+   "osm": [
+    {
+     "id": "node/368069209",
+     "name": "Metro"
+    }
+   ],
+   "leave_out": "concert venue"
+  },
+  {
+   "number": "1828",
+   "name": "THE SMART BAR",
+   "address": "3730 N CLARK ST BASEMENT",
+   "start": "2026-06-16",
+   "end": "2028-06-15",
+   "osm": [
+    {
+     "id": "node/6298884587",
+     "name": "Smart Bar"
+    }
+   ],
+   "leave_out": null
+  },
+  {
+   "number": "1198",
+   "name": "HOPSMITH TAVERN",
+   "address": "15 W DIVISION ST 1 AND 2",
+   "start": "2026-05-16",
+   "end": "2028-05-15",
+   "osm": [
+    {
+     "id": "way/210679600",
+     "name": "Hopsmith"
+    }
+   ],
+   "leave_out": null
+  },
+  {
+   "number": "2185069",
+   "name": "BOSS BAR",
+   "address": "418-420 N CLARK ST 1ST",
+   "start": "2026-05-16",
+   "end": "2028-05-15",
+   "osm": [
+    {
+     "id": "node/5458048963",
+     "name": "The Boss Bar"
+    }
+   ],
+   "leave_out": null
+  },
+  {
+   "number": "2583465",
+   "name": "MILLER'S PUB RESTAURANT",
+   "address": "134 S WABASH AVE 1",
+   "start": "2026-04-16",
+   "end": "2028-04-15",
+   "osm": [
+    {
+     "id": "node/2308952640",
+     "name": "Miller’s Pub"
+    }
+   ],
+   "leave_out": null
+  },
+  {
+   "number": "53946",
+   "name": "FADO IRISH PUB",
+   "address": "100 W GRAND AVE  1ST &",
+   "start": "2026-02-16",
+   "end": "2028-02-15",
+   "osm": [
+    {
+     "id": "way/210680434",
+     "name": "Fado Irish Pub"
+    }
+   ],
+   "leave_out": null
+  },
+  {
+   "number": "2762198",
+   "name": "CELESTE & DISCO",
+   "address": "111 W HUBBARD ST 1-4",
+   "start": "2026-02-16",
+   "end": "2028-02-15",
+   "osm": [
+    {
+     "id": "node/5457612806",
+     "name": "Celeste"
+    }
+   ],
+   "leave_out": null
+  },
+  {
+   "number": "2288826",
+   "name": "MAPLE & ASH/ EIGHT BAR",
+   "address": "6-8 W MAPLE ST",
+   "start": "2026-02-16",
+   "end": "2028-02-15",
+   "osm": [
+    {
+     "id": "node/6238840231",
+     "name": "Maple & Ash"
+    },
+    {
+     "id": "node/6285850463",
+     "name": "Eight Bar and Patio"
+    }
+   ],
+   "leave_out": null
+  },
+  {
+   "number": "1947530",
+   "name": "Stay Cafe/Bad Habit/ Smoke & Mirrors",
+   "address": "2043-2051 N MILWAUKEE AVE BSMT-1",
+   "start": "2025-11-16",
+   "end": "2027-11-15",
+   "osm": [
+    {
+     "id": "node/11289409775",
+     "name": "Bad Habit"
+    },
+    {
+     "id": "node/11055871119",
+     "name": "Stay Café"
+    }
+   ],
+   "leave_out": null
+  },
+  {
+   "number": "37089",
+   "name": "JEFFERSON TAP AND GRILLE AND THE LOFT",
+   "address": "323-325 N JEFFERSON ST 1",
+   "start": "2025-05-16",
+   "end": "2027-05-15",
+   "osm": [
+    {
+     "id": "way/210270316",
+     "name": "Jefferson Tap & Grille"
+    }
+   ],
+   "leave_out": null
+  },
+  {
+   "number": "7148",
+   "name": "Pour Decisions",
+   "address": "2624 N LINCOLN AVE 1",
+   "start": "2025-04-16",
+   "end": "2027-04-15",
+   "osm": [
+    {
+     "id": "node/6305252806",
+     "name": "The Barrelhouse Flat"
+    }
+   ],
+   "leave_out": "OpenStreetMap has another name at the address"
+  },
+  {
+   "number": "40669",
+   "name": "GIBSONS STEAK HOUSE",
+   "address": "1028 N RUSH ST 1ST",
+   "start": "2025-03-16",
+   "end": "2027-03-15",
+   "osm": [
+    {
+     "id": "node/6077923586",
+     "name": "Gibson's Bar & Steakhouse"
+    }
+   ],
+   "leave_out": null
+  }
+ ]
+}
