@@ -79,6 +79,8 @@ export const SECTIONS: NavSection[] = [
   // /help/ (spec help-resources Phase 3): the All sheet only, never a tab; same flag as the page (siteConfig.help.enabled).
   { id: 'help', href: '/help/', label: 'Food & help', enabled: (c) => !!c.help?.enabled },
   { id: 'facilities', href: '/facilities/', label: 'Facilities', enabled: (c) => isSectionBuilt('facilities', c) },
+  // Chicago (owner 25 Dec 2026): in the All sheet once the owner has read and approved the page. Stands here so the footer has it right after Facilities (owner 26 Dec 2026).
+  { id: 'warming', href: '/warming-centers/', label: 'Warming centers', enabled: (c) => !!c.warmingCenters?.indexApproved },
   // Area hubs (A7a, owner 13 Dec 2026): the All sheet only, never a tab, and only on a site with 2+ areas.
   { id: 'areas', href: '/area/', label: 'Areas', labelOf: (c) => c.areas?.label, enabled: areasInNav },
   { id: 'farm', href: '/farm-report/', label: 'Farm Report', footerLabel: 'Farm report', enabled: townPage('farm-report') },
@@ -87,8 +89,6 @@ export const SECTIONS: NavSection[] = [
   { id: 'workplace', href: '/workplace-watch/', label: 'Worker Pulse', enabled: (c) => !!c.hasWorkplaceWatch },
   { id: 'traffic', href: '/traffic/', label: 'Traffic', enabled: (c) => isSectionBuilt('traffic', c) }, // no source, no page (owner 2026-11-07)
   { id: 'weather', href: '/weather/', label: 'Weather', enabled: (c) => isSectionBuilt('weather', c) },
-  // Chicago (owner 25 Dec 2026): in the All sheet once the owner has read and approved the page.
-  { id: 'warming', href: '/warming-centers/', label: 'Warming centers', enabled: (c) => !!c.warmingCenters?.indexApproved },
   // Wildfires near the town and the air-quality index (Moreno Valley, Broomfield; public-safety plan, owner 2026-10-29).
   { id: 'safety', href: '/safety/', label: 'Fire & air', enabled: (c) => !!c.safetyNotices },
   // Election 2026 (/vote): temporary, see voteInNav. Once it is off, resolveNav() fails the build while 'vote' is

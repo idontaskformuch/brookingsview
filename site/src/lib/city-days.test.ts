@@ -172,6 +172,7 @@ describe('/new-year/ (owner 24 Dec 2026)', () => {
     const travel = newYearFactsFor('chicago_il', 2026)!.travel;
     expect(travel.map((f) => f.label)).toEqual(['Bridges', 'CTA', 'Metra', 'Bars']);
     for (const f of travel) expect(f.source.url, f.label).toMatch(/^https:\/\//);
+    expect(travel[2].text).toMatch(/The last SouthWest Service train leaves at 12:42 AM\. Jan 1: Sunday schedule/); // owner 26 Dec 2026
   });
   it('the Second City with the theater\'s own times, and no 8 PM from Ticketmaster (owner 24 Dec 2026)', () => {
     const shows = newYearFactsFor('chicago_il', 2026)!.shows;

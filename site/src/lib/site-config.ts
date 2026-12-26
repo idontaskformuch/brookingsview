@@ -1109,7 +1109,7 @@ const CITIES: Record<string, SiteConfig> = {
         City: ['areas', 'cityhall', 'traffic', 'facilities', 'warming', 'holidays', ...(townHasSchoolHolidays('chicago_il') ? ['schoolcal'] : [])],
       },
     },
-    footerExtra: { 'Today & events': ['tonight', 'weekend', 'newyear'], City: ['areas', 'holidays', 'schoolcal'] },
+    footerExtra: { 'Today & events': ['tonight', 'weekend', 'newyear'], City: ['areas', 'holidays', 'schoolcal', 'warming'] },
     navLabels: { traffic: 'Transit alerts' },
     // No source behind these yet (C3); the content track is never built here. 'areas' is on since C4 (owner 19 Dec, eleventh message):
     // the /area/ index (pages/[area].astro) + "Neighborhoods" in the nav. 'facilities' is on since the CPL branches (owner's yes

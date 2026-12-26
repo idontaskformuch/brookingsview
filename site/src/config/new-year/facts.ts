@@ -35,7 +35,7 @@ const CHICAGO: NewYearFacts = {
   travel: [
     { label: 'Bridges', text: 'Franklin, LaSalle, Clark, Dearborn, State and Columbus are expected to close completely from 11:30 PM to 12:30 AM. One sidewalk on each closes at 4:30 PM. Times can change.', source: CITY },
     { label: 'CTA', text: 'Trains and buses are free from 10 PM to 4 AM. Buses 29, 65, 66 and 124 run extra trips on changed routes.', source: CITY },
-    { label: 'Metra', text: 'Trains to and from downtown are free after 6 PM on Dec 31. No alcohol on any train after 7 PM.',
+    { label: 'Metra', text: 'Trains to and from downtown are free after 6 PM on Dec 31. No alcohol on any train after 7 PM. The last trains leave downtown after 1 AM on BNSF, Metra Electric, Milwaukee District North and West, Rock Island, and Union Pacific North, Northwest and West. The last SouthWest Service train leaves at 12:42 AM. Jan 1: Sunday schedule, no Heritage Corridor, North Central or SouthWest trains.',
       source: { name: 'Metra, December 17, 2026', url: 'https://metra.com/newsroom/make-your-holiday-travel-plans-on-metra-with-family-fares-holiday-schedules-and-free-new-0' } },
     { label: 'Bars', text: 'Bars close at 2 AM. Those with a late-hour license can stay open until 4 AM.',
       source: { name: 'City of Chicago: liquor licenses', url: 'https://www.chicago.gov/city/en/depts/bacp/supp_info/classes_of_liquorlicenses.html' } },

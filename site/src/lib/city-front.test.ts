@@ -92,9 +92,14 @@ describe('menu and footer, Chicago only', () => {
     expect(nav.tabs.map((t) => t.id)).toEqual(['today', 'events', 'tonight']);
     expect(nav.desktop.slice(-2).map((t) => t.id)).toEqual(['warming', 'thisweek']); // Warming centers: owner 26 Dec 2026, in the All menu
   });
+  it('footer, City: Warming centers right after Facilities (owner 26 Dec 2026)', () => {
+    const ids = enabledSections(on('2026-12-29')).map((s) => s.id);
+    expect(ids[ids.indexOf('facilities') + 1]).toBe('warming');
+    expect(chicago.footerExtra!.City).toContain('warming');
+  });
   it('every footer addition is in the All menu too; New Year until Jan 1', () => {
     const ids = Object.values(chicago.footerExtra!).flat();
-    expect(ids.sort()).toEqual(['areas', 'holidays', 'newyear', 'schoolcal', 'tonight', 'weekend']);
+    expect(ids.sort()).toEqual(['areas', 'holidays', 'newyear', 'schoolcal', 'tonight', 'warming', 'weekend']);
     const all = (d: string) => resolveNav(chicago.nav, on(d)).groups.flatMap((g) => g.items.map((i) => i.id));
     for (const id of ids) expect(all('2027-01-01'), id).toContain(id);
     expect(all('2027-01-02')).not.toContain('newyear');
