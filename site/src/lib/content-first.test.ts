@@ -36,6 +36,13 @@ describe('findIntroText', () => {
     expect(line('Now: Christmas tree recycling: drop-off sites, Dec 18 – Jan 14, 2027')).toHaveLength(1);
   });
 
+  it("/open-late/: the closing times, the trains and 'Regular hours' pass there and on no other page (owner 26 Dec 2026)", () => {
+    const html = page('<h1>Open late in Chicago</h1><p class="rh" hidden><strong>Regular hours. They can differ today.</strong></p><p class="co-lead">The Red and Blue Lines run all night, every day.</p><section><h2>4 AM bars</h2></section>');
+    expect(findIntroText(html, '/open-late/')).toEqual([]);
+    expect(findIntroText(html, '/tonight/')).toHaveLength(2);
+    expect(findIntroText(page(`<h1>Open late in Chicago</h1><p>${LONG}</p><ul></ul>`), '/open-late/')).toHaveLength(1);
+  });
+
   it('passes when the content follows the H1 and the explanation sits in the about section', () => {
     const html = page(`<header><h1>Places</h1></header><ul><li>a</li></ul><section class="ui-about" data-about-this-page><h2>About this page</h2><p>${LONG}</p></section>`);
     expect(findIntroText(html, '/facilities/')).toEqual([]);

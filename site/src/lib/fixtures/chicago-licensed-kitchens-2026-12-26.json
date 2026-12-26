@@ -1,0 +1,330 @@
+{
+ "_note": "Real rows: OpenStreetMap (ODbL) and data.cityofchicago.org uupf-x98q, both read 26 Dec 2026.",
+ "rows": [
+  {
+   "type": "node",
+   "id": 1648217475,
+   "lat": 41.893243,
+   "lon": -87.620468,
+   "timestamp": "2026-05-08T12:04:14Z",
+   "tags": {
+    "name": "Timothy O’Toole’s Pub",
+    "amenity": "restaurant",
+    "website": "https://www.timothyotooles.com/",
+    "addr:housenumber": "622",
+    "addr:street": "North Fairbanks Court"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5714334046,
+   "lat": 41.986229,
+   "lon": -87.674393,
+   "timestamp": "2024-05-07T21:13:50Z",
+   "tags": {
+    "name": "Fireside",
+    "amenity": "restaurant",
+    "website": "https://firesidechicago.com/",
+    "addr:housenumber": "5739",
+    "addr:street": "North Ravenswood Avenue"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6282893511,
+   "lat": 41.895694,
+   "lon": -87.675991,
+   "timestamp": "2023-11-08T21:55:37Z",
+   "tags": {
+    "name": "Cleos",
+    "amenity": "restaurant",
+    "website": "https://www.cleospub.com/",
+    "addr:housenumber": "1935",
+    "addr:street": "West Chicago Avenue"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6286791027,
+   "lat": 41.903137,
+   "lon": -87.657641,
+   "timestamp": "2026-04-24T12:52:57Z",
+   "tags": {
+    "name": "Azul",
+    "amenity": "restaurant",
+    "website": "https://www.azulchi.com",
+    "check_date": "2026-04-24",
+    "addr:housenumber": "1177",
+    "addr:street": "North Elston Avenue"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6297766776,
+   "lat": 41.901163,
+   "lon": -87.627977,
+   "timestamp": "2025-02-06T19:41:38Z",
+   "tags": {
+    "name": "Hugo’s Frog Bar & Fish House",
+    "amenity": "restaurant",
+    "website": "https://www.hugosfrogbar.com/",
+    "addr:housenumber": "1024",
+    "addr:street": "North Rush Street"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6322128138,
+   "lat": 41.893485,
+   "lon": -87.630074,
+   "timestamp": "2025-10-14T01:42:02Z",
+   "tags": {
+    "name": "TAO",
+    "amenity": "restaurant",
+    "website": "https://taochicago.com/",
+    "check_date": "2025-10-14",
+    "addr:housenumber": "632",
+    "addr:street": "North Dearborn Street"
+   }
+  },
+  {
+   "type": "node",
+   "id": 11055871119,
+   "lat": 41.918523,
+   "lon": -87.689845,
+   "timestamp": "2023-07-20T00:59:43Z",
+   "tags": {
+    "name": "Stay Café",
+    "amenity": "cafe"
+   }
+  },
+  {
+   "type": "node",
+   "id": 11167602655,
+   "lat": 41.889862,
+   "lon": -87.629106,
+   "timestamp": "2023-09-04T18:03:08Z",
+   "tags": {
+    "name": "Rocbar",
+    "amenity": "bar"
+   }
+  },
+  {
+   "type": "node",
+   "id": 11963960328,
+   "lat": 41.903328,
+   "lon": -87.679251,
+   "timestamp": "2024-06-08T05:33:21Z",
+   "tags": {
+    "name": "Bourbon On Division",
+    "amenity": "restaurant",
+    "opening_hours": "Mo-Su 17:00-04:00; Sa 17:00-05:00",
+    "website": "https://bourbonondivision.com/",
+    "addr:housenumber": "2050",
+    "addr:street": "West Division Street"
+   }
+  },
+  {
+   "type": "way",
+   "id": 210321659,
+   "lat": 41.928972,
+   "lon": -87.649162,
+   "timestamp": "2023-10-09T21:31:13Z",
+   "tags": {
+    "name": "Las Fuentes",
+    "amenity": "restaurant",
+    "check_date": "2023-10-06",
+    "addr:housenumber": "2558",
+    "addr:street": "North Halsted Street"
+   }
+  },
+  {
+   "type": "way",
+   "id": 210679228,
+   "lat": 41.901732,
+   "lon": -87.628553,
+   "timestamp": "2026-11-19T20:55:06Z",
+   "tags": {
+    "name": "Dublin's Bar and Grill",
+    "amenity": "restaurant",
+    "website": "https://dublinschicago.com",
+    "addr:housenumber": "1050",
+    "addr:street": "North State Street"
+   }
+  }
+ ],
+ "licenses": [
+  {
+   "number": "2355385",
+   "name": "AZUL",
+   "address": "1177 N ELSTON AVE 1",
+   "start": "2026-11-16",
+   "end": "2028-11-15",
+   "osm": [
+    {
+     "id": "node/6286791027",
+     "name": "Azul"
+    }
+   ],
+   "leave_out": null
+  },
+  {
+   "number": "2369042",
+   "name": "BOURBON ON DIVISION",
+   "address": "2050 W DIVISION ST 1ST & 2ND",
+   "start": "2026-11-16",
+   "end": "2028-11-15",
+   "osm": [
+    {
+     "id": "node/11963960328",
+     "name": "Bourbon On Division"
+    }
+   ],
+   "leave_out": null
+  },
+  {
+   "number": "2418166",
+   "name": "CLEO'S",
+   "address": "1935 W CHICAGO AVE 1ST",
+   "start": "2026-11-16",
+   "end": "2028-11-15",
+   "osm": [
+    {
+     "id": "node/6282893511",
+     "name": "Cleos"
+    }
+   ],
+   "leave_out": null
+  },
+  {
+   "number": "17467",
+   "name": "TAO CHICAGO",
+   "address": "632 N DEARBORN ST LL & 1",
+   "start": "2026-02-16",
+   "end": "2028-02-15",
+   "osm": [
+    {
+     "id": "node/6322128138",
+     "name": "TAO"
+    }
+   ],
+   "leave_out": null
+  },
+  {
+   "number": "17472",
+   "name": "TAO CHICAGO",
+   "address": "632 N DEARBORN ST 2",
+   "start": "2026-02-16",
+   "end": "2028-02-15",
+   "osm": [
+    {
+     "id": "node/6322128138",
+     "name": "TAO"
+    }
+   ],
+   "leave_out": null
+  },
+  {
+   "number": "1271105",
+   "name": "ROCBAR",
+   "address": "25 W HUBBARD ST LL + 1",
+   "start": "2026-02-16",
+   "end": "2028-02-15",
+   "osm": [
+    {
+     "id": "node/11167602655",
+     "name": "Rocbar"
+    }
+   ],
+   "leave_out": null
+  },
+  {
+   "number": "26749",
+   "name": "DUBLIN BAR & GRILL",
+   "address": "1050 N STATE ST",
+   "start": "2026-02-16",
+   "end": "2028-02-15",
+   "osm": [
+    {
+     "id": "way/210679228",
+     "name": "Dublin's Bar and Grill"
+    }
+   ],
+   "leave_out": null
+  },
+  {
+   "number": "1947530",
+   "name": "Stay Cafe/Bad Habit/ Smoke & Mirrors",
+   "address": "2043-2051 N MILWAUKEE AVE BSMT-1",
+   "start": "2025-11-16",
+   "end": "2027-11-15",
+   "osm": [
+    {
+     "id": "node/11289409775",
+     "name": "Bad Habit"
+    },
+    {
+     "id": "node/11055871119",
+     "name": "Stay Café"
+    }
+   ],
+   "leave_out": null
+  },
+  {
+   "number": "2452441",
+   "name": "FIRESIDE TAVERN AND GRILL",
+   "address": "5739-5741 N RAVENSWOOD AVE 1ST",
+   "start": "2025-08-16",
+   "end": "2027-08-15",
+   "osm": [
+    {
+     "id": "node/5714334046",
+     "name": "Fireside"
+    }
+   ],
+   "leave_out": null
+  },
+  {
+   "number": "12571",
+   "name": "LAS FUENTAS INC",
+   "address": "2554 N HALSTED ST # 1",
+   "start": "2025-04-16",
+   "end": "2027-04-15",
+   "osm": [
+    {
+     "id": "way/210321659",
+     "name": "Las Fuentes"
+    }
+   ],
+   "leave_out": null
+  },
+  {
+   "number": "52749",
+   "name": "HUGO'S FROG BAR",
+   "address": "1024 N RUSH ST",
+   "start": "2025-03-16",
+   "end": "2027-03-15",
+   "osm": [
+    {
+     "id": "node/6297766776",
+     "name": "Hugo’s Frog Bar & Fish House"
+    }
+   ],
+   "leave_out": null
+  },
+  {
+   "number": "22813",
+   "name": "TIMOTHY O'TOOLE'S",
+   "address": "622 N FAIRBANKS CT",
+   "start": "2025-03-16",
+   "end": "2027-03-15",
+   "osm": [
+    {
+     "id": "node/1648217475",
+     "name": "Timothy O’Toole’s Pub"
+    }
+   ],
+   "leave_out": null
+  }
+ ]
+}

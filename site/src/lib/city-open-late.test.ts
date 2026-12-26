@@ -1,6 +1,7 @@
 /** /open-late/ (owner 26 Dec 2026). Rows: real, fixtures/chicago-open-late-2026-12-26.json. QA build.city-open-late, build.open-24-hours. */
 import { describe, expect, it } from 'vitest';
 import fixture from './fixtures/chicago-open-late-2026-12-26.json';
+import checked from './fixtures/chicago-licensed-kitchens-2026-12-26.json';
 import { cityLate, licenseAddress, type LateLicense } from './city-open-late';
 import { placesFromOverpass, placesFromSnapshot, type OverpassElement } from './osm-open-late';
 import { daysText, lateNights, nightsText } from './open-tonight';
@@ -18,15 +19,20 @@ describe('the two lists', () => {
   const late = build();
   it('4 AM bars: every licensed place, with hours only where OpenStreetMap has them', () => {
     const rows = late.licensed.flatMap((g) => g.rows);
-    expect(names(late.licensed)).toEqual(expect.arrayContaining(['The Boss Bar', 'Celeste', 'Hopsmith', 'Smart Bar', 'Eight Bar and Patio', 'Stay Café', 'Jefferson Tap & Grille']));
+    expect(names(late.licensed)).toEqual(expect.arrayContaining(['The Boss Bar', 'Celeste', 'Hopsmith', 'Smart Bar', 'Eight Bar and Patio', 'Jefferson Tap & Grille']));
     expect(nightsText(rows.find((r) => r.name === 'The Boss Bar')!.nights, 'us')).toBe('Sat until 5 AM · Sun to Fri until 4 AM');
     expect(rows.find((r) => r.name === 'Hopsmith')!.nights).toEqual([]); // hours last edited January 2024: too old
-    expect(rows.find((r) => r.name === 'Stay Café')!.address).toBe('2043 North Milwaukee Avenue'); // the license's, OpenStreetMap has none
   });
   it('licensed, but closing at the usual time: in the second list; closing before midnight: in neither', () => {
     expect(names(late.after)).toEqual(expect.arrayContaining(['Fado Irish Pub', "Gibson's Bar & Steakhouse", 'Miller’s Pub']));
     expect(names(late.licensed)).not.toContain('Fado Irish Pub');
     expect([...names(late.after), ...names(late.licensed)]).not.toContain('Maple & Ash');
+  });
+  it('a licensed restaurant or cafe without hours: only when its own page says open past 3 AM (owner 26 Dec 2026)', () => {
+    const run = cityLate(checked.rows as unknown as OverpassElement[], [], checked.licenses as LateLicense[], '2026-12-26', () => 'Chicago').licensed.flatMap((g) => g.rows);
+    expect(run.map((r) => r.name).sort()).toEqual(['Bourbon On Division', 'Cleos', "Dublin's Bar and Grill", 'Fireside', 'Rocbar', 'TAO']);
+    expect(run.find((r) => r.name === 'TAO')!.kind).toBe('Nightclub');
+    expect(run.find((r) => r.name === 'Rocbar')!.address).toBe('25 West Hubbard Street'); // the license's, OpenStreetMap has none
   });
   it('no concert venue, no strip club, no place that has another name than the license', () => {
     const all = [...names(late.after), ...names(late.licensed)];

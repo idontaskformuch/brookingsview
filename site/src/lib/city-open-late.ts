@@ -6,10 +6,12 @@
  *    it never becomes a closing time here.
  *  - Closing times: OpenStreetMap only, exactly read and fresh (lib/osm-open-late.ts).
  *  - A licensed place whose own hours never pass the usual closing time (Fado) is no 4 AM bar: it goes in the second list, if it is open past midnight.
+ *  - A licensed restaurant or cafe without hours is listed only when its own page says it is open past 3 AM (lib/late-hour-reviewed.ts).
  *  - A bar, pub or nightclub whose hours pass what the law allows it (2 AM, Sat 3 AM; with the license 4 AM, Sat 5 AM) is left out: the hours are
  *    wrong (Cheesie's). Restaurants are not covered: they may serve food after the bar closes. */
 import { placeOf, SNAPSHOT_MAX_AGE_DAYS, type OpenLateKind, type OsmPlace, type OverpassElement } from './osm-open-late';
 import { isFullDay, lateNights, type LateNight } from './open-tonight';
+import { LATE_KIND, LATE_ON_OWN_PAGE } from './late-hour-reviewed';
 import { normVenue } from './neighborhoods';
 import { DAY_MS } from './units';
 
@@ -58,12 +60,15 @@ export function cityLate(elements: OverpassElement[], places: OsmPlace[], licens
     if (!place || out.has(id) || (lic && normVenue(lic.name) !== normVenue(place.name))) continue;
     const area = place.lat != null && place.lon != null ? areaOf(place.lat, place.lon) : null;
     if (!area) continue;
+    const kind = LATE_KIND[id] ?? place.kind;
+    const drinks = ['Bar', 'Pub', 'Nightclub'].includes(kind);
+    if (lic && !hoursOf.has(id) && !drinks && !LATE_ON_OWN_PAGE.has(id)) continue;
     const nights = hoursOf.has(id) ? lateNights(place) : [];
-    const row: CityLateRow = { osmId: id, name: place.name, kind: place.kind, address: place.address ?? (lic ? licenseAddress(lic.license.address) : null), area, website: place.website, nights };
-    if (['Bar', 'Pub', 'Nightclub'].includes(place.kind) 
+    const row: CityLateRow = { osmId: id, name: place.name, kind, address: place.address ?? (lic ? licenseAddress(lic.license.address) : null), area, website: place.website, nights };
+    if (drinks
       && (nights.some((n) => n.end > legalEnd(n.weekday, !!lic)) || (nights.length > 0 && place.week.some((d) => d.some(isFullDay))))) { hidden.push(row); continue; }
     if (lic && (!hoursOf.has(id) || nights.some((n) => n.end > legalEnd(n.weekday, false)))) licensed.push(row);
-    else if (place.kind !== 'Cafe' && nights.some((n) => n.end > MIDNIGHT)) after.push(row);
+    else if (kind !== 'Cafe' && nights.some((n) => n.end > MIDNIGHT)) after.push(row);
   }
   return { licensed: group(licensed, byName), after: group(after, (a, b) => latest(b) - latest(a) || byName(a, b)), hidden };
 }

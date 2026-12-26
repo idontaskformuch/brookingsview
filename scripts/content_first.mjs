@@ -41,6 +41,10 @@ export const ALLOWED_CLASSES = new Set([
   'ny-dates', 'hol__see', 'hp-see',
 ]);
 
+/** Classes allowed on one page only. /open-late/ (owner yes 2026-12-26, every town's page, no other page): `co-lead` = when bars close and which
+ *  trains run all night, the answer itself; `rh` = "Regular hours. They can differ today." on the holiday days. */
+export const PAGE_CLASSES = { '/open-late/': ['co-lead', 'rh'] };
+
 /** Pages whose opening text is the content itself (exact paths). */
 export const ALLOWED_PAGES = [
   '/about/', '/advertising/', '/terms/', '/privacy/', '/cookies/', '/corrections/', '/editorial-policy/', '/how-we-gather-this/',
@@ -89,7 +93,7 @@ export function findIntroText(html, path) {
       const inner = rest.slice(tag.lastIndex, end);
       const body = text(inner);
       const classes = cls.split(/\s+/).filter(Boolean);
-      if (body.length >= MIN_CHARS && !classes.some((c) => ALLOWED_CLASSES.has(c)) && !isSeasonalLink(classes, inner)) found.push(body);
+      if (body.length >= MIN_CHARS && !classes.some((c) => ALLOWED_CLASSES.has(c) || PAGE_CLASSES[path]?.includes(c)) && !isSeasonalLink(classes, inner)) found.push(body);
       tag.lastIndex = end + 4;
       continue;
     }

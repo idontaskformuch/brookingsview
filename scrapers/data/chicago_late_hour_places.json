@@ -1,5 +1,5 @@
 {
- "_note": "The city's late-hour licenses (Data Portal uupf-x98q) matched by hand to OpenStreetMap places, by license number: same address and same name, 26 Dec 2026 (.claude/evidence/chicago-open-late-2026-12-26/). leave_out: never on the page, and neither are its OpenStreetMap places (owner 26 Dec 2026). A new license is not shown until it has a row here: scrapers/chicago_late_hours.py alerts.",
+ "_note": "The city's late-hour licenses (Data Portal uupf-x98q) matched by hand to OpenStreetMap places, by license number: same address and same name, 26 Dec 2026 (.claude/evidence/chicago-open-late-2026-12-26/). leave_out: never on the page, and neither are its OpenStreetMap places (owner 26 Dec 2026). A new license is not shown until it has a row here: scrapers/chicago_late_hours.py alerts. A restaurant or cafe without hours in OpenStreetMap also needs its own page to say open past 3 AM: site/src/lib/late-hour-reviewed.ts.",
  "licenses": {
   "1582": {
    "license": "1000 LIQUORS / BIG CITY TAP",
