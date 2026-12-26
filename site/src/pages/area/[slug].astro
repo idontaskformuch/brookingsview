@@ -20,6 +20,9 @@ import { siteConfig } from '../../lib/site-config';
 import { FACILITY_CATEGORY_LABELS } from '../../lib/db';
 import { loadAreas, type AreaHubData } from '../../lib/areas-data';
 import { areaPlaceRows, areasAZ, hubHeading, hubLead, hubLinkOnlySourcesLine, hubMeetingsLink, hubTitle } from '../../lib/areas';
+import WinterStreets from '../../components/WinterStreets.astro';
+import { areaStreets, winterParkingSeason } from '../../lib/winter-parking';
+import { todayIn } from '../../lib/city-answers';
 import { CPD_PARKS_CREDIT } from '../../lib/data-portal';
 import { buildBreadcrumbJsonLd, type BreadcrumbEntry } from '../../lib/article-jsonld';
 
@@ -54,6 +57,8 @@ const showsPark = placeRows.some((r) => r.href === null);
 // garbage/recycling page as a plain link (never fetched).
 const cityWide = data.cityWideMeetings;
 const wasteLink = data.areas.wasteLink ?? null;
+// Streets with a winter parking ban in this area (Chicago, owner 26 Dec 2026), November 1 to April 1.
+const parkingBan = siteConfig.winterParking && winterParkingSeason(todayIn(siteConfig.timezone)) ? areaStreets(siteConfig.townId, area.slug) : null;
 
 const canonicalUrl = new URL(`/area/${area.slug}/`, Astro.site ?? siteConfig.siteUrl).href;
 const trail: BreadcrumbEntry[] = [
@@ -138,6 +143,13 @@ const trail: BreadcrumbEntry[] = [
       {showsPark && (
         <p class="area-credit">Parks: <a href={CPD_PARKS_CREDIT.url}>{CPD_PARKS_CREDIT.name}</a> ({CPD_PARKS_CREDIT.licence}), via the <a href={CPD_PARKS_CREDIT.datasetUrl}>City of Chicago Data Portal</a>.</p>
       )}
+    </section>
+  )}
+
+  {parkingBan && (
+    <section class="area-block" data-winter-parking>
+      <SectionRule label={`Winter parking ban in ${area.name}`} href="/winter-parking-ban/" />
+      <WinterStreets overnight={parkingBan.overnight} snow={parkingBan.snow} />
     </section>
   )}
 

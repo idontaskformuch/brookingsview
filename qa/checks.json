@@ -1582,6 +1582,11 @@
       "born_from": "Owner 26 Dec 2026, Chicago: /today/ and /events/ had no games and no clock time for a show on several dates, and Whethan (Navy Pier, 31 Dec) was sold out on /new-year/ but not on /whats-on/; /live-music/ is built from the same rows. Tests: site/src/lib/live-music.test.ts, club-shows.test.ts (venue points); scripts/verify_city_evenings.mjs reads /live-music/ when it is built.",
       "what": "a game folds into a series or stands twice a day, a show on several dates has no clock time on /today/ or /events/, a known sold-out show does not say so on every page, or /live-music/ lists a club night, theater, comedy or a game (vitest live-music.test.ts)"
     },
+    "build.winter-parking": {
+      "severity": "hard",
+      "born_from": "Owner 26 Dec 2026, Chicago's /winter-parking-ban/ from the city's two street lists: rows with a misspelled limit (objectid 163 'S SPITJ SHORE DR'), without a street type (143 'WESTERN'), or ending at themselves (91, 148) must never reach the page as they are; a stretch of 0.1 mile (119, Garfield Boulevard) was in no neighborhood in the first build. Tests: tests/test_chicago_winter_parking.py, site/src/lib/winter-parking.test.ts.",
+      "what": "a street with the ban is in no neighborhood, a limit is misspelled or says nothing, or the block stands on the area pages in summer (pytest test_chicago_winter_parking.py, vitest winter-parking.test.ts)"
+    },
     "data.osm-links": {
       "severity": "hard",
       "born_from": "Owner 26 Dec 2026: Dugan's on Chicago's /open-late/ linked dugansonhalsted.com, by then a gambling page; the sweep of that day found the same on Broomfield's rows (Lodo's, The Crab House, Zoe's, Twenty Brew) and over a dozen of Chicago's. The Lounge (nisosprime.com/thelounge, a 404 the owner found by hand the same day) cannot be found by the check: the site refuses our reader, and a refused page keeps its link; it is on the hand list. Fix: scrapers/link_check.py in the weekly read, site/src/lib/osm-links.ts, site/src/config/osm-links.json. Tests: tests/test_link_check.py, site/src/lib/osm-links.test.ts.",

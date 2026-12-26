@@ -1,0 +1,29 @@
+---
+/** Streets with a winter parking ban (lib/winter-parking.ts): the overnight ones and the snow routes, each with the city's own limits.
+ *  Used on /winter-parking-ban/ and on the area pages. */
+import type { StreetLine } from '../lib/winter-parking';
+
+interface Props { overnight?: StreetLine[]; snow?: StreetLine[]; labels?: boolean }
+const { overnight = [], snow = [], labels = true } = Astro.props;
+const groups = [
+  { label: '3 AM–7 AM, December 1 to April 1, snow or no snow', rows: overnight },
+  { label: 'Any time there are two inches of snow or more', rows: snow },
+].filter((g) => g.rows.length > 0);
+---
+{groups.map((g) => (
+  <Fragment>
+    {labels && <p class="ws-label">{g.label}</p>}
+    <ul class="ws">
+      {g.rows.map((r) => <li><span class="ws-street">{r.street}</span>{r.limits && <span class="ws-limits">{r.limits}</span>}</li>)}
+    </ul>
+  </Fragment>
+))}
+
+<style>
+  .ws-label { margin: 0.75rem 0 0.25rem; font-family: var(--font-ui); font-size: 0.9375rem; font-weight: 600; color: var(--ink-soft); }
+  .ws { list-style: none; margin: 0 0 1rem; padding: 0; }
+  .ws li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.125rem 0.75rem; padding: 0.5rem 0; border-top: 1px solid var(--rule); }
+  .ws li:first-child { border-top: 0; }
+  .ws-street { font-weight: 600; }
+  .ws-limits { color: var(--ink-soft); font-size: 0.9375rem; }
+</style>

@@ -17,7 +17,7 @@ import { isVoteOver, todayIn } from './election';
 import { isSectionBuilt } from './sections';
 import { hasTownPage, type TownPageId } from './town-pages';
 
-export type NavGate = Pick<SiteConfig, 'townId' | 'cityEvenings' | 'townPages' | 'hasWhatsOn' | 'hasClosureWatch' | 'hasNewInTown' | 'hasWorkplaceWatch' | 'disabledSections' | 'quietSections' | 'navLabels' | 'eveningLayer' | 'safetyNotices' | 'trafficSource' | 'help' | 'areas' | 'warmingCenters'>
+export type NavGate = Pick<SiteConfig, 'townId' | 'cityEvenings' | 'townPages' | 'hasWhatsOn' | 'hasClosureWatch' | 'hasNewInTown' | 'hasWorkplaceWatch' | 'disabledSections' | 'quietSections' | 'navLabels' | 'eveningLayer' | 'safetyNotices' | 'trafficSource' | 'help' | 'areas' | 'warmingCenters' | 'winterParking'>
   & Partial<Pick<SiteConfig, 'timezone'>> & {
     /** YYYY-MM-DD; tests pin it, the build uses the town's today. */ today?: string;
     /** /gigs/ is built in this build (lib/gigs.ts: GIGS_TOWNS and at least GIGS_MIN gigs); BaseLayout passes it from lib/evening-load.ts. */
@@ -88,6 +88,8 @@ export const SECTIONS: NavSection[] = [
   { id: 'facilities', href: '/facilities/', label: 'Facilities', enabled: (c) => isSectionBuilt('facilities', c) },
   // Chicago (owner 25 Dec 2026): in the All sheet once the owner has read and approved the page. Stands here so the footer has it right after Facilities (owner 26 Dec 2026).
   { id: 'warming', href: '/warming-centers/', label: 'Warming centers', enabled: (c) => !!c.warmingCenters?.indexApproved },
+  // Chicago (owner 26 Dec 2026): the All menu and the footer, right after Warming centers.
+  { id: 'winterparking', href: '/winter-parking-ban/', label: 'Winter parking ban', enabled: (c) => !!c.winterParking },
   // Area hubs (A7a, owner 13 Dec 2026): the All sheet only, never a tab, and only on a site with 2+ areas.
   { id: 'areas', href: '/area/', label: 'Areas', labelOf: (c) => c.areas?.label, enabled: areasInNav },
   { id: 'farm', href: '/farm-report/', label: 'Farm Report', footerLabel: 'Farm report', enabled: townPage('farm-report') },

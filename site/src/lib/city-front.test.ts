@@ -111,7 +111,7 @@ describe('menu and footer, Chicago only', () => {
   });
   it('every footer addition is in the All menu too; New Year until Jan 1', () => {
     const ids = Object.values(chicago.footerExtra!).flat();
-    expect(ids.sort()).toEqual(['areas', 'holidays', 'livemusic', 'newyear', 'openlate', 'schoolcal', 'tonight', 'warming', 'weekend']);
+    expect(ids.sort()).toEqual(['areas', 'holidays', 'livemusic', 'newyear', 'openlate', 'schoolcal', 'tonight', 'warming', 'weekend', 'winterparking']);
     const all = (d: string) => resolveNav(chicago.nav, on(d)).groups.flatMap((g) => g.items.map((i) => i.id));
     for (const id of ids) expect(all('2027-01-01'), id).toContain(id);
     expect(all('2027-01-02')).not.toContain('newyear');

@@ -245,6 +245,9 @@ export interface SiteConfig {
   /** A big city's /open-late/ (Chicago, owner 26 Dec 2026; lib/city-open-late.ts, components/CityOpenLate.astro). The rows: scrapers/chicago_late_hours.py. */
   cityOpenLate?: { datasetUrl: string; licensePage: string; trains: { name: string; url: string }[] };
   warmingCenters?: { datasetUrl: string; cityPage: string; indexApproved: boolean };
+  /** /winter-parking-ban/ (Chicago, owner 26 Dec 2026; lib/winter-parking.ts). `cityPage`: the city's rules, a link only; the two maps are the
+   *  city's own on its Data Portal. */
+  winterParking?: { cityPage: string; overnightMap: string; snowMap: string };
   /** /sports/ = these teams' upcoming home games from the stored Ticketmaster listings, by team (Chicago, owner 23 Dec 2026;
    *  lib/home-games.ts). Mirrored in astro.config.mjs TOWN_GATED_PAGES '/sports/' (home-games.test.ts). */
   homeGames?: { teams: HomeTeam[] };
@@ -1118,14 +1121,14 @@ const CITIES: Record<string, SiteConfig> = {
       tabs: ['today', 'events', 'tonight'],
       // Owner 24 Dec 2026: This week out of the top menu (last here = clipped into All); New Year goes by itself after Jan 1.
       desktop: ['weekend', 'newyear', 'whatson', 'areas', 'cityhall', 'sports', 'weather', 'traffic', 'facilities', 'holidays',
-        ...(townHasSchoolHolidays('chicago_il') ? ['schoolcal'] : []), 'livemusic', 'openlate', 'warming', 'thisweek'],
+        ...(townHasSchoolHolidays('chicago_il') ? ['schoolcal'] : []), 'livemusic', 'openlate', 'winterparking', 'warming', 'thisweek'],
       groups: {
         Now: ['today', 'tonight', 'weekend', 'livemusic', 'openlate', 'newyear', 'events', 'whatson', 'thisweek', 'sports', 'weather'],
         // schoolcal: listed once the owner has approved the CPS dates (config/school-holidays/chicago_il.json approvedOn).
-        City: ['areas', 'cityhall', 'traffic', 'facilities', 'warming', 'holidays', ...(townHasSchoolHolidays('chicago_il') ? ['schoolcal'] : [])],
+        City: ['areas', 'cityhall', 'traffic', 'facilities', 'warming', 'winterparking', 'holidays', ...(townHasSchoolHolidays('chicago_il') ? ['schoolcal'] : [])],
       },
     },
-    footerExtra: { 'Today & events': ['tonight', 'weekend', 'livemusic', 'openlate', 'newyear'], City: ['areas', 'holidays', 'schoolcal', 'warming'] },
+    footerExtra: { 'Today & events': ['tonight', 'weekend', 'livemusic', 'openlate', 'newyear'], City: ['areas', 'holidays', 'schoolcal', 'warming', 'winterparking'] },
     navLabels: { traffic: 'Transit alerts' },
     // No source behind these yet (C3); the content track is never built here. 'areas' is on since C4 (owner 19 Dec, eleventh message):
     // the /area/ index (pages/[area].astro) + "Neighborhoods" in the nav. 'facilities' is on since the CPL branches (owner's yes
@@ -1148,6 +1151,11 @@ const CITIES: Record<string, SiteConfig> = {
       datasetUrl: 'https://data.cityofchicago.org/d/h243-v2q5',
       cityPage: 'https://www.chicago.gov/city/en/depts/oem/supp_info/severe-weather-public-safety.html',
       indexApproved: true, // owner 26 Dec 2026, read live
+    },
+    winterParking: {
+      cityPage: 'https://www.chicago.gov/city/en/depts/streets/provdrs/traffic/svcs/winter-snow-parking-restrictions.html', // never fetched (403)
+      overnightMap: 'https://data.cityofchicago.org/d/u3qw-sa5u',
+      snowMap: 'https://data.cityofchicago.org/d/nnn9-yqby',
     },
     contentTrackRetired: true,
     help: { enabled: false, foodTerm: 'Food pantries', postcodeSearch: false },

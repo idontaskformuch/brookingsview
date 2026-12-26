@@ -27,7 +27,9 @@ const CHICAGO_ADDED = ['/sports/', '/weather/', '/school-calendar/',
   // Owner 26 Dec 2026, text read before the push.
   '/open-late/',
   // Owner 26 Dec 2026, text read before the push.
-  '/live-music/'];
+  '/live-music/',
+  // Owner 26 Dec 2026, text read before the push.
+  '/winter-parking-ban/'];
 
 /** townId -> the pathnames that may be indexable. A town without an entry has no allowlist (every page follows its own rules). */
 export const LAUNCH_ALLOWLIST = {

@@ -1,0 +1,92 @@
+---
+/** /winter-parking-ban/ (Chicago, owner 26 Dec 2026). Resident question: "Can I leave the car on this street tonight?"
+ *  Order: the overnight rule -> the snow rule -> the overnight streets -> every neighborhood's streets. Built only where the town has the
+ *  street lists: a root dynamic route, as [warming].astro, so elsewhere it is a real 404. No fees: the city's page has them, a link only. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import SectionRule from '../components/SectionRule.astro';
+import WinterStreets from '../components/WinterStreets.astro';
+import AboutThisPage from '../components/ui/AboutThisPage.astro';
+import { siteConfig } from '../lib/site-config';
+import { areasAZ } from '../lib/areas';
+import { nameWithAliases } from '../lib/chicago-areas';
+import { areaStreets, streetLines, winterParkingData } from '../lib/winter-parking';
+
+export function getStaticPaths() {
+  return siteConfig.winterParking && winterParkingData(siteConfig.townId) ? [{ params: { winterparking: 'winter-parking-ban' } }] : [];
+}
+
+const conf = siteConfig.winterParking!;
+const data = winterParkingData(siteConfig.townId)!;
+const areas = areasAZ(siteConfig.areas!).map((a) => ({ area: a, streets: areaStreets(siteConfig.townId, a.slug) }));
+const listed = areas.filter((a) => a.streets);
+const none = areas.filter((a) => !a.streets).map((a) => a.area.name);
+const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+const updated = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' }).format(new Date(data.updated));
+const canonicalUrl = new URL('/winter-parking-ban/', Astro.site ?? siteConfig.siteUrl).href;
+const title = `${siteConfig.cityName} winter parking ban: streets, hours and snow routes`;
+const description = `No parking 3 AM to 7 AM on 107 miles of ${siteConfig.cityName} streets, December 1 to April 1, even without snow. See the streets in your neighborhood, and the snow routes.`;
+---
+<BaseLayout title={title} description={description}>
+  <Breadcrumbs trail={[{ label: 'Home', href: '/' }, { label: 'Winter parking ban', href: canonicalUrl }]} />
+  <header class="wpb-head">
+    <h1>{siteConfig.cityName} winter parking ban</h1>
+    <h2 class="wpb-rule">No parking 3 AM–7 AM on 107 miles of main streets</h2>
+    <ul class="wpb-rules">
+      <li><strong>December 1 to April 1, every night</strong>, even when there is no snow.</li>
+      <li><strong>Two inches of snow or more:</strong> no parking on another 500 miles of main streets, at any hour.</li>
+      <li><a href="#neighborhoods">Find your neighborhood</a></li>
+    </ul>
+  </header>
+
+  <SectionRule label="Streets with the overnight ban" />
+  <WinterStreets overnight={streetLines(data.overnight)} labels={false} />
+
+  <section id="neighborhoods">
+    <SectionRule label="Streets by neighborhood" />
+    <p class="wpb-note">A street on the border is listed in both neighborhoods.</p>
+    {listed.map(({ area, streets }) => (
+      <details class="wpb-area" id={area.slug}>
+        <summary>
+          <span class="wpb-name">{nameWithAliases(area.name, siteConfig.areas!.aliases?.[area.slug])}</span>
+          <span class="wpb-count">{[streets!.overnight.length > 0 && `${streets!.overnight.length} overnight`, streets!.snow.length > 0 && count(streets!.snow.length, 'snow route')].filter(Boolean).join(', ')}</span>
+        </summary>
+        <WinterStreets overnight={streets!.overnight} snow={streets!.snow} />
+        <p class="wpb-more"><a href={`/area/${area.slug}/`}>More about {area.name}</a></p>
+      </details>
+    ))}
+    {none.length > 0 && <p class="wpb-note">The city lists no streets in {none.join(' or ')}.</p>}
+  </section>
+
+  <SectionRule label="Before you park" />
+  <ul class="wpb-links">
+    <li>The city’s street lists were last updated {updated}. Follow the sign on the street if it says something else.</li>
+    <li><a href={conf.cityPage}>The city’s page on winter parking</a></li>
+    <li><a href={conf.overnightMap}>The city’s map: overnight ban</a></li>
+    <li><a href={conf.snowMap}>The city’s map: snow routes</a></li>
+  </ul>
+
+  <AboutThisPage slot="about" sources={[{ name: 'City of Chicago, Winter Snow Parking Restrictions', href: conf.cityPage }, { name: 'City of Chicago Data Portal, Winter Overnight Parking Restrictions', href: 'https://data.cityofchicago.org/d/mcad-r2g5' }, { name: 'City of Chicago Data Portal, Snow Route Parking Restrictions', href: 'https://data.cityofchicago.org/d/i6k4-giaj' }]}>
+    <p>The rules, the streets and where each stretch starts and ends are the city’s own. We worked out the neighborhoods from the city’s maps of the streets and of the {siteConfig.areas!.list.length} community areas.</p>
+  </AboutThisPage>
+</BaseLayout>
+
+<script>
+  // A link to one neighborhood (#lake-view) opens it.
+  const open = () => { const el = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null; if (el instanceof HTMLDetailsElement) el.open = true; };
+  open();
+  addEventListener('hashchange', open);
+</script>
+
+<style>
+  .wpb-head { margin: 0 0 1.5rem; }
+  .wpb-rule { margin: 0.75rem 0 0.5rem; font-size: 1.375rem; }
+  .wpb-rules, .wpb-links { margin: 0; padding-left: 1.25rem; display: grid; gap: 0.375rem; }
+  .wpb-links { margin-bottom: 1.5rem; }
+  .wpb-note { margin: 0 0 0.75rem; color: var(--ink-soft); }
+  .wpb-area { border-top: 1px solid var(--rule); }
+  .wpb-area summary { cursor: pointer; min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 0.125rem 0.75rem; padding: 0.375rem 0; }
+  .wpb-name { font-weight: 600; }
+  .wpb-count { color: var(--ink-soft); font-family: var(--font-ui); font-size: 0.875rem; }
+  .wpb-more { margin: 0 0 1rem; }
+</style>
