@@ -87,7 +87,9 @@ def test_the_weekly_job_runs_it_and_can_alert():
 
 
 def test_the_city_read_asks_for_the_licensed_places_by_id():
-    ids = osm.named_places("chicago_il")
+    town = next(t for t in osm.towns_with_open_late() if t["town_id"] == "chicago_il")
+    ids = osm.named_places(town["licensed_places"])
+    assert osm.named_places(None) == []
     assert "node/5458048963" in ids and "node/368069209" not in ids  # The Boss Bar; Metro is a concert venue
     q = osm.city_query([41.64, -87.95, 42.03, -87.52], ids)
     assert "[bbox:41.64,-87.95,42.03,-87.52]" in q and "node(id:" in q and "way(id:" in q

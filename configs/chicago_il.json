@@ -12,7 +12,7 @@
     "lat": 41.8372,
     "lon": -87.686
   },
-  "open_late": { "radius_km": 28, "bbox": [41.64, -87.95, 42.03, -87.52], "_note": "Weekly OpenStreetMap read for /open-late/ only (owner 26 Dec 2026; scripts/refresh_osm_places.py -> osm_places). bbox = [south, west, north, east] round the city; places outside the community areas are dropped. radius_km is only what the table's column asks for. Plus the places of the late-hour licenses (scrapers/data/chicago_late_hour_places.json), hours or not." },
+  "open_late": { "radius_km": 28, "bbox": [41.64, -87.95, 42.03, -87.52], "licensed_places": "scrapers/data/chicago_late_hour_places.json", "_note": "Weekly OpenStreetMap read for /open-late/ only (owner 26 Dec 2026; scripts/refresh_osm_places.py -> osm_places). bbox = [south, west, north, east] round the city; places outside the community areas are dropped. radius_km is only what the table's column asks for. Plus the places of the late-hour licenses (scrapers/data/chicago_late_hour_places.json), hours or not." },
   "_coordinates_note": "Centroid of the city boundary, computed in C0 (17 Dec 2026) from the Data Portal's community-area polygons (igwz-8jzy); the farthest boundary point is 17.4 mi away. Ticketmaster radius 20 mi from here (owner 17 Dec).",
   "_status": "SKELETON (Chicago C2, 2026-12-17; plan .claude/specs/chicago-a9-plan.md): site-wide noindex ON, every data source and feature disabled. Nothing scrapes or publishes for this town yet. C3 adds sources one by one (Park District first, then CPL via the Data Portal), each behind its own enabled flag and its own yes.",
   "identity": {

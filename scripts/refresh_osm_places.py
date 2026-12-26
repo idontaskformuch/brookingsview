@@ -45,12 +45,13 @@ CITY_MAX_BYTES = 6_000_000  # a whole city's answer (Chicago, 26 Dec 2026: 1.1 M
 KEEP_SHARE = 0.5  # an answer with fewer places than this share of the stored ones is a bad read
 
 
-def named_places(town_id: str) -> list[str]:
-    """OpenStreetMap ids asked for by id, opening hours or not: the reviewed places of the city's late-hour licenses (scrapers/chicago_late_hours.py)."""
-    if town_id != "chicago_il":
+def named_places(places_file: str | None) -> list[str]:
+    """OpenStreetMap ids asked for by id, opening hours or not: the reviewed places of a city's late-hour licenses (open_late.licensed_places in the
+    town's config, a file as scrapers/data/chicago_late_hour_places.json)."""
+    if not places_file:
         return []
-    from scrapers.chicago_late_hours import places
-    return sorted({p["id"] for lic in places().values() if not lic.get("leave_out") for p in lic["osm"]})
+    licenses = json.loads((CONFIG_DIR.parent / places_file).read_text(encoding="utf-8"))["licenses"]
+    return sorted({p["id"] for lic in licenses.values() if not lic.get("leave_out") for p in lic["osm"]})
 
 
 def city_query(bbox: list[float], ids: list[str]) -> str:
@@ -116,7 +117,8 @@ def towns_with_open_late() -> list[dict[str, Any]]:
         cfg = json.loads(path.read_text(encoding="utf-8"))
         ol, coords = cfg.get("open_late"), cfg.get("coordinates")
         if ol and coords:
-            towns.append({"town_id": cfg["town_id"], "lat": coords["lat"], "lon": coords["lon"], "radius_km": ol["radius_km"], "bbox": ol.get("bbox")})
+            towns.append({"town_id": cfg["town_id"], "lat": coords["lat"], "lon": coords["lon"], "radius_km": ol["radius_km"], "bbox": ol.get("bbox"),
+                          "licensed_places": ol.get("licensed_places")})
     return towns
 
 
@@ -129,7 +131,7 @@ def fetch(town: dict[str, Any], fetcher: PoliteFetcher | None = None, sleep=time
     403/challenge = Refused, link only (CLAUDE.md 13): that host is not asked again. Every attempt is printed: host, status or error,
     seconds (owner 2026-12-22: on 21 Dec only the last error was in the log)."""
     fetcher = fetcher or PoliteFetcher("source", town["town_id"])
-    bbox, ids = town.get("bbox"), named_places(town["town_id"])
+    bbox, ids = town.get("bbox"), named_places(town.get("licensed_places"))
     params = {"data": city_query(bbox, ids) if bbox else overpass_query(town["lat"], town["lon"], town["radius_km"])}
     big = {"max_bytes": CITY_MAX_BYTES} if bbox else {}
     last = "no attempt made"
