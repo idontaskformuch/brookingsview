@@ -6,12 +6,14 @@ import { osmLink } from './osm-links';
 
 const dugans = { type: 'node', id: 6239083276, tags: { name: "Dugan's", amenity: 'bar', website: 'http://www.dugansonhalsted.com/' } };
 const dublins = { type: 'way', id: 210679228, tags: { name: "Dublin's Bar and Grill", amenity: 'restaurant', website: 'https://dublinschicago.com' } };
+const theLounge = { type: 'node', id: 12093744774, tags: { name: 'The Lounge', amenity: 'bar', website: 'https://www.nisosprime.com/thelounge' } };
 const greenMill = { type: 'node', id: 1370035488, tags: { name: 'Green Mill Cocktail Lounge', amenity: 'bar', website: 'https://www.greenmilljazz.com/' } };
 
 describe('osmLink', () => {
   it("the owner's removals and replacement hold whatever the weekly read says", () => {
     for (const mark of [{}, { link_checked: '2027-01-04' }]) {
       expect(osmLink({ ...dugans, ...mark })).toBeUndefined();
+      expect(osmLink({ ...theLounge, ...mark })).toBeUndefined();
       expect(osmLink({ ...dublins, ...mark })).toBe('https://dublinsbarchicago.com/');
     }
   });

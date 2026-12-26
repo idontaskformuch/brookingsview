@@ -3,7 +3,8 @@
 "checkedOn": "2026-12-26",
 "removed": {
 "node/6239083276": "Dugan's: the domain is a gambling page",
-"node/477087276": "Sushi Rotary: state-chicago.com is another place's"
+"node/477087276": "Sushi Rotary: state-chicago.com is another place's",
+"node/12093744774": "The Lounge: nisosprime.com/thelounge is a 404 (owner 26 Dec)"
 },
 "replaced": {
 "way/210679228": "https://dublinsbarchicago.com/"
@@ -163,7 +164,6 @@
 "node/12077502467": "https://casacactuscoffee.com",
 "node/12079268732": "https://uvaechicago.com/",
 "node/12085231354": "https://www.nafnafgrill.com/locations/#jump-south-loop",
-"node/12093744774": "https://www.nisosprime.com/thelounge",
 "node/12105418226": "https://www.badapplebar.com/",
 "node/12105449773": "https://www.instagram.com/solowaycoffee/",
 "node/12112739233": "https://stackandstill.co.uk/",

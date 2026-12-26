@@ -104,5 +104,5 @@ def test_when_hardly_anything_answers_the_fault_is_ours():
 
 def test_the_reviewed_file():
     seed = lc.reviewed()
-    assert set(seed["removed"]) == {"node/6239083276", "node/477087276"} and seed["replaced"] == {"way/210679228": "https://dublinsbarchicago.com/"}
+    assert set(seed["removed"]) == {"node/6239083276", "node/477087276", "node/12093744774"} and seed["replaced"] == {"way/210679228": "https://dublinsbarchicago.com/"}
     assert not set(seed["passed"]) & (set(seed["removed"]) | set(seed["replaced"])) and len(seed["passed"]) > 1200
