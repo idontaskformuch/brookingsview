@@ -168,6 +168,11 @@ describe('/new-year/ (owner 24 Dec 2026)', () => {
     expect(sc.map((r) => r.dates!.start!.localDate).sort()).toEqual(['2026-12-24', '2026-12-25', '2026-12-31']);
     expect(sc.every((r) => isNonEventListing(r))).toBe(true);
   });
+  it('Check before you go: bridges, CTA, Metra and bars, each with a source link (owner 26 Dec 2026)', () => {
+    const travel = newYearFactsFor('chicago_il', 2026)!.travel;
+    expect(travel.map((f) => f.label)).toEqual(['Bridges', 'CTA', 'Metra', 'Bars']);
+    for (const f of travel) expect(f.source.url, f.label).toMatch(/^https:\/\//);
+  });
   it('the Second City with the theater\'s own times, and no 8 PM from Ticketmaster (owner 24 Dec 2026)', () => {
     const shows = newYearFactsFor('chicago_il', 2026)!.shows;
     // EDGE (id changed on the stored 31 Dec 8 PM listing): Ticketmaster lists the same show again under a new id, which no exclusion knows.

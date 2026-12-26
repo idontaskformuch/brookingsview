@@ -64,7 +64,7 @@ describe('hours', () => {
   it('parks: a whole week, or only the address', () => {
     const p = section('parks').places.map((x) => [x.name, x.hours]);
     expect(Object.fromEntries(p)).toEqual({
-      'Willye B. White': null, 'Jesse White': null, 'Ping Tom': 'Mon–Fri 10 AM–7 PM; Sat 9 AM–3 PM', 'Park 596': null, 'Lincoln PCC': 'Mon–Fri 9 AM–8 PM; Sat 9 AM–2 PM', Ada: null, Hermitage: null, Portage: null, Abbott: null, Winnemac: null, 'Russell Square': null, 'Ed White': null,
+      'Willye B. White': null, 'Jesse White': null, 'Ping Tom': 'Mon–Fri 10 AM–7 PM; Sat 9 AM–3 PM', 'Park 596': null, Taylor: 'Mon–Fri 10 AM–7 PM; Sat–Sun 10 AM–2 PM', 'Lincoln PCC': 'Mon–Fri 9 AM–8 PM; Sat 9 AM–2 PM', Ada: null, Hermitage: null, Portage: null, Abbott: null, Winnemac: null, 'Russell Square': null, 'Ed White': null,
       Seward: 'Mon–Fri 8 AM–8 PM; Sat 9 AM–5 PM', Scottsdale: 'Mon–Sat 9 AM–5 PM', Ellis: 'Mon–Fri 9 AM–8 PM; Sat–Sun 9 AM–5 PM',
       Avondale: 'Mon, Sat 10 AM–4 PM; Tue, Thu 10 AM–8 PM; Wed, Fri 10 AM–7 PM', Rowan: 'Mon–Fri 10 AM–8 PM',
     });
@@ -85,17 +85,17 @@ describe('hours', () => {
 
 describe('where', () => {
   it('the area is the address’s, and none is better than a guess', () => {
-    expect([find('parks', 'Russell Square').area, find('parks', 'Rowan').area, find('seniors', 'Portage Park').area, find('parks', 'Winnemac').area, find('parks', 'Willye B. White').area, find('parks', 'Ping Tom').area])
-      .toEqual(['south-chicago', 'east-side', 'portage-park', 'lincoln-square', 'rogers-park', 'armour-square']);
+    expect([find('parks', 'Russell Square').area, find('parks', 'Rowan').area, find('seniors', 'Portage Park').area, find('parks', 'Winnemac').area, find('parks', 'Willye B. White').area, find('parks', 'Ping Tom').area, find('parks', 'Taylor').area])
+      .toEqual(['south-chicago', 'east-side', 'portage-park', 'lincoln-square', 'rogers-park', 'near-south-side', 'grand-boulevard']);
   });
-  it('a park has the Park District’s address where the list has another; else, and where the Park District has no such park, the list’s', () => {
-    expect(['Winnemac', 'Park 596', 'Ping Tom', 'Willye B. White', 'Jesse White', 'Ed White', 'Lincoln PCC', 'Seward'].map((n) => find('parks', n).address))
-      .toEqual(['5001 N Leavitt St', '4830 S Western Ave', '300 W 18th St', '1610 W Howard St', '410 W Chicago Ave.', '1120 W 122nd St.', '2045 N Lincoln Park West', '375 W Elm']);
+  it('the nine confirmed corrections; every other park has the list’s address, also where the Park District’s dataset has another (Ping Tom, Ellis)', () => {
+    expect(['Winnemac', 'Park 596', 'Taylor', 'Rowan', 'Ping Tom', 'Ellis', 'Willye B. White', 'Jesse White', 'Ed White', 'Lincoln PCC', 'Seward'].map((n) => find('parks', n).address))
+      .toEqual(['5001 N Leavitt St', '4830 S Western Ave', '39 W 47th St', '11546 S Avenue L', '1700 S Wentworth', '3520 S Cottage Grove', '1610 W Howard St', '410 W Chicago Ave.', '1120 W 122nd St.', '2045 N Lincoln Park West', '375 W Elm']);
     // EDGE: the city corrects its row (Park 596): its own address again. Another park at a listed address is not touched.
     const at = (r: Partial<WarmingRow>) => section('parks', view('2026-12-26', rows.map((x) => (x.site_name === 'Park 596' ? { ...x, ...r } : x)))).places;
     expect(at({ address: '4832 S Western Ave' }).find((p) => p.name === 'Park 596')!.address).toBe('4832 S Western Ave');
     expect(at({ site_name: 'Seward' }).filter((p) => p.name === 'Seward').map((p) => p.address)).toContain('4800 S Western');
-    expect(Object.keys(PARK_ADDRESSES)).toHaveLength(41);
+    expect(Object.keys(PARK_ADDRESSES)).toHaveLength(9);
   });
   it('a place without an area is last', () => {
     // EDGE: Abbott without its area

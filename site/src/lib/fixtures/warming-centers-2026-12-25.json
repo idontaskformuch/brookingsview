@@ -32,5 +32,6 @@
 {"site_type": "Parks", "site_name": "Ping Tom", "hours_of_operation": "M-F 10am-7pm; SAT 9am-3pm", "address": "1700 S Wentworth", "area": "near-south-side"},
 {"site_type": "Parks", "site_name": "Park 596", "address": "4800 S WestERN", "area": "brighton-park"},
 {"site_type": "Parks", "site_name": "Jesse White", "address": "410 W Chicago Ave.", "area": "near-north-side"},
-{"site_type": "Parks", "site_name": "Lincoln PCC", "hours_of_operation": "M-F 9am-8pm, Sat 9am-2pm; Sun Closed", "address": "2045 N Lincoln Park West", "area": "lincoln-park"}
+{"site_type": "Parks", "site_name": "Lincoln PCC", "hours_of_operation": "M-F 9am-8pm, Sat 9am-2pm; Sun Closed", "address": "2045 N Lincoln Park West", "area": "lincoln-park"},
+{"site_type": "Parks", "site_name": "Taylor", "hours_of_operation": "M-F 10am-7pm; Sat 10am-2pm; Sun 10am-2pm", "address": "47 W. 47th St.", "area": "grand-boulevard"}
 ]}

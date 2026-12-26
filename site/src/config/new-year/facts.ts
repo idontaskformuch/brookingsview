@@ -4,7 +4,7 @@
  *
  *  - `events`: free or public things that night, at the top of the evening's list. `travel`: bridges and transit, under "Check before you go".
  *  - Every row names its source and was read on `checkedOn`. www.chicago.gov answers 403 to our fetcher and is never fetched: its rows were
- *    read by the owner (message of 24 Dec 2026). navypier.org was read by our fetcher too (.claude/evidence/chicago-new-year-2026-12-24/). */
+ *    read by the owner (messages of 24 and 26 Dec 2026). metra.com refuses our fetcher too (robots.txt 403): read by the owner 26 Dec 2026. navypier.org was read by our fetcher too (.claude/evidence/chicago-new-year-2026-12-24/). */
 import type { Source } from '../../lib/holiday-page';
 
 /** `fireworks`: also on the city's front page (lib/city-front.ts). */
@@ -35,6 +35,10 @@ const CHICAGO: NewYearFacts = {
   travel: [
     { label: 'Bridges', text: 'Franklin, LaSalle, Clark, Dearborn, State and Columbus are expected to close completely from 11:30 PM to 12:30 AM. One sidewalk on each closes at 4:30 PM. Times can change.', source: CITY },
     { label: 'CTA', text: 'Trains and buses are free from 10 PM to 4 AM. Buses 29, 65, 66 and 124 run extra trips on changed routes.', source: CITY },
+    { label: 'Metra', text: 'Trains to and from downtown are free after 6 PM on Dec 31. No alcohol on any train after 7 PM.',
+      source: { name: 'Metra, December 17, 2026', url: 'https://metra.com/newsroom/make-your-holiday-travel-plans-on-metra-with-family-fares-holiday-schedules-and-free-new-0' } },
+    { label: 'Bars', text: 'Bars close at 2 AM. Those with a late-hour license can stay open until 4 AM.',
+      source: { name: 'City of Chicago: liquor licenses', url: 'https://www.chicago.gov/city/en/depts/bacp/supp_info/classes_of_liquorlicenses.html' } },
   ],
   soldOut: [{ title: 'Whethan', venue: 'Navy Pier', source: PIER }],
   shows: [
