@@ -103,11 +103,12 @@ it('Subterranean has its own address and is in West Town, not where Lincoln Hall
   expect(sub.ticketmasterEvent.venueLatitude).not.toBe(hall.ticketmasterEvent.venueLatitude);
 });
 
-it("a venue stands at its building, not in the middle of its postcode (Radius and Ramova Theatre, Ticketmaster's rows of 26 Dec)", () => {
+it("a venue stands at its building, not in the middle of its postcode (Ticketmaster's rows of 26 Dec, the seven venues that stood wrong)", () => {
   // Ticketmaster's own address and point for each.
   const at = (venueAddress: string, venueLatitude: number, venueLongitude: number): TicketmasterFeedItem => { const i = shows([LUCHS])[0]; return { ...i, ticketmasterEvent: { ...i.ticketmasterEvent, venueAddress, venueLatitude, venueLongitude } }; };
   const points = CHICAGO.ticketmaster!.venuePoints!;
-  const got = withVenuePoints([at('640 West Cermak Rd', 41.8466, -87.625999), at('3520 S. Halsted St', 41.812099, -87.654198), at('200 E Cermak Road', 41.853079, -87.62201)], points);
+  const got = withVenuePoints([at('640 West Cermak Rd', 41.8466, -87.625999), at('3520 S. Halsted St', 41.812099, -87.654198), at('200 E Cermak Road', 41.853079, -87.62201),
+    at('1032 W Sheridan Rd', 41.991001, -87.665398), at('1410 S. Museum Campus Drive', 41.8699, -87.625198), at('2011 North Ave', 41.920898, -87.702003), at('2100 W. Belmont', 41.946602, -87.702698), at('4120 W Diversey Ave', 41.919998, -87.756203)], points);
   const area = (i: TicketmasterFeedItem) => areaOfPlace({ town: 'Chicago', lat: i.ticketmasterEvent.venueLatitude, lon: i.ticketmasterEvent.venueLongitude }, CHICAGO.areas!, townGeo(CHICAGO))?.name;
-  expect(got.map(area)).toEqual(['Lower West Side', 'Bridgeport', 'Near South Side']);
+  expect(got.map(area)).toEqual(['Lower West Side', 'Bridgeport', 'Near South Side', 'Rogers Park', 'Near South Side', 'West Town', 'North Center', 'Avondale']);
 });

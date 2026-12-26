@@ -198,6 +198,12 @@ export function eveningLinks(city: string, country: MetaCountry, o: { evening: b
   ];
 }
 
+// ---- /live-music/ (a big city, owner 26 Dec 2026: the words are the owner's)
+export const liveMusicHeading = (city: string): string => `Live Music in ${city}`;
+export const liveMusicTitle = (city: string): string => `Live Music in ${city} Tonight & This Week`;
+export const liveMusicDescription = (city: string, venues: string[]): string =>
+  shrink(venues.length, (k) => `Concerts in ${city} tonight, this weekend and over the next two weeks${k > 0 ? `, at ${venues.slice(0, k).join(', ')} and more` : ''}: times, venues and neighborhoods.`);
+
 // ---- /gigs/
 export const gigsTitle = (city: string, country: MetaCountry, siteName: string): string =>
   fitTitle(country === 'gb'

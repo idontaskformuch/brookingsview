@@ -8,7 +8,7 @@ import { todaySources, todayShows } from './today-copy';
 
 export interface PageExplainer { name: string; href: string; shows: string; use: string; sources: string }
 
-type Cfg = Pick<SiteConfig, 'townId' | 'cityName' | 'country' | 'hasClosureWatch' | 'trafficSource' | 'closureWatch' | 'safetyNotices' | 'eveningLayer' | 'cityEvenings' | 'hasWhatsOn'>;
+type Cfg = Pick<SiteConfig, 'clubCalendars' | 'townId' | 'cityName' | 'country' | 'hasClosureWatch' | 'trafficSource' | 'closureWatch' | 'safetyNotices' | 'eveningLayer' | 'cityEvenings' | 'hasWhatsOn'>;
 
 export function pageExplainers(c: Cfg): PageExplainer[] {
   const out: PageExplainer[] = [{
@@ -53,7 +53,7 @@ export function pageExplainers(c: Cfg): PageExplainer[] {
       name: 'Tonight and this weekend', href: '/tonight/',
       shows: `Shows and games inside the ${c.cityName} city limits from 5 PM today and tomorrow, and from Friday evening to Sunday night, then the ones in nearby towns, then programs at libraries and parks.`,
       use: 'Open a listing for tickets or sign-up, and check the time there before you go. Times can change.',
-      sources: 'Ticketmaster for shows and games; the City of Chicago Data Portal for library and park programs, credited on each row.',
+      sources: `Ticketmaster for shows and games${c.clubCalendars ? ", and the music clubs' own calendars" : ''}; the City of Chicago Data Portal for library and park programs, credited on each row.`,
     });
   }
   return out;

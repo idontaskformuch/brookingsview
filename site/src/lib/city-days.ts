@@ -17,6 +17,7 @@ import { dayRowBuilder, EVE_TITLE } from './new-year-days';
 import { getTicketmasterEventsForTown, groupRepeatSlots, SOLD_OUT_LABEL, tmSeriesKey, type TicketmasterFeedItem } from './ticketmaster';
 import { groupForTicketmaster, type EveningGroup } from './evening-items';
 import type { EveningItem } from './evening-threshold';
+import { goingOut } from './going-out';
 import { siteConfig } from './site-config';
 import { DEFAULT_EVENT_MS, localHourOf, localMidnightIso, TONIGHT_FROM_HOUR } from './local-day';
 import { eventClock } from './time';
@@ -32,6 +33,8 @@ import type { SoldOut, VenueShow } from '../config/new-year/facts';
 /** A show in the city with its venue's size (lib/venue-tiers.ts venueSizeFor: places, 0 = small or unknown). `game`: a sport listing. */
 export type CityShow = EventRowData & { size?: number; game?: boolean };
 
+export { goingOut };
+
 export interface CityDay {
   iso: string;
   shows: CityShow[];
@@ -39,17 +42,8 @@ export interface CityDay {
   programs: EventRowData[];
 }
 
-/** Sport listings that are not an event to go and watch: stadium tours ("Vip Stadium Tour", Wrigley Field), and a game that may never be
- *  played ("Chicago Bears v TBD - NFC Championship Game"). */
-const NOT_A_GAME = /\bstadium tour\b|\bTBD\b/i;
 /** A drive-in's film without a segment is a film ("ChiTown Drive-In Presents - The Odyssey"), not a band that "presents". */
-const DRIVE_IN = /\bdrive-in\b/i;
-
-/** The listings an evening may show. Kinds of ticket, double listings and closed nights are already gone (lib/ticketmaster.ts
- *  normalizeTicketmasterRaw, every town). */
-export function goingOut(items: TicketmasterFeedItem[]): TicketmasterFeedItem[] {
-  return items.filter((i) => !(i.ticketmasterEvent.segment === 'Sports' && NOT_A_GAME.test(i.ticketmasterEvent.title)));
-}
+export const DRIVE_IN = /\bdrive-in\b/i;
 
 /** The day's slots from `fromHour` to before `toHour` (town clock), by the venue's own date; a listing without a clock time only when the
  *  part of the day starts at midnight. */

@@ -8,17 +8,19 @@ import { makeRowFacts } from './event-row-facts';
 import { neighborhoodsFor } from './neighborhoods';
 import { siteConfig } from './site-config';
 import type { Story, SdsuEvent, Facility } from './db';
-import type { TicketmasterFeedItem } from './ticketmaster';
+import { listedUntil, type TicketmasterFeedItem } from './ticketmaster';
+import { goingOut } from './going-out';
 import { TM_ASSUMED_HOURS } from './today-shows';
 import { buildNow } from './build-clock.mjs';
 
 /** The Ticketmaster listings a town's event lists take (owner 2026-11-26): sport only where the town's evening layer takes it
- *  (siteConfig.eveningLayer.includeTicketmasterSports), and not a show that started more than TM_ASSUMED_HOURS ago (Ticketmaster gives no
+ *  (siteConfig.eveningLayer.includeTicketmasterSports) or it is a big city (siteConfig.cityEvenings, owner 26 Dec 2026), and not a show that started more than TM_ASSUMED_HOURS ago (Ticketmaster gives no
  *  end). Which of them are in town, nearby or outside is classifyEventLocality's call, as for every other event. */
-export function ticketmasterForTown(items: TicketmasterFeedItem[], now: Date, sports = siteConfig.eveningLayer?.includeTicketmasterSports ?? false): TicketmasterFeedItem[] {
-  return items.filter((i) => i.occurs_at
+export function ticketmasterForTown(items: TicketmasterFeedItem[], now: Date, sports = siteConfig.eveningLayer?.includeTicketmasterSports ?? !!siteConfig.cityEvenings): TicketmasterFeedItem[] {
+  // A big city's lists leave out what is no event to go and watch: stadium tours, a game that may never be played (lib/city-days.ts).
+  return (siteConfig.cityEvenings ? goingOut(items) : items).filter((i) => i.occurs_at
     && (sports || i.ticketmasterEvent.segment !== 'Sports')
-    && (i.ticketmasterEvent.sets ? Date.parse(i.ticketmasterEvent.sets.endsAt) : new Date(i.occurs_at).getTime() + TM_ASSUMED_HOURS * 3_600_000) > now.getTime());
+    && (listedUntil(i) ? Date.parse(listedUntil(i)!) : new Date(i.occurs_at).getTime() + TM_ASSUMED_HOURS * 3_600_000) > now.getTime());
 }
 
 export interface TownEventsView {

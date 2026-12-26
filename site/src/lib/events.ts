@@ -51,7 +51,7 @@ export const isOwnFeedItem = (item: FeedItem): item is OwnFeedItem => item.sourc
 
 /** When an item ends, as its source states it; null when it does not (Ticketmaster gives no end; a club's evening ends with its last set). */
 export function itemEnd(item: FeedItem): string | null {
-  if (item.sourceKind === 'ticketmaster') return item.ticketmasterEvent.sets?.endsAt ?? null;
+  if (item.sourceKind === 'ticketmaster') return item.ticketmasterEvent.sets?.endsAt ?? item.ticketmasterEvent.run?.dayEndsAt ?? null;
   return (item.sourceKind === 'story' ? item.story.ends_at : item.event.ends_at) ?? null;
 }
 

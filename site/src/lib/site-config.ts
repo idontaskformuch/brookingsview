@@ -505,6 +505,8 @@ export interface SiteConfig {
   cityEvenings?: { indexApproved?: true; whatsOnIndexApproved?: true };
   /** The clubs' own calendars (configs/<town>.json evening_register venues with a `reader`; lib/club-shows.ts) beside Ticketmaster's shows. */
   clubCalendars?: { stateCode: string };
+  /** /live-music/ in a big city (lib/live-music.ts): what /gigs/ is in the other towns, from the big-city rows. Needs cityEvenings. */
+  liveMusicPage?: true;
   /** "Big shows nearby" (owner 2026-11-06): a separate Ticketmaster module on /events/, never mixed into the town's own events, and on /tonight the
    *  Ticketmaster rows are kept out of the "N things on tonight" count (a "+ N big shows nearby" line instead). Requires `ticketmaster.enabled`.
    *  maxMiles = straight-line miles from townCenter; the horizon is bigShows.horizonDays in lib/thresholds.mjs. See lib/big-shows.ts. */
@@ -1111,14 +1113,14 @@ const CITIES: Record<string, SiteConfig> = {
       tabs: ['today', 'events', 'tonight'],
       // Owner 24 Dec 2026: This week out of the top menu (last here = clipped into All); New Year goes by itself after Jan 1.
       desktop: ['weekend', 'newyear', 'whatson', 'areas', 'cityhall', 'sports', 'weather', 'traffic', 'facilities', 'holidays',
-        ...(townHasSchoolHolidays('chicago_il') ? ['schoolcal'] : []), 'openlate', 'warming', 'thisweek'],
+        ...(townHasSchoolHolidays('chicago_il') ? ['schoolcal'] : []), 'livemusic', 'openlate', 'warming', 'thisweek'],
       groups: {
-        Now: ['today', 'tonight', 'weekend', 'openlate', 'newyear', 'events', 'whatson', 'thisweek', 'sports', 'weather'],
+        Now: ['today', 'tonight', 'weekend', 'livemusic', 'openlate', 'newyear', 'events', 'whatson', 'thisweek', 'sports', 'weather'],
         // schoolcal: listed once the owner has approved the CPS dates (config/school-holidays/chicago_il.json approvedOn).
         City: ['areas', 'cityhall', 'traffic', 'facilities', 'warming', 'holidays', ...(townHasSchoolHolidays('chicago_il') ? ['schoolcal'] : [])],
       },
     },
-    footerExtra: { 'Today & events': ['tonight', 'weekend', 'openlate', 'newyear'], City: ['areas', 'holidays', 'schoolcal', 'warming'] },
+    footerExtra: { 'Today & events': ['tonight', 'weekend', 'livemusic', 'openlate', 'newyear'], City: ['areas', 'holidays', 'schoolcal', 'warming'] },
     navLabels: { traffic: 'Transit alerts' },
     // No source behind these yet (C3); the content track is never built here. 'areas' is on since C4 (owner 19 Dec, eleventh message):
     // the /area/ index (pages/[area].astro) + "Neighborhoods" in the nav. 'facilities' is on since the CPL branches (owner's yes
@@ -1159,13 +1161,23 @@ const CITIES: Record<string, SiteConfig> = {
       // Three Rosemont venues with three addresses (Impact Field, 9850 Balmoral Ave; Zanies, 5437 Park Pl; Joe's Live) carry this one point,
       // which lies inside the city's O'Hare area: 55 slots counted as Chicago (found 23 Dec 2026).
       placeholderPoints: [{ lat: 42.004002, lon: -87.895401 }],
-      // Ticketmaster has the middle of 60616 and 60609; these are the buildings (OpenStreetMap, 26 Dec 2026): Lower West Side and Bridgeport.
-      venuePoints: [{ street: '640 W Cermak', lat: 41.8532824, lon: -87.6426088 }, { street: '3520 S Halsted', lat: 41.8302989, lon: -87.6463185 }] },
+      // Ticketmaster has the middle of the postcode for these; the buildings' own points (OpenStreetMap, 26 Dec 2026; Soldier Field: Ticketmaster's
+      // other listing of it). The seven of 81 venues whose neighborhood was wrong.
+      venuePoints: [
+        { street: '640 W Cermak', lat: 41.8532824, lon: -87.6426088 }, // Radius: Lower West Side
+        { street: '3520 S Halsted', lat: 41.8302989, lon: -87.6463185 }, // Ramova Theatre: Bridgeport
+        { street: '1032 W Sheridan', lat: 41.9990955, lon: -87.6572748 }, // Gentile Arena: Rogers Park
+        { street: '1410 S Museum Campus', lat: 41.86205404, lon: -87.61682143 }, // Soldier Field: Near South Side
+        { street: '2011 North Ave', lat: 41.9103014, lon: -87.6780044 }, // Subterranean, as Ticketmaster writes it: West Town
+        { street: '2100 W Belmont', lat: 41.9397346, lon: -87.6809524 }, // Beat Kitchen: North Center
+        { street: '4120 W Diversey', lat: 41.9318251, lon: -87.7306269 }, // The Fields Studios: Avondale
+      ] },
     todayFull: true,
     // /tonight/, /this-weekend/, /whats-on/ (owner 23 Dec 2026, .claude/specs/chicago-tonight-23dec.md).
     // The owner's yes after the live check: indexApproved 24 Dec 2026, whatsOnIndexApproved 25 Dec 2026.
     cityEvenings: { indexApproved: true, whatsOnIndexApproved: true },
     clubCalendars: { stateCode: 'IL' }, // owner 26 Dec 2026
+    liveMusicPage: true, // /live-music/, owner 26 Dec 2026
     hasWhatsOn: true,
     // 30 days of Park District + CPL rows (lib/portal-events.ts) made /events/ 1.2 MB: later days go to week pages (owner 19 Dec).
     eventsWeekPages: true,

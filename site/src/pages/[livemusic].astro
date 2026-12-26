@@ -1,0 +1,89 @@
+---
+/** /live-music/ -- the concerts of the next two weeks in a big city, day by day (lib/live-music.ts, owner 26 Dec 2026). Built only where
+ *  loadLiveMusic() gives rows; elsewhere the route gives no path. No Event JSON-LD: no row has a page of its own here (as /tonight/). */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ShareButton from '../components/ShareButton.astro';
+import EventRow from '../components/ui/EventRow.astro';
+import EveningAbout from '../components/evening/EveningAbout.astro';
+import { siteConfig } from '../lib/site-config';
+import { countryProfile } from '../lib/country-profile';
+import { loadLiveMusic } from '../lib/live-music';
+import { GIGS_AROUND_MILES } from '../lib/gigs';
+import { liveMusicTitle, liveMusicHeading, liveMusicDescription, topVenues } from '../lib/evening-meta';
+import { clubVenues } from '../lib/register-venues';
+import { weekendFriday } from '../lib/evening-weekend';
+import { localDayNumber } from '../lib/local-day';
+import { buildBreadcrumbJsonLd, type BreadcrumbEntry } from '../lib/article-jsonld';
+
+export async function getStaticPaths() {
+  return (await loadLiveMusic()) ? [{ params: { livemusic: 'live-music' } }] : [];
+}
+
+const { days, now, tz } = (await loadLiveMusic())!;
+const locale = countryProfile(siteConfig.country).locale;
+const today = localDayNumber(now, tz);
+const friday = weekendFriday(now, tz);
+const at = (day: number, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...o }).format(new Date(day * 86_400_000));
+const firstWeekendDay = days.find((d) => d.day >= friday && d.day <= friday + 2)?.day ?? null;
+const laterDay = days.find((d) => d.day > friday + 2)?.day ?? null;
+const updated = new Intl.DateTimeFormat(locale, { timeZone: tz, month: 'long', day: 'numeric', year: 'numeric' }).format(now);
+const city = siteConfig.cityName;
+const h1 = liveMusicHeading(city);
+const title = liveMusicTitle(city);
+const description = liveMusicDescription(city, topVenues(days.flatMap((d) => d.here.map((r) => ({ venue: r.place[0] ?? null, group: 'Live music' }))), 3, ['Live music']));
+const canonicalUrl = new URL('/live-music/', Astro.site ?? siteConfig.siteUrl).href;
+const trail: BreadcrumbEntry[] = [{ label: 'Home', href: '/' }, { label: h1, href: canonicalUrl }];
+const clubs = clubVenues(siteConfig.townId).map((v) => v.name);
+const attrs = (r: { start: string | null; end: string | null }, iso: string) => ({ 'data-pop-row': '', 'data-start': r.start ?? undefined, 'data-end': r.end ?? undefined, 'data-tz': tz, 'data-day-key': iso });
+---
+<BaseLayout title={title} canonicalUrl={canonicalUrl} description={description}>
+  <Breadcrumbs trail={trail} />
+  <header class="ev-head"><h1>{h1}</h1><ShareButton title={title} /></header>
+  <p class="ev-updated">Updated {updated} · <a href="#about-this-page">How we gather this</a></p>
+  <nav class="lm-jump" aria-label="Jump to">
+    {days[0].day === today && <a href={`#music-${days[0].iso}`}>Tonight</a>}
+    {firstWeekendDay !== null && <a href={`#music-${days.find((d) => d.day === firstWeekendDay)!.iso}`}>This weekend</a>}
+    {laterDay !== null && <a href={`#music-${days.find((d) => d.day === laterDay)!.iso}`}>Next two weeks</a>}
+  </nav>
+  <div data-lm data-tz={tz}>
+    {days.map((d) => (
+      <section class="lm-day" id={`music-${d.iso}`} aria-labelledby={`music-${d.iso}-h`} data-pop-group>
+        <h2 id={`music-${d.iso}-h`}>{at(d.day, { weekday: 'long' })} <span class="lm-date">{at(d.day, { month: 'long', day: 'numeric' })}</span></h2>
+        {d.here.length > 0 && <ul class="lm-rows">{d.here.map((r) => <li {...attrs(r, d.iso)}><EventRow row={r} level={3} /></li>)}</ul>}
+        {d.nearby.length > 0 && (
+          <div class="nearby-block">
+            <h3 class="nearby-block__h">Nearby, within {GIGS_AROUND_MILES} mi</h3>
+            <ul class="lm-rows">{d.nearby.map((r) => <li {...attrs(r, d.iso)}><EventRow row={r} level={4} /></li>)}</ul>
+          </div>
+        )}
+      </section>
+    ))}
+  </div>
+  <p class="ev-more-links">Theater, comedy and games too: <a href="/tonight/">what is on tonight</a> · <a href="/this-weekend/">this weekend</a> · <a href="/whats-on/">concerts and shows</a>.</p>
+  <EveningAbout>
+    <Fragment slot="sources">Ticketmaster listings{clubs.length > 0 && <>, and the clubs' own calendars: {clubs.slice(0, -1).join(', ')} and {clubs[clubs.length - 1]}</>}. Check the time with the venue before you go. <a href="/how-we-gather-this/">How we gather this</a>.</Fragment>
+  </EveningAbout>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(buildBreadcrumbJsonLd(trail, canonicalUrl))} />
+</BaseLayout>
+<script>
+  import { applyEventPop } from '../lib/event-pop-client';
+  const root = document.querySelector<HTMLElement>('[data-lm]');
+  const tick = () => applyEventPop(document, new Date(), root?.dataset.tz || 'UTC');
+  tick();
+  setInterval(tick, 60_000);
+</script>
+<style>
+  .ev-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.25rem; }
+  .ev-updated { margin: 0 0 1rem; color: var(--ink-soft); font-size: 0.9375rem; }
+  .lm-jump { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin: 0 0 1.25rem; font-family: var(--font-ui); font-size: 0.9375rem; font-weight: 600; }
+  .lm-jump a { min-height: 24px; }
+  .lm-day { margin: 0 0 2rem; scroll-margin-top: var(--ui-5); }
+  .lm-day[hidden] { display: none; }
+  .lm-day h2 { margin: 0 0 0.5rem; }
+  .lm-date { font-size: 0.9rem; font-weight: 400; color: var(--ink-soft); }
+  .lm-rows { list-style: none; margin: 0; padding: 0; }
+  .nearby-block { margin: 0.75rem 0 0; padding: 0.5rem 0.75rem 0.25rem; border-radius: var(--ui-radius); background: var(--ui-surface-2); }
+  .nearby-block__h { margin: 0 0 0.25rem; font-family: var(--font-ui); font-size: 0.8125rem; font-weight: 700; color: var(--ink-soft); }
+  .ev-more-links { margin: 1.5rem 0 0; }
+</style>

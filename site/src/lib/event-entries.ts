@@ -58,6 +58,9 @@ const occOf = (item: FeedItem): TimedEvent => {
   return { start: iso(item.occurs_at!), end: end ? iso(end) : null, ...(tm?.sets?.late && tm.localDate ? { evening: tm.localDate } : {}) };
 };
 
+/** Two games between the same teams are two events (lib/ticketmaster.ts `game`), not a series. */
+const isGameItem = (i: FeedItem): boolean => i.sourceKind === 'ticketmaster' && !!i.ticketmasterEvent.game;
+
 interface Work extends EventEntry { title: string; venue: string | null; raw: string | null; day: string }
 
 function dayOf(start: string, tz: string): string {
@@ -104,7 +107,7 @@ export function buildEntries(items: FeedItem[], timezone: string): EventEntry[] 
   // Pass 2: the same event on several days.
   const out: Work[] = [];
   for (const w of kept) {
-    const series = out.find((k) => k.day !== w.day && normTitle(k.title) === normTitle(w.title) && venueMatch(k.venue, w.venue, k.raw, w.raw) === true);
+    const series = out.find((k) => !isGameItem(w.item) && k.day !== w.day && normTitle(k.title) === normTitle(w.title) && venueMatch(k.venue, w.venue, k.raw, w.raw) === true);
     if (series) {
       series.merged.push(w.item, ...w.merged);
       series.occ.push(...w.occ);

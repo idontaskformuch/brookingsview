@@ -41,6 +41,7 @@ import { buildClusterBreadcrumbTrail } from '../../lib/clusters';
 import { resolveImage } from '../../lib/images';
 import { resolvePageMeta } from '../../lib/page-meta';
 import { whatsOnTitle, whatsOnDescription, topVenues, cityShowsTitle, cityShowsDescription } from '../../lib/evening-meta';
+import { loadLiveMusic } from '../../lib/live-music';
 import { cityShows, cityMarquee } from '../../lib/city-shows';
 import { localDayNumber } from '../../lib/local-day';
 import { buildNow as clockNow } from '../../lib/build-clock.mjs';
@@ -91,6 +92,7 @@ const laterCount = allAlsoOnRows.filter((r) => !r.primary.ticketmasterEvent.club
 // Designsystem Fas 1 (owner 2026-11-20): the marquee is EventCards; "Also on" is one DayGroup per date with EventRows under it (the date
 // once per day, not on every row). A collapsed run sits under its first date and says its range on the row.
 const rowEnv = rowEnvFor(siteConfig, buildNow);
+const liveMusic = await loadLiveMusic();
 type Listing = Parameters<typeof rowFromTicketmaster>[0];
 const placeOf = (item: Listing) => {
   const { place } = rowFromTicketmaster(item, rowEnv);
@@ -199,6 +201,7 @@ const eventsJsonLd = city ? null : buildTicketmasterListJsonLd(
       </div>
     </>
   )}
+  {liveMusic && <p class="also-on-later">Only concerts, day by day, the clubs too: <a href="/live-music/">Live music in {siteConfig.cityName}</a>.</p>}
   <RailModules slot="rail" page="whats_on" now={buildNow} />
 
   <script type="application/ld+json" is:inline set:html={JSON.stringify(

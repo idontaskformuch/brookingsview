@@ -60,9 +60,9 @@ describe('C3 grouping: same title at the same venue = one listing', () => {
     expect(grouped).toHaveLength(3);
   });
 
-  it('the row says the range, no single time, on /events/ too (rowFromFeedItem keeps it, never the price)', () => {
+  it('the row says the range and the times of the day it stands under (owner 26 Dec 2026), on /events/ too (rowFromFeedItem keeps it, never the price)', () => {
     const row = rowFromTicketmaster(balloon, env);
-    expect(row.time).toBe('');
+    expect(row.time).toBe('3:30 PM, 3:45 PM & 4 PM');
     expect(row.extra).toEqual(['2 dates, Fri, Dec 18 – Tue, Jan 19, 2027']);
     const feed = rowFromFeedItem(balloon, env, () => ({ title: balloon.ticketmasterEvent.title, venue: 'The Fields Studios', cat: null } as never));
     expect(feed.extra).toEqual(['2 dates, Fri, Dec 18 – Tue, Jan 19, 2027']);
@@ -125,8 +125,7 @@ describe('C3 config: Chicago Ticketmaster ON (owner 19 Dec)', () => {
   it('centroid, 20 mi, source db, grouping on, enabled', () => {
     expect(chicago.ticketmaster).toEqual({ enabled: true, latitude: 41.8372, longitude: -87.686, radiusMiles: 20, source: 'db', groupRepeats: true,
       placeholderPoints: [{ lat: 42.004002, lon: -87.895401 }],
-      // owner 26 Dec 2026: Radius in Lower West Side, Ramova Theatre in Bridgeport
-      venuePoints: [{ street: '640 W Cermak', lat: 41.8532824, lon: -87.6426088 }, { street: '3520 S Halsted', lat: 41.8302989, lon: -87.6463185 }] }); // the point three Rosemont venues share (23 Dec 2026)
+      venuePoints: expect.any(Array) }); // owner 26 Dec 2026; each is held to its neighborhood in club-shows.test.ts // the point three Rosemont venues share (23 Dec 2026)
     expect(chicago.inTown.boundaryDecides).toBe(true);
   });
   it('no other town groups or lets the boundary override the address', () => {

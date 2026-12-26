@@ -190,20 +190,28 @@ export function rowFromTicketmaster(item: TicketmasterFeedItem, env: RowEnv, run
   const href = ticketmasterHref(e);
   // An evening's own start times (a club's sets), also when the listing stands for more dates: the times of the date it is listed under.
   const sets = e.sets ? joinTimes(e.sets.times.map((t) => clockFromLocalTime(t, env.lowerClock) || (env.lowerClock ? '12am' : '12 AM'))) : null;
+  // A run says the clock times of the day it stands under, as on /whats-on/ (owner 26 Dec 2026: "10 AM & 12:30 PM").
+  const dayTimes = sets ?? (e.run ? joinDayTimes(e.run.dayTimes ?? [], env) : '');
   const run = runSize > 1 && firstAt && lastOccursAt ? runLabel(runSize, firstAt, lastOccursAt, env.tz, env.now, env.country) : null;
+  const oneDay = e.run?.days === 1 && !!dayTimes; // its times say it: no "2 shows on Sun, Dec 27"
   return {
-    start: iso(item.occurs_at), end: e.sets?.endsAt ?? null, day: e.localDate ?? null,
-    time: sets ?? (run ? '' : e.localTime ? clockFromLocalTime(e.localTime, env.lowerClock)
+    start: iso(item.occurs_at), end: e.sets?.endsAt ?? e.run?.dayEndsAt ?? null, day: e.localDate ?? null,
+    time: sets ?? (run ? dayTimes : e.localTime ? clockFromLocalTime(e.localTime, env.lowerClock)
       : item.occurs_at && !e.localDate ? eventClock(item.occurs_at, env.tz, null, '', env.lowerClock) : ''),
     title: e.title, href, rel: href ? (e.club ? 'noopener' : TICKET_LINK_REL) : null,
     place: [e.venueName ?? 'Venue TBA', distanceLabel(e.venueDistanceMiles, env.cityName)].filter((v): v is string => !!v),
-    extra: [run, e.priceRangeText, ...stateNotes(e)].filter((v): v is string => !!v),
+    extra: [oneDay ? null : run, e.priceRangeText, ...stateNotes(e)].filter((v): v is string => !!v),
     category: null,
   };
 }
 
 /** More starts than this on one day are entry slots (the Balloon Museum, Chicago: 32 a day), printed as the first and the last. */
 const MAX_TIMES = 8;
+
+const joinDayTimes = (times: string[], env: RowEnv): string => {
+  const clocks = times.map((t) => clockFromLocalTime(t, env.lowerClock)).filter(Boolean);
+  return clocks.length > MAX_TIMES ? `${clocks[0]} – ${clocks[clocks.length - 1]}` : joinTimes(clocks);
+};
 
 /** A folded /whats-on/ row in /events/' format (owner 26 Dec 2026): the clock times of the day it is listed under in the time column, "12pm & 2pm",
  *  and the run after the place, "6 dates, 26–31 Dec". Several shows on one day are just their times. */
@@ -213,10 +221,9 @@ export function rowFromRun(item: TicketmasterFeedItem, members: TicketmasterFeed
   const row = rowFromTicketmaster(item, env, members.length, last);
   if (members.length < 2 && !own) return row;
   const { dates, dayTimes } = members.length > 1 ? runTimes(item, members) : { dates: own!.dates ?? [], dayTimes: own!.dayTimes ?? [] };
-  const clocks = dayTimes.map((t) => clockFromLocalTime(t, env.lowerClock)).filter(Boolean);
   const e = item.ticketmasterEvent;
   return {
-    ...row, time: clocks.length > MAX_TIMES ? `${clocks[0]} – ${clocks[clocks.length - 1]}` : joinTimes(clocks),
+    ...row, time: joinDayTimes(dayTimes, env),
     extra: [seriesLabel(dates, forCountry(env.country, false, true)), e.priceRangeText, ...stateNotes(e)].filter((v): v is string => !!v),
   };
 }

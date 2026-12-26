@@ -28,6 +28,7 @@ import { portalFooterFor } from '../lib/data-portal';
 import { sourceBlurbFor } from '../lib/about-sources';
 import { enabledSections, resolveNav } from '../lib/nav-sections';
 import { GIGS_TOWNS } from '../lib/gigs';
+import { loadLiveMusic } from '../lib/live-music';
 import { launchAllowed } from '../config/launch-allowlist.mjs';
 import { loadEveningData } from '../lib/evening-load';
 import { loadCityOpenLate } from '../lib/city-open-late-load';
@@ -133,7 +134,8 @@ const dateline = now.toLocaleDateString(countryProfile(siteConfig.country).local
 // /gigs/ is in the menu only in a build where the page is built (lib/gigs.ts); the rows load once per build (lib/evening-load.ts).
 const gigsBuilt = GIGS_TOWNS.has(siteConfig.townId) ? (await loadEveningData()).gigsBuilt : false;
 const openLateBuilt = (await loadCityOpenLate()) !== null;
-const navGate = { ...siteConfig, gigsBuilt, openLateBuilt };
+const liveMusicBuilt = (await loadLiveMusic()) !== null;
+const navGate = { ...siteConfig, gigsBuilt, openLateBuilt, liveMusicBuilt };
 const nav = enabledSections(navGate);
 // Every town has a nav config; resolveNav() throws (fails the build) on a bad one.
 const sectionNav = resolveNav(siteConfig.nav, navGate);

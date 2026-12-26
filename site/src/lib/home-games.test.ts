@@ -34,9 +34,9 @@ describe('home games', () => {
     const off = { ...bears, dates: { ...bears.dates, status: { code: 'cancelled' } } };
     expect(homeGames(normalizeTicketmasterRaw([off], { includeSports: true }), CHICAGO_HOME_TEAMS, '2026-12-23', 'Chicago').every((t) => t.games.length === 0)).toBe(true);
   });
-  it('the same visitor on two dates stays two games, though groupRepeats folds the two listings', () => {
+  it('the same visitor on two dates stays two games, in groupRepeats too (owner 26 Dec 2026: games are on /today/ and /events/, one row per date)', () => {
     expect(of('Chicago Wolves').map((g) => [g.day, g.city])).toEqual([['2027-01-06', 'Rosemont'], ['2027-01-09', 'Rosemont']]);
-    expect(groupRepeatSlots(items).filter((i) => /Wolves/.test(i.ticketmasterEvent.title))).toHaveLength(1);
+    expect(groupRepeatSlots(items).filter((i) => /Wolves/.test(i.ticketmasterEvent.title)).map((i) => [i.ticketmasterEvent.localDate, i.ticketmasterEvent.run])).toEqual([['2027-01-06', undefined], ['2027-01-09', undefined]]);
   });
   it('visitor names: without what the heading says; a time only when listed', () => {
     expect(of('DePaul men')[0].opponent).toBe('Seton Hall Pirates');

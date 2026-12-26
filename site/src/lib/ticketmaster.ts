@@ -13,8 +13,9 @@ import { cleanTicketmasterTitle, hasAgeNote, hasLostCharacters, isFixedTitle, is
 export { cleanTicketmasterTitle };
 import { cachedPostcode, normalizePostcode, type PostcodeAuthority } from './place-locality';
 import { buildNow } from './build-clock.mjs';
-import { SOLD_OUT_LABEL, TM_PAGE_SIZE as PAGE_SIZE, TM_MAX_PAGES as MAX_PAGES, TM_MAX_REQUESTS_PER_SECOND as MAX_REQUESTS_PER_SECOND, TM_DAILY_CALL_LIMIT as DAILY_CALL_LIMIT, TM_MIN_WINDOW_MS as MIN_WINDOW_MS, TM_MAX_WINDOWS as MAX_WINDOWS, TM_RETRY_MAX as RETRY_MAX, TM_RETRY_429_BASE_MS as RETRY_429_BASE_MS, TM_RETRY_429_JITTER as RETRY_429_JITTER, TM_RETRY_AFTER_MAX_MS as RETRY_AFTER_MAX_MS, TM_VENUE_POSTCODE_MAX_RADIUS_FACTOR as VENUE_POSTCODE_MAX_RADIUS_FACTOR } from './constants';
+import { DEFAULT_EVENT_MS, SOLD_OUT_LABEL, TM_PAGE_SIZE as PAGE_SIZE, TM_MAX_PAGES as MAX_PAGES, TM_MAX_REQUESTS_PER_SECOND as MAX_REQUESTS_PER_SECOND, TM_DAILY_CALL_LIMIT as DAILY_CALL_LIMIT, TM_MIN_WINDOW_MS as MIN_WINDOW_MS, TM_MAX_WINDOWS as MAX_WINDOWS, TM_RETRY_MAX as RETRY_MAX, TM_RETRY_429_BASE_MS as RETRY_429_BASE_MS, TM_RETRY_429_JITTER as RETRY_429_JITTER, TM_RETRY_AFTER_MAX_MS as RETRY_AFTER_MAX_MS, TM_VENUE_POSTCODE_MAX_RADIUS_FACTOR as VENUE_POSTCODE_MAX_RADIUS_FACTOR } from './constants';
 import { DAY_MS } from './units';
+import { NEW_YEAR_FACTS } from '../config/new-year/facts';
 import { siteThresholds } from './thresholds.mjs';
 export { MAX_REQUESTS_PER_SECOND, DAILY_CALL_LIMIT, RETRY_MAX, VENUE_POSTCODE_MAX_RADIUS_FACTOR };
 
@@ -328,7 +329,10 @@ export interface TicketmasterEvent {
   /** An evening with its own start times ("6 PM, 8:15 PM & 10:30 PM"), local clock; `endsAt`: when the last set is over; `late`: it starts after midnight
    *  and belongs to the evening before (localDate). */
   sets?: { times: string[]; endsAt: string; late?: true };
-  run?: { slots: number; days: number; lastOccursAt: string | null; lastLocalDate: string | null; dates?: string[]; dayTimes?: string[] };
+  run?: { slots: number; days: number; lastOccursAt: string | null; lastLocalDate: string | null; dates?: string[]; dayTimes?: string[];
+    /** The last start of the day it is listed under + DEFAULT_EVENT_MS: "2 PM & 7:30 PM" stays on the page until the evening one is over. */ dayEndsAt?: string };
+  /** A game between two teams, one row per date: the Bulls meet the Pistons at home twice a season under one title, and that is no run (groupRepeatSlots). */
+  game?: true;
 }
 
 function parseCoordinate(value: string | undefined): number | null {
@@ -432,6 +436,9 @@ export const NEW_DATE_LABEL = 'New date';
 /** "New date" for a moved event, else null: the extra word a row prints. */
 export const newDateNote = (e: Pick<TicketmasterEvent, 'moved'>): string | null => (e.moved ? NEW_DATE_LABEL : null);
 export { SOLD_OUT_LABEL };
+/** When a listing with several starts that day is over; null for one start (the lists then assume a length). */
+export const listedUntil = (i: TicketmasterFeedItem): string | null => i.ticketmasterEvent.sets?.endsAt ?? i.ticketmasterEvent.run?.dayEndsAt ?? null;
+
 /** What a row says about the listing's state, in order: "Sold out", "New date". */
 export const stateNotes = (e: Pick<TicketmasterEvent, 'moved' | 'soldOut'>): string[] =>
   [...(e.soldOut ? [SOLD_OUT_LABEL] : []), ...(e.moved ? [NEW_DATE_LABEL] : [])];
@@ -793,6 +800,12 @@ function foldShortTitles(groups: Map<string, TicketmasterFeedItem[]>): Map<strin
   return out;
 }
 
+const dayEnd = (first: TicketmasterFeedItem, members: TicketmasterFeedItem[]): { dayEndsAt?: string } => {
+  const starts = members.filter((m) => m.occurs_at && m.ticketmasterEvent.localDate === first.ticketmasterEvent.localDate).map((m) => Date.parse(m.occurs_at!));
+  return starts.length > 1 ? { dayEndsAt: new Date(Math.max(...starts) + DEFAULT_EVENT_MS).toISOString() } : {};
+};
+const isGame = (e: TicketmasterEvent): boolean => e.segment === 'Sports' && /\bv(?:s|ersus)?\b\.?/i.test(e.title);
+
 /** The days of a run and the clock times on the day it is listed under, as Ticketmaster gives them (localDate, localTime). */
 export function runTimes(first: TicketmasterFeedItem, members: TicketmasterFeedItem[]): { dates: string[]; dayTimes: string[] } {
   const day = first.ticketmasterEvent.localDate;
@@ -813,9 +826,17 @@ export function groupRepeatSlots(items: TicketmasterFeedItem[]): TicketmasterFee
   if (items.some((i) => i.ticketmasterEvent.club)) {
     return [...groupRepeatSlots(items.filter((i) => !i.ticketmasterEvent.club)), ...foldClubNights(items.filter((i) => i.ticketmasterEvent.club))];
   }
+  const games = items.filter((i) => isGame(i.ticketmasterEvent) && !i.ticketmasterEvent.game);
+  if (games.length > 0) {
+    // In the input's order: each game on its own, the rest folded.
+    const own = new Set(games);
+    const rest = groupRepeatSlots(items.filter((i) => !own.has(i)));
+    return [...rest, ...games.map((i) => ({ ...i, ticketmasterEvent: { ...i.ticketmasterEvent, game: true as const } }))]
+      .sort((a, b) => (a.occurs_at ?? '~').localeCompare(b.occurs_at ?? '~'));
+  }
   const groups = new Map<string, TicketmasterFeedItem[]>();
   for (const item of items) {
-    const key = tmSeriesKey(item.ticketmasterEvent);
+    const key = `${tmSeriesKey(item.ticketmasterEvent)}${item.ticketmasterEvent.game ? `::${item.ticketmasterEvent.localDate}` : ''}`;
     (groups.get(key) ?? groups.set(key, []).get(key)!).push(item);
   }
   const merged = mergeSameTitleAcrossVenues(groups);
@@ -840,7 +861,7 @@ export function groupRepeatSlots(items: TicketmasterFeedItem[]): TicketmasterFee
       ...first,
       ticketmasterEvent: {
         ...first.ticketmasterEvent,
-        run: { slots: sorted.length, days, lastOccursAt: last.occurs_at, lastLocalDate: last.ticketmasterEvent.localDate ?? null, ...runTimes(first, sorted) },
+        run: { slots: sorted.length, days, lastOccursAt: last.occurs_at, lastLocalDate: last.ticketmasterEvent.localDate ?? null, ...runTimes(first, sorted), ...dayEnd(first, sorted) },
       },
     });
   }
@@ -1431,6 +1452,17 @@ export function townFetchRadiusMiles(siteConfig: TownTicketmasterConfig, wanted?
   return Math.max(tm.radiusMiles, siteConfig.bigShows?.enabled ? siteConfig.bigShows.maxMiles : 0, wanted ?? 0);
 }
 
+/** "Sold out" where the venue's own page says it and the ticket listing does not (config/new-year/facts.ts soldOut, Dec 31 of that season; Whethan,
+ *  Navy Pier). On the listing itself, so every page has it (owner 26 Dec 2026: /new-year/ said it, /whats-on/ did not). */
+export function withKnownSoldOut(items: TicketmasterFeedItem[], townId?: string): TicketmasterFeedItem[] {
+  const known = NEW_YEAR_FACTS.filter((f) => f.townId === townId).flatMap((f) => f.soldOut.map((s) => ({ ...s, day: `${f.year}-12-31` })));
+  if (known.length === 0) return items;
+  return items.map((i) => {
+    const e = i.ticketmasterEvent;
+    return known.some((s) => s.day === e.localDate && s.title === e.title && s.venue === e.venueName) ? { ...i, ticketmasterEvent: { ...e, soldOut: true as const } } : i;
+  });
+}
+
 /** The listings with the venue register's start where Ticketmaster gives the doors. Imported when needed: the register's rule reads this module. */
 async function startsFromRegister(items: TicketmasterFeedItem[], town: TownTicketmasterConfig): Promise<TicketmasterFeedItem[]> {
   if (!town.eveningLayer?.register || !town.townId || !town.timezone) return items;
@@ -1467,6 +1499,7 @@ export async function getTicketmasterEventsForTown(
     const group = siteConfig.ticketmaster.groupRepeats === true;
     const slots = items
       .then((items) => { reportUncachedVenuePostcodes(items); return dropMisplacedVenues(withVenuePoints(withoutPlaceholderPoints(items, siteConfig.ticketmaster!.placeholderPoints), siteConfig.ticketmaster!.venuePoints, { latitude, longitude }), { latitude, longitude }, fetchRadius); })
+      .then((items) => withKnownSoldOut(items, siteConfig.townId))
       .then((items) => startsFromRegister(items, siteConfig));
     _slotsCache.set(cacheKey, slots);
     cached = slots

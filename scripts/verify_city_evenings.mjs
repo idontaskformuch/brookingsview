@@ -22,6 +22,8 @@ import { pathToFileURL } from 'node:url';
 
 export const CITY_TOWNS = ['chicago_il'];
 export const PAGES = ['tonight', 'this-weekend', 'whats-on'];
+/** Checked by the same rules when it is built (owner 26 Dec 2026): under its threshold there is no page and no link. */
+export const OPTIONAL_PAGES = ['live-music'];
 export const MAX_GZIP = 100_000;
 
 export function pageProblems(html) {
@@ -69,7 +71,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (!dist || !town) { console.error('Usage: node scripts/verify_city_evenings.mjs <dist-dir> <town_id>'); process.exit(2); }
   if (!CITY_TOWNS.includes(town)) { console.log(`[city-evenings] ${town}: not a cityEvenings town, skipped`); process.exit(0); }
   let bad = 0;
-  for (const p of PAGES) {
+  for (const p of [...PAGES, ...OPTIONAL_PAGES.filter((x) => existsSync(join(dist, x, 'index.html')))]) {
     const file = join(dist, p, 'index.html');
     const problems = existsSync(file) ? pageProblems(readFileSync(file, 'utf8')) : ['is missing'];
     for (const m of problems) { bad++; console.error(`::error::[city-evenings] ${town} /${p}/ ${m}`); }
