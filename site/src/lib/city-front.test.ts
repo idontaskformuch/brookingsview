@@ -90,7 +90,7 @@ describe('menu and footer, Chicago only', () => {
   it('Tonight in the top menu, This week only under All', () => {
     const nav = resolveNav(chicago.nav, on('2026-12-24'));
     expect(nav.tabs.map((t) => t.id)).toEqual(['today', 'events', 'tonight']);
-    expect(nav.desktop.at(-1)!.id).toBe('thisweek');
+    expect(nav.desktop.slice(-2).map((t) => t.id)).toEqual(['warming', 'thisweek']); // Warming centers: owner 26 Dec 2026, in the All menu
   });
   it('every footer addition is in the All menu too; New Year until Jan 1', () => {
     const ids = Object.values(chicago.footerExtra!).flat();

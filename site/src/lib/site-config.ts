@@ -1102,7 +1102,7 @@ const CITIES: Record<string, SiteConfig> = {
       tabs: ['today', 'events', 'tonight'],
       // Owner 24 Dec 2026: This week out of the top menu (last here = clipped into All); New Year goes by itself after Jan 1.
       desktop: ['weekend', 'newyear', 'whatson', 'areas', 'cityhall', 'sports', 'weather', 'traffic', 'facilities', 'holidays',
-        ...(townHasSchoolHolidays('chicago_il') ? ['schoolcal'] : []), 'thisweek'],
+        ...(townHasSchoolHolidays('chicago_il') ? ['schoolcal'] : []), 'warming', 'thisweek'],
       groups: {
         Now: ['today', 'tonight', 'weekend', 'newyear', 'events', 'whatson', 'thisweek', 'sports', 'weather'],
         // schoolcal: listed once the owner has approved the CPS dates (config/school-holidays/chicago_il.json approvedOn).
