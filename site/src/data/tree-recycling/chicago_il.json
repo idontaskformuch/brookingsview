@@ -1,0 +1,31 @@
+{
+  "sites": [
+    {"name": "Bessemer Park", "address": "8930 S. Muskegon Ave.", "area": "south-chicago"},
+    {"name": "Clark Park", "address": "3400 N. Rockwell St.", "area": "north-center"},
+    {"name": "Forestry Site", "address": "900 E. 103rd St.", "area": "pullman", "mulch": true},
+    {"name": "Garfield Park", "address": "100 N. Central Park Ave.", "area": "east-garfield-park"},
+    {"name": "Grant Park", "address": "900 S. Columbus Dr.", "area": "loop"},
+    {"name": "Hiawatha Park", "address": "8029 W. Forest Preserve Dr.", "area": "dunning"},
+    {"name": "Humboldt Park Boathouse", "address": "1369 N. Sacramento Ave.", "area": "west-town"},
+    {"name": "Jackson Park", "address": "6300 S. Cornell Ave.", "area": "woodlawn"},
+    {"name": "Kelvyn Park", "address": "4438 W. Wrightwood Ave.", "area": "hermosa"},
+    {"name": "Kennedy Park", "address": "2427 W. 113th St.", "area": "morgan-park"},
+    {"name": "Lake Meadows Park", "address": "3117 S. Rhodes Ave.", "area": "douglas"},
+    {"name": "Lincoln Park", "address": "east side of Cannon Dr., north of Fullerton Ave.", "area": "lincoln-park", "mulch": true},
+    {"name": "Mahalia Jackson Park", "address": "8385 S. Birkhoff Ave.", "area": "auburn-gresham"},
+    {"name": "Margate Park", "address": "4921 N. Marine Dr.", "area": "uptown", "mulch": true},
+    {"name": "Marquette Park", "address": "6700 S. Kedzie Ave.", "area": "chicago-lawn"},
+    {"name": "McKinley Park", "address": "2210 W. Pershing Rd.", "area": "mckinley-park"},
+    {"name": "Mt. Greenwood Park", "address": "3721 W. 111th St.", "area": "mount-greenwood", "mulch": true},
+    {"name": "North Park Village", "address": "5801 N. Pulaski Rd.", "area": "north-park", "mulch": true},
+    {"name": "Norwood Park (Service Yard)", "address": "5800 N. Avondale Ave.", "area": "norwood-park"},
+    {"name": "Portage Park", "address": "4100 N. Long Ave.", "area": "portage-park"},
+    {"name": "Riis Park", "address": "6201 W. Wrightwood Ave.", "area": "belmont-cragin"},
+    {"name": "Rowan Park", "address": "11546 S. Avenue L", "area": "east-side"},
+    {"name": "Sheridan Park", "address": "910 S. Aberdeen St.", "area": "near-west-side"},
+    {"name": "Walsh Park", "address": "1722 N. Ashland Ave.", "area": "west-town"},
+    {"name": "Warren Park", "address": "6601 N. Western Ave.", "area": "west-ridge", "mulch": true},
+    {"name": "Wentworth Park", "address": "5701 S. Narragansett Ave.", "area": "garfield-ridge"},
+    {"name": "West Chatham Park", "address": "8223 S. Princeton Ave.", "area": "chatham"}
+  ]
+}

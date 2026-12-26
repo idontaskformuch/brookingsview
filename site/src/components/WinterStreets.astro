@@ -7,7 +7,7 @@ interface Props { overnight?: StreetLine[]; snow?: StreetLine[]; labels?: boolea
 const { overnight = [], snow = [], labels = true } = Astro.props;
 const groups = [
   { label: '3 AM–7 AM, December 1 to April 1, snow or no snow', rows: overnight },
-  { label: 'Any time there are two inches of snow or more', rows: snow },
+  { label: 'When the city turns on the two-inch snow ban', rows: snow },
 ].filter((g) => g.rows.length > 0);
 ---
 {groups.map((g) => (

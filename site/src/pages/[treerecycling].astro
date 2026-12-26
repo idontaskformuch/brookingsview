@@ -1,0 +1,57 @@
+---
+/** /christmas-tree-recycling/ (Chicago, owner 26 Dec 2026; lib/tree-recycling.ts). Resident question: "Where do I take my Christmas tree, and
+ *  when?" Order: the dates and hours -> what to take off -> the sites. Built only where the town has the city's list as data; Broomfield's page
+ *  with the same address is an answer page ([answer].astro). */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import SectionRule from '../components/SectionRule.astro';
+import WarmingPlaces from '../components/WarmingPlaces.astro';
+import AboutThisPage from '../components/ui/AboutThisPage.astro';
+import { siteConfig } from '../lib/site-config';
+import { todayIn } from '../lib/city-answers';
+import { TREE_PATH, treePageFor, treeRow } from '../lib/tree-recycling';
+
+export function getStaticPaths() {
+  return treePageFor(siteConfig.townId) ? [{ params: { treerecycling: 'christmas-tree-recycling' } }] : [];
+}
+
+const { errand, sites, checked } = treePageFor(siteConfig.townId)!;
+if (todayIn(siteConfig.timezone) > errand.end) console.warn(`[tree-recycling] ${siteConfig.townId}: the season ended ${errand.end}; enter the city's new dates and sites when it has them`);
+const names = new Map((siteConfig.areas?.list ?? []).map((a) => [a.slug, a.name]));
+const city = siteConfig.cityName;
+const year = errand.end.slice(0, 4);
+const checkedOn = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' }).format(new Date(checked));
+const canonicalUrl = new URL(TREE_PATH, Astro.site ?? siteConfig.siteUrl).href;
+const title = `${city} Christmas tree recycling ${year}: ${sites.length} drop-off sites`;
+const description = `Drop off your natural tree January 9 to 23, 2027, 7 AM to 11 PM, at ${sites.length} sites across ${city}. Free mulch at six of them from January 12.`;
+---
+<BaseLayout title={title} description={description}>
+  <Breadcrumbs trail={[{ label: 'Home', href: '/' }, { label: 'Christmas tree recycling', href: canonicalUrl }]} />
+  <header class="tr-head">
+    <h1>{city} Christmas tree recycling {year}</h1>
+    <h2 class="tr-when">January 9 to 23, 2027, 7 AM to 11 PM</h2>
+    <ul class="tr-list">
+      <li>Natural trees only. Put the tree inside the marked corral.</li>
+      <li>Take off tinsel, lights, ornaments, the stand and any plastic bag.</li>
+      <li>Free mulch at six sites from Tuesday, January 12.</li>
+    </ul>
+  </header>
+
+  <SectionRule label="Where to drop off your tree" />
+  <WarmingPlaces places={sites.map((s) => treeRow(s, names.get(s.area) ?? null))} />
+
+  <ul class="tr-list tr-end">
+    <li><a href={errand.source.url}>The city’s page</a> has a map that shows where each corral is.</li>
+    <li>Questions: <a href="tel:+1-312-744-2413">312-744-2413</a> or <a href="mailto:dsscomposting@cityofchicago.org">dsscomposting@cityofchicago.org</a></li>
+    <li>Checked {checkedOn}.</li>
+  </ul>
+
+  <AboutThisPage slot="about" sources={[{ name: errand.source.name, href: errand.source.url }]} />
+</BaseLayout>
+
+<style>
+  .tr-head { margin: 0 0 1.5rem; }
+  .tr-when { margin: 0.75rem 0 0.5rem; font-size: 1.375rem; }
+  .tr-list { margin: 0; padding-left: 1.25rem; display: grid; gap: 0.375rem; }
+  .tr-end { margin: 1.5rem 0; overflow-wrap: anywhere; }
+</style>

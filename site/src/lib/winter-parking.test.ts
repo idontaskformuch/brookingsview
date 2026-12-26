@@ -22,6 +22,14 @@ describe('winter parking streets', () => {
     expect(streetLines(data.overnight).find((l) => l.street === 'Kedzie Avenue')!.limits).toBe('Moffat Street to Milwaukee Avenue; North Avenue to 87th Street');
     expect(streetLines([{ street: 'LaSalle Drive' }])).toEqual([{ street: 'LaSalle Drive', limits: null }]);
   });
+  it('objectid 108 says 103rd Street and lies on 106th (owner 26 Dec 2026); Congress Parkway has its new name', () => {
+    const line = (street: string) => streetLines(data.overnight).find((l) => l.street === street)!.limits;
+    expect(line('106th Street')).toBe('Torrence Avenue to State Line Road');
+    expect(line('103rd Street')).toBe('Torrence Avenue to Kedzie Avenue');
+    expect(areaStreets('chicago_il', 'east-side')!.overnight.map((l) => l.street)).toContain('106th Street');
+    expect(areaStreets('chicago_il', 'east-side')!.overnight.map((l) => l.street)).not.toContain('103rd Street');
+    expect(line('State Street')).toBe('Ida B. Wells Drive (formerly Congress Parkway) to Cermak Road');
+  });
   it('Logan Square: Milwaukee and Kedzie overnight; Lake View has snow routes only; O\'Hare nothing', () => {
     expect(areaStreets('chicago_il', 'logan-square')!.overnight.map((l) => l.street)).toEqual(['Kedzie Avenue', 'Milwaukee Avenue']);
     const lakeView = areaStreets('chicago_il', 'lake-view')!;

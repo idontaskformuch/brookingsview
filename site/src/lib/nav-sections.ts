@@ -7,6 +7,7 @@
  *  A town's `nav: { tabs, groups }` (site-config.ts) only orders and groups
  *  section ids; resolveNav() throws -- failing the build -- when that config
  *  disagrees with the registry. */
+import { TREE_PATH, treePageFor } from './tree-recycling';
 import type { SiteConfig } from './site-config';
 import { ELECTION_BY_TOWN } from '../config/election';
 import { townHasHolidayData, townHasHolidayPages } from '../config/holiday-pages/registry';
@@ -89,6 +90,7 @@ export const SECTIONS: NavSection[] = [
   // Chicago (owner 25 Dec 2026): in the All sheet once the owner has read and approved the page. Stands here so the footer has it right after Facilities (owner 26 Dec 2026).
   { id: 'warming', href: '/warming-centers/', label: 'Warming centers', enabled: (c) => !!c.warmingCenters?.indexApproved },
   // Chicago (owner 26 Dec 2026): the All menu and the footer, right after Warming centers.
+  { id: 'trees', href: TREE_PATH, label: 'Christmas tree recycling', enabled: (c) => !!treePageFor(c.townId) },
   { id: 'winterparking', href: '/winter-parking-ban/', label: 'Winter parking ban', enabled: (c) => !!c.winterParking },
   // Area hubs (A7a, owner 13 Dec 2026): the All sheet only, never a tab, and only on a site with 2+ areas.
   { id: 'areas', href: '/area/', label: 'Areas', labelOf: (c) => c.areas?.label, enabled: areasInNav },

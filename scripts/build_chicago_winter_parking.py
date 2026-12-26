@@ -41,8 +41,25 @@ BARE = {"BRYN MAWR": "Bryn Mawr Avenue", "GRAND": "Grand Avenue", "DAMEN": "Dame
         "MIDWAY PLAISANCE": "Midway Plaisance", "AVENUE O": "Avenue O", "BROADWAY": "Broadway", "DIVISION": "Division Street",
         "WASHINGTON PARK": "Drives in Washington Park"}  # the row has no limits; its lines are the drives inside the park
 # Misspellings in the city's rows, and names in several spellings.
-FIXES = {"SPITJ SHORE DR": "South Shore Drive", "EBERHARD AVE": "Eberhart Avenue", "26ST ST": "26th Street", "RODGERS": "Rogers Avenue", "ST LAWRENCE AVE": "St. Lawrence Avenue", "ELSWORTH DR": "Ellsworth Drive",
+FIXES = {"CONGRESS PKWY": "Ida B. Wells Drive (formerly Congress Parkway)",  # renamed since the list was made (owner 26 Dec 2026)
+         "SPITJ SHORE DR": "South Shore Drive", "EBERHARD AVE": "Eberhart Avenue", "26ST ST": "26th Street", "RODGERS": "Rogers Avenue", "ST LAWRENCE AVE": "St. Lawrence Avenue", "ELSWORTH DR": "Ellsworth Drive",
          "LA SALLE DR": "LaSalle Drive", "LASALLE DR": "LaSalle Drive", "DR MARTIN LUTHER KING JR DR": KING, "DR MARTIN LUTHER KING DR": KING, "DR M L KING DR": KING}
+
+
+# A row with another street's name: (dataset, objectid) -> (the name in the row, the right one, the latitude its line runs along).
+# 108 says "E 103RD ST, Torrence to State Line" but its line lies on 106th Street, as snow row 29 "E 106TH ST" does, and Torrence Avenue's own
+# overnight row (109) runs from 103rd to 106th (owner 26 Dec 2026).
+ROW_FIXES = {("mcad-r2g5", "108"): ("E 103RD ST", "E 106TH ST", 41.7028)}
+
+
+def corrected(dataset: str, row: dict) -> dict:
+    fix = ROW_FIXES.get((dataset, row["objectid"]))
+    if not fix:
+        return row
+    wrong, right, lat = fix
+    if row["on_street"] != wrong or any(abs(p[1] - lat) > 0.0005 for line in row["the_geom"]["coordinates"] for p in line):
+        raise SystemExit(f"{dataset} {row['objectid']} is not the row that was corrected on 26 Dec 2026")
+    return {**row, "on_street": right}
 
 
 def street(raw: str) -> str:
@@ -89,6 +106,7 @@ def build() -> dict:
         rows = [r for f in files for r in json.loads((SRC / f).read_text(encoding="utf-8"))]
         if len(rows) != count or len({r["objectid"] for r in rows}) != count or {r["restrict_t"] for r in rows} != {code}:
             raise SystemExit(f"{dataset}: not the {count} rows read on 26 Dec 2026")
+        rows = [corrected(dataset, r) for r in rows]
         updated.add(datetime.fromtimestamp(json.loads((SRC / f"{dataset}-meta.json").read_text(encoding="utf-8"))["rowsUpdatedAt"], timezone.utc).date().isoformat())
         listed: list[dict] = []
         read = [(stretch(r), metres(r["the_geom"])) for r in rows]

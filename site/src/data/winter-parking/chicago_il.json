@@ -3,7 +3,7 @@
   "overnight": [
     {"street": "79th Street", "from": "Cicero Avenue", "to": "South Shore Drive"},
     {"street": "103rd Street", "from": "Torrence Avenue", "to": "Kedzie Avenue"},
-    {"street": "103rd Street", "from": "Torrence Avenue", "to": "State Line Road"},
+    {"street": "106th Street", "from": "Torrence Avenue", "to": "State Line Road"},
     {"street": "Archer Avenue", "from": "State Street", "to": "Harlem Avenue"},
     {"street": "Central Avenue", "from": "Harrison Street", "to": "Bryn Mawr Avenue"},
     {"street": "Cermak Road", "from": "State Street", "to": "Dr. Martin Luther King Jr. Drive"},
@@ -19,7 +19,7 @@
     {"street": "Midway Plaisance", "from": "Cottage Grove Avenue", "to": "Dorchester Avenue"},
     {"street": "Milwaukee Avenue", "from": "Foster Avenue", "to": "Kinzie Street"},
     {"street": "Rainey Drive", "from": "Ellsworth Drive", "to": "Cottage Grove Avenue"},
-    {"street": "State Street", "from": "Congress Parkway", "to": "Cermak Road"},
+    {"street": "State Street", "from": "Ida B. Wells Drive (formerly Congress Parkway)", "to": "Cermak Road"},
     {"street": "Torrence Avenue", "from": "103rd Street", "to": "106th Street"}
   ],
   "snow": [
@@ -155,7 +155,7 @@
     {"street": "Sheridan Road", "from": "Irving Park Road", "to": "Juneway Terrace"},
     {"street": "South Chicago Avenue", "from": "67th Street", "to": "95th Street"},
     {"street": "South Shore Drive", "from": "71st Street", "to": "Baker Avenue"},
-    {"street": "State Street", "from": "Congress Parkway", "to": "Cermak Road"},
+    {"street": "State Street", "from": "Ida B. Wells Drive (formerly Congress Parkway)", "to": "Cermak Road"},
     {"street": "Stockton Drive", "from": "Cannon Drive", "to": "LaSalle Drive"},
     {"street": "Stony Island Avenue", "from": "67th Street", "to": "95th Street"},
     {"street": "Torrence Avenue", "from": "97th Street", "to": "106th Street"},

@@ -10,10 +10,11 @@
  *  - Front page: a secondary from `frontPage.secondaryFrom`, the lead from `frontPage.leadFrom`, both through the last day; gone after.
  *
  *  Resident question: when and where can I drop off my Christmas tree, and how do I find that page from the pages I already use? */
-import type { AnswerPage, SeasonalErrand } from '../config/city-answers/types';
+import type { SeasonalErrand } from '../config/city-answers/types';
 export { fillSeason, seasonLabel, withSeason } from './season-label';
 import { answerPagesFor } from '../config/city-answers';
 import { DAY_MS } from './units';
+import { TREE_PATH, treeErrandFor } from './tree-recycling';
 
 const dayOf = (iso: string): number => Date.parse(`${iso}T00:00:00Z`);
 const isoOf = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
@@ -28,10 +29,13 @@ export function onOrAfter(start: string, mmdd: string): string {
 export interface SeasonalLink { href: string; label: string; start: string; end: string }
 
 /** The town's seasonal errand pages, as links. */
-export function seasonalErrandsFor(townId: string): (SeasonalLink & { page: AnswerPage; errand: SeasonalErrand })[] {
-  return answerPagesFor(townId).flatMap((page) => (page.seasonal
-    ? [{ href: `/${page.slug}/`, label: page.seasonal.linkLabel, start: page.seasonal.start, end: page.seasonal.end, page, errand: page.seasonal }]
-    : []));
+export function seasonalErrandsFor(townId: string): (SeasonalLink & { errand: SeasonalErrand })[] {
+  // A page of its own instead of an answer page: Chicago's /christmas-tree-recycling/ (owner 26 Dec 2026).
+  const tree = treeErrandFor(townId);
+  const own = tree ? [{ href: TREE_PATH, label: tree.linkLabel, start: tree.start, end: tree.end, errand: tree }] : [];
+  return [...own, ...answerPagesFor(townId).flatMap((page) => (page.seasonal
+    ? [{ href: `/${page.slug}/`, label: page.seasonal.linkLabel, start: page.seasonal.start, end: page.seasonal.end, errand: page.seasonal }]
+    : []))];
 }
 
 /** Holiday rows (/holidays/) whose date falls inside the program link to the page. */

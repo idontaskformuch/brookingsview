@@ -1,7 +1,7 @@
 """/winter-parking-ban/ (owner 26 Dec 2026): the city's street names in words. Rows: Data Portal i6k4-giaj and mcad-r2g5, 26 Dec 2026, by objectid."""
 import pytest
 
-from scripts.build_chicago_winter_parking import stretch, street
+from scripts.build_chicago_winter_parking import corrected, stretch, street
 
 
 def test_real_rows():
@@ -23,3 +23,12 @@ def test_limits_that_say_nothing_are_left_out():
 def test_an_unknown_name_stops_the_build():
     with pytest.raises(SystemExit):
         street("LARAMIE")  # objectid 143's "S LARAMIE AVE" without its direction and type
+
+
+def test_the_106th_street_row_is_corrected_only_as_long_as_it_is_that_row():
+    # mcad-r2g5 objectid 108, first and last point of its line; the second row has the latitude of 103rd Street (objectid 138)
+    row = {"objectid": "108", "on_street": "E 103RD ST", "the_geom": {"coordinates": [[[-87.5596, 41.7028], [-87.5245, 41.7027]]]}}
+    assert corrected("mcad-r2g5", row)["on_street"] == "E 106TH ST"
+    assert corrected("i6k4-giaj", row) == row
+    with pytest.raises(SystemExit):
+        corrected("mcad-r2g5", {**row, "the_geom": {"coordinates": [[[-87.5597, 41.7082]]]}})

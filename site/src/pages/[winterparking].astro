@@ -1,7 +1,7 @@
 ---
 /** /winter-parking-ban/ (Chicago, owner 26 Dec 2026). Resident question: "Can I leave the car on this street tonight?"
  *  Order: the overnight rule -> the snow rule -> the overnight streets -> every neighborhood's streets. Built only where the town has the
- *  street lists: a root dynamic route, as [warming].astro, so elsewhere it is a real 404. No fees: the city's page has them, a link only. */
+ *  street lists: a root dynamic route, as [warming].astro, so elsewhere it is a real 404. The costs and the pounds: Department of Streets and Sanitation, November 2026 (owner 26 Dec). */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import SectionRule from '../components/SectionRule.astro';
@@ -34,7 +34,7 @@ const description = `No parking 3 AM to 7 AM on 107 miles of ${siteConfig.cityNa
     <h2 class="wpb-rule">No parking 3 AM–7 AM on 107 miles of main streets</h2>
     <ul class="wpb-rules">
       <li><strong>December 1 to April 1, every night</strong>, even when there is no snow.</li>
-      <li><strong>Two inches of snow or more:</strong> no parking on another 500 miles of main streets, at any hour.</li>
+      <li>After <strong>two inches of snow or more</strong>, the city can also ban parking on another 500 miles of main streets, at any hour.</li>
       <li><a href="#neighborhoods">Find your neighborhood</a></li>
     </ul>
   </header>
@@ -61,13 +61,15 @@ const description = `No parking 3 AM to 7 AM on 107 miles of ${siteConfig.cityNa
   <SectionRule label="Before you park" />
   <ul class="wpb-links">
     <li>The city’s street lists were last updated {updated}. Follow the sign on the street if it says something else.</li>
+    <li>If you park during the overnight ban: $60 ticket, towing from $250 and $50 a day for storage.</li>
+    <li>Towed cars go to Pound 2, 10301 S. Doty Ave., or Pound 6, 701 N. Sacramento Blvd. Call <a href="tel:311">311</a> to find your car.</li>
     <li><a href={conf.cityPage}>The city’s page on winter parking</a></li>
     <li><a href={conf.overnightMap}>The city’s map: overnight ban</a></li>
     <li><a href={conf.snowMap}>The city’s map: snow routes</a></li>
   </ul>
 
   <AboutThisPage slot="about" sources={[{ name: 'City of Chicago, Winter Snow Parking Restrictions', href: conf.cityPage }, { name: 'City of Chicago Data Portal, Winter Overnight Parking Restrictions', href: 'https://data.cityofchicago.org/d/mcad-r2g5' }, { name: 'City of Chicago Data Portal, Snow Route Parking Restrictions', href: 'https://data.cityofchicago.org/d/i6k4-giaj' }]}>
-    <p>The rules, the streets and where each stretch starts and ends are the city’s own. We worked out the neighborhoods from the city’s maps of the streets and of the {siteConfig.areas!.list.length} community areas.</p>
+    <p>The rules, the streets and where each stretch starts and ends are the city’s own. We worked out the neighborhoods from the city’s maps of the streets and of the {siteConfig.areas!.list.length} community areas. The costs and the pounds are from the Department of Streets and Sanitation, November 2026.</p>
   </AboutThisPage>
 </BaseLayout>
 

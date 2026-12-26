@@ -1121,14 +1121,14 @@ const CITIES: Record<string, SiteConfig> = {
       tabs: ['today', 'events', 'tonight'],
       // Owner 24 Dec 2026: This week out of the top menu (last here = clipped into All); New Year goes by itself after Jan 1.
       desktop: ['weekend', 'newyear', 'whatson', 'areas', 'cityhall', 'sports', 'weather', 'traffic', 'facilities', 'holidays',
-        ...(townHasSchoolHolidays('chicago_il') ? ['schoolcal'] : []), 'livemusic', 'openlate', 'winterparking', 'warming', 'thisweek'],
+        ...(townHasSchoolHolidays('chicago_il') ? ['schoolcal'] : []), 'livemusic', 'openlate', 'trees', 'winterparking', 'warming', 'thisweek'],
       groups: {
         Now: ['today', 'tonight', 'weekend', 'livemusic', 'openlate', 'newyear', 'events', 'whatson', 'thisweek', 'sports', 'weather'],
         // schoolcal: listed once the owner has approved the CPS dates (config/school-holidays/chicago_il.json approvedOn).
-        City: ['areas', 'cityhall', 'traffic', 'facilities', 'warming', 'winterparking', 'holidays', ...(townHasSchoolHolidays('chicago_il') ? ['schoolcal'] : [])],
+        City: ['areas', 'cityhall', 'traffic', 'facilities', 'warming', 'trees', 'winterparking', 'holidays', ...(townHasSchoolHolidays('chicago_il') ? ['schoolcal'] : [])],
       },
     },
-    footerExtra: { 'Today & events': ['tonight', 'weekend', 'livemusic', 'openlate', 'newyear'], City: ['areas', 'holidays', 'schoolcal', 'warming', 'winterparking'] },
+    footerExtra: { 'Today & events': ['tonight', 'weekend', 'livemusic', 'openlate', 'newyear'], City: ['areas', 'holidays', 'schoolcal', 'warming', 'trees', 'winterparking'] },
     navLabels: { traffic: 'Transit alerts' },
     // No source behind these yet (C3); the content track is never built here. 'areas' is on since C4 (owner 19 Dec, eleventh message):
     // the /area/ index (pages/[area].astro) + "Neighborhoods" in the nav. 'facilities' is on since the CPL branches (owner's yes
