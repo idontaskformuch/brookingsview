@@ -2709,6 +2709,17 @@ const exceptionsByPlace = perBuild(async () => {
   return new Map([...byPlace].map(([k, list]) => [k, list.map(({ place_id: _p, ...e }) => e as PlaceHoursException)]));
 });
 
+/** Every place's exceptions from today to `until` (YYYY-MM-DD), when 60 days are not enough (/warming-centers/, owner 26 Dec 2026). */
+export async function getPlaceHoursExceptionsUntil(until: string): Promise<Map<number, PlaceHoursException[]>> {
+  const rows = (await sql`
+    SELECT e.place_id, e.date::text, e.opens, e.closes, e.reason, e.source_url, e.last_verified_at
+      FROM place_hours_exceptions e JOIN places p ON p.id = e.place_id
+     WHERE p.town_id = ${TOWN_ID} AND e.date >= COALESCE(${pinnedNowIso()}::timestamptz::date, CURRENT_DATE) AND e.date <= ${until}::date
+     ORDER BY e.place_id, e.date
+  `) as (PlaceHoursException & { place_id: number })[];
+  return groupBy(rows, (r) => Number(r.place_id));
+}
+
 /** Stored closure days of the CPL branches in the next `days` days, one row per date and reason (lib/stored-closures.ts decides which
  *  mean every location). [] in a town without cpl_portal places. */
 export const getSystemClosureRows = perBuild(async (): Promise<{ date: string; reason: string | null; branches: number; checked: string }[]> => (await sql`

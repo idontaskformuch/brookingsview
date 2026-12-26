@@ -8,6 +8,7 @@
 import { hoursCompact } from './answer-facility';
 import { groupHours } from './facility-page-meta';
 import type { FacilityHours } from '../config/city-answers/types';
+import { PARK_ADDRESSES } from './warming-park-addresses';
 
 export interface WarmingRow { site_type: string; site_name: string; address: string; hours_of_operation?: string; zip?: string; phone?: string; /** community area slug, from the address */ area?: string | null }
 export interface WarmingSnapshot { sourceUpdatedAt: string; fetchedAt: string; rows: WarmingRow[] }
@@ -24,8 +25,10 @@ export interface WarmingPlace {
   hours: string | null;
   /** "Temporarily closed due to facility work" / "Closed until further notice": said instead of hours. */
   status: string | null;
-  /** YYYY-MM-DD, today and later. */
+  /** YYYY-MM-DD, today and later; [] when the line above the group says them. */
   closed: string[];
+  /** The list names no closed days here, although the line above the group does for the others. */
+  noClosedDays?: boolean;
 }
 
 const MONTH = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -108,11 +111,8 @@ export function statusOf(text: string | undefined): string | null {
 }
 
 /** The list's own typing: a search-and-replace of "St" and "Ave" went through words ("HalSt.ed", "LAve.rgne", "79TH St.", "71St. St."). */
-/** A house number the list has wrong. Winnemac Park: 5001 N Leavitt in the Park District's own data (ejsh-fztr), "501 N LEAVITT" here. */
-const WRONG_NUMBER: Record<string, string> = { '501 N LEAVITT': '5001 N Leavitt' };
-
 export function cleanAddress(raw: string): string {
-  return (WRONG_NUMBER[raw.trim()] ?? raw).replace(/\s+/g, ' ').replace(/\s\./g, ' ').trim()
+  return raw.replace(/\s+/g, ' ').replace(/\s\./g, ' ').trim()
     .replace(/(\d)St\./g, '$1st').replace(/\bS(\.?) St\.(?= St\.|$)/, 'S$1 State')
     .replace(/([a-z])Ave\./g, '$1 Ave.').replace(/([A-Z])Ave\.(?=[a-z])/g, '$1ave').replace(/\bAve\.(?=[a-z])/g, 'Ave')
     .replace(/([A-Za-z])St\.(?=[A-Za-z])/g, '$1st').replace(/\bForeSt\./g, 'Forest')
@@ -151,16 +151,23 @@ export type SectionId = 'seniors' | 'colleges' | 'libraries' | 'parks' | 'police
 export interface WarmingSection { id: SectionId; heading: string; note: string | null; places: WarmingPlace[] }
 export interface WarmingView {
   centers: WarmingPlace[];
+  /** "All closed Feb 12, Feb 15 and Mar 1.": the days the centers share, said once above them. */
+  centersNote: string | null;
   /** The hours every open center shares ("Mon–Fri 9 AM–5 PM"), or null when they differ. */
   centerHours: string | null;
-  /** City holidays of the next `HOLIDAY_DAYS` days that the list does not already name for the centers. */
+  /** City holidays up to `periodEnd` that the list does not already name for the centers. */
   holidays: CityHoliday[];
   sections: WarmingSection[];
   updated: string;
 }
 
-/** City holidays are said this far ahead. */
-export const HOLIDAY_DAYS = 60;
+/** How far ahead closed days are said: to the last closed day the city's list names, for the centers, the libraries and the city holidays alike
+ *  (owner 26 Dec 2026; the libraries stopped after 60 days, before Pulaski Day). A list with no day ahead: PERIOD_DAYS days. */
+export const PERIOD_DAYS = 60;
+export function periodEnd(rows: WarmingRow[], today: string): string {
+  const last = rows.flatMap((r) => closedDates(r.hours_of_operation)).sort().at(-1);
+  return last && last >= today ? last : new Date(Date.parse(`${today}T00:00:00Z`) + PERIOD_DAYS * 86_400_000).toISOString().slice(0, 10);
+}
 
 const TYPE: Record<string, SectionId> = { 'Regional Senior Center': 'seniors', 'Satellite Senior Center': 'seniors', 'Chicago Community College': 'colleges', Library: 'libraries', Parks: 'parks', 'Police District': 'police' };
 const HEADING: Record<SectionId, string> = { seniors: 'Senior centers', colleges: 'City colleges', libraries: 'Libraries', parks: 'Park buildings', police: 'Police stations' };
@@ -169,10 +176,10 @@ const byArea = (a: WarmingPlace, b: WarmingPlace) => Number(!a.area) - Number(!b
 const byNumber = (a: WarmingPlace, b: WarmingPlace) => parseInt(a.name, 10) - parseInt(b.name, 10);
 
 /** The days every library in the list is closed, and those it closes early at the same time, said once above them. */
-function sharedLibraryDays(libs: OwnLibrary[], today: string): { closed: string[]; early: { date: string; closes: string }[] } {
+function sharedLibraryDays(libs: OwnLibrary[], today: string, until: string): { closed: string[]; early: { date: string; closes: string }[] } {
   const open = libs.filter((l) => l.hours.length > 0);
   if (open.length === 0) return { closed: [], early: [] };
-  const dates = [...new Set(open.flatMap((l) => l.exceptions.map((e) => e.date)))].filter((d) => d >= today).sort();
+  const dates = [...new Set(open.flatMap((l) => l.exceptions.map((e) => e.date)))].filter((d) => d >= today && d <= until).sort();
   const on = (l: OwnLibrary, d: string) => l.exceptions.find((e) => e.date === d);
   return {
     closed: dates.filter((d) => open.every((l) => { const e = on(l, d); return !!e && !e.opens && !e.closes; })),
@@ -183,14 +190,33 @@ function sharedLibraryDays(libs: OwnLibrary[], today: string): { closed: string[
   };
 }
 
+/** The closed days a group shares, said once (owner 26 Dec 2026): the set more than half of its places have. A place with that set loses its own
+ *  line; one with other days, or none, keeps or gets one. A place that is shut altogether (`status`) says only that. */
+function shareClosedDays(places: WarmingPlace[]): string | null {
+  const open = places.filter((p) => !p.status);
+  const count = new Map<string, number>();
+  for (const p of open) count.set(p.closed.join(), (count.get(p.closed.join()) ?? 0) + 1);
+  const [key, n] = [...count].sort((a, b) => b[1] - a[1])[0] ?? ['', 0];
+  if (!key || n * 2 <= open.length || n < 2) return null;
+  for (const p of open) {
+    if (p.closed.join() === key) p.closed = [];
+    else if (p.closed.length === 0) p.noClosedDays = true;
+  }
+  const days = dateWords(key.split(','));
+  return n === open.length ? `All closed ${days}.` : `Closed ${days}, except where a place says otherwise.`;
+}
+
 const clockWords = (hhmm: string) => { const h = Number(hhmm.slice(0, 2)), m = hhmm.slice(3, 5); return `${h % 12 || 12}${m === '00' ? '' : `:${m}`} ${h < 12 ? 'AM' : 'PM'}`; };
 
 export function warmingView(s: WarmingSnapshot, o: { today: string; areaName: (slug: string) => string | null; libraries: OwnLibrary[]; holidays: CityHoliday[] }): WarmingView {
   const place = (r: WarmingRow): WarmingPlace => {
     const status = statusOf(r.hours_of_operation);
     const week = status ? null : weekHours(r.hours_of_operation);
+    const listed = r.site_type === 'Parks' ? PARK_ADDRESSES[r.address.trim()] : undefined;
+    const own = listed?.park === r.site_name.trim() ? listed : undefined;
+    const area = own?.area ?? r.area;
     return {
-      name: placeName(r.site_name), href: null, area: r.area ? o.areaName(r.area) : null, address: cleanAddress(r.address), phone: phoneOf(r.phone),
+      name: own?.name ?? placeName(r.site_name), href: null, area: area ? o.areaName(area) : null, address: own?.address ?? cleanAddress(r.address), phone: phoneOf(r.phone),
       hours: week ? hoursLine(week) : null, status, closed: status ? [] : closedDates(r.hours_of_operation).filter((d) => d >= o.today),
     };
   };
@@ -207,22 +233,23 @@ export function warmingView(s: WarmingSnapshot, o: { today: string; areaName: (s
   const rowsOf = (id: SectionId) => s.rows.filter((r) => TYPE[r.site_type] === id);
   const centers = s.rows.filter((r) => r.site_type === 'Community Service Center').map(place).sort((a, b) => a.name.localeCompare(b.name));
   const hours = new Set(centers.filter((c) => !c.status).map((c) => c.hours));
-  const until = new Date(Date.parse(`${o.today}T00:00:00Z`) + HOLIDAY_DAYS * 86_400_000).toISOString().slice(0, 10);
+  const until = periodEnd(s.rows, o.today);
   const named = new Set(centers.flatMap((c) => c.closed));
+  const centersNote = shareClosedDays(centers); // after `named`: it takes the shared days off the rows
   const sections = ORDER.map((id): WarmingSection => {
     const places = id === 'libraries' ? rowsOf(id).map(library) : rowsOf(id).map(place);
     if (id === 'police') places.sort(byNumber); else places.sort(byArea);
     let note: string | null = null;
-    if (id === 'seniors') note = 'For seniors.';
+    if (id === 'seniors') note = ['For seniors.', shareClosedDays(places)].filter(Boolean).join(' ');
     if (id === 'libraries') {
-      const { closed, early } = sharedLibraryDays(listed, o.today);
+      const { closed, early } = sharedLibraryDays(listed, o.today, until);
       note = [closed.length ? `All closed ${dateWords(closed)}.` : '', ...early.map((e) => `All close at ${clockWords(e.closes)} on ${dateWords([e.date])}.`)].filter(Boolean).join(' ') || null;
     }
     if (id === 'parks') note = places.some((p) => !p.hours) ? 'Where no hours are shown, the city’s list has none we can use.' : null;
     return { id, heading: HEADING[id], note, places };
   }).filter((x) => x.places.length > 0);
   return {
-    centers, centerHours: hours.size === 1 ? [...hours][0] : null,
+    centers, centersNote, centerHours: hours.size === 1 ? [...hours][0] : null,
     holidays: o.holidays.filter((h) => h.date >= o.today && h.date <= until && !named.has(h.date)).sort((a, b) => a.date.localeCompare(b.date)),
     sections, updated: s.sourceUpdatedAt,
   };

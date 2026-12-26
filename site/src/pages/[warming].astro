@@ -10,10 +10,11 @@ import SectionRule from '../components/SectionRule.astro';
 import WarmingPlaces from '../components/WarmingPlaces.astro';
 import AboutThisPage from '../components/ui/AboutThisPage.astro';
 import { siteConfig } from '../lib/site-config';
-import { getAllPlaceHoursForTown, getFacilities, getUpcomingPlaceHoursExceptions, getWarmingCenters } from '../lib/db';
-import { dateWords, libraryName, warmingView, type OwnLibrary } from '../lib/warming-centers';
+import { getAllPlaceHoursForTown, getFacilities, getPlaceHoursExceptionsUntil, getWarmingCenters } from '../lib/db';
+import { dateWords, libraryName, periodEnd, warmingView, type OwnLibrary } from '../lib/warming-centers';
 import { DATASETS, localHolidaysFor, localRuleDate } from '../lib/public-holidays';
 import { todayIn } from '../lib/city-answers';
+import { CPD_PARKS_CREDIT } from '../lib/data-portal';
 
 export async function getStaticPaths() {
   return (await getWarmingCenters()) ? [{ params: { warming: 'warming-centers' } }] : [];
@@ -23,11 +24,11 @@ const conf = siteConfig.warmingCenters!;
 const snapshot = (await getWarmingCenters())!;
 const today = todayIn(siteConfig.timezone);
 
-const [facilities, hours] = await Promise.all([getFacilities(), getAllPlaceHoursForTown()]);
-const libraries: OwnLibrary[] = await Promise.all(facilities.filter((f) => f.category === 'library' && f.street_address).map(async (f) => ({
+const [facilities, hours, exceptions] = await Promise.all([getFacilities(), getAllPlaceHoursForTown(), getPlaceHoursExceptionsUntil(periodEnd(snapshot.rows, today))]);
+const libraries: OwnLibrary[] = facilities.filter((f) => f.category === 'library' && f.street_address).map((f) => ({
   name: libraryName(f.name), href: `/facilities/${f.slug}/`, street: f.street_address!, hoursText: f.hours_text,
-  hours: hours.filter((h) => Number(h.place_id) === Number(f.id)), exceptions: await getUpcomingPlaceHoursExceptions(Number(f.id)),
-})));
+  hours: hours.filter((h) => Number(h.place_id) === Number(f.id)), exceptions: exceptions.get(Number(f.id)) ?? [],
+}));
 
 // The city's holidays: the federal days (OPM's list) and the city's own two (configs/chicago_il.json local_holidays).
 const local = localHolidaysFor(siteConfig.townId);
@@ -51,13 +52,14 @@ const description = `Where to get warm in ${siteConfig.cityName}: ${view.centers
     <h1>Warming centers in {siteConfig.cityName}</h1>
     <h2 class="wc-status">Open at 32°F or below{view.centerHours && `, ${view.centerHours}`}</h2>
     <ul class="wc-rules">
-      <li><strong>Evenings, weekends and city holidays:</strong> call <a href="tel:311">311</a>.</li>
+      <li><strong>Evenings, weekends and city holidays:</strong> call <a href="tel:311">311</a>. They can also help with a place in a shelter (<a href={conf.cityPage}>the city’s page</a>).</li>
       {holidayDays && <li><strong>{holidayDays}</strong> {view.holidays.length === 1 ? 'is a city holiday' : 'are city holidays'}: the city’s centers are normally closed. Call 311.</li>}
     </ul>
     <p class="wc-updated">City’s list last updated {longDate(view.updated)}</p>
   </header>
 
   <SectionRule label="City service centers" />
+  {view.centersNote && <p class="wc-note">{view.centersNote}</p>}
   <WarmingPlaces places={view.centers} />
 
   <h2 class="wc-more">Other places the city can open</h2>
@@ -70,9 +72,9 @@ const description = `Where to get warm in ${siteConfig.cityName}: ${view.centers
     </section>
   ))}
 
-  <AboutThisPage slot="about" sources={[{ name: 'City of Chicago, Warming Centers', href: conf.datasetUrl }, { name: 'City of Chicago, Severe Weather Public Safety', href: conf.cityPage }]}>
-    <p>The places, addresses and hours are the city’s own list, read every day. Library hours are the Chicago Public Library’s. Where the list’s hours are for one past day or cannot be right, they are left out.</p>
-    <p>The neighborhood is worked out from the address. A place whose address we could not match has none.</p>
+  <AboutThisPage slot="about" sources={[{ name: 'City of Chicago, Warming Centers', href: conf.datasetUrl }, { name: 'City of Chicago, Severe Weather Public Safety', href: conf.cityPage }, { name: `${CPD_PARKS_CREDIT.name}, park addresses`, href: CPD_PARKS_CREDIT.datasetUrl }]}>
+    <p>The places, addresses and hours are the city’s own list, read every day. Library hours are the Chicago Public Library’s. Where the list and the Chicago Park District have different addresses for a park, the Park District’s is shown. Where the list’s hours are for one past day or cannot be right, they are left out.</p>
+    <p>The neighborhood is worked out from the address, for a few parks from the Park District’s map. A place whose address we could not match has none.</p>
   </AboutThisPage>
 </BaseLayout>
 

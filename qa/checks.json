@@ -1554,8 +1554,8 @@
     },
     "build.warming-centers": {
       "severity": "hard",
-      "born_from": "Owner 25 Dec 2026, Chicago's /warming-centers/: never 'open now' or '24 hours', no passed date, hidden week hours that make no sense (White '10pm-9pm', 'Open 1/18'), the city's own update date, 311 for city holidays. Fix: site/src/lib/warming-centers.ts. Fixture: site/src/lib/fixtures/warming-centers-2026-12-25.json, warming-centers.test.ts; tests/test_verify_warming_centers.py.",
-      "what": "/warming-centers/ says something it may not, or lacks the centers, the city's date or 311 (scripts/verify_warming_centers.mjs in scripts/verify_dist.sh)"
+      "born_from": "Owner 25 Dec 2026, Chicago's /warming-centers/: never 'open now' or '24 hours', no passed date, hidden week hours that make no sense (White '10pm-9pm', 'Open 1/18'), the city's own update date, 311 for city holidays. Fix: site/src/lib/warming-centers.ts. Owner 26 Dec 2026: the libraries lacked Mar 1 (Pulaski Day; 60 days ahead only), White and Park 596 had the wrong address (warming-park-addresses.ts), the same closed days on every row. Fixture: site/src/lib/fixtures/warming-centers-2026-12-25.json, warming-centers.test.ts; tests/test_verify_warming_centers.py.",
+      "what": "/warming-centers/ says something it may not, or lacks the centers, the city's date or 311, or the libraries lack a closed day the centers have (scripts/verify_warming_centers.mjs in scripts/verify_dist.sh)"
     },
     "data.warming-centers-kept": {
       "severity": "hard",

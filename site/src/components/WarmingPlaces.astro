@@ -16,6 +16,7 @@ const Wrap = fold ? 'details' : 'div';
         {(p.status ?? p.hours) && <span class:list={['wp-hours', p.status && 'wp-hours--shut']}>{p.status ?? p.hours}</span>}
         <span class="wp-where">{[p.address, p.area].filter(Boolean).join(' · ')}{p.phone && <> · <a href={`tel:+1-${p.phone}`}>{p.phone}</a></>}</span>
         {p.closed.length > 0 && <span class="wp-closed">Closed {dateWords(p.closed)}</span>}
+        {p.noClosedDays && <span class="wp-closed">The city’s list names no closed days here.</span>}
       </li>
     ))}
   </ul>

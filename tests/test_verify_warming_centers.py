@@ -6,8 +6,9 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 GOOD = ('<main><h1>Warming centers in Chicago</h1><h2>Open at 32°F or below</h2><a href="tel:311">311</a><p>City’s list last updated November 16, 2026</p>'
-        '<h2>City service centers</h2><ul><li><span class="wp-name">Garfield Center</span><span>Mon–Fri 9 AM–5 PM</span><a href="tel:+1-312-746-5400">312-746-5400</a>'
-        '<span class="wp-closed">Closed Feb 12, Feb 15 and Mar 1</span></li></ul><h2>Other places the city can open</h2></main>')
+        '<h2>City service centers</h2><p>All closed Feb 12, Feb 15 and Mar 1.</p><ul><li><span class="wp-name">Garfield Center</span><span>Mon–Fri 9 AM–5 PM</span><a href="tel:+1-312-746-5400">312-746-5400</a>'
+        '<span class="wp-closed">Closed Feb 12 and Feb 15</span></li></ul><h2>Other places the city can open</h2>'
+        '<section id="libraries"><p>All closed Jan 1, Jan 18, Feb 12, Feb 15 and Mar 1. All close at 3 PM on Dec 31.</p></section><section id="parks"></section></main>')
 
 
 def run(tmp_path, html):
@@ -25,7 +26,10 @@ def test_good_and_no_page(tmp_path):
 
 @pytest.mark.parametrize("old,new,why", [
     ("Mon–Fri 9 AM–5 PM", "Open now", "open now"), ("Mon–Fri 9 AM–5 PM", "Open 24 hours", "24 hours"), ("Mon–Fri 9 AM–5 PM", "Open 1/18 9am-1pm", "raw date"),
-    ("Mon–Fri 9 AM–5 PM", "Mon–Fri 10 PM–9 PM", "backwards"), ("Closed Feb 12, Feb 15 and Mar 1", "Closed Dec 24 and Jan 1", "has passed"),
+    ("Mon–Fri 9 AM–5 PM", "Mon–Fri 10 PM–9 PM", "backwards"), ("Closed Feb 12 and Feb 15<", "Closed Dec 24 and Jan 1<", "has passed"),
+    ("<p>All closed Feb 12", "<p>All closed Dec 24, Feb 12", "has passed"),
+    # live 25 Dec 2026: the libraries' line stopped after 60 days
+    ("All closed Jan 1, Jan 18, Feb 12, Feb 15 and Mar 1.", "All closed Jan 1, Jan 18, Feb 12 and Feb 15.", "Mar 1"),
     ("City’s list last updated November 16, 2026", "", "last changed"), ("32°F", "freezing", "32°F"), ("tel:311", "#", "311"), ("tel:+1-312-746-5400", "#", "phone number"),
 ])
 def test_what_the_page_may_not_be(tmp_path, old, new, why):

@@ -33,13 +33,18 @@ for (const m of text.matchAll(/(\d{1,2})(?::(\d{2}))?(?: (AM|PM))?–(\d{1,2})(?
 // "Closed Dec 24 and Jan 1": the list is in date order and reaches at most a year ahead, so a month and day before today is next year's.
 const MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 const y = Number(today.slice(0, 4));
-for (const m of main.matchAll(/class="wp-closed"[^>]*>Closed ([^<]+)</g)) {
+for (const m of main.matchAll(/>[^<]*?\b(?:All c|C)losed ((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d[^<.]*)/g)) {
   const [mon, day] = m[1].split(' ');
   const iso = (year) => `${year}-${String(MONTHS.indexOf(mon) + 1).padStart(2, '0')}-${String(parseInt(day, 10)).padStart(2, '0')}`;
   const ago = (Date.parse(today) - Date.parse(iso(y))) / 86_400_000;
   if (ago > 0 && ago < 60) bad.push(`a closed day that has passed: "${m[1]}"`);
 }
 if (!/32°F/.test(text)) bad.push('does not say 32°F');
+// Owner 26 Dec 2026: Pulaski Day (Mar 1) was missing for the libraries. The same days for the centers and the libraries.
+const days = (from, to) => { const at = main.indexOf(from); return at < 0 ? null : /\bAll closed ([^<.]+)\./.exec(main.slice(at, to ? main.indexOf(to, at) : undefined))?.[1].match(/[A-Z][a-z]{2} \d{1,2}/g) ?? null; };
+const c = days('City service centers', 'Other places the city can open'), l = days('id="libraries"', 'id="parks"');
+const missing = c && l ? c.filter((d) => !l.includes(d)) : [];
+if (missing.length) bad.push(`the libraries lack closed days the centers have: ${missing.join(', ')}`);
 if (!/href="tel:311"/.test(main)) bad.push('does not link 311');
 if (!/City's list last updated [A-Z][a-z]+ \d{1,2}, \d{4}/.test(text)) bad.push("does not say when the city last changed its list");
 const centers = main.slice(main.indexOf('City service centers'), main.indexOf('Other places the city can open'));

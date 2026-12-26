@@ -28,5 +28,9 @@
 {"site_type": "Parks", "site_name": "Scottsdale", "hours_of_operation": "M-F 9am-5pm, Sat 9-5pm, Sun Closed", "address": "4637 W 83rd St.", "area": "ashburn"},
 {"site_type": "Parks", "site_name": "Portage", "hours_of_operation": "2/12/26 10:30am-6:30pm; Open 1/18 9am-2pm", "address": "4100 N Long", "area": "portage-park"},
 {"site_type": "Parks", "site_name": "Ellis", "hours_of_operation": "M-F 9am-8pm, SAT & SUN 9-5pm", "address": "3520 S Cottage Grove", "area": "oakland"},
-{"site_type": "Parks", "site_name": "Abbott", "address": "49 E 95th St.", "zip": "60628", "area": "roseland"}
+{"site_type": "Parks", "site_name": "Abbott", "address": "49 E 95th St.", "zip": "60628", "area": "roseland"},
+{"site_type": "Parks", "site_name": "Ping Tom", "hours_of_operation": "M-F 10am-7pm; SAT 9am-3pm", "address": "1700 S Wentworth", "area": "near-south-side"},
+{"site_type": "Parks", "site_name": "Park 596", "address": "4800 S WestERN", "area": "brighton-park"},
+{"site_type": "Parks", "site_name": "Jesse White", "address": "410 W Chicago Ave.", "area": "near-north-side"},
+{"site_type": "Parks", "site_name": "Lincoln PCC", "hours_of_operation": "M-F 9am-8pm, Sat 9am-2pm; Sun Closed", "address": "2045 N Lincoln Park West", "area": "lincoln-park"}
 ]}

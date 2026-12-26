@@ -1125,7 +1125,7 @@ const CITIES: Record<string, SiteConfig> = {
     warmingCenters: {
       datasetUrl: 'https://data.cityofchicago.org/d/h243-v2q5',
       cityPage: 'https://www.chicago.gov/city/en/depts/oem/supp_info/severe-weather-public-safety.html',
-      indexApproved: false,
+      indexApproved: true, // owner 26 Dec 2026, read live
     },
     contentTrackRetired: true,
     help: { enabled: false, foodTerm: 'Food pantries', postcodeSearch: false },
