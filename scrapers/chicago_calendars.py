@@ -1,5 +1,5 @@
 """Readers of Chicago clubs' own calendars for the evening register (owner 26 Dec 2026): Green Mill, Buddy Guy's Legends, Andy's Jazz Club,
-Rosa's Lounge, and Schubas, Lincoln Hall and Subterranean (one calendar); round two: Hideout, Martyrs', Metro and Beat Kitchen. Run by scripts/refresh_club_calendars.py. The pages carry their programme as structured markup, so no model reads them; otherwise as
+Rosa's Lounge, and Schubas and Lincoln Hall (one calendar); round two: Hideout, Martyrs', Metro, Beat Kitchen and Subterranean. Run by scripts/refresh_club_calendars.py. The pages carry their programme as structured markup, so no model reads them; otherwise as
 in Glasgow (scrapers/evening_register.py): PoliteFetcher, robots.txt, the venue's name on the page before every reading.
 
 Kept: name, date, start times, venue, link, sold out. Never a description or an image.
@@ -401,15 +401,16 @@ def metro(pages: list[tuple[str, str]], venue: str, today: date) -> list[Show]:
     return out
 
 
-def _beat_kitchen_event(plain: str) -> tuple[str | None, str | None]:
+def _opendate_event(plain: str) -> tuple[str | None, str | None]:
     """(doors, start) in the text of an event's own page: "Doors 6:30 PM", "Show 7:30 PM"."""
     at = {k: clock(m[1]) for k in ("Doors", "Show") if (m := re.search(rf"\b{k} (\d{{1,2}}:\d\d [AP]M)", plain))}
     return at.get("Doors"), at.get("Show")
 
 
-def beat_kitchen(pages: list[tuple[str, str]], venue: str) -> list[Show]:
-    """The list's clock is the doors, under no word; the start stands on each event's own page, read in _pages for the days we need. An event without
-    its page here (later than that) is not returned."""
+def opendate(pages: list[tuple[str, str]], venue: str) -> list[Show]:
+    """Beat Kitchen and Subterranean, one kind of site. The list's clock is the doors, under no word; the start stands on each event's own page, read in
+    _pages for the days we need. A page with the doors only: the start is the same time (owner 26 Dec 2026; the front pages print both then, "Doors:
+    11:00 AM / Show: 11:00 AM"). An event without its page here (later than that) is not returned."""
     by_url, out = dict(pages[1:]), []
     for url, text in pages[:1]:
         for a in _soup(text).select('a[href^="/shows/"]'):
@@ -423,29 +424,30 @@ def beat_kitchen(pages: list[tuple[str, str]], venue: str) -> list[Show]:
                 continue
             day = datetime.strptime(f"{m[2]} {m[3]} {m[4]}", "%B %d %Y").date()
             wrong = "" if f"{day:%A}" == m[1] else f"the source says {m[1]}, {day:%b} {day.day} is a {day:%A}"
-            out.append(_show(_clean(page.select_one("h1").get_text(" ")), day, *_beat_kitchen_event(plain), venue, link, wrong,
+            doors, start = _opendate_event(plain)
+            out.append(_show(_clean(page.select_one("h1").get_text(" ")), day, doors, start or doors, venue, link, wrong,
                              bool(re.search(r"\bsold.?out\b", plain, re.I))))
     return out
 
 
-_BK_LINK = re.compile(r"-([a-z]+-\d\d-\d{4})-\d+/$")
+_OPENDATE_LINK = re.compile(r"-([a-z]+-\d\d-\d{4})-\d+/$")
 
 
-def _beat_kitchen_pages(venue: dict, fetcher: PoliteFetcher, today: date) -> list[tuple[str, str]]:
+def _opendate_pages(venue: dict, fetcher: PoliteFetcher, today: date) -> list[tuple[str, str]]:
     front = _get(fetcher, venue["url"])
     ident = identity_check(venue["name"], front, tuple(venue.get("aliases", ())))
     if not ident.ok:
         raise ReadFailed(ident.reason, "flagged")
     pages = [(venue["url"], front)]
     for href in dict.fromkeys(a["href"] for a in _soup(front).select('a[href^="/shows/"]')):
-        m = _BK_LINK.search(href)
+        m = _OPENDATE_LINK.search(href)
         if m and today <= datetime.strptime(m[1], "%B-%d-%Y").date() <= today + timedelta(days=DAYS_NEEDED):
             pages.append((urljoin(venue["url"], href), _get(fetcher, urljoin(venue["url"], href))))
     return pages
 
 
 READERS: dict[str, Callable] = {"green_mill": green_mill, "legends": legends, "andys": andys, "rosas": rosas, "lincoln_hall": lincoln_hall,
-                                "hideout": hideout, "martyrs": martyrs, "metro": metro, "beat_kitchen": beat_kitchen}
+                                "hideout": hideout, "martyrs": martyrs, "metro": metro, "opendate": opendate}
 NEEDS_TODAY = ("legends", "hideout", "martyrs", "metro")  # lists without a year
 
 
@@ -463,8 +465,8 @@ def _get(fetcher: PoliteFetcher, url: str) -> str:
 def _pages(venue: dict, fetcher: PoliteFetcher, today: date) -> list[tuple[str, str]]:
     if venue["reader"] == "andys":
         return _andys_pages(venue, fetcher, today)
-    if venue["reader"] == "beat_kitchen":
-        return _beat_kitchen_pages(venue, fetcher, today)
+    if venue["reader"] == "opendate":
+        return _opendate_pages(venue, fetcher, today)
     pages: list[tuple[str, str]] = []
     url: str | None = venue["url"]
     while url:

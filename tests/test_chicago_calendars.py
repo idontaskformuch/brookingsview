@@ -140,7 +140,7 @@ def test_one_calendar_three_houses_every_headliner_and_not_everything_is_music()
 def test_subterranean_has_its_own_address():
     v = {x["venue_id"]: x for x in refresh.venues()}
     assert len({(x["address"], x["lat"], x["lon"]) for x in v.values()}) == len(v) == 12
-    assert v["subterranean"]["rooms"] == ["Subterranean"] and v["subterranean"]["address"].startswith("2011")
+    assert v["subterranean"]["url"] == "https://subt.net/events/" and v["subterranean"]["address"].startswith("2011")
 
 
 def test_read_on_mondays_and_thursdays_and_a_missed_run_is_made_good():
@@ -165,7 +165,7 @@ def test_what_the_owner_marked_sold_out_is_never_unset():
         def __init__(self): self.calls = []
         def execute(self, sql, params=None): self.calls.append((sql, params))
     by_id = {v["venue_id"]: v for v in refresh.venues()}
-    assert {k for k, v in by_id.items() if v.get("sold_out_by_hand")} == {"schubas", "lincoln-hall", "subterranean"}
+    assert {k for k, v in by_id.items() if v.get("sold_out_by_hand")} == {"schubas", "lincoln-hall"}
     rave = cc.Show("Mr. Dave Baby Rave", date(2026, 12, 31), ["11:00"], "Lincoln Hall", "https://lh-st.com/shows/12-31-2026-mr-dave-baby-rave/")
     for vid, hand in (("lincoln-hall", True), ("buddy-guys-legends", False)):
         cur = Cur()
@@ -216,9 +216,9 @@ class Site:
         return Fetched(url, url, 200, self.pages[url].encode()) if url in self.pages else Fetched(url, url, 404)
 
 
-def beat_kitchen(events=None):
-    own = json.loads((DIR / "beat_kitchen_events.json").read_text(encoding="utf-8"))
-    return cc.read_calendar(CONFIG["beat-kitchen"], Site({CONFIG["beat-kitchen"]["url"]: page("beat_kitchen"), **own, **(events or {})}), TODAY)
+def opendate(venue_id, name):
+    own = json.loads((DIR / f"{name}_events.json").read_text(encoding="utf-8"))
+    return cc.read_calendar(CONFIG[venue_id], Site({CONFIG[venue_id]["url"]: page(name), **own}), TODAY)
 
 
 def test_hideout_the_start_not_the_doors_and_two_shows_an_evening_are_one_row():
@@ -263,9 +263,19 @@ def test_metro_a_room_nobody_has_placed_is_named():
 
 
 def test_beat_kitchen_the_list_has_the_doors_and_the_events_page_the_start():
-    cal = beat_kitchen()
-    assert rows(cal, "2026-12-26") == [("Dadderall", ["20:00"])]  # the list says 7 pm
-    assert rows(cal, "2027-01-02") == [("Charity Work", ["19:30"])]
-    assert [(s.title, s.group) for s in cal.shows if s.group != cc.MUSIC] == [("Chicago Underground Comedy", cc.COMEDY)]
-    assert "2026-12-31 Music for the Masses: Dark 80's New Wave Nite: doors 21:00, no start time" in cal.left_out
-    assert "2026-12-26 Bluegrass Brunch: doors 11:00, no start time" in cal.left_out
+    cal = opendate("beat-kitchen", "beat_kitchen")
+    # a page with the doors only: the start is the same time (owner 26 Dec 2026; not at Martyrs')
+    assert rows(cal, "2026-12-26") == [("Bluegrass Brunch", ["11:00"]), ("Dadderall", ["20:00"])]  # the list says 7 pm
+    assert rows(cal, "2027-01-02") == [("Bluegrass Brunch", ["11:30"]), ("Charity Work", ["19:30"])]
+    assert {(s.title, s.group) for s in cal.shows if s.group != cc.MUSIC} == {("Chicago Underground Comedy", cc.COMEDY),
+                                                                              ("Music for the Masses: Dark 80's New Wave Nite", cc.CLUBS)}
+    assert rows(cal, "2026-12-31") == [("Music for the Masses: Dark 80's New Wave Nite", ["21:00"])] and cal.left_out == []
+
+
+def test_subterranean_from_its_own_site():
+    cal = opendate("subterranean", "subterranean")
+    assert [(s.day.isoformat(), s.title, s.times, s.group, s.sold_out) for s in cal.shows] == [
+        ("2026-12-26", "CLUB SLAYYY", ["21:00"], cc.CLUBS, False), ("2026-12-27", "Chronic", ["19:00"], cc.MUSIC, False),
+        ("2026-12-28", "Lower Level Industry Night", ["21:00"], cc.CLUBS, False), ("2026-12-31", "Daft Disko", ["21:00"], cc.CLUBS, False),
+        ("2027-01-02", "Broken Demeanor", ["19:30"], cc.MUSIC, False), ("2027-01-02", "The 1-800s", ["20:00"], cc.MUSIC, False),
+        ("2027-01-07", "alan vuong", ["20:00"], cc.MUSIC, True), ("2027-01-08", "Emo Nite", ["21:00"], cc.CLUBS, False)]
