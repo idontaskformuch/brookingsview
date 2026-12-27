@@ -19,6 +19,10 @@ export interface HomeTeam {
   sport: string;
   /** The home side as Ticketmaster writes it, any of these (case, apostrophes and full stops do not matter). */
   names: string[];
+  /** The team has its own page, /sports/<team>/ (lib/home-team-page.ts). */
+  page?: boolean;
+  /** One line under the team's name while games are listed (a lockout). */
+  note?: string;
 }
 
 export interface HomeGame {

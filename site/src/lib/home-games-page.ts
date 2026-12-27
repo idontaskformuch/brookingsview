@@ -24,7 +24,7 @@ export const GAMES_SHOWN = 5;
 export const WEEK_SHOWN = 7;
 export const townHasHomeGames = (): boolean => (siteConfig.homeGames?.teams.length ?? 0) > 0;
 
-const STYLE = `<style>
+export const gamesStyle = `<style>
 .hg-h{margin:var(--ui-5) 0 var(--ui-3)}.hg-week{margin:var(--ui-3) 0 var(--ui-4)}.hg-week .hg-h{margin:0 0 var(--ui-2)}
 .hg-meta,.hg-when,.hg-jump{font-family:var(--font-ui);font-size:0.875rem;font-variant-numeric:tabular-nums;color:var(--ink-soft)}
 .hg-jump{display:flex;flex-wrap:wrap;gap:0 var(--ui-3);margin:0 0 var(--ui-4);padding:0;list-style:none}
@@ -40,10 +40,10 @@ const STYLE = `<style>
 @media(max-width:30rem){.hg-row{grid-template-columns:5.75rem minmax(0,1fr) auto;gap:0 var(--ui-2)}}
 </style>`;
 
-const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+export const teamSlug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const place = (venue: string | null, city: string | null) => [venue, city].filter(Boolean).join(', ');
 
-function rowHtml(g: HomeGame, team: string, locale: Locale, sayVenue: boolean, sayTeam = false): string {
+export function rowHtml(g: HomeGame, team: string, locale: Locale, sayVenue: boolean, sayTeam = false): string {
   const href = ticketmasterHref(g.event);
   const time = clockFromLocalTime(g.localTime, locale === 'en-GB');
   const date = rowDate(g.day, locale);
@@ -58,7 +58,8 @@ export function teamHtml({ team, games }: TeamGames, locale: Locale): string {
   const rows = games.map((g) => rowHtml(g, team.name, locale, !venue));
   const more = rows.slice(GAMES_SHOWN);
   const meta = [team.sport, venue && place(venue.venue, venue.city), `${games.length} home ${games.length === 1 ? 'game' : 'games'} listed`].filter(Boolean).join(' · ');
-  return `<section class="hg-team" id="${slug(team.name)}" data-home-team="${esc(team.name)}"><h3>${esc(team.name)}</h3><p class="hg-meta">${esc(meta)}</p>`
+  return `<section class="hg-team" id="${teamSlug(team.name)}" data-home-team="${esc(team.name)}"><h3>${team.page ? `<a href="/sports/${teamSlug(team.name)}/">${esc(team.name)}</a>` : esc(team.name)}</h3><p class="hg-meta">${esc(meta)}</p>`
+    + (team.note ? `<p class="hg-meta" data-team-note>${esc(team.note)}</p>` : '')
     + `<ul class="hg-rows">${rows.slice(0, GAMES_SHOWN).join('')}</ul>`
     + (more.length ? `<details><summary>${more.length} more ${more.length === 1 ? 'game' : 'games'}</summary><ul class="hg-rows">${more.join('')}</ul></details>` : '') + '</section>';
 }
@@ -78,12 +79,12 @@ export function homeGamesHtml(list: TeamGames[], h1: string, locale: Locale, tod
   const weekMore = week.slice(WEEK_SHOWN);
   const levels = ([['pro', 'Professional and junior teams'], ['college', 'College basketball']] as const)
     .map(([id, label]) => ({ label, teams: listed.filter((t) => t.team.level === id) })).filter((l) => l.teams.length > 0);
-  return `${STYLE}<header class="lede"><h1>${esc(h1)}</h1></header>`
+  return `${gamesStyle}<header class="lede"><h1>${esc(h1)}</h1></header>`
     + (week.length ? `<section class="hg-week" aria-labelledby="hg-week"><h2 class="hg-h" id="hg-week">Home games, ${esc(rangeLabel(today, weekEnd, locale))}</h2>`
       + `<ul class="hg-rows">${week.slice(0, WEEK_SHOWN).join('')}</ul>`
       + (weekMore.length ? `<details><summary>${weekMore.length} more ${weekMore.length === 1 ? 'game' : 'games'}</summary><ul class="hg-rows">${weekMore.join('')}</ul></details>` : '') + '</section>' : '')
     + photo
-    + (listed.length > 2 ? `<ul class="hg-jump" aria-label="Teams">${listed.map((t) => `<li><a href="#${slug(t.team.name)}">${esc(t.team.name)}</a></li>`).join('')}</ul>` : '')
+    + (listed.length > 2 ? `<ul class="hg-jump" aria-label="Teams">${listed.map((t) => `<li><a href="#${teamSlug(t.team.name)}">${esc(t.team.name)}</a></li>`).join('')}</ul>` : '')
     + levels.map((l) => `<h2 class="hg-h">${esc(l.label)}</h2>${l.teams.map((t) => teamHtml(t, locale)).join('')}`).join('');
 }
 

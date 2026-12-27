@@ -3,19 +3,23 @@
  *  Field, and the Stars not at all, so their names are the clubs' own; they show up by themselves the day a home game is listed. */
 import type { HomeTeam } from '../../lib/home-games';
 
-const pro = (name: string, sport: string, names = [name]): HomeTeam => ({ name, level: 'pro', sport, names });
+const pro = (name: string, sport: string, names = [name], more: Pick<HomeTeam, 'page' | 'note'> = {}): HomeTeam => ({ name, level: 'pro', sport, names, ...more });
+/** With its own page, /sports/<team>/ (owner 27 Dec 2026). The Bears get one when at least five home games are left: next season. */
+const PAGE = { page: true };
+/** Owner 27 Dec 2026: taken out by hand when the lockout ends. */
+const MLB_LOCKOUT = 'MLB has been in a lockout since December 2, 2026. Dates may change.';
 const college = (name: string, names: string[]): HomeTeam => ({ name, level: 'college', sport: 'Basketball', names });
 
 export const CHICAGO_HOME_TEAMS: HomeTeam[] = [
   pro('Chicago Bears', 'Football'),
-  pro('Chicago Bulls', 'Basketball'),
-  pro('Chicago Blackhawks', 'Hockey'),
-  pro('Chicago Cubs', 'Baseball'),
+  pro('Chicago Bulls', 'Basketball', undefined, PAGE),
+  pro('Chicago Blackhawks', 'Hockey', undefined, PAGE),
+  pro('Chicago Cubs', 'Baseball', undefined, { note: MLB_LOCKOUT }),
   pro('Chicago White Sox', 'Baseball'),
-  pro('Chicago Fire FC', 'Soccer'),
-  pro('Chicago Sky', 'Basketball'),
+  pro('Chicago Fire FC', 'Soccer', undefined, PAGE),
+  pro('Chicago Sky', 'Basketball', undefined, PAGE),
   pro('Chicago Stars FC', 'Soccer', ['Chicago Stars FC', 'Chicago Stars']),
-  pro('Chicago Wolves', 'Hockey'),
+  pro('Chicago Wolves', 'Hockey', undefined, PAGE),
   pro('Chicago Dogs', 'Baseball'),
   pro('Chicago Steel', 'Hockey'),
   college('DePaul men', ['DePaul Blue Demons Mens Basketball']),
