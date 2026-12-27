@@ -50,7 +50,7 @@ describe('home games', () => {
     expect(homeGames(items, CHICAGO_HOME_TEAMS, '2026-12-26', 'Chicago').find((t) => t.team.name === 'Chicago Bears')!.games).toEqual([]);
   });
   it('the page: ticket links, the shared venue said once, no picture', () => {
-    const html = homeGamesHtml(list, 'Chicago sports: home games and tickets', 'en-US', '2026-12-23');
+    const html = homeGamesHtml(list, 'Chicago sports: where to play, home games and tickets', 'en-US', '2026-12-23');
     expect(html).toContain('Football · Soldier Field · 1 home game listed');
     expect(sharedVenue(of('Chicago Wolves'))).toEqual({ venue: 'Allstate Arena', city: 'Rosemont' });
     expect(html.match(/data-home-game=/g)!.length).toBe(html.match(/>Tickets<\/a>/g)!.length);

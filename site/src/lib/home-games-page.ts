@@ -108,11 +108,12 @@ export async function homeGamesPage(): Promise<HubPage> {
   const listed = list.filter((t) => t.games.length > 0);
   const missing = list.filter((t) => t.games.length === 0).map((t) => t.team.name);
   const { title: ownTitle, photo } = siteConfig.homeGames!;
-  const title = ownTitle ?? `${city} sports: home games and tickets`;
+  const parkSports = await parkSportsListHtml();
+  const title = ownTitle ?? `${city} sports: ${parkSports ? 'where to play, ' : ''}home games and tickets`;
   return {
     title, h1: title, meta: null, noindex: listed.length === 0,
     description: listed.length ? `Upcoming home games for the ${listed.slice(0, 3).map((t) => t.team.name).join(', ')}${listed.length > 3 ? ` and ${listed.length - 3} more teams` : ''}, with dates, times, venues and tickets.` : title,
-    html: homeGamesHtml(list, title, locale, today, photo ? photoHtml(CATEGORY_IMAGES[siteConfig.townId as keyof typeof CATEGORY_IMAGES]?.sports?.[0]) : '', await parkSportsListHtml()),
+    html: homeGamesHtml(list, title, locale, today, photo ? photoHtml(CATEGORY_IMAGES[siteConfig.townId as keyof typeof CATEGORY_IMAGES]?.sports?.[0]) : '', parkSports),
     aboutHtml: ownTitle ? '<p>Home games as Ticketmaster lists them, read twice a day.</p>' : `<p>Home games as Ticketmaster lists them, read twice a day. Times are local; a game without a time has none announced in the listing. Playoff games are added when the opponent is known. Check the ticket page before you go.</p>`
       + (missing.length ? `<p data-home-games-missing>Teams without a home game in these listings: ${esc(missing.join(', '))}. Their tickets may be sold elsewhere.</p>` : '')
       + `<p>${esc(siteConfig.siteName)} is not affiliated with the teams or their leagues.</p>`,

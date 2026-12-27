@@ -49,3 +49,45 @@ def test_a_zip_code_far_from_the_park_is_left_out():
     out = ps.stored(row)
     assert row["zip"] == "60647" and "zip" not in out and out["address"] == "11505 S. Western Ave."
     assert ps.stored(next(r for r in ROWS if r["activity_id"] == "595506"))["zip"] == "60618"
+
+
+def test_less_than_half_of_the_stored_list_is_a_bad_read():
+    """Owner 27 Dec 2026. Stored activities that have ended since do not count."""
+    stored = [ps.stored(r) for r in ROWS if ps.wanted(r)]
+    n = len(stored)
+    ps.check_against_stored(stored[:(n + 1) // 2], stored, "2026-12-27")
+    with pytest.raises(ps.BadRead):
+        ps.check_against_stored(stored[:(n - 1) // 2], stored, "2026-12-27")
+    ps.check_against_stored(stored[:1], stored, "2027-12-27")
+    ps.check_against_stored(stored, [], "2026-12-27")  # the first write
+
+
+@pytest.mark.parametrize("bad", ["no answer", "few rows"])
+def test_a_bad_read_keeps_the_stored_list_and_alerts(monkeypatch, bad):
+    from contextlib import contextmanager
+    from datetime import datetime, timezone
+    import db.db
+    ran, alerts = [], []
+    stored = [ps.stored(r) for r in ROWS if ps.wanted(r)]
+
+    class Conn:
+        def execute(self, sql, args=()):
+            ran.append(sql)
+            return self
+
+        def fetchone(self):
+            return (stored,)
+
+    @contextmanager
+    def conn():
+        yield Conn()
+
+    def read(_fetcher, _today):
+        if bad == "no answer":
+            raise ps.BadRead("answered 503")
+        return stored[:2], datetime(2026, 12, 27, tzinfo=timezone.utc)
+    monkeypatch.setattr(db.db, "get_conn", conn)
+    monkeypatch.setattr(ps, "read", read)
+    monkeypatch.setattr(ps, "alert", lambda _conn, problem: alerts.append(problem))
+    assert ps.main(["--apply"]) == 0
+    assert not any("INSERT" in sql for sql in ran) and len(alerts) == 1 and alerts[0]

@@ -7,6 +7,7 @@
  *    the following dates: Monday, Jan 18, 2027 ..."). A sentence of another form ("on the 2nd, 4th weeks of each month") is shown as it stands.
  *  - An activity is over after its last session that is not canceled; then it is on no page.
  *  - Price: a fee above 0. The column has no empty value, so 0 cannot be told from "not entered" and is never "Free" (owner 19 Dec 2026, rule (b)).
+ *  - Same park, title, price and age = one row with every session (cardsOf); the same day and time twice is there once (owner 27 Dec 2026).
  *  - Left out: a year package beside its own seasons ("Special Olympics Seasonal Sports - FWS"), permits and staff offerings.
  *  - /sports/adaptive/ holds only titles reviewed by hand (ADAPTIVE_TITLES). A new one is not there until it is added, and the build log names it. */
 import { daysCompact, timesCompact } from './answer-facility';
@@ -34,6 +35,8 @@ export interface ParkSportRow {
   fee: string | null; url: string;
   /** The next session and the last one that is not canceled (YYYY-MM-DD). */
   next: string; last: string;
+  /** When the next session starts ("09:30"; '' when the sentence has another form), and the hours of a single day ("5–7 PM"; null otherwise). */
+  start: string; dayHours: string | null;
 }
 
 export interface ParkSport { slug: string; name: string; h1: string; match?: RegExp }
@@ -165,6 +168,12 @@ export function baseTitle(title: string): string {
   return cut > 0 ? s.slice(0, cut) : s;
 }
 
+const SHORT_WORDS: [RegExp, string][] = [
+  [/\bDeaf & HOH\b/g, 'Deaf & Hard of Hearing'], [/\bBlind-VI\b/g, 'Blind & Visually Impaired'], [/\bSpec(?:ial)? Rec\b/g, 'Special Recreation'], [/# (?=\d)/g, '#'],
+];
+/** The title as shown, the source's short forms written out (owner 27 Dec 2026): "Zumba # 2 (Special Rec)" -> "Zumba #2 (Special Recreation)". */
+export const shownTitle = (title: string): string => SHORT_WORDS.reduce((s, [short, full]) => s.replace(short, full), title);
+
 /** Parks whose surname alone is not their name: another park has it too, or nobody says it. */
 const WITH_FIRST_NAME = new Set(['White', 'Smith', 'Wilson', 'Tom', 'Nash', 'Cole']);
 /** "Welles (Gideon) Park" -> "Welles Park"; "White (Jesse) Park" -> "Jesse White Park"; "Morgan Park Sports Center Park (Park No. 577)" ->
@@ -268,15 +277,17 @@ export function toRow(r: ParkActivity, today: string, areaNames: ReadonlyMap<str
   const fee = num(r.fee);
   const off = (s?.except ?? []).filter((d) => d >= today && s!.slots.some((x) => x.weekday === weekdayOf(d)));
   const { age, ages } = ageOf(r.age_range);
+  const dayHours = first === end ? timesCompact(s!.slots[0].from, s!.slots[0].to, 'us') : null;
   return {
-    id: r.activity_id, title, park: r.location_facility ? parkName(r.location_facility) : r.title.replace(/\s+/g, ' ').trim().slice(title.length + 4),
+    id: r.activity_id, title: shownTitle(title), park: r.location_facility ? parkName(r.location_facility) : r.title.replace(/\s+/g, ' ').trim().slice(title.length + 4),
     area: r.area ? areaNames.get(r.area) ?? null : null, address: r.address ?? null, zip: r.zip ?? null, lat: num(r.latitude), lon: num(r.longitude),
     kind: kindOf(r, title), age, ages,
-    when: first === end ? `${rowDate(first, 'en-US')}, ${timesCompact(s!.slots[0].from, s!.slots[0].to, 'us')}`
+    when: first === end ? `${rowDate(first, 'en-US')}, ${dayHours}`
       : s ? slotWords(s.slots) : (r.date_notes ?? '').replace(/\s+/g, ' ').replace(/^From \w+ \d+, \d{4} to \w+ \d+, \d{4}\s*/, '').trim(),
     period: first === end ? '' : rangeLabel(first, end, 'en-US'),
     off: off.map((d) => rowDate(d, 'en-US').split(', ')[1]).join(', '),
     fee: fee ? `$${Number.isInteger(fee) ? fee : fee.toFixed(2)}` : null, url: r.url, next, last: s ? session(s, from, end, -1)! : end,
+    start: s?.slots.filter((x) => x.weekday === weekdayOf(next)).map((x) => x.from).sort()[0] ?? '', dayHours,
   };
 }
 
@@ -284,6 +295,37 @@ export function toRow(r: ParkActivity, today: string, areaNames: ReadonlyMap<str
 const bySession = (a: ParkSportRow, b: ParkSportRow) => a.next.localeCompare(b.next) || a.park.localeCompare(b.park) || a.title.localeCompare(b.title) || a.id.localeCompare(b.id);
 const rowsOf = (rows: ParkActivity[], today: string, names: ReadonlyMap<string, string>) =>
   rows.map((r) => toRow(r, today, names)).filter((r): r is ParkSportRow => r !== null).sort(bySession);
+
+/** One line of a row: weekly sessions with one registration, or the single days with the same weekday and hours, each with its own. */
+export interface SessionLine { when: string; period: string; off: string; last: string; days: { date: string; label: string; last: string; url: string }[]; url: string }
+export interface ParkCard extends Pick<ParkSportRow, 'title' | 'park' | 'area' | 'address' | 'zip' | 'lat' | 'lon' | 'kind' | 'age' | 'ages' | 'fee' | 'last'> { lines: SessionLine[] }
+
+function linesOf(rows: ParkSportRow[]): SessionLine[] {
+  const seen = new Set<string>(), lines = new Map<string, SessionLine>();
+  for (const r of [...rows].sort((a, b) => a.next.localeCompare(b.next) || a.start.localeCompare(b.start) || a.id.localeCompare(b.id))) {
+    const once = `${r.when}|${r.period}`;
+    if (seen.has(once)) continue;
+    seen.add(once);
+    if (r.dayHours === null) { lines.set(once, { when: r.when, period: r.period, off: r.off, last: r.last, days: [], url: r.url }); continue; }
+    const [weekday, label] = rowDate(r.next, 'en-US').split(', ');
+    const when = `${weekday} ${r.dayHours}`;
+    const day = { date: r.next, label, last: r.last, url: r.url };
+    const line = lines.get(when);
+    if (line) { line.days.push(day); line.last = r.last; } else lines.set(when, { when, period: '', off: '', last: r.last, days: [day], url: r.url });
+  }
+  // A single day alone says its date: "Sun, Dec 27, 5–7 PM".
+  return [...lines.values()].map((l) => (l.days.length === 1 ? { ...l, when: l.when.replace(/^\w+/, (d) => `${d}, ${l.days[0].label},`), days: [] } : l));
+}
+
+/** The rows of a section as shown: the same park, title, price and age together, in the order of their next session. */
+export function cardsOf(rows: ParkSportRow[]): ParkCard[] {
+  const groups = new Map<string, ParkSportRow[]>();
+  for (const r of rows) {
+    const key = JSON.stringify([r.park, r.title.toLowerCase(), r.fee, r.age, r.kind]);
+    groups.set(key, [...(groups.get(key) ?? []), r]);
+  }
+  return [...groups.values()].map((g) => ({ ...g[0], last: g.map((r) => r.last).sort().at(-1)!, lines: linesOf(g) }));
+}
 
 export interface ParkSection { id: string; title: string; rows: ParkSportRow[] }
 const KIND_SECTIONS: { id: Kind; title: string }[] = [{ id: 'open', title: 'Open play' }, { id: 'class', title: 'Classes' }, { id: 'league', title: 'Leagues' }, { id: 'event', title: 'Events' }];

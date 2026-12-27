@@ -8,7 +8,8 @@ through PoliteFetcher, 7 MB, plus the metadata for the day the city last changed
 
 Kept: the rows of the sports with a page (WANTED, by category or title) and every row for people with disabilities (ADAPTIVE, by title), as
 received, each with the community area of the park's point. What a row means (days, canceled dates, sport, age) is worked out by
-site/src/lib/park-sports.ts, with tests. A bad read never replaces the stored list; it alerts and the step still ends 0 (as the warming centers).
+site/src/lib/park-sports.ts, with tests. A bad read, or one with less than half of the
+stored activities still running (owner 27 Dec 2026), never replaces the stored list; it alerts and the step still ends 0 (as the warming centers).
 
     python -m scrapers.chicago_park_sports [--out F]     # dry run: read and report, F gets what would be stored (PARK_SPORTS_FILE for a local build)
     python -m scrapers.chicago_park_sports --apply       # write the town's one row (needs migration 088)
@@ -130,6 +131,14 @@ def read(fetcher, today: str) -> tuple[list[dict], datetime]:
     return rows, datetime.fromtimestamp(updated, timezone.utc)
 
 
+def check_against_stored(rows: list[dict], stored_rows: list[dict], today: str) -> None:
+    """BadRead when less than half of the stored list came (owner 27 Dec 2026). Activities that have ended since are not counted: the source
+    drops them itself, so a season's end is no failure."""
+    running = sum(r["end_date"][:10] >= today for r in stored_rows)
+    if len(rows) * 2 < running:
+        raise BadRead(f"{len(rows)} rows, less than half of the {running} stored ones still running")
+
+
 def report(rows: list[dict], updated: datetime) -> str:
     kinds = Counter(r.get("category", "") for r in rows)
     return (f"park sports: {len(rows)} rows, changed by the city {updated.date()}; adaptive {sum(bool(ADAPTIVE.search(r['title'])) for r in rows)}; "
@@ -161,6 +170,8 @@ def main(argv: list[str]) -> int:
     with get_conn() as conn:
         try:
             rows, updated = read(fetcher, today)
+            before = conn.execute("SELECT rows FROM park_sports WHERE town_id = %s", (TOWN,)).fetchone()
+            check_against_stored(rows, before[0] if before else [], today)
         except BadRead as exc:
             print(f"::warning title=Park sports not updated::{exc}; the last good list stays")
             alert(conn, str(exc))

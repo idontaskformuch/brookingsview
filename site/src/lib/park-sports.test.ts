@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import fixture from './fixtures/park-sports-2026-12-27.json';
 import { matchesAge } from './client/park-sports';
 import {
-  ADAPTIVE_SECTIONS, ADAPTIVE_TITLES, ADAPTIVE_WORDS, PARK_SPORTS, ageOf, baseTitle, parkName, parseSchedule, parkSportsInArea, sectionsOf, titleBeside, toRow, unreadAdaptive,
+  ADAPTIVE_SECTIONS, ADAPTIVE_TITLES, ADAPTIVE_WORDS, PARK_SPORTS, ageOf, baseTitle, cardsOf, parkName, parseSchedule, parkSportsInArea, sectionsOf, shownTitle, titleBeside, toRow, unreadAdaptive,
   type ParkActivity,
 } from './park-sports';
 import { parkSportHtml } from './park-sports-page';
@@ -16,7 +16,7 @@ const sport = (slug: string) => PARK_SPORTS.find((s) => s.slug === slug)!;
 
 describe('a row', () => {
   it('days, hours, dates, canceled dates, age and price from the source (596423 Adaptive Goalball, 595506 Pickleball - Open)', () => {
-    expect(toRow(byId('596423'), TODAY, NONE)).toMatchObject({ title: 'Adaptive Goalball (Blind-VI)', park: 'Horner Park', when: 'Thu 5–8 PM; Sun 10 AM–3 PM', period: 'Jan 7 – Mar 18, 2027', off: '', age: 'All ages', fee: '$5', kind: 'class', next: '2027-01-07' });
+    expect(toRow(byId('596423'), TODAY, NONE)).toMatchObject({ title: 'Adaptive Goalball (Blind & Visually Impaired)', park: 'Horner Park', when: 'Thu 5–8 PM; Sun 10 AM–3 PM', period: 'Jan 7 – Mar 18, 2027', off: '', age: 'All ages', fee: '$5', kind: 'class', next: '2027-01-07' });
     expect(toRow(byId('595506'), TODAY, NONE)).toMatchObject({ park: 'Avondale Park', when: 'Mon 9:30 AM–1:30 PM', off: 'Jan 18, Feb 15', kind: 'open', age: 'Adult', fee: '$11', next: '2027-01-04', last: '2027-03-08' });
   });
   it('hours that touch are one span (596462: 11 to noon and 10 to 11)', () => {
@@ -62,6 +62,14 @@ describe('/sports/adaptive/', () => {
     expect(at('snowshoeing')).toContain('598971');
     expect(at('archery')).toContain('598971');
   });
+  it('the short forms of the source are written out; the word "Class" is not there, Event is', () => {
+    expect(['Deaf & HOH Basketball', 'Bowling (Deaf & HOH, Blind-VI)', 'Zumba # 2 (Special Rec)', 'Special Recreation Parent & Child Swim'].map(shownTitle))
+      .toEqual(['Deaf & Hard of Hearing Basketball', 'Bowling (Deaf & Hard of Hearing, Blind & Visually Impaired)', 'Zumba #2 (Special Recreation)', 'Special Recreation Parent & Child Swim']);
+    const html = parkSportHtml(sport('adaptive'), sections, null);
+    expect(html).toContain('Zumba #2 (Special Recreation)');
+    expect(html).not.toMatch(/HOH|Blind-VI|Special Rec\b|# \d|\bClass\b/);
+    expect(html).toMatch(/>Event · 13 and up</);
+  });
   it('what is not a sport is not there (629810 Winter Break Extravaganza)', () => {
     expect(sections.flatMap((s) => s.rows.map((r) => r.id))).not.toContain('629810');
   });
@@ -90,10 +98,32 @@ describe("a sport's page", () => {
   });
   it('the HTML: a registration link on every row, the ZIP box, no "Free" and no word about a missing price', () => {
     const html = parkSportHtml(sport('pickleball'), sections, { '60618': [41.95, -87.7] });
-    expect(html.match(/>Register<\/a>/g)).toHaveLength(html.match(/<li class="ps"/g)!.length);
+    for (const card of html.split('<li class="ps"').slice(1)) expect(card).toMatch(/aria-label="Register: /);
     expect(html).toContain('<h1>Pickleball in Chicago parks</h1>');
     expect(html).toContain('data-ps-zip');
     expect(html).not.toMatch(/\bfree\b|\$0/i);
+  });
+  it('same park, title, price and age = one row with every day; each day has its own registration; the same day and time twice is there once', () => {
+    const cards = sections.flatMap((s) => cardsOf(s.rows)).filter((c) => c.park === 'McFetridge Sports Center');
+    const open = cards.filter((c) => c.title === 'Pickleball - Open');
+    expect(open).toHaveLength(1); // seven rows in the list, 633242-633248
+    expect(open[0].lines.map((l) => l.when)).toEqual(['Sun 5–7 PM', 'Mon, Dec 28, 6–8 PM', 'Tue, Dec 29, 7–9 PM', 'Wed, Dec 30, 8–10 PM', 'Thu, Dec 31, 10 AM–noon', 'Sat, Jan 2, 2–4 PM']);
+    expect(open[0].lines[0].days.map((d) => d.label)).toEqual(['Dec 27', 'Jan 3']);
+    expect(new Set(open[0].lines.flatMap((l) => (l.days.length ? l.days : [l]).map((x) => x.url))).size).toBe(7);
+    const pro = cards.filter((c) => c.title === 'Pickleball - 3 & a Pro');
+    expect(pro).toHaveLength(1);
+    expect(pro[0].last).toBe('2027-01-21');
+    // Jan 7 and Jan 14, 2-3 PM, are in the list twice (633318 + 633327, 633319 + 633328)
+    expect(pro[0].lines.map((l) => [l.when, l.days.map((d) => [d.label, d.url.split('/').at(-1)])])).toEqual([
+      ['Tue, Jan 5, 10–11 AM', []], ['Thu 2–3 PM', [['Jan 7', '633318'], ['Jan 14', '633319'], ['Jan 21', '633320']]],
+    ]);
+    const html = parkSportHtml(sport('pickleball'), [{ id: 'class', title: 'Classes', rows: sections.find((s) => s.id === 'class')!.rows }], null);
+    expect(html.match(/<p>3 &amp; a Pro<\/p>/g)).toHaveLength(1);
+    expect(html).toContain('/633320"');
+  });
+  it('another price or age is a row of its own', () => {
+    const [a] = sections[0].rows;
+    expect(cardsOf([a, { ...a, id: 'x', fee: '$99' }, { ...a, id: 'y', age: 'Teen' }])).toHaveLength(3); // changed: price, age
   });
   it("an area's parks per sport", () => {
     expect(parkSportsInArea([{ ...byId('595506'), area: 'avondale' }], 'avondale', TODAY)).toEqual([{ slug: 'pickleball', name: 'Pickleball', parks: ['Avondale Park'] }]);

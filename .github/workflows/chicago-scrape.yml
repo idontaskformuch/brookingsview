@@ -57,6 +57,11 @@ jobs:
       - name: Warming centers (warming_centers, the last good list stays on a bad read)
         if: always()
         run: python -m scrapers.chicago_warming_centers --apply
+      # The Park District's activities behind /sports/<sport>/ (tn7v-6rnw, owner 27 Dec 2026). As above: no answer, or less than half of the
+      # rows, keeps the last good list and alerts; the step stays green.
+      - name: Park sports (park_sports, the last good list stays on a bad read)
+        if: always()
+        run: python -m scrapers.chicago_park_sports --apply
 
   # The music clubs' own calendars (owner 26 Dec 2026), Monday and Thursday: --if-due reads nothing on the other runs. Its own job, because Andy's
   # robots.txt asks for 30 seconds between requests (about 7 minutes). A bad reading alerts and does NOT fail the job: the deploy waits for a green run.

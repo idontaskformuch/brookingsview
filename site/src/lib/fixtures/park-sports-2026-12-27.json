@@ -621,6 +621,412 @@
      41.6836435
     ]
    }
+  },
+  {
+   "activity_id": "633242",
+   "type": "Program",
+   "title": "Pickleball - Open at McFetridge",
+   "description": "December 27, 2026 to December 27, 2026",
+   "start_date": "2026-12-27T17:00:00.000",
+   "end_date": "2026-12-27T19:00:00.000",
+   "date_notes": "From December 27, 2026 to December 27, 2026 Each Sunday from 5pm to 7pm",
+   "location_facility": "McFetridge Sports Center",
+   "age_range": "All Ages",
+   "activity_type": "Open",
+   "category": "Sports - Pickleball",
+   "fee": "14",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/633242"
+   },
+   "registration_date": "2026-10-07T14:00:00.000",
+   "address": "3843 N. California Ave.",
+   "zip": "60618",
+   "latitude": "41.9517076",
+   "longitude": "-87.6970874",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6970874,
+     41.9517076
+    ]
+   }
+  },
+  {
+   "activity_id": "633243",
+   "type": "Program",
+   "title": "Pickleball - Open at McFetridge",
+   "description": "December 28, 2026 to December 28, 2026",
+   "start_date": "2026-12-28T18:00:00.000",
+   "end_date": "2026-12-28T20:00:00.000",
+   "date_notes": "From December 28, 2026 to December 28, 2026 Each Monday from 6pm to 8pm",
+   "location_facility": "McFetridge Sports Center",
+   "age_range": "All Ages",
+   "activity_type": "Open",
+   "category": "Sports - Pickleball",
+   "fee": "14",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/633243"
+   },
+   "registration_date": "2026-10-07T14:00:00.000",
+   "address": "3843 N. California Ave.",
+   "zip": "60618",
+   "latitude": "41.9517076",
+   "longitude": "-87.6970874",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6970874,
+     41.9517076
+    ]
+   }
+  },
+  {
+   "activity_id": "633244",
+   "type": "Program",
+   "title": "Pickleball - Open at McFetridge",
+   "description": "December 29, 2026 to December 29, 2026",
+   "start_date": "2026-12-29T19:00:00.000",
+   "end_date": "2026-12-29T21:00:00.000",
+   "date_notes": "From December 29, 2026 to December 29, 2026 Each Tuesday from 7pm to 9pm",
+   "location_facility": "McFetridge Sports Center",
+   "age_range": "All Ages",
+   "activity_type": "Open",
+   "category": "Sports - Pickleball",
+   "fee": "14",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/633244"
+   },
+   "registration_date": "2026-10-07T14:00:00.000",
+   "address": "3843 N. California Ave.",
+   "zip": "60618",
+   "latitude": "41.9517076",
+   "longitude": "-87.6970874",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6970874,
+     41.9517076
+    ]
+   }
+  },
+  {
+   "activity_id": "633245",
+   "type": "Program",
+   "title": "Pickleball - Open at McFetridge",
+   "description": "December 30, 2026 to December 30, 2026",
+   "start_date": "2026-12-30T20:00:00.000",
+   "end_date": "2026-12-30T22:00:00.000",
+   "date_notes": "From December 30, 2026 to December 30, 2026 Each Wednesday from 8pm to 10pm",
+   "location_facility": "McFetridge Sports Center",
+   "age_range": "All Ages",
+   "activity_type": "Open",
+   "category": "Sports - Pickleball",
+   "fee": "14",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/633245"
+   },
+   "registration_date": "2026-10-07T14:00:00.000",
+   "address": "3843 N. California Ave.",
+   "zip": "60618",
+   "latitude": "41.9517076",
+   "longitude": "-87.6970874",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6970874,
+     41.9517076
+    ]
+   }
+  },
+  {
+   "activity_id": "633246",
+   "type": "Program",
+   "title": "Pickleball - Open at McFetridge",
+   "description": "December 31, 2026 to December 31, 2026",
+   "start_date": "2026-12-31T10:00:00.000",
+   "end_date": "2026-12-31T12:00:00.000",
+   "date_notes": "From December 31, 2026 to December 31, 2026 Each Thursday from 10am to 12pm",
+   "location_facility": "McFetridge Sports Center",
+   "age_range": "All Ages",
+   "activity_type": "Open",
+   "category": "Sports - Pickleball",
+   "fee": "14",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/633246"
+   },
+   "registration_date": "2026-10-07T14:00:00.000",
+   "address": "3843 N. California Ave.",
+   "zip": "60618",
+   "latitude": "41.9517076",
+   "longitude": "-87.6970874",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6970874,
+     41.9517076
+    ]
+   }
+  },
+  {
+   "activity_id": "633247",
+   "type": "Program",
+   "title": "Pickleball - Open at McFetridge",
+   "description": "January 2, 2027 to January 2, 2027",
+   "start_date": "2027-01-02T14:00:00.000",
+   "end_date": "2027-01-02T16:00:00.000",
+   "date_notes": "From January 2, 2027 to January 2, 2027 Each Saturday from 2pm to 4pm",
+   "location_facility": "McFetridge Sports Center",
+   "age_range": "All Ages",
+   "activity_type": "Open",
+   "category": "Sports - Pickleball",
+   "fee": "14",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/633247"
+   },
+   "registration_date": "2026-10-07T14:00:00.000",
+   "address": "3843 N. California Ave.",
+   "zip": "60618",
+   "latitude": "41.9517076",
+   "longitude": "-87.6970874",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6970874,
+     41.9517076
+    ]
+   }
+  },
+  {
+   "activity_id": "633248",
+   "type": "Program",
+   "title": "Pickleball - Open at McFetridge",
+   "description": "January 3, 2027 to January 3, 2027",
+   "start_date": "2027-01-03T17:00:00.000",
+   "end_date": "2027-01-03T19:00:00.000",
+   "date_notes": "From January 3, 2027 to January 3, 2027 Each Sunday from 5pm to 7pm",
+   "location_facility": "McFetridge Sports Center",
+   "age_range": "All Ages",
+   "activity_type": "Open",
+   "category": "Sports - Pickleball",
+   "fee": "14",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/633248"
+   },
+   "registration_date": "2026-10-07T14:00:00.000",
+   "address": "3843 N. California Ave.",
+   "zip": "60618",
+   "latitude": "41.9517076",
+   "longitude": "-87.6970874",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6970874,
+     41.9517076
+    ]
+   }
+  },
+  {
+   "activity_id": "630304",
+   "type": "Program",
+   "title": "Pickleball - 3 & a Pro at McFetridge",
+   "description": "January 5, 2027 to January 5, 2027",
+   "start_date": "2027-01-05T10:00:00.000",
+   "end_date": "2027-01-05T11:00:00.000",
+   "date_notes": "From January 5, 2027 to January 5, 2027 Each Tuesday from 10am to 11am",
+   "location_facility": "McFetridge Sports Center",
+   "age_range": "Adult",
+   "activity_type": "Instruction",
+   "category": "Sports - Pickleball",
+   "fee": "20",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/630304"
+   },
+   "registration_date": "2026-12-09T15:00:00.000",
+   "address": "3843 N. California Ave.",
+   "zip": "60618",
+   "latitude": "41.9517076",
+   "longitude": "-87.6970874",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6970874,
+     41.9517076
+    ]
+   }
+  },
+  {
+   "activity_id": "633318",
+   "type": "Program",
+   "title": "Pickleball - 3 & a Pro at McFetridge",
+   "description": "January 7, 2027 to January 7, 2027",
+   "start_date": "2027-01-07T14:00:00.000",
+   "end_date": "2027-01-07T15:00:00.000",
+   "date_notes": "From January 7, 2027 to January 7, 2027 Each Thursday from 2pm to 3pm",
+   "location_facility": "McFetridge Sports Center",
+   "age_range": "Adult",
+   "activity_type": "Instruction",
+   "category": "Sports - Pickleball",
+   "fee": "20",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/633318"
+   },
+   "registration_date": "2026-12-09T15:00:00.000",
+   "address": "3843 N. California Ave.",
+   "zip": "60618",
+   "latitude": "41.9517076",
+   "longitude": "-87.6970874",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6970874,
+     41.9517076
+    ]
+   }
+  },
+  {
+   "activity_id": "633327",
+   "type": "Program",
+   "title": "Pickleball - 3 & a Pro at McFetridge",
+   "description": "January 7, 2027 to January 7, 2027",
+   "start_date": "2027-01-07T14:00:00.000",
+   "end_date": "2027-01-07T15:00:00.000",
+   "date_notes": "From January 7, 2027 to January 7, 2027 Each Thursday from 2pm to 3pm",
+   "location_facility": "McFetridge Sports Center",
+   "age_range": "Adult",
+   "activity_type": "Instruction",
+   "category": "Sports - Pickleball",
+   "fee": "20",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/633327"
+   },
+   "registration_date": "2026-12-09T15:00:00.000",
+   "address": "3843 N. California Ave.",
+   "zip": "60618",
+   "latitude": "41.9517076",
+   "longitude": "-87.6970874",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6970874,
+     41.9517076
+    ]
+   }
+  },
+  {
+   "activity_id": "633319",
+   "type": "Program",
+   "title": "Pickleball - 3 & a Pro at McFetridge",
+   "description": "January 14, 2027 to January 14, 2027",
+   "start_date": "2027-01-14T14:00:00.000",
+   "end_date": "2027-01-14T15:00:00.000",
+   "date_notes": "From January 14, 2027 to January 14, 2027 Each Thursday from 2pm to 3pm",
+   "location_facility": "McFetridge Sports Center",
+   "age_range": "Adult",
+   "activity_type": "Instruction",
+   "category": "Sports - Pickleball",
+   "fee": "20",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/633319"
+   },
+   "registration_date": "2026-12-09T15:00:00.000",
+   "address": "3843 N. California Ave.",
+   "zip": "60618",
+   "latitude": "41.9517076",
+   "longitude": "-87.6970874",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6970874,
+     41.9517076
+    ]
+   }
+  },
+  {
+   "activity_id": "633328",
+   "type": "Program",
+   "title": "Pickleball - 3 & a Pro at McFetridge",
+   "description": "January 14, 2027 to January 14, 2027",
+   "start_date": "2027-01-14T14:00:00.000",
+   "end_date": "2027-01-14T15:00:00.000",
+   "date_notes": "From January 14, 2027 to January 14, 2027 Each Thursday from 2pm to 3pm",
+   "location_facility": "McFetridge Sports Center",
+   "age_range": "Adult",
+   "activity_type": "Instruction",
+   "category": "Sports - Pickleball",
+   "fee": "20",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/633328"
+   },
+   "registration_date": "2026-12-09T15:00:00.000",
+   "address": "3843 N. California Ave.",
+   "zip": "60618",
+   "latitude": "41.9517076",
+   "longitude": "-87.6970874",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6970874,
+     41.9517076
+    ]
+   }
+  },
+  {
+   "activity_id": "633320",
+   "type": "Program",
+   "title": "Pickleball - 3 & a Pro at McFetridge",
+   "description": "January 21, 2027 to January 21, 2027",
+   "start_date": "2027-01-21T14:00:00.000",
+   "end_date": "2027-01-21T15:00:00.000",
+   "date_notes": "From January 21, 2027 to January 21, 2027 Each Thursday from 2pm to 3pm",
+   "location_facility": "McFetridge Sports Center",
+   "age_range": "Adult",
+   "activity_type": "Instruction",
+   "category": "Sports - Pickleball",
+   "fee": "20",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/633320"
+   },
+   "registration_date": "2026-12-09T15:00:00.000",
+   "address": "3843 N. California Ave.",
+   "zip": "60618",
+   "latitude": "41.9517076",
+   "longitude": "-87.6970874",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6970874,
+     41.9517076
+    ]
+   }
+  },
+  {
+   "activity_id": "629305",
+   "type": "Program",
+   "title": "Zumba # 2 (Special Rec) at Mt. Greenwood",
+   "description": "January 12, 2027 to March 9, 2027",
+   "start_date": "2027-01-12T17:00:00.000",
+   "end_date": "2027-03-09T17:45:00.000",
+   "date_notes": "From January 12, 2027 to March 9, 2027 Each Tuesday from 5pm to 5:45pm Except the following dates: Tuesday, Feb 9, 2027",
+   "location_facility": "Mount Greenwood Park",
+   "age_range": "Adult",
+   "activity_type": "Instruction",
+   "category": "Fitness",
+   "fee": "4",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/629305"
+   },
+   "registration_date": "2026-12-07T15:00:00.000",
+   "address": "3721 W. 111th St.",
+   "zip": "60655",
+   "latitude": "41.6910646",
+   "longitude": "-87.7137371",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.7137371,
+     41.6910646
+    ]
+   }
   }
  ]
 }

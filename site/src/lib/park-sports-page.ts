@@ -8,11 +8,11 @@ import { todayIn } from './city-answers';
 import { esc } from './ui/ui-html';
 import { zipPointsFor } from './zip-points';
 import { PORTAL_SOURCES } from './data-portal';
-import { PARK_SPORTS, parkSportsInArea, sectionsOf, titleBeside, unreadAdaptive, type AgeGroup, type Kind, type ParkSection, type ParkSport, type ParkSportRow } from './park-sports';
+import { PARK_SPORTS, cardsOf, parkSportsInArea, sectionsOf, titleBeside, unreadAdaptive, type AgeGroup, type Kind, type ParkCard, type ParkSection, type ParkSport, type SessionLine } from './park-sports';
 import type { HubPage } from './sports-hub-page';
 
 const AGES: { id: AgeGroup; label: string }[] = [{ id: 'adult', label: 'Adult' }, { id: 'senior', label: 'Senior' }, { id: 'youth', label: 'Youth' }, { id: 'all', label: 'All ages' }];
-const KIND_LABEL: Record<Kind, string> = { open: 'Open', class: 'Class', league: 'League', event: 'Event' };
+const KIND_LABEL: Record<Exclude<Kind, 'class'>, string> = { open: 'Open', league: 'League', event: 'Event' };
 
 const STYLE = `<style>
 .ps-tools{display:flex;flex-wrap:wrap;gap:var(--ui-2) var(--ui-4);align-items:center;margin:var(--ui-3) 0;font-family:var(--font-ui);font-size:var(--ui-meta)}
@@ -27,21 +27,32 @@ const STYLE = `<style>
 .ps-rows{list-style:none;margin:0;padding:0}.ps{padding:0.75rem 0;border-top:1px solid var(--rule)}
 .ps h3{margin:0;font-size:1.0625rem}.ps p{margin:0.125rem 0 0;overflow-wrap:anywhere}
 .ps-meta{font-family:var(--font-ui);font-size:0.875rem;font-variant-numeric:tabular-nums;color:var(--ink-soft)}.ps-when{font-family:var(--font-ui);font-size:0.9375rem;font-variant-numeric:tabular-nums}
+.ps-lines{list-style:none;margin:0.125rem 0 0;padding:0}.ps-lines li{padding:0.125rem 0;overflow-wrap:anywhere}.ps-lines [hidden]{display:none}
+.ps-day{display:inline-block;margin-right:var(--ui-2)}.ps-day a{display:inline-flex;align-items:center;min-height:44px}
 .ps-meta a{font-weight:600}.ps-distance{color:var(--accent);font-weight:600}
 </style>`;
 
 const dot = (xs: (string | null | false | undefined)[]) => xs.filter(Boolean).join(' · ');
 
-function rowHtml(r: ParkSportRow, sport: ParkSport): string {
+const link = (url: string, words: string, about: string) => `<a href="${esc(url)}" rel="noopener" aria-label="${esc(about)}">${esc(words)}</a>`;
+
+function lineHtml(l: SessionLine, about: string): string {
+  const off = l.off ? `<span data-ps-off>Not on ${esc(l.off)}</span> · ` : '';
+  return `<li data-last="${esc(l.last)}"><span class="ps-when">${esc(dot([l.when, l.period]))}</span> · <span class="ps-meta">${off}`
+    + (l.days.length === 0 ? link(l.url, 'Register', `Register: ${about}, ${l.when}`)
+      : `Register: ${l.days.map((d) => `<span class="ps-day" data-last="${esc(d.last)}">${link(d.url, d.label, `Register: ${about}, ${d.label}, ${l.when}`)}</span>`).join(' ')}`) + '</span></li>';
+}
+
+function rowHtml(r: ParkCard, sport: ParkSport): string {
   const title = titleBeside(r.title, sport);
-  const facts = dot([!sport.match && KIND_LABEL[r.kind], r.age, r.fee]);
-  return `<li class="ps" data-ps="${esc(r.id)}" data-last="${esc(r.last)}" data-ages="${r.ages.join(',')}"${r.lat != null && r.lon != null ? ` data-lat="${r.lat.toFixed(4)}" data-lon="${r.lon.toFixed(4)}"` : ''}>`
+  // Among adaptive sports a class is the usual thing and is not named (owner 27 Dec 2026).
+  const facts = dot([!sport.match && r.kind !== 'class' && KIND_LABEL[r.kind], r.age, r.fee]);
+  return `<li class="ps" data-ps data-last="${esc(r.last)}" data-ages="${r.ages.join(',')}"${r.lat != null && r.lon != null ? ` data-lat="${r.lat.toFixed(4)}" data-lon="${r.lon.toFixed(4)}"` : ''}>`
     + `<h3>${esc(r.park)}</h3>`
     + (r.area || r.address ? `<p class="ps-meta" data-ps-place>${esc(dot([r.area, r.address && [r.address, r.zip].filter(Boolean).join(', ')]))}</p>` : '')
     + (title ? `<p>${esc(title)}</p>` : '')
-    + `<p class="ps-when">${esc(dot([r.when, r.period]))}</p>`
-    + (r.off ? `<p class="ps-meta" data-ps-off>Not on ${esc(r.off)}</p>` : '')
-    + `<p class="ps-meta">${facts ? `${esc(facts)} · ` : ''}<a href="${esc(r.url)}" rel="noopener" aria-label="${esc(`Register: ${r.title}, ${r.park}`)}">Register</a></p></li>`;
+    + (facts ? `<p class="ps-meta">${esc(facts)}</p>` : '')
+    + `<ul class="ps-lines">${r.lines.map((l) => lineHtml(l, `${r.title}, ${r.park}`)).join('')}</ul></li>`;
 }
 
 export function parkSportHtml(sport: ParkSport, sections: ParkSection[], zipPoints: Record<string, number[]> | null): string {
@@ -53,7 +64,7 @@ export function parkSportHtml(sport: ParkSport, sections: ParkSection[], zipPoin
     + (ages.length > 1 ? `<div class="ps-ages" role="group" aria-label="Age" data-ps-ages hidden><span aria-hidden="true">Age</span>${ages.map((a) => `<button type="button" aria-pressed="false" data-age="${a.id}">${a.label}</button>`).join('')}</div>` : '')
     + '</div>'
     + (sections.length > 1 ? `<ul class="ps-jump" aria-label="${sport.match ? 'On this page' : 'Sports'}">${sections.map((s) => `<li data-ps-jump="${s.id}"><a href="#${s.id}">${esc(s.title)}</a></li>`).join('')}</ul>` : '')
-    + sections.map((s) => `<section class="ps-section" id="${s.id}" data-ps-section><h2>${esc(s.title)}</h2><ul class="ps-rows">${s.rows.map((r) => rowHtml(r, sport)).join('')}</ul>`
+    + sections.map((s) => `<section class="ps-section" id="${s.id}" data-ps-section><h2>${esc(s.title)}</h2><ul class="ps-rows">${cardsOf(s.rows).map((r) => rowHtml(r, sport)).join('')}</ul>`
       + '<button type="button" class="ps-more" data-ps-more hidden></button></section>').join('')
     + '</div>';
 }

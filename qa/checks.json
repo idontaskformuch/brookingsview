@@ -1562,6 +1562,21 @@
       "born_from": "Chicago park sports, dry run 27 Dec 2026: the Park District's list has Morgan Park Sports Center (11505 S. Western Ave.) in ZIP 60647, 16 miles away, River Park in 60611 and words in the ZIP column. Fixture: site/src/lib/fixtures/park-sports-2026-12-27.json (598986); tests/test_chicago_park_sports.py.",
       "what": "a park activity is stored with a ZIP code that is not Chicago's or lies more than 4 miles from the park (pytest test_chicago_park_sports.py)"
     },
+    "data.park-sports-kept": {
+      "severity": "hard",
+      "born_from": "Owner 27 Dec 2026: no answer, or less than half of the rows, keeps the last list and alerts. Test: tests/test_chicago_park_sports.py.",
+      "what": "a failed or short read of the Park District's activities replaces the stored list, or does so without an alert (pytest)"
+    },
+    "content.park-sports-one-row": {
+      "severity": "hard",
+      "born_from": "Owner 27 Dec 2026, dry run of /sports/pickleball/: McFetridge had 7 rows Open and 42 rows '3 & a Pro', two of them for the same day and time. Fix: cardsOf in site/src/lib/park-sports.ts. Fixture: park-sports-2026-12-27.json (633242-633248, 633318-633328), park-sports.test.ts.",
+      "what": "the same park, title, price and age stands as more than one row, a day lacks its own registration link, or the same day and time is there twice (vitest)"
+    },
+    "content.park-sports-short-words": {
+      "severity": "hard",
+      "born_from": "Owner 27 Dec 2026, dry run of /sports/adaptive/: 'Deaf & HOH', 'Blind-VI', 'Special Rec', 'Zumba # 2' and the word 'Class' on every row. Fix: shownTitle in site/src/lib/park-sports.ts. Fixture: park-sports-2026-12-27.json (596423, 629305), park-sports.test.ts.",
+      "what": "a title on a park sports page has the source's short forms, or /sports/adaptive/ says 'Class' (vitest)"
+    },
     "data.warming-centers-kept": {
       "severity": "hard",
       "born_from": "Owner 25 Dec 2026: no answer, or under 200 rows, keeps the last list and alerts; never an empty list. Test: tests/test_chicago_warming_centers.py.",

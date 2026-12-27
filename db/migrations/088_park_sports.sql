@@ -1,4 +1,4 @@
--- Chicago's park sports for /sports/<sport>/ (owner 27 Dec 2026, .claude/specs/chicago-park-sports-27dec.md). NOT RUN: needs the owner's own yes.
+-- Chicago's park sports for /sports/<sport>/ (owner 27 Dec 2026, .claude/specs/chicago-park-sports-27dec.md). Run 27 Dec 2026 with the owner's yes.
 -- One row per town: the last GOOD read of the Park District's activities (data.cityofchicago.org tn7v-6rnw), written only by
 -- scrapers/chicago_park_sports.py. A read that fails or has under 200 rows never touches the row. Additive only.
 --   source_updated_at  when the city last changed the dataset (rowsUpdatedAt)
