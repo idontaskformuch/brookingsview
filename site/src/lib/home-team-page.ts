@@ -14,7 +14,7 @@ import { areaOfPlace } from './areas';
 import { esc } from './ui/ui-html';
 import { homeGames, type HomeGame, type HomeStations, type HomeTeam } from './home-games';
 import { haversineMiles } from './town-boundary';
-import { gamesStyle, rowHtml, teamSlug } from './home-games-page';
+import { gamesStyle, rowHtml, saleIsOpen, teamSlug } from './home-games-page';
 import { NEXT_SCRIPT } from './client/next-game';
 import { ticketmasterHref, TICKET_LINK_REL } from './whats-on';
 import { clockFromLocalTime } from './event-row';
@@ -47,7 +47,7 @@ const monthName = (ymd: string, locale: Locale) =>
   new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${ymd}T00:00:00Z`));
 
 function nextHtml(g: HomeGame, team: string, locale: Locale, hidden: boolean): string {
-  const href = ticketmasterHref(g.event);
+  const href = saleIsOpen(g) ? ticketmasterHref(g.event) : null;
   const over = g.start ? new Date(Date.parse(g.start) + GAME_HOURS * 3_600_000).toISOString() : '';
   const time = clockFromLocalTime(g.localTime, locale === 'en-GB');
   const where = [[g.venue, g.city].filter(Boolean).join(', '), stateNote(g.event)].filter(Boolean).join(' · '); // "New date", as in the rows
@@ -132,7 +132,7 @@ export async function homeTeamPage(team: HomeTeam): Promise<HubPage> {
   const h1 = `${team.name} home games`;
   return {
     title: `${h1}: dates, times and tickets`, h1, meta: null, noindex: games.length === 0,
-    description: games.length === 0 ? `${team.name}: the home arena${hasStations ? ' and the stations near it' : ''}.` : `Every ${team.name} home game listed${arenas.length === 1 ? ` at ${arenas[0].name}` : ''}, month by month, with the date, start time, opponent and a ticket link.`,
+    description: games.length === 0 ? `${team.name}: the home arena${hasStations ? ' and the stations near it' : ''}.` : `Every ${team.name} home game listed${arenas.length === 1 ? ` at ${arenas[0].name}` : ''}, month by month, with the date, start time, opponent and tickets.`,
     html: homeTeamHtml(team, games, arenas, locale, stations?.heading),
     aboutHtml: `<p>Home games as Ticketmaster lists them, read twice a day. Times are local; a game without a time has none announced in the listing. Playoff games are added when the opponent is known. Check the ticket page before you go.</p>`
       + `<p>${esc(siteConfig.siteName)} is not affiliated with the ${esc(team.name)} or the league.</p>`,

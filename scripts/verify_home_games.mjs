@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * QA build.home-games (owner 23 Dec 2026): /sports/ in a town that lists home games (data-home-team, site/src/lib/home-games-page.ts).
- *  - every game row (data-home-game) is dated today or later and links a ticket page; a row marked data-sale-later (Moreno Valley, owner
- *    27 Dec 2026: the sale has not opened) has no link and no time;
+ *  - every game row (data-home-game) is dated today or later and links a ticket page; a row marked data-sale-later (owner
+ *    27 Dec 2026: the sale has not opened) has no link, with or without a time;
  *  - nothing from MLB's statistics API (its terms allow no such use)
  *  - no conditional game (a visitor "TBD"/"TBA": "Chicago Bears v TBD - NFC Championship Game" is stored for 31 Jan 2027);
  *  - no picture but the town's own photo (/assets/images/categories/) with its linked credit: team logos are not ours to use.
@@ -29,7 +29,7 @@ for (const m of main.matchAll(/<li class="hg-row" data-home-game="([^"]*)"( data
   const [, , later, row] = m;
   const text = row.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(m[1]) || m[1] < today) bad.push(`a game before ${today}: ${m[1]} ${text}`);
-  if (later && (/<a\b/.test(row) || /<\/time>[^<]/.test(row))) bad.push(`a ticket link or a time before the sale has opened: ${m[1]} ${text}`);
+  if (later && /<a\b/.test(row)) bad.push(`a ticket link before the sale has opened: ${m[1]} ${text}`);
   if (!later && !/<a href="https?:\/\/[^"]+"[^>]*>Tickets<\/a>/.test(row)) bad.push(`no ticket link: ${m[1]} ${text}`);
   if (/\b(?:TBD|TBA)\b/i.test(text)) bad.push(`a conditional game: ${m[1]} ${text}`);
 }

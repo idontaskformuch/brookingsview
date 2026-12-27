@@ -63,13 +63,14 @@ def test_the_town_photo_needs_its_credit(tmp_path):
     assert run(tmp_path).returncode == 1
 
 
-def test_a_game_before_its_sale_has_no_link_and_no_time(tmp_path):
-    """Moreno Valley (owner 27 Dec 2026). Changed: the first row marked as not on sale yet, first with and then without its time and link."""
+def test_a_game_before_its_sale_has_no_link(tmp_path):
+    """Owner 27 Dec 2026. Changed: the first row marked as not on sale yet, first with and then without its link; its time stays."""
     row = re.search(r'<li class="hg-row" data-home-game="[^"]*">.*?</li>', HTML, re.S).group(0)
     marked = row.replace('"><span', '" data-sale-later><span', 1)
     r = run(changed(tmp_path / "a", row, marked))
     assert r.returncode == 1 and "before the sale has opened" in r.stderr
-    bare = re.sub(r"</time>[^<]+", "</time>", re.sub(r"<a .*?</a>", "<span></span>", marked, flags=re.S))
+    bare = re.sub(r"<a .*?</a>", "<span></span>", marked, flags=re.S)
+    assert re.search(r"</time>[^<]+", bare)
     assert run(changed(tmp_path / "b", row, bare)).returncode == 0
 
 

@@ -48,10 +48,10 @@ const place = (venue: string | null, city: string | null) => [venue, city].filte
 export const saleIsOpen = (g: HomeGame, now = buildNowMs()): boolean =>
   !g.event.offSale && !(g.event.onSaleFrom && Date.parse(g.event.onSaleFrom) > now);
 
-export function rowHtml(g: HomeGame, team: string, locale: Locale, sayVenue: boolean, sayTeam = false, whenOnSale = false): string {
-  const later = whenOnSale && !saleIsOpen(g);
+export function rowHtml(g: HomeGame, team: string, locale: Locale, sayVenue: boolean, sayTeam = false): string {
+  const later = !saleIsOpen(g); // no "Tickets" before the sale; the time is shown whenever it is known (owner 27 Dec 2026)
   const href = later ? null : ticketmasterHref(g.event);
-  const time = later ? '' : clockFromLocalTime(g.localTime, locale === 'en-GB');
+  const time = clockFromLocalTime(g.localTime, locale === 'en-GB');
   const date = rowDate(g.day, locale);
   const where = [sayVenue ? place(g.venue, g.city) : '', stateNote(g.event)].filter(Boolean).join(' · ');
   return `<li class="hg-row" data-home-game="${esc(g.day)}"${later ? ' data-sale-later' : ''}><span class="hg-when"><time datetime="${esc(g.day)}"><b>${esc(date)}</b></time>${esc(time)}</span>`
@@ -59,9 +59,9 @@ export function rowHtml(g: HomeGame, team: string, locale: Locale, sayVenue: boo
     + (href ? `<a href="${esc(href)}" rel="${TICKET_LINK_REL}" aria-label="${esc(`Tickets, ${team} vs. ${g.opponent}, ${date}`)}">Tickets</a>` : '<span></span>') + '</li>';
 }
 
-export function teamHtml({ team, games }: TeamGames, locale: Locale, whenOnSale = false, tag: 'h2' | 'h3' = 'h3'): string {
+export function teamHtml({ team, games }: TeamGames, locale: Locale, tag: 'h2' | 'h3' = 'h3'): string {
   const venue = sharedVenue(games);
-  const rows = games.map((g) => rowHtml(g, team.name, locale, !venue, false, whenOnSale));
+  const rows = games.map((g) => rowHtml(g, team.name, locale, !venue));
   const more = rows.slice(GAMES_SHOWN);
   const meta = [team.sport, venue && place(venue.venue, venue.city), `${games.length} home ${games.length === 1 ? 'game' : 'games'} listed`].filter(Boolean).join(' · ');
   return `<section class="hg-team" id="${teamSlug(team.name)}" data-home-team="${esc(team.name)}"><${tag}>${team.page ? `<a href="/sports/${teamSlug(team.name)}/">${esc(team.name)}</a>` : esc(team.name)}</${tag}><p class="hg-meta">${esc(meta)}</p>`
@@ -78,10 +78,10 @@ export function photoHtml(image: ImageRef | null | undefined): string {
     + `<figcaption data-photo-credit><a href="${esc(image.attributionUrl)}" rel="noopener nofollow">${esc(image.attributionText)}</a></figcaption></figure>`;
 }
 
-export function homeGamesHtml(list: TeamGames[], h1: string, locale: Locale, today: string, photo = '', whenOnSale = false): string {
+export function homeGamesHtml(list: TeamGames[], h1: string, locale: Locale, today: string, photo = ''): string {
   const listed = list.filter((t) => t.games.length > 0);
   const weekEnd = new Date(Date.parse(`${today}T00:00:00Z`) + 6 * DAY_MS).toISOString().slice(0, 10);
-  const week = gamesBetween(list, today, weekEnd).map(({ team, game }) => rowHtml(game, team.name, locale, true, true, whenOnSale));
+  const week = gamesBetween(list, today, weekEnd).map(({ team, game }) => rowHtml(game, team.name, locale, true, true));
   const weekMore = week.slice(WEEK_SHOWN);
   const levels = ([['pro', 'Professional and junior teams'], ['college', 'College basketball']] as const)
     .map(([id, label]) => ({ label, teams: listed.filter((t) => t.team.level === id) })).filter((l) => l.teams.length > 0);
@@ -92,8 +92,8 @@ export function homeGamesHtml(list: TeamGames[], h1: string, locale: Locale, tod
     + photo
     + (listed.length > 2 ? `<ul class="hg-jump" aria-label="Teams">${listed.map((t) => `<li><a href="#${teamSlug(t.team.name)}">${esc(t.team.name)}</a></li>`).join('')}</ul>` : '')
     // Teams of one level only: no level heading, each team is its own.
-    + (levels.length === 1 ? levels[0].teams.map((t) => teamHtml(t, locale, whenOnSale, 'h2')).join('')
-      : levels.map((l) => `<h2 class="hg-h">${esc(l.label)}</h2>${l.teams.map((t) => teamHtml(t, locale, whenOnSale)).join('')}`).join(''));
+    + (levels.length === 1 ? levels[0].teams.map((t) => teamHtml(t, locale, 'h2')).join('')
+      : levels.map((l) => `<h2 class="hg-h">${esc(l.label)}</h2>${l.teams.map((t) => teamHtml(t, locale)).join('')}`).join(''));
 }
 
 export async function homeGamesPage(): Promise<HubPage> {
@@ -106,12 +106,12 @@ export async function homeGamesPage(): Promise<HubPage> {
   console.log(`[home-games] ${siteConfig.townId}: ${list.map((t) => `${t.team.name} ${t.games.length}`).join(', ')}`);
   const listed = list.filter((t) => t.games.length > 0);
   const missing = list.filter((t) => t.games.length === 0).map((t) => t.team.name);
-  const { title: ownTitle, photo, ticketsWhenOnSale } = siteConfig.homeGames!;
+  const { title: ownTitle, photo } = siteConfig.homeGames!;
   const title = ownTitle ?? `${city} sports: home games and tickets`;
   return {
     title, h1: title, meta: null, noindex: listed.length === 0,
-    description: listed.length ? `Upcoming home games for the ${listed.slice(0, 3).map((t) => t.team.name).join(', ')}${listed.length > 3 ? ` and ${listed.length - 3} more teams` : ''}, with ${ticketsWhenOnSale ? 'dates, venues and tickets' : 'the date, time, venue and a ticket link'}.` : title,
-    html: homeGamesHtml(list, title, locale, today, photo ? photoHtml(CATEGORY_IMAGES[siteConfig.townId as keyof typeof CATEGORY_IMAGES]?.sports?.[0]) : '', ticketsWhenOnSale),
+    description: listed.length ? `Upcoming home games for the ${listed.slice(0, 3).map((t) => t.team.name).join(', ')}${listed.length > 3 ? ` and ${listed.length - 3} more teams` : ''}, with dates, times, venues and tickets.` : title,
+    html: homeGamesHtml(list, title, locale, today, photo ? photoHtml(CATEGORY_IMAGES[siteConfig.townId as keyof typeof CATEGORY_IMAGES]?.sports?.[0]) : ''),
     aboutHtml: ownTitle ? '<p>Home games as Ticketmaster lists them, read twice a day.</p>' : `<p>Home games as Ticketmaster lists them, read twice a day. Times are local; a game without a time has none announced in the listing. Playoff games are added when the opponent is known. Check the ticket page before you go.</p>`
       + (missing.length ? `<p data-home-games-missing>Teams without a home game in these listings: ${esc(missing.join(', '))}. Their tickets may be sold elsewhere.</p>` : '')
       + `<p>${esc(siteConfig.siteName)} is not affiliated with the teams or their leagues.</p>`,

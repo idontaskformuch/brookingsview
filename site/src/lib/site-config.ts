@@ -258,8 +258,6 @@ export interface SiteConfig {
     photo?: true;
     /** Title and H1 where the teams are not the town's own (Moreno Valley). */
     title?: string;
-    /** "Tickets" and the time only on a game whose sale has opened; before that the date and the visitor (Moreno Valley, owner 27 Dec 2026). */
-    ticketsWhenOnSale?: true;
   };
   /** Traffic Phase 5 (2026-10-09): named highways that count as an
    *  "approach corridor" into this town, e.g. I-215 and SR-60 for Moreno
@@ -745,7 +743,7 @@ const CITIES: Record<string, SiteConfig> = {
     ...TOWN_REGISTRY.moreno_valley_ca,
     inTown: { postalTowns: ['Moreno Valley'] },
     townPages: ['burro-bonanza', 'month'],
-    homeGames: { teams: MORENO_VALLEY_HOME_TEAMS, title: 'Home games near Moreno Valley: dates and tickets', ticketsWhenOnSale: true },
+    homeGames: { teams: MORENO_VALLEY_HOME_TEAMS, title: 'Home games near Moreno Valley: dates and tickets' },
     workplaceShiftPoll: true,
     gscVerificationFile: 'google1f70310a17e1b00a.html',
     content: {

@@ -21,6 +21,7 @@ const of = (name: string) => list.find((t) => t.team.name === name)!.games;
 describe('home games', () => {
   it('a home game is the side before the "vs"; the visitor gets no home game', () => {
     expect(of('Chicago Bears').map((g) => [g.day, g.localTime, g.opponent, g.venue])).toEqual([['2026-12-25', '12:00:00', 'Green Bay Packers', 'Soldier Field']]);
+    expect(of('Chicago Wolves').map((g) => g.opponent)).toEqual(['Rockford IceHogs', 'Rockford IceHogs']); // sent as "Icehogs"
     expect(of('Chicago Cubs').map((g) => g.opponent)).toEqual(['Chicago White Sox']);
     expect(of('Chicago White Sox')).toEqual([]);
   });
