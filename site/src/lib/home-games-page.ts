@@ -12,6 +12,7 @@ import { countryProfile } from './country-profile';
 import { todayIn } from './city-answers';
 import { esc } from './ui/ui-html';
 import { gamesBetween, homeGames, sharedVenue, type HomeGame, type TeamGames } from './home-games';
+import { parkSportsListHtml } from './park-sports-page';
 import type { HubPage } from './sports-hub-page';
 import { DAY_MS } from './units';
 import { buildNowMs } from './build-clock.mjs';
@@ -78,14 +79,14 @@ export function photoHtml(image: ImageRef | null | undefined): string {
     + `<figcaption data-photo-credit><a href="${esc(image.attributionUrl)}" rel="noopener nofollow">${esc(image.attributionText)}</a></figcaption></figure>`;
 }
 
-export function homeGamesHtml(list: TeamGames[], h1: string, locale: Locale, today: string, photo = ''): string {
+export function homeGamesHtml(list: TeamGames[], h1: string, locale: Locale, today: string, photo = '', parkSports = ''): string {
   const listed = list.filter((t) => t.games.length > 0);
   const weekEnd = new Date(Date.parse(`${today}T00:00:00Z`) + 6 * DAY_MS).toISOString().slice(0, 10);
   const week = gamesBetween(list, today, weekEnd).map(({ team, game }) => rowHtml(game, team.name, locale, true, true));
   const weekMore = week.slice(WEEK_SHOWN);
   const levels = ([['pro', 'Professional and junior teams'], ['college', 'College basketball']] as const)
     .map(([id, label]) => ({ label, teams: listed.filter((t) => t.team.level === id) })).filter((l) => l.teams.length > 0);
-  return `${gamesStyle}<header class="lede"><h1>${esc(h1)}</h1></header>`
+  return `${gamesStyle}<header class="lede"><h1>${esc(h1)}</h1></header>${parkSports}`
     + (week.length ? `<section class="hg-week" aria-labelledby="hg-week"><h2 class="hg-h" id="hg-week">Home games, ${esc(rangeLabel(today, weekEnd, locale))}</h2>`
       + `<ul class="hg-rows">${week.slice(0, WEEK_SHOWN).join('')}</ul>`
       + (weekMore.length ? `<details><summary>${weekMore.length} more ${weekMore.length === 1 ? 'game' : 'games'}</summary><ul class="hg-rows">${weekMore.join('')}</ul></details>` : '') + '</section>' : '')
@@ -111,7 +112,7 @@ export async function homeGamesPage(): Promise<HubPage> {
   return {
     title, h1: title, meta: null, noindex: listed.length === 0,
     description: listed.length ? `Upcoming home games for the ${listed.slice(0, 3).map((t) => t.team.name).join(', ')}${listed.length > 3 ? ` and ${listed.length - 3} more teams` : ''}, with dates, times, venues and tickets.` : title,
-    html: homeGamesHtml(list, title, locale, today, photo ? photoHtml(CATEGORY_IMAGES[siteConfig.townId as keyof typeof CATEGORY_IMAGES]?.sports?.[0]) : ''),
+    html: homeGamesHtml(list, title, locale, today, photo ? photoHtml(CATEGORY_IMAGES[siteConfig.townId as keyof typeof CATEGORY_IMAGES]?.sports?.[0]) : '', await parkSportsListHtml()),
     aboutHtml: ownTitle ? '<p>Home games as Ticketmaster lists them, read twice a day.</p>' : `<p>Home games as Ticketmaster lists them, read twice a day. Times are local; a game without a time has none announced in the listing. Playoff games are added when the opponent is known. Check the ticket page before you go.</p>`
       + (missing.length ? `<p data-home-games-missing>Teams without a home game in these listings: ${esc(missing.join(', '))}. Their tickets may be sold elsewhere.</p>` : '')
       + `<p>${esc(siteConfig.siteName)} is not affiliated with the teams or their leagues.</p>`,

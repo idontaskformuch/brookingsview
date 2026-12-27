@@ -249,6 +249,8 @@ export interface SiteConfig {
   /** /winter-parking-ban/ (Chicago, owner 26 Dec 2026; lib/winter-parking.ts). `cityPage`: the city's rules, a link only; the two maps are the
    *  city's own on its Data Portal. */
   winterParking?: { cityPage: string; overnightMap: string; snowMap: string };
+  /** /sports/<sport>/ and the list of them on /sports/, from the Park District's activities (Chicago, owner 27 Dec 2026; lib/park-sports.ts). */
+  parkSports?: true;
   /** /sports/ = these teams' upcoming home games from the stored Ticketmaster listings, by team (Chicago, owner 23 Dec 2026;
    *  lib/home-games.ts). Mirrored in astro.config.mjs TOWN_GATED_PAGES '/sports/' (home-games.test.ts). */
   homeGames?: {
@@ -1152,6 +1154,7 @@ const CITIES: Record<string, SiteConfig> = {
       notAffiliated: 'The Chicago View is not affiliated with, endorsed by or sponsored by the Chicago Transit Authority.',
       sourceKey: 'transit_alerts',
     },
+    parkSports: true,
     homeGames: { teams: CHICAGO_HOME_TEAMS, stations: CHICAGO_STATIONS, photo: true },
     cityOpenLate: {
       datasetUrl: 'https://data.cityofchicago.org/d/uupf-x98q',

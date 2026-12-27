@@ -18,6 +18,7 @@
  * ort utan ändring.
  */
 import type { WarmingRow, WarmingSnapshot } from './warming-centers';
+import type { ParkActivity, ParkSportsSnapshot } from './park-sports';
 import type { LateLicense, LateLicenseSnapshot } from './city-open-late';
 import type { StoredHours } from './hours-spec';
 import { isCountedOccurrence, listedEventRows } from './event-occurrence.mjs';
@@ -2525,6 +2526,23 @@ export const getWarmingCenters = perBuild(async (): Promise<WarmingSnapshot | nu
     ? JSON.parse((await import('node:fs')).readFileSync(file, 'utf8'))
     : ((await sql`SELECT source_updated_at, fetched_at, rows FROM warming_centers WHERE town_id = ${TOWN_ID}`) as { source_updated_at: string | Date; fetched_at: string | Date; rows: WarmingRow[] }[])[0];
   return row ? { sourceUpdatedAt: new Date(row.source_updated_at).toISOString(), fetchedAt: new Date(row.fetched_at).toISOString(), rows: row.rows } : null;
+});
+
+/** The Park District's activities behind /sports/<sport>/ as last read well (scrapers/chicago_park_sports.py), or null before the first read or
+ *  before migration 088. Any other failure stops the build, as for the warming centers. PARK_SPORTS_FILE: the reader's dry-run file, for a local
+ *  build before anything is stored; set in no workflow. */
+export const getParkSports = perBuild(async (): Promise<ParkSportsSnapshot | null> => {
+  if (!siteConfig.parkSports) return null;
+  const file = process.env.PARK_SPORTS_FILE;
+  try {
+    const row = file
+      ? JSON.parse((await import('node:fs')).readFileSync(file, 'utf8'))
+      : ((await sql`SELECT source_updated_at, fetched_at, rows FROM park_sports WHERE town_id = ${TOWN_ID}`) as { source_updated_at: string | Date; fetched_at: string | Date; rows: ParkActivity[] }[])[0];
+    return row ? { sourceUpdatedAt: new Date(row.source_updated_at).toISOString(), fetchedAt: new Date(row.fetched_at).toISOString(), rows: row.rows } : null;
+  } catch (e) {
+    if ((e as { code?: string }).code === '42P01') return null; // no such table yet
+    throw e;
+  }
 });
 
 /** Register venues that are actually read: last check passed robots and the identity check (status 'ok', the same rule as

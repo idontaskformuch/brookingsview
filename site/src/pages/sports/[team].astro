@@ -6,18 +6,22 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import AboutThisPage from '../../components/ui/AboutThisPage.astro';
 import { hubTeamPaths, teamPage } from '../../lib/sports-hub-page';
 import { homeTeamPage, homeTeamPaths } from '../../lib/home-team-page';
+import { parkSportPage, parkSportPaths } from '../../lib/park-sports-page';
+import ParkSportsScript from '../../components/ParkSportsScript.astro';
 import type { HubTeam } from '../../lib/sports-hub';
 import type { HomeTeam } from '../../lib/home-games';
 
-export function getStaticPaths() {
-  return [...hubTeamPaths(), ...homeTeamPaths()]; // a hub town's teams, or a town with SiteConfig.homeGames (Chicago)
+export async function getStaticPaths() {
+  // a hub town's teams, or a town with SiteConfig.homeGames (Chicago); the sports in the parks (SiteConfig.parkSports, lib/park-sports-page.ts)
+  return [...hubTeamPaths(), ...homeTeamPaths(), ...(await parkSportPaths())];
 }
 
-interface Props { team?: HubTeam; homeTeam?: HomeTeam }
-const { team, homeTeam } = Astro.props;
-const page = homeTeam ? await homeTeamPage(homeTeam) : await teamPage(team!);
+interface Props { team?: HubTeam; homeTeam?: HomeTeam; parkSport?: string }
+const { team, homeTeam, parkSport } = Astro.props;
+const page = parkSport ? await parkSportPage(parkSport) : homeTeam ? await homeTeamPage(homeTeam) : await teamPage(team!);
 ---
 <BaseLayout title={page.title} description={page.description} noindex={page.noindex}>
   <Fragment set:html={page.html} />
+  {parkSport && <ParkSportsScript />}
   <AboutThisPage slot="about" sources={page.sources}><Fragment set:html={page.aboutHtml} /></AboutThisPage>
 </BaseLayout>

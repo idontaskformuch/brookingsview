@@ -1,0 +1,105 @@
+/** /sports/<sport>/ in a town with SiteConfig.parkSports, and the list of those sports on /sports/ (owner 27 Dec 2026; Chicago). Rules for a row:
+ *  lib/park-sports.ts. HTML strings with their own <style>, as the other /sports/ pages; the browser part is lib/client/park-sports.ts.
+ *
+ *  Resident question: where near me can I play or learn this sport, on which days, what does it cost and where do I sign up? */
+import { siteConfig } from './site-config';
+import { getParkSports } from './db';
+import { todayIn } from './city-answers';
+import { esc } from './ui/ui-html';
+import { zipPointsFor } from './zip-points';
+import { PORTAL_SOURCES } from './data-portal';
+import { PARK_SPORTS, parkSportsInArea, sectionsOf, titleBeside, unreadAdaptive, type AgeGroup, type Kind, type ParkSection, type ParkSport, type ParkSportRow } from './park-sports';
+import type { HubPage } from './sports-hub-page';
+
+const AGES: { id: AgeGroup; label: string }[] = [{ id: 'adult', label: 'Adult' }, { id: 'senior', label: 'Senior' }, { id: 'youth', label: 'Youth' }, { id: 'all', label: 'All ages' }];
+const KIND_LABEL: Record<Kind, string> = { open: 'Open', class: 'Class', league: 'League', event: 'Event' };
+
+const STYLE = `<style>
+.ps-tools{display:flex;flex-wrap:wrap;gap:var(--ui-2) var(--ui-4);align-items:center;margin:var(--ui-3) 0;font-family:var(--font-ui);font-size:var(--ui-meta)}
+.ps-tools form,.ps-ages{display:flex;flex-wrap:wrap;gap:var(--ui-1);align-items:center}.ps-tools [hidden]{display:none}
+.ps-tools label,.ps-ages span,.ps-status{color:var(--ink-soft)}
+.ps-tools input{width:6.5rem;min-height:44px;padding:0.4rem 0.6rem;font:inherit;border:1px solid var(--rule);border-radius:var(--ui-radius);background:var(--ui-surface-1);color:inherit}
+.ps-tools button,.ps-more{min-height:44px;padding:0.4rem 0.9rem;font:inherit;font-family:var(--font-ui);border:0;border-radius:999px;background:var(--ui-surface-2);color:var(--ink);cursor:pointer}
+.ps-tools button[aria-pressed=true]{background:var(--accent);color:#fff}
+.ps-jump{display:flex;flex-wrap:wrap;gap:0 var(--ui-3);margin:0 0 var(--ui-3);padding:0;list-style:none;font-family:var(--font-ui);font-size:0.875rem}.ps-jump a{display:inline-flex;align-items:center;min-height:44px}
+.ps-jump [hidden],.ps-section[hidden],.ps[hidden],.ps-more[hidden]{display:none}
+.ps-section{margin:0 0 var(--ui-5);scroll-margin-top:var(--ui-5)}.ps-section h2{margin:0 0 var(--ui-1)}
+.ps-rows{list-style:none;margin:0;padding:0}.ps{padding:0.75rem 0;border-top:1px solid var(--rule)}
+.ps h3{margin:0;font-size:1.0625rem}.ps p{margin:0.125rem 0 0;overflow-wrap:anywhere}
+.ps-meta{font-family:var(--font-ui);font-size:0.875rem;font-variant-numeric:tabular-nums;color:var(--ink-soft)}.ps-when{font-family:var(--font-ui);font-size:0.9375rem;font-variant-numeric:tabular-nums}
+.ps-meta a{font-weight:600}.ps-distance{color:var(--accent);font-weight:600}
+</style>`;
+
+const dot = (xs: (string | null | false | undefined)[]) => xs.filter(Boolean).join(' · ');
+
+function rowHtml(r: ParkSportRow, sport: ParkSport): string {
+  const title = titleBeside(r.title, sport);
+  const facts = dot([!sport.match && KIND_LABEL[r.kind], r.age, r.fee]);
+  return `<li class="ps" data-ps="${esc(r.id)}" data-last="${esc(r.last)}" data-ages="${r.ages.join(',')}"${r.lat != null && r.lon != null ? ` data-lat="${r.lat.toFixed(4)}" data-lon="${r.lon.toFixed(4)}"` : ''}>`
+    + `<h3>${esc(r.park)}</h3>`
+    + (r.area || r.address ? `<p class="ps-meta" data-ps-place>${esc(dot([r.area, r.address && [r.address, r.zip].filter(Boolean).join(', ')]))}</p>` : '')
+    + (title ? `<p>${esc(title)}</p>` : '')
+    + `<p class="ps-when">${esc(dot([r.when, r.period]))}</p>`
+    + (r.off ? `<p class="ps-meta" data-ps-off>Not on ${esc(r.off)}</p>` : '')
+    + `<p class="ps-meta">${facts ? `${esc(facts)} · ` : ''}<a href="${esc(r.url)}" rel="noopener" aria-label="${esc(`Register: ${r.title}, ${r.park}`)}">Register</a></p></li>`;
+}
+
+export function parkSportHtml(sport: ParkSport, sections: ParkSection[], zipPoints: Record<string, number[]> | null): string {
+  const rows = sections.flatMap((s) => s.rows);
+  const ages = AGES.filter((a) => rows.some((r) => r.ages.includes(a.id)));
+  return `${STYLE}<header class="lede"><h1>${esc(sport.h1)}</h1></header><div data-park-sport="${esc(sport.slug)}"><div class="ps-tools">`
+    + (zipPoints ? `<form data-ps-zip hidden><label for="ps-zip">Your ZIP code</label><input id="ps-zip" name="zip" autocomplete="postal-code" inputmode="numeric" maxlength="5" placeholder="60640"><button type="submit">Nearest first</button>`
+      + `<span class="ps-status" data-ps-status aria-live="polite"></span><script type="application/json" data-ps-zip-points>${JSON.stringify(zipPoints)}</script></form>` : '')
+    + (ages.length > 1 ? `<div class="ps-ages" role="group" aria-label="Age" data-ps-ages hidden><span aria-hidden="true">Age</span>${ages.map((a) => `<button type="button" aria-pressed="false" data-age="${a.id}">${a.label}</button>`).join('')}</div>` : '')
+    + '</div>'
+    + (sections.length > 1 ? `<ul class="ps-jump" aria-label="${sport.match ? 'On this page' : 'Sports'}">${sections.map((s) => `<li data-ps-jump="${s.id}"><a href="#${s.id}">${esc(s.title)}</a></li>`).join('')}</ul>` : '')
+    + sections.map((s) => `<section class="ps-section" id="${s.id}" data-ps-section><h2>${esc(s.title)}</h2><ul class="ps-rows">${s.rows.map((r) => rowHtml(r, sport)).join('')}</ul>`
+      + '<button type="button" class="ps-more" data-ps-more hidden></button></section>').join('')
+    + '</div>';
+}
+
+const areaNames = () => new Map((siteConfig.areas?.list ?? []).map((a) => [a.slug, a.name] as const));
+
+/** The paths of [team].astro for this town's park sports; none before the first read. */
+export async function parkSportPaths(): Promise<{ params: { team: string }; props: { parkSport: string } }[]> {
+  const snap = await getParkSports();
+  if (!snap) return [];
+  const unread = unreadAdaptive(snap.rows);
+  if (unread.length) console.warn(`::warning::[park-sports] not on /sports/adaptive/ until read by hand (lib/park-sports.ts ADAPTIVE_TITLES): ${unread.join('; ')}`);
+  return PARK_SPORTS.map((s) => ({ params: { team: s.slug }, props: { parkSport: s.slug } }));
+}
+
+export async function parkSportPage(slug: string): Promise<HubPage> {
+  const sport = PARK_SPORTS.find((s) => s.slug === slug)!;
+  const snap = (await getParkSports())!;
+  const sections = sectionsOf(sport, snap.rows, todayIn(siteConfig.timezone), areaNames());
+  const rows = new Set(sections.flatMap((s) => s.rows.map((r) => r.id))).size;
+  console.log(`[park-sports] ${siteConfig.townId} /sports/${slug}/: ${rows} activities; ${sections.map((s) => `${s.title} ${s.rows.length}`).join(', ')}`);
+  const cpd = PORTAL_SOURCES.find((s) => s.kind === 'cpd_portal_events')!;
+  return {
+    title: sport.h1, h1: sport.h1, meta: null, noindex: rows === 0,
+    description: sport.match ? `${sport.name} in Chicago's parks: open play and classes by park, with days, times, ages, prices and the link to register.`
+      : "Wheelchair basketball, sled hockey, goalball, swimming and more in Chicago's parks, by sport, with days, times, ages and the link to register.",
+    html: parkSportHtml(sport, sections, zipPointsFor(siteConfig.townId)),
+    aboutHtml: '', sources: [{ name: cpd.name, href: cpd.homeUrl }, { name: 'City of Chicago Data Portal', href: cpd.datasetUrl }],
+  };
+}
+
+/** The sports with a page, first on /sports/; '' before the first read. */
+export async function parkSportsListHtml(): Promise<string> {
+  const snap = await getParkSports();
+  if (!snap) return '';
+  const today = todayIn(siteConfig.timezone);
+  const items = PARK_SPORTS.map((s) => ({ s, parks: new Set(sectionsOf(s, snap.rows, today, new Map()).flatMap((x) => x.rows.filter((r) => r.address).map((r) => r.park))).size })).filter((x) => x.parks > 0);
+  if (!items.length) return '';
+  return `<style>.ps-link{display:flex;justify-content:space-between;align-items:center;gap:var(--ui-3);min-height:44px;border-top:1px solid var(--rule)}.ps-link a{font-weight:600}</style>`
+    + `<section class="hg-week" data-park-sports aria-labelledby="park-sports"><h2 class="hg-h" id="park-sports">Sports in the parks</h2><ul class="hg-rows">`
+    + items.map(({ s, parks }) => `<li class="ps-link"><a href="/sports/${s.slug}/">${esc(s.name)}</a><span class="hg-meta">${parks} ${parks === 1 ? 'park' : 'parks'}</span></li>`).join('')
+    + '</ul></section>';
+}
+
+/** The block of an area page; empty before the first read or without a sport there. */
+export async function areaParkSports(areaSlug: string): Promise<{ slug: string; name: string; parks: string[] }[]> {
+  const snap = await getParkSports();
+  return snap ? parkSportsInArea(snap.rows, areaSlug, todayIn(siteConfig.timezone)) : [];
+}

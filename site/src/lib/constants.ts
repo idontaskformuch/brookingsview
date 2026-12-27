@@ -43,6 +43,10 @@ export const FACILITIES_DIGEST_MAX_CLOSED = 3;
 // ---- lib/client/help-page.ts ----
 export const HELP_COLLAPSE_AT = 6;
 
+// ---- lib/client/park-sports.ts ----
+/** Rows shown per section before "Show all" (standards, principle 10). */
+export const PARK_SPORTS_SHOWN = 7;
+
 // ---- lib/day-digest.ts ----
 /** Categories named in a digest line, most first. */
 export const DIGEST_MAX_CATEGORIES = 2;

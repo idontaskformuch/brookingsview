@@ -1,0 +1,626 @@
+{
+ "source": "data.cityofchicago.org tn7v-6rnw, read 27 Dec 2026",
+ "rows": [
+  {
+   "activity_id": "596423",
+   "type": "Program",
+   "title": "Adaptive Goalball (Blind-VI) at Horner",
+   "description": "January 7, 2027 to March 18, 2027",
+   "start_date": "2027-01-07T10:00:00.000",
+   "end_date": "2027-03-18T15:00:00.000",
+   "date_notes": "From January 7, 2027 to March 18, 2027 Each Sunday from 10am to 3pm Each Thursday from 5pm to 8pm",
+   "location_facility": "Horner (Henry)  Park",
+   "age_range": "All Ages",
+   "activity_type": "Instruction",
+   "category": "Fun &amp; Games",
+   "fee": "5",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/596423"
+   },
+   "registration_date": "2026-12-08T15:00:00.000",
+   "address": "2741 W. Montrose Ave.",
+   "zip": "60618",
+   "latitude": "41.960554",
+   "longitude": "-87.6977103",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6977103,
+     41.960554
+    ]
+   }
+  },
+  {
+   "activity_id": "586679",
+   "type": "Program",
+   "title": "Adult Wheelchair Basketball at Jesse White",
+   "description": "September 21, 2026 to May 24, 2027",
+   "start_date": "2026-09-21T18:45:00.000",
+   "end_date": "2027-05-24T20:45:00.000",
+   "date_notes": "From September 21, 2026 to May 24, 2027 Each Monday,Wednesday from 6:45pm to 8:45pm Except the following dates: Monday, Jan 18, 2027 Monday, Feb 15, 2027",
+   "location_facility": "White (Jesse) Park",
+   "age_range": "Adult",
+   "activity_type": "Instruction",
+   "category": "Sports - Basketball",
+   "fee": "10",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/586679"
+   },
+   "registration_date": "2026-08-04T14:00:00.000",
+   "address": "410 W. Chicago Ave.",
+   "zip": "60654",
+   "latitude": "41.8969783",
+   "longitude": "-87.6392599",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6392599,
+     41.8969783
+    ]
+   }
+  },
+  {
+   "activity_id": "590197",
+   "type": "Program",
+   "title": "Youth Wheelchair Basketball at Rainbow Beach",
+   "description": "September 12, 2026 to April 17, 2027",
+   "start_date": "2026-09-12T09:00:00.000",
+   "end_date": "2027-04-17T12:00:00.000",
+   "date_notes": "From September 12, 2026 to April 17, 2027 Each Saturday from 9am to 12pm Except the following dates: Saturday, Oct 31, 2026",
+   "location_facility": "Rainbow Beach Park",
+   "age_range": "Youth",
+   "activity_type": "Instruction",
+   "category": "Sports - Basketball",
+   "fee": "10",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/590197"
+   },
+   "registration_date": "2026-08-04T14:00:00.000",
+   "address": "3111 East 77th St.",
+   "zip": "60649",
+   "latitude": "41.757927",
+   "longitude": "-87.5481995",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.5481995,
+     41.757927
+    ]
+   }
+  },
+  {
+   "activity_id": "589193",
+   "type": "Program",
+   "title": "Sled Hockey Season (Adaptive) at McFetridge",
+   "description": "September 9, 2026 to June 16, 2027",
+   "start_date": "2026-09-09T21:00:00.000",
+   "end_date": "2027-06-16T23:00:00.000",
+   "date_notes": "From September 9, 2026 to June 16, 2027 Each Sunday from 9pm to 11pm Each Wednesday from 9:35pm to 10:45pm Except the following dates: Wednesday, Nov 11, 2026",
+   "location_facility": "McFetridge Sports Center",
+   "age_range": "All Ages",
+   "activity_type": "Instruction",
+   "category": "Sports - Hockey",
+   "fee": "5",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/589193"
+   },
+   "registration_date": "2026-08-04T14:00:00.000",
+   "address": "3843 N. California Ave.",
+   "zip": "60618",
+   "latitude": "41.9517076",
+   "longitude": "-87.6970874",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6970874,
+     41.9517076
+    ]
+   }
+  },
+  {
+   "activity_id": "633274",
+   "type": "Event",
+   "title": "Adaptive Pickleball at McFetridge",
+   "description": "For individuals with a primary physical disability. Pickleball is a racquet sport which combines elements of badminton tennis and table tennis.  Players will learn the basic skills, rules and fundamentals of the game. Equipment will be provided.\n\nEmail Connor Steinmetz to register and to request specific equipment.",
+   "start_date": "2026-12-29T13:00:00.000",
+   "end_date": "2026-12-29T15:00:00.000",
+   "season": "2026 Events",
+   "location_facility": "McFetridge Sports Center",
+   "age_range": "13 and up",
+   "category": "Sports",
+   "fee": "0",
+   "information_link": {
+    "url": "https://www.chicagoparkdistrict.com/events/adaptive-pickleball-mcfetridge"
+   },
+   "registration_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/633274"
+   },
+   "event_cancelled": "N",
+   "address": "3843 N. California Ave.",
+   "zip": "60618",
+   "latitude": "41.9517076",
+   "longitude": "-87.6970874",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6970874,
+     41.9517076
+    ]
+   }
+  },
+  {
+   "activity_id": "596462",
+   "type": "Program",
+   "title": "Aquatic Exercise (Special Rec) at Welles",
+   "description": "January 6, 2027 to March 10, 2027",
+   "start_date": "2027-01-06T11:00:00.000",
+   "end_date": "2027-03-10T12:00:00.000",
+   "date_notes": "From January 6, 2027 to March 10, 2027 Each Wednesday from 11am to 12pm Each Wednesday from 10am to 11am Except the following dates: Wednesday, Jan 20, 2027 Wednesday, Feb 10, 2027 Wednesday, Jan 20, 2027 Wednesday, Feb 10, 2027",
+   "location_facility": "Welles (Gideon) Park",
+   "age_range": "Adult",
+   "activity_type": "Instruction",
+   "category": "Aquatics - Fitness",
+   "fee": "8",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/596462"
+   },
+   "registration_date": "2026-12-08T15:00:00.000",
+   "address": "2333 W. Sunnyside Ave.",
+   "zip": "60625",
+   "latitude": "41.9628085",
+   "longitude": "-87.6863871",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6863871,
+     41.9628085
+    ]
+   }
+  },
+  {
+   "activity_id": "594162",
+   "type": "Program",
+   "title": "Adaptive/Veterans Rock Climbing at Offsite",
+   "description": "January 4, 2027 to March 15, 2027",
+   "start_date": "2027-01-04T18:00:00.000",
+   "end_date": "2027-03-15T20:30:00.000",
+   "date_notes": "From January 4, 2027 to March 15, 2027 Each Monday from 6pm to 8:30pm Except the following dates: Monday, Jan 18, 2027 Monday, Feb 15, 2027",
+   "age_range": "All Ages",
+   "activity_type": "Instruction",
+   "category": "Sports - Seasonal Sports",
+   "fee": "0",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/594162"
+   },
+   "registration_date": "2026-12-07T15:00:00.000"
+  },
+  {
+   "activity_id": "596420",
+   "type": "Program",
+   "title": "Adaptive Archery at Offsite",
+   "description": "January 7, 2027 to April 29, 2027",
+   "start_date": "2027-01-07T15:30:00.000",
+   "end_date": "2027-04-29T17:00:00.000",
+   "date_notes": "From January 7, 2027 to April 29, 2027 Each Thursday from 3:30pm to 5pm",
+   "age_range": "All Ages",
+   "activity_type": "Instruction",
+   "category": "Sports - Archery",
+   "fee": "0",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/596420"
+   },
+   "registration_date": "2026-12-08T15:00:00.000"
+  },
+  {
+   "activity_id": "598971",
+   "type": "Program",
+   "title": "Special Olympics Snowshoeing and Archery at Loyola",
+   "description": "January 6, 2027 to March 10, 2027",
+   "start_date": "2027-01-06T18:30:00.000",
+   "end_date": "2027-03-10T20:00:00.000",
+   "date_notes": "From January 6, 2027 to March 10, 2027 Each Wednesday from 6:30pm to 8pm",
+   "location_facility": "Loyola Park",
+   "age_range": "Adult",
+   "activity_type": "Instruction",
+   "category": "Sports - Special Olympics",
+   "fee": "6",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/598971"
+   },
+   "registration_date": "2026-12-08T15:00:00.000",
+   "address": "1230 W. Greenleaf Ave.",
+   "zip": "60626",
+   "latitude": "42.0108499",
+   "longitude": "-87.6616126",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6616126,
+     42.0108499
+    ]
+   }
+  },
+  {
+   "activity_id": "586133",
+   "type": "Program",
+   "title": "Special Olympics Seasonal Sports - FWS at Shabbona",
+   "description": "September 16, 2026 to June 9, 2027",
+   "start_date": "2026-09-16T16:30:00.000",
+   "end_date": "2027-06-09T18:30:00.000",
+   "date_notes": "From September 16, 2026 to June 9, 2027 Each Wednesday from 4:30pm to 6:30pm",
+   "location_facility": "Shabbona Park",
+   "age_range": "All Ages",
+   "activity_type": "Activity Package",
+   "category": "Sports - Seasonal Sports",
+   "fee": "24",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/586133"
+   },
+   "registration_date": "2026-08-03T14:00:00.000",
+   "address": "6935 W. Addison St.",
+   "zip": "60634",
+   "latitude": "41.9450449",
+   "longitude": "-87.799699",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.799699,
+     41.9450449
+    ]
+   }
+  },
+  {
+   "activity_id": "595402",
+   "type": "Program",
+   "title": "Open Swim (Special Rec) at Independence",
+   "description": "January 15, 2027 to March 12, 2027",
+   "start_date": "2027-01-15T18:00:00.000",
+   "end_date": "2027-03-12T19:00:00.000",
+   "date_notes": "From January 15, 2027 to March 12, 2027 Each Friday from 6pm to 7pm Except the following dates: Friday, Feb 12, 2027",
+   "location_facility": "Independence Park",
+   "age_range": "All Ages",
+   "activity_type": "Open",
+   "category": "Open",
+   "fee": "0",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/595402"
+   },
+   "registration_date": "2026-12-07T15:00:00.000",
+   "address": "3945 N. Springfield Ave.",
+   "zip": "60618",
+   "latitude": "41.9529315",
+   "longitude": "-87.7247755",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.7247755,
+     41.9529315
+    ]
+   }
+  },
+  {
+   "activity_id": "595506",
+   "type": "Program",
+   "title": "Pickleball - Open at Avondale",
+   "description": "January 4, 2027 to March 8, 2027",
+   "start_date": "2027-01-04T09:30:00.000",
+   "end_date": "2027-03-08T13:30:00.000",
+   "date_notes": "From January 4, 2027 to March 8, 2027 Each Monday from 9:30am to 1:30pm Except the following dates: Monday, Jan 18, 2027 Monday, Feb 15, 2027",
+   "location_facility": "Avondale Park",
+   "age_range": "Adult",
+   "activity_type": "Open",
+   "category": "Sports - Pickleball",
+   "fee": "11",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/595506"
+   },
+   "registration_date": "2026-12-07T15:00:00.000",
+   "address": "3516 W. School St.",
+   "zip": "60618",
+   "latitude": "41.9412821",
+   "longitude": "-87.7152465",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.7152465,
+     41.9412821
+    ]
+   }
+  },
+  {
+   "activity_id": "594327",
+   "type": "Program",
+   "title": "Pickleball at Wilson (Frank J.)",
+   "description": "January 8, 2027 to March 12, 2027",
+   "start_date": "2027-01-08T16:00:00.000",
+   "end_date": "2027-03-12T16:45:00.000",
+   "date_notes": "From January 8, 2027 to March 12, 2027 Each Friday from 4pm to 4:45pm Except the following dates: Friday, Jan 29, 2027 Friday, Feb 12, 2027 Friday, Mar 5, 2027",
+   "location_facility": "Wilson (Frank J.) Park",
+   "age_range": "Youth",
+   "activity_type": "Instruction",
+   "category": "Sports - Pickleball",
+   "fee": "21",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/594327"
+   },
+   "registration_date": "2026-12-07T15:00:00.000",
+   "address": "4630 N. Milwaukee Ave.",
+   "zip": "60630",
+   "latitude": "41.96451",
+   "longitude": "-87.7586122",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.7586122,
+     41.96451
+    ]
+   }
+  },
+  {
+   "activity_id": "630448",
+   "type": "Event",
+   "title": "Holiday Pickleball - Open at Mann",
+   "description": "Gym facility is available for open play of pickleball games. No officials or pre-set teams. Patrons are welcome to participate at an open level of play.",
+   "start_date": "2027-01-18T12:00:00.000",
+   "end_date": "2027-01-18T14:00:00.000",
+   "season": "2027 Events",
+   "location_facility": "Mann (James) Park",
+   "age_range": "18 and up",
+   "category": "Sports",
+   "fee": "0",
+   "information_link": {
+    "url": "https://www.chicagoparkdistrict.com/events/holiday-pickleball-open-mann"
+   },
+   "registration_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/630448"
+   },
+   "event_cancelled": "N",
+   "address": "3035 E. 130th St.",
+   "zip": "60633",
+   "latitude": "41.659128",
+   "longitude": "-87.5490374",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.5490374,
+     41.659128
+    ]
+   }
+  },
+  {
+   "activity_id": "629810",
+   "type": "Event",
+   "title": "Deaf & Hard of Hearing Winter Break Extravaganza at Horner",
+   "description": "Fun day of gym and art activities at Horner Park. Please bring a lunch and snacks. There will be at ice skating from 3-4:45pm at McFetridge Sports Center. All equipment is provided. Ice skating is optional. Please contact Tim at timothy.owens@chicagoparkdistrict.com to register.",
+   "start_date": "2026-12-30T10:00:00.000",
+   "end_date": "2026-12-30T17:00:00.000",
+   "season": "2026 Events",
+   "zone": "2026 Events: Night Out in the Parks",
+   "location_facility": "Horner (Henry)  Park",
+   "age_range": "At least 6 but less than 19",
+   "category": "Holidays, Night Out in the Parks",
+   "fee": "0",
+   "information_link": {
+    "url": "https://www.chicagoparkdistrict.com/events/deaf-hard-hearing-winter-break-extravaganza-horner-0"
+   },
+   "registration_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/629810"
+   },
+   "event_cancelled": "N",
+   "address": "2741 W. Montrose Ave.",
+   "zip": "60618",
+   "latitude": "41.960554",
+   "longitude": "-87.6977103",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6977103,
+     41.960554
+    ]
+   }
+  },
+  {
+   "activity_id": "630471",
+   "type": "Program",
+   "title": "Special Olympics Powerlifting at Loyola",
+   "description": "January 9, 2027 to March 13, 2027",
+   "start_date": "2027-01-09T12:00:00.000",
+   "end_date": "2027-03-13T14:00:00.000",
+   "date_notes": "From January 9, 2027 to March 13, 2027 Each Saturday from 12pm to 2pm Except the following dates: Saturday, Feb 13, 2027",
+   "location_facility": "Loyola Park",
+   "age_range": "Adult",
+   "activity_type": "Instruction",
+   "category": "Sports - Weightlifting",
+   "fee": "6",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/630471"
+   },
+   "registration_date": "2026-12-08T15:00:00.000",
+   "address": "1230 W. Greenleaf Ave.",
+   "zip": "60626",
+   "latitude": "42.0108499",
+   "longitude": "-87.6616126",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6616126,
+     42.0108499
+    ]
+   }
+  },
+  {
+   "activity_id": "589497",
+   "type": "Program",
+   "title": "Table Tennis - Open at Sheridan",
+   "description": "September 8, 2026 to January 2, 2027",
+   "start_date": "2026-09-08T18:30:00.000",
+   "end_date": "2027-01-02T21:00:00.000",
+   "date_notes": "From September 8, 2026 to January 2, 2027 Each Monday,Tuesday,Wednesday,Thursday,Friday from 6:30pm to 9pm Each Saturday from 9am to 4:30pm Except the following dates: Monday, Oct 12, 2026 Wednesday, Nov 11, 2026 Thursday, Nov 26, 2026 Friday, Dec 25, 2026 Friday, Jan 1, 2027",
+   "location_facility": "Sheridan (Philip Henry) Park",
+   "age_range": "Adult",
+   "activity_type": "Open",
+   "category": "Sports - Table Tennis",
+   "fee": "20",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/589497"
+   },
+   "registration_date": "2026-08-04T14:00:00.000",
+   "address": "910 S. Aberdeen St.",
+   "zip": "60607",
+   "latitude": "41.8705565",
+   "longitude": "-87.6548397",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6548397,
+     41.8705565
+    ]
+   }
+  },
+  {
+   "activity_id": "594536",
+   "type": "Program",
+   "title": "Boxing - Open at Portage",
+   "description": "January 5, 2027 to March 11, 2027",
+   "start_date": "2027-01-05T13:30:00.000",
+   "end_date": "2027-03-11T15:30:00.000",
+   "date_notes": "From January 5, 2027 to March 11, 2027 Each Tuesday,Thursday from 1:30pm to 3:30pm",
+   "location_facility": "Portage Park",
+   "age_range": "Adult",
+   "activity_type": "Open",
+   "category": "Sports - Boxing",
+   "fee": "22",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/594536"
+   },
+   "registration_date": "2026-12-07T15:00:00.000",
+   "address": "4100 N. Long Ave.",
+   "zip": "60641",
+   "latitude": "41.955369",
+   "longitude": "-87.7635893",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.7635893,
+     41.955369
+    ]
+   }
+  },
+  {
+   "activity_id": "594537",
+   "type": "Program",
+   "title": "Boxing - Open at Portage",
+   "description": "January 9, 2027 to March 13, 2027",
+   "start_date": "2027-01-09T15:00:00.000",
+   "end_date": "2027-03-13T16:00:00.000",
+   "date_notes": "From January 9, 2027 to March 13, 2027 Each Saturday from 3pm to 4pm",
+   "location_facility": "Portage Park",
+   "age_range": "Adult",
+   "activity_type": "Open",
+   "category": "Sports - Boxing",
+   "fee": "22",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/594537"
+   },
+   "registration_date": "2026-12-07T15:00:00.000",
+   "address": "4100 N. Long Ave.",
+   "zip": "60641",
+   "latitude": "41.955369",
+   "longitude": "-87.7635893",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.7635893,
+     41.955369
+    ]
+   }
+  },
+  {
+   "activity_id": "594538",
+   "type": "Program",
+   "title": "Boxing - Open at Scottsdale",
+   "description": "January 5, 2027 to March 11, 2027",
+   "start_date": "2027-01-05T19:00:00.000",
+   "end_date": "2027-03-11T20:45:00.000",
+   "date_notes": "From January 5, 2027 to March 11, 2027 Each Tuesday,Thursday from 7pm to 8:45pm",
+   "location_facility": "Scottsdale Park",
+   "age_range": "Adult",
+   "activity_type": "Open",
+   "category": "Sports - Boxing",
+   "fee": "30",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/594538"
+   },
+   "registration_date": "2026-12-07T15:00:00.000",
+   "address": "4637 W. 83rd St.",
+   "zip": "60652",
+   "latitude": "41.741719",
+   "longitude": "-87.7360673",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.7360673,
+     41.741719
+    ]
+   }
+  },
+  {
+   "activity_id": "589154",
+   "type": "Program",
+   "title": "Senior Citizens Club at Taylor-Lauridsen",
+   "description": "September 8, 2026 to June 8, 2027",
+   "start_date": "2026-09-08T11:00:00.000",
+   "end_date": "2027-06-08T15:00:00.000",
+   "date_notes": "From September 8, 2026 to June 8, 2027 Tuesday from 11am to 3pm on the 2nd, 4th weeks of each month",
+   "location_facility": "Taylor-Lauridsen (John, Emil) Park",
+   "age_range": "Senior",
+   "activity_type": "Open",
+   "category": "Clubs",
+   "fee": "0",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/589154"
+   },
+   "registration_date": "2026-08-04T14:00:00.000",
+   "address": "704 W. 42nd St.",
+   "zip": "60609",
+   "latitude": "41.8179027",
+   "longitude": "-87.6437655",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6437655,
+     41.8179027
+    ]
+   }
+  },
+  {
+   "activity_id": "598986",
+   "type": "Program",
+   "title": "Special Olympics Tiny Tot Tumbling at Morgan Pk SC",
+   "description": "January 12, 2027 to March 11, 2027",
+   "start_date": "2027-01-12T15:00:00.000",
+   "end_date": "2027-03-11T15:45:00.000",
+   "date_notes": "From January 12, 2027 to March 11, 2027 Each Tuesday,Thursday from 3pm to 3:45pm",
+   "location_facility": "Morgan Park Sports Center Park (Park No. 577)",
+   "age_range": "Early Childhood",
+   "activity_type": "Instruction",
+   "category": "Sports - Special Olympics",
+   "fee": "0",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/598986"
+   },
+   "registration_date": "2026-12-08T15:00:00.000",
+   "address": "11505 S. Western Ave.",
+   "zip": "60647",
+   "latitude": "41.6836435",
+   "longitude": "-87.6804633",
+   "location": {
+    "type": "Point",
+    "coordinates": [
+     -87.6804633,
+     41.6836435
+    ]
+   }
+  }
+ ]
+}
