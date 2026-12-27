@@ -7,7 +7,7 @@
  *  Season over = no home game listed: the page keeps its address with the team, the arena, its stations and the link to all home games, says
  *  nothing about games (owner 27 Dec 2026), and is noindex and unlinked until the next games are listed. */
 import { siteConfig } from './site-config';
-import { getTicketmasterEventsForTown } from './ticketmaster';
+import { getTicketmasterEventsForTown, stateNote } from './ticketmaster';
 import { countryProfile } from './country-profile';
 import { todayIn } from './city-answers';
 import { areaOfPlace } from './areas';
@@ -15,6 +15,7 @@ import { esc } from './ui/ui-html';
 import { homeGames, type HomeGame, type HomeStations, type HomeTeam } from './home-games';
 import { haversineMiles } from './town-boundary';
 import { gamesStyle, rowHtml, teamSlug } from './home-games-page';
+import { NEXT_SCRIPT } from './client/next-game';
 import { ticketmasterHref, TICKET_LINK_REL } from './whats-on';
 import { clockFromLocalTime } from './event-row';
 import { facilityMapLink } from './facility-lede';
@@ -49,14 +50,12 @@ function nextHtml(g: HomeGame, team: string, locale: Locale, hidden: boolean): s
   const href = ticketmasterHref(g.event);
   const over = g.start ? new Date(Date.parse(g.start) + GAME_HOURS * 3_600_000).toISOString() : '';
   const time = clockFromLocalTime(g.localTime, locale === 'en-GB');
-  return `<section class="ht-next" data-ht-next data-over="${esc(over)}"${hidden ? ' hidden' : ''}><p class="hg-meta">Next home game</p>`
+  const where = [[g.venue, g.city].filter(Boolean).join(', '), stateNote(g.event)].filter(Boolean).join(' · '); // "New date", as in the rows
+  return `<article class="ht-next" data-ht-next data-over="${esc(over)}"${hidden ? ' hidden' : ''}><p class="hg-meta">Next home game</p>`
     + `<h2>${esc(`${team} vs. ${g.opponent}`)}</h2><p><time datetime="${esc(g.day)}">${esc(longDay(g.day, locale))}</time>${time ? `, ${esc(time)}` : ''}</p>`
-    + (g.venue ? `<p class="hg-meta">${esc([g.venue, g.city].filter(Boolean).join(', '))}</p>` : '')
-    + (href ? `<a href="${esc(href)}" rel="${TICKET_LINK_REL}">Tickets</a>` : '') + '</section>';
+    + (where ? `<p class="hg-meta">${esc(where)}</p>` : '')
+    + (href ? `<a href="${esc(href)}" rel="${TICKET_LINK_REL}">Tickets</a>` : '') + '</article>';
 }
-
-/** Shows the first written game that is not over; with none left, none. */
-const NEXT_SCRIPT = `<script>(function(){var s=[].slice.call(document.querySelectorAll('[data-ht-next]')),n=Date.now(),f=false;s.forEach(function(e){var o=e.getAttribute('data-over');var on=!f&&(!o||Date.parse(o)>n);e.hidden=!on;if(on)f=true;});})();</script>`;
 
 export interface NearStation { name: string; lines: string[]; miles: number }
 export interface Arena { name: string; address: string | null; mapHref: string | null; area: { name: string; href: string } | null; stations: NearStation[] }

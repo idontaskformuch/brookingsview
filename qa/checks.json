@@ -1609,7 +1609,7 @@
     },
     "build.team-pages": {
       "severity": "hard",
-      "born_from": "Owner 27 Dec 2026, Chicago's /sports/<team>/: with no game listed the page must not talk about games, only show the team, the arena, its stations and the link; at most three CTA stations within a mile, else the nearest alone. Found while building: some stored listings place the United Center, Soldier Field and Wintrust Arena half a mile or more away, so the arena's own point is kept in the config. Test: site/src/lib/home-team-page.test.ts.",
+      "born_from": "Owner 27 Dec 2026, Chicago's /sports/<team>/: with no game listed the page must not talk about games, only show the team, the arena, its stations and the link; at most three CTA stations within a mile, else the nearest alone. The first battery found that the next-game box did not say 'New date' for a moved game (Chicago Fire FC vs. Inter Miami CF, 21 March 2027; build.new-date-label). Found while building: some stored listings place the United Center, Soldier Field and Wintrust Arena half a mile or more away, so the arena's own point is kept in the config. Test: site/src/lib/home-team-page.test.ts.",
       "what": "a team page out of season mentions games, or a station is counted from a listing's wrong point (vitest home-team-page.test.ts)"
     },
     "build.winter-parking": {

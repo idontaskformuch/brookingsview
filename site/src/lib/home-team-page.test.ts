@@ -18,10 +18,16 @@ describe('team pages', () => {
   it('the next game on top (one shown), then every game under its month, each with its ticket link', () => {
     const html = homeTeamHtml(team('Chicago Wolves'), wolves, arenasOf(wolves, () => null), 'en-US');
     expect(html).toContain('<h1>Chicago Wolves home games</h1>');
-    expect(html.match(/<section class="ht-next"[^>]*>/g)!.map((s) => s.includes(' hidden'))).toEqual([false, true]);
+    expect(html.match(/<article class="ht-next"[^>]*>/g)!.map((s) => s.includes(' hidden'))).toEqual([false, true]);
     expect(html).toContain('January 2027</time></h2>');
     expect(html.match(/data-home-game=/g)).toHaveLength(2);
     expect(html).toContain('Allstate Arena</h2>');
+  });
+  it('a moved game says "New date" in the next-game box too (changed: the first Wolves game rescheduled)', () => {
+    const moved = wolves.map((g, i) => (i === 0 ? { ...g, event: { ...g.event, moved: { from: null } } } : g));
+    const html = homeTeamHtml(team('Chicago Wolves'), moved, arenasOf(moved, () => null), 'en-US');
+    const boxes = html.split('<article class="ht-next"').slice(1).map((b) => b.split('</article>')[0].includes('New date'));
+    expect(boxes).toEqual([true, false]);
   });
   it('season over: only the team, the arena, its stations and the link; not a word about games', () => {
     const t = team('Chicago Wolves');
