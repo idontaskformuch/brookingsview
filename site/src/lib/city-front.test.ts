@@ -104,14 +104,21 @@ describe('menu and footer, Chicago only', () => {
     expect(nav(true).tabs.map((t) => t.id)).not.toContain('livemusic');
     expect(nav(false).groups.flatMap((g) => g.items.map((i) => i.id))).not.toContain('livemusic');
   });
+  it('Christmas tree recycling leaves the All menu and the footer after January 23 (owner 26 Dec 2026)', () => {
+    const inMenu = (d: string) => resolveNav(chicago.nav, on(d)).groups.flatMap((g) => g.items.map((i) => i.id)).includes('trees');
+    const inFooter = (d: string) => enabledSections(on(d)).some((s) => s.id === 'trees');
+    for (const d of ['2026-12-26', '2027-01-23']) expect([inMenu(d), inFooter(d)], d).toEqual([true, true]);
+    for (const d of ['2027-01-24', '2027-06-01']) expect([inMenu(d), inFooter(d)], d).toEqual([false, false]);
+  });
   it('footer, City: Warming centers right after Facilities (owner 26 Dec 2026)', () => {
     const ids = enabledSections(on('2026-12-29')).map((s) => s.id);
     expect(ids[ids.indexOf('facilities') + 1]).toBe('warming');
+    expect(ids[ids.indexOf('facilities') - 1]).toBe('help');
     expect(chicago.footerExtra!.City).toContain('warming');
   });
   it('every footer addition is in the All menu too; New Year until Jan 1', () => {
     const ids = Object.values(chicago.footerExtra!).flat();
-    expect(ids.sort()).toEqual(['areas', 'holidays', 'livemusic', 'newyear', 'openlate', 'schoolcal', 'tonight', 'trees', 'warming', 'weekend', 'winterparking']);
+    expect(ids.sort()).toEqual(['areas', 'help', 'holidays', 'livemusic', 'newyear', 'openlate', 'schoolcal', 'tonight', 'trees', 'warming', 'weekend', 'winterparking']);
     const all = (d: string) => resolveNav(chicago.nav, on(d)).groups.flatMap((g) => g.items.map((i) => i.id));
     for (const id of ids) expect(all('2027-01-01'), id).toContain(id);
     expect(all('2027-01-02')).not.toContain('newyear');

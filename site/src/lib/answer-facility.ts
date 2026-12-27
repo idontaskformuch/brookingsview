@@ -96,6 +96,13 @@ export function shortDate(ymd: string, country: 'us' | 'gb' = 'us'): string {
   return country === 'gb' ? `${wd} ${day} ${mon}` : `${wd} ${mon} ${day}`;
 }
 
+const MONTH_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/** "December 31" (us) / "31 December" (gb). */
+export function longDate(ymd: string, country: 'us' | 'gb' = 'us'): string {
+  const mon = MONTH_LONG[Number(ymd.slice(5, 7)) - 1], day = Number(ymd.slice(8, 10));
+  return country === 'gb' ? `${day} ${mon}` : `${mon} ${day}`;
+}
+
 /** The first closed day on or after `today` and at most `days` days away; null when there is none (a passed day is never returned). */
 export function nextClosed(closed: { date: string }[] | undefined, today: string, days = NEXT_CLOSED_DAYS): string | null {
   const next = (closed ?? []).map((c) => c.date).filter((d) => d >= today).sort()[0];

@@ -120,6 +120,10 @@ export const GETTING_HOME_MAX_AGE_DAYS = 30;
 export const HELP_NEXT_DATES = 3;
 /** Days before and after a holiday whose /help/ changes the front-page holiday lead names (help-resources Phase 3, owner 2026-12-09). */
 export const HELP_HOLIDAY_DAYS = 3;
+/** /help/ cards: a closure is shown when it starts at most this many days ahead. */
+export const HELP_CLOSED_DAYS = 30;
+/** /help/ cards: "January 1: call before you go." is shown from this many days before the holiday (owner 27 Dec 2026). */
+export const HELP_CALL_FIRST_DAYS = 7;
 
 // ---- lib/holiday-festive.ts ----
 /** The empty-state rule (owner 2026-11-26 (6)): the strip is left out when fewer than this many of its days have events. */

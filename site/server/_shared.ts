@@ -379,7 +379,7 @@ const STATIC_GATE_REDIRECTS: Record<string, Record<string, StaticGateRedirect>> 
     // (QA build.sitemap-not-redirected, scripts/verify_sitemap_not_redirected.mjs).
     '/farm-report/': { to: '/', status: 302 },
     '/game-day/': { to: '/', status: 302 },
-    '/help/': { to: '/', status: 302 },
+    // '/help/': built since 26 Dec 2026 (food pantries, siteConfig.help).
     '/how-city-council-works/': { to: '/', status: 302 },
     '/how-do-i/': { to: '/', status: 302 },
     '/jackrabbits/': { to: '/', status: 302 },

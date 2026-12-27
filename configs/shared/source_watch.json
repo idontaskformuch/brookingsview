@@ -39,6 +39,12 @@
       "rules": [ { "kind": "help_freshness", "max_age_days": 45, "min_entries": 6 } ]
     },
     {
+      "id": "help-chicago_il",
+      "town": "chicago_il",
+      "weekday": "Fri",
+      "rules": [ { "kind": "help_freshness", "max_age_days": 45, "min_entries": 6 } ]
+    },
+    {
       "id": "cps-school-calendar",
       "town": "chicago_il",
       "name": "Chicago Public Schools calendar (https://www.cps.edu/calendar/)",

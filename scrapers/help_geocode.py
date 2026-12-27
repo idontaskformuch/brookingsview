@@ -2,6 +2,8 @@
   * UK postcode   -> postcodes.io /postcodes/<postcode> (open data: OS / Royal Mail / ONS), the postcode's centre.
   * US address    -> Nominatim (OpenStreetMap), street + town + state + ZIP; accepted only when the hit has the SAME house number
                      and the SAME ZIP as the row (a street centroid or a near-miss is no answer). 1 request/s (polite_fetch API_TERMS).
+                     A row whose page gives no ZIP (Chicago, 26 Dec 2026): the same house number, the same street name and the town.
+                     No answer, in CENSUS_TOWNS -> the US Census geocoder, exact matches only.
   * anything else -> nothing.
 Every request goes through PoliteFetcher (ViewMediaBot UA, robots.txt, ledger). Run by scrapers/help_sources --write and by the weekly
 freshness job (scripts/watch_sources, write mode) after their own writes; the one-off backfill is `python -m scrapers.help_geocode`
@@ -20,8 +22,10 @@ from db import help_places as hp
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
 POSTCODES_IO = "https://api.postcodes.io/postcodes/"
 UK_POSTCODE = re.compile(r"^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$", re.I)
-STATE = {"brookings_sd": "SD", "broomfield_co": "CO", "moreno_valley_ca": "CA"}
+STATE = {"brookings_sd": "SD", "broomfield_co": "CO", "moreno_valley_ca": "CA", "chicago_il": "IL"}
+CENSUS_TOWNS = frozenset({"chicago_il"})   # asked when Nominatim has no exact answer (26 Dec 2026: 5 of 27 addresses)
 HOUSE_NUMBER = re.compile(r"^\s*(\d+[A-Za-z]?)\b")
+_STREET_NAME = re.compile(r"^\s*\d+[A-Za-z]?\s+(?:[NSEW]\.?\s+|(?:North|South|East|West)\s+)?(\w+)", re.I)
 
 
 @dataclass(frozen=True)
@@ -62,16 +66,36 @@ def _us(row: dict, fetcher) -> tuple[float, float, str] | None:
     street, zip_ = (row.get("street_address") or "").strip(), (row.get("postal_code") or "").strip()
     number = HOUSE_NUMBER.match(street)
     state = STATE.get(row["town_id"])
-    if not number or not state or not zip_:
+    name = _STREET_NAME.match(street)
+    if not number or not state or not (zip_ or name):
         return None
-    q = f"{street}, {hp.TOWN_NAMES[row['town_id']]}, {state} {zip_}"
+    town = hp.TOWN_NAMES[row["town_id"]]
+    q = f"{street}, {town}, {state} {zip_}".strip()
     rows = _json(fetcher.get(NOMINATIM_URL, {"q": q, "format": "jsonv2", "limit": 1, "countrycodes": "us", "addressdetails": 1}))
     if not rows or not isinstance(rows, list):
         return None
     addr = rows[0].get("address") or {}
-    if addr.get("house_number") != number.group(1) or not str(addr.get("postcode", "")).startswith(zip_[:5]):
+    if addr.get("house_number") != number.group(1):
+        return None
+    if zip_ and not str(addr.get("postcode", "")).startswith(zip_[:5]):
+        return None
+    if not zip_ and (addr.get("city") != town or not re.search(rf"\b{re.escape(name.group(1))}\b", addr.get("road", ""), re.I)):
         return None
     return float(rows[0]["lat"]), float(rows[0]["lon"]), "nominatim"
+
+
+def _census(row: dict, fetcher) -> tuple[float, float, str] | None:
+    """The US Census geocoder, as scrapers/chicago_warming_centers.py asks it: one exact match (house number, direction, street, and the ZIP
+    when the row has one)."""
+    from scrapers.chicago_warming_centers import GEOCODER_URL, exact_match
+    street, zip_ = (row.get("street_address") or "").strip(), (row.get("postal_code") or "").strip()
+    body = _json(fetcher.get(GEOCODER_URL, {"street": street, "city": hp.TOWN_NAMES[row["town_id"]], "state": STATE[row["town_id"]],
+                                            "benchmark": "Public_AR_Current", "format": "json"}))
+    hits = [m for m in ((body or {}).get("result") or {}).get("addressMatches", []) if exact_match(street, m["matchedAddress"])
+            and (not zip_ or m["matchedAddress"].endswith(zip_[:5]))]
+    if len(hits) != 1:
+        return None
+    return float(hits[0]["coordinates"]["y"]), float(hits[0]["coordinates"]["x"]), "census"
 
 
 def locate(row: dict, fetcher) -> tuple[float, float, str] | None:
@@ -80,7 +104,7 @@ def locate(row: dict, fetcher) -> tuple[float, float, str] | None:
     if UK_POSTCODE.match(pc.strip()):
         return _uk(row, fetcher)
     if row["town_id"] in STATE:
-        return _us(row, fetcher)
+        return _us(row, fetcher) or (_census(row, fetcher) if row["town_id"] in CENSUS_TOWNS else None)
     return None
 
 

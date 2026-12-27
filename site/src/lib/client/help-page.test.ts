@@ -39,3 +39,55 @@ describe('cards without coordinates sort last', () => {
     expect(sortByDistance(cards, { lat: 55.849929, lon: -4.300626 }).map((c) => c.key)).toEqual(['ibrox', 'bridgeton', 'no-point-1', 'no-point-2']);
   });
 });
+
+// Chicago (owner 26 Dec 2026): the ZIP box reads the page's own list.
+describe('ZIP box', () => {
+  it('finds a Chicago ZIP code, with or without +4; another one gives nothing', async () => {
+    const { zipPoint } = await import('./help-page');
+    const { zipPointsFor } = await import('../zip-points');
+    const points = zipPointsFor('chicago_il')!;
+    expect(Object.keys(points)).toHaveLength(59);
+    expect(zipPoint(points, '60640')).toEqual({ lat: 41.9716, lon: -87.6609 });
+    expect(zipPoint(points, ' 60640-1234 ')).toEqual({ lat: 41.9716, lon: -87.6609 });
+    expect(zipPoint(points, '60302')).toBeNull(); // Oak Park
+  });
+  it('a point for every ZIP code of the area table', async () => {
+    const { zipPointsFor } = await import('../zip-points');
+    const areaZips = (await import('../../data/area-zips/chicago_il.json')).default.zips as Record<string, unknown>;
+    expect(Object.keys(zipPointsFor('chicago_il')!).sort()).toEqual(Object.keys(areaZips).sort());
+  });
+});
+
+/** The Friendship Center: open Thursdays, closed December 31 and January 1 by its own page (read 26 Dec 2026). */
+describe('open today', () => {
+  const root = () => {
+    const cls = () => { const s = new Set<string>(); return { add: (c: string) => s.add(c), remove: (c: string) => s.delete(c), has: (c: string) => s.has(c) }; };
+    const day = { classList: cls() };
+    const card = { dataset: { openDays: '1,2,4,5', closed: '2026-12-31,2027-01-01' }, querySelectorAll: () => [], querySelector: () => day };
+    const out = { textContent: '', hidden: true };
+    return { out, day, node: { querySelectorAll: () => [card], querySelector: () => out } as unknown as ParentNode };
+  };
+  it('a place closed today is not counted as open', async () => {
+    const { markToday } = await import('./help-page');
+    const closed = root();
+    expect(markToday(closed.node, 4, '2026-12-31')).toBe(0);
+    expect([closed.out.hidden, closed.day.classList.has('is-today')]).toEqual([true, false]);
+    const open = root();
+    expect(markToday(open.node, 4, '2027-01-07')).toBe(1);
+    expect(open.out.textContent).toBe('1 open today');
+  });
+  it('the date is the city\'s, not UTC\'s', async () => {
+    const { townDate } = await import('./help-page');
+    expect(townDate(new Date('2027-01-01T03:00:00Z'), 'America/Chicago')).toBe('2026-12-31');
+  });
+});
+
+describe('By area headings', () => {
+  it('the area name only when every place in the district is in it', async () => {
+    const { groupLabel } = await import('./help-page');
+    expect(groupLabel('G40', ['G40 · Bridgeton', 'G40'])).toBe('G40 · Bridgeton');
+    expect(groupLabel('60612', ['60612 · East Garfield Park', '60612 · Near West Side'])).toBe('60612');
+    expect(groupLabel('Pullman', ['Pullman'])).toBe('Pullman');
+    expect(groupLabel('', [''])).toBe('Other areas');
+  });
+});

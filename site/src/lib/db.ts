@@ -2917,7 +2917,13 @@ export interface HelpClosedRow { place_id: number; date: string }
 
 /** Every /help/ entry of the town (help places + roles), with hours and closed days of the help places. Help places' hours are read
  *  here only (getAllPlaceHoursForTown leaves them out); a time_unknown row is an open day with no time given (migration 079). */
-export async function getHelpEntries(): Promise<{ entries: (HelpEntryRow & { place_id: number })[]; hours: HelpHoursRow[]; closed: HelpClosedRow[] }> {
+type HelpRows = { entries: (HelpEntryRow & { place_id: number })[]; hours: HelpHoursRow[]; closed: HelpClosedRow[] };
+/** Once per build: the page, the front page and every area page read the same rows. HELP_ROWS_FILE: the readers' dry-run file
+ *  (python -m scrapers.help_sources --site-json), for a local build before anything is stored; set in no workflow. */
+export const getHelpEntries = perBuild(async (): Promise<HelpRows> => {
+  const file = process.env.HELP_ROWS_FILE;
+  const saved = file ? (JSON.parse((await import('node:fs')).readFileSync(file, 'utf8')) as HelpRows & { town_id: string }) : null;
+  if (saved?.town_id === TOWN_ID) return saved; // the other towns read the database
   const cats = [...HELP_CATEGORIES];
   const entries = (await sql`
     SELECT 'place:' || p.slug AS key, p.id AS place_id, p.slug, p.name, p.category, NULL::text AS role, p.services, p.source_kind,
@@ -2947,7 +2953,7 @@ export async function getHelpEntries(): Promise<{ entries: (HelpEntryRow & { pla
      ORDER BY e.date
   `) as HelpClosedRow[];
   return { entries, hours, closed };
-}
+});
 
 /** The related card for /help/ (lib/nav-sections.ts calls the page "Food & help"). */
 export const HELP_RELATED_ITEM: RelatedItem = { href: '/help/', title: 'Food & help', kicker: 'Help', description: 'Free food and free meals near you, with days, times and what to bring.' };

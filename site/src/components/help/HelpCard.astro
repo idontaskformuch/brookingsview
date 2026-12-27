@@ -16,7 +16,7 @@ const meta = c.areaLabel ?? c.district ?? '';
 const tel = c.phone ? `tel:${c.phone.replace(/[^\d+]/g, '')}` : null;
 ---
 <li class="help-item" data-help-card data-key={c.key} data-area={c.area ?? ''} data-area-label={c.areaLabel ?? ''} data-district={c.district ?? ''} data-postcode={c.postcode ?? ''}
-  data-lat={c.lat ?? ''} data-lon={c.lon ?? ''} data-open-days={c.openDays.join(',')}>
+  data-lat={c.lat ?? ''} data-lon={c.lon ?? ''} data-open-days={c.openDays.join(',')} data-closed={[...c.closedDays, ...c.holidayDays].join(',') || undefined}>
   <Card cat={cat} neutral={!cat}>
     <h3 class="help-name">{c.name}</h3>
     {(meta || c.place) && <p class="help-meta">{[c.place, meta].filter(Boolean).join(' · ')}</p>}
@@ -35,6 +35,7 @@ const tel = c.phone ? `tel:${c.phone.replace(/[^\d+]/g, '')}` : null;
     )}
     {c.scheduleText && <p class="help-next"><Icon name="clock" size={16} /><span>{c.scheduleText}</span></p>}
     {c.closedNext && <p class="help-closed"><Icon name="closed" size={16} /><span>Closed {c.closedNext}</span></p>}
+    {c.holidayNote && <p class="help-closed" data-help-holiday><Icon name="info" size={16} /><span>{c.holidayNote}</span></p>}
     {c.requirements && <p class="help-req"><Icon name="info" size={16} /><span>{c.requirements}</span></p>}
     {c.address && (
       <p class="help-addr"><Icon name="pin" size={16} /><span>{c.address}{c.mapHref && <> · <a href={c.mapHref} rel="noopener">Map</a></>}</span></p>

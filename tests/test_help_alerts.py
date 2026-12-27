@@ -233,7 +233,7 @@ def test_only_a_town_with_min_entries_in_its_config_is_checked():
     out = findings(WATCH_BROOMFIELD, [], places)
     assert out == []
     armed = sorted(x["town"] for x in w.load() if w.is_help_watch(x) and w._min_entries(x) is not None)
-    assert armed == ["glasgow", "moreno_valley_ca"]
+    assert armed == ["chicago_il", "glasgow", "moreno_valley_ca"]   # Chicago: owner 26 Dec 2026
     assert all(w._min_entries(x) == 6 for x in w.load() if w.is_help_watch(x) and w._min_entries(x) is not None)
 
 

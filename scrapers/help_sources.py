@@ -35,6 +35,7 @@ from scrapers.parsers.sdsu_events_v1 import resolve_year
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = ROOT / "tests" / "fixtures" / "help_sources_2026-11-27"
+CHICAGO_FIXTURES = "../help_sources_chicago_2026-12-26/"   # under FIXTURES; the pages' text and tags only (scripts/save_help_page.py)
 WINDOW_DAYS = 56   # decision 3: dated rows 8 weeks ahead
 DAYS = ("sun", "mon", "tue", "wed", "thu", "fri", "sat")
 _ORDINALS = {"1st": 1, "2nd": 2, "3rd": 3, "4th": 4, "5th": 5}
@@ -66,6 +67,7 @@ class Source:
     kind: str
     parser: Callable
     fixtures: dict = field(default_factory=dict)   # url -> file name in FIXTURES (the page as fetched 2026-11-27)
+    waits: str | None = None   # the terms that say no: the source is in WAITING, not in SOURCES, until the owner says the place has said yes
 
 
 # --- text ------------------------------------------------------------------------------------------------------------------------
@@ -245,11 +247,14 @@ def _find(pattern: str, text: str, what: str, flags=0) -> re.Match:
     return m
 
 
-def _entry(src: Source, name: str, category: str, requirements=(), **kw) -> hp.HelpEntry:
+def _entry(src: Source, name: str, category: str, requirements=(), zips: str | None = None, **kw) -> hp.HelpEntry:
     """The address is the street only (owner 2026-11-27). `requirements`: the source text about who can come / what to bring; the
     card shows only the labels it matches (hp.REQUIREMENT_LABELS), the matched text is kept as evidence."""
     sources = tuple(s for s in requirements if s)
     labels, evidence = hp.requirement_labels(sources)
+    if zips:   # the page's sentence that limits who can come by ZIP code: first on the card
+        labels = (hp.zip_label(re.findall(r"\b\d{5}\b", zips)), *labels)
+        evidence = (zips, *(e for e in evidence if e != zips))
     return hp.HelpEntry(town_id=src.town_id, slug=kw.pop("slug", None) or slugify(name), name=name, category=category,
                         source_url=src.url, source_kind=src.kind, address=kw.get("street_address"),
                         requirements_note="; ".join(labels) or None, requirements_evidence="\n".join(evidence) or None,
@@ -641,6 +646,372 @@ def _cross_of_christ(src: Source, pages: dict, today: date) -> list[Parsed]:
                    dates=tuple((d, None, None) for d in ds), hours_text=rule)]
 
 
+# --- Chicago (owner 26 Dec 2026) -------------------------------------------------------------------------------------------------
+# Hours, address and terms only from the place's own site; chicagosfoodbank.org was used to find places, never for a fact. Every parser reads
+# the visible lines, so it works on the live page and on the stripped fixture alike. `area_name` is the community area of the address
+# (tests/test_help_sources_chicago.py checks it against the city's boundaries). A closure notice that cannot be read is a ParseError: the row
+# is hidden rather than shown open on a day the place says it is closed.
+
+
+def _day_hours(text: str) -> list[tuple]:
+    """[(day, opens, closes)] of a running text: every time range belongs to the days named since the last range ("Tuesdays from 3-6pm,
+    Wednesdays from 9am-12pm"; "Wednesdays from 1 to 4 p.m. and 6 to 8 p.m." = two ranges, one day)."""
+    text = re.sub(r"\s*\buntil\b\s*", " to ", text)
+    out, days, pos = [], [], 0
+    for m in _RANGE.finditer(text):
+        named = days_in(text[pos:m.start()])
+        days, pos = named or days, m.end()
+        opens, closes = parse_range(m.group(0))
+        if not days or opens >= closes:
+            raise ParseError(f"hours {text!r}")
+        out += _week(days, opens, closes)
+    if not out or days_in(text[pos:]):   # a day named after the last range has no time: not guessed
+        raise ParseError(f"hours {text!r}")
+    return out
+
+
+_DATE_TOKEN = re.compile(r"(?P<month>\b(?:jan|feb|mar|apr|may|june?|july?|aug|sept?|oct|nov|dec)[a-z]*\b\.?)|(?P<year>\b20\d\d\b)"
+                         r"|(?P<day>\b\d{1,2})(?:st|nd|rd|th)?\b|(?P<to>\bthrough\b|\bto\b|[-–—])", re.I)
+_MONTH3 = {name[:3]: i for name, i in _MONTHS.items()}
+
+
+def closed_dates(text: str, today: date, year: int | None = None) -> list[date]:
+    """Every day of a closure notice: "December 24, 25, 31", "Dec. 24–26, and Thursday–Saturday, Dec. 31–Jan. 2", "December 24, 2026 through
+    January 15, 2027". A year the text (or `year`) does not give is the one that puts the first date nearest today."""
+    text = re.sub(_DAY_WORD + r"(?:\s*[-–]\s*" + _DAY_WORD + r")?,?", " ", text, flags=re.I)
+    found: list[list] = []   # [month, day, year, continues a range]
+    month, ranged = None, False
+    for m in _DATE_TOKEN.finditer(text):
+        if m["month"]:
+            month = _MONTH3[m["month"][:3].casefold()]
+        elif m["year"]:
+            if found:
+                found[-1][2] = int(m["year"])
+        elif m["to"]:
+            ranged = bool(found)
+        elif month:
+            found.append([month, int(m["day"]), None, ranged])
+            ranged = False
+    out: list[date] = []
+    for mo, d, y, cont in found:
+        try:
+            if y or year:
+                day = date(y or year, mo, d)
+            elif out:   # after the date before it
+                day = date(out[-1].year + ((mo, d) < (out[-1].month, out[-1].day)), mo, d)
+            else:
+                day = min((date(yy, mo, d) for yy in (today.year - 1, today.year, today.year + 1)), key=lambda x: abs((x - today).days))
+        except ValueError:
+            raise ParseError(f"closure {text!r}") from None
+        if cont:
+            if not 0 < (day - out[-1]).days < 60:
+                raise ParseError(f"closure {text!r}")
+            out += [out[-1] + timedelta(days=i) for i in range(1, (day - out[-1]).days)]
+        out.append(day)
+    if not out:
+        raise ParseError(f"closure {text!r}")
+    return sorted(set(out))
+
+
+def _closures(days, today: date) -> tuple:
+    return tuple((d, "closed per the place's own page") for d in sorted(set(days)) if d >= today)
+
+
+def _all_lines(src: Source, pages: dict) -> list[str]:
+    return [ln for u in src.fixtures for ln in lines(decode(pages[u]))]
+
+
+def _line(ls: list[str], pattern: str, after: int = 0) -> int:
+    i = next((i for i in range(after, len(ls)) if re.search(pattern, ls[i])), None)
+    if i is None:
+        raise ParseError(f"line {pattern!r} not found")
+    return i
+
+
+def _place(src: Source, name: str, area: str, ls: list[str], street: str, town: str | None, hours: str, today: date, *,
+           category: str = "food_pantry", phone: str | None = None, closed=(), dates=(), review: str | None = None, **kw) -> Parsed:
+    """One Chicago row. street / town / phone are patterns that must be found in the page's text (group 1 of street = the street address);
+    town = the "Chicago, IL 606xx" that belongs to it. town=None: the page gives no ZIP for this address; the page's own Chicago line is the
+    town evidence and the row has no postal code."""
+    flat = " ".join(ls)
+    m = _find(street, flat, f"{name}: address")
+    t = _find(town or r"Chicago,? (?:IL|Illinois)\b", flat, f"{name}: town")
+    zip_ = re.search(r"\b606\d{2}\b", t.group(0))
+    ph = _find(phone, flat, f"{name}: phone").group(0) if phone else None
+    digits = re.sub(r"\D", "", ph or "")
+    return Parsed(entry=_entry(src, name, category, street_address=m.group(1), postal_code=zip_.group(0) if zip_ else None, area_name=area,
+                               phone=f"{digits[-10:-7]}-{digits[-7:-4]}-{digits[-4:]}" if digits else None, town_evidence=t.group(0), **kw),
+                  weekly=_sorted_week(_day_hours(hours)), dates=tuple(dates), closed=_closures(closed, today), hours_text=hours, review=review)
+
+
+def _care_for_real(src: Source, pages: dict, today: date) -> list[Parsed]:
+    ls = _all_lines(src, pages)
+    notice = next((ln for ln in ls if re.search(r"\bwill be closed\b", ln)), None)
+    closed = closed_dates(_sentence_with(r"\bwill be closed\b", notice), today) if notice else []
+    who = _sentence_with(r"\bwelcomes neighbors residing\b", ls[_line(ls, r"welcomes neighbors residing")])
+    bring = _sentence_with(r"photo identification", ls[_line(ls, r"photo identification")])
+    often = ls[_line(ls, r"once a week")]
+    out = []
+    for heading, area, town in (("Edgewater Food Pantry", "Edgewater", "Chicago, IL 60660"), ("Rogers Park Food Pantry", "Rogers Park", "Chicago, IL 60626")):
+        i = _line(ls, rf"^{heading}$")
+        out.append(_place(src, f"Care for Real, {area}", area, ls[i:i + 3] + ls, r"Food Pantry (\d+ [NW]\.? \w+) Chicago", re.escape(town), ls[i + 2],
+                          today, phone=r"773\.769\.6182", closed=closed, zips=who, requirements=[bring, often]))
+    return out
+
+
+def _nourishing_hope(src: Source, pages: dict, today: date) -> list[Parsed]:
+    ls = _all_lines(src, pages)
+    notice = next((ln for ln in ls if re.search(r"\bwill be closed\b", ln)), None)
+    out = []
+    for name, part_of_url, area, street, zip_, phone in (
+            ("Sheridan Market", "sheridan-market", "Lake View", r"(3945 N\. Sheridan Rd\.) Chicago", "60613", r"\(773\) 525-1777"),
+            ("El Mercadito", "elmercadito", "Humboldt Park", r"(3533 W\. North Ave\.) Chicago", "60647", r"\(773\) 276-4900")):
+        page = lines(decode(pages[next(u for u in src.fixtures if part_of_url in u)]))
+        i = _line(page, r"^Food Distribution Hours$")
+        j = next(k for k in range(i + 1, len(page)) if page[k].startswith("*") or not (days_in(page[k]) or _RANGE.search(page[k])))
+        said = re.search(rf"{name} will be closed (.*?)(?:,? and \w[\w ]+? will be closed|\. Both|$)", notice) if notice else None
+        if notice and not said:
+            raise ParseError(f"closure {notice!r}")
+        need = [ln for ln in page if re.search(r"may close early if we|monthly pick-ups|food once a month|anyone living in the City", ln)]
+        need += [ln for ln in ls if "sign a form that states" in ln]
+        out.append(_place(src, f"Nourishing Hope, {name}", area, ls, street, rf"Chicago, IL {zip_}", " ".join(page[i + 1:j]), today, phone=phone,
+                          closed=closed_dates(said.group(1), today) if said else [], requirements=need))
+    return out
+
+
+def _common_pantry(src: Source, pages: dict, today: date) -> list[Parsed]:
+    ls = _all_lines(src, pages)
+    flat = " ".join(ls)
+    m = re.search(r"Common Pantry will be closed (on \w+ \d+, 20\d\d(?: and \w+ \d+, 20\d\d(?: through \w+ \d+, 20\d\d)?)?)", flat)
+    if not m and re.search(r"Common Pantry will be closed", flat):
+        raise ParseError("closure notice")
+    hours = _find(r"We distribute food on (.*?p\.m\.)(?= Clients)", flat, "hours").group(1)
+    need = [ln for ln in ls if re.search(r"self-certify|groceries once per month|lottery process to|^Common Pantry may close early", ln)]
+    return [_place(src, "Common Pantry", "North Center", ls, r"(3908 N Lincoln Ave), Chicago", r"Chicago, IL\. 60613", hours, today, phone=r"\(773\) 327-0553",
+                   closed=closed_dates(m.group(1), today) if m else [], requirements=need)]
+
+
+def _friendship_center(src: Source, pages: dict, today: date) -> list[Parsed]:
+    ls = _all_lines(src, pages)
+    a, r = _line(ls, r"^OUR HOURS$"), _line(ls, r"^REQUIREMENTS$")
+    c = next((i for i, ln in enumerate(ls) if ln == "CLOSED DATES"), None)
+    closed, year = [], None
+    for ln in ls[c + 1:] if c else []:
+        if re.fullmatch(r"20\d\d", ln):
+            year = int(ln)
+        elif year and _DATE_TOKEN.match(ln):
+            closed += closed_dates(ln, today, year)
+        else:
+            break
+    if c and not closed:
+        raise ParseError("CLOSED DATES without dates")
+    return [_place(src, "The Friendship Center", "Lincoln Square", ls, r"(2711 W\. Lawrence Ave\.) Chicago", r"Chicago, IL 60625",
+                   " ".join(ln for ln in ls[a + 1:r] if days_in(ln)), today, closed=closed, requirements=[ls[r + 1]])]
+
+
+def _irving_park(src: Source, pages: dict, today: date) -> list[Parsed]:
+    ls = _all_lines(src, pages)
+    h = _line(ls, r"^Hours of Operation:$")
+    evening = re.fullmatch(r"Second Tuesday of every month (.*)", ls[h + 2])
+    if not evening:
+        raise ParseError(f"evening {ls[h + 2]!r}")
+    d = _line(ls, r"^20\d\d DATES FOR TUESDAY EVENING")
+    dates = [(x, *parse_range(evening.group(1))) for x in closed_dates(ls[d + 1], today) if _in_window(x, today)]
+    if any(x.weekday() != 1 for x, _, _ in dates):
+        raise ParseError(f"evening dates {ls[d + 1]!r}")
+    c = next((i for i, ln in enumerate(ls) if re.fullmatch(r"20\d\d HOLIDAY CLOSURES", ln)), None)
+    closed = closed_dates(ls[c + 1].split("We will reopen")[0], today, int(ls[c][:4])) if c else []
+    need = [ln for ln in ls if re.search(r"^Anyone in the Chicago area|income guidelines|^Proof of name|once a calendar month|own reusable bags", ln)]
+    return [_place(src, "Irving Park Community Food Pantry", "Irving Park", ls, r"(4256 N\. Ridgeway Avenue) Chicago", r"Chicago, IL 60618", ls[h + 1], today,
+                   phone=r"\(773\) 283-6296", dates=dates, closed=closed, requirements=need, location_note="Emanuel United Methodist Church")]
+
+
+def _ravenswood(src: Source, pages: dict, today: date) -> list[Parsed]:
+    ls = _all_lines(src, pages)
+    return [_place(src, "Ravenswood Community Services", "Uptown", ls, r"(4550 N\. Hermitage Ave\.) Chicago", r"Chicago, IL 60640",
+                   ls[_line(ls, r"^Tuesdays, .* distribution$")], today, phone=r"773-769-0282")]
+
+
+def _just_harvest(src: Source, pages: dict, today: date) -> list[Parsed]:
+    ls = _all_lines(src, pages)
+    meal, pantry = ls[_line(ls, r"^The Community Kitchen is serving")], ls[_line(ls, r"handing out bags of groceries")]
+    daily = _find(r"to-go meals everyday for lunch from (\d+-\d+pm)", meal, "meal hours").group(1)
+    at = dict(street=r"(7649 N\. Paulina St\.) Chicago", town=r"Chicago, IL 60626", phone=r"\(773\) 262-2297")
+    return [
+        _place(src, "A Just Harvest hot meals to go", "Rogers Park", ls, hours=f"Sunday - Saturday {daily}", today=today, category="meal_program",
+               open_evidence=_sentence_with(r"completely free", meal), requirements=[_sentence_with(r"no documentation", meal)], **at),
+        _place(src, "A Just Harvest food pantry", "Rogers Park", ls, hours=_find(r"Every (Wednesday from \d+-\d+pm)", pantry, "pantry hours").group(1),
+               today=today, requirements=[_sentence_with(r"no documentation", pantry)], **at)]
+
+
+def _care_for_friends(src: Source, pages: dict, today: date) -> list[Parsed]:
+    """The food pantry hours only: the page does not say in words that the hot meals are free or open to all (help_places.OPEN_TO_ALL)."""
+    ls = _all_lines(src, pages)
+    out = []
+    for area, town, pantry in (("Lincoln Park", None, r"^\W*Food Pantry: "), ("Edgewater", r"Chicago, IL 60660", r"^\W*Hot Meals & Food Pantry: ")):
+        i = _line(ls, rf"^\W*{area}$", _line(ls, r"^Weekly Service Schedule$"))
+        street = _find(r"^Address: (.+)$", ls[i + 1], f"{area}: address").group(1)
+        hours = ls[_line(ls, pantry, i)].split(": ", 1)[1]
+        out.append(_place(src, f"Care for Friends, {area}", area, ls, rf"Address: ({re.escape(street)})", town,
+                          f"{ls[i + 2].split(': ', 1)[1]} {hours}", today, phone=r"773[- ]932[- ]1010"))
+    return out
+
+
+def _harvest_hub(src: Source, pages: dict, today: date) -> list[Parsed]:
+    ls = _all_lines(src, pages)
+    out = []
+    for heading, name, area in (("East Garfield Park (West Side)", "Jackson Boulevard", "East Garfield Park"), ("Lincoln Park (North Side)", "Halsted Street", "Lincoln Park")):
+        i = _line(ls, rf"^{re.escape(heading)}$")
+        part = ls[i:i + 5]
+        out.append(_place(src, f"Marillac St. Vincent Harvest Hub, {name}", area, part, r"Address: (.+?), Chicago", r"Chicago, IL \d{5}",
+                          _find(r"^Hours: (.+)$", part[3], "hours").group(1), today, phone=r"\d{3}-\d{3}-\d{4}", location_note=part[4]))
+    return out
+
+
+def _circle(src: Source, pages: dict, today: date) -> list[Parsed]:
+    ls = _all_lines(src, pages)
+    i = _line(ls, r"^Pantry hours$")
+    return [_place(src, "Our Daily Bread Food Pantry, Circle Urban Ministries", "Austin", ls, r"(118 N\. Central Ave) Chicago", r"Chicago, IL 60644",
+                   " ".join(ls[i + 2:_line(ls, r"^Where to find us$", i)]), today, phone=r"773-921-1446")]
+
+
+def _breakthrough(src: Source, pages: dict, today: date) -> list[Parsed]:
+    ls = _all_lines(src, pages)
+    i = _line(ls, r"^3334 W Carroll Ave,$")
+    who = _sentence_with(r"60624", ls[_line(ls, r"^Residents who live in")])
+    return [_place(src, "Breakthrough Fresh Market", "East Garfield Park", ls, r"(3334 W Carroll Ave), Chicago", r"Chicago, IL 60624",
+                   " ".join(ls[i + 2:_line(ls, r"^Get Food$", i)]), today, phone=r"\(872\) 444-8260", zips=who,
+                   requirements=[who, "Ages 18+" if "Ages 18+" in ls else None])]
+
+
+def _safe_haven(src: Source, pages: dict, today: date) -> list[Parsed]:
+    ls = _all_lines(src, pages)
+    hours = ls[_line(ls, r"^Pantry Hours: ")]
+    return [_place(src, "A Safe Haven Food Pantry", "North Lawndale", ls, r"(2750 West Roosevelt Road) Chicago", r"Chicago, IL 60608", hours, today,
+                   phone=r"\(773\) 435-8300", zips=ls[_line(ls, r"^Residents in ZIP codes")],
+                   location_note=_find(r"Access via .*? entrance\.", hours, "entrance").group(0))]
+
+
+def _harmony(src: Source, pages: dict, today: date) -> list[Parsed]:
+    ls = _all_lines(src, pages)
+    return [_place(src, "Harmony Food Pantry", "North Lawndale", ls, r"(1908 South Millard Avenue), Chicago", r"Chicago, IL 60623",
+                   ls[_line(ls, r"^Pantry Hours:$") + 1], today, phone=r"\(773\) 762-9673")]
+
+
+def _pilsen_wellness(src: Source, pages: dict, today: date) -> list[Parsed]:
+    ls = _all_lines(src, pages)
+    who = ls[_line(ls, r"living in the following zipcodes")]
+    out = []
+    for heading, name, area in (("PILSEN PANTRY", "Pilsen", "Lower West Side"), ("SOUTH CHICAGO PANTRY", "South Chicago", "South Chicago")):
+        i = _line(ls, rf"^{heading} SCHEDULE AND LOCATION:$")
+        part = ls[i + 1:i + 4]
+        out.append(_place(src, f"Pilsen Wellness Center food pantry, {name}", area, part, r": (\d+ (?:South|East) .+?), Chicago", r"Chicago, Illinois \d{5}",
+                          " ".join(part[:2]), today, zips=who))
+    return out
+
+
+def _salvation_army(name: str, area: str, street: str, zip_: str, phone: str) -> Callable:
+    def parser(src: Source, pages: dict, today: date) -> list[Parsed]:
+        ls = _all_lines(src, pages)
+        i = _line(ls, r"^Food Pantry Hours ?:$")
+        hours = re.sub(r"\( Starting [A-Z]\w+ \d+\w\w 20\d\d \)", "", " ".join(ls[i + 1:_line(ls, r"^Mobile feeding", i)]))
+        return [_place(src, f"Salvation Army, {name}", area, ls, rf"({street}), CHICAGO", rf"CHICAGO, Illinois {zip_}", hours, today, phone=phone)]
+    return parser
+
+
+def _first_church(src: Source, pages: dict, today: date) -> list[Parsed]:
+    ls = _all_lines(src, pages)
+    line = ls[_line(ls, r"^The Free Food Market at First Church is open")]
+    return [_place(src, "Free Food Market at First Church", "Woodlawn", ls, r"(6400 S Kimbark Ave) Chicago", r"Chicago, IL 60637",
+                   _find(r"is open (.*?)\.", line, "hours").group(1), today, phone=r"\(773\) 363-0505",
+                   requirements=[ls[_line(ls, r"totally free and open to everyone")]])]
+
+
+def _st_moses(src: Source, pages: dict, today: date) -> list[Parsed]:
+    ls = _all_lines(src, pages)
+    line = ls[_line(ls, r"^The Food Pantry provides food every")]
+    return [_place(src, "St. Moses the Black Food Pantry", "Greater Grand Crossing", ls, r"(331 E\. 71st Street) Chicago", r"Chicago, IL 60619",
+                   re.sub(r"[()]", " ", line.split(" for residents of")[0]), today, phone=r"\(773\) 224-1022", zips=line)]
+
+
+def _st_james(src: Source, pages: dict, today: date) -> list[Parsed]:
+    ls = _all_lines(src, pages)
+    i = _line(ls, r"^Regular Pantry Hours$")
+    return [_place(src, "St. James Food Pantry", "Douglas", ls, r"(2907 S\. Wabash Ave\.), Chicago", r"Chicago,? IL 60616", " ".join(ls[i + 1:i + 3]), today,
+                   phone=r"\(312\) 842-1919", zips=_sentence_with(r"reside in the \d{5}", ls[_line(ls, r"reside in the \d{5}")]))]
+
+
+def _shepherds_hope(src: Source, pages: dict, today: date) -> list[Parsed]:
+    ls = _all_lines(src, pages)
+    return [_place(src, "Shepherd's Hope Food Pantry", "Englewood", ls, r"(838 W\. Marquette Road)", r"Chicago, IL 60621",
+                   _find(r"^The Food Pantry is open (.*?pm)", ls[_line(ls, r"^The Food Pantry is open")], "hours").group(1), today,
+                   phone=r"\(773\) 756-3535")]
+
+
+def _chosen_bethel(src: Source, pages: dict, today: date) -> list[Parsed]:
+    ls = _all_lines(src, pages)
+    i = _line(ls, r"^Bread of Life Food Pantry distributes:$")
+    return [_place(src, "Bread of Life Food Pantry", "Englewood", ls, r"(6201 South Sangamon Street), Chicago", r"Chicago, Illinois 60621",
+                   " ".join(ls[i + 1:i + 3]), today, phone=r"773\.966\.4324", location_note="Chosen Bethel Family Ministries")]
+
+
+def _sankofa(src: Source, pages: dict, today: date) -> list[Parsed]:
+    ls = _all_lines(src, pages)
+    line = ls[_line(ls, r"^Sankofa Food Market$") + 1]
+    notice = next((ln for ln in ls if re.search(r"Trinity UCC will be closed", ln)), None)
+    return [_place(src, "Sankofa Food Market, Trinity United Church of Christ", "Pullman", [line, *ls], r"at (901 E\. 95th Street)", None,
+                   line.split(" at 901")[0], today, phone=r"\(773\) 962-5650", closed=closed_dates(notice, today) if notice else [],
+                   location_note="Enter from Cottage Grove")]
+
+
+def _roseland(src: Source, pages: dict, today: date) -> list[Parsed]:
+    ls = _all_lines(src, pages)
+    i = _line(ls, r"^The food pantry, which operates")
+    return [_place(src, "Roseland Christian Ministries food pantry", "Roseland", ls, r"(10858 S\. Michigan Avenue)", r"Chicago, IL 60628", ls[i + 2], today,
+                   phone=r"773-264-5665", zips=_sentence_with(r"60628 zip code", ls[i]), requirements=[ls[i]])]
+
+
+def _chicago_sources() -> tuple:
+    def s(id_, parser, *pages, waits=None):
+        """pages: (url, fixture); the first is the page the card links to."""
+        return Source(id_, "chicago_il", pages[0][0], "operator", parser, {u: f"{CHICAGO_FIXTURES}{f}.html" for u, f in pages}, waits)
+    sa_terms = "https://www.salvationarmyusa.org/usa-southern-territory/our-privacy-policy/ (Restrictions on Use of Materials)"
+    nh, sa = "https://nourishinghopechi.org/", "https://www.salvationarmyusa.org/il/chicago/"
+    return (
+        s("care-for-real", _care_for_real, ("https://careforreal.org/get-help/", "careforreal_get_help"), ("https://careforreal.org/", "careforreal_home"),
+          ("https://careforreal.org/get-help/food-pantry-information/", "careforreal_pantry_info")),
+        s("nourishing-hope", _nourishing_hope, (nh + "sheridan-market/", "nourishing_sheridan"), (nh + "elmercadito/", "nourishing_mercadito"), (nh + "faq/", "nourishing_faq"),
+          waits=nh + "terms-of-use/"),
+        s("common-pantry", _common_pantry, ("https://www.commonpantry.org/emergency-food/", "common_get_food"), ("https://www.commonpantry.org/", "common_home")),
+        s("friendship-center", _friendship_center, ("https://www.friendshipcenterchicago.org/", "friendship_home")),
+        s("irving-park-pantry", _irving_park, ("https://www.irvingparkfoodpantry.org/", "irving_home"), ("https://www.irvingparkfoodpantry.org/services", "irving_services")),
+        s("ravenswood-community-services", _ravenswood, ("https://ravenswoodcommunityservices.org/food-pantry-community-kitchen/", "ravenswood"),
+          waits="https://ravenswoodcommunityservices.org/terms-of-use/"),
+        s("a-just-harvest", _just_harvest, ("https://ajustharvest.org/2017/09/28/get-food/", "just_harvest")),
+        s("care-for-friends", _care_for_friends, ("https://careforfriends.org/", "careforfriends")),
+        s("marillac-harvest-hub", _harvest_hub, ("https://msvchicago.org/the-harvest-hub/", "harvest_hub")),
+        s("circle-urban", _circle, ("https://www.circleurban.org/programs/food-pantry", "circle")),
+        s("breakthrough-fresh-market", _breakthrough, ("https://breakthrough.org/programs/fresh-market/", "breakthrough")),
+        s("a-safe-haven", _safe_haven, ("https://www.asafehaven.org/foodpantryandnutrition/", "safe_haven")),
+        s("harmony-community-cares", _harmony, ("https://www.harmonycommunitycares.net/food-pantry", "harmony"), ("https://www.harmonycommunitycares.net/contact", "harmony_contact")),
+        s("pilsen-wellness-center", _pilsen_wellness, ("https://www.pilsenwellnesscenter.org/en/services/wellnessPantry", "pilsen_wellness"),
+          waits="https://www.pilsenwellnesscenter.org/en/privacy (Terms of Service)"),
+        s("salvation-army-la-villita", _salvation_army("La Villita", "South Lawndale", "3621 West 24th Street", "60623", "773-257-0700"),
+          (sa + "west-24th-street-corps/hunger/", "sa_villita"), (sa, "sa_list"), waits=sa_terms),
+        s("salvation-army-midwest", _salvation_army("Midwest", "Near West Side", "20 South Campbell Avenue", "60612", "312-733-4801"),
+          (sa + "south-campbell-avenue-corps/hunger/", "sa_midwest"), (sa, "sa_list"), waits=sa_terms),
+        s("salvation-army-chicago-lawn", _salvation_army("Chicago Lawn", "Chicago Lawn", "5950 South Spaulding", "60629", r"\(773\) 434-0488"),
+          (sa + "south-spaulding-corps/hunger/", "sa_lawn"), (sa, "sa_list"), waits=sa_terms),
+        s("first-church-food-market", _first_church, ("https://www.chicagofirstchurch.org/food", "first_church")),
+        s("st-moses-the-black", _st_moses, ("https://www.stmosesparish.org/food-pantry", "st_moses")),
+        s("st-james-food-pantry", _st_james, ("https://www.stjameswabash.org/food-pantry/", "st_james")),
+        s("shepherds-hope", _shepherds_hope, ("https://shepherdshopechicago.org/programs/food-pantry/", "shepherds_hope"), ("https://shepherdshopechicago.org/contact/", "shepherds_contact")),
+        s("chosen-bethel-bread-of-life", _chosen_bethel, ("https://chosentabernacle.com/", "chosen")),
+        s("sankofa-food-market", _sankofa, ("https://www.trinitychicago.org/", "trinity")),
+        s("roseland-christian-ministries", _roseland, ("https://roselandchristianministries.org/programs/", "roseland")),
+    )
+
+
 # --- registry -------------------------------------------------------------------------------------------------------------------
 def _src(id_, town, url, kind, parser, fixture, **more):
     return Source(id_, town, url, kind, parser, {url: fixture, **more})
@@ -672,7 +1043,12 @@ SOURCES = (
          "north_denver_cares.html"),
     _src("cross-of-christ-meals", "broomfield_co", "https://cross-of-christ.org/serve/outreach-support/", "operator",
          _cross_of_christ, "cross_of_christ_outreach.html"),
+    *(s for s in _chicago_sources() if not s.waits),
 )
+# Places whose site does not allow its content on another website (owner 27 Dec 2026): never fetched by the weekly check, never written, no
+# page of theirs in this (public) repository. When the owner says a place has said yes: take its `waits` away and save its pages with
+# scripts/save_help_page.py.
+WAITING = tuple(s for s in _chicago_sources() if s.waits)
 SOURCE_BY_ID = {s.id: s for s in SOURCES}
 
 
@@ -793,9 +1169,9 @@ def _existing(town_id: str) -> tuple[set, list]:
     return {r[0] for r in rows}, rows
 
 
-def dry_run(today: date) -> int:
+def dry_run(today: date, town: str | None = None) -> int:
     towns: dict = {}
-    for src in SOURCES:
+    for src in (s for s in SOURCES if town in (None, s.town_id)):
         pages = {u: (FIXTURES / n).read_bytes() for u, n in src.fixtures.items()}
         try:
             rows = parse(src, pages, today)
@@ -804,7 +1180,7 @@ def dry_run(today: date) -> int:
             continue
         for r in rows:
             towns.setdefault(src.town_id, []).append((src, r, None))
-    for town in ("brookings_sd", "broomfield_co", "moreno_valley_ca", "glasgow"):
+    for town in ("brookings_sd", "broomfield_co", "moreno_valley_ca", "glasgow", "chicago_il") if town is None else (town,):
         items = towns.get(town, [])
         slugs, places = _existing(town)
         counts = {k: sum(1 for _, r, _ in items if r and r.decision == k) for k in ("publish", "queue", "reject")}
@@ -835,13 +1211,34 @@ def dry_run(today: date) -> int:
     return 0
 
 
-def parse_all(today: date) -> list[tuple[Source, Parsed]]:
-    """Every source from its fixture (the pages fetched 2026-11-27), as the dry run reads them. A ParseError stops everything."""
+def parse_all(today: date, town: str | None = None) -> list[tuple[Source, Parsed]]:
+    """Every source (of one town, when given) from its fixture, as the dry run reads them. A ParseError stops everything."""
     out = []
-    for src in SOURCES:
+    for src in (s for s in SOURCES if town in (None, s.town_id)):
         pages = {u: (FIXTURES / n).read_bytes() for u, n in src.fixtures.items()}
         out += [(src, r) for r in parse(src, pages, today)]
     return out
+
+
+def site_rows(town: str, today: date, fetcher=None) -> dict:
+    """The town's published rows from the fixtures in the shape site/src/lib/db.ts getHelpEntries returns, for a local build before anything
+    is stored (HELP_ROWS_FILE; set in no workflow). Coordinates through help_geocode when a fetcher is given. Queued rows are left out."""
+    from scrapers import help_geocode
+    entries, hours, closed = [], [], []
+    for i, (src, r) in enumerate(((s, r) for s, r in parse_all(today, town) if r.decision == "publish" and not r.role), start=1):
+        e = r.entry
+        at = fetcher and help_geocode.locate({"town_id": town, "street_address": e.street_address, "postal_code": e.postal_code}, fetcher)
+        entries.append({"key": f"place:{e.slug}", "place_id": i, "slug": e.slug, "name": e.name, "category": e.category, "role": None, "services": None,
+                        "source_kind": e.source_kind, "verification_status": "verified", "verified_date": today.isoformat(), "valid_from": None,
+                        "valid_to": None, "address": e.street_address, "location_note": e.location_note, "postal_code": e.postal_code,
+                        "area_name": e.area_name, "lat": at[0] if at else None, "lon": at[1] if at else None, "phone": e.phone, "website": e.website,
+                        "source_url": e.source_url, "requirements_note": e.requirements_note, "schedule_text": None, "audience_tags": None})
+        row = {"place_id": i, "valid_from": None, "valid_to": None, "time_unknown": False}
+        hours += [{**row, "day_of_week": d, "opens": f"{o}:00", "closes": f"{c}:00"} for d, o, c in r.weekly]
+        hours += [{**row, "day_of_week": (d.weekday() + 1) % 7, "opens": o and f"{o}:00", "closes": c and f"{c}:00", "valid_from": d.isoformat(),
+                   "valid_to": d.isoformat(), "time_unknown": o is None} for d, o, c in r.dates]
+        closed += [{"place_id": i, "date": d.isoformat()} for d, _ in hp.upcoming_closures(r.closed, today)]
+    return {"town_id": town, "entries": entries, "hours": hours, "closed": sorted(closed, key=lambda x: x["date"])}
 
 
 def role_target(row: Parsed, places) -> tuple:
@@ -854,12 +1251,12 @@ def role_target(row: Parsed, places) -> tuple:
     return hits[0]
 
 
-def write(cur, today: date) -> dict:
+def write(cur, today: date, town: str | None = None) -> dict:
     """Step 1c (owner 2026-11-27): the dry run's rows into places / place_hours / place_hours_exceptions / place_roles.
     publish -> verified; queue -> 'queued' (stored, hidden); reject -> nothing. Returns per town counts + lines for the report."""
     report: dict = {}
     places_by_town: dict = {}
-    for src, row in parse_all(today):
+    for src, row in parse_all(today, town):
         e = row.entry
         t = report.setdefault(e.town_id, {"publish": 0, "queue": 0, "reject": 0, "lines": []})
         t[row.decision] += 1
@@ -889,17 +1286,31 @@ def main(argv: list[str]) -> int:
     mode = ap.add_mutually_exclusive_group(required=True)
     mode.add_argument("--dry-run", action="store_true")
     mode.add_argument("--write", action="store_true", help="1c: write to the DB (live needs --prod + ALLOW_PROD_WRITE=help_sources)")
+    mode.add_argument("--site-json", metavar="FILE", help="the town's rows as the site reads them, for a local build (HELP_ROWS_FILE); needs --town")
+    ap.add_argument("--town", help="only this town's sources")
     ap.add_argument("--today", type=date.fromisoformat, default=date.today())
     from db.db import connect   # reads --prod from sys.argv (the write guard); argv here is a copy that still holds it
     args = ap.parse_args([a for a in argv if a != "--prod"])
+    if args.town and args.town not in hp.TOWN_NAMES:
+        ap.error(f"no help sources for {args.town!r}")
     if args.dry_run:
-        return dry_run(args.today)
+        return dry_run(args.today, args.town)
+    if args.site_json:
+        if not args.town:
+            ap.error("--site-json needs --town")
+        from scrapers import help_geocode
+        rows = site_rows(args.town, args.today, help_geocode._fetcher_for(args.town))
+        Path(args.site_json).write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
+        print(f"{args.town}: {len(rows['entries'])} rows, {sum(e['lat'] is None for e in rows['entries'])} without coordinates -> {args.site_json}")
+        return 0
+    if not args.town:   # the other towns' rows are kept by the weekly check since 27 Nov 2026; their fixtures are older than the rows
+        ap.error("--write needs --town: it writes from the saved pages, which are older than the other towns' rows")
     conn = connect()
     try:
         with conn.cursor() as cur:
-            report = write(cur, args.today)
+            report = write(cur, args.today, args.town)
             from scrapers import help_geocode   # lat/lon for the new rows (owner 2026-11-28); fills only NULL coordinates
-            geo = help_geocode.fill(cur, help_geocode._fetcher_for)
+            geo = help_geocode.fill(cur, help_geocode._fetcher_for, args.town)
             print(f"coordinates: {len(geo.found)} found, {len(geo.missed)} left empty")
         conn.commit()
     finally:

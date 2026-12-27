@@ -3,21 +3,24 @@
  *  decided by lib/help-visibility.ts helpVisible, the mirror of the alarm's count (db/help_places.py). */
 import type { HelpClosedRow, HelpEntryRow, HelpHoursRow } from './db';
 import { helpVisible } from './help-visibility';
-import { daysCompact, shortDate, timesCompact } from './answer-facility';
+import { daysCompact, longDate, shortDate, timesCompact } from './answer-facility';
 import { facilityMapLink } from './facility-lede';
 import { postalDistrict } from './help-geo';
-import { HELP_NEXT_DATES as NEXT_DATES, HELP_HOLIDAY_DAYS } from './constants';
+import { HELP_CALL_FIRST_DAYS, HELP_CLOSED_DAYS, HELP_NEXT_DATES as NEXT_DATES, HELP_HOLIDAY_DAYS } from './constants';
 export { NEXT_DATES, HELP_HOLIDAY_DAYS };
 
 export { distanceKm, outcodeOrder, postalDistrict, sortByDistance } from './help-geo';
 
-export interface HelpInput { entries: (HelpEntryRow & { place_id: number })[]; hours: HelpHoursRow[]; closed: HelpClosedRow[] }
+export interface HelpInput { entries: (HelpEntryRow & { place_id: number })[]; hours: HelpHoursRow[]; closed: HelpClosedRow[];
+  /** Public holidays and December 31 (lib/public-holidays.ts helpHolidayDates): a place that states no closure around one is not counted as open. */
+  holidays?: readonly string[] }
 export type HelpSectionId = 'food' | 'winter' | 'bills';
 
 export interface HelpCard {
   key: string;
   name: string;
-  /** The postal district: what the "By area" grouping uses (owner 2026-11-28: always the district). */
+  /** The postal district: what the "By area" grouping uses (owner 2026-11-28: always the district); the area's name when the source gives no
+   *  postal code. */
   area: string | null;
   /** The group's heading: "G40 · Bridgeton" when the row has an area_name, else the district alone. */
   areaLabel: string | null;
@@ -37,7 +40,14 @@ export interface HelpCard {
   next: { ymd: string; label: string }[];
   /** The source's own words for the schedule: a role's schedule_text, a place's schedule_rule is not read here (its dates are). */
   scheduleText: string | null;
+  /** The closures that start within HELP_CLOSED_DAYS, runs of days as one: "Sat Dec 26, Thu Dec 31 to Fri Jan 1". */
   closedNext: string | null;
+  /** Every closed day from today on (YYYY-MM-DD): the browser does not count the place as open then. */
+  closedDays: string[];
+  /** Holidays the place's own page says nothing about: not counted as open either. */
+  holidayDays: string[];
+  /** "December 31 and January 1: call before you go.", from HELP_CALL_FIRST_DAYS before. */
+  holidayNote: string | null;
   requirements: string | null;
   sourceHref: string;
   sourceHost: string;
@@ -57,7 +67,30 @@ const hhmm = (t: string) => t.slice(0, 5);
 const firstDay = (days: number[]) => Math.min(...days.map((d) => (d + 6) % 7));
 const host = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return url; } };
 
-function card(e: HelpEntryRow & { place_id: number }, hours: HelpHoursRow[], closed: HelpClosedRow[], today: string, country: 'us' | 'gb'): HelpCard {
+const plusDays = (ymd: string, n: number) => new Date(Date.parse(`${ymd}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+/** Days in a row, as groups. */
+function dayRuns(days: readonly string[]): string[][] {
+  const runs: string[][] = [];
+  for (const d of [...new Set(days)].sort()) {
+    const run = runs.at(-1);
+    if (run && plusDays(run.at(-1)!, 1) === d) run.push(d);
+    else runs.push([d]);
+  }
+  return runs;
+}
+
+/** The holidays (from today on) a place says nothing about. Days in a row are one holiday: a page that says it is closed on December 31 has
+ *  said what it does over New Year (owner 27 Dec 2026: "places that do not give holiday hours themselves"). */
+const unstatedHolidays = (holidays: readonly string[] | undefined, closedDays: readonly string[], today: string): string[][] =>
+  dayRuns(holidays ?? []).filter((run) => !run.some((d) => closedDays.includes(d))).map((run) => run.filter((d) => d >= today)).filter((run) => run.length > 0);
+
+/** Closed days as words, a run of days in a row as "first to last"; only runs that start by `until`. */
+export function closedWords(days: string[], until: string, country: 'us' | 'gb'): string | null {
+  return dayRuns(days).map((run) => [run[0], run.at(-1)!]).filter(([from]) => from <= until)
+    .map(([from, to]) => (from === to ? shortDate(from, country) : `${shortDate(from, country)} to ${shortDate(to, country)}`)).join(', ') || null;
+}
+
+function card(e: HelpEntryRow & { place_id: number }, hours: HelpHoursRow[], closed: HelpClosedRow[], holidays: readonly string[] | undefined, today: string, country: 'us' | 'gb'): HelpCard {
   const own = e.role ? [] : hours.filter((h) => h.place_id === e.place_id);
   const weeklyRows = own.filter((h) => h.valid_from === null && h.opens && h.closes);
   const byTime = new Map<string, number[]>();
@@ -79,13 +112,17 @@ function card(e: HelpEntryRow & { place_id: number }, hours: HelpHoursRow[], clo
     .map((h) => ({ ymd: h.valid_from!, label: `${shortDate(h.valid_from!, country)}${h.opens && h.closes ? ` · ${timesCompact(hhmm(h.opens), hhmm(h.closes), country)}` : ''}` }));
   const district = postalDistrict(e.postal_code);
   const address = e.address ? [e.address, e.postal_code].filter(Boolean).join(', ') : null;
-  const closedNext = closed.find((c) => c.place_id === e.place_id && c.date >= today)?.date ?? null;
+  const closedDays = closed.filter((c) => c.place_id === e.place_id && c.date >= today).map((c) => c.date);
+  const unstated = unstatedHolidays(holidays, closedDays, today);
+  const soon = unstated.filter((run) => run[0] <= plusDays(today, HELP_CALL_FIRST_DAYS)).flat();
   return {
-    key: e.key, name: e.name, area: district, areaLabel: district && e.area_name ? `${district} · ${e.area_name}` : district, district, postcode: e.postal_code, place: e.location_note, address,
+    key: e.key, name: e.name, area: district ?? e.area_name, areaLabel: [district, e.area_name].filter(Boolean).join(' · ') || null, district, postcode: e.postal_code, place: e.location_note, address,
     mapHref: facilityMapLink(e.lat, e.lon, address), phone: e.phone, lat: e.lat, lon: e.lon,
     weekly, openDays: [...new Set(weekly.flatMap((w) => w.weekdays))].sort(), next,
     scheduleText: e.role ? e.schedule_text : null,
-    closedNext: closedNext ? shortDate(closedNext, country) : null,
+    closedNext: closedWords(closedDays, plusDays(today, HELP_CLOSED_DAYS), country), closedDays,
+    holidayDays: unstated.flat(),
+    holidayNote: soon.length > 0 ? `${joinAnd(soon.map((d) => longDate(d, country)))}: ${e.phone ? 'call' : 'check their page'} before you go.` : null,
     requirements: e.requirements_note, sourceHref: e.source_url, sourceHost: host(e.source_url),
     checked: e.verified_date ? `Checked ${shortDate(e.verified_date.slice(0, 10), country)}` : '',
   };
@@ -97,15 +134,18 @@ export function helpSections(input: HelpInput, today: string, country: 'us' | 'g
   return SECTIONS.map((s) => ({
     ...s,
     cards: shown.filter((e) => SECTION_OF[e.role ?? e.category] === s.id)
-      .map((e) => card(e, input.hours, input.closed, today, country))
+      .map((e) => card(e, input.hours, input.closed, input.holidays, today, country))
       .sort((a, b) => a.name.localeCompare(b.name)),
   })).filter((s) => s.cards.length > 0);
 }
 
+/** The shown cards in one area, for its page (/area/<slug>/): the rows whose area_name is the area's name. */
+export const helpCardsInArea = (input: HelpInput, today: string, country: 'us' | 'gb', areaName: string): HelpCard[] =>
+  helpSections({ ...input, entries: input.entries.filter((e) => e.area_name === areaName) }, today, country).flatMap((s) => s.cards);
+
 /** A line for the front-page holiday lead, dated by the last day it speaks of (the selector drops it once that day is past). */
 export interface HelpHolidayLine { ymd: string; text: string }
 
-const addDays = (ymd: string, n: number) => new Date(Date.parse(`${ymd}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 const joinAnd = (xs: string[]) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
 
 /** What the shown /help/ places do differently around a holiday, from their own rows only (no model text): a place closed on a day
@@ -113,15 +153,16 @@ const joinAnd = (xs: string[]) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0,
  *  monthly rule). Only days from `today` on; a session on a day the place is closed is not offered. Roles (warm_space) have no dated
  *  rows and give no line. */
 export function helpHolidayLines(input: HelpInput, today: string, holidayYmd: string, country: 'us' | 'gb'): HelpHolidayLine[] {
-  const from = [today, addDays(holidayYmd, -HELP_HOLIDAY_DAYS)].sort()[1];
-  const to = addDays(holidayYmd, HELP_HOLIDAY_DAYS);
+  const from = [today, plusDays(holidayYmd, -HELP_HOLIDAY_DAYS)].sort()[1];
+  const to = plusDays(holidayYmd, HELP_HOLIDAY_DAYS);
   if (from > to) return [];
   const within = (d: string) => d >= from && d <= to;
   const lines: HelpHolidayLine[] = [];
   for (const e of input.entries.filter((x) => x.role == null && helpVisible(x, today))) {
     const closedDays = [...new Set(input.closed.filter((c) => c.place_id === e.place_id && within(c.date)).map((c) => c.date))].sort();
     if (closedDays.length > 0) lines.push({ ymd: closedDays.at(-1)!, text: `${e.name}: closed ${joinAnd(closedDays.map((d) => shortDate(d, country)))}.` });
-    for (const s of input.hours.filter((h) => h.place_id === e.place_id && h.valid_from !== null && within(h.valid_from) && !closedDays.includes(h.valid_from) && (h.opens || h.time_unknown))) {
+    const unstated = unstatedHolidays(input.holidays, input.closed.filter((c) => c.place_id === e.place_id).map((c) => c.date), today).flat();
+    for (const s of input.hours.filter((h) => h.place_id === e.place_id && h.valid_from !== null && !unstated.includes(h.valid_from) && within(h.valid_from) && !closedDays.includes(h.valid_from) && (h.opens || h.time_unknown))) {
       const time = s.opens && s.closes ? ` · ${timesCompact(hhmm(s.opens), hhmm(s.closes), country)}` : '';
       lines.push({ ymd: s.valid_from!, text: `${e.name}: open ${shortDate(s.valid_from!, country)}${time}.` });
     }

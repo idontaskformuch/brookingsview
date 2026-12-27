@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { helpSections, postalDistrict, helpAreas, helpItemListJsonLd, sortByDistance, outcodeOrder, helpHolidayLines, type HelpInput } from './help-view';
+import { helpSections, postalDistrict, helpAreas, helpItemListJsonLd, sortByDistance, outcodeOrder, helpHolidayLines, helpCardsInArea, closedWords, type HelpInput } from './help-view';
+import { helpHolidayDates } from './public-holidays';
 import type { HelpEntryRow } from './db';
 
 // Rows verbatim from the live DB, read 2026-11-28 (read-only): glasgow places 308 social-bite-sauchiehall-street and 295
@@ -157,5 +158,72 @@ describe('helpHolidayLines', () => {
   it('a session on a day the place is closed is not offered (changed: 317 closed 2026-12-26)', () => {
     expect(helpHolidayLines({ ...mv, closed: [{ place_id: 317, date: '2026-12-26' }] }, '2026-12-20', '2026-12-25', 'us').map((l) => l.text))
       .toEqual(['Crossword Christian Church: closed Sat Dec 26.', 'Generations Church (Immanuel House): open Sun Dec 27 · 12:45–2 PM.']);
+  });
+});
+
+// Chicago (owner 26 Dec 2026), from the places' own pages read that day (tests/fixtures/help_sources_chicago_2026-12-26).
+describe('Chicago cards', () => {
+  const REAL = row({ place_id: 1, slug: 'care-for-real-edgewater', name: 'Care for Real, Edgewater', source_kind: 'operator', address: '5840 N. Broadway', postal_code: '60660', area_name: 'Edgewater',
+    verified_date: '2026-12-26', source_url: 'https://careforreal.org/get-help/' });
+  const SANKOFA = row({ place_id: 26, slug: 'sankofa-food-market-trinity-united-church-of-christ', name: 'Sankofa Food Market, Trinity United Church of Christ', source_kind: 'operator',
+    address: '901 E. 95th Street', area_name: 'Pullman', verified_date: '2026-12-26', source_url: 'https://www.trinitychicago.org/' });
+  const input: HelpInput = { entries: [REAL, SANKOFA], hours: [h(1, 2, '15:00:00', '18:00:00'), h(26, 2, '10:00:00', '12:00:00')],
+    closed: ['2026-12-26', '2026-12-31', '2027-01-01'].map((date) => ({ place_id: 1, date })) };
+  const card = (today: string, id = 'place:care-for-real-edgewater') => helpSections(input, today, 'us')[0].cards.find((c) => c.key === id)!;
+
+  it('every closure over New Year is on the card, days in a row as one', () => {
+    expect(card('2026-12-26').closedNext).toBe('Sat Dec 26, Thu Dec 31 to Fri Jan 1');
+    expect(card('2026-12-27').closedNext).toBe('Thu Dec 31 to Fri Jan 1');
+    expect(card('2027-01-01').closedNext).toBe('Fri Jan 1');
+    expect(card('2027-01-02').closedNext).toBeNull();
+    expect(card('2026-12-26').closedDays).toEqual(['2026-12-26', '2026-12-31', '2027-01-01']);
+  });
+  describe('holidays a place says nothing about (owner 27 Dec 2026)', () => {
+    const SANKOFA_KEY = 'place:sankofa-food-market-trinity-united-church-of-christ';
+    const on = (today: string, key = SANKOFA_KEY, entries = input.entries) =>
+      helpSections({ ...input, entries, holidays: helpHolidayDates('chicago_il', 'us', undefined, today) }, today, 'us')[0].cards.find((c) => c.key === key)!;
+    const PHONE = [REAL, { ...SANKOFA, phone: '773-962-5650' }]; // Sankofa's own number, which the row above leaves out
+    it('the note from seven days before, through the day, then gone', () => {
+      expect(on('2026-12-23', SANKOFA_KEY, PHONE).holidayNote).toBe('December 25: call before you go.');
+      expect(on('2026-12-26', SANKOFA_KEY, PHONE).holidayNote).toBe('December 31 and January 1: call before you go.');
+      expect(on('2027-01-01', SANKOFA_KEY, PHONE).holidayNote).toBe('January 1: call before you go.');
+      expect(on('2027-01-02', SANKOFA_KEY, PHONE).holidayNote).toBeNull();
+      expect(on('2027-01-10', SANKOFA_KEY, PHONE).holidayNote).toBeNull();
+      expect(on('2027-01-11', SANKOFA_KEY, PHONE).holidayNote).toBe('January 18: call before you go.');
+    });
+    it('without a phone number: their page', () => {
+      expect(on('2026-12-27').holidayNote).toBe('December 31 and January 1: check their page before you go.');
+    });
+    it('those days are not counted as open', () => {
+      expect(on('2026-12-27').holidayDays.slice(0, 3)).toEqual(['2026-12-31', '2027-01-01', '2027-01-18']);
+      expect(on('2026-12-27').closedDays).toEqual([]);
+    });
+    it('a place that gives its New Year closure has no note for New Year, but one for the next holiday', () => {
+      const real = (today: string) => on(today, 'place:care-for-real-edgewater');
+      expect(real('2026-12-27').holidayNote).toBeNull();
+      expect(real('2026-12-27').holidayDays[0]).toBe('2027-01-18');
+      expect(real('2027-01-12').holidayNote).toBe('January 18: call before you go.'.replace('call', 'check their page')); // no phone in the row above
+    });
+    it("Glasgow's days and date order", () => {
+      const c = helpSections({ ...glasgow, holidays: helpHolidayDates('glasgow', 'gb', 'scotland', '2026-12-29') }, '2026-12-29', 'gb')[0].cards.find((x) => x.key === 'place:glasgow-ne-foodbank-bridgeton')!;
+      expect(c.holidayNote).toBe('31 December, 1 January, 2 January and 4 January: call before you go.');
+    });
+    it('a dated session on such a day is not offered as open (changed: 317 has a session on January 1)', () => {
+      const mv: HelpInput = { entries: [CROSSWORD], closed: [], hours: [h(317, 5, '10:00:00', '11:00:00', '2027-01-01'), h(317, 6, '10:00:00', '11:00:00', '2027-01-02')], holidays: ['2026-12-31', '2027-01-01'] };
+      expect(helpHolidayLines(mv, '2026-12-28', '2027-01-01', 'us').map((l) => l.ymd)).toEqual(['2027-01-02']);
+    });
+  });
+  it("a closure months away waits: Irving Park's November 24, 2027", () => {
+    expect(closedWords(['2027-11-24', '2027-12-22', '2027-12-29'], '2027-01-25', 'us')).toBeNull();
+    expect(closedWords(['2027-11-24', '2027-12-22', '2027-12-29'], '2027-11-30', 'us')).toBe('Wed Nov 24');
+  });
+  it('a place whose page gives no ZIP code is grouped and named by its neighborhood', () => {
+    const c = card('2026-12-26', 'place:sankofa-food-market-trinity-united-church-of-christ');
+    expect([c.area, c.areaLabel, c.address]).toEqual(['Pullman', 'Pullman', '901 E. 95th Street']);
+    expect(card('2026-12-26').areaLabel).toBe('60660 · Edgewater');
+  });
+  it('an area page has its own places only', () => {
+    expect(helpCardsInArea(input, '2026-12-26', 'us', 'Edgewater').map((c) => c.name)).toEqual(['Care for Real, Edgewater']);
+    expect(helpCardsInArea(input, '2026-12-26', 'us', 'Hyde Park')).toEqual([]);
   });
 });

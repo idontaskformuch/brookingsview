@@ -7,7 +7,9 @@
  *     press again = back to the current order.
  *   - postcode ([data-help-postcode] form, towns with help.postcodeSearch): ONE lookup at postcodes.io (open data) of the visitor's
  *     postcode only; the cards carry their own lat/lon (data-lat/data-lon, scrapers/help_geocode.py). Nearest first, with the distance. When the lookup fails: the
- *     visitor's outcode first, then the same postcode area (help-view outcodeOrder). */
+ *     visitor's outcode first, then the same postcode area (help-view outcodeOrder).
+ *   - ZIP (the same form with a [data-help-zip-points] list, towns with help.zipSearch): the point is looked up in the page, no request at all.
+ *     A ZIP that is not in the list keeps the order and says so. */
 import { distanceKm, outcodeOrder, sortByDistance } from '../help-geo';
 import { HELP_COLLAPSE_AT as COLLAPSE_AT } from '../constants';
 export { COLLAPSE_AT };
@@ -19,13 +21,24 @@ export function townWeekday(now: Date, tz: string): number {
   return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(w);
 }
 
+export function townDate(now: Date, tz: string): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+}
+
+/** The point of a ZIP code ("60640", "60640-1234") from the page's own list; null when it is not in it. */
+export function zipPoint(points: Record<string, number[]>, zip: string): { lat: number; lon: number } | null {
+  const p = points[zip.trim().slice(0, 5)];
+  return p ? { lat: p[0], lon: p[1] } : null;
+}
+
 const days = (s: string | undefined) => (s ? s.split(',').filter(Boolean).map(Number) : []);
 
-export function markToday(root: ParentNode, weekday: number): number {
+/** `today` (YYYY-MM-DD): a place closed that day, or one that says nothing about a holiday (both in data-closed), is not marked and not counted. */
+export function markToday(root: ParentNode, weekday: number, today = ''): number {
   let open = 0;
   root.querySelectorAll<HTMLElement>('[data-help-card]').forEach((card) => {
     card.querySelectorAll('.is-today').forEach((el) => el.classList.remove('is-today'));
-    if (!days(card.dataset.openDays).includes(weekday)) return;
+    if (!days(card.dataset.openDays).includes(weekday) || (today && card.dataset.closed?.split(',').includes(today))) return;
     open += 1;
     card.querySelector(`.help-day[data-weekday="${weekday}"]`)?.classList.add('is-today');
     card.querySelectorAll<HTMLElement>('[data-weekdays]').forEach((li) => { if (days(li.dataset.weekdays).includes(weekday)) li.classList.add('is-today'); });
@@ -47,6 +60,13 @@ function collapse(list: HTMLElement): void {
   if (btn) { btn.hidden = all; btn.textContent = `Show all ${cards.length}`; }
 }
 
+/** A group's heading: the cards' common label ("G40 · Bridgeton"); the district alone when they lie in different areas (60612: Near West Side and
+ *  East Garfield Park). */
+export function groupLabel(key: string, labels: string[]): string {
+  const named = [...new Set(labels.filter((l) => l && l !== key))];
+  return named.length === 1 ? named[0] : key || 'Other areas';
+}
+
 function render(list: HTMLElement, order: HTMLElement[], byArea: boolean): void {
   list.querySelectorAll(':scope > .help-group-head').forEach((h) => h.remove());
   let ordered = order;
@@ -60,7 +80,7 @@ function render(list: HTMLElement, order: HTMLElement[], byArea: boolean): void 
       last = c.dataset.area;
       const h = document.createElement('li');
       h.className = 'help-group-head';
-      h.textContent = c.dataset.areaLabel || last || 'Other areas';
+      h.textContent = groupLabel(last ?? '', ordered.filter((x) => x.dataset.area === last).map((x) => x.dataset.areaLabel ?? ''));
       list.append(h);
     }
     list.append(c);
@@ -94,7 +114,7 @@ const fmtDistance = (km: number) => `${(km / 1.609).toFixed(km < 16 ? 1 : 0)} mi
 
 export function init(doc: Document = document): void {
   const tz = doc.documentElement.dataset.timezone || 'UTC';
-  const tick = () => markToday(doc, townWeekday(new Date(), tz));
+  const tick = () => markToday(doc, townWeekday(new Date(), tz), townDate(new Date(), tz));
   tick();
   setInterval(tick, 60_000);
   const lists = [...doc.querySelectorAll<HTMLElement>('[data-help-list]')];
@@ -119,12 +139,18 @@ export function init(doc: Document = document): void {
   if (!form) return;
   form.hidden = false;
   const status = form.querySelector<HTMLElement>('[data-help-postcode-status]');
+  const list = form.querySelector('[data-help-zip-points]')?.textContent;
+  const zips = list ? (JSON.parse(list) as Record<string, number[]>) : null;
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const input = form.querySelector<HTMLInputElement>('input')!;
     const pc = input.value.trim().toUpperCase();
     if (!pc) return;
-    const from = await locateVisitor(pc);
+    const from = zips ? zipPoint(zips, pc) : await locateVisitor(pc);
+    if (zips && !from) {
+      if (status) status.textContent = `${pc} is not a ZIP code in this city`;
+      return;
+    }
     current = new Map(lists.map((l) => {
       const cards = byName.get(l) ?? [];
       cards.forEach((c) => c.querySelector('[data-help-distance]')?.remove());

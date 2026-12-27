@@ -110,10 +110,10 @@ describe('real town configs', () => {
     // Broomfield's Worker Pulse is quiet (2026-10-23, SiteConfig.quietSections): out of the nav until it has content
     expect(hrefs('workplace').sort()).toEqual(['moreno_valley_ca']);
   });
-  it('/help/ is in the All sheet exactly where help.enabled (owner 2026-11-28: Moreno Valley + Glasgow), never a tab', () => {
+  it('/help/ is in the All sheet exactly where help.enabled (owner 2026-11-28: Moreno Valley + Glasgow; Chicago 26 Dec 2026), never a tab', () => {
     const inSheet = ALL_CONFIGS.filter((c) => resolveNav(c.nav, c).groups.some((g) => g.items.some((i) => i.id === 'help'))).map((c) => c.townId);
     expect(inSheet.sort()).toEqual(ALL_CONFIGS.filter((c) => c.help?.enabled).map((c) => c.townId).sort());
-    expect(inSheet.sort()).toEqual(['glasgow', 'moreno_valley_ca']);
+    expect(inSheet.sort()).toEqual(['chicago_il', 'glasgow', 'moreno_valley_ca']);
     for (const c of ALL_CONFIGS) expect(c.nav?.tabs ?? []).not.toContain('help');
     const off = { ...MORENO, help: { enabled: false, foodTerm: 'Food pantries', postcodeSearch: false } };
     expect(enabledSections(off).some((s) => s.href === '/help/')).toBe(false);

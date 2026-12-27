@@ -7,7 +7,7 @@
  *  A town's `nav: { tabs, groups }` (site-config.ts) only orders and groups
  *  section ids; resolveNav() throws -- failing the build -- when that config
  *  disagrees with the registry. */
-import { TREE_PATH, treePageFor } from './tree-recycling';
+import { TREE_PATH, treeLinkShown } from './tree-recycling';
 import type { SiteConfig } from './site-config';
 import { ELECTION_BY_TOWN } from '../config/election';
 import { townHasHolidayData, townHasHolidayPages } from '../config/holiday-pages/registry';
@@ -31,7 +31,7 @@ export type NavGate = Pick<SiteConfig, 'townId' | 'cityEvenings' | 'townPages' |
 
 /** Sections whose page exists only when the build's data says so (/gigs/, owner 4 dec 2026: no page and no link under the threshold). A
  *  town lists them in its nav config; resolveNav() drops them silently while they are off instead of failing the build. */
-const DATA_GATED = new Set(['gigs', 'newyear', 'warming', 'openlate', 'livemusic']);
+const DATA_GATED = new Set(['gigs', 'newyear', 'warming', 'openlate', 'livemusic', 'trees']);
 
 /** Election 2026 (/vote) is in the nav until Election Day is over in the town (owner B4, 2026-11-11). */
 /** Area hubs (A7a): in the nav only on a site with 2+ areas; a single-area site's one hub has no nav entry. */
@@ -89,8 +89,8 @@ export const SECTIONS: NavSection[] = [
   { id: 'facilities', href: '/facilities/', label: 'Facilities', enabled: (c) => isSectionBuilt('facilities', c) },
   // Chicago (owner 25 Dec 2026): in the All sheet once the owner has read and approved the page. Stands here so the footer has it right after Facilities (owner 26 Dec 2026).
   { id: 'warming', href: '/warming-centers/', label: 'Warming centers', enabled: (c) => !!c.warmingCenters?.indexApproved },
-  // Chicago (owner 26 Dec 2026): the All menu and the footer, right after Warming centers.
-  { id: 'trees', href: TREE_PATH, label: 'Christmas tree recycling', enabled: (c) => !!treePageFor(c.townId) },
+  // Chicago (owner 26 Dec 2026): the All menu and the footer, right after Warming centers, through the last drop-off day; the page stays.
+  { id: 'trees', href: TREE_PATH, label: 'Christmas tree recycling', enabled: (c) => treeLinkShown(c.townId, c.today ?? todayIn(c.timezone ?? 'UTC')) },
   { id: 'winterparking', href: '/winter-parking-ban/', label: 'Winter parking ban', enabled: (c) => !!c.winterParking },
   // Area hubs (A7a, owner 13 Dec 2026): the All sheet only, never a tab, and only on a site with 2+ areas.
   { id: 'areas', href: '/area/', label: 'Areas', labelOf: (c) => c.areas?.label, enabled: areasInNav },

@@ -17,7 +17,10 @@ import MeetingRow from '../../components/meetings/MeetingRow.astro';
 import EventDays from '../../components/events/EventDays.astro';
 import CouncilLookup from '../../components/areas/CouncilLookup.astro';
 import { siteConfig } from '../../lib/site-config';
-import { FACILITY_CATEGORY_LABELS } from '../../lib/db';
+import { FACILITY_CATEGORY_LABELS, getHelpEntries, helpPageIsBuilt } from '../../lib/db';
+import { helpCardsInArea } from '../../lib/help-view';
+import { helpHolidayDates } from '../../lib/public-holidays';
+import HelpCard from '../../components/help/HelpCard.astro';
 import { loadAreas, type AreaHubData } from '../../lib/areas-data';
 import { areaPlaceRows, areasAZ, hubHeading, hubLead, hubLinkOnlySourcesLine, hubMeetingsLink, hubTitle } from '../../lib/areas';
 import WinterStreets from '../../components/WinterStreets.astro';
@@ -63,6 +66,10 @@ const wasteLink = data.areas.wasteLink ?? null;
 const parkingBan = siteConfig.winterParking && winterParkingSeason(todayIn(siteConfig.timezone)) ? areaStreets(siteConfig.townId, area.slug) : null;
 // Christmas tree drop-off sites in this area (Chicago, owner 26 Dec 2026), through the last day.
 const treeSites = treeSitesInArea(siteConfig.townId, area.slug, todayIn(siteConfig.timezone));
+
+// Food pantries and free meals in this area (Chicago, owner 26 Dec 2026): the cards of /help/, only where that page is built.
+const helpCards = siteConfig.help?.zipSearch && (await helpPageIsBuilt())
+  ? helpCardsInArea({ ...(await getHelpEntries()), holidays: helpHolidayDates(siteConfig.townId, siteConfig.country, siteConfig.nation, todayIn(siteConfig.timezone)) }, todayIn(siteConfig.timezone), siteConfig.country, area.name) : [];
 
 const canonicalUrl = new URL(`/area/${area.slug}/`, Astro.site ?? siteConfig.siteUrl).href;
 const trail: BreadcrumbEntry[] = [
@@ -150,6 +157,13 @@ const trail: BreadcrumbEntry[] = [
     </section>
   )}
 
+  {helpCards.length > 0 && (
+    <section class="area-block" data-area-help>
+      <SectionRule label={`${siteConfig.help!.foodTerm} & free meals in ${area.name}`} href="/help/" />
+      <ul class="area-help">{helpCards.map((c) => <HelpCard card={c} cat="food" />)}</ul>
+    </section>
+  )}
+
   {treeSites.length > 0 && (
     <section class="area-block" data-tree-recycling>
       <SectionRule label={`Christmas tree recycling in ${area.name}`} href={TREE_PATH} />
@@ -195,6 +209,7 @@ const trail: BreadcrumbEntry[] = [
   font-family: var(--font-ui); font-weight: 600; text-decoration: none; }
 .area-bin:hover, .area-bin:focus-visible { text-decoration: underline; }
 .area-sub { margin: var(--ui-4) 0 var(--ui-2); font-family: var(--font-ui); font-size: max(13px, 0.875rem); font-weight: 600; color: var(--ink-soft); }
+.area-help { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: var(--ui-3); margin: 0; padding: 0; }
 .area-rows, .area-places, .area-siblings { list-style: none; margin: 0; padding: 0; }
 .area-place { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.6rem; padding: 0.6rem 0; border-bottom: 1px solid var(--rule); }
 .area-place a, .area-place__name { font-weight: 600; }

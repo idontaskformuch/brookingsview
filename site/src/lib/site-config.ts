@@ -310,7 +310,10 @@ export interface SiteConfig {
    *  town under help-visibility HELP_MIN_ENTRIES visible entries gets the stub (owner decision 1). `foodTerm` is the town's own word
    *  in the title and H1 ("Food banks" / "Food pantries"). `postcodeSearch` = the postcode box (postcodes.io, in the browser only,
    *  nothing stored). Only the Python side's min_entries (configs/shared/source_watch.json) is configured apart from this. */
-  help?: { enabled: boolean; foodTerm: string; postcodeSearch: boolean };
+  help?: { enabled: boolean; foodTerm: string; postcodeSearch: boolean;
+    /** The ZIP box (Chicago, owner 26 Dec 2026): nearest first from the town's own ZIP points (lib/zip-points.ts), nothing leaves the browser. */ zipSearch?: boolean;
+    /** The words after the H1 in the <title>, the meta description, and a link under the last section to someone else's list. */
+    titleTail?: string; description?: string; more?: { text: string; href: string } };
   /** Area hubs /area/<slug>/ (multi-authority A7, owner 13 Dec 2026; rules in lib/areas.ts, spec .claude/specs/multi-authority-a7-proposal.md).
    *  One record per area. `inTown.authorities` must equal the list's GSS codes (site-config test). Absent = no /area/ pages. */
   areas?: AreasConfig;
@@ -1121,14 +1124,14 @@ const CITIES: Record<string, SiteConfig> = {
       tabs: ['today', 'events', 'tonight'],
       // Owner 24 Dec 2026: This week out of the top menu (last here = clipped into All); New Year goes by itself after Jan 1.
       desktop: ['weekend', 'newyear', 'whatson', 'areas', 'cityhall', 'sports', 'weather', 'traffic', 'facilities', 'holidays',
-        ...(townHasSchoolHolidays('chicago_il') ? ['schoolcal'] : []), 'livemusic', 'openlate', 'trees', 'winterparking', 'warming', 'thisweek'],
+        ...(townHasSchoolHolidays('chicago_il') ? ['schoolcal'] : []), 'livemusic', 'openlate', 'help', 'trees', 'winterparking', 'warming', 'thisweek'],
       groups: {
         Now: ['today', 'tonight', 'weekend', 'livemusic', 'openlate', 'newyear', 'events', 'whatson', 'thisweek', 'sports', 'weather'],
         // schoolcal: listed once the owner has approved the CPS dates (config/school-holidays/chicago_il.json approvedOn).
-        City: ['areas', 'cityhall', 'traffic', 'facilities', 'warming', 'trees', 'winterparking', 'holidays', ...(townHasSchoolHolidays('chicago_il') ? ['schoolcal'] : [])],
+        City: ['areas', 'cityhall', 'traffic', 'facilities', 'help', 'warming', 'trees', 'winterparking', 'holidays', ...(townHasSchoolHolidays('chicago_il') ? ['schoolcal'] : [])],
       },
     },
-    footerExtra: { 'Today & events': ['tonight', 'weekend', 'livemusic', 'openlate', 'newyear'], City: ['areas', 'holidays', 'schoolcal', 'warming', 'trees', 'winterparking'] },
+    footerExtra: { 'Today & events': ['tonight', 'weekend', 'livemusic', 'openlate', 'newyear'], City: ['areas', 'holidays', 'schoolcal', 'help', 'warming', 'trees', 'winterparking'] },
     navLabels: { traffic: 'Transit alerts' },
     // No source behind these yet (C3); the content track is never built here. 'areas' is on since C4 (owner 19 Dec, eleventh message):
     // the /area/ index (pages/[area].astro) + "Neighborhoods" in the nav. 'facilities' is on since the CPL branches (owner's yes
@@ -1158,7 +1161,10 @@ const CITIES: Record<string, SiteConfig> = {
       snowMap: 'https://data.cityofchicago.org/d/nnn9-yqby',
     },
     contentTrackRetired: true,
-    help: { enabled: false, foodTerm: 'Food pantries', postcodeSearch: false },
+    help: { enabled: true, foodTerm: 'Food pantries', postcodeSearch: false, zipSearch: true, // owner 26 Dec 2026; the words 27 Dec
+      titleTail: ': hours by ZIP code',
+      description: "Find a food pantry near you in Chicago. Days, hours, addresses and what to bring, read from each pantry's own page.",
+      more: { text: "More food pantries: the Greater Chicago Food Depository's map", href: 'https://www.chicagosfoodbank.org/find-food/' } },
     renderWindow: NO_RENDER_WINDOW,
     ads: { enabled: false },
     stateName: 'Illinois',

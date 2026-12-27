@@ -67,6 +67,11 @@ export function realHolidayDate(row: Pick<OfficialHoliday, 'date' | 'name'>): st
  *  holiday /holidays/ lists for the town (its official dataset plus its local rules) from the build year to the next, the real day of
  *  one that has a substitute day off, and the day before each. A town whose country has no dataset gets []. */
 export function holidayGuardDates(townId: string, country: CountryId | undefined, nation: string | undefined, todayIso: string): string[] {
+  return guardDatesFrom(publicHolidayDays(townId, country, nation, todayIso)).filter((d) => d >= isoOf(dayOf(todayIso) - 2 * DAY));
+}
+
+/** Every public holiday /holidays/ lists for the town, last year's to next year's, with the real day of one that has a substitute day off. */
+function publicHolidayDays(townId: string, country: CountryId | undefined, nation: string | undefined, todayIso: string): string[] {
   const profile = publicHolidayProfile(country, nation);
   const dataset = profile ? DATASETS[profile.dataset] ?? null : null;
   if (!dataset) return [];
@@ -76,7 +81,13 @@ export function holidayGuardDates(townId: string, country: CountryId | undefined
   const days = dataset.rows.filter((r) => inYears(r.date)).flatMap((r) => [r.date, realHolidayDate(r)]);
   const local = localHolidaysFor(townId);
   if (local) for (const y of years) for (const rule of local.rules) days.push(localRuleDate(rule, y));
-  return guardDatesFrom(days).filter((d) => d >= isoOf(dayOf(todayIso) - 2 * DAY));
+  return days;
+}
+
+/** The days /help/ does not trust weekly hours (owner 27 Dec 2026): the town's public holidays and December 31, sorted, from yesterday on. */
+export function helpHolidayDates(townId: string, country: CountryId | undefined, nation: string | undefined, todayIso: string): string[] {
+  const days = [...publicHolidayDays(townId, country, nation, todayIso), ...yearsShown(todayIso).map((y) => `${y}-12-31`), `${Number(todayIso.slice(0, 4)) - 1}-12-31`];
+  return [...new Set(days)].filter((d) => d >= isoOf(dayOf(todayIso) - DAY)).sort();
 }
 
 /** The two calendar years the page covers: the town's current year and the next (the title's {y1} and {y2}). */

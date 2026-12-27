@@ -357,12 +357,13 @@ def test_write_matches_the_dry_run_and_queues_without_touching_venues():
     cur = WriteCur()
     report = hs.write(cur, TODAY)
     counts = {t: (r["publish"], r["queue"], r["reject"]) for t, r in report.items()}
-    assert counts == {"glasgow": (14, 0, 0), "moreno_valley_ca": (14, 6, 0), "brookings_sd": (3, 0, 1), "broomfield_co": (3, 0, 0)}
+    assert counts == {"glasgow": (14, 0, 0), "moreno_valley_ca": (14, 6, 0), "brookings_sd": (3, 0, 1), "broomfield_co": (3, 0, 0),
+                      "chicago_il": (22, 0, 0)}   # Chicago: tests/test_help_sources_chicago.py
     roles = [p for s, p in cur.calls if s.startswith("INSERT INTO place_roles")]
     assert sorted(p[0] for p in roles) == [4, 6, 26, 56] and {p[6] for p in roles} == {"queued"}
     assert not any(s.startswith("UPDATE places") for s, _ in cur.calls)          # no venue row changed
     inserts = [p for s, p in cur.calls if s.startswith("INSERT INTO places")]
-    assert len(inserts) == 14 + 3 + 3 + 14 + 2                                    # published + RCCD/SDA queued
+    assert len(inserts) == 14 + 3 + 3 + 14 + 2 + 22                               # published + RCCD/SDA queued + Chicago
     assert sum("queued" in p for p in inserts) == 2
 
 
@@ -378,5 +379,5 @@ def test_role_target_never_guesses():
 def test_main_accepts_prod_flag_for_the_write_guard(monkeypatch):
     # 2026-11-27: `python -m scrapers.help_sources --write --prod` stopped in argparse ("unrecognized arguments: --prod").
     seen = []
-    monkeypatch.setattr(hs, "dry_run", lambda today: seen.append(today) or 0)
+    monkeypatch.setattr(hs, "dry_run", lambda today, town=None: seen.append(today) or 0)
     assert hs.main(["--dry-run", "--today", "2026-11-27", "--prod"]) == 0 and seen == [TODAY]
