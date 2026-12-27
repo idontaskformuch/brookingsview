@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest';
 import fixture from './fixtures/chicago-gap-2026-12-23.json';
 import { homeGames } from './home-games';
 import { homeGamesHtml } from './home-games-page';
-import { arenasOf, homeTeamHtml } from './home-team-page';
+import { arenasOf, homeTeamHtml, nearestStations, stationLabel } from './home-team-page';
 import { normalizeTicketmasterRaw, type RawTicketmasterEvent } from './ticketmaster';
-import { CHICAGO_HOME_TEAMS } from '../config/home-teams/chicago_il';
+import { CHICAGO_HOME_TEAMS, CHICAGO_STATIONS } from '../config/home-teams/chicago_il';
 
 const items = normalizeTicketmasterRaw(fixture.events as unknown as RawTicketmasterEvent[], { includeSports: true });
 const team = (name: string) => CHICAGO_HOME_TEAMS.find((t) => t.name === name)!;
@@ -23,10 +23,23 @@ describe('team pages', () => {
     expect(html.match(/data-home-game=/g)).toHaveLength(2);
     expect(html).toContain('Allstate Arena</h2>');
   });
-  it('season over: the page says so and shows no game', () => {
-    const html = homeTeamHtml(team('Chicago Wolves'), [], [], 'en-US');
-    expect(html).toContain('No home games are listed right now.');
-    expect(html).not.toMatch(/ht-next"|data-home-game/);
+  it('season over: only the team, the arena, its stations and the link; not a word about games', () => {
+    const t = team('Chicago Wolves');
+    const html = homeTeamHtml(t, [], arenasOf([], () => null, t.arena, CHICAGO_STATIONS.list), 'en-US', CHICAGO_STATIONS.heading);
+    expect(html).not.toMatch(/ht-next"|data-home-game|listed/);
+    expect(html.replace(/<style>.*?<\/style>/gs, '').replace(/<[^>]+>/g, '|').replace(/\|+/g, '|')).toBe('|Chicago Wolves home games|Hockey · Allstate Arena|Allstate Arena|6920 North Mannheim Road, Rosemont, IL 60018 · |Map|Nearest CTA stations|Straight-line distance|Rosemont (Blue Line)|2.1 mi|All home games in Brookings|');
+  });
+  it('stations: at most three within a mile, else the nearest alone', () => {
+    const at = (name: string) => { const a = team(name).arena!; return nearestStations(a.lat, a.lon, CHICAGO_STATIONS.list).map((s) => `${stationLabel(s)} ${s.miles.toFixed(1)}`); };
+    expect(at('Chicago Blackhawks')).toEqual(['Damen (Green Line) 0.3', 'Illinois Medical District (Blue Line) 0.4', 'Ashland (Green and Pink lines) 0.5']);
+    expect(at('Chicago Fire FC')).toEqual(['Roosevelt (Red, Green and Orange lines) 0.6', 'Cermak-McCormick Place (Green Line) 0.8', 'Cermak-Chinatown (Red Line) 1.0']);
+    expect(at('Chicago Sky')).toEqual(['Cermak-McCormick Place (Green Line) 0.2', 'Cermak-Chinatown (Red Line) 0.5']);
+    expect(at('Chicago Wolves')).toEqual(['Rosemont (Blue Line) 2.1']);
+  });
+  it("the arena's own point counts, not the listing's (two United Center listings are placed at -87.6877)", () => {
+    const moved = wolves.map((g) => ({ ...g, event: { ...g.event, venueLatitude: 41.8804, venueLongitude: -87.687698 } }));
+    const t = team('Chicago Wolves');
+    expect(arenasOf(moved, () => null, t.arena, CHICAGO_STATIONS.list)[0].stations.map((s) => s.name)).toEqual(['Rosemont']);
   });
   it('/sports/: the lockout line stands under the Cubs only, and only teams with a page are linked', () => {
     const html = homeGamesHtml(homeGames(items, CHICAGO_HOME_TEAMS, '2026-12-23', 'Chicago'), 'x', 'en-US', '2026-12-23');

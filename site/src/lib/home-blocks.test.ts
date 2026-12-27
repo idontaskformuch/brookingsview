@@ -48,7 +48,7 @@ describe('cityHallItems', () => {
     const items = cityHallItems({ meetings: BMF, todayYmd: '2026-11-19', locale: 'en-US', decision: { href: '/city-hall/projects/palisade-park-chipotle-mexican-grill/', title: 'Palisade Park Chipotle Mexican Grill', meta: 'City Council Regular Meeting: pending', ymd: '2026-09-09' } });
     expect(items).toHaveLength(4);
     expect(items[0]).toMatchObject({ title: 'City Council · Transition', meta: '6:00 PM', relDay: '2026-12-01', date: { top: 'Tue', day: '1' } });
-    expect(items[0].meta).not.toMatch(/days?|today|tomorrow/);
+    expect(items[0].meta).not.toMatch(/days?\b|today|tomorrow/);
     expect(items[3]).toMatchObject({ kicker: 'Decided', title: 'Palisade Park Chipotle Mexican Grill' });
   });
   it('no meetings and no decision: no rows (the block is not shown)', () => {

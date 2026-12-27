@@ -23,6 +23,16 @@ export interface HomeTeam {
   page?: boolean;
   /** One line under the team's name while games are listed (a lockout). */
   note?: string;
+  /** The home arena, for the team page: its reviewed point (the listings hold two points for some arenas) and what stays when the season is over. */
+  arena?: HomeArena;
+}
+export interface HomeArena { name: string; address: string; lat: number; lon: number }
+
+/** A town's rail stations for the team pages (Chicago: the CTA 'L'). */
+export interface HomeStations {
+  heading: string;
+  source: { name: string; href: string };
+  list: { name: string; lines: string[]; points: number[][] }[];
 }
 
 export interface HomeGame {

@@ -25,8 +25,8 @@ import type { TownPageId } from './town-pages';
 import type { ImageCategory } from './images';
 import { GLASGOW_CITY_BINS, GM_BINS, type BinFinder } from '../config/council-bins';
 import { gmAreaRecords } from '../config/gb/areas-greater-manchester';
-import { CHICAGO_HOME_TEAMS } from '../config/home-teams/chicago_il';
-import type { HomeTeam } from './home-games';
+import { CHICAGO_HOME_TEAMS, CHICAGO_STATIONS } from '../config/home-teams/chicago_il';
+import type { HomeStations, HomeTeam } from './home-games';
 import { chicagoAreaRecords, chicagoAreaPolygons, chicagoAliases, type AreaAlias } from './chicago-areas';
 import type { AreaFeatureCollection } from './client/area-lookup-us';
 
@@ -250,7 +250,7 @@ export interface SiteConfig {
   winterParking?: { cityPage: string; overnightMap: string; snowMap: string };
   /** /sports/ = these teams' upcoming home games from the stored Ticketmaster listings, by team (Chicago, owner 23 Dec 2026;
    *  lib/home-games.ts). Mirrored in astro.config.mjs TOWN_GATED_PAGES '/sports/' (home-games.test.ts). */
-  homeGames?: { teams: HomeTeam[] };
+  homeGames?: { teams: HomeTeam[]; stations?: HomeStations };
   /** Traffic Phase 5 (2026-10-09): named highways that count as an
    *  "approach corridor" into this town, e.g. I-215 and SR-60 for Moreno
    *  Valley -- confirmed against real stored incidents, not every highway
@@ -1143,7 +1143,7 @@ const CITIES: Record<string, SiteConfig> = {
       notAffiliated: 'The Chicago View is not affiliated with, endorsed by or sponsored by the Chicago Transit Authority.',
       sourceKey: 'transit_alerts',
     },
-    homeGames: { teams: CHICAGO_HOME_TEAMS },
+    homeGames: { teams: CHICAGO_HOME_TEAMS, stations: CHICAGO_STATIONS },
     cityOpenLate: {
       datasetUrl: 'https://data.cityofchicago.org/d/uupf-x98q',
       licensePage: 'https://www.chicago.gov/city/en/depts/bacp/supp_info/late_hour_liquorlicenseapplicationprocess.html', // the owner's link; never fetched

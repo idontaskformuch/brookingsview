@@ -8,10 +8,11 @@ describe('launch allowlist', () => {
   const list: string[] = LAUNCH_ALLOWLIST.chicago_il;
 
   it('Chicago: batch 1 (30 paths, the new-indexable limit) and the pages added since (owner 23 Dec 2026), all distinct', () => {
-    expect(list).toHaveLength(42);
-    expect(new Set(list).size).toBe(42);
-    expect(list.slice(30)).toEqual(['/sports/', '/weather/', '/school-calendar/', '/tonight/', '/this-weekend/', '/whats-on/', '/warming-centers/', '/open-late/', '/live-music/', '/winter-parking-ban/', '/christmas-tree-recycling/', '/help/']);
-    expect(list.length - 12).toBeLessThanOrEqual(MAX_NEW_INDEXABLE);
+    expect(list).toHaveLength(47);
+    expect(new Set(list).size).toBe(47);
+    expect(list.slice(30)).toEqual(['/sports/', '/weather/', '/school-calendar/', '/tonight/', '/this-weekend/', '/whats-on/', '/warming-centers/', '/open-late/', '/live-music/', '/winter-parking-ban/', '/christmas-tree-recycling/', '/help/',
+      '/sports/chicago-bulls/', '/sports/chicago-blackhawks/', '/sports/chicago-fire-fc/', '/sports/chicago-sky/', '/sports/chicago-wolves/']);
+    expect(list.length - 17).toBeLessThanOrEqual(MAX_NEW_INDEXABLE);
     expect(list).toContain('/area/loop/');
     expect(list).not.toContain('/area/new-city/');
   });

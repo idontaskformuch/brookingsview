@@ -300,7 +300,8 @@
     },
     "pro_sports": {
       "type": "pro_sports",
-      "enabled": true,
+      "enabled": false,
+      "paused": {"since": "2026-12-27", "reason": "owner 2026-12-27: MLB's terms for the API (gdx.mlb.com/components/copyright.txt) allow only 'individual, non-commercial, non-bulk use'. Do not turn on again without MLB's written permission. The stored games stay until the owner decides on /sports/ (.claude/specs/moval-sports-without-mlb.md)."},
       "url": "https://statsapi.mlb.com",
       "parser": "regional_sports_v1",
       "refresh_minutes": 180,

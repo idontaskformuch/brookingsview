@@ -88,7 +88,7 @@ const unstatedHolidays = (holidays: readonly string[] | undefined, closedDays: r
 
 /** The ZIP codes in the label db/help_places.py zip_label writes ("Only for ZIP codes 60640 and 60660"). */
 const onlyZips = (note: string | null): string[] =>
-  (note ?? '').split('; ').filter((l) => l.startsWith('Only for ZIP code')).flatMap((l) => l.match(/\d{5}/g) ?? []);
+  (note ?? '').split('; ').filter((l) => l.startsWith('Only for ZIP code')).flatMap((l) => l.match(/\b\d{5}\b/g) ?? []);
 
 /** Closed days as words, a run of days in a row as "first to last"; only runs that start by `until`. */
 export function closedWords(days: string[], until: string, country: 'us' | 'gb'): string | null {

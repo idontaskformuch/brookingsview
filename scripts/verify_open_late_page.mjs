@@ -34,7 +34,7 @@ if (built) {
   if (/<meta http-equiv="refresh"/.test(html)) bad.push('/open-late/ is a redirect stub: leave the page unbuilt instead (pages/[openlate].astro getStaticPaths)');
   else if (!/class="ol-name"/.test(html)) bad.push('/open-late/ is built without a single place');
   else {
-    const text = html.replace(/<(script|style)[\s\S]*?<\/>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    const text = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
     const word = /until 12 AM|until 00:00|licensed until/i.exec(text);
     if (word) bad.push(`/open-late/ says "${word[0]}"`);
     if (town === 'chicago_il') {

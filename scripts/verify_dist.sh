@@ -26,6 +26,8 @@ check content-first node "$here/verify_content_first.mjs" "$dist"
 # QA build.new-year-content + build.home-games (owner 23 Dec 2026, Chicago gap).
 check new-year-page node "$here/verify_new_year_page.mjs" "$dist" --tz "$town_tz"
 check home-games node "$here/verify_home_games.mjs" "$dist" --tz "$town_tz"
+# QA build.help-zips (owner 27 Dec 2026).
+check help-zips node "$here/verify_help_zips.mjs" "$dist"
 # QA build.city-evenings (owner 23 Dec 2026): a big city's /tonight/, /this-weekend/, /whats-on/.
 check city-evenings node "$here/verify_city_evenings.mjs" "$dist" "$town"
 # QA build.event-jsonld-on-page (owner 25 Dec 2026): the Event list holds only events the page shows.

@@ -111,4 +111,32 @@ describe('ZIP search: places that only take other ZIP codes come last (owner 27 
     expect(order('60616')).toEqual(['st-james', 'harvest-hub-jackson', 'a-safe-haven', 'care-for-real-rogers-park']);
     expect(order('60608')).toEqual(['a-safe-haven', 'harvest-hub-jackson', 'st-james', 'care-for-real-rogers-park']);
   });
+  it("the owner's two searches from the stored note to the order (27 Dec 2026): 60619 puts Roseland last, 60628 puts St. Moses last", async () => {
+    const { otherZipsLast } = await import('./help-page');
+    const { sortByDistance } = await import('../help-geo');
+    const { zipPointsFor } = await import('../zip-points');
+    const { helpSections } = await import('../help-view');
+    // Live rows, read 27 Dec 2026: chicago_il places 983, 984, 986, 987, 988 and 989 (name, point, requirements_note).
+    const rows: [number, string, number, number, string | null][] = [
+      [983, 'Free Food Market at First Church', 41.7785025, -87.5950089, 'Open to everyone'],
+      [984, 'St. Moses the Black Food Pantry', 41.7651928, -87.6171791, 'Only for ZIP codes 60619, 60620, 60621 and 60637'],
+      [986, "Shepherd's Hope Food Pantry", 41.7728858, -87.6462158, null],
+      [987, 'Bread of Life Food Pantry', 41.7814499, -87.6480053, null],
+      [988, 'Sankofa Food Market, Trinity United Church of Christ', 41.721992315267, -87.603103113626, null],
+      [989, 'Roseland Christian Ministries food pantry', 41.697012026092, -87.620912647527, 'Only for ZIP code 60628; Twice a month'],
+    ];
+    const entries = rows.map(([place_id, name, lat, lon, requirements_note]) => ({
+      key: `place:${place_id}`, place_id, slug: String(place_id), name, lat, lon, requirements_note, category: 'food_pantry', role: null, services: null, source_kind: 'operator',
+      verification_status: 'verified', verified_date: '2026-12-27', valid_from: null, valid_to: null, address: null, postal_code: null, area_name: null, location_note: null,
+      phone: null, website: null, source_url: 'https://example.org/', schedule_text: null, audience_tags: null }));
+    const hours = rows.map(([place_id]) => ({ place_id, day_of_week: 2, opens: '10:00:00', closes: '12:00:00', valid_from: null, valid_to: null, time_unknown: false }));
+    const cards = helpSections({ entries, hours, closed: [] } as never, '2026-12-27', 'us').flatMap((s) => s.cards);
+    expect(cards).toHaveLength(6);
+    const order = (zip: string) => {
+      const [lat, lon] = zipPointsFor('chicago_il')![zip];
+      return otherZipsLast(sortByDistance(cards, { lat, lon }), (c) => c.onlyZips.join(','), zip).map((c) => c.name.split(' ')[0]);
+    };
+    expect(order('60619')).toEqual(['Sankofa', 'St.', 'Free', "Shepherd's", 'Bread', 'Roseland']);
+    expect(order('60628')).toEqual(['Roseland', 'Sankofa', "Shepherd's", 'Free', 'Bread', 'St.']);
+  });
 });

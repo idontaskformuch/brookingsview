@@ -153,8 +153,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def test_no_own_http_client_in_refresh_osm_places():
     src = (ROOT / "scripts" / "refresh_osm_places.py").read_text(encoding="utf-8")
-    assert not re.search(r"^\s*(import|from)\s+(requests|httpx|urllib3|aiohttp)", src, re.M)
-    assert not re.search(r"(requests|httpx)\.(get|post|request)\s*\(", src)
+    assert not re.search(r"^\s*(import|from)\s+(requests|httpx|urllib3|aiohttp)\b", src, re.M)
+    assert not re.search(r"\b(requests|httpx)\.(get|post|request)\s*\(", src)
     assert "PoliteFetcher(" in src
 
 

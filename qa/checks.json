@@ -1597,6 +1597,21 @@
       "born_from": "Owner 27 Dec 2026: the holiday note on /help/ named December 31 and January 1 (a Thursday and a Friday) on places that are never open on those days, such as Harmony Food Pantry (Wednesdays); and the ZIP search put the nearest place first even when it only takes other ZIP codes (St. James takes 60605 and 60616). Fix: normallyOpen in lib/help-view.ts, otherZipsLast in lib/client/help-page.ts. Tests: help-view.test.ts 'only the days the place is normally open' and \"Glasgow's days and date order\" (4 January 2027 from 28 December), help-page.test.ts 'places that only take other ZIP codes come last'.",
       "what": "the holiday note on a /help/ card names a day the place is normally closed or states as closed, misses Glasgow's 4 January, or the ZIP search puts a place that only takes other ZIP codes before one that takes the visitor's (vitest help-view, help-page)"
     },
+    "build.help-zips": {
+      "severity": "hard",
+      "born_from": "Owner 27 Dec 2026, found live by the owner: the ZIP search on Chicago's /help/ still listed Roseland (only 60628) fifth for 60619 and St. Moses (only 60619, 60620, 60621, 60637) third for 60628. The pattern that reads the codes from the card's text held two backspace characters instead of the word boundaries, so data-zips was never written; the test of the day gave the codes ready-made and passed. Fixture: tests/fixtures/help_zips_2026-12-27.html (three live cards). Tests: tests/test_verify_help_zips.py, site/src/lib/client/help-page.test.ts (the owner's two searches).",
+      "what": "a /help/ card that says 'Only for ZIP code ...' does not carry the same codes for the ZIP search (scripts/verify_help_zips.mjs in scripts/verify_dist.sh, every town)"
+    },
+    "code.no-control-characters": {
+      "severity": "hard",
+      "born_from": "Owner 27 Dec 2026, the cause of build.help-zips. The same invisible backspace stood in scripts/verify_open_late_page.mjs (scripts and styles were never removed from the page text), site/src/lib/home-blocks.test.ts and tests/test_refresh_osm_places.py (a line that could not fail).",
+      "what": "a source file holds an invisible control character (pytest test_no_control_characters.py)"
+    },
+    "build.team-pages": {
+      "severity": "hard",
+      "born_from": "Owner 27 Dec 2026, Chicago's /sports/<team>/: with no game listed the page must not talk about games, only show the team, the arena, its stations and the link; at most three CTA stations within a mile, else the nearest alone. Found while building: some stored listings place the United Center, Soldier Field and Wintrust Arena half a mile or more away, so the arena's own point is kept in the config. Test: site/src/lib/home-team-page.test.ts.",
+      "what": "a team page out of season mentions games, or a station is counted from a listing's wrong point (vitest home-team-page.test.ts)"
+    },
     "build.winter-parking": {
       "severity": "hard",
       "born_from": "Owner 26 Dec 2026, Chicago's /winter-parking-ban/ from the city's two street lists: rows with a misspelled limit (objectid 163 'S SPITJ SHORE DR'), without a street type (143 'WESTERN'), or ending at themselves (91, 148) must never reach the page as they are; a stretch of 0.1 mile (119, Garfield Boulevard) was in no neighborhood in the first build; overnight row 108 says 103rd Street but lies on 106th (found by the owner). Tests: tests/test_chicago_winter_parking.py, site/src/lib/winter-parking.test.ts.",
