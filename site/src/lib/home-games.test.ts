@@ -65,7 +65,7 @@ describe('/sports/ is built, in the sitemap mirror and not redirected exactly wh
       expect(mirror).toContain(`'${c.townId}'`);
       expect(resolveStaticGateRedirect('/sports/', c.townId)).toBeNull();
     }
-    expect(ALL_CONFIGS.filter((x) => x.homeGames).map((x) => x.townId)).toEqual(['chicago_il']);
+    expect(ALL_CONFIGS.filter((x) => x.homeGames).map((x) => x.townId)).toEqual(['moreno_valley_ca', 'chicago_il']);
   });
 });
 

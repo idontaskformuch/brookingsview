@@ -19,7 +19,7 @@ import { isSectionBuilt } from './sections';
 import { hasTownPage, type TownPageId } from './town-pages';
 
 export type NavGate = Pick<SiteConfig, 'townId' | 'cityEvenings' | 'townPages' | 'hasWhatsOn' | 'hasClosureWatch' | 'hasNewInTown' | 'hasWorkplaceWatch' | 'disabledSections' | 'quietSections' | 'navLabels' | 'eveningLayer' | 'safetyNotices' | 'trafficSource' | 'help' | 'areas' | 'warmingCenters' | 'winterParking'>
-  & Partial<Pick<SiteConfig, 'timezone'>> & {
+  & Partial<Pick<SiteConfig, 'timezone' | 'homeGames'>> & {
     /** YYYY-MM-DD; tests pin it, the build uses the town's today. */ today?: string;
     /** /gigs/ is built in this build (lib/gigs.ts: GIGS_TOWNS and at least GIGS_MIN gigs); BaseLayout passes it from lib/evening-load.ts. */
     gigsBuilt?: boolean;

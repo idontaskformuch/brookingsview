@@ -6,7 +6,7 @@ import { ALL_CONFIGS } from './site-config';
 /** The town's own config data the gates read (A5d: townPages, university), from its real config. */
 const townData = (townId: string) => {
   const c = ALL_CONFIGS.find((x) => x.townId === townId)!;
-  return { townPages: c.townPages, university: c.university };
+  return { townPages: c.townPages, university: c.university, homeGames: c.homeGames };
 };
 
 const BROOKINGS = { ...townData('brookings_sd'), townId: 'brookings_sd', cityName: 'Brookings', siteName: 'Brookings View' } as any;

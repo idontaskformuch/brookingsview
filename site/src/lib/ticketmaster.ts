@@ -319,6 +319,8 @@ export interface TicketmasterEvent {
   /** The event has moved to the date shown (Discovery 'rescheduled'; owner 23 Dec 2026): every row says NEW_DATE_LABEL and the JSON-LD says
    *  EventRescheduled. `from` = the old start when Discovery gives one, else null. Absent = not moved. */
   moved?: { from: string | null };
+  /** Set when the listing was not on sale at the last read (Discovery status 'offsale'). */
+  offSale?: true;
   /** The source's title says it is sold out ("*SOLD OUT* Earlybirds Club"): the title is without it and every row says SOLD_OUT_LABEL
    *  (owner 25 Dec 2026). On a grouped listing: every date of it is. Absent = not said. */
   soldOut?: true;
@@ -510,7 +512,9 @@ export const EXCLUDED_TICKETMASTER_IDS: Record<string, string> = {
 /** Venue names Ticketmaster still writes the old way, each with the venue's own page. The start of the name is replaced, so a part of the
  *  venue keeps its own words: "Guaranteed Rate Field - Parking Lot A" -> "Rate Field - Parking Lot A" (owner 24 Dec 2026;
  *  mlb.com/whitesox/ballpark: "Rate Field: Home of the White Sox"). */
-const RENAMED_VENUES: [RegExp, string][] = [[/^Guaranteed Rate Field\b/i, 'Rate Field']];
+const RENAMED_VENUES: [RegExp, string][] = [
+  [/^Toyota Arena-CA$/, 'Toyota Arena'], [/^LAKE ELSINORE DIAMOND STADIUM$/, 'Lake Elsinore Diamond Stadium'], // as written on /sports/ (owner 27 Dec 2026)
+  [/^Guaranteed Rate Field\b/i, 'Rate Field']];
 export const currentVenueName = (name: string | null | undefined): string | null =>
   (name == null ? null : RENAMED_VENUES.reduce((n, [old, now]) => n.replace(old, now), name));
 
@@ -622,6 +626,7 @@ export function normalizeTicketmasterEvent(listed: RawTicketmasterEvent): Ticket
     onSaleFrom: raw.sales?.public?.startTBD ? null : raw.sales?.public?.startDateTime ?? null,
     promoterName: raw.promoter?.name?.trim() || null,
     ...(movedOf(raw) ? { moved: movedOf(raw)! } : {}),
+    ...(raw.dates?.status?.code === 'offsale' ? { offSale: true as const } : {}),
     ...(said.soldOut ? { soldOut: true as const } : {}),
   };
   return {

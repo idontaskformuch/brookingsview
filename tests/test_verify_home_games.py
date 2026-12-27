@@ -1,5 +1,6 @@
 """QA build.home-games (owner 23 Dec 2026). The fixture is Chicago's /sports/ as built 23 Dec (main element); each failing case is that
 page with the one change the test names."""
+import re
 import subprocess
 from pathlib import Path
 
@@ -15,7 +16,7 @@ def run(dist: Path, today: str = "2026-12-23") -> subprocess.CompletedProcess:
 
 def changed(tmp_path: Path, old: str, new: str) -> Path:
     assert old in HTML
-    (tmp_path / "sports").mkdir()
+    (tmp_path / "sports").mkdir(parents=True)
     (tmp_path / "sports" / "index.html").write_text(HTML.replace(old, new), encoding="utf-8")
     return tmp_path
 
@@ -60,3 +61,18 @@ def test_the_town_photo_needs_its_credit(tmp_path):
     bare = fig.split("<figcaption")[0] + "</figure>"
     (tmp_path / "sports" / "index.html").write_text(HTML.replace("<h3>Chicago Bears</h3>", bare + "<h3>Chicago Bears</h3>"), encoding="utf-8")
     assert run(tmp_path).returncode == 1
+
+
+def test_a_game_before_its_sale_has_no_link_and_no_time(tmp_path):
+    """Moreno Valley (owner 27 Dec 2026). Changed: the first row marked as not on sale yet, first with and then without its time and link."""
+    row = re.search(r'<li class="hg-row" data-home-game="[^"]*">.*?</li>', HTML, re.S).group(0)
+    marked = row.replace('"><span', '" data-sale-later><span', 1)
+    r = run(changed(tmp_path / "a", row, marked))
+    assert r.returncode == 1 and "before the sale has opened" in r.stderr
+    bare = re.sub(r"</time>[^<]+", "</time>", re.sub(r"<a .*?</a>", "<span></span>", marked, flags=re.S))
+    assert run(changed(tmp_path / "b", row, bare)).returncode == 0
+
+
+def test_a_word_about_the_mlb_api_fails(tmp_path):
+    r = run(changed(tmp_path, "<h3>Chicago Bears</h3>", '<p>Source: MLB Stats API, refreshed regularly.</p><h3>Chicago Bears</h3>'))
+    assert r.returncode == 1 and "MLB" in r.stderr

@@ -262,6 +262,15 @@ describe('isGone (Home Sales, A2)', () => {
   });
 });
 
+// Owner 27 Dec 2026. Real rows: the first and the last of the 11 moreno_valley_ca recaps.
+describe("weekly sports recaps from MLB's data", () => {
+  it('answer 410, and /sports/ stays', () => {
+    for (const p of ['/s/sports-digest-2026-w32/', '/s/sports-digest-2026-w42']) expect(isGone(p, 'moreno_valley_ca'), p).toBe(true);
+    expect(isGone('/sports/', 'moreno_valley_ca')).toBe(false);
+    expect(resolveStaticGateRedirect('/sports/', 'moreno_valley_ca')).toBeNull();
+  });
+});
+
 // Owner 3 dec (10), A3. Before: Broomfield's /workplace-watch/ and its 12 digests answered 200 noindex, Moreno's 25 digests
 // 200 noindex, /vail-resorts/ 200 noindex in Broomfield and a 302 elsewhere. Real rows (stories, source_type
 // workplace_watch_digest): broomfield_co workplace-watch-ball-corporation-2026-09 .. workplace-watch-vail-resorts-2026-12,

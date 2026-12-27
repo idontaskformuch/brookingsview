@@ -97,7 +97,6 @@ const MORENO_VALLEY_CURATED: CuratedSource[] = [
   { refs: ['weather_alerts'], name: 'National Weather Service alerts', url: 'https://alerts.weather.gov' },
   { refs: ['school_alerts'], name: 'Moreno Valley Unified School District news', url: 'https://www.mvusd.net/engage/news' },
   { refs: ['traffic'], name: 'Caltrans QuickMap', url: 'https://quickmap.dot.ca.gov' },
-  { refs: ['pro_sports'], name: 'MLB Stats API (Angels, Dodgers, Inland Empire 66ers)', url: 'https://www.mlb.com' },
   { refs: ['workplace_watch'], name: 'Glassdoor and Indeed (via aggregated search summaries)', url: 'https://www.glassdoor.com' },
   { refs: ['ticketmaster'], name: 'Ticketmaster (concerts & tickets)', url: 'https://www.ticketmaster.com' },
 ];

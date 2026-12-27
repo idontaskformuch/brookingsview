@@ -316,7 +316,7 @@ export const HUB_NAV_COPY: Record<string, { label: string; description: string }
   },
   sports: {
     label: 'Sports',
-    description: 'Schedules and results for pro and minor-league teams that matter in Moreno Valley: the Inland Empire 66ers, Angels and Dodgers.',
+    description: 'Upcoming home games of the teams near Moreno Valley: the Ontario Reign, Empire Strykers, Inland Empire 66ers and three more.',
   },
 };
 

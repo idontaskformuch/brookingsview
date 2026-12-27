@@ -481,6 +481,8 @@ export const RETIRED_STORY_PREFIXES = [
 const GONE_PREFIXES_ALL = [
   ...RETIRED_STORY_PREFIXES.map((p) => `/s/${p}-`),
   '/home-sales/', '/s/home-sales-digest-', '/vail-resorts/',
+  // Owner 27 Dec 2026: Moreno Valley's weekly recaps from MLB's data (its terms allow no such use).
+  '/s/sports-digest-',
   // Owner 4 dec (1), point 3: Adzuna off in every town; /jobs/ and every /jobs/category/<slug>/ are gone.
   '/jobs/',
 ];

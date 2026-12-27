@@ -222,26 +222,6 @@ export const PAGE_META_PATTERNS: Record<string, PageMetaPattern> = {
     h1Pattern: '{Town} Worker Pulse: What Employees Say About Local Employers',
     ledeRequirement: 'Must carry the existing attribution hedge -- everything is from reviews, nothing stated as fact.',
   },
-  // CORRECTION to the handoff's own assumption: it describes "/sports/"
-  // as one shared route needing per-town H1 framing ("Brookings gets the
-  // Jackrabbits angle, Moreno Valley the regional-affiliate angle"). The
-  // real architecture is two entirely SEPARATE pages: /sports/ is
-  // Moreno-Valley-only (site/src/pages/sports.astro redirects every other
-  // town away), and Brookings has its own dedicated /jackrabbits/ page
-  // instead (site/src/pages/jackrabbits.astro) -- see that entry below.
-  // Broomfield has neither. Since Moreno Valley is the ONLY real caller of
-  // this route key, the regional-affiliate framing (no home NCAA program
-  // there, hence "affiliate" not a named team) lives directly in the base
-  // pattern rather than as a TOWN_OVERRIDES entry with exactly one member --
-  // that indirection would document a distinction that no longer exists.
-  // Renamed Phase 5 (2026-10-09): this page covers regional/affiliate
-  // teams near the town, not a home team of the town's own -- "Local &
-  // nearby sports" says that plainly instead of implying a home-team
-  // framing "{Town}-Area Sports" didn't quite have.
-  sports: {
-    titlePattern: 'Local & Nearby Sports in {Town} | {Site}',
-    h1Pattern: 'Local & Nearby Sports: {Town}-Area Scores and Schedule',
-  },
   // Brookings-only (site/src/pages/jackrabbits.astro redirects every
   // other town away) -- SDSU is a real, specific, already-covered-in-
   // depth program, a stronger keyword than a generic "sports" framing

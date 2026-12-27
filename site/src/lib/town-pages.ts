@@ -14,8 +14,7 @@ export type TownPageId =
   | 'winter-guide'
   | 'jackrabbits'
   | 'burro-bonanza'
-  | 'month'
-  | 'sports-regional';
+  | 'month';
 
 export function hasTownPage(c: Pick<SiteConfig, 'townPages'>, id: TownPageId): boolean {
   return c.townPages?.includes(id) ?? false;

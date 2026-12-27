@@ -25,6 +25,7 @@ import type { TownPageId } from './town-pages';
 import type { ImageCategory } from './images';
 import { GLASGOW_CITY_BINS, GM_BINS, type BinFinder } from '../config/council-bins';
 import { gmAreaRecords } from '../config/gb/areas-greater-manchester';
+import { MORENO_VALLEY_HOME_TEAMS } from '../config/home-teams/moreno_valley_ca';
 import { CHICAGO_HOME_TEAMS, CHICAGO_STATIONS } from '../config/home-teams/chicago_il';
 import type { HomeStations, HomeTeam } from './home-games';
 import { chicagoAreaRecords, chicagoAreaPolygons, chicagoAliases, type AreaAlias } from './chicago-areas';
@@ -250,7 +251,16 @@ export interface SiteConfig {
   winterParking?: { cityPage: string; overnightMap: string; snowMap: string };
   /** /sports/ = these teams' upcoming home games from the stored Ticketmaster listings, by team (Chicago, owner 23 Dec 2026;
    *  lib/home-games.ts). Mirrored in astro.config.mjs TOWN_GATED_PAGES '/sports/' (home-games.test.ts). */
-  homeGames?: { teams: HomeTeam[]; stations?: HomeStations };
+  homeGames?: {
+    teams: HomeTeam[];
+    stations?: HomeStations;
+    /** The town's own sports photo between the week and the teams. */
+    photo?: true;
+    /** Title and H1 where the teams are not the town's own (Moreno Valley). */
+    title?: string;
+    /** "Tickets" and the time only on a game whose sale has opened; before that the date and the visitor (Moreno Valley, owner 27 Dec 2026). */
+    ticketsWhenOnSale?: true;
+  };
   /** Traffic Phase 5 (2026-10-09): named highways that count as an
    *  "approach corridor" into this town, e.g. I-215 and SR-60 for Moreno
    *  Valley -- confirmed against real stored incidents, not every highway
@@ -734,7 +744,8 @@ const CITIES: Record<string, SiteConfig> = {
   moreno_valley_ca: {
     ...TOWN_REGISTRY.moreno_valley_ca,
     inTown: { postalTowns: ['Moreno Valley'] },
-    townPages: ['burro-bonanza', 'month', 'sports-regional'],
+    townPages: ['burro-bonanza', 'month'],
+    homeGames: { teams: MORENO_VALLEY_HOME_TEAMS, title: 'Home games near Moreno Valley: dates and tickets', ticketsWhenOnSale: true },
     workplaceShiftPoll: true,
     gscVerificationFile: 'google1f70310a17e1b00a.html',
     content: {
@@ -1143,7 +1154,7 @@ const CITIES: Record<string, SiteConfig> = {
       notAffiliated: 'The Chicago View is not affiliated with, endorsed by or sponsored by the Chicago Transit Authority.',
       sourceKey: 'transit_alerts',
     },
-    homeGames: { teams: CHICAGO_HOME_TEAMS, stations: CHICAGO_STATIONS },
+    homeGames: { teams: CHICAGO_HOME_TEAMS, stations: CHICAGO_STATIONS, photo: true },
     cityOpenLate: {
       datasetUrl: 'https://data.cityofchicago.org/d/uupf-x98q',
       licensePage: 'https://www.chicago.gov/city/en/depts/bacp/supp_info/late_hour_liquorlicenseapplicationprocess.html', // the owner's link; never fetched

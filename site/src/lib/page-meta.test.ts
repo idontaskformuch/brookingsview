@@ -20,27 +20,16 @@ describe('resolvePageMeta', () => {
     expect(result.title).not.toContain('—');
   });
 
-  // CORRECTION (post-Phase-1 discovery): /sports/ and /jackrabbits/ are two
-  // entirely separate pages (site/src/pages/sports.astro is Moreno-Valley-
-  // only; site/src/pages/jackrabbits.astro is Brookings-only), not one
-  // shared route with a per-town H1 override as the handoff assumed -- see
-  // page-meta.ts's own correction comment on the `sports`/`jackrabbits`
-  // entries. There is no TOWN_OVERRIDES entry for either key anymore.
-  it('resolves the sports pattern with the "Local & Nearby" framing, not a home-team one (Moreno Valley is the only real caller)', () => {
-    const result = resolvePageMeta('sports', MORENO_VALLEY);
-    expect(result.h1).toContain('Local & Nearby');
-    expect(result.h1).not.toContain('Jackrabbits');
-  });
-
   it('resolves the jackrabbits pattern with the SDSU framing (Brookings is the only real caller)', () => {
     const result = resolvePageMeta('jackrabbits', BROOKINGS);
     expect(result.h1).toContain('Jackrabbits');
     expect(result.h1).toContain('Brookings');
   });
 
-  it('falls back to the shared base pattern for a town with no override (Broomfield has neither /sports/ nor /jackrabbits/, but the fallback itself must still resolve cleanly if ever called)', () => {
-    const result = resolvePageMeta('sports', BROOMFIELD);
-    expect(result.h1).toBe('Local & Nearby Sports: Broomfield-Area Scores and Schedule');
+  it('falls back to the shared base pattern for a town with no override (Broomfield has no /jackrabbits/, but the fallback itself must still resolve cleanly if ever called)', () => {
+    const result = resolvePageMeta('jackrabbits', BROOMFIELD);
+    expect(result.h1).toContain('Jackrabbits');
+    expect(result.h1).not.toContain('{');
   });
 
   it('interpolates extraVars placeholders for facility detail, including the dynamic Elements suffix', () => {

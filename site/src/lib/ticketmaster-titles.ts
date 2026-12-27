@@ -6,6 +6,9 @@
  *  sent, spaces folded. Sources, .claude/evidence/whats-on-2026-12-25/: the act's own name in the same listing's `attractions` (MANÁ, Keenan
  *  TreVon, Yousuke Yukimatsu, Rally Round The Family); chicagosymphony.org for Klaus Mäkelä. */
 export const TITLE_FIXES: Record<string, string> = {
+  // the clubs' own names (owner 27 Dec 2026)
+  'Chicago Wolves V Wilkes-barre/scranton Penguins': 'Chicago Wolves V Wilkes-Barre/Scranton Penguins',
+  'Chicago Wolves V Hartford Wolfpack': 'Chicago Wolves V Hartford Wolf Pack',
   'Mozart 40 & Tchaikovsky Path??tique': 'Mozart 40 & Tchaikovsky Pathétique',
   'Hru??a Conducts Shostakovich 7': 'Hrůša Conducts Shostakovich 7',
   'M??kel??, Batiashvili & Sibelius 1': 'Mäkelä, Batiashvili & Sibelius 1',

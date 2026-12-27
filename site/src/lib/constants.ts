@@ -234,7 +234,6 @@ export const SPORTS_RESULT_DAYS = 7;
 
 // ---- lib/sports-season.ts ----
 export const SPORTS_OFF_SEASON_DAYS = 14;
-export const SPORTS_KEEP_FINALS = 10;
 
 
 // ---- lib/this-week-images.ts ----

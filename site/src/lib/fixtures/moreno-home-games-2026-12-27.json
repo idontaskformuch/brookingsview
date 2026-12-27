@@ -1,0 +1,606 @@
+{
+ "_note": "Real rows of tm_events, read 27 Dec 2026 (images and attractions left out).",
+ "events": [
+  {
+   "id": "Z7r9jZ1A7J6ZS",
+   "name": "Ontario Reign vs. San Jose Barracuda",
+   "type": "event",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1A7J6ZS",
+   "test": false,
+   "locale": "en-us",
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2027-01-01T01:00:00Z",
+     "startDateTime": "1900-01-01T18:00:00Z"
+    }
+   },
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-01T01:00:00Z",
+     "localDate": "2026-12-31",
+     "localTime": "17:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "spanMultipleDays": false
+   },
+   "classifications": [
+    {
+     "genre": {
+      "id": "KnvZfZ7vAdI",
+      "name": "Hockey"
+     },
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7nE",
+      "name": "Sports"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vFEt",
+      "name": "Minor League"
+     }
+    }
+   ],
+   "_embedded": {
+    "venues": [
+     {
+      "id": "ZFr9jZk1a7",
+      "name": "Toyota Arena-CA",
+      "city": {
+       "name": "Ontario"
+      },
+      "state": {
+       "name": "California",
+       "stateCode": "CA"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "address": {
+       "line1": "4000 Ontario Center Parkway"
+      },
+      "location": {
+       "latitude": "34.075500000",
+       "longitude": "-117.615303000"
+      },
+      "postalCode": "91764",
+      "distance": 23.92
+     }
+    ]
+   }
+  },
+  {
+   "id": "Z7r9jZ1A7J6ZV",
+   "name": "Ontario Reign vs. Coachella Valley Firebirds",
+   "type": "event",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1A7J6ZV",
+   "test": false,
+   "locale": "en-us",
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2027-01-03T23:00:00Z",
+     "startDateTime": "1900-01-01T18:00:00Z"
+    }
+   },
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-03T23:00:00Z",
+     "localDate": "2027-01-03",
+     "localTime": "15:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "spanMultipleDays": false
+   },
+   "classifications": [
+    {
+     "genre": {
+      "id": "KnvZfZ7vAdI",
+      "name": "Hockey"
+     },
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7nE",
+      "name": "Sports"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vFEt",
+      "name": "Minor League"
+     }
+    }
+   ],
+   "_embedded": {
+    "venues": [
+     {
+      "id": "ZFr9jZk1a7",
+      "name": "Toyota Arena-CA",
+      "city": {
+       "name": "Ontario"
+      },
+      "state": {
+       "name": "California",
+       "stateCode": "CA"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "address": {
+       "line1": "4000 Ontario Center Parkway"
+      },
+      "location": {
+       "latitude": "34.075500000",
+       "longitude": "-117.615303000"
+      },
+      "postalCode": "91764",
+      "distance": 23.92
+     }
+    ]
+   }
+  },
+  {
+   "id": "vv1AaZk4YGkd0PnTY",
+   "name": "Empire Strykers vs Tacoma Stars",
+   "type": "event",
+   "url": "https://www.ticketmaster.com/empire-strykers-vs-tacoma-stars-ontario-california-01-14-2027/event/09006570E496AFF0",
+   "test": false,
+   "locale": "en-us",
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2027-01-15T05:05:00Z",
+     "startDateTime": "2026-11-17T01:00:00Z"
+    }
+   },
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-15T03:05:00Z",
+     "localDate": "2027-01-14",
+     "localTime": "19:05:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Los_Angeles",
+    "spanMultipleDays": false
+   },
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7l1",
+      "name": "Group"
+     },
+     "genre": {
+      "id": "KnvZfZ7vA7e",
+      "name": "Indoor Soccer"
+     },
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7nE",
+      "name": "Sports"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7vA7d",
+      "name": "Team"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vFIa",
+      "name": "Indoor Soccer"
+     }
+    }
+   ],
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpZAkEFlA",
+      "name": "Toyota Arena",
+      "city": {
+       "name": "Ontario"
+      },
+      "state": {
+       "name": "California",
+       "stateCode": "CA"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "address": {
+       "line1": "4000 E. Ontario Center Parkway"
+      },
+      "location": {
+       "latitude": "34.07532900",
+       "longitude": "-117.56636400"
+      },
+      "postalCode": "91764",
+      "distance": 21.36
+     }
+    ]
+   }
+  },
+  {
+   "id": "Z7r9jZ1AAvZ0U",
+   "name": "Inland Empire 66ers vs. Rancho Cucamonga Quakes",
+   "type": "event",
+   "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAvZ0U",
+   "test": false,
+   "locale": "en-us",
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2027-04-03T06:59:20Z",
+     "startDateTime": "9999-12-31T06:00:00Z"
+    }
+   },
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": true,
+     "localDate": "2027-04-02",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "offsale"
+    },
+    "spanMultipleDays": false
+   },
+   "classifications": [
+    {
+     "genre": {
+      "id": "KnvZfZ7vA7A",
+      "name": "Miscellaneous"
+     },
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7nE",
+      "name": "Sports"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vFIt",
+      "name": "Miscellaneous"
+     }
+    }
+   ],
+   "_embedded": {
+    "venues": [
+     {
+      "id": "ZFr9jZ7FFd",
+      "name": "San Manuel Stadium",
+      "city": {
+       "name": "San Bernardino"
+      },
+      "state": {
+       "name": "California",
+       "stateCode": "CA"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "address": {
+       "line1": "280 South E Street"
+      },
+      "location": {
+       "latitude": "34.105400000",
+       "longitude": "-117.291199000"
+      },
+      "postalCode": "92401",
+      "distance": 11.79
+     }
+    ]
+   }
+  },
+  {
+   "id": "vv1AaZkp8GketeIvy",
+   "name": "Lake Elsinore Storm vs. Ontario Tower Buzzers",
+   "type": "event",
+   "url": "https://www.ticketmaster.com/lake-elsinore-storm-vs-ontario-tower-lake-elsinore-california-04-02-2027/event/09006590A90A8079",
+   "test": false,
+   "locale": "en-us",
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2027-04-03T02:45:00Z",
+     "startDateTime": "2027-02-11T18:00:00Z"
+    }
+   },
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-04-03T01:45:00Z",
+     "localDate": "2027-04-02",
+     "localTime": "18:45:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "offsale"
+    },
+    "timezone": "America/Los_Angeles",
+    "spanMultipleDays": false
+   },
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7l1",
+      "name": "Group"
+     },
+     "genre": {
+      "id": "KnvZfZ7vAdv",
+      "name": "Baseball"
+     },
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7nE",
+      "name": "Sports"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7vA7d",
+      "name": "Team"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vF1t",
+      "name": "Minor League"
+     }
+    }
+   ],
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpZAaE67A",
+      "name": "LAKE ELSINORE DIAMOND STADIUM",
+      "city": {
+       "name": "Lake Elsinore"
+      },
+      "state": {
+       "name": "California",
+       "stateCode": "CA"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "address": {
+       "line1": "500 DIAMOND DR."
+      },
+      "location": {
+       "latitude": "33.65525200",
+       "longitude": "-117.30058260"
+      },
+      "postalCode": "92530",
+      "distance": 20.26
+     }
+    ]
+   }
+  },
+  {
+   "id": "vvG18Z_CnQlbmf",
+   "name": "Chicago Wolves V Wilkes-barre/scranton Penguins",
+   "type": "event",
+   "url": "https://www.ticketmaster.com/chicago-wolves-v-wilkesbarrescranton-penguins-rosemont-illinois-02-27-2027/event/040064EA9AAD8B94",
+   "test": false,
+   "locale": "en-us",
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2027-02-28T01:00:00Z",
+     "startDateTime": "2026-08-27T15:00:00Z"
+    },
+    "presales": [
+     {
+      "name": "Season Ticket Member Presale",
+      "description": "Season Ticket Member Presale",
+      "endDateTime": "2026-08-26T14:45:00Z",
+      "startDateTime": "2026-08-25T15:00:00Z"
+     },
+     {
+      "name": "Ticketmaster CEN Presale",
+      "description": "Ticketmaster CEN Presale",
+      "endDateTime": "2026-08-27T14:45:00Z",
+      "startDateTime": "2026-08-26T15:00:00Z"
+     }
+    ]
+   },
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-02-28T01:00:00Z",
+     "localDate": "2027-02-27",
+     "localTime": "19:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7l1",
+      "name": "Group"
+     },
+     "genre": {
+      "id": "KnvZfZ7vAdI",
+      "name": "Hockey"
+     },
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7nE",
+      "name": "Sports"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7vA7d",
+      "name": "Team"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vaEA",
+      "name": "AHL"
+     }
+    }
+   ],
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpa2MCe",
+      "name": "Allstate Arena",
+      "city": {
+       "name": "Rosemont"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "address": {
+       "line1": "6920 North Mannheim Road"
+      },
+      "location": {
+       "latitude": "42.00499247",
+       "longitude": "-87.88750024"
+      },
+      "postalCode": "60018",
+      "distance": 15.55
+     }
+    ]
+   }
+  },
+  {
+   "id": "vvG18Z_CnQJFcu",
+   "name": "Chicago Wolves V Hartford Wolfpack",
+   "type": "event",
+   "url": "https://www.ticketmaster.com/chicago-wolves-v-hartford-wolfpack-rosemont-illinois-01-31-2027/event/040064EA9A988B4D",
+   "test": false,
+   "locale": "en-us",
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2027-01-31T21:00:00Z",
+     "startDateTime": "2026-08-27T15:00:00Z"
+    },
+    "presales": [
+     {
+      "name": "Season Ticket Member Presale",
+      "description": "Season Ticket Member Presale",
+      "endDateTime": "2026-08-26T14:45:00Z",
+      "startDateTime": "2026-08-25T15:00:00Z"
+     },
+     {
+      "name": "Ticketmaster CEN Presale",
+      "description": "Ticketmaster CEN Presale",
+      "endDateTime": "2026-08-27T14:45:00Z",
+      "startDateTime": "2026-08-26T15:00:00Z"
+     }
+    ]
+   },
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-31T21:00:00Z",
+     "localDate": "2027-01-31",
+     "localTime": "15:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    },
+    "timezone": "America/Chicago",
+    "spanMultipleDays": false
+   },
+   "classifications": [
+    {
+     "type": {
+      "id": "KZAyXgnZfZ7v7l1",
+      "name": "Group"
+     },
+     "genre": {
+      "id": "KnvZfZ7vAdI",
+      "name": "Hockey"
+     },
+     "family": false,
+     "primary": true,
+     "segment": {
+      "id": "KZFzniwnSyZfZ7v7nE",
+      "name": "Sports"
+     },
+     "subType": {
+      "id": "KZFzBErXgnZfZ7vA7d",
+      "name": "Team"
+     },
+     "subGenre": {
+      "id": "KZazBEonSMnZfZ7vaEA",
+      "name": "AHL"
+     }
+    }
+   ],
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpa2MCe",
+      "name": "Allstate Arena",
+      "city": {
+       "name": "Rosemont"
+      },
+      "state": {
+       "name": "Illinois",
+       "stateCode": "IL"
+      },
+      "country": {
+       "name": "United States Of America",
+       "countryCode": "US"
+      },
+      "address": {
+       "line1": "6920 North Mannheim Road"
+      },
+      "location": {
+       "latitude": "42.00499247",
+       "longitude": "-87.88750024"
+      },
+      "postalCode": "60018",
+      "distance": 15.55
+     }
+    ]
+   }
+  }
+ ]
+}

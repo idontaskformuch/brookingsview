@@ -8,7 +8,7 @@ const townPagesOf = (townId: string) => ALL_CONFIGS.find((c) => c.townId === tow
 // Pinned before Election Day 2026 so /vote/ is still in the nav (voteInNav); its removal is tested below.
 const BEFORE = '2026-11-01';
 const BROOKINGS: NavGate = { today: BEFORE, townId: 'brookings_sd', townPages: townPagesOf('brookings_sd'), hasWhatsOn: true, hasClosureWatch: true };
-const MORENO: NavGate = { today: BEFORE, townId: 'moreno_valley_ca', townPages: townPagesOf('moreno_valley_ca'), hasWhatsOn: true, hasClosureWatch: true, hasWorkplaceWatch: true, trafficSource: { name: 'DOT', url: 'https://example.org', scopeNote: '', heroScope: '', indexing: 'standing' } };
+const MORENO: NavGate = { today: BEFORE, townId: 'moreno_valley_ca', townPages: townPagesOf('moreno_valley_ca'), homeGames: ALL_CONFIGS.find((c) => c.townId === 'moreno_valley_ca')!.homeGames, hasWhatsOn: true, hasClosureWatch: true, hasWorkplaceWatch: true, trafficSource: { name: 'DOT', url: 'https://example.org', scopeNote: '', heroScope: '', indexing: 'standing' } };
 const BROOMFIELD: NavGate = { today: BEFORE, townId: 'broomfield_co', townPages: townPagesOf('broomfield_co'), hasWhatsOn: true, hasWorkplaceWatch: true, trafficSource: { name: 'DOT', url: 'https://example.org', scopeNote: '', heroScope: '', indexing: 'inertia' } };
 
 const BROOKINGS_NAV: NavConfig = {

@@ -22,10 +22,10 @@ const GATES = {
   traffic: (c: SectionGate) => !!c.trafficSource || !!c.transitAlerts,
   // Each town's own local-life hub (SiteConfig.townPages, the same gate as its page).
   jackrabbits: (c: SectionGate) => hasTownPage(c, 'jackrabbits'),
-  // Moreno Valley's regional page, or a town whose sports config is a hub (lib/sports-hub.ts: enabled, register, teams with a group;
+  // A town whose sports config is a hub (lib/sports-hub.ts: enabled, register, teams with a group;
   // sports-deep S6, owner 2026-12-04). Glasgow's hub stays off until sports.enabled is true.
-  sports: (c: SectionGate) => hasTownPage(c, 'sports-regional') || isSportsHub(townSportsBlock(c.townId))
-    || (c.homeGames?.teams.length ?? 0) > 0, // home games from the Ticketmaster listings (Chicago, owner 23 Dec 2026)
+  sports: (c: SectionGate) => isSportsHub(townSportsBlock(c.townId))
+    || (c.homeGames?.teams.length ?? 0) > 0, // home games from the Ticketmaster listings (Chicago, owner 23 Dec 2026; Moreno Valley, 27 Dec)
 } satisfies Record<string, (c: SectionGate) => boolean>;
 
 export type SectionId = keyof typeof GATES;

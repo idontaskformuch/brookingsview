@@ -221,9 +221,9 @@ export const CONTENT_TRACK_TYPES: SourceType[] = [
  *  one under the same source_type. */
 /** Source types a retired content track (SiteConfig.contentTrackRetired) must never read back: empty for towns that still show the track.
  *  `source_type != ALL(empty array)` is true, so the filter is a no-op there. */
-/** Digest types no town builds any more (owner 3 dec (10)): Home Sales (A2) and Worker Pulse (A3). The Worker answers their
+/** Digest types no town builds any more (owner 3 dec (10)): Home Sales (A2), Worker Pulse (A3) and the weekly sports recaps from MLB's data (owner 27 Dec 2026). The Worker answers their
  *  /s/ addresses itself (410, or 301 to /workplace-watch/ in Moreno Valley). */
-const GONE_DIGEST_TYPES: SourceType[] = ['home_sales_digest', 'workplace_watch_digest'];
+const GONE_DIGEST_TYPES: SourceType[] = ['home_sales_digest', 'workplace_watch_digest', 'sports_digest'];
 const RETIRED_TYPES: SourceType[] = [...(siteConfig.contentTrackRetired ? CONTENT_TRACK_TYPES : []), ...GONE_DIGEST_TYPES];
 
 export function isAiWrittenContent(sourceType: SourceType): boolean {
@@ -1273,7 +1273,7 @@ function hubRelatedItem(hubRoute: string): RelatedItem | null {
     case 'jackrabbits':
       return { href: '/jackrabbits/', title: 'Jackrabbits', kicker: 'Sports', description: 'Schedule and results.' };
     case 'sports':
-      return { href: '/sports/', title: 'Regional sports', kicker: 'Sports', description: "Scores and schedules for the region's pro and minor-league teams." };
+      return { href: '/sports/', title: 'Home games nearby', kicker: 'Sports', description: 'Upcoming home games of the teams in the area, by team.' };
     default:
       return null;
   }
