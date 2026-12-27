@@ -278,8 +278,8 @@ const BROOKINGS_DOWNTOWN: HolidayEvent[] = [
 /* --------------------------------------------------------------- Moreno */
 const MV_WASTE: Source = { name: 'City of Moreno Valley: Holiday schedule (waste)', url: 'https://www.moreno-valley.ca.us/resident_services/waste/trash-holiday.html' };
 const MV_LANDFILL: Source = { name: 'City of Moreno Valley: Landfill and transfer stations', url: 'https://www.moreno-valley.ca.us/resident_services/waste/recycle-landfill.html' };
-const MV_LIBRARY: Source = { name: 'Moreno Valley Public Library', url: 'https://moval.gov/mv-library/' };
-const MV_LIBRARY_CALENDAR: Source = { name: 'Moreno Valley Public Library calendar', url: 'https://moval.gov/mv-library/' };
+const MV_LIBRARY: Source = { name: 'Moreno Valley Public Library', url: 'https://moval.org/mv-library/' };
+const MV_LIBRARY_CALENDAR: Source = { name: 'Moreno Valley Public Library calendar', url: 'https://moval.org/mv-library/' };
 const MV_LIBRARY_CALENDAR_READ = '2026-10-03';
 const MV_RECHECKED = '2026-11-14';
 const MV_RTA: Source = { name: 'Riverside Transit Agency: 2026-2027 Holiday Schedule', url: 'https://www.riversidetransit.com/index.php/news-a-publications/latest-news/1102-2026-2027-holiday-schedule' };

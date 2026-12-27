@@ -17,9 +17,9 @@ const IBROX = row({ place_id: 295, slug: 'glasgow-sw-foodbank-ibrox', name: 'Gla
   location_note: 'Ibrox Parish Church', postal_code: 'G51 1QH', requirements_note: 'Referral voucher needed', source_url: 'https://glasgowsw.foodbank.org.uk/locations/' });
 const BRIDGETON = row({ place_id: 300, slug: 'glasgow-ne-foodbank-bridgeton', name: 'Glasgow NE Foodbank – Bridgeton', source_kind: 'operator', address: '26 Queen Mary Street', location_note: 'Bridgeton St Francis in the East',
   postal_code: 'G40 3BB', area_name: 'Bridgeton', phone: '07951749373', requirements_note: 'Referral voucher needed', source_url: 'https://glasgowne.foodbank.org.uk/locations/' });
-const SALVATION = row({ place_id: 314, slug: 'salvation-army-moreno-valley', name: 'Salvation Army – Moreno Valley', address: '13300 Indian St.', phone: '(951) 784-4490', postal_code: '92553', source_url: 'https://moval.gov/mymoval/food-pantries.html' });
-const CROSSWORD = row({ place_id: 317, slug: 'crossword-christian-church', name: 'Crossword Christian Church', address: '21401 Box Springs Road', phone: '(951) 275-5360', postal_code: '92557', source_url: 'https://moval.gov/mymoval/food-pantries.html' });
-const SDA = row({ place_id: 322, slug: 'sda-moreno-valley', name: 'SDA Moreno Valley', verification_status: 'queued', address: '12649 Indian Street', phone: '(951) 662-4857', postal_code: '92553', source_url: 'https://moval.gov/mymoval/food-pantries.html' });
+const SALVATION = row({ place_id: 314, slug: 'salvation-army-moreno-valley', name: 'Salvation Army – Moreno Valley', address: '13300 Indian St.', phone: '(951) 784-4490', postal_code: '92553', source_url: 'https://moval.org/mymoval/food-pantries.html' });
+const CROSSWORD = row({ place_id: 317, slug: 'crossword-christian-church', name: 'Crossword Christian Church', address: '21401 Box Springs Road', phone: '(951) 275-5360', postal_code: '92557', source_url: 'https://moval.org/mymoval/food-pantries.html' });
+const SDA = row({ place_id: 322, slug: 'sda-moreno-valley', name: 'SDA Moreno Valley', verification_status: 'queued', address: '12649 Indian Street', phone: '(951) 662-4857', postal_code: '92553', source_url: 'https://moval.org/mymoval/food-pantries.html' });
 const COTTONWOOD = row({ place_id: 26, slug: 'cottonwood-golf-center-banquet-facility', key: 'role:26:warm_space', name: 'Cottonwood Golf Center & Banquet Facility', category: 'park',
   role: 'warm_space', verification_status: 'queued', schedule_text: '7 a.m. – 6:30 p.m. (closed Tuesdays)', source_url: 'https://moval.org/warm/' });
 
@@ -134,7 +134,7 @@ describe('coordinate sources in About (attribution where the cards use them)', (
 // moreno_valley_ca place 318 generations-church-immanuel-house (dated row 2026-12-27 12:45-14:00) and 317 crossword-christian-church
 // (dated 2026-12-26 10:00-11:00); broomfield_co 328 broomfield-fish (closed 2026-12-24, 2026-12-25, 2027-01-01).
 describe('helpHolidayLines', () => {
-  const GENERATIONS = row({ place_id: 318, slug: 'generations-church-immanuel-house', name: 'Generations Church (Immanuel House)', address: '12125 Day St Ste A203', postal_code: '92557', source_url: 'https://moval.gov/mymoval/food-pantries.html' });
+  const GENERATIONS = row({ place_id: 318, slug: 'generations-church-immanuel-house', name: 'Generations Church (Immanuel House)', address: '12125 Day St Ste A203', postal_code: '92557', source_url: 'https://moval.org/mymoval/food-pantries.html' });
   const FISH = row({ place_id: 328, slug: 'broomfield-fish', name: 'Broomfield FISH', source_kind: 'operator', verified_date: '2026-12-08', address: '6 Garden Center', postal_code: '80020', source_url: 'https://www.broomfieldfish.org/' });
   const mv: HelpInput = { entries: [CROSSWORD, GENERATIONS], closed: [],
     hours: [...['2026-11-28', '2026-12-12', '2026-12-26', '2027-01-09'].map((d) => h(317, 6, '10:00:00', '11:00:00', d)), h(318, 0, '12:45:00', '14:00:00', '2026-12-27')] };
@@ -180,9 +180,18 @@ describe('Chicago cards', () => {
   });
   describe('holidays a place says nothing about (owner 27 Dec 2026)', () => {
     const SANKOFA_KEY = 'place:sankofa-food-market-trinity-united-church-of-christ';
-    const on = (today: string, key = SANKOFA_KEY, entries = input.entries) =>
-      helpSections({ ...input, entries, holidays: helpHolidayDates('chicago_il', 'us', undefined, today) }, today, 'us')[0].cards.find((c) => c.key === key)!;
     const PHONE = [REAL, { ...SANKOFA, phone: '773-962-5650' }]; // Sankofa's own number, which the row above leaves out
+    // Sankofa is open on Tuesdays; changed: open every weekday, so that each holiday is a day it is normally open.
+    const WEEKDAYS = [h(1, 2, '15:00:00', '18:00:00'), ...[1, 2, 3, 4, 5].map((d) => h(26, d, '10:00:00', '12:00:00'))];
+    const on = (today: string, key = SANKOFA_KEY, entries = input.entries, hours: HelpInput['hours'] = WEEKDAYS) =>
+      helpSections({ ...input, entries, hours, holidays: helpHolidayDates('chicago_il', 'us', undefined, today) }, today, 'us')[0].cards.find((c) => c.key === key)!;
+    it('only the days the place is normally open (owner 27 Dec 2026): Sankofa, Tuesdays, has no note for a Thursday and a Friday', () => {
+      expect(on('2026-12-27', SANKOFA_KEY, PHONE, input.hours).holidayNote).toBeNull();
+      // changed: open on Fridays only
+      expect(on('2026-12-27', SANKOFA_KEY, PHONE, [h(26, 5, '10:00:00', '12:00:00')]).holidayNote).toBe('January 1: call before you go.');
+      // changed: a dated session on December 31
+      expect(on('2026-12-27', SANKOFA_KEY, PHONE, [h(26, 4, '10:00:00', '12:00:00', '2026-12-31')]).holidayNote).toBe('December 31: call before you go.');
+    });
     it('the note from seven days before, through the day, then gone', () => {
       expect(on('2026-12-23', SANKOFA_KEY, PHONE).holidayNote).toBe('December 25: call before you go.');
       expect(on('2026-12-26', SANKOFA_KEY, PHONE).holidayNote).toBe('December 31 and January 1: call before you go.');
@@ -202,11 +211,18 @@ describe('Chicago cards', () => {
       const real = (today: string) => on(today, 'place:care-for-real-edgewater');
       expect(real('2026-12-27').holidayNote).toBeNull();
       expect(real('2026-12-27').holidayDays[0]).toBe('2027-01-18');
-      expect(real('2027-01-12').holidayNote).toBe('January 18: call before you go.'.replace('call', 'check their page')); // no phone in the row above
+      const mondays = [h(1, 1, '15:00:00', '18:00:00')]; // changed: open on Mondays, as January 18 is
+      expect(on('2027-01-12', 'place:care-for-real-edgewater', input.entries, mondays).holidayNote).toBe('January 18: check their page before you go.'); // no phone in the row above
     });
     it("Glasgow's days and date order", () => {
-      const c = helpSections({ ...glasgow, holidays: helpHolidayDates('glasgow', 'gb', 'scotland', '2026-12-29') }, '2026-12-29', 'gb')[0].cards.find((x) => x.key === 'place:glasgow-ne-foodbank-bridgeton')!;
-      expect(c.holidayNote).toBe('31 December, 1 January, 2 January and 4 January: call before you go.');
+      const note = (today: string, key: string) =>
+        helpSections({ ...glasgow, holidays: helpHolidayDates('glasgow', 'gb', 'scotland', today) }, today, 'gb')[0].cards.find((x) => x.key === key)!.holidayNote;
+      const [BRIDGETON_KEY, IBROX_KEY, SOCIAL_KEY] = ['place:glasgow-ne-foodbank-bridgeton', 'place:glasgow-sw-foodbank-ibrox', 'place:social-bite-sauchiehall-street'];
+      expect(note('2026-12-29', BRIDGETON_KEY)).toBe('31 December: call before you go.'); // Thursdays
+      // 4 January 2027, the day off for 2 January, from 28 December (owner 27 Dec 2026)
+      expect(note('2026-12-27', IBROX_KEY)).toBe('28 December: check their page before you go.'); // Mondays; 28 December is Boxing Day's day off
+      expect(note('2026-12-28', IBROX_KEY)).toBe('28 December and 4 January: check their page before you go.');
+      expect(note('2026-12-29', SOCIAL_KEY)).toBe('31 December, 1 January and 4 January: check their page before you go.'); // Monday to Friday
     });
     it('a dated session on such a day is not offered as open (changed: 317 has a session on January 1)', () => {
       const mv: HelpInput = { entries: [CROSSWORD], closed: [], hours: [h(317, 5, '10:00:00', '11:00:00', '2027-01-01'), h(317, 6, '10:00:00', '11:00:00', '2027-01-02')], holidays: ['2026-12-31', '2027-01-01'] };

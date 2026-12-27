@@ -1026,7 +1026,7 @@ SOURCES = (
          "glasgownw_locations.html"),
     _src("social-bite-glasgow", "glasgow", "https://www.social-bite.co.uk/coffee-shops/glasgow/", "operator", _social_bite,
          "social_bite_glasgow.html"),
-    _src("moval-food-pantries", "moreno_valley_ca", "https://moval.gov/mymoval/food-pantries.html", "official", _moval_pantries,
+    _src("moval-food-pantries", "moreno_valley_ca", "https://moval.org/mymoval/food-pantries.html", "official", _moval_pantries,
          "moval_food_pantries.html"),
     _src("moval-warm", "moreno_valley_ca", "https://moval.org/warm/", "official", _moval_warm, "moval_warm.html"),
     _src("brookings-county-food-pantry", "brookings_sd", "https://brookingscountyfoodpantry.weebly.com/", "operator", _bcfp,

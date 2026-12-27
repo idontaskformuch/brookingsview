@@ -46,9 +46,11 @@ export interface HelpCard {
   closedDays: string[];
   /** Holidays the place's own page says nothing about: not counted as open either. */
   holidayDays: string[];
-  /** "December 31 and January 1: call before you go.", from HELP_CALL_FIRST_DAYS before. */
+  /** "December 31 and January 1: call before you go.", from HELP_CALL_FIRST_DAYS before; only days the place is normally open. */
   holidayNote: string | null;
   requirements: string | null;
+  /** The only ZIP codes the place takes people from ("Only for ZIP codes ..."); empty = no such limit. */
+  onlyZips: string[];
   sourceHref: string;
   sourceHost: string;
   checked: string;
@@ -84,6 +86,10 @@ function dayRuns(days: readonly string[]): string[][] {
 const unstatedHolidays = (holidays: readonly string[] | undefined, closedDays: readonly string[], today: string): string[][] =>
   dayRuns(holidays ?? []).filter((run) => !run.some((d) => closedDays.includes(d))).map((run) => run.filter((d) => d >= today)).filter((run) => run.length > 0);
 
+/** The ZIP codes in the label db/help_places.py zip_label writes ("Only for ZIP codes 60640 and 60660"). */
+const onlyZips = (note: string | null): string[] =>
+  (note ?? '').split('; ').filter((l) => l.startsWith('Only for ZIP code')).flatMap((l) => l.match(/\d{5}/g) ?? []);
+
 /** Closed days as words, a run of days in a row as "first to last"; only runs that start by `until`. */
 export function closedWords(days: string[], until: string, country: 'us' | 'gb'): string | null {
   return dayRuns(days).map((run) => [run[0], run.at(-1)!]).filter(([from]) => from <= until)
@@ -114,16 +120,20 @@ function card(e: HelpEntryRow & { place_id: number }, hours: HelpHoursRow[], clo
   const address = e.address ? [e.address, e.postal_code].filter(Boolean).join(', ') : null;
   const closedDays = closed.filter((c) => c.place_id === e.place_id && c.date >= today).map((c) => c.date);
   const unstated = unstatedHolidays(holidays, closedDays, today);
-  const soon = unstated.filter((run) => run[0] <= plusDays(today, HELP_CALL_FIRST_DAYS)).flat();
+  const openDays = [...new Set(weekly.flatMap((w) => w.weekdays))].sort();
+  // Only days the place is normally open (owner 27 Dec 2026, second order): its weekday, or a dated session on that very day.
+  const normallyOpen = (d: string) => openDays.includes(new Date(`${d}T00:00:00Z`).getUTCDay())
+    || own.some((h) => h.valid_from === d && (h.opens || h.time_unknown));
+  const soon = unstated.filter((run) => run[0] <= plusDays(today, HELP_CALL_FIRST_DAYS)).flat().filter((d) => normallyOpen(d) && !closedDays.includes(d));
   return {
     key: e.key, name: e.name, area: district ?? e.area_name, areaLabel: [district, e.area_name].filter(Boolean).join(' · ') || null, district, postcode: e.postal_code, place: e.location_note, address,
     mapHref: facilityMapLink(e.lat, e.lon, address), phone: e.phone, lat: e.lat, lon: e.lon,
-    weekly, openDays: [...new Set(weekly.flatMap((w) => w.weekdays))].sort(), next,
+    weekly, openDays, next,
     scheduleText: e.role ? e.schedule_text : null,
     closedNext: closedWords(closedDays, plusDays(today, HELP_CLOSED_DAYS), country), closedDays,
     holidayDays: unstated.flat(),
     holidayNote: soon.length > 0 ? `${joinAnd(soon.map((d) => longDate(d, country)))}: ${e.phone ? 'call' : 'check their page'} before you go.` : null,
-    requirements: e.requirements_note, sourceHref: e.source_url, sourceHost: host(e.source_url),
+    requirements: e.requirements_note, onlyZips: onlyZips(e.requirements_note), sourceHref: e.source_url, sourceHost: host(e.source_url),
     checked: e.verified_date ? `Checked ${shortDate(e.verified_date.slice(0, 10), country)}` : '',
   };
 }

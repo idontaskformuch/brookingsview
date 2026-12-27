@@ -16,7 +16,7 @@ const meta = c.areaLabel ?? c.district ?? '';
 const tel = c.phone ? `tel:${c.phone.replace(/[^\d+]/g, '')}` : null;
 ---
 <li class="help-item" data-help-card data-key={c.key} data-area={c.area ?? ''} data-area-label={c.areaLabel ?? ''} data-district={c.district ?? ''} data-postcode={c.postcode ?? ''}
-  data-lat={c.lat ?? ''} data-lon={c.lon ?? ''} data-open-days={c.openDays.join(',')} data-closed={[...c.closedDays, ...c.holidayDays].join(',') || undefined}>
+  data-lat={c.lat ?? ''} data-lon={c.lon ?? ''} data-open-days={c.openDays.join(',')} data-zips={c.onlyZips.join(',') || undefined} data-closed={[...c.closedDays, ...c.holidayDays].join(',') || undefined}>
   <Card cat={cat} neutral={!cat}>
     <h3 class="help-name">{c.name}</h3>
     {(meta || c.place) && <p class="help-meta">{[c.place, meta].filter(Boolean).join(' · ')}</p>}

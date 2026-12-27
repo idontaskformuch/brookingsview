@@ -194,7 +194,7 @@
     },
     "ops.help-unreadable": {
       "severity": "hard",
-      "born_from": "Owner order 2026-11-27 (after f538d8ea): a help source that cannot be read (403, robots.txt, 5xx, no answer) changes nothing in the freshness job, so its rows quietly age out after 45 days. Two weekly runs in a row unreadable -> one issue per source; closes after 1 clean run. Regression fixtures: tests/test_help_alerts.py (broomfield-fish page, each unreadable kind).",
+      "born_from": "Owner order 2026-11-27 (after f538d8ea): a help source that cannot be read (403, robots.txt, 5xx, no answer) changes nothing in the freshness job, so its rows quietly age out after 45 days. Two weekly runs in a row unreadable -> one issue per source; closes after 1 clean run. Regression fixtures: tests/test_help_alerts.py (broomfield-fish page, each unreadable kind). Owner 2026-12-27: the food pantries page of Moreno Valley moved from moval.gov to moval.org; issue #29 was made on 9 Dec and then stood silent while the rows aged. Now a comment every week it lasts, with the day the rows were last read and the day they go (test_an_unreadable_source_is_said_every_week_with_the_day_its_rows_go).",
       "what": "a /help/ source page was unreadable on two weekly freshness runs in a row (one issue per source); nothing was changed, its rows are hidden after 45 days without a reading"
     },
     "ops.help-min-entries": {
@@ -1591,6 +1591,11 @@
       "severity": "hard",
       "born_from": "Owner 26 Dec 2026, Chicago's /help/ from the places' own pages. Found while building: only the first closed day was shown (The Friendship Center is closed December 31 AND January 1; Common Pantry December 24 to January 15), and a place closed today was still counted in 'open today'; the Englewood Salvation Army page says '9:00 pm - 1:00 pm'; 'We do NOT require proof of income' matched the label 'Proof of income'; the terms of use of some sites do not allow their content elsewhere (owner 27 Dec 2026 found two more, on a page called Privacy: they wait, are not read and not written). Owner 27 Dec 2026: a place that says nothing about a holiday was counted as open on December 31; a saved page held a job link with a key. Also owner 26 Dec 2026: the Christmas tree link stayed in the All menu and the footer after the last day. Tests: tests/test_help_sources_chicago.py, site/src/lib/help-view.test.ts, site/src/lib/client/help-page.test.ts, site/src/lib/city-front.test.ts.",
       "what": "a Chicago /help/ row has hours, a closed day, a ZIP limit or a neighborhood its own page does not give, a place whose terms say no is read, written or shown, a place closed today or silent about today's holiday counts as open, the holiday note is missing in the seven days before, a saved page holds a link address, or the tree link stands in the menu after January 23 (pytest test_help_sources_chicago.py, vitest help-view, help-page and city-front)"
+    },
+    "build.help-holiday-days": {
+      "severity": "hard",
+      "born_from": "Owner 27 Dec 2026: the holiday note on /help/ named December 31 and January 1 (a Thursday and a Friday) on places that are never open on those days, such as Harmony Food Pantry (Wednesdays); and the ZIP search put the nearest place first even when it only takes other ZIP codes (St. James takes 60605 and 60616). Fix: normallyOpen in lib/help-view.ts, otherZipsLast in lib/client/help-page.ts. Tests: help-view.test.ts 'only the days the place is normally open' and \"Glasgow's days and date order\" (4 January 2027 from 28 December), help-page.test.ts 'places that only take other ZIP codes come last'.",
+      "what": "the holiday note on a /help/ card names a day the place is normally closed or states as closed, misses Glasgow's 4 January, or the ZIP search puts a place that only takes other ZIP codes before one that takes the visitor's (vitest help-view, help-page)"
     },
     "build.winter-parking": {
       "severity": "hard",

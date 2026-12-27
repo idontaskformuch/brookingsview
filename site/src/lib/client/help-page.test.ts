@@ -91,3 +91,24 @@ describe('By area headings', () => {
     expect(groupLabel('', [''])).toBe('Other areas');
   });
 });
+
+describe('ZIP search: places that only take other ZIP codes come last (owner 27 Dec 2026)', () => {
+  it('for a ZIP it takes, a place keeps its distance order; for another it goes after every place that takes it', async () => {
+    const { otherZipsLast } = await import('./help-page');
+    const { sortByDistance } = await import('../help-geo');
+    const { zipPointsFor } = await import('../zip-points');
+    // Live rows, read 27 Dec 2026: chicago_il places 981, 985, 977 and 969.
+    const cards = [
+      { key: 'a-safe-haven', zips: '60608,60612,60623,60624', lat: 41.8671317, lon: -87.6950182 },
+      { key: 'st-james', zips: '60605,60616', lat: 41.840624, lon: -87.6253131 },
+      { key: 'harvest-hub-jackson', zips: undefined, lat: 41.8771478, lon: -87.6982584 },
+      { key: 'care-for-real-rogers-park', zips: '60626,60640,60645,60659,60660', lat: 42.0077669, lon: -87.6694324 },
+    ];
+    const order = (zip: string) => {
+      const [lat, lon] = zipPointsFor('chicago_il')![zip];
+      return otherZipsLast(sortByDistance(cards, { lat, lon }), (c) => c.zips, zip).map((c) => c.key);
+    };
+    expect(order('60616')).toEqual(['st-james', 'harvest-hub-jackson', 'a-safe-haven', 'care-for-real-rogers-park']);
+    expect(order('60608')).toEqual(['a-safe-haven', 'harvest-hub-jackson', 'st-james', 'care-for-real-rogers-park']);
+  });
+});

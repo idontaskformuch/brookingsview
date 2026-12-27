@@ -101,7 +101,7 @@ const broomfield: ElectionConfig = {
 };
 
 // ------------------------------------------------------------- Moreno Valley
-const MV_CLERK = 'https://moval.gov/departments/city-clerk/2026-election.html';
+const MV_CLERK = 'https://moval.org/departments/city-clerk/2026-election.html';
 const MV_PR = 'https://rivco.gov/news/vote-mail-ballots-november-3-2026-general-election-way-voters';
 const MV_SOS = 'https://www.sos.ca.gov/elections/upcoming-elections/general-election-november-3-2026/key-dates-deadlines';
 const MV_SOSREG = 'https://www.sos.ca.gov/elections/voter-registration';
@@ -121,7 +121,7 @@ const morenoValley: ElectionConfig = {
     notice: { text: 'California counties keep counting and reporting after Election Day and certify the final results later, so the numbers on the official site will keep changing until then.', source_url: MV_SOS },
   },
   checked_on: '2026-10-21',
-  officialHosts: ['moval.gov', 'rivco.gov', 'voteinfo.net', 'registertovote.ca.gov', 'sos.ca.gov'],
+  officialHosts: ['moval.org', 'rivco.gov', 'voteinfo.net', 'registertovote.ca.gov', 'sos.ca.gov'],
   authority: {
     name: 'Riverside County Registrar of Voters',
     url: MV_PR, phone: '(951) 486-7200', phone_note: 'The number the Registrar lists for requesting a paper registration application.',

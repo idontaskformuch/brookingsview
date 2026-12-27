@@ -149,6 +149,18 @@ def test_unreadable_once_is_silent_twice_is_a_finding_per_source():
         assert FISH.url in f["message"] and "two runs in a row" in f["message"] and "Nothing was changed" in f["message"]
 
 
+def test_an_unreadable_source_is_said_every_week_with_the_day_its_rows_go():
+    """moval.gov/mymoval/food-pantries.html redirected to moval.org from 2 Dec 2026: issue #29 was made on 9 Dec and then stood silent
+    while the rows (read 27 Nov) went on ageing (owner 27 Dec 2026)."""
+    src = hs.SOURCE_BY_ID["moval-food-pantries"]
+    rows = rows_as_written(src)
+    p = plan(src, {src.url: Refused(src.url, "redirected to another domain (moval.org)")}, stored(src), rows, prev_unreadable=True)
+    (f,) = [x for x in findings({**WATCH_BROOMFIELD, "town": "moreno_valley_ca"}, [p]) if x["check"] == "ops.help-unreadable"]
+    last = min(r["verified_date"] for r in rows if r["status"] == "verified")
+    assert f["announce"] is True
+    assert f"last read {last.isoformat()}" in f["message"] and (last + timedelta(days=45)).isoformat() in f["message"]
+
+
 def test_a_readable_or_gone_page_after_an_unreadable_one_is_no_finding():
     assert findings(WATCH_BROOMFIELD, [plan(FISH, results(FISH), stored(FISH), rows_as_written(FISH), prev_unreadable=True)]) == []
     gone = plan(FISH, GONE_404(FISH), stored(FISH), rows_as_written(FISH, status="gone"), prev_unreadable=True)

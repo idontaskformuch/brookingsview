@@ -9,7 +9,7 @@
  *     postcode only; the cards carry their own lat/lon (data-lat/data-lon, scrapers/help_geocode.py). Nearest first, with the distance. When the lookup fails: the
  *     visitor's outcode first, then the same postcode area (help-view outcodeOrder).
  *   - ZIP (the same form with a [data-help-zip-points] list, towns with help.zipSearch): the point is looked up in the page, no request at all.
- *     A ZIP that is not in the list keeps the order and says so. */
+ *     A ZIP that is not in the list keeps the order and says so. Places that only take other ZIP codes (data-zips) come last. */
 import { distanceKm, outcodeOrder, sortByDistance } from '../help-geo';
 import { HELP_COLLAPSE_AT as COLLAPSE_AT } from '../constants';
 export { COLLAPSE_AT };
@@ -29,6 +29,12 @@ export function townDate(now: Date, tz: string): string {
 export function zipPoint(points: Record<string, number[]>, zip: string): { lat: number; lon: number } | null {
   const p = points[zip.trim().slice(0, 5)];
   return p ? { lat: p[0], lon: p[1] } : null;
+}
+
+/** The places that take people from `zip` (or from anywhere) first, those that only take other ZIP codes last; the order inside each stays. */
+export function otherZipsLast<T>(items: T[], zipsOf: (item: T) => string | undefined, zip: string): T[] {
+  const takes = (it: T) => { const z = zipsOf(it); return !z || z.split(',').includes(zip.trim().slice(0, 5)); };
+  return [...items.filter(takes), ...items.filter((it) => !takes(it))];
 }
 
 const days = (s: string | undefined) => (s ? s.split(',').filter(Boolean).map(Number) : []);
@@ -166,7 +172,8 @@ export function init(doc: Document = document): void {
           el.textContent = fmtDistance(d);
           p.c.querySelector('.help-name')?.after(el);
         }
-        return [l, sorted.map((p) => p.c)];
+        const order = sorted.map((p) => p.c);
+        return [l, zips ? otherZipsLast(order, (c) => c.dataset.zips, pc) : order];
       }
       return [l, outcodeOrder(cards.map((c) => c.dataset.district || null), pc).map((i) => cards[i])];
     }));

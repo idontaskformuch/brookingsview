@@ -30,6 +30,7 @@ import os
 import re
 import sys
 from dataclasses import dataclass, field
+from datetime import timedelta
 from pathlib import Path
 from typing import NamedTuple
 
@@ -160,7 +161,8 @@ WEEKDAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 GONE_STATUSES = (404, 410)
 
 # Alarms (owner order 2026-11-27): one GitHub issue per town for rows lost (ops.help-changed), one per source for a source unreadable
-# on two runs in a row (ops.help-unreadable), one per town that falls under its min_entries (ops.help-min-entries). They close after
+# on two runs in a row (ops.help-unreadable; a comment every further week, owner 2026-12-27), one per town that falls under its
+# min_entries (ops.help-min-entries). They close after
 # ONE clean run of the same town (the next weekly run); the page watches above keep their 3. Only towns with `min_entries` in their
 # rule are checked for it: Brookings (4) and Broomfield (3) are under 6 by owner decision 1, so an alarm there would never be quiet.
 HELP_CHECKS = {"changed": "ops.help-changed", "unreadable": "ops.help-unreadable", "min": "ops.help-min-entries"}
@@ -295,6 +297,7 @@ class HelpPlan:
     # from verified or stale (announced in a comment on an open issue). Queued rows are never in it: they were never shown.
     hidden: list = field(default_factory=list)
     unreadable_twice: bool = False   # this run and the last one could not read the source
+    last_read: object = None         # date | None: the oldest verified_date of its shown rows before this run
 
 
 def _name(key) -> str:
@@ -318,6 +321,7 @@ def plan_help_source(src, res: dict, stored_hash: str | None, rows: list[dict], 
     pages = {u: res[u].body for u in src.fixtures if u in res and fetch == "ok"}
     p = HelpPlan(src.id, src.town_id, src.url, fetch, status, note, page_hash(pages) if fetch == "ok" else None,
                  unreadable_twice=fetch == "unreadable" and prev_unreadable)
+    p.last_read = min((r["verified_date"] for r in rows if r["status"] == "verified" and r.get("verified_date")), default=None)
     by_key = {r["key"]: r for r in rows}
     touched: set = set()
     final = {r["key"]: r["status"] for r in rows}   # each row's status once this plan is applied
@@ -500,6 +504,13 @@ def visible_entries(places: list[dict], plans: list, today, max_age_days: int) -
     return before, count()
 
 
+def _hidden_when(p: HelpPlan, max_age: int) -> str:
+    if p.last_read is None:
+        return f"its rows are hidden after {max_age} days without a reading."
+    return (f"last read {p.last_read.isoformat()}, its rows are hidden from /help/ after "
+            f"{(p.last_read + timedelta(days=max_age)).isoformat()} unless it is read before then.")
+
+
 def help_findings(watch: dict, plans: list[HelpPlan], places: list[dict], today) -> list[dict]:
     """The alarms of one town's weekly run, as qa/report.py findings (one issue per check + town + pattern)."""
     town = watch["town"]
@@ -517,8 +528,9 @@ def help_findings(watch: dict, plans: list[HelpPlan], places: list[dict], today)
     for p in plans:
         if p.unreadable_twice:
             out.append({"check": HELP_CHECKS["unreadable"], "town": town, "pattern": p.source_id, "path": f"/{town}/help/{p.source_id}",
-                        "message": f'{p.url}: not readable on two runs in a row ({p.note or "no answer"}). Nothing was changed; its '
-                                   f'rows are hidden after {_max_age(watch)} days without a reading.'})
+                        "announce": True,   # a comment (and a mail) every week it lasts, not only when the issue is made
+                        "message": f'{p.url}: not readable on two runs in a row ({p.note or "no answer"}). Nothing was changed; '
+                                   + _hidden_when(p, _max_age(watch))})
     floor = _min_entries(watch)
     if floor is not None:
         before, after = visible_entries(places, plans, today, _max_age(watch))

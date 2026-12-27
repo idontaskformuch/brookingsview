@@ -366,7 +366,7 @@ describe('sources', () => {
     const mv = buildThanksgivingPage('moreno_valley_ca')!;
     const lib = mv.facts.filter((f) => f.source.name === 'Moreno Valley Public Library calendar');
     expect(lib.map((f) => [f.status, f.status === 'confirmed' ? f.change : null, f.status === 'confirmed' ? f.value : null, f.checkedOn, f.source.url])).toEqual([
-      ['confirmed', 'closed', 'Closes at 5 p.m. Wed Nov 25. Closed Thu Nov 26 and Fri Nov 27.', '2026-10-03', 'https://moval.gov/mv-library/'],
+      ['confirmed', 'closed', 'Closes at 5 p.m. Wed Nov 25. Closed Thu Nov 26 and Fri Nov 27.', '2026-10-03', 'https://moval.org/mv-library/'],
     ]);
     expect(mv.facts.some((f) => f.status === 'unconfirmed' && /library/i.test(f.label))).toBe(false);
   });

@@ -26,7 +26,7 @@ export const PARK_HOURS: Record<string, ParkHoursRule> = {
   moreno_valley_ca: {
     opens: '07:00',
     closes: '22:00',
-    sourceUrl: 'https://www.moval.gov/parks-comm-svc/parks-parks.html',
+    sourceUrl: 'https://moval.org/parks-comm-svc/parks-parks.html',
     quote: 'All City parks are open Monday - Sunday 7 am - 10 pm.',
     // A golf center, the equestrian park and nature center, and the amphitheater keep schedules of their own
     // (sources-moreno-valley.md, decision 1).
