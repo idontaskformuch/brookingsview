@@ -1,154 +1,123 @@
-"""County-möten via CivicEngage / CivicPlus Agenda Center.
+"""County meetings from a CivicPlus Agenda Center (brookingscountysd.gov/AgendaCenter).
 
-Bygger på det etablerade open source-biblioteket `civic-scraper` (Big Local News),
-som redan vet hur man tolkar CivicPlus Agenda Center-sidor (CivicEngage är CivicPlus
-produktnamn för kommunwebbplatser) — det ger strukturerad metadata istället för att
-vi gissar oss fram till HTML/AJAX-strukturen på en sajt vi bara sett en gång.
+One request for the Agenda Center's own search page (every committee, DAYS_BACK .. DAYS_FORWARD), then one per meeting for the agenda's text.
+Everything goes through PoliteFetcher: our own User-Agent, robots.txt with its Crawl-delay (10 s), and a 403 or a challenge is a no
+(CLAUDE.md rule 13): the run fails, or the agendas after it are left out.
 
-Flöde:
-  1. civic_scraper.CivicPlusSite(url).scrape(start_date, end_date)
-     -> lista av Asset (agenda/minutes-länkar + möte, kommitté, datum)
-  2. Vi grupperar assets per möte (kommitté + datum) till en rad i `meetings`.
-  3. Om möjligt: ladda ner agenda-PDF:en och extrahera text med pdfplumber, så
-     AI-lagret senare kan sammanfatta EXTRAKTIVT (håll dig till vad som faktiskt
-     står i agendan) istället för att bara ha en länk att gissa utifrån.
+Until 28 Dec 2026 the open source library civic-scraper read the page. It sent a browser's User-Agent, and it took the date from the
+title link's `name`. On 7 Dec the county's page had changed that to the bare number ("1312", before "_12292026-1312") and every run
+failed with "'NoneType' object has no attribute 'groups'". The date and number still stand in the row's h3 id, "_12292026-1312".
 
-Provenienz: vi snapshotar den strukturerade asset-metadatan civic-scraper hittade
-(inte rå HTML — biblioteket exponerar inte det utan lokal cache-fil-hantering).
-Det räcker gott: varje post har en direkt källa-URL till PDF:en, vilket är den
-egentliga bevisbördan.
-
-STAGE 0-status: AgendaCenter-URL:en (brookingscountysd.gov/AgendaCenter) är redan
-i configen och inte flaggad som problematisk, men gör ett snabbt --only-test innan
-den litas på fullt ut — CivicPlus-sajter varierar i hur mycket JS-rendering som krävs.
+Each row (tr.catAgendaRow) holds its links: the agenda as HTML, as PDF and as a packet, and the minutes when they are out. raw_data keeps
+them as `assets` with the ids the library made ("civicplus_www_12292026-1312"), so a meeting stored before the change keeps its content_hash.
+The agenda's text goes in raw_data.agenda_text for the extractive summary.
 """
 from __future__ import annotations
 
 import json
-import os
-from datetime import date, timedelta
+import re
+from datetime import date, datetime, timedelta
 from io import BytesIO
+from urllib.parse import urljoin, urlparse
 
-import requests
+from bs4 import BeautifulSoup
 
 from db.db import content_hash
 from scrapers.base_parser import BaseParser, FetchResult
+from scrapers.polite_fetch import PoliteFetcher, Refused, source_body
 from scrapers.user_agent import user_agent
 
-# hur långt bak/fram vi hämtar möten. County-möten är sällan superfärska, så vi
-# tar ett generöst fönster jämfört med Legistar (som redan är strömmande färskt).
 DAYS_BACK = 14
 DAYS_FORWARD = 45
-
-# hur mycket av agenda-PDF:ens text vi sparar för AI-lagret (guardrails jobbar
-# extraktivt mot detta, så mer kontext är bättre, men vi vill inte svälla DB:n).
 MAX_AGENDA_TEXT_CHARS = 20_000
+MAX_AGENDA_BYTES = 8_000_000
+
+_ROW_ID = re.compile(r"^_(\d{2})(\d{2})(\d{4})-(\d+)$")
+_ASSET_TYPES = {"agenda", "minutes"}
+
+
+def parse_listing(html: str, base_url: str) -> list[dict]:
+    """The links of every meeting on an Agenda Center page, one dict per link, in the page's order. A row whose id has no date raises: a
+    changed page is an error, not an empty calendar."""
+    subdomain = urlparse(base_url).netloc.split(".")[0]
+    out: list[dict] = []
+    for div in BeautifulSoup(html, "html.parser").find_all("div", id=re.compile(r"^cat\d+$")):
+        heading = div.find(["h2", "h3"])
+        for span in heading.find_all("span") if heading else []:
+            span.extract()  # the arrow that opens the list
+        for row in div.find_all("tr", class_="catAgendaRow"):
+            h3 = row.find("h3", id=True)
+            m = _ROW_ID.match(h3["id"]) if h3 else None
+            if m is None or heading is None:
+                raise ValueError(f"Agenda Center row {row.get('id')!r}: no date in the id of its heading ({h3['id'] if h3 else None!r})")
+            when = datetime(int(m.group(3)), int(m.group(1)), int(m.group(2)))
+            seen: set[str] = set()
+            for a in row.find_all("a", href=True):
+                path = a["href"]
+                if not path.startswith("/AgendaCenter/ViewFile/") or path in seen:
+                    continue
+                seen.add(path)
+                kind = "agenda_packet" if path.endswith("packet=true") else path.split("/")[3].lower()
+                if kind != "agenda_packet" and kind not in _ASSET_TYPES:
+                    continue
+                out.append({"url": urljoin(base_url, path), "asset_name": " ".join(row.p.get_text(" ", strip=True).split()) if row.p else None,
+                            "committee_name": " ".join(heading.get_text(" ", strip=True).split()), "asset_type": kind, "meeting_date": when,
+                            "meeting_id": f"civicplus_{subdomain}_{h3['id'].lstrip('_')}"})
+    return out
 
 
 class CivicEngageParser(BaseParser):
     table = "meetings"
     platform = "civicengage"
 
-    def fetch(self) -> FetchResult:
-        try:
-            from civic_scraper.platforms import CivicPlusSite
-        except ImportError as exc:
-            raise ImportError(
-                "civic-scraper saknas — lägg till i requirements.txt (redan gjort) "
-                "och kör 'pip install -r requirements.txt'"
-            ) from exc
+    def _fetcher(self) -> PoliteFetcher:
+        return PoliteFetcher("source", self.town_id, ua=user_agent(self.town_id))
 
+    def fetch(self) -> FetchResult:
         url = self.source_cfg.get("url")
         if not url:
             raise ValueError("civicengage_agenda_center.url saknas i config (Stage 0)")
+        today = date.today()
+        fetcher = self._fetcher()
+        got = fetcher.get(url.rstrip("/") + "/Search/", params={
+            "term": "", "CIDs": "all", "startDate": (today - timedelta(days=DAYS_BACK)).strftime("%m/%d/%Y"),
+            "endDate": (today + timedelta(days=DAYS_FORWARD)).strftime("%m/%d/%Y"), "dateRange": "", "dateSelector": ""})
+        assets = parse_listing(source_body(got, "Agenda Center").decode("utf-8", errors="replace"), url)
 
-        start = (date.today() - timedelta(days=DAYS_BACK)).isoformat()
-        end = (date.today() + timedelta(days=DAYS_FORWARD)).isoformat()
-
-        site = CivicPlusSite(url)
-        assets = site.scrape(start_date=start, end_date=end)
-
-        # spara på instansen för parse() — se moduldocstring om varför fetch/parse
-        # inte kan delas rent upp här (civic-scraper gör nätverk+tolkning i ett svep).
-        self._assets = [_asset_to_dict(a) for a in assets]
-
-        raw = json.dumps(self._assets, default=str).encode("utf-8")
-        return FetchResult(raw=raw, content_type="application/json", url=url, http_code=200)
+        # the first agenda link of each meeting: the HTML view when the county has one, else the PDF
+        texts: dict[str, str] = {}
+        failed, last_error = 0, None
+        agendas = {a["meeting_id"]: a["url"] for a in reversed(assets) if a["asset_type"] == "agenda"}
+        tried = 0
+        for meeting_id, agenda_url in agendas.items():
+            tried += 1
+            doc = fetcher.get(agenda_url, max_bytes=MAX_AGENDA_BYTES)
+            if isinstance(doc, Refused) or doc.status != 200 or doc.cut:
+                failed += 1
+                last_error = f"{meeting_id}: {doc.reason if isinstance(doc, Refused) else 'too large' if doc.cut else f'HTTP {doc.status}'}"
+                if isinstance(doc, Refused) and doc.link_only:
+                    break  # a 403/challenge: no further request to the host
+                continue
+            text = _extract_pdf_bytes_text(doc.body) if doc.body[:5] == b"%PDF-" else _extract_html_agenda_text(doc.text)
+            if text:
+                texts[meeting_id] = text[:MAX_AGENDA_TEXT_CHARS]
+        self._found = {"assets": assets, "texts": texts}
+        return FetchResult(raw=json.dumps(self._found, default=str).encode("utf-8"), content_type="application/json", url=url, http_code=got.status,
+                           docs_attempted=tried, docs_failed=failed, docs_last_error=last_error)
 
     def parse(self, fetched: FetchResult) -> list[dict]:
-        assets = getattr(self, "_assets", None)
-        if assets is None:
-            assets = json.loads(fetched.raw.decode("utf-8"))
-
+        found = getattr(self, "_found", None) or json.loads(fetched.raw.decode("utf-8"))
         meetings: dict[tuple, dict] = {}
-        for a in assets:
-            key = (a.get("committee_name"), a.get("meeting_date"), a.get("meeting_id"))
-            rec = meetings.setdefault(key, {
-                "body": a.get("committee_name"),
-                "meeting_date": a.get("meeting_date"),
-                "agenda_url": None,
-                "minutes_url": None,
-                "raw_data": {"assets": [], "place": a.get("place")},
-            })
+        for a in found["assets"]:
+            key = (a["committee_name"], a["meeting_date"], a["meeting_id"])
+            rec = meetings.setdefault(key, {"body": key[0], "meeting_date": key[1], "agenda_url": None, "minutes_url": None,
+                                            "raw_data": {"assets": []}, "content_hash": content_hash("civicengage", *key)})
             rec["raw_data"]["assets"].append(a)
-            if a.get("asset_type") == "agenda" and not rec["agenda_url"]:
-                rec["agenda_url"] = a.get("url")
-            elif a.get("asset_type") == "minutes" and not rec["minutes_url"]:
-                rec["minutes_url"] = a.get("url")
-
-        # CivicPlus-sajter (Akamai) 404:ar på requests default User-Agent
-        # ("python-requests/x.x"). Stadens egen UA; okänd stad kastar här, utanför
-        # _try_extract_pdf_text:s tysta except.
-        pdf_headers = {"User-Agent": user_agent(self.town_id)}
-        out = []
-        for (committee, meeting_date, meeting_id), rec in meetings.items():
-            # extraktiv PDF-text: bästa möjliga underlag för AI-lagret, extraktivt.
-            if rec["agenda_url"]:
-                text = _try_extract_pdf_text(rec["agenda_url"], pdf_headers)
-                if text:
-                    rec["raw_data"]["agenda_text"] = text[:MAX_AGENDA_TEXT_CHARS]
-
-            rec["content_hash"] = content_hash(
-                "civicengage", committee, meeting_date, meeting_id
-            )
-            out.append(rec)
-        return out
-
-
-def _asset_to_dict(asset) -> dict:
-    """civic-scraper's Asset stödjer attributåtkomst; normalisera till dict."""
-    if isinstance(asset, dict):
-        return asset
-    fields = [
-        "url", "asset_name", "committee_name", "place", "state_or_province",
-        "asset_type", "meeting_date", "meeting_time", "meeting_id",
-        "content_type", "content_length",
-    ]
-    return {f: getattr(asset, f, None) for f in fields}
-
-
-def _try_extract_pdf_text(pdf_url: str, headers: dict) -> str | None:
-    """Ladda ner + extrahera text ur en agenda. Misslyckas tyst (returnerar None)
-    — en trasig/otillgänglig agenda ska inte fälla hela mötesposten, bara sakna extratext.
-
-    CivicPlus Agenda Center serverar två varianter beroende på URL/sajt:
-      - en riktig PDF (kan vara skannad/bildbaserad utan textlager — då ger
-        pdfplumber inget, vilket är en äkta datakälle-begränsning, inte en bugg)
-      - en "?html=true"-vy som är strukturerad HTML (Content-Type: text/html) med
-        agendapunkterna i vanliga <div class="item">-block. Den är text-native och
-        ofta en BÄTTRE källa än PDF:en när den finns, så vi föredrar den om servern
-        säger text/html istället för att blint anta PDF utifrån filändelsen.
-    """
-    try:
-        r = requests.get(pdf_url, timeout=30, headers=headers)
-        r.raise_for_status()
-    except Exception:  # noqa: BLE001 — nätverksfel är best-effort, inte kritiskt
-        return None
-
-    content_type = r.headers.get("Content-Type", "")
-    if "html" in content_type:
-        return _extract_html_agenda_text(r.text)
-    return _extract_pdf_bytes_text(r.content)
+            if a["asset_type"] in _ASSET_TYPES and not rec[f"{a['asset_type']}_url"]:
+                rec[f"{a['asset_type']}_url"] = a["url"]
+            if a["meeting_id"] in found["texts"]:
+                rec["raw_data"]["agenda_text"] = found["texts"][a["meeting_id"]]
+        return list(meetings.values())
 
 
 def _extract_html_agenda_text(html: str) -> str | None:

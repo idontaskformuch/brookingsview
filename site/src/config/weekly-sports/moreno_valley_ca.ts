@@ -2,7 +2,7 @@
  *  (evidence/small-sports-all-2026-12-28). Badminton is Friday only (owner 28 Dec 2026): the calendar also has Saturday, the two other pages do not. */
 import type { WeeklySportsPage } from '../../lib/weekly-sports';
 
-const FEES = 'Residents: $2, or $4.75 from age 18. Nonresidents: $2.50, or $6.50 from age 18';
+const UNDER_18 = 'Under 18: $2 residents, $2.50 nonresidents', ADULTS = 'Adults: $4.75 residents, $6.50 nonresidents';
 const CRC = { place: 'Conference and Recreation Center', address: '14075 Frederick St' };
 
 export const MORENO_VALLEY_WEEKLY_SPORTS: WeeklySportsPage[] = [{
@@ -18,10 +18,10 @@ export const MORENO_VALLEY_WEEKLY_SPORTS: WeeklySportsPage[] = [{
     { id: 'pickleball', title: 'Pickleball', place: 'Woodland Park', address: '25705 Cactus Avenue', sessions: [
       { weekday: 0, start: '08:00', end: '11:00', ages: 'All ages' }, { weekday: 1, start: '17:00', end: '21:00', ages: 'All ages' },
       { weekday: 2, start: '08:00', end: '11:00', ages: 'All ages' }, { weekday: 4, start: '17:00', end: '21:00', ages: 'All ages' }] },
-    { id: 'volleyball', title: 'Volleyball', ...CRC, needs: ['Open Play membership required, free'], fees: FEES, sessions: [
-      { weekday: 0, start: '11:00', end: '14:00', ages: 'Kids and teens' }, { weekday: 3, start: '17:00', end: '21:00', ages: 'Adults' },
-      { weekday: 4, start: '17:00', end: '21:00', ages: 'Adults' }] },
-    { id: 'badminton', title: 'Badminton', ...CRC, needs: ['Open Play membership required', 'Bring your own equipment'], fees: FEES, sessions: [
+    { id: 'volleyball', title: 'Volleyball', ...CRC, needs: ['Open Play membership required, free'], sessions: [
+      { weekday: 0, start: '11:00', end: '14:00', ages: 'Kids and teens', price: UNDER_18 }, { weekday: 3, start: '17:00', end: '21:00', ages: 'Adults', price: ADULTS },
+      { weekday: 4, start: '17:00', end: '21:00', ages: 'Adults', price: ADULTS }] },
+    { id: 'badminton', title: 'Badminton', ...CRC, needs: ['Open Play membership required', 'Bring your own equipment'], fees: `${UNDER_18}. ${ADULTS}`, sessions: [
       { weekday: 5, start: '17:00', end: '21:00', ages: 'All ages' }] },
   ],
   source: { name: 'Open play schedule, City of Moreno Valley', href: 'https://moval.org/parks-comm-svc/sports-calendar.html' },

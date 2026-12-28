@@ -22,13 +22,18 @@ describe('weekly sports', () => {
     const t = text(weeklySportsHtml(moreno));
     expect(t).not.toContain('Saturday');
     expect(by('pickleball').fees).toBeUndefined();
-    for (const id of ['volleyball', 'badminton']) expect(by(id).fees).toMatch(/\$2, or \$4\.75.*\$2\.50, or \$6\.50/);
+    // each volleyball session with its own age group's price only; badminton is for all ages: both
+    const under = 'Under 18: $2 residents, $2.50 nonresidents', adults = 'Adults: $4.75 residents, $6.50 nonresidents';
+    expect(by('volleyball').fees).toBeUndefined();
+    expect(by('volleyball').sessions.map((s) => [s.ages, s.price])).toEqual([['Kids and teens', under], ['Adults', adults], ['Adults', adults]]);
+    expect(by('badminton').fees).toBe(`${under}. ${adults}`);
+    expect(t).not.toContain('per visit'); // the city does not say it
   });
-  it('Glasgow: the nine sessions, each with a place, and the prices the page gives', () => {
+  it('Glasgow: the six sport sessions, no family play, each with a place, and the prices the page gives', () => {
     const all = glasgow.groups.flatMap((g) => g.sessions);
-    expect(all).toHaveLength(9);
+    expect(all).toHaveLength(6);
     expect(all.every((s) => s.place)).toBe(true);
-    expect(all.flatMap((s) => s.price?.match(/£[\d.]+/)?.[0] ?? [])).toEqual(['£3.50', '£3', '£5', '£2.50', '£2.50', '£2.50']);
+    expect(all.flatMap((s) => s.price?.match(/£[\d.]+/)?.[0] ?? [])).toEqual(['£3.50', '£3', '£5']);
   });
   it('both pages wait for the owner', () => {
     expect([moreno.indexApproved, glasgow.indexApproved]).toEqual([false, false]);

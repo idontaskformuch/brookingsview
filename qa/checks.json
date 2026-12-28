@@ -124,7 +124,12 @@
     "logic.weekly-sports": {
       "severity": "hard",
       "born_from": "Owner 28 Dec 2026, open play in Moreno Valley: the city's calendar has badminton on Friday and Saturday, its two other pages on Friday only; and the first reading of the calendar missed its fee box ($2/$2.50, 18+ $4.75/$6.50)",
-      "what": "/sports/open-play/ shows badminton on another day than Friday, or volleyball or badminton without the city's fees and membership; /sports/disability/ has other than nine sessions, one without a place, or a price the page does not give (vitest src/lib/weekly-sports.test.ts; the source pages: watches moval-open-play and glasgow-disability-sport)"
+      "what": "/sports/open-play/ shows badminton on another day than Friday, or volleyball or badminton without the city's fees and membership; /sports/disability/ has other than its six sport sessions, one without a place, or a price the page does not give (vitest src/lib/weekly-sports.test.ts; the source pages: watches moval-open-play and glasgow-disability-sport)"
+    },
+    "scrape.civicengage-row-date": {
+      "severity": "hard",
+      "born_from": "2026-12-28: Brookings County's meetings failed every run from 7 Dec ('NoneType' object has no attribute 'groups'): the Agenda Center's title link lost the date in its name, and the library that read it (civic-scraper) also sent a browser's User-Agent",
+      "what": "the county's Agenda Center page gives no meetings, a stored meeting would get a new content_hash, a row without a date is not named in the error, or the page is read with anything but PoliteFetcher (pytest tests/test_civicengage_agenda_center.py)"
     },
     "logic.sport-home-venue-town": {
       "severity": "soft",

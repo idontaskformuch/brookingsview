@@ -76,7 +76,7 @@
       "town": "glasgow",
       "url": "https://www.glasgowlife.org.uk/sport/accessible-sport-and-activities",
       "title": "[glasgow] Glasgow Life's weekly disability sport changed",
-      "why": "/sports/disability/ has its nine sessions by hand from this page (site/src/config/weekly-sports/gb/glasgow.ts, owner 28 Dec 2026).",
+      "why": "/sports/disability/ has its six sessions by hand from this page (site/src/config/weekly-sports/gb/glasgow.ts, owner 28 Dec 2026).",
       "rules": [
         {
           "kind": "present",
@@ -92,11 +92,6 @@
           "kind": "present",
           "text": "5pm - 5.45pm: ASN Family Football (5-10 years) Unstructured free play for children to explore, play and have fun alongside their parent/ carer. £3 per session 6pm - 6.45pm: ASN Coached Football Structured activities led by our coaches for children aged 5-10 and 11-15. £5 per session",
           "meaning": "football"
-        },
-        {
-          "kind": "present",
-          "text": "Sun 10am-12noon: Glasgow Club Tollcross Sun 2pm-4pm: Glasgow Club Palace of Art Sat 9.30am-11.30am (starts 22 March: Glasgow Club Donald Dewar £2.50 per child. To book contact centre directly on: GC Tollcross: 0141 276 8282 GC Palace of Art: 0141 276 3896 GC Donald Dewar: 0141 276 0774",
-          "meaning": "family play"
         }
       ]
     }
