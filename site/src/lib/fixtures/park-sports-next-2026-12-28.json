@@ -1086,6 +1086,66 @@
    "zip": "60618",
    "latitude": "41.9529315",
    "longitude": "-87.7247755"
+  },
+  {
+   "activity_id": "617651",
+   "type": "Program",
+   "title": "Volleyball Camp at Gage",
+   "start_date": "2026-12-28T09:00:00.000",
+   "end_date": "2026-12-31T15:00:00.000",
+   "date_notes": "From December 28, 2026 to December 31, 2026 Each Monday,Tuesday,Wednesday,Thursday,Friday from 9am to 3pm",
+   "location_facility": "Gage (George) Park",
+   "age_range": "Teen",
+   "activity_type": "Camp",
+   "category": "Camp - Other",
+   "fee": "0",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/617651"
+   },
+   "address": "2411 W. 55th St.",
+   "zip": "60632",
+   "latitude": "41.7935846",
+   "longitude": "-87.6849628"
+  },
+  {
+   "activity_id": "629571",
+   "type": "Program",
+   "title": "Adult Swim at Don Nash",
+   "start_date": "2027-02-09T18:00:00.000",
+   "end_date": "2027-02-13T19:00:00.000",
+   "date_notes": "From February 9, 2027 to February 13, 2027 Each Monday,Tuesday,Wednesday,Thursday from 6pm to 7pm Each Tuesday,Thursday from 9:15am to 10:15am Each Tuesday,Thursday from 2pm to 3pm Each Tuesday,Thursday from 8am to 9am Each Friday from 11:45am to 12:45pm Each Saturday from 9am to 10am Each Monday,Tuesday,Wednesday,Thursday from 6pm to 7pm Each Tuesday,Thursday from 8am to 9am Each Tuesday,Thursday from 9:15am to 10:15am Each Tuesday,Thursday from 2pm to 3pm Each Friday from 11:45am to 12:45pm Each Saturday from 9am to 10am",
+   "location_facility": "Nash (Don) Community Center Park",
+   "age_range": "Adult",
+   "activity_type": "Open",
+   "category": "Open",
+   "fee": "0",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/629571"
+   },
+   "address": "1833 East71st Street",
+   "zip": "60649",
+   "latitude": "41.7657913",
+   "longitude": "-87.5798235"
+  },
+  {
+   "activity_id": "630216",
+   "type": "Program",
+   "title": "Parent and Child Swim at Ridge",
+   "start_date": "2027-02-09T14:00:00.000",
+   "end_date": "2027-02-12T15:00:00.000",
+   "date_notes": "From February 9, 2027 to February 12, 2027 Each Sunday from 2pm to 3pm Each Tuesday,Thursday from 3pm to 4pm Each Friday from 4pm to 5pm Each Sunday from 2pm to 3pm Each Tuesday,Thursday from 3pm to 4pm Each Friday from 4pm to 5pm",
+   "location_facility": "Ridge Park",
+   "age_range": "Youth",
+   "activity_type": "Open",
+   "category": "Open",
+   "fee": "0",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/630216"
+   },
+   "address": "1817 W. 96th Street",
+   "zip": "60643",
+   "latitude": "41.7187548",
+   "longitude": "-87.6677416"
   }
  ]
 }

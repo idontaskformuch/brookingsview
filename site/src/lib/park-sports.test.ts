@@ -211,6 +211,12 @@ describe('veterans, swims, volleyball, badminton and floor hockey', () => {
   it('three spans on one day (633425 Independence): a comma, then "and"', () => {
     expect(toRow(byId('633425'), DAY, NONE)!.when).toBe('Sat, Jan 2, 10–11 AM, noon–1 PM and 2–3 PM');
   });
+  it('a weekday without a day between the dates is not shown (629571 Don Nash, 630216 Ridge, 617651 Gage), nor one whose every day is canceled', () => {
+    expect(['629571', '630216', '617651'].map((id) => toRow(byId(id), DAY, NONE)!.when)).toEqual([
+      'Tue, Thu 8–9 AM, 9:15–10:15 AM, 2–3 PM and 6–7 PM; Wed 6–7 PM; Fri 11:45 AM–12:45 PM; Sat 9–10 AM', 'Tue, Thu 3–4 PM; Fri 4–5 PM', 'Mon–Thu 9 AM–3 PM']);
+    const ridge = { ...byId('630216'), date_notes: `${byId('630216').date_notes} Except the following dates: Friday, Feb 12, 2027` }; // changed: the only Friday canceled
+    expect(toRow(ridge, DAY, NONE)).toMatchObject({ when: 'Tue, Thu 3–4 PM', off: '', last: '2027-02-11' });
+  });
   it('each pool once, by name, its swims under it, open swim named and first, lap swim last', () => {
     const pools = poolsOf(page('open-swim'));
     expect(pools.map((p) => p.pool.park)).toEqual([...new Set(pools.map((p) => p.pool.park))].sort((a, b) => a.localeCompare(b)));

@@ -296,6 +296,14 @@ function kindOf(r: ParkActivity, title: string): Kind {
 const LEFT_OUT = new Set(['Activity Package', 'Permit Application Fee', 'Internal Staff Offering']);
 const num = (s: string | undefined): number | null => (s && Number.isFinite(Number(s)) ? Number(s) : null);
 
+/** The schedule without the weekdays that have no session between the two days, canceled dates not counted (owner 28 Dec 2026: 629571 Adult Swim at
+ *  Don Nash, "From February 9, 2027 to February 13, 2027 Each Monday,Tuesday,Wednesday,Thursday from 6pm to 7pm", and Feb 9 is a Tuesday). */
+function onDays(s: Schedule, first: string, end: string): Schedule {
+  const held = new Set<number>();
+  for (let d = first; d <= end && held.size < 7; d = addDay(d, 1)) if (!s.except.includes(d)) held.add(weekdayOf(d));
+  return { ...s, slots: s.slots.filter((x) => held.has(x.weekday)) };
+}
+
 /** The row for a page, or null: over, or not something a resident signs up for. */
 export function toRow(r: ParkActivity, today: string, areaNames: ReadonlyMap<string, string>): ParkSportRow | null {
   if (LEFT_OUT.has(r.activity_type ?? '')) return null;
@@ -305,7 +313,7 @@ export function toRow(r: ParkActivity, today: string, areaNames: ReadonlyMap<str
   const said = parseSchedule(r.date_notes);
   // A single day: every span the sentence has for its weekday (633378 Open Swim, 12:15 and 2:45), else the hours of the row (an event without a sentence).
   const own = said?.slots.filter((x) => x.weekday === weekdayOf(first)) ?? [];
-  const s: Schedule | null = first !== end ? said
+  const s: Schedule | null = first !== end ? said && onDays(said, first, end)
     : { slots: own.length ? own : [{ weekday: weekdayOf(first), from: r.start_date.slice(11, 16), to: r.end_date.slice(11, 16) }], except: said?.except ?? [] };
   const next = s ? session(s, from, end, 1) : end >= today ? from : null;
   if (!next) return null;
