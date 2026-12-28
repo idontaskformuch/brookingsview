@@ -10,10 +10,10 @@ export const MORENO_VALLEY_WEEKLY_SPORTS: WeeklySportsPage[] = [{
   h1: 'Open play in Moreno Valley: pickleball, volleyball, badminton',
   description: 'Open play in Moreno Valley by sport: days, times and places for pickleball, volleyball and badminton, and what to do before your first visit.',
   indexApproved: false,
-  before: [
-    { text: 'Before your first visit, go to the Conference and Recreation Center, 14075 Frederick St, to fill in the applications and waivers. Fees are paid with a preloaded card you buy there.' },
+  after: { title: 'Before your first visit', lines: [
+    { text: 'Go to the Conference and Recreation Center, 14075 Frederick St, to fill in the applications and waivers. Fees are paid with a preloaded card you buy there.' },
     { text: 'No open play on holidays.' },
-  ],
+  ] },
   groups: [
     { id: 'pickleball', title: 'Pickleball', place: 'Woodland Park', address: '25705 Cactus Avenue', sessions: [
       { weekday: 0, start: '08:00', end: '11:00', ages: 'All ages' }, { weekday: 1, start: '17:00', end: '21:00', ages: 'All ages' },

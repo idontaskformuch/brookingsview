@@ -19,8 +19,9 @@ export interface WeeklySportsPage {
   slug: string; h1: string; description: string;
   /** false: noindex and linked from nowhere, until the owner has read the page. */ indexApproved: boolean;
   /** 24-hour clock times. */ hour24?: boolean;
-  /** What to do before the first visit, under the H1. */ before?: { text: string; link?: { text: string; href: string } }[];
   groups: WeeklyGroup[];
+  /** What to do before the first visit, or whom to ask: after the sessions (content first, scripts/verify_content_first.mjs). */
+  after?: { title: string; lines: { text: string; link?: { text: string; href: string } }[] };
   source: { name: string; href: string };
 }
 
@@ -39,7 +40,7 @@ export const inOrder = (sessions: WeeklySession[]): WeeklySession[] =>
   [...sessions].sort((a, b) => mondayFirst(a.weekday) - mondayFirst(b.weekday) || a.start.localeCompare(b.start));
 
 const STYLE = `<style>
-.ws-before{margin:0 0 var(--ui-4);max-width:42rem}.ws-before p{margin:0 0 var(--ui-1)}
+.ws-after{max-width:42rem}.ws-after p{margin:var(--ui-1) 0 0}
 .ws-group{margin:0 0 var(--ui-5);scroll-margin-top:var(--ui-5)}.ws-group h2{margin:0}
 .ws-meta{margin:0.125rem 0 0;font-family:var(--font-ui);font-size:0.875rem;color:var(--ink-soft)}
 .ws-rows{list-style:none;margin:var(--ui-1) 0 0;padding:0}.ws{padding:0.625rem 0;border-top:1px solid var(--rule)}.ws h3{margin:0 0 0.125rem;font-size:1.0625rem}.ws p{margin:0.125rem 0 0;overflow-wrap:anywhere}
@@ -59,12 +60,13 @@ function sessionHtml(s: WeeklySession, hour24: boolean): string {
 }
 
 export function weeklySportsHtml(page: WeeklySportsPage): string {
-  const before = (page.before ?? []).map((b) => `<p>${esc(b.text)}${b.link ? ` <a href="${esc(b.link.href)}" rel="noopener">${esc(b.link.text)}</a>` : ''}</p>`).join('');
-  return `${STYLE}<header class="lede"><h1>${esc(page.h1)}</h1></header>${before ? `<div class="ws-before">${before}</div>` : ''}`
+  const after = (page.after?.lines ?? []).map((b) => `<p>${esc(b.text)}${b.link ? ` <a href="${esc(b.link.href)}" rel="noopener">${esc(b.link.text)}</a>` : ''}</p>`).join('');
+  return `${STYLE}<header class="lede"><h1>${esc(page.h1)}</h1></header>`
     + page.groups.map((g) => `<section class="ws-group" id="${g.id}"><h2>${esc(g.title)}</h2>`
       + (g.place ? `<p class="ws-meta">${esc([g.place, g.address].filter(Boolean).join(', '))}</p>` : '')
       + (g.needs?.length ? `<p class="ws-meta">${dot(g.needs)}</p>` : '')
       + (g.fees ? `<p class="ws-meta">${esc(g.fees)}</p>` : '')
       + `<ul class="ws-rows">${inOrder(g.sessions).map((s) => sessionHtml(s, page.hour24 === true)).join('')}</ul></section>`).join('')
+    + (page.after ? `<section class="ws-group ws-after"><h2>${esc(page.after.title)}</h2>${after}</section>` : '')
     + `<p class="ws-links"><a href="${esc(page.source.href)}" rel="noopener">${esc(page.source.name)}</a></p>`;
 }

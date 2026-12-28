@@ -30,7 +30,7 @@ import { CHICAGO_HOME_TEAMS, CHICAGO_STATIONS } from '../config/home-teams/chica
 import type { HomeStations, HomeTeam } from './home-games';
 import { CHICAGO_SMALL_SPORTS } from '../config/small-sports/chicago_il';
 import { MORENO_VALLEY_WEEKLY_SPORTS } from '../config/weekly-sports/moreno_valley_ca';
-import { GLASGOW_WEEKLY_SPORTS } from '../config/weekly-sports/glasgow';
+import { GLASGOW_WEEKLY_SPORTS } from '../config/weekly-sports/gb/glasgow';
 import type { WeeklySportsPage } from './weekly-sports';
 import { chicagoAreaRecords, chicagoAreaPolygons, chicagoAliases, type AreaAlias } from './chicago-areas';
 import type { AreaFeatureCollection } from './client/area-lookup-us';

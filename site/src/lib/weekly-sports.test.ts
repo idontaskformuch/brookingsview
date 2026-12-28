@@ -1,7 +1,7 @@
 // Real rows (CLAUDE.md #15): the two towns' own config, read 28 Dec 2026 from the pages in evidence/small-sports-all-2026-12-28.
 import { describe, expect, it } from 'vitest';
 import { MORENO_VALLEY_WEEKLY_SPORTS } from '../config/weekly-sports/moreno_valley_ca';
-import { GLASGOW_WEEKLY_SPORTS } from '../config/weekly-sports/glasgow';
+import { GLASGOW_WEEKLY_SPORTS } from '../config/weekly-sports/gb/glasgow';
 import { inOrder, sessionTime, weeklySportsHtml } from './weekly-sports';
 
 const text = (html: string) => html.replace(/<style>[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, '\n').replace(/\n+/g, '\n');

@@ -1,6 +1,6 @@
 /** Glasgow Life's weekly sessions with a day, a time and a place, read by hand 28 Dec 2026 from glasgowlife.org.uk/sport/accessible-sport-and-activities
  *  (evidence/small-sports-all-2026-12-28). The page has more activities without a time; they are not here. */
-import type { WeeklySportsPage } from '../../lib/weekly-sports';
+import type { WeeklySportsPage } from '../../../lib/weekly-sports';
 
 const DAY = { name: 'Disability Activity Day', ages: 'Adults', price: 'Included in Active Club membership' };
 const PLAY = { name: 'Family play session', price: '£2.50 per child', text: 'Indoor circle games, storytelling, arts and crafts, and free play with toys.' };
@@ -12,7 +12,7 @@ export const GLASGOW_WEEKLY_SPORTS: WeeklySportsPage[] = [{
   description: 'Weekly disability sport in Glasgow for adults and children: days, times, venues and prices for activity days, basketball, football and family play.',
   indexApproved: false,
   hour24: true,
-  before: [{ text: 'Ask about a place on an activity day or at basketball:', link: { text: 'disabilitysport@glasgowlife.org.uk', href: 'mailto:disabilitysport@glasgowlife.org.uk' } }],
+  after: { title: 'Contact', lines: [{ text: 'Ask about a place on an activity day or at basketball:', link: { text: 'disabilitysport@glasgowlife.org.uk', href: 'mailto:disabilitysport@glasgowlife.org.uk' } }] },
   groups: [
     { id: 'adults', title: 'Adults', needs: ['Circuits, multi-sport, supervised gym and boccia', 'Adapted for wheelchair users'], sessions: [
       { ...DAY, weekday: 1, start: '10:00', end: '14:30', place: 'Glasgow Club Tollcross' }, { ...DAY, weekday: 3, start: '10:00', end: '14:30', place: 'Glasgow Club Gorbals' },

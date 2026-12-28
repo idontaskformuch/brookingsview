@@ -76,7 +76,7 @@
       "town": "glasgow",
       "url": "https://www.glasgowlife.org.uk/sport/accessible-sport-and-activities",
       "title": "[glasgow] Glasgow Life's weekly disability sport changed",
-      "why": "/sports/disability/ has its nine sessions by hand from this page (site/src/config/weekly-sports/glasgow.ts, owner 28 Dec 2026).",
+      "why": "/sports/disability/ has its nine sessions by hand from this page (site/src/config/weekly-sports/gb/glasgow.ts, owner 28 Dec 2026).",
       "rules": [
         {
           "kind": "present",
