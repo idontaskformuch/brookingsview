@@ -15,12 +15,15 @@ import type { TicketmasterEvent, TicketmasterFeedItem } from './ticketmaster';
 export interface HomeTeam {
   /** The name shown. */
   name: string;
-  level: 'pro' | 'college';
+  /** 'club': not from Ticketmaster (roller derby, lib/small-sports.ts). */
+  level: 'pro' | 'college' | 'club';
   sport: string;
   /** The home side as Ticketmaster writes it, any of these (case, apostrophes and full stops do not matter). */
   names: string[];
   /** The team has its own page, /sports/<team>/ (lib/home-team-page.ts). */
   page?: boolean;
+  /** Its page, when that is not /sports/<team>/. */
+  href?: string;
   /** One line under the team's name while games are listed (a lockout). */
   note?: string;
   /** The home arena, for the team page: its reviewed point (the listings hold two points for some arenas) and what stays when the season is over. */
@@ -42,6 +45,8 @@ export interface HomeGame {
   localTime: string | null;
   start: string | null;
   opponent: string;
+  /** Said instead of "<team> vs. <opponent>" where teams stand together: a derby night is two games between the league's own teams. */
+  title?: string;
   venue: string | null;
   /** The venue's city when it is not the town itself ("Rosemont"). */
   city: string | null;

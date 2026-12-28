@@ -109,6 +109,12 @@ export async function parkSportsListHtml(): Promise<string> {
     + '</ul></section>';
 }
 
+/** The sections a sport's page has now ('adaptive' -> ['wheelchair-basketball', ..., 'bowling']), for a link to one of them. */
+export async function parkSportSectionIds(slug: string): Promise<string[]> {
+  const snap = await getParkSports();
+  return snap ? sectionsOf(PARK_SPORTS.find((s) => s.slug === slug)!, snap.rows, todayIn(siteConfig.timezone), areaNames()).map((s) => s.id) : [];
+}
+
 /** The block of an area page; empty before the first read or without a sport there. */
 export async function areaParkSports(areaSlug: string): Promise<{ slug: string; name: string; parks: string[] }[]> {
   const snap = await getParkSports();

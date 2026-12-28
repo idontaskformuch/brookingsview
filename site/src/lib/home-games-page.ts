@@ -13,6 +13,7 @@ import { todayIn } from './city-answers';
 import { esc } from './ui/ui-html';
 import { gamesBetween, homeGames, sharedVenue, type HomeGame, type TeamGames } from './home-games';
 import { parkSportsListHtml } from './park-sports-page';
+import { derbyGames, smallSportsListHtml } from './small-sports-page';
 import type { HubPage } from './sports-hub-page';
 import { DAY_MS } from './units';
 import { buildNowMs } from './build-clock.mjs';
@@ -56,16 +57,17 @@ export function rowHtml(g: HomeGame, team: string, locale: Locale, sayVenue: boo
   const date = rowDate(g.day, locale);
   const where = [sayVenue ? place(g.venue, g.city) : '', stateNote(g.event)].filter(Boolean).join(' · ');
   return `<li class="hg-row" data-home-game="${esc(g.day)}"${later ? ' data-sale-later' : ''}><span class="hg-when"><time datetime="${esc(g.day)}"><b>${esc(date)}</b></time>${esc(time)}</span>`
-    + `<span class="hg-opp">${esc(sayTeam ? `${team} vs. ${g.opponent}` : g.opponent)}${where ? `<span class="hg-meta">${esc(where)}</span>` : ''}</span>`
-    + (href ? `<a href="${esc(href)}" rel="${TICKET_LINK_REL}" aria-label="${esc(`Tickets, ${team} vs. ${g.opponent}, ${date}`)}">Tickets</a>` : '<span></span>') + '</li>';
+    + `<span class="hg-opp">${esc(sayTeam ? g.title ?? `${team} vs. ${g.opponent}` : g.opponent)}${where ? `<span class="hg-meta">${esc(where)}</span>` : ''}</span>`
+    + (href ? `<a href="${esc(href)}" rel="${TICKET_LINK_REL}" aria-label="${esc(`Tickets, ${g.title ?? `${team} vs. ${g.opponent}`}, ${date}`)}">Tickets</a>` : '<span></span>') + '</li>';
 }
 
 export function teamHtml({ team, games }: TeamGames, locale: Locale, tag: 'h2' | 'h3' = 'h3'): string {
   const venue = sharedVenue(games);
+  const href = team.href ?? (team.page ? `/sports/${teamSlug(team.name)}/` : null);
   const rows = games.map((g) => rowHtml(g, team.name, locale, !venue));
   const more = rows.slice(GAMES_SHOWN);
   const meta = [team.sport, venue && place(venue.venue, venue.city), `${games.length} home ${games.length === 1 ? 'game' : 'games'} listed`].filter(Boolean).join(' · ');
-  return `<section class="hg-team" id="${teamSlug(team.name)}" data-home-team="${esc(team.name)}"><${tag}>${team.page ? `<a href="/sports/${teamSlug(team.name)}/">${esc(team.name)}</a>` : esc(team.name)}</${tag}><p class="hg-meta">${esc(meta)}</p>`
+  return `<section class="hg-team" id="${teamSlug(team.name)}" data-home-team="${esc(team.name)}"><${tag}>${href ? `<a href="${href}">${esc(team.name)}</a>` : esc(team.name)}</${tag}><p class="hg-meta">${esc(meta)}</p>`
     + (team.note ? `<p class="hg-meta" data-team-note>${esc(team.note)}</p>` : '')
     + `<ul class="hg-rows">${rows.slice(0, GAMES_SHOWN).join('')}</ul>`
     + (more.length ? `<details><summary>${more.length} more ${more.length === 1 ? 'game' : 'games'}</summary><ul class="hg-rows">${more.join('')}</ul></details>` : '') + '</section>';
@@ -84,7 +86,7 @@ export function homeGamesHtml(list: TeamGames[], h1: string, locale: Locale, tod
   const weekEnd = new Date(Date.parse(`${today}T00:00:00Z`) + 6 * DAY_MS).toISOString().slice(0, 10);
   const week = gamesBetween(list, today, weekEnd).map(({ team, game }) => rowHtml(game, team.name, locale, true, true));
   const weekMore = week.slice(WEEK_SHOWN);
-  const levels = ([['pro', 'Professional and junior teams'], ['college', 'College basketball']] as const)
+  const levels = ([['club', 'Roller derby'], ['pro', 'Professional and junior teams'], ['college', 'College basketball']] as const)
     .map(([id, label]) => ({ label, teams: listed.filter((t) => t.team.level === id) })).filter((l) => l.teams.length > 0);
   return `${gamesStyle}<header class="lede"><h1>${esc(h1)}</h1></header>${parkSports}`
     + (week.length ? `<section class="hg-week" aria-labelledby="hg-week"><h2 class="hg-h" id="hg-week">Home games, ${esc(rangeLabel(today, weekEnd, locale))}</h2>`
@@ -108,15 +110,16 @@ export async function homeGamesPage(): Promise<HubPage> {
   const listed = list.filter((t) => t.games.length > 0);
   const missing = list.filter((t) => t.games.length === 0).map((t) => t.team.name);
   const { title: ownTitle, photo } = siteConfig.homeGames!;
-  const parkSports = await parkSportsListHtml();
+  const parkSports = await parkSportsListHtml() + await smallSportsListHtml();
+  const derby = await derbyGames();
   const title = ownTitle ?? `${city} sports: ${parkSports ? 'where to play, ' : ''}home games and tickets`;
   return {
     title, h1: title, meta: null, noindex: listed.length === 0,
     description: listed.length ? `Upcoming home games for the ${listed.slice(0, 3).map((t) => t.team.name).join(', ')}${listed.length > 3 ? ` and ${listed.length - 3} more teams` : ''}, with dates, times, venues and tickets.` : title,
-    html: homeGamesHtml(list, title, locale, today, photo ? photoHtml(CATEGORY_IMAGES[siteConfig.townId as keyof typeof CATEGORY_IMAGES]?.sports?.[0]) : '', parkSports),
-    aboutHtml: ownTitle ? '<p>Home games as Ticketmaster lists them, read twice a day.</p>' : `<p>Home games as Ticketmaster lists them, read twice a day. Times are local; a game without a time has none announced in the listing. Playoff games are added when the opponent is known. Check the ticket page before you go.</p>`
+    html: homeGamesHtml(derby ? [derby, ...list] : list, title, locale, today, photo ? photoHtml(CATEGORY_IMAGES[siteConfig.townId as keyof typeof CATEGORY_IMAGES]?.sports?.[0]) : '', parkSports),
+    aboutHtml: ownTitle ? '<p>Home games as Ticketmaster lists them, read twice a day.</p>' : `<p>Home games as Ticketmaster lists them, read twice a day. Times are local; a game without a time has none announced in the listing. Playoff games are added when the opponent is known. Check the ticket page before you go.</p>${derby ? "<p>Roller derby from the Windy City Rollers' own page, read once a week.</p>" : ''}`
       + (missing.length ? `<p data-home-games-missing>Teams without a home game in these listings: ${esc(missing.join(', '))}. Their tickets may be sold elsewhere.</p>` : '')
       + `<p>${esc(siteConfig.siteName)} is not affiliated with the teams or their leagues.</p>`,
-    sources: [{ name: 'Ticketmaster', href: 'https://www.ticketmaster.com/' }],
+    sources: [{ name: 'Ticketmaster', href: 'https://www.ticketmaster.com/' }, ...(derby ? [{ name: 'Windy City Rollers', href: 'https://www.windycityrollers.com/events' }] : [])],
   };
 }

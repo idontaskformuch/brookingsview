@@ -1587,6 +1587,16 @@
       "born_from": "Owner 28 Dec 2026, the five pages read live: '(ASMG)' in the titles of Gately Park, 'Open play' over boxing, 'Table Tennis' on every row of /sports/table-tennis/, '1833 East71st Street'. Fix: site/src/lib/park-sports.ts. Fixture: park-sports-register-2026-12-28.json (625325, 625330, 597030, 596023, 598395), park-sports.test.ts.",
       "what": "a park sports page has '(ASMG)', 'Open play' over boxing, a title that only repeats the page's sport, or a street direction run together with its number (vitest)"
     },
+    "content.small-sports-no-room": {
+      "severity": "hard",
+      "born_from": "Owner 28 Dec 2026, order for /sports/bowling/: S3's pages say 'SOLD OUT' and 'There's still space', Better Off Bowling's 'Limited Availability!', and we read them once a week. Fixture: small-sports-2026-12-28.json, small-sports.test.ts; tests/test_chicago_small_sports.py.",
+      "what": "a page of the small sports says that a league has room or is sold out (vitest + pytest)"
+    },
+    "data.small-sports-kept": {
+      "severity": "hard",
+      "born_from": "Owner 28 Dec 2026: a source that is not read keeps its rows for 45 days, as on /help/. Test: tests/test_chicago_small_sports.py, small-sports.test.ts.",
+      "what": "a page with another layout empties a source's stored rows instead of an alert, a date is stored on another weekday than the page says, or rows stay past 45 days (pytest + vitest)"
+    },
     "data.warming-centers-kept": {
       "severity": "hard",
       "born_from": "Owner 25 Dec 2026: no answer, or under 200 rows, keeps the last list and alerts; never an empty list. Test: tests/test_chicago_warming_centers.py.",

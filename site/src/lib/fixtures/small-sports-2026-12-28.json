@@ -1,0 +1,598 @@
+[
+ {
+  "source_id": "habetler",
+  "source_url": "https://www.habetlerbowl.com/",
+  "confirmed_at": "2026-12-28T09:10:00+00:00",
+  "rows": [
+   {
+    "sport": "bowling",
+    "name": "BGS Trios",
+    "weekday": 0,
+    "times": [
+     "09:30"
+    ],
+    "venue": "Habetler Bowl",
+    "address": "5250 North Northwest Highway",
+    "zip": "60630",
+    "phone": "(773) 774-0500",
+    "url": "https://www.habetlerbowl.com/#leagues"
+   },
+   {
+    "sport": "bowling",
+    "name": "La Unidad International",
+    "weekday": 0,
+    "times": [
+     "14:00"
+    ],
+    "venue": "Habetler Bowl",
+    "address": "5250 North Northwest Highway",
+    "zip": "60630",
+    "phone": "(773) 774-0500",
+    "url": "https://www.habetlerbowl.com/#leagues"
+   },
+   {
+    "sport": "bowling",
+    "name": "Sunday Night Early Birds",
+    "weekday": 0,
+    "times": [
+     "18:00"
+    ],
+    "venue": "Habetler Bowl",
+    "address": "5250 North Northwest Highway",
+    "zip": "60630",
+    "phone": "(773) 774-0500",
+    "url": "https://www.habetlerbowl.com/#leagues"
+   },
+   {
+    "sport": "bowling",
+    "name": "Perry DeTolve League",
+    "weekday": 1,
+    "times": [
+     "18:45"
+    ],
+    "venue": "Habetler Bowl",
+    "address": "5250 North Northwest Highway",
+    "zip": "60630",
+    "phone": "(773) 774-0500",
+    "url": "https://www.habetlerbowl.com/#leagues"
+   },
+   {
+    "sport": "bowling",
+    "name": "Easy Street Pizza Trios",
+    "weekday": 1,
+    "times": [
+     "19:00"
+    ],
+    "venue": "Habetler Bowl",
+    "address": "5250 North Northwest Highway",
+    "zip": "60630",
+    "phone": "(773) 774-0500",
+    "url": "https://www.habetlerbowl.com/#leagues"
+   },
+   {
+    "sport": "bowling",
+    "name": "Martha's Squad",
+    "weekday": 2,
+    "times": [
+     "19:00"
+    ],
+    "venue": "Habetler Bowl",
+    "address": "5250 North Northwest Highway",
+    "zip": "60630",
+    "phone": "(773) 774-0500",
+    "url": "https://www.habetlerbowl.com/#leagues"
+   },
+   {
+    "sport": "bowling",
+    "name": "Tuesday Devon Edgewater",
+    "weekday": 2,
+    "times": [
+     "19:00"
+    ],
+    "venue": "Habetler Bowl",
+    "address": "5250 North Northwest Highway",
+    "zip": "60630",
+    "phone": "(773) 774-0500",
+    "url": "https://www.habetlerbowl.com/#leagues"
+   },
+   {
+    "sport": "bowling",
+    "name": "Bowlers for Life",
+    "weekday": 3,
+    "times": [
+     "09:20"
+    ],
+    "venue": "Habetler Bowl",
+    "address": "5250 North Northwest Highway",
+    "zip": "60630",
+    "phone": "(773) 774-0500",
+    "url": "https://www.habetlerbowl.com/#leagues"
+   },
+   {
+    "sport": "bowling",
+    "name": "Jerry's Wednesday Night Owls",
+    "weekday": 3,
+    "times": [
+     "19:00"
+    ],
+    "venue": "Habetler Bowl",
+    "address": "5250 North Northwest Highway",
+    "zip": "60630",
+    "phone": "(773) 774-0500",
+    "url": "https://www.habetlerbowl.com/#leagues"
+   },
+   {
+    "sport": "bowling",
+    "name": "Knights Of Columbus",
+    "weekday": 4,
+    "times": [
+     "19:00"
+    ],
+    "venue": "Habetler Bowl",
+    "address": "5250 North Northwest Highway",
+    "zip": "60630",
+    "phone": "(773) 774-0500",
+    "url": "https://www.habetlerbowl.com/#leagues"
+   },
+   {
+    "sport": "bowling",
+    "name": "Straits from Marigold",
+    "weekday": 4,
+    "times": [
+     "19:00"
+    ],
+    "venue": "Habetler Bowl",
+    "address": "5250 North Northwest Highway",
+    "zip": "60630",
+    "phone": "(773) 774-0500",
+    "url": "https://www.habetlerbowl.com/#leagues"
+   },
+   {
+    "sport": "bowling",
+    "name": "Friday Morning Seniors",
+    "weekday": 5,
+    "times": [
+     "09:00"
+    ],
+    "group": "Senior",
+    "venue": "Habetler Bowl",
+    "address": "5250 North Northwest Highway",
+    "zip": "60630",
+    "phone": "(773) 774-0500",
+    "url": "https://www.habetlerbowl.com/#leagues"
+   },
+   {
+    "sport": "bowling",
+    "name": "VS Grinding",
+    "weekday": 5,
+    "times": [
+     "18:30"
+    ],
+    "venue": "Habetler Bowl",
+    "address": "5250 North Northwest Highway",
+    "zip": "60630",
+    "phone": "(773) 774-0500",
+    "url": "https://www.habetlerbowl.com/#leagues"
+   },
+   {
+    "sport": "bowling",
+    "name": "Southside Nisei",
+    "weekday": 5,
+    "times": [
+     "22:15"
+    ],
+    "venue": "Habetler Bowl",
+    "address": "5250 North Northwest Highway",
+    "zip": "60630",
+    "phone": "(773) 774-0500",
+    "url": "https://www.habetlerbowl.com/#leagues"
+   },
+   {
+    "sport": "bowling",
+    "name": "Bantam / Preps Kids League",
+    "weekday": 6,
+    "times": [
+     "09:20"
+    ],
+    "group": "Youth",
+    "venue": "Habetler Bowl",
+    "address": "5250 North Northwest Highway",
+    "zip": "60630",
+    "phone": "(773) 774-0500",
+    "url": "https://www.habetlerbowl.com/#leagues"
+   },
+   {
+    "sport": "bowling",
+    "name": "Pee-Wees (Bumpers) Kids League",
+    "weekday": 6,
+    "times": [
+     "09:20"
+    ],
+    "group": "Youth",
+    "venue": "Habetler Bowl",
+    "address": "5250 North Northwest Highway",
+    "zip": "60630",
+    "phone": "(773) 774-0500",
+    "url": "https://www.habetlerbowl.com/#leagues"
+   },
+   {
+    "sport": "bowling",
+    "name": "Junior / Majors Kids League",
+    "weekday": 6,
+    "times": [
+     "09:20"
+    ],
+    "group": "Youth",
+    "venue": "Habetler Bowl",
+    "address": "5250 North Northwest Highway",
+    "zip": "60630",
+    "phone": "(773) 774-0500",
+    "url": "https://www.habetlerbowl.com/#leagues"
+   },
+   {
+    "sport": "bowling",
+    "name": "Charmers",
+    "weekday": 6,
+    "times": [
+     "19:00"
+    ],
+    "every": "1st Saturday of the month",
+    "venue": "Habetler Bowl",
+    "address": "5250 North Northwest Highway",
+    "zip": "60630",
+    "phone": "(773) 774-0500",
+    "url": "https://www.habetlerbowl.com/#leagues"
+   },
+   {
+    "sport": "bowling",
+    "name": "Roll with the Changes",
+    "weekday": 6,
+    "times": [
+     "18:00"
+    ],
+    "every": "2nd Saturday of the month",
+    "venue": "Habetler Bowl",
+    "address": "5250 North Northwest Highway",
+    "zip": "60630",
+    "phone": "(773) 774-0500",
+    "url": "https://www.habetlerbowl.com/#leagues"
+   },
+   {
+    "sport": "bowling",
+    "name": "Funtime",
+    "weekday": 6,
+    "times": [
+     "17:00"
+    ],
+    "every": "3rd Saturday of the month",
+    "venue": "Habetler Bowl",
+    "address": "5250 North Northwest Highway",
+    "zip": "60630",
+    "phone": "(773) 774-0500",
+    "url": "https://www.habetlerbowl.com/#leagues"
+   },
+   {
+    "sport": "bowling",
+    "name": "Originals",
+    "weekday": 6,
+    "times": [
+     "19:00"
+    ],
+    "every": "3rd Saturday of the month",
+    "venue": "Habetler Bowl",
+    "address": "5250 North Northwest Highway",
+    "zip": "60630",
+    "phone": "(773) 774-0500",
+    "url": "https://www.habetlerbowl.com/#leagues"
+   },
+   {
+    "sport": "bowling",
+    "name": "Saturday Odds",
+    "weekday": 6,
+    "times": [
+     "19:00"
+    ],
+    "every": "4th Saturday of the month",
+    "venue": "Habetler Bowl",
+    "address": "5250 North Northwest Highway",
+    "zip": "60630",
+    "phone": "(773) 774-0500",
+    "url": "https://www.habetlerbowl.com/#leagues"
+   }
+  ]
+ },
+ {
+  "source_id": "s3",
+  "source_url": "https://s3leagues.com/bowling/",
+  "confirmed_at": "2026-12-28T09:10:00+00:00",
+  "rows": [
+   {
+    "sport": "bowling",
+    "name": "S3 Leagues",
+    "weekday": 0,
+    "times": [
+     "17:30"
+    ],
+    "start": "2027-02-07",
+    "end": "2027-03-21",
+    "off": [
+     "2027-02-14"
+    ],
+    "fee": 95,
+    "solo_ages": "21 to 42",
+    "venue": "Waveland Bowl",
+    "address": "3700 N Western Ave",
+    "url": "https://s3leagues.com/winter-leagues/sunday-waveland-bowl-bowling/"
+   },
+   {
+    "sport": "bowling",
+    "name": "S3 Leagues",
+    "weekday": 2,
+    "times": [
+     "18:30"
+    ],
+    "start": "2027-02-02",
+    "end": "2027-03-09",
+    "fee": 105,
+    "solo_ages": "21 to 42",
+    "venue": "WhirlyBall Chicago",
+    "address": "1825 W Webster Ave",
+    "url": "https://s3leagues.com/winter-leagues/tuesday-whirlyball-bowling/"
+   },
+   {
+    "sport": "bowling",
+    "name": "S3 Leagues",
+    "weekday": 3,
+    "times": [
+     "18:30"
+    ],
+    "start": "2027-02-03",
+    "end": "2027-03-10",
+    "fee": 105,
+    "solo_ages": "21 to 42",
+    "venue": "WhirlyBall Chicago",
+    "address": "1825 W Webster Ave",
+    "url": "https://s3leagues.com/winter-leagues/wednesday-whirlyball-bowling/"
+   }
+  ]
+ },
+ {
+  "source_id": "betteroff",
+  "source_url": "https://betteroffbowling.com/chicago",
+  "confirmed_at": "2026-12-28T09:10:00+00:00",
+  "rows": [
+   {
+    "sport": "bowling",
+    "name": "Better Off Bowling",
+    "weekday": 0,
+    "times": [
+     "12:30",
+     "14:10"
+    ],
+    "around": true,
+    "start": "2027-01-24",
+    "end": "2027-03-07",
+    "off": [
+     "2027-02-14"
+    ],
+    "fee": 89,
+    "early": {
+     "fee": 74,
+     "until": "2027-01-01"
+    },
+    "register_by": "2027-01-20",
+    "ages": "21 and up",
+    "venue": "Lucky Strike Streeterville",
+    "address": "322 E Illinois St",
+    "zip": "60611",
+    "url": "https://betteroffbowling.com/seasons/2487-Chicago"
+   },
+   {
+    "sport": "bowling",
+    "name": "Better Off Bowling",
+    "weekday": 3,
+    "times": [
+     "18:30",
+     "20:10"
+    ],
+    "around": true,
+    "start": "2027-01-27",
+    "end": "2027-03-10",
+    "off": [
+     "2027-03-03"
+    ],
+    "fee": 89,
+    "early": {
+     "fee": 79,
+     "until": "2026-12-18"
+    },
+    "register_by": "2027-01-14",
+    "ages": "21 and up",
+    "venue": "Lucky Strike Streeterville",
+    "address": "322 E Illinois St",
+    "zip": "60611",
+    "url": "https://betteroffbowling.com/seasons/2486-Chicago"
+   }
+  ]
+ },
+ {
+  "source_id": "windy-rollers",
+  "source_url": "https://www.windycityrollers.com/events",
+  "confirmed_at": "2026-12-28T09:10:00+00:00",
+  "rows": [
+   {
+    "sport": "roller-derby",
+    "name": "Windy City Rollers",
+    "date": "2027-01-16",
+    "bouts": [
+     {
+      "time": "18:30",
+      "teams": [
+       "Hell's Bells",
+       "Double Crossers"
+      ]
+     },
+     {
+      "time": "20:30",
+      "teams": [
+       "The Fury",
+       "Local Legends"
+      ]
+     }
+    ],
+    "ends": "22:00",
+    "venue": "The Rink",
+    "address": "1122 East 87th Street",
+    "zip": "60619",
+    "tickets": "https://www.zeffy.com/en-US/ticketing/home-team-season-game-3-january",
+    "url": "https://www.windycityrollers.com/events/home-teams-jan-2027"
+   },
+   {
+    "sport": "roller-derby",
+    "name": "Windy City Rollers",
+    "date": "2027-02-13",
+    "bouts": [
+     {
+      "time": "18:30",
+      "teams": [
+       "Double Crossers",
+       "Attackers"
+      ]
+     },
+     {
+      "time": "20:30",
+      "teams": [
+       "Hell's Bells",
+       "The Fury"
+      ]
+     }
+    ],
+    "ends": "22:00",
+    "venue": "The Rink",
+    "address": "1122 East 87th Street",
+    "zip": "60619",
+    "tickets": "https://www.zeffy.com/en-US/ticketing/home-team-season-game-4-february",
+    "url": "https://www.windycityrollers.com/events/home-teams-feb-2027"
+   },
+   {
+    "sport": "roller-derby",
+    "name": "Windy City Rollers",
+    "date": "2027-03-13",
+    "bouts": [
+     {
+      "time": "18:30",
+      "teams": [
+       "Double Crossers",
+       "Local Legends"
+      ]
+     },
+     {
+      "time": "20:30",
+      "teams": [
+       "Hell's Bells",
+       "Attackers"
+      ]
+     }
+    ],
+    "ends": "22:00",
+    "venue": "The Rink",
+    "address": "1122 East 87th Street",
+    "zip": "60619",
+    "tickets": "https://www.zeffy.com/en-US/ticketing/home-team-season-game-5-march",
+    "url": "https://www.windycityrollers.com/events/home-teams-mar-2027"
+   }
+  ]
+ },
+ {
+  "source_id": "ccc",
+  "source_url": "https://chicagocurlingclub.org/customPage.php/learn2curl",
+  "confirmed_at": "2026-12-28T09:10:00+00:00",
+  "rows": [
+   {
+    "sport": "curling",
+    "name": "Learn2Curl",
+    "date": "2027-01-09",
+    "times": [
+     "18:00"
+    ],
+    "ends": "20:00",
+    "fee": 75,
+    "ages": "18 and up",
+    "venue": "Chicago Curling Club",
+    "address": "555 Dundee Road",
+    "city": "Northbrook",
+    "zip": "60062",
+    "phone": "(224) 261-8920",
+    "url": "https://chicagocurlingclub.org/eventPage.php/learn-2-curl-2026season"
+   },
+   {
+    "sport": "curling",
+    "name": "Learn2Curl",
+    "date": "2027-01-23",
+    "times": [
+     "13:00"
+    ],
+    "ends": "15:00",
+    "fee": 75,
+    "ages": "18 and up",
+    "venue": "Chicago Curling Club",
+    "address": "555 Dundee Road",
+    "city": "Northbrook",
+    "zip": "60062",
+    "phone": "(224) 261-8920",
+    "url": "https://chicagocurlingclub.org/eventPage.php/learn-2-curl-2026season"
+   },
+   {
+    "sport": "curling",
+    "name": "Learn2Curl",
+    "date": "2027-02-06",
+    "times": [
+     "13:00"
+    ],
+    "ends": "15:00",
+    "fee": 75,
+    "ages": "18 and up",
+    "venue": "Chicago Curling Club",
+    "address": "555 Dundee Road",
+    "city": "Northbrook",
+    "zip": "60062",
+    "phone": "(224) 261-8920",
+    "url": "https://chicagocurlingclub.org/eventPage.php/learn-2-curl-2026season"
+   },
+   {
+    "sport": "curling",
+    "name": "Learn2Curl",
+    "date": "2027-02-13",
+    "times": [
+     "18:00"
+    ],
+    "ends": "20:00",
+    "fee": 75,
+    "ages": "18 and up",
+    "venue": "Chicago Curling Club",
+    "address": "555 Dundee Road",
+    "city": "Northbrook",
+    "zip": "60062",
+    "phone": "(224) 261-8920",
+    "url": "https://chicagocurlingclub.org/eventPage.php/learn-2-curl-2026season"
+   },
+   {
+    "sport": "curling",
+    "name": "Learn2Curl",
+    "date": "2027-03-13",
+    "times": [
+     "13:00"
+    ],
+    "ends": "15:00",
+    "fee": 75,
+    "ages": "18 and up",
+    "venue": "Chicago Curling Club",
+    "address": "555 Dundee Road",
+    "city": "Northbrook",
+    "zip": "60062",
+    "phone": "(224) 261-8920",
+    "url": "https://chicagocurlingclub.org/eventPage.php/learn-2-curl-2026season"
+   }
+  ]
+ }
+]

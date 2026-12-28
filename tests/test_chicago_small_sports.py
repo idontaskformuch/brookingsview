@@ -1,0 +1,76 @@
+"""scrapers/chicago_small_sports.py (owner 28 Dec 2026). Pages: tests/fixtures/small_sports_2026-12-28 (as fetched that day; text, tags and the
+links the parsers read). Rows: site/src/lib/fixtures/small-sports-2026-12-28.json, which the site's tests read too."""
+import json
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+import pytest
+
+from scrapers import chicago_small_sports as ss
+
+ROOT = Path(__file__).resolve().parent.parent
+PAGES = ROOT / "tests" / "fixtures" / "small_sports_2026-12-28"
+ROWS = {s["source_id"]: s["rows"] for s in json.loads((ROOT / "site/src/lib/fixtures/small-sports-2026-12-28.json").read_text(encoding="utf-8"))}
+TODAY = date(2026, 12, 28)
+S3 = "https://s3leagues.com/winter-leagues/"
+FILES = {ss.HABETLER: "habetler-home", ss.S3: "s3-bowling", ss.BETTEROFF: "bob-chicago", ss.ROLLERS: "wcr-events", ss.CCC: "ccc-learn",
+         S3 + "sunday-waveland-bowl-bowling/": "s3-sun", S3 + "tuesday-whirlyball-bowling/": "s3-tue", S3 + "wednesday-whirlyball-bowling/": "s3-wed",
+         "https://betteroffbowling.com/seasons/2487-Chicago": "bob-sun", "https://betteroffbowling.com/seasons/2486-Chicago": "bob-wed",
+         **{ss.CCC_MONTH.format(date(2027, m, 1)): f"ccc-cal-0{m}" for m in (1, 2, 3)}}
+
+
+def page(url: str) -> str:
+    return (PAGES / f"{FILES[url]}.html").read_text(encoding="utf-8")
+
+
+def parse(source: str, get=page, today: date = TODAY) -> list[dict]:
+    return ss.SOURCES[source][1](get, today)
+
+
+@pytest.mark.parametrize("source, count", [("habetler", 22), ("s3", 3), ("betteroff", 2), ("windy-rollers", 3), ("ccc", 5)])
+def test_every_row_of_the_pages(source, count):
+    rows = parse(source)
+    assert len(rows) == count and rows == ROWS[source]
+
+
+def test_only_the_winter_rows_of_s3():
+    """The page has two rows LATE FALL/EARLY WINTER that say "Returns November 2027!"."""
+    assert [(r["start"], r["end"]) for r in parse("s3")] == [("2027-02-07", "2027-03-21"), ("2027-02-02", "2027-03-09"), ("2027-02-03", "2027-03-10")]
+
+
+def test_no_row_says_that_there_is_room():
+    """S3's pages say "SOLD OUT" and "There's still space", Better Off Bowling's "Limited Availability!"."""
+    text = json.dumps(ROWS).lower()
+    assert not [w for w in ("sold", "space", "spot", "availab", "open") if w in text]
+
+
+def test_a_date_that_is_not_the_leagues_weekday_is_a_bad_read():
+    def get(url):
+        return page(url).replace("Sunday, February 7th", "Sunday, February 8th")  # changed: the day, now a Monday
+    with pytest.raises(ss.BadRead):
+        parse("s3", get)
+
+
+@pytest.mark.parametrize("source", list(ss.SOURCES))
+def test_another_page_is_a_bad_read(source):
+    class Fetcher:
+        def get(self, url):
+            return type("Got", (), {"status": 200, "body": b"<html><p>We are moving to a new site.</p></html>"})()
+    with pytest.raises(ss.BadRead):
+        ss.read(source, Fetcher(), TODAY)
+
+
+def test_a_night_and_a_class_that_are_over_are_not_stored():
+    assert [r["date"] for r in parse("windy-rollers", today=date(2027, 1, 17))] == ["2027-02-13", "2027-03-13"]
+    assert [r["date"] for r in parse("ccc", today=date(2027, 2, 7))] == ["2027-02-13", "2027-03-13"]
+
+
+def test_weekly():
+    now = datetime(2026, 12, 29, 0, 17, tzinfo=timezone.utc)  # Tuesday
+    assert ss.due(None, now) and ss.due(datetime(2026, 12, 28, 10, 0, tzinfo=timezone.utc), now)
+    assert not ss.due(datetime(2026, 12, 28, 12, 17, tzinfo=timezone.utc), now)
+
+
+def test_sources_that_may_not_be_read():
+    code = " ".join(url for url, _ in ss.SOURCES.values())
+    assert not [h for h in ("leaguesecretary", "drbowl", "timberlanesbowl", "wavelandbowl", "windycitycurling") if h in code]

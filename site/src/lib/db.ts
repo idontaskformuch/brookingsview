@@ -19,6 +19,7 @@
  */
 import type { WarmingRow, WarmingSnapshot } from './warming-centers';
 import type { ParkActivity, ParkSportsSnapshot } from './park-sports';
+import type { SmallSportsSource } from './small-sports';
 import { eventsAtRegister, withRegister, type RegisterPark } from './park-register';
 import { zipPointsFor } from './zip-points';
 import { areaAt } from './client/area-lookup-us';
@@ -2551,6 +2552,21 @@ export const getParkSports = perBuild(async (): Promise<ParkSportsSnapshot | nul
       ? JSON.parse((await import('node:fs')).readFileSync(file, 'utf8'))
       : ((await sql`SELECT source_updated_at, fetched_at, rows FROM park_sports WHERE town_id = ${TOWN_ID}`) as { source_updated_at: string | Date; fetched_at: string | Date; rows: ParkActivity[] }[])[0];
     return row ? { sourceUpdatedAt: new Date(row.source_updated_at).toISOString(), fetchedAt: new Date(row.fetched_at).toISOString(), rows: await atRegister(row.rows) } : null;
+  } catch (e) {
+    if ((e as { code?: string }).code === '42P01') return null; // no such table yet
+    throw e;
+  }
+});
+
+/** Bowling, roller derby and curling as last read well, a row per source (scrapers/chicago_small_sports.py), or null before the first read or before
+ *  migration 089. Any other failure stops the build. SMALL_SPORTS_FILE: the reader's dry-run file, for a local build; set in no workflow. */
+export const getSmallSports = perBuild(async (): Promise<SmallSportsSource[] | null> => {
+  if (!siteConfig.smallSports) return null;
+  const file = process.env.SMALL_SPORTS_FILE;
+  try {
+    const rows = (file ? JSON.parse((await import('node:fs')).readFileSync(file, 'utf8'))
+      : await sql`SELECT source_id, source_url, confirmed_at, rows FROM small_sports WHERE town_id = ${TOWN_ID} ORDER BY source_id`) as (Omit<SmallSportsSource, 'confirmed_at'> & { confirmed_at: string | Date })[];
+    return rows.length ? rows.map((r) => ({ ...r, confirmed_at: new Date(r.confirmed_at).toISOString() })) : null;
   } catch (e) {
     if ((e as { code?: string }).code === '42P01') return null; // no such table yet
     throw e;

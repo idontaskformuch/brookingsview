@@ -1449,6 +1449,7 @@ type TownTicketmasterConfig = {
   cityName?: string;
   eveningLayer?: { register?: boolean };
   clubCalendars?: { stateCode: string };
+  smallSports?: { stateCode: string };
 };
 
 /** The radius the town's one query uses: the largest any caller of this town asks for. */
@@ -1532,8 +1533,9 @@ async function withClubs(cacheKey: string, town: TownTicketmasterConfig, perSlot
     slots = (async () => {
       const [{ withClubShows }, { clubVenues }, { getClubRows }, tm] = await Promise.all([import('./club-shows'), import('./register-venues'), import('./db'), _slotsCache.get(cacheKey)!]);
       const { latitude, longitude } = town.ticketmaster!;
-      const out = withClubShows(tm, await getClubRows(), clubVenues(town.townId!), { cityName: town.cityName!, stateCode: town.clubCalendars!.stateCode, timezone: town.timezone!, center: { latitude, longitude } }, buildNow());
-      console.log(`[clubs] ${out.length - tm.length} evening(s) from the clubs' own calendars beside ${tm.length} Ticketmaster listing(s)`);
+      const derby = town.smallSports ? await (await import('./small-sports-page')).derbyListings() : []; // owner 28 Dec 2026
+      const out = withClubShows([...tm, ...derby], await getClubRows(), clubVenues(town.townId!), { cityName: town.cityName!, stateCode: town.clubCalendars!.stateCode, timezone: town.timezone!, center: { latitude, longitude } }, buildNow());
+      console.log(`[clubs] ${out.length - tm.length} evening(s) from the clubs' own calendars (${derby.length} roller derby) beside ${tm.length} Ticketmaster listing(s)`);
       return out;
     })();
     _clubSlots.set(cacheKey, slots);

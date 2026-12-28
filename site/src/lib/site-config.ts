@@ -28,6 +28,7 @@ import { gmAreaRecords } from '../config/gb/areas-greater-manchester';
 import { MORENO_VALLEY_HOME_TEAMS } from '../config/home-teams/moreno_valley_ca';
 import { CHICAGO_HOME_TEAMS, CHICAGO_STATIONS } from '../config/home-teams/chicago_il';
 import type { HomeStations, HomeTeam } from './home-games';
+import { CHICAGO_SMALL_SPORTS } from '../config/small-sports/chicago_il';
 import { chicagoAreaRecords, chicagoAreaPolygons, chicagoAliases, type AreaAlias } from './chicago-areas';
 import type { AreaFeatureCollection } from './client/area-lookup-us';
 
@@ -77,6 +78,13 @@ export interface AreasConfig {
   placeName?: string;
 }
 
+export interface SmallSportsConfig {
+  stateCode: string;
+  /** The point of a derby rink, by the address the source gives. */
+  points: { address: string; lat: number; lon: number }[];
+  /** Clubs with leagues, as links. */
+  curlingLeagues: { name: string; place: string; href: string }[];
+}
 export interface SiteConfig {
   townId: string;
   /** Section navigation (tabs + All-sheet groups), see lib/nav-sections.ts and
@@ -252,6 +260,8 @@ export interface SiteConfig {
   /** /sports/<sport>/ and the list of them on /sports/, from the Park District's activities (Chicago, owner 27 Dec 2026; lib/park-sports.ts).
    *  zips: ZIP codes fixed by hand, by the park's name in the list; every other one is the source's (lib/park-register.ts). */
   parkSports?: { zips: Record<string, string> };
+  /** /sports/bowling/, /sports/roller-derby/ and /sports/curling/ from the organizers' own pages (Chicago, owner 28 Dec 2026; lib/small-sports.ts). */
+  smallSports?: SmallSportsConfig;
   /** /sports/ = these teams' upcoming home games from the stored Ticketmaster listings, by team (Chicago, owner 23 Dec 2026;
    *  lib/home-games.ts). Mirrored in astro.config.mjs TOWN_GATED_PAGES '/sports/' (home-games.test.ts). */
   homeGames?: {
@@ -1157,6 +1167,7 @@ const CITIES: Record<string, SiteConfig> = {
     },
     // Owner 28 Dec 2026: the list has 60605 (the District's head office) and 60615.
     parkSports: { zips: { 'Maggie Daley Park': '60601', 'Washington (George) Park': '60637' } },
+    smallSports: CHICAGO_SMALL_SPORTS,
     homeGames: { teams: CHICAGO_HOME_TEAMS, stations: CHICAGO_STATIONS, photo: true },
     cityOpenLate: {
       datasetUrl: 'https://data.cityofchicago.org/d/uupf-x98q',
