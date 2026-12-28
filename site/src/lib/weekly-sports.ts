@@ -17,6 +17,7 @@ export interface WeeklySession {
 export interface WeeklyGroup { id: string; title: string; place?: string; address?: string; needs?: string[]; fees?: string; sessions: WeeklySession[] }
 export interface WeeklySportsPage {
   slug: string; h1: string; description: string;
+  /** Its name in the list on /sports/. */ name: string;
   /** false: noindex and linked from nowhere, until the owner has read the page. */ indexApproved: boolean;
   /** 24-hour clock times. */ hour24?: boolean;
   groups: WeeklyGroup[];
@@ -40,7 +41,7 @@ export const inOrder = (sessions: WeeklySession[]): WeeklySession[] =>
   [...sessions].sort((a, b) => mondayFirst(a.weekday) - mondayFirst(b.weekday) || a.start.localeCompare(b.start));
 
 const STYLE = `<style>
-.ws-after{max-width:42rem}.ws-after p{margin:var(--ui-1) 0 0}
+.lede{margin-bottom:var(--ui-4)}.ws-after{max-width:42rem}.ws-after p{margin:var(--ui-1) 0 0}
 .ws-group{margin:0 0 var(--ui-5);scroll-margin-top:var(--ui-5)}.ws-group h2{margin:0}
 .ws-meta{margin:0.125rem 0 0;font-family:var(--font-ui);font-size:0.875rem;color:var(--ink-soft)}
 .ws-rows{list-style:none;margin:var(--ui-1) 0 0;padding:0}.ws{padding:0.625rem 0;border-top:1px solid var(--rule)}.ws h3{margin:0 0 0.125rem;font-size:1.0625rem}.ws p{margin:0.125rem 0 0;overflow-wrap:anywhere}
@@ -57,6 +58,18 @@ function sessionHtml(s: WeeklySession, hour24: boolean): string {
   return `<li class="ws" data-weekly-session>${s.name ? `<h3>${esc(s.name)}</h3>` : ''}`
     + `<p class="ws-when">${dot([DAYS[s.weekday], sessionTime(s, hour24), s.name ? undefined : s.ages])}</p>`
     + (facts ? `<p class="ws-meta">${facts}</p>` : '') + (s.text ? `<p>${esc(s.text)}</p>` : '') + (links ? `<p class="ws-links">${links}</p>` : '') + '</li>';
+}
+
+const sessionsOf = (page: WeeklySportsPage): number => page.groups.reduce((n, g) => n + g.sessions.length, 0);
+/** On the page's index, the sitemap and /sports/ alike: approved, and with a session left. */
+export const weeklyOpen = (page: WeeklySportsPage): boolean => page.indexApproved && sessionsOf(page) > 0;
+
+/** The links on /sports/, first on the page; '' when no page is open. */
+export function weeklySportsList(pages: WeeklySportsPage[]): string {
+  const open = pages.filter(weeklyOpen);
+  return open.length ? `<style>.ws-list{margin:var(--ui-3) 0 var(--ui-5)}.ws-list h2{margin:0 0 var(--ui-1)}.ws-list ul{list-style:none;margin:0;padding:0}.ws-list li{display:flex;justify-content:space-between;align-items:center;gap:var(--ui-3);min-height:44px;border-top:1px solid var(--rule)}`
+    + `.ws-list a{font-weight:600}.ws-list span{font-family:var(--font-ui);font-size:0.875rem;color:var(--ink-soft);white-space:nowrap}</style><section class="ws-list" data-weekly-sports><h2>Where to play</h2><ul>`
+    + open.map((p) => `<li><a href="/sports/${p.slug}/">${esc(p.name)}</a><span>${sessionsOf(p)} a week</span></li>`).join('') + '</ul></section>' : '';
 }
 
 export function weeklySportsHtml(page: WeeklySportsPage): string {

@@ -12,6 +12,9 @@ late on this repo; Cloudflare cron fires on the minute. Background and numbers:
 
 | `*/15 * * * *` | not a workflow (on the whole hour it also writes the forecasts: NWS `/points` + forecast + hourly for the US towns, Met Office Site Specific for Glasgow, into `weather_snapshots`; the pages read them through `/api/weather`):  `src/alerts/` fetches NWS alerts (Brookings, Moreno Valley, Broomfield, Chicago; zones AND county in one query, `src/alerts/area.ts` keeps the town's own) and Met Office warnings (Glasgow) and writes them to the `events` table. Costs no Actions minutes. The pages read them through `/api/alerts` and `/api/weather-warnings` in the browser |
 | first `*/15` tick of 12:00 UTC, Monday and Thursday | `osm-open-late.yml` once more: the one same-day retry (owner 2026-12-18). The script's 6-day guard skips every town the 11:00 run refreshed, so only a town that failed asks Overpass again; nothing more that day |
+| `17 0,12 * * *` | `chicago-scrape.yml` (owner 2026-12-28; GitHub's own schedule started it 5-7 h late). `chicago-deploy.yml` follows each green run |
+| first `*/15` tick of 14:00 UTC | `chicago-scrape-check.yml`: a GitHub issue and a red run when the 12:17 run is not finished and green |
+| first `*/15` tick of 09:00 UTC | `source-staleness-check.yml` (owner 2026-12-28) |
 | first `*/15` tick of 06:00 UTC | `qa-daily.yml` (daily QA sweep of the live sites, owner 2026-12-08; GitHub's own 06:23 schedule stays as the reserve and its `guard` job skips when this run finished green the same UTC day) |
 
 Broomfield has no closure-watch run (its school_alerts sources are disabled), only the forced morning build.

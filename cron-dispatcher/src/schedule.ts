@@ -25,6 +25,18 @@ export const SCRAPE_WORKFLOWS = [
   'glasgow-scrape.yml',
 ];
 
+// Chicago's scrape (owner 2026-12-28): GitHub's own schedule for 12:17 UTC started it 17:43-18:52, and on 28 Dec not at all before 19:28. The same two
+// times as before, 00:17 and 12:17 UTC, on their own trigger; chicago-deploy.yml follows each green run by itself (workflow_run).
+export const CHICAGO_CRON = '17 0,12 * * *';
+export const CHICAGO_WORKFLOW = 'chicago-scrape.yml';
+// 14:00 UTC (first 15-minute tick): is the 12:17 run finished and green? If not, a GitHub issue + a red run (scripts/check_chicago_scrape.py).
+export const CHICAGO_CHECK_WORKFLOW = 'chicago-scrape-check.yml';
+export const CHICAGO_CHECK_UTC_HOUR = 14;
+
+// Source staleness, once a day at 09:00 UTC (owner 2026-12-28; GitHub started it 14:54-18:44): rides the first 15-minute tick of the hour.
+export const STALENESS_WORKFLOW = 'source-staleness-check.yml';
+export const STALENESS_UTC_HOUR = 9;
+
 // Weekly OpenStreetMap snapshot for /tonight's "Open late" (owner 2026-10-29): rides the Monday and Thursday 11:00 UTC scrape ticks, so no
 // extra cron trigger is needed (Cloudflare's free plan caps them). Overpass policy: one run per town per week -- the script's 6-day guard
 // skips a town on Thursday unless Monday missed it (owner 2026-11-12: one failed Monday must not age a snapshot past the 14-day limit).
@@ -108,6 +120,7 @@ export function dueWorkflows(cron: string, scheduledTime: number): string[] {
     if (morning && at.getUTCDay() === OSM_UTC_DAYS[1]) return [...SCRAPE_WORKFLOWS, OSM_WORKFLOW];
     return [...SCRAPE_WORKFLOWS];
   }
+  if (cron === CHICAGO_CRON) return [CHICAGO_WORKFLOW];
   if (cron === MORNING_CRON) {
     const atMorning = (timeZone: string, days: 'weekday' | 'weekend' | 'all') => {
       const { hour, minute, weekday } = localParts(scheduledTime, timeZone);
@@ -132,6 +145,8 @@ export function dueWorkflows(cron: string, scheduledTime: number): string[] {
       ...(hour === SPORTS_UTC_HOUR ? [SPORTS_WORKFLOW, GLASGOW_SPORTS_WORKFLOW] : []),
       ...(TRAFFIC_UTC_HOURS.includes(hour) ? [TRAFFIC_WORKFLOW] : []),
       ...(hour === QA_DAILY_UTC_HOUR ? [QA_DAILY_WORKFLOW] : []),
+      ...(hour === STALENESS_UTC_HOUR ? [STALENESS_WORKFLOW] : []),
+      ...(hour === CHICAGO_CHECK_UTC_HOUR ? [CHICAGO_CHECK_WORKFLOW] : []),
       ...(hour === OSM_RETRY_UTC_HOUR && OSM_UTC_DAYS.includes(at.getUTCDay()) ? [OSM_WORKFLOW] : []),
     ];
   }

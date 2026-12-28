@@ -53,7 +53,7 @@ export function bowlingHtml(sources: SmallSportsSource[], today: string, adaptiv
 }
 
 export function derbyHtml(sources: SmallSportsSource[], today: string): string {
-  return `<ul class="ss-rows">${derbyNights(sources, today).map((r) => {
+  return `<style>.lede{margin-bottom:var(--ui-4)}</style><ul class="ss-rows">${derbyNights(sources, today).map((r) => {
     const date = `${rowDate(r.date, 'en-US')}, ${r.date.slice(0, 4)}`;
     return `<li class="ss" data-small-sport><h2><time datetime="${r.date}">${esc(date)}</time></h2><p class="ss-links"><a href="${esc(r.url)}" rel="noopener" aria-label="${esc(`${r.name}, ${date}`)}">${esc(r.name)}</a></p><ul class="ss-lines">${r.bouts.map((b) => `<li><span class="ss-when">${clockOf(b.time)}</span> ${esc(b.teams.join(' vs. '))}</li>`).join('')}</ul>`
       + `<p class="ss-meta">${where(r)}</p>${links(r, r.tickets ?? r.url, r.tickets ? 'Tickets' : 'Details', `roller derby, ${date}`)}</li>`;
@@ -77,7 +77,7 @@ async function sourcesNow(): Promise<SmallSportsSource[] | null> {
   const all = await getSmallSports();
   return all ? fresh(all, buildNowMs()) : null;
 }
-const countOf = (slug: SmallSport['slug'], s: SmallSportsSource[], today: string): number =>
+export const countOf = (slug: SmallSport['slug'], s: SmallSportsSource[], today: string): number =>
   slug === 'bowling' ? bowlingByDay(s, today).reduce((n, d) => n + d.rows.length, 0) : slug === 'roller-derby' ? derbyNights(s, today).length : curlingClasses(s, today).reduce((n, c) => n + c.sessions.length, 0);
 
 /** The paths of [team].astro; none before the first read. */
@@ -102,8 +102,12 @@ export async function smallSportPage(slug: string): Promise<HubPage> {
 /** The list on /sports/, under the parks' sports; '' before the first read. */
 export async function smallSportsListHtml(): Promise<string> {
   const sources = await sourcesNow();
-  if (!sources) return '';
-  const today = todayIn(siteConfig.timezone), WORDS = { bowling: ['league', 'leagues'], 'roller-derby': ['night', 'nights'], curling: ['class', 'classes'] };
+  return sources ? smallSportsList(sources, todayIn(siteConfig.timezone)) : '';
+}
+
+/** A sport with nothing left to come is not in the list; its page is noindex by the same count. */
+export function smallSportsList(sources: SmallSportsSource[], today: string): string {
+  const WORDS = { bowling: ['league', 'leagues'], 'roller-derby': ['night', 'nights'], curling: ['class', 'classes'] };
   const items = SMALL_SPORTS.map((s) => ({ s, n: countOf(s.slug, sources, today) })).filter((x) => x.n > 0);
   return items.length ? `<section class="hg-week" data-small-sports aria-labelledby="small-sports"><h2 class="hg-h" id="small-sports">Bowling, roller derby and curling</h2><ul class="hg-rows">`
     + items.map(({ s, n }) => `<li class="ps-link"><a href="/sports/${s.slug}/">${esc(s.name)}</a><span class="hg-meta">${n} ${WORDS[s.slug][n === 1 ? 0 : 1]}</span></li>`).join('') + '</ul></section>' : '';

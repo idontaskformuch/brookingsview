@@ -101,6 +101,21 @@
       "born_from": "2026-10-28: qa/web/run.mjs had a syntax error from 2026-10-24 and no QA ran for four days without anything complaining; watchdog scripts/check_qa_liveness.py on GitHub's own schedule",
       "what": "qa-daily has not finished green for 30 h"
     },
+    "ops.chicago-scrape-late": {
+      "severity": "hard",
+      "born_from": "2026-12-28: GitHub's own schedule had not started the 12:17 UTC run of chicago-scrape at 19:28 UTC and nothing said so; the Cloudflare Worker starts it since, and this check at 14:00 UTC (scripts/check_chicago_scrape.py)",
+      "what": "no chicago-scrape run from 12:00 UTC on is finished and green at 14:00 UTC"
+    },
+    "build.sports-page-empty": {
+      "severity": "hard",
+      "born_from": "Owner 28 Dec 2026: most sessions in the parks end in March 2027; a sports page with none left must not stay in the index, the sitemap or the list on /sports/",
+      "what": "a park, small or weekly sports page with no session left is indexable or still listed on /sports/, or stays away when new sessions are read (vitest src/lib/sports-pages-empty.test.ts, weekly-sports.test.ts; the sitemap follows the page's noindex: verify_dist.sh sitemap-noindex-disjoint)"
+    },
+    "logic.park-league-type": {
+      "severity": "soft",
+      "born_from": "Owner 28 Dec 2026: Floor Hockey League $315 at Merrimac Park (a team) and $26 at Kelvyn Park (one player) looked like the same thing",
+      "what": "a league in the parks lacks the source's 'Team league' or 'Individual league' before its price (vitest park-sports.test.ts)"
+    },
     "ops.sport-freshness": {
       "severity": "hard",
       "born_from": "2026-11-08: the cron-dispatcher's weather/warnings/sports jobs failed only in Cloudflare's logs, which nobody reads; scripts/check_freshness.py on GitHub's own schedule opens an issue instead",

@@ -1,0 +1,43 @@
+{
+ "_about": "Two floor hockey leagues of tn7v-6rnw as stored 28 Dec 2026 18:52 UTC (park_sports): Kelvyn Park, one player's price, and Merrimac Park, a team's.",
+ "rows": [
+  {
+   "fee": "26",
+   "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/594857",
+   "zip": "60639",
+   "area": "hermosa",
+   "type": "Program",
+   "title": "Floor Hockey League at Kelvyn",
+   "address": "4438 W. Wrightwood Ave.",
+   "category": "Sports - Floor Hockey",
+   "end_date": "2027-03-09T21:30:00.000",
+   "latitude": "41.928971",
+   "age_range": "Adult",
+   "longitude": "-87.7381063",
+   "date_notes": "From January 5, 2027 to March 9, 2027 Each Tuesday from 7pm to 9:30pm Except the following dates: Tuesday, Feb 9, 2027",
+   "start_date": "2027-01-05T19:00:00.000",
+   "activity_id": "594857",
+   "activity_type": "League (Individual)",
+   "location_facility": "Kelvyn (William) Park"
+  },
+  {
+   "fee": "315",
+   "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/594858",
+   "zip": "60634",
+   "area": "dunning",
+   "type": "Program",
+   "title": "Floor Hockey League at Merrimac",
+   "address": "6343 W. Irving Park Rd.",
+   "category": "Sports - Floor Hockey",
+   "end_date": "2027-04-04T16:00:00.000",
+   "latitude": "41.9526427",
+   "age_range": "Adult",
+   "longitude": "-87.7851891",
+   "date_notes": "From January 3, 2027 to April 4, 2027 Each Sunday from 11am to 4pm Except the following dates: Sunday, Mar 28, 2027",
+   "start_date": "2027-01-03T11:00:00.000",
+   "activity_id": "594858",
+   "activity_type": "League (Team)",
+   "location_facility": "Merrimac Park"
+  }
+ ]
+}

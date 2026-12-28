@@ -13,6 +13,7 @@ import { todayIn } from './city-answers';
 import { esc } from './ui/ui-html';
 import { gamesBetween, homeGames, sharedVenue, type HomeGame, type TeamGames } from './home-games';
 import { parkSportsListHtml } from './park-sports-page';
+import { weeklySportsListHtml } from './weekly-sports-page';
 import { derbyGames, smallSportsListHtml } from './small-sports-page';
 import type { HubPage } from './sports-hub-page';
 import { DAY_MS } from './units';
@@ -110,7 +111,7 @@ export async function homeGamesPage(): Promise<HubPage> {
   const listed = list.filter((t) => t.games.length > 0);
   const missing = list.filter((t) => t.games.length === 0).map((t) => t.team.name);
   const { title: ownTitle, photo } = siteConfig.homeGames!;
-  const parkSports = await parkSportsListHtml() + await smallSportsListHtml();
+  const parkSports = await parkSportsListHtml() + await smallSportsListHtml() + weeklySportsListHtml();
   const derby = await derbyGames();
   const title = ownTitle ?? `${city} sports: ${parkSports ? 'where to play, ' : ''}home games and tickets`;
   return {

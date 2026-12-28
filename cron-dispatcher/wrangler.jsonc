@@ -9,9 +9,9 @@
   "workers_dev": false,
   "preview_urls": false,
   "triggers": {
-    // Keep in sync with SCRAPE_CRON / MORNING_CRON in src/schedule.ts and ALERTS_CRON in src/alerts/towns.ts
+    // Keep in sync with SCRAPE_CRON / MORNING_CRON / CHICAGO_CRON in src/schedule.ts and ALERTS_CRON in src/alerts/towns.ts
     // (test/schedule.test.ts fails if dueWorkflows() stops matching them).
-    "crons": ["0 11,23 * * *", "30 4-13 * * *", "*/15 * * * *"]
+    "crons": ["0 11,23 * * *", "30 4-13 * * *", "*/15 * * * *", "17 0,12 * * *"]
   },
   "observability": { "enabled": true }
 }

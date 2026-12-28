@@ -1,0 +1,26 @@
+name: chicago-scrape-check
+# 14:00 UTC, started by the Cloudflare cron Worker (cron-dispatcher/src/schedule.ts): is the day's 12:17 UTC chicago-scrape finished and green?
+# If not: one GitHub issue (qa/report.py, GitHub mails it; closed by the next clean check) and a red run (owner 28 Dec 2026).
+# A dead Worker starts neither run: scrape-liveness-check, on GitHub's own schedule, has chicago_il for that.
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write
+  actions: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version-file: .python-version
+      - run: pip install -r requirements.txt
+      - name: Is today's 12:17 UTC chicago-scrape finished and green?
+        run: python -m scripts.check_chicago_scrape

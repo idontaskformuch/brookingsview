@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ALERTS_CRON } from '../src/alerts/towns';
-import { FACILITY_HOURS_WORKFLOW, GLASGOW_SPORTS_WORKFLOW, MORNING_BUILDS, MORNING_CRON, OSM_RETRY_UTC_HOUR, OSM_WORKFLOW, REGISTER_WORKFLOW, SCRAPE_CRON, SCRAPE_WORKFLOWS, SPORTS_UTC_HOUR, SPORTS_WORKFLOW, TRAFFIC_UTC_HOURS, TRAFFIC_WORKFLOW, QA_DAILY_WORKFLOW, QA_DAILY_UTC_HOUR, dueWorkflows } from '../src/schedule';
+import { CHICAGO_CHECK_WORKFLOW, CHICAGO_CRON, CHICAGO_WORKFLOW, FACILITY_HOURS_WORKFLOW, GLASGOW_SPORTS_WORKFLOW, MORNING_BUILDS, MORNING_CRON, OSM_RETRY_UTC_HOUR, OSM_WORKFLOW, REGISTER_WORKFLOW, SCRAPE_CRON, SCRAPE_WORKFLOWS, SPORTS_UTC_HOUR, SPORTS_WORKFLOW, TRAFFIC_UTC_HOURS, TRAFFIC_WORKFLOW, QA_DAILY_WORKFLOW, QA_DAILY_UTC_HOUR, STALENESS_WORKFLOW, dueWorkflows } from '../src/schedule';
 
 const dueWorkflowsAll = dueWorkflows;
 
@@ -10,7 +10,7 @@ const at = (iso: string) => Date.parse(iso);
 describe('wrangler.jsonc', () => {
   it('registers exactly the crons schedule.ts dispatches on', () => {
     const cfg = readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8');
-    expect(cfg).toContain(`"crons": ["${SCRAPE_CRON}", "${MORNING_CRON}", "${ALERTS_CRON}"]`);
+    expect(cfg).toContain(`"crons": ["${SCRAPE_CRON}", "${MORNING_CRON}", "${ALERTS_CRON}", "${CHICAGO_CRON}"]`);
   });
 });
 
@@ -41,6 +41,27 @@ describe('scrape cron', () => {
   });
   it('unknown cron dispatches nothing', () => {
     expect(dueWorkflowsAll('* * * * *', at('2026-10-21T06:00:00Z'))).toEqual([]);
+  });
+});
+
+describe('Chicago and the staleness check (owner 28 Dec 2026)', () => {
+  it('Chicago at 00:17 and 12:17 UTC, the staleness check at 09:00, the check of Chicago at 14:00, once each', () => {
+    const day: Record<string, string[]> = {};
+    for (let m = 0; m < 24 * 60; m++) {
+      const t = at('2026-12-29T00:00:00Z') + m * 60_000, d = new Date(t), hhmm = d.toISOString().slice(11, 16);
+      const due = [...(m % 15 === 0 ? dueWorkflowsAll(ALERTS_CRON, t) : []), ...(d.getUTCMinutes() === 17 && [0, 12].includes(d.getUTCHours()) ? dueWorkflowsAll(CHICAGO_CRON, t) : [])];
+      for (const w of due) (day[w] ??= []).push(hhmm);
+    }
+    expect(day[CHICAGO_WORKFLOW]).toEqual(['00:17', '12:17']);
+    expect(day[STALENESS_WORKFLOW]).toEqual(['09:00']);
+    expect(day[CHICAGO_CHECK_WORKFLOW]).toEqual(['14:00']);
+  });
+  it('the two moved workflows have no schedule of their own left, so nothing runs twice; all three can be dispatched', () => {
+    for (const w of [CHICAGO_WORKFLOW, STALENESS_WORKFLOW, CHICAGO_CHECK_WORKFLOW]) {
+      const yml = readFileSync(new URL(`../../.github/workflows/${w}`, import.meta.url), 'utf8');
+      expect(yml, w).toMatch(/^ {2}workflow_dispatch/m);
+      expect(yml, w).not.toMatch(/^ {2}schedule:/m);
+    }
   });
 });
 
@@ -130,7 +151,7 @@ describe('Brookings sports fetch', () => {
   it('fires once a day, on the first alerts tick of 17:00 UTC', () => {
     const fired = [];
     for (let h = 0; h < 24; h++) for (const m of ['00', '15', '30', '45']) fired.push(...dueWorkflows(ALERTS_CRON, at(`2026-11-09T${String(h).padStart(2, '0')}:${m}:00Z`)));
-    expect(fired.filter((w) => w !== TRAFFIC_WORKFLOW && w !== QA_DAILY_WORKFLOW && w !== OSM_WORKFLOW)).toEqual([SPORTS_WORKFLOW, GLASGOW_SPORTS_WORKFLOW]);
+    expect(fired.filter((w) => w !== TRAFFIC_WORKFLOW && w !== QA_DAILY_WORKFLOW && w !== OSM_WORKFLOW && w !== STALENESS_WORKFLOW && w !== CHICAGO_CHECK_WORKFLOW)).toEqual([SPORTS_WORKFLOW, GLASGOW_SPORTS_WORKFLOW]);
     expect(dueWorkflows(ALERTS_CRON, at('2026-11-09T17:00:00Z'))).toEqual([SPORTS_WORKFLOW, GLASGOW_SPORTS_WORKFLOW, TRAFFIC_WORKFLOW]);
   });
   it('never shares an hour with the scrape ticks (a sports run never overlaps a scrape)', () => {

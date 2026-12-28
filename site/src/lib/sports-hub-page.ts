@@ -13,6 +13,7 @@ import {
   type HubStrings, type HubTeam,
 } from './sports-hub';
 import { gameRowHtml, hubBodyHtml, hubStyleHtml, ledeHtml, nextMatchHtml, sectionHtml } from './sports-hub-html';
+import { weeklySportsListHtml } from './weekly-sports-page';
 import { buildNowMs } from './build-clock.mjs';
 import { SPORTS_FORM_MIN as FORM_MIN } from './constants';
 
@@ -61,7 +62,7 @@ export async function sportsHubPage(nowMs = buildNowMs()): Promise<HubPage> {
   const shown = [...(next ? [next] : []), ...days.flatMap((d) => [...d.town, ...d.around]), ...results];
   const html = hubStyleHtml() + hubBodyHtml({
     h1: fill(s.h1, { city: ctx.city }), s, next, nextSport: next ? sportOf(next) : '', days, aroundLabel: fill(s.around_heading, { city: ctx.city }), sportOf, results,
-    register: registerBySport(block, siteConfig.country),
+    register: registerBySport(block, siteConfig.country), first: weeklySportsListHtml(),
   });
   return {
     title: fill(s.title, { city: ctx.city }), description: fill(s.description, { teams: teams.length > 3 ? fill(s.teams_more, { teams: first }) : first }),

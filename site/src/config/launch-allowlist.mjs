@@ -39,7 +39,9 @@ const CHICAGO_ADDED = ['/sports/', '/weather/', '/school-calendar/',
   // Owner 28 Dec 2026, read live and approved: the sports in the parks (lib/park-sports.ts PARK_SPORTS).
   '/sports/adaptive/', '/sports/pickleball/', '/sports/table-tennis/', '/sports/boxing/', '/sports/archery/',
   // Owner 28 Dec 2026, read live and approved (lib/small-sports-page.ts). /sports/curling/ follows when its class hours are live.
-  '/sports/bowling/', '/sports/roller-derby/'];
+  '/sports/bowling/', '/sports/roller-derby/',
+  // Owner 28 Dec 2026, the whole list read: five more sports in the parks. A sport with no session left is noindex by itself (lib/park-sports-page.ts).
+  '/sports/veterans/', '/sports/open-swim/', '/sports/volleyball/', '/sports/badminton/', '/sports/floor-hockey/'];
 
 /** townId -> the pathnames that may be indexable. A town without an entry has no allowlist (every page follows its own rules). */
 export const LAUNCH_ALLOWLIST = {

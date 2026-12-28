@@ -8,9 +8,10 @@ const FOOTBALL = { weekday: 3, place: 'Toryglen Regional Football Centre', href:
 
 export const GLASGOW_WEEKLY_SPORTS: WeeklySportsPage[] = [{
   slug: 'disability',
+  name: 'Disability sport',
   h1: 'Disability sport in Glasgow',
   description: 'Weekly disability sport in Glasgow for adults and children: days, times, venues and prices for activity days, basketball and football.',
-  indexApproved: false,
+  indexApproved: true,
   hour24: true,
   after: { title: 'Contact', lines: [{ text: 'Ask about a place on an activity day or at basketball:', link: { text: 'disabilitysport@glasgowlife.org.uk', href: 'mailto:disabilitysport@glasgowlife.org.uk' } }] },
   groups: [

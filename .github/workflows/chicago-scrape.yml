@@ -3,8 +3,8 @@ name: chicago-scrape
 # configs/chicago_il.json and writes them to the DB, including the "gone from source" removal (scrapers/events_gone.py). No
 # ai_pipeline.publish and no build here: the site reads the stored rows itself, and chicago-deploy.yml builds + deploys after each
 # successful run of this workflow (workflow_run, owner 19 Dec 2026).
-# GitHub's own schedule, twice a day: the portal tables are rebuilt daily (rowsUpdatedAt ~03:00Z) and a late start costs nothing, so the
-# Cloudflare cron Worker (cron-dispatcher/, redeploy needs the owner's approval) is not involved. workflow_dispatch for a manual run.
+# Started by the Cloudflare cron Worker (cron-dispatcher/src/schedule.ts CHICAGO_CRON) at 00:17 and 12:17 UTC (owner 28 Dec 2026): GitHub's own schedule
+# started the 12:17 run 5-7 h late. No schedule here, or it would run twice. chicago-scrape-check.yml looks at 14:00 UTC whether it is done.
 # tm-events (A9 C3, tm_events design): the Ticketmaster fetch + ingest as its own job like the other four towns. While site-config.ts
 # chicago_il.ticketmaster.enabled is false (until the owner's yes) tm-fetch --skip-if-disabled makes no call and writes no file, and the
 # ingest step only runs when the file exists: nothing reaches the DB.
@@ -12,9 +12,6 @@ name: chicago-scrape
 # Twice a day since 19 Dec 2026 (owner): 12:17Z and 00:17Z, so the CTA alerts are never near /traffic/'s 26 h cut. Each successful run
 # starts chicago-deploy.yml (its workflow_run trigger).
 on:
-  schedule:
-    - cron: '17 12 * * *'
-    - cron: '17 0 * * *'
   workflow_dispatch: {}
 
 concurrency:

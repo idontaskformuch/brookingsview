@@ -82,9 +82,9 @@ export const sectionHtml = (title: string, body: string, cls = ''): string =>
 /** The /sports/ hub body: next match -> this week -> latest results -> teams and clubs. Sections without data are left out. */
 export function hubBodyHtml(p: {
   h1: string; meta?: string | null; s: HubStrings; next: HubGame | null; nextSport: string; days: HubDay[]; aroundLabel: string; sportOf: (g: HubGame) => string;
-  results: HubGame[]; register: RegisterSport[];
+  results: HubGame[]; register: RegisterSport[]; /** HTML under the heading: the town's own pages on where to play. */ first?: string;
 }): string {
-  return ledeHtml(p.h1, p.meta)
+  return ledeHtml(p.h1, p.meta) + (p.first ?? '')
     + (p.next ? nextMatchHtml(p.next, p.s.next_heading, p.nextSport) : '')
     + (p.days.length ? sectionHtml(p.s.week_heading, p.days.map((d) => dayHtml(d, p.aroundLabel, p.sportOf)).join(''), 'hub-week') : '')
     + (p.results.length ? sectionHtml(p.s.results_heading, resultsHtml(p.results)) : '')

@@ -17,10 +17,11 @@ name: source-staleness-check
 # check, and this avoids re-alerting six times a day for the same
 # already-known-stale source between the Oct 3 Moreno Valley follow-up and
 # any fix that lands from it.
+#
+# Started at 09:00 UTC by the Cloudflare cron Worker (cron-dispatcher/src/schedule.ts, owner 28 Dec 2026), not by GitHub's own schedule,
+# which was 6-10 h late.
 
 on:
-  schedule:
-    - cron: "0 9 * * *"   # once daily, 09:00 UTC
   workflow_dispatch: {}
 
 jobs:

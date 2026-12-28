@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { MORENO_VALLEY_WEEKLY_SPORTS } from '../config/weekly-sports/moreno_valley_ca';
 import { GLASGOW_WEEKLY_SPORTS } from '../config/weekly-sports/gb/glasgow';
-import { inOrder, sessionTime, weeklySportsHtml } from './weekly-sports';
+import { inOrder, sessionTime, weeklyOpen, weeklySportsHtml, weeklySportsList } from './weekly-sports';
 
 const text = (html: string) => html.replace(/<style>[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, '\n').replace(/\n+/g, '\n');
 const [moreno] = MORENO_VALLEY_WEEKLY_SPORTS, [glasgow] = GLASGOW_WEEKLY_SPORTS;
@@ -35,7 +35,13 @@ describe('weekly sports', () => {
     expect(all.every((s) => s.place)).toBe(true);
     expect(all.flatMap((s) => s.price?.match(/£[\d.]+/)?.[0] ?? [])).toEqual(['£3.50', '£3', '£5']);
   });
-  it('both pages wait for the owner', () => {
-    expect([moreno.indexApproved, glasgow.indexApproved]).toEqual([false, false]);
+  it('open since 28 Dec 2026, linked from /sports/; a page without a session left is noindex and out of the list', () => {
+    expect([moreno, glasgow].map(weeklyOpen)).toEqual([true, true]);
+    expect(text(weeklySportsList([moreno]))).toContain('Open play: pickleball, volleyball, badminton\n8 a week');
+    const empty = { ...glasgow, groups: glasgow.groups.map((g) => ({ ...g, sessions: [] })) }; // the real page, its sessions gone
+    expect(weeklyOpen(empty)).toBe(false);
+    expect(weeklySportsList([empty])).toBe('');
+    expect(weeklySportsList([empty, moreno])).not.toContain('/sports/disability/');
+    expect(weeklyOpen({ ...glasgow, indexApproved: false })).toBe(false);
   });
 });

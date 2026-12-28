@@ -7,9 +7,10 @@ const CRC = { place: 'Conference and Recreation Center', address: '14075 Frederi
 
 export const MORENO_VALLEY_WEEKLY_SPORTS: WeeklySportsPage[] = [{
   slug: 'open-play',
+  name: 'Open play: pickleball, volleyball, badminton',
   h1: 'Open play in Moreno Valley: pickleball, volleyball, badminton',
   description: 'Open play in Moreno Valley by sport: days, times and places for pickleball, volleyball and badminton, and what to do before your first visit.',
-  indexApproved: false,
+  indexApproved: true,
   after: { title: 'Before your first visit', lines: [
     { text: 'Go to the Conference and Recreation Center, 14075 Frederick St, to fill in the applications and waivers. Fees are paid with a preloaded card you buy there.' },
     { text: 'No open play on holidays.' },

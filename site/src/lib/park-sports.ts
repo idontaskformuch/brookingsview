@@ -25,7 +25,7 @@ export type Kind = 'open' | 'class' | 'league' | 'event';
 export type AgeGroup = 'adult' | 'senior' | 'youth' | 'all';
 export interface ParkSportRow {
   id: string; title: string; park: string; area: string | null; address: string | null; zip: string | null; lat: number | null; lon: number | null;
-  kind: Kind; age: string | null; ages: AgeGroup[];
+  kind: Kind; /** "Team league" or "Individual league", when the list says it. */ league: string | null; age: string | null; ages: AgeGroup[];
   /** "Mon, Wed 6:45–8:45 PM"; the source's own words when they are of another form. */
   when: string;
   /** "Jan 4 – Mar 8, 2027"; '' for a single day, which `when` says. */
@@ -293,6 +293,8 @@ function kindOf(r: ParkActivity, title: string): Kind {
   return /\bleague\b/i.test(`${r.activity_type ?? ''} ${title}`) ? 'league' : 'class';
 }
 
+/** The list's own word for how a league is signed up for: $315 at Merrimac Park is a team's price, $26 at Kelvyn Park one player's (owner 28 Dec 2026). */
+const LEAGUE_TYPES: Record<string, string> = { 'League (Team)': 'Team league', 'League (Individual)': 'Individual league' };
 const LEFT_OUT = new Set(['Activity Package', 'Permit Application Fee', 'Internal Staff Offering']);
 const num = (s: string | undefined): number | null => (s && Number.isFinite(Number(s)) ? Number(s) : null);
 
@@ -324,7 +326,7 @@ export function toRow(r: ParkActivity, today: string, areaNames: ReadonlyMap<str
   return {
     id: r.activity_id, title: shownTitle(title), park: r.location_facility ? parkName(r.location_facility) : r.title.replace(/\s+/g, ' ').trim().slice(title.length + 4),
     area: r.area ? areaNames.get(r.area) ?? null : null, address: r.address ? shownAddress(r.address) : null, zip: r.zip ?? null, lat: num(r.latitude), lon: num(r.longitude),
-    kind: kindOf(r, title), age, ages,
+    kind: kindOf(r, title), league: LEAGUE_TYPES[r.activity_type ?? ''] ?? null, age, ages,
     when: first === end ? `${rowDate(first, 'en-US')}, ${dayHours}`
       : s ? slotWords(s.slots) : (r.date_notes ?? '').replace(/\s+/g, ' ').replace(/^From \w+ \d+, \d{4} to \w+ \d+, \d{4}\s*/, '').trim(),
     period: first === end ? '' : rangeLabel(first, end, 'en-US'),
@@ -341,7 +343,7 @@ const rowsOf = (rows: ParkActivity[], today: string, names: ReadonlyMap<string, 
 
 /** One line of a row: weekly sessions with one registration, or the single days with the same weekday and hours, each with its own. */
 export interface SessionLine { when: string; period: string; off: string; last: string; days: { date: string; label: string; last: string; url: string }[]; url: string }
-export interface ParkCard extends Pick<ParkSportRow, 'title' | 'park' | 'area' | 'address' | 'zip' | 'lat' | 'lon' | 'kind' | 'age' | 'ages' | 'fee' | 'last'> { lines: SessionLine[] }
+export interface ParkCard extends Pick<ParkSportRow, 'title' | 'park' | 'area' | 'address' | 'zip' | 'lat' | 'lon' | 'kind' | 'league' | 'age' | 'ages' | 'fee' | 'last'> { lines: SessionLine[] }
 
 function linesOf(rows: ParkSportRow[]): SessionLine[] {
   const seen = new Set<string>(), lines = new Map<string, SessionLine>();
@@ -364,7 +366,7 @@ function linesOf(rows: ParkSportRow[]): SessionLine[] {
 export function cardsOf(rows: ParkSportRow[]): ParkCard[] {
   const groups = new Map<string, ParkSportRow[]>();
   for (const r of rows) {
-    const key = JSON.stringify([r.park, r.title.toLowerCase(), r.fee, r.age, r.kind]);
+    const key = JSON.stringify([r.park, r.title.toLowerCase(), r.fee, r.age, r.kind, r.league]);
     groups.set(key, [...(groups.get(key) ?? []), r]);
   }
   return [...groups.values()].map((g) => ({ ...g[0], last: g.map((r) => r.last).sort().at(-1)!, lines: linesOf(g) }));

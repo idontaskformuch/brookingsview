@@ -8,11 +8,12 @@ describe('launch allowlist', () => {
   const list: string[] = LAUNCH_ALLOWLIST.chicago_il;
 
   it('Chicago: batch 1 (30 paths, the new-indexable limit) and the pages added since (owner 23 Dec 2026), all distinct', () => {
-    expect(list).toHaveLength(54);
-    expect(new Set(list).size).toBe(54);
+    expect(list).toHaveLength(59);
+    expect(new Set(list).size).toBe(59);
     expect(list.slice(30)).toEqual(['/sports/', '/weather/', '/school-calendar/', '/tonight/', '/this-weekend/', '/whats-on/', '/warming-centers/', '/open-late/', '/live-music/', '/winter-parking-ban/', '/christmas-tree-recycling/', '/help/',
       '/sports/chicago-bulls/', '/sports/chicago-blackhawks/', '/sports/chicago-fire-fc/', '/sports/chicago-sky/', '/sports/chicago-wolves/',
-      '/sports/adaptive/', '/sports/pickleball/', '/sports/table-tennis/', '/sports/boxing/', '/sports/archery/', '/sports/bowling/', '/sports/roller-derby/']);
+      '/sports/adaptive/', '/sports/pickleball/', '/sports/table-tennis/', '/sports/boxing/', '/sports/archery/', '/sports/bowling/', '/sports/roller-derby/',
+      '/sports/veterans/', '/sports/open-swim/', '/sports/volleyball/', '/sports/badminton/', '/sports/floor-hockey/']);
     expect(list.length - 47) // new on 28 Dec 2026
       .toBeLessThanOrEqual(MAX_NEW_INDEXABLE);
     expect(list).toContain('/area/loop/');
