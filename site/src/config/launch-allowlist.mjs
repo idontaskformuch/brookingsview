@@ -35,7 +35,9 @@ const CHICAGO_ADDED = ['/sports/', '/weather/', '/school-calendar/',
   // Owner 26 Dec 2026.
   '/help/',
   // Owner 27 Dec 2026, text approved: the teams with their own page (config/home-teams/chicago_il.ts); noindex by themselves with no game listed.
-  '/sports/chicago-bulls/', '/sports/chicago-blackhawks/', '/sports/chicago-fire-fc/', '/sports/chicago-sky/', '/sports/chicago-wolves/'];
+  '/sports/chicago-bulls/', '/sports/chicago-blackhawks/', '/sports/chicago-fire-fc/', '/sports/chicago-sky/', '/sports/chicago-wolves/',
+  // Owner 28 Dec 2026, read live and approved: the sports in the parks (lib/park-sports.ts PARK_SPORTS).
+  '/sports/adaptive/', '/sports/pickleball/', '/sports/table-tennis/', '/sports/boxing/', '/sports/archery/'];
 
 /** townId -> the pathnames that may be indexable. A town without an entry has no allowlist (every page follows its own rules). */
 export const LAUNCH_ALLOWLIST = {

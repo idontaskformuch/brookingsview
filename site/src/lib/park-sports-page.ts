@@ -89,7 +89,7 @@ export async function parkSportPage(slug: string): Promise<HubPage> {
   const cpd = PORTAL_SOURCES.find((s) => s.kind === 'cpd_portal_events')!;
   return {
     title: sport.h1, h1: sport.h1, meta: null, noindex: rows === 0,
-    description: sport.match ? `${sport.name} in Chicago's parks: open play and classes by park, with days, times, ages, prices and the link to register.`
+    description: sport.match ? `${sport.name} in Chicago's parks: ${(sport.openTitle ?? 'Open play').toLowerCase()} and classes by park, with days, times, ages, prices and the link to register.`
       : "Wheelchair basketball, sled hockey, goalball, swimming and more in Chicago's parks, by sport, with days, times, ages and the link to register.",
     html: parkSportHtml(sport, sections, zipPointsFor(siteConfig.townId)),
     aboutHtml: '', sources: [{ name: cpd.name, href: cpd.homeUrl }, { name: 'City of Chicago Data Portal', href: cpd.datasetUrl }],

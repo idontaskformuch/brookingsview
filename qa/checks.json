@@ -1577,6 +1577,16 @@
       "born_from": "Owner 27 Dec 2026, dry run of /sports/adaptive/: 'Deaf & HOH', 'Blind-VI', 'Special Rec', 'Zumba # 2' and the word 'Class' on every row. Fix: shownTitle in site/src/lib/park-sports.ts. Fixture: park-sports-2026-12-27.json (596423, 629305), park-sports.test.ts.",
       "what": "a title on a park sports page has the source's short forms, or /sports/adaptive/ says 'Class' (vitest)"
     },
+    "data.park-sports-register": {
+      "severity": "hard",
+      "born_from": "Owner 28 Dec 2026, /sports/pickleball/ live: Amundsen Park (6200 W. Bloomingdale Ave.) under Logan Square, 4 miles off, as the activity list has its point; River Park and Morgan Park Sports Center without a ZIP code. Fix: site/src/lib/park-register.ts. Fixture: park-sports-register-2026-12-28.json (628295, 595547, 598986), park-sports.test.ts.",
+      "what": "a park activity lies more than half a mile from its park in the Park District's register, or has another ZIP code than the register's (vitest)"
+    },
+    "content.park-sports-words": {
+      "severity": "hard",
+      "born_from": "Owner 28 Dec 2026, the five pages read live: '(ASMG)' in the titles of Gately Park, 'Open play' over boxing, 'Table Tennis' on every row of /sports/table-tennis/, '1833 East71st Street'. Fix: site/src/lib/park-sports.ts. Fixture: park-sports-register-2026-12-28.json (625325, 625330, 597030, 596023, 598395), park-sports.test.ts.",
+      "what": "a park sports page has '(ASMG)', 'Open play' over boxing, a title that only repeats the page's sport, or a street direction run together with its number (vitest)"
+    },
     "data.warming-centers-kept": {
       "severity": "hard",
       "born_from": "Owner 25 Dec 2026: no answer, or under 200 rows, keeps the last list and alerts; never an empty list. Test: tests/test_chicago_warming_centers.py.",

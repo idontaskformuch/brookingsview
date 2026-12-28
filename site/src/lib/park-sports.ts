@@ -39,13 +39,13 @@ export interface ParkSportRow {
   start: string; dayHours: string | null;
 }
 
-export interface ParkSport { slug: string; name: string; h1: string; match?: RegExp }
+export interface ParkSport { slug: string; name: string; h1: string; match?: RegExp; /** Heading of the open rows, "Open play" when not set. */ openTitle?: string }
 /** The sports with a page, in the order of the list on /sports/. */
 export const PARK_SPORTS: ParkSport[] = [
   { slug: 'adaptive', name: 'Adaptive sports', h1: 'Adaptive sports in Chicago' },
   { slug: 'pickleball', name: 'Pickleball', h1: 'Pickleball in Chicago parks', match: /\bpickleball\b/i },
   { slug: 'table-tennis', name: 'Table tennis (ping pong)', h1: 'Table tennis (ping pong) in Chicago parks', match: /\btable tennis\b/i },
-  { slug: 'boxing', name: 'Boxing', h1: 'Boxing in Chicago parks', match: /\bboxing\b/i },
+  { slug: 'boxing', name: 'Boxing', h1: 'Boxing in Chicago parks', match: /\bboxing\b/i, openTitle: 'Open sessions' },
   { slug: 'archery', name: 'Archery', h1: 'Archery in Chicago parks', match: /\barchery\b/i },
 ];
 
@@ -170,9 +170,13 @@ export function baseTitle(title: string): string {
 
 const SHORT_WORDS: [RegExp, string][] = [
   [/\bDeaf & HOH\b/g, 'Deaf & Hard of Hearing'], [/\bBlind-VI\b/g, 'Blind & Visually Impaired'], [/\bSpec(?:ial)? Rec\b/g, 'Special Recreation'], [/# (?=\d)/g, '#'],
+  [/ \(ASMG\)/g, ''], // the company that runs Gately Park's boxing (owner 28 Dec 2026)
 ];
 /** The title as shown, the source's short forms written out (owner 27 Dec 2026): "Zumba # 2 (Special Rec)" -> "Zumba #2 (Special Recreation)". */
 export const shownTitle = (title: string): string => SHORT_WORDS.reduce((s, [short, full]) => s.replace(short, full), title);
+
+/** "1833 East71st Street" -> "1833 East 71st Street" (Don Nash). */
+export const shownAddress = (address: string): string => address.replace(/\b(North|South|East|West)(?=\d)/g, '$1 ');
 
 /** Parks whose surname alone is not their name: another park has it too, or nobody says it. */
 const WITH_FIRST_NAME = new Set(['White', 'Smith', 'Wilson', 'Tom', 'Nash', 'Cole']);
@@ -280,7 +284,7 @@ export function toRow(r: ParkActivity, today: string, areaNames: ReadonlyMap<str
   const dayHours = first === end ? timesCompact(s!.slots[0].from, s!.slots[0].to, 'us') : null;
   return {
     id: r.activity_id, title: shownTitle(title), park: r.location_facility ? parkName(r.location_facility) : r.title.replace(/\s+/g, ' ').trim().slice(title.length + 4),
-    area: r.area ? areaNames.get(r.area) ?? null : null, address: r.address ?? null, zip: r.zip ?? null, lat: num(r.latitude), lon: num(r.longitude),
+    area: r.area ? areaNames.get(r.area) ?? null : null, address: r.address ? shownAddress(r.address) : null, zip: r.zip ?? null, lat: num(r.latitude), lon: num(r.longitude),
     kind: kindOf(r, title), age, ages,
     when: first === end ? `${rowDate(first, 'en-US')}, ${dayHours}`
       : s ? slotWords(s.slots) : (r.date_notes ?? '').replace(/\s+/g, ' ').replace(/^From \w+ \d+, \d{4} to \w+ \d+, \d{4}\s*/, '').trim(),
@@ -338,7 +342,7 @@ export function sectionsOf(sport: ParkSport, rows: ParkActivity[], today: string
     return ADAPTIVE_SECTIONS.map((s) => ({ ...s, rows: rowsOf(rows.filter((r) => of(r).includes(s.id)), today, areaNames) })).filter((s) => s.rows.length > 0);
   }
   const all = rowsOf(rows.filter((r) => match.test(baseTitle(r.title)) || match.test(r.category ?? '')), today, areaNames);
-  return KIND_SECTIONS.map((k) => ({ ...k, rows: all.filter((r) => r.kind === k.id) })).filter((s) => s.rows.length > 0);
+  return KIND_SECTIONS.map((k) => ({ ...k, title: k.id === 'open' ? sport.openTitle ?? k.title : k.title, rows: all.filter((r) => r.kind === k.id) })).filter((s) => s.rows.length > 0);
 }
 
 /** Titles for people with disabilities that nobody has read yet: not on /sports/adaptive/ until they are in ADAPTIVE_TITLES. */
@@ -350,7 +354,9 @@ export function titleBeside(title: string, sport: ParkSport): string {
   if (!sport.match) return title;
   const name = sport.name.replace(/ \(.*\)$/, '');
   const rest = title.replace(/ - Open$/, '');
-  return rest === name ? '' : rest.startsWith(`${name} - `) ? rest.slice(name.length + 3) : rest;
+  // The source writes "Table Tennis", the page "Table tennis".
+  const same = rest.slice(0, name.length).toLowerCase() === name.toLowerCase(), more = rest.slice(name.length);
+  return same && !more ? '' : same && more.startsWith(' - ') ? more.slice(3) : rest;
 }
 
 /** The parks of one area per sport, for its page (/area/<slug>/): "Pickleball: Horner Park, Revere Park". */

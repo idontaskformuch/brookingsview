@@ -19,6 +19,9 @@
  */
 import type { WarmingRow, WarmingSnapshot } from './warming-centers';
 import type { ParkActivity, ParkSportsSnapshot } from './park-sports';
+import { withRegister, type RegisterPark } from './park-register';
+import { zipPointsFor } from './zip-points';
+import { areaAt } from './client/area-lookup-us';
 import type { LateLicense, LateLicenseSnapshot } from './city-open-late';
 import type { StoredHours } from './hours-spec';
 import { isCountedOccurrence, listedEventRows } from './event-occurrence.mjs';
@@ -2528,9 +2531,16 @@ export const getWarmingCenters = perBuild(async (): Promise<WarmingSnapshot | nu
   return row ? { sourceUpdatedAt: new Date(row.source_updated_at).toISOString(), fetchedAt: new Date(row.fetched_at).toISOString(), rows: row.rows } : null;
 });
 
+async function atRegister(rows: ParkActivity[]): Promise<ParkActivity[]> {
+  const register = (await sql`SELECT raw_data->>'park' AS park, street_address AS street, postal_code AS zip, lat::float8 AS lat, lon::float8 AS lon
+    FROM places WHERE town_id = ${TOWN_ID} AND verification_method = 'cpd_portal'`) as RegisterPark[];
+  const zips = zipPointsFor(TOWN_ID) ?? {}, polygons = siteConfig.areas?.polygons;
+  return withRegister(rows, register, (lat, lon) => (polygons ? areaAt(lat, lon, polygons) : null), (zip) => Object.hasOwn(zips, zip));
+}
+
 /** The Park District's activities behind /sports/<sport>/ as last read well (scrapers/chicago_park_sports.py), or null before the first read or
  *  before migration 088. Any other failure stops the build, as for the warming centers. PARK_SPORTS_FILE: the reader's dry-run file, for a local
- *  build before anything is stored; set in no workflow. */
+ *  build before anything is stored; set in no workflow. Places and ZIP codes are checked against the parks' register (lib/park-register.ts). */
 export const getParkSports = perBuild(async (): Promise<ParkSportsSnapshot | null> => {
   if (!siteConfig.parkSports) return null;
   const file = process.env.PARK_SPORTS_FILE;
@@ -2538,7 +2548,7 @@ export const getParkSports = perBuild(async (): Promise<ParkSportsSnapshot | nul
     const row = file
       ? JSON.parse((await import('node:fs')).readFileSync(file, 'utf8'))
       : ((await sql`SELECT source_updated_at, fetched_at, rows FROM park_sports WHERE town_id = ${TOWN_ID}`) as { source_updated_at: string | Date; fetched_at: string | Date; rows: ParkActivity[] }[])[0];
-    return row ? { sourceUpdatedAt: new Date(row.source_updated_at).toISOString(), fetchedAt: new Date(row.fetched_at).toISOString(), rows: row.rows } : null;
+    return row ? { sourceUpdatedAt: new Date(row.source_updated_at).toISOString(), fetchedAt: new Date(row.fetched_at).toISOString(), rows: await atRegister(row.rows) } : null;
   } catch (e) {
     if ((e as { code?: string }).code === '42P01') return null; // no such table yet
     throw e;

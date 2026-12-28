@@ -7,6 +7,11 @@ import {
   type ParkActivity,
 } from './park-sports';
 import { parkSportHtml } from './park-sports-page';
+import checked from './fixtures/park-sports-register-2026-12-28.json';
+import { withRegister } from './park-register';
+import { zipPointsFor } from './zip-points';
+import { areaAt } from './client/area-lookup-us';
+import { chicagoAreaPolygons } from './chicago-areas';
 
 const rows = fixture.rows.map((r) => ({ ...r, url: r.information_link.url })) as unknown as ParkActivity[];
 const byId = (id: string) => rows.find((r) => r.activity_id === id)!;
@@ -128,5 +133,37 @@ describe("a sport's page", () => {
   it("an area's parks per sport", () => {
     expect(parkSportsInArea([{ ...byId('595506'), area: 'avondale' }], 'avondale', TODAY)).toEqual([{ slug: 'pickleball', name: 'Pickleball', parks: ['Avondale Park'] }]);
     expect(parkSportsInArea([{ ...byId('595506'), area: 'avondale' }], 'loop', TODAY)).toEqual([]);
+  });
+});
+
+// Rows and register as stored on 28 Dec 2026 (fixtures/park-sports-register-2026-12-28.json), owner's corrections of that day.
+describe('against the register of parks', () => {
+  const stored = checked.rows as unknown as ParkActivity[], zips = zipPointsFor('chicago_il')!, polygons = chicagoAreaPolygons();
+  const fixed = withRegister(stored, checked.register, (lat, lon) => areaAt(lat, lon, polygons), (z) => Object.hasOwn(zips, z));
+  const of = (id: string) => fixed.find((r) => r.activity_id === id)!;
+  it('Amundsen Park (628295), 4 miles off: the point and the area of the register', () => {
+    expect(stored.find((r) => r.activity_id === '628295')!.area).toBe('logan-square');
+    expect(of('628295')).toMatchObject({ latitude: '41.913788', longitude: '-87.779127', area: 'austin', zip: '60639' });
+    expect(parkSportsInArea(fixed, 'logan-square', TODAY)).toEqual([]);
+    expect(parkSportsInArea(fixed, 'austin', TODAY)).toEqual([{ slug: 'pickleball', name: 'Pickleball', parks: ['Amundsen Park'] }]);
+  });
+  it('another ZIP code, or none: the register\'s; a point within half a mile stays', () => {
+    expect(['598986', '595547', '597031'].map((id) => of(id).zip)).toEqual(['60643', '60625', '60622']); // Morgan Park Sports Center, River, Eckhart
+    expect(of('595547')).toMatchObject({ latitude: '41.9739812', area: 'lincoln-square' });
+  });
+  it("a ZIP code that is not the city's is not taken (Carver, 60627); a park the register lacks stays as it came (Maggie Daley)", () => {
+    expect([of('597029').zip, of('628573').zip]).toEqual(['60827', '60605']);
+    expect(of('628573').area).toBe('loop');
+  });
+  it('no "(ASMG)", and "East 71st" apart', () => {
+    expect(['625325', '625330'].map((id) => toRow(of(id), TODAY, NONE)!.title)).toEqual(['Boxing', 'Adult Boxing']);
+    expect(toRow(of('598395'), TODAY, NONE)!.address).toBe('1833 East 71st Street');
+  });
+  it('boxing has open sessions, not play; a title that is only the sport is not shown (596023 Table Tennis)', () => {
+    expect(sectionsOf(sport('boxing'), fixed, TODAY, NONE).map((s) => s.title)).toEqual(['Open sessions', 'Classes']);
+    const html = parkSportHtml(sport('table-tennis'), sectionsOf(sport('table-tennis'), fixed, TODAY, NONE), null);
+    expect(html).toContain('<h3>Chopin Park</h3>');
+    expect(html).not.toMatch(/<p>Table Tennis/i);
+    expect(titleBeside('Table Tennis - Beginner', sport('table-tennis'))).toBe('Beginner'); // changed: 596023 with a level
   });
 });
