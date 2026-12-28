@@ -91,3 +91,11 @@ def test_a_bad_read_keeps_the_stored_list_and_alerts(monkeypatch, bad):
     monkeypatch.setattr(ps, "alert", lambda _conn, problem: alerts.append(problem))
     assert ps.main(["--apply"]) == 0
     assert not any("INSERT" in sql for sql in ran) and len(alerts) == 1 and alerts[0]
+
+
+def test_the_five_sports_of_28_december():
+    rows = json.loads((ROOT / "site/src/lib/fixtures/park-sports-next-2026-12-28.json").read_text(encoding="utf-8"))["rows"]
+    kept = {r["title"] for r in rows if ps.wanted(r)}
+    left = {r["title"] for r in rows} - kept
+    assert {"Veterans Yoga at Park No. 571", "West Pullman Pool Closed for Repairs", "Lap Swim at Austin Town Hall"} <= kept
+    assert "Bitty Basketball at Veteran's Memorial" in left and any(t.startswith("Learn to Swim") for t in left) and any(t.startswith("Stick & Puck") for t in left)

@@ -8,7 +8,7 @@ import { todayIn } from './city-answers';
 import { esc } from './ui/ui-html';
 import { zipPointsFor } from './zip-points';
 import { PORTAL_SOURCES } from './data-portal';
-import { PARK_SPORTS, cardsOf, parkSportsInArea, sectionsOf, titleBeside, unreadAdaptive, type AgeGroup, type Kind, type ParkCard, type ParkSection, type ParkSport, type SessionLine } from './park-sports';
+import { PARK_SPORTS, cardsOf, parkSportsInArea, sectionsOf, titleBeside, unreadAdaptive, unreadVeterans, type AgeGroup, type Kind, type ParkCard, type ParkSection, type ParkSport, type SessionLine } from './park-sports';
 import type { HubPage } from './sports-hub-page';
 
 const AGES: { id: AgeGroup; label: string }[] = [{ id: 'adult', label: 'Adult' }, { id: 'senior', label: 'Senior' }, { id: 'youth', label: 'Youth' }, { id: 'all', label: 'All ages' }];
@@ -46,7 +46,7 @@ function lineHtml(l: SessionLine, about: string): string {
 function rowHtml(r: ParkCard, sport: ParkSport): string {
   const title = titleBeside(r.title, sport);
   // Among adaptive sports a class is the usual thing and is not named (owner 27 Dec 2026).
-  const facts = dot([!sport.match && r.kind !== 'class' && KIND_LABEL[r.kind], r.age, r.fee]);
+  const facts = dot([!sport.match && !sport.parts && r.kind !== 'class' && KIND_LABEL[r.kind], r.age, r.fee]);
   return `<li class="ps" data-ps data-last="${esc(r.last)}" data-ages="${r.ages.join(',')}"${r.lat != null && r.lon != null ? ` data-lat="${r.lat.toFixed(4)}" data-lon="${r.lon.toFixed(4)}"` : ''}>`
     + `<h3>${esc(r.park)}</h3>`
     + (r.area || r.address ? `<p class="ps-meta" data-ps-place>${esc(dot([r.area, r.address && [r.address, r.zip].filter(Boolean).join(', ')]))}</p>` : '')
@@ -63,7 +63,7 @@ export function parkSportHtml(sport: ParkSport, sections: ParkSection[], zipPoin
       + `<span class="ps-status" data-ps-status aria-live="polite"></span><script type="application/json" data-ps-zip-points>${JSON.stringify(zipPoints)}</script></form>` : '')
     + (ages.length > 1 ? `<div class="ps-ages" role="group" aria-label="Age" data-ps-ages hidden><span aria-hidden="true">Age</span>${ages.map((a) => `<button type="button" aria-pressed="false" data-age="${a.id}">${a.label}</button>`).join('')}</div>` : '')
     + '</div>'
-    + (sections.length > 1 ? `<ul class="ps-jump" aria-label="${sport.match ? 'On this page' : 'Sports'}">${sections.map((s) => `<li data-ps-jump="${s.id}"><a href="#${s.id}">${esc(s.title)}</a></li>`).join('')}</ul>` : '')
+    + (sections.length > 1 ? `<ul class="ps-jump" aria-label="${sport.match || sport.parts ? 'On this page' : 'Sports'}">${sections.map((s) => `<li data-ps-jump="${s.id}"><a href="#${s.id}">${esc(s.title)}</a></li>`).join('')}</ul>` : '')
     + sections.map((s) => `<section class="ps-section" id="${s.id}" data-ps-section><h2>${esc(s.title)}</h2><ul class="ps-rows">${cardsOf(s.rows).map((r) => rowHtml(r, sport)).join('')}</ul>`
       + '<button type="button" class="ps-more" data-ps-more hidden></button></section>').join('')
     + '</div>';
@@ -76,6 +76,8 @@ export async function parkSportPaths(): Promise<{ params: { team: string }; prop
   const snap = await getParkSports();
   if (!snap) return [];
   const unread = unreadAdaptive(snap.rows);
+  const veterans = unreadVeterans(snap.rows);
+  if (veterans.length) console.warn(`::warning::[park-sports] not on /sports/veterans/ until read by hand (lib/park-sports.ts VETERANS_TITLES): ${veterans.join('; ')}`);
   if (unread.length) console.warn(`::warning::[park-sports] not on /sports/adaptive/ until read by hand (lib/park-sports.ts ADAPTIVE_TITLES): ${unread.join('; ')}`);
   return PARK_SPORTS.map((s) => ({ params: { team: s.slug }, props: { parkSport: s.slug } }));
 }
@@ -89,7 +91,7 @@ export async function parkSportPage(slug: string): Promise<HubPage> {
   const cpd = PORTAL_SOURCES.find((s) => s.kind === 'cpd_portal_events')!;
   return {
     title: sport.h1, h1: sport.h1, meta: null, noindex: rows === 0,
-    description: sport.match ? `${sport.name} in Chicago's parks: ${(sport.openTitle ?? 'Open play').toLowerCase()} and classes by park, with days, times, ages, prices and the link to register.`
+    description: sport.what ? `${sport.name} in Chicago's parks: ${sport.what}.` : sport.match ? `${sport.name} in Chicago's parks: ${(sport.openTitle ?? 'Open play').toLowerCase()} and classes by park, with days, times, ages, prices and the link to register.`
       : "Wheelchair basketball, sled hockey, goalball, swimming and more in Chicago's parks, by sport, with days, times, ages and the link to register.",
     html: parkSportHtml(sport, sections, zipPointsFor(siteConfig.townId)),
     aboutHtml: '', sources: [{ name: cpd.name, href: cpd.homeUrl }, { name: 'City of Chicago Data Portal', href: cpd.datasetUrl }],

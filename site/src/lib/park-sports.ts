@@ -39,12 +39,22 @@ export interface ParkSportRow {
   start: string; dayHours: string | null;
 }
 
-export interface ParkSport { slug: string; name: string; h1: string; match?: RegExp; /** Heading of the open rows, "Open play" when not set. */ openTitle?: string }
+/** `match`: the title or the category; without it the titles are read by hand (ADAPTIVE_TITLES, VETERANS_TITLES). `parts`: the page's sections by title, not by kind.
+ *  `leave`: titles left out all the same. `what`: the page's description after the sport's name. */
+export interface ParkSport { slug: string; name: string; h1: string; match?: RegExp;
+  parts?: { id: string; title: string; match: RegExp }[]; leave?: RegExp; what?: string; /** Heading of the open rows, "Open play" when not set. */ openTitle?: string }
 /** The sports with a page, in the order of the list on /sports/. */
 export const PARK_SPORTS: ParkSport[] = [
   { slug: 'adaptive', name: 'Adaptive sports', h1: 'Adaptive sports in Chicago' },
+  { slug: 'veterans', name: 'Sports for veterans', h1: 'Sports for veterans in Chicago parks', what: 'archery, boxing, rowing, water aerobics, yoga and more, with days, times and the link to register' },
   { slug: 'pickleball', name: 'Pickleball', h1: 'Pickleball in Chicago parks', match: /\bpickleball\b/i },
   { slug: 'table-tennis', name: 'Table tennis (ping pong)', h1: 'Table tennis (ping pong) in Chicago parks', match: /\btable tennis\b/i },
+  { slug: 'badminton', name: 'Badminton', h1: 'Badminton in Chicago parks', match: /\bbadminton\b/i },
+  { slug: 'volleyball', name: 'Volleyball', h1: 'Volleyball in Chicago parks', match: /\bvolleyball\b/i, leave: /\bpartnership\b/i, what: 'open play, classes and leagues by park, with days, times, ages, prices and the link to register' },
+  { slug: 'floor-hockey', name: 'Floor hockey', h1: 'Floor hockey in Chicago parks', match: /\bfloor hockey\b/i, what: 'open play, classes and leagues by park, with days, times, ages, prices and the link to register' },
+  { slug: 'open-swim', name: 'Open swim and lap swim', h1: 'Open swim and lap swim in Chicago parks', what: 'open swim and lap swim by pool, with days, times, ages, prices and the link to register',
+    // Sessions without a teacher; "Learn to Swim", "Tiny Tot Swim" and the swim teams are not here (owner 28 Dec 2026).
+    parts: [{ id: 'open-swim', title: 'Open swim', match: /^(?:open|adult|senior|teen|youth|youth and teen|parent and (?:child|tot)) swim\b/i }, { id: 'lap-swim', title: 'Lap swim', match: /^lap swim\b/i }] },
   { slug: 'boxing', name: 'Boxing', h1: 'Boxing in Chicago parks', match: /\bboxing\b/i, openTitle: 'Open sessions' },
   { slug: 'archery', name: 'Archery', h1: 'Archery in Chicago parks', match: /\barchery\b/i },
 ];
@@ -158,6 +168,22 @@ export const ADAPTIVE_TITLES: Record<string, string[]> = {
   'super saturdays (special rec)': [], 'teen club (deaf & hoh)': [], 'teen leadership club (deaf & hoh)': [],
   'young adult social club (special rec)': [],
 };
+export const VETERANS_SECTIONS: { id: string; title: string }[] = [
+  { id: 'archery', title: 'Archery' }, { id: 'boxing', title: 'Boxing' }, { id: 'climbing', title: 'Climbing' }, { id: 'judo', title: 'Judo' }, { id: 'padel', title: 'Padel' },
+  { id: 'pickleball', title: 'Pickleball' }, { id: 'rowing', title: 'Rowing' }, { id: 'swimming', title: 'Swimming and water aerobics' }, { id: 'walking', title: 'Walking' },
+  { id: 'yoga', title: 'Yoga' }, { id: 'several', title: 'Several sports' },
+];
+/** Every title for veterans in the list of 28 Dec 2026, read by hand, as ADAPTIVE_TITLES; one section each, so that no session is there twice. */
+export const VETERANS_TITLES: Record<string, string[]> = {
+  'veterans archery': ['archery'], 'veterans boxing, strength & conditioning': ['boxing'], 'adaptive/veterans rock climbing': ['climbing'], 'veterans judo': ['judo'],
+  'veterans padel': ['padel'], 'veterans pickleball': ['pickleball'], 'veterans indoor rowing': ['rowing'], 'veterans water aerobics & lap swim': ['swimming'],
+  'veterans walking club': ['walking'], 'veterans yoga': ['yoga'], 'veterans seasonal sports': ['several'],
+  // Not sport or exercise: art, games, a talk, a dance evening.
+  'veterans drawing and painting': [], 'veterans games club': [], 'veterans line dancing': [], 'veterans mixed media art': [], 'veterans wellness workshop': [],
+};
+/** The title without its park, so never "at Veteran's Memorial". */
+export const VETERANS_WORDS = /\bveterans\b/i;
+
 /** The words that make a title one for people with disabilities; the reader (scrapers/chicago_park_sports.py ADAPTIVE) keeps the same rows. */
 export const ADAPTIVE_WORDS = /\badaptive\b|\bspec(?:ial)? rec|\bspecial olympics\b|\bdeaf\b|\bblind\b|\bwheelchair\b|\bsled hockey\b|\bgoalball\b/i;
 
@@ -208,8 +234,9 @@ const FORM = /^From \w+ \d+, \d{4} to \w+ \d+, \d{4}((?: Each \w+day(?:,\w+day)*
 export function parseSchedule(notes: string | undefined): Schedule | null {
   const m = FORM.exec((notes ?? '').replace(/\s+/g, ' ').trim());
   if (!m) return null;
+  // Hours no park is open are the source's slips and not shown: "from 11:15pm to 12:15am" (595454 Parent and Tot Swim), "from 3:45am to 4:45am" (Mann).
   const all: Slot[] = [...m[1].matchAll(EACH)].flatMap(([, days, from, to]) =>
-    days.split(',').map((d) => ({ weekday: DAYS.indexOf(d.toLowerCase()), from: clock24(from), to: clock24(to) })));
+    days.split(',').map((d) => ({ weekday: DAYS.indexOf(d.toLowerCase()), from: clock24(from), to: clock24(to) }))).filter((s) => s.from >= '05:00' && s.to > s.from);
   const slots: Slot[] = [];
   for (const s of all.sort((a, b) => a.weekday - b.weekday || a.from.localeCompare(b.from))) {
     const prev = slots.at(-1);
@@ -260,7 +287,7 @@ export function ageOf(range: string | undefined): { age: string | null; ages: Ag
 
 function kindOf(r: ParkActivity, title: string): Kind {
   if (/ - Open$/.test(title) || r.activity_type === 'Open') return 'open';
-  if (r.type === 'Event') return 'event';
+  if (r.type === 'Event' || r.activity_type === 'Tournament') return 'event';
   return /\bleague\b/i.test(`${r.activity_type ?? ''} ${title}`) ? 'league' : 'class';
 }
 
@@ -336,21 +363,38 @@ const KIND_SECTIONS: { id: Kind; title: string }[] = [{ id: 'open', title: 'Open
 
 /** The sections of a sport's page, empty ones left out: open play before classes; for adaptive sports one section per sport. */
 export function sectionsOf(sport: ParkSport, rows: ParkActivity[], today: string, areaNames: ReadonlyMap<string, string>): ParkSection[] {
-  const { match } = sport;
-  if (!match) {
-    const of = (r: ParkActivity) => ADAPTIVE_TITLES[baseTitle(r.title).toLowerCase()] ?? [];
-    return ADAPTIVE_SECTIONS.map((s) => ({ ...s, rows: rowsOf(rows.filter((r) => of(r).includes(s.id)), today, areaNames) })).filter((s) => s.rows.length > 0);
+  const { match, parts } = sport;
+  const base = (r: ParkActivity) => baseTitle(r.title);
+  if (parts) {
+    const open = rows.filter(poolOpen(rows));
+    return parts.map((p) => ({ id: p.id, title: p.title, rows: rowsOf(open.filter((r) => p.match.test(base(r))), today, areaNames) })).filter((x) => x.rows.length > 0);
   }
-  const all = rowsOf(rows.filter((r) => match.test(baseTitle(r.title)) || match.test(r.category ?? '')), today, areaNames);
-  return KIND_SECTIONS.map((k) => ({ ...k, title: k.id === 'open' ? sport.openTitle ?? k.title : k.title, rows: all.filter((r) => r.kind === k.id) })).filter((s) => s.rows.length > 0);
+  if (!match) {
+    const [titles, sections] = sport.slug === 'veterans' ? [VETERANS_TITLES, VETERANS_SECTIONS] : [ADAPTIVE_TITLES, ADAPTIVE_SECTIONS];
+    const of = (r: ParkActivity) => titles[base(r).toLowerCase()] ?? [];
+    return sections.map((x) => ({ ...x, rows: rowsOf(rows.filter((r) => of(r).includes(x.id)), today, areaNames) })).filter((x) => x.rows.length > 0);
+  }
+  const all = rowsOf(rows.filter((r) => (match.test(base(r)) || match.test(r.category ?? '')) && !sport.leave?.test(base(r))), today, areaNames);
+  return KIND_SECTIONS.map((k) => ({ ...k, title: k.id === 'open' ? sport.openTitle ?? k.title : k.title, rows: all.filter((r) => r.kind === k.id) })).filter((x) => x.rows.length > 0);
+}
+
+/** "West Pullman Pool Closed for Repairs", Jan 4 to Mar 12, stands in the list beside the pool's own swims: those that reach into its dates are not shown. */
+export function poolOpen(rows: ParkActivity[]): (r: ParkActivity) => boolean {
+  const closed = rows.filter((r) => /\bpool closed\b/i.test(r.title));
+  return (r) => !closed.some((c) => c.location_facility === r.location_facility && r.start_date <= c.end_date && r.end_date >= c.start_date);
 }
 
 /** Titles for people with disabilities that nobody has read yet: not on /sports/adaptive/ until they are in ADAPTIVE_TITLES. */
 export const unreadAdaptive = (rows: ParkActivity[]): string[] =>
   [...new Set(rows.map((r) => baseTitle(r.title)).filter((t) => ADAPTIVE_WORDS.test(t) && !Object.hasOwn(ADAPTIVE_TITLES, t.toLowerCase())))].sort();
 
+/** As unreadAdaptive, for /sports/veterans/ and VETERANS_TITLES. */
+export const unreadVeterans = (rows: ParkActivity[]): string[] =>
+  [...new Set(rows.map((r) => baseTitle(r.title)).filter((t) => VETERANS_WORDS.test(t) && !Object.hasOwn(VETERANS_TITLES, t.toLowerCase())))].sort();
+
 /** What the title says besides the sport and the section it stands under ("Pickleball - Drills and Skills - Int. 1" -> "Drills and Skills - Int. 1"). */
 export function titleBeside(title: string, sport: ParkSport): string {
+  if (sport.parts) return sport.parts.some((p) => p.title.toLowerCase() === title.toLowerCase()) ? '' : title;
   if (!sport.match) return title;
   const name = sport.name.replace(/ \(.*\)$/, '');
   const rest = title.replace(/ - Open$/, '');

@@ -3,10 +3,11 @@ import { describe, expect, it } from 'vitest';
 import fixture from './fixtures/park-sports-2026-12-27.json';
 import { matchesAge } from './client/park-sports';
 import {
-  ADAPTIVE_SECTIONS, ADAPTIVE_TITLES, ADAPTIVE_WORDS, PARK_SPORTS, ageOf, baseTitle, cardsOf, parkName, parseSchedule, parkSportsInArea, sectionsOf, shownTitle, titleBeside, toRow, unreadAdaptive,
+  ADAPTIVE_SECTIONS, ADAPTIVE_TITLES, ADAPTIVE_WORDS, PARK_SPORTS, VETERANS_TITLES, unreadVeterans, ageOf, baseTitle, cardsOf, parkName, parseSchedule, parkSportsInArea, sectionsOf, shownTitle, titleBeside, toRow, unreadAdaptive,
   type ParkActivity,
 } from './park-sports';
 import { parkSportHtml } from './park-sports-page';
+import next from './fixtures/park-sports-next-2026-12-28.json';
 import checked from './fixtures/park-sports-register-2026-12-28.json';
 import { eventsAtRegister, withRegister } from './park-register';
 import { zipPointsFor } from './zip-points';
@@ -180,5 +181,43 @@ describe('against the register of parks', () => {
     expect(html).toContain('<h3>Chopin Park</h3>');
     expect(html).not.toMatch(/<p>Table Tennis/i);
     expect(titleBeside('Table Tennis - Beginner', sport('table-tennis'))).toBe('Beginner'); // changed: 596023 with a level
+  });
+});
+
+// Rows as sent on 28 Dec 2026 (fixtures/park-sports-next-2026-12-28.json): the five sports of the owner's order of that day.
+describe('veterans, swims, volleyball, badminton and floor hockey', () => {
+  const list = next.rows.map((r) => ({ ...r, url: (r.registration_link ?? r.information_link)?.url })) as unknown as ParkActivity[], DAY = '2026-12-28';
+  const page = (slug: string) => sectionsOf(sport(slug), list, DAY, NONE);
+  const titles = (slug: string) => page(slug).flatMap((s) => s.rows.map((r) => r.title));
+  it("veterans: the group, never the park Veteran's Memorial; sport and exercise, each title read by hand, one section each", () => {
+    expect(list.some((r) => r.title === "Bitty Basketball at Veteran's Memorial")).toBe(true);
+    expect(titles('veterans').filter((t) => !/\bveterans\b/i.test(t))).toEqual([]);
+    expect(titles('veterans').join()).not.toMatch(/Drawing|Games|Line Dancing|Media|Workshop/);
+    expect(page('veterans').map((s) => s.title)).toEqual(['Archery', 'Boxing', 'Climbing', 'Judo', 'Padel', 'Pickleball', 'Rowing', 'Swimming and water aerobics', 'Walking', 'Yoga', 'Several sports']);
+    expect(unreadVeterans(list)).toEqual([]);
+    expect(Object.values(VETERANS_TITLES).every((s) => s.length <= 1)).toBe(true);
+    const ids = page('veterans').flatMap((s) => s.rows.map((r) => r.id));
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+  it('swims: open swim and lap swim apart, no lessons', () => {
+    expect(page('open-swim').map((s) => s.title)).toEqual(['Open swim', 'Lap swim']);
+    expect(titles('open-swim').join()).not.toMatch(/Learn|Tiny Tot|Water Aerobics/);
+    expect([titleBeside('Open Swim', sport('open-swim')), titleBeside('Lap Swim', sport('open-swim')), titleBeside('Senior Swim', sport('open-swim'))]).toEqual(['', '', 'Senior Swim']);
+  });
+  it('a pool the list says is closed for repairs (630586 West Pullman, Jan 4 to Mar 12) shows no swims in those weeks', () => {
+    const pullman = list.filter((r) => /Swim at West Pullman$/.test(r.title));
+    expect(pullman.length).toBeGreaterThan(1);
+    expect(page('open-swim').flatMap((s) => s.rows).filter((r) => r.park === 'West Pullman Park').every((r) => r.last < '2027-01-04')).toBe(true);
+  });
+  it('hours no park is open are not shown (595454: 11:15pm to 12:15am)', () => {
+    const r = list.find((x) => x.activity_id === '595454')!;
+    expect(r.date_notes).toContain('from 11:15pm to 12:15am');
+    expect(toRow(r, DAY, NONE)!.when).toBe('Mon–Fri 10:30–11:30 AM; Sat 11:15 AM–12:15 PM');
+  });
+  it("volleyball without a partner's own groups, a tournament among the events; floor hockey without ice hockey", () => {
+    expect(titles('volleyball')).not.toContain('Volleyball Partnership');
+    expect(page('volleyball').find((s) => s.id === 'event')!.rows.map((r) => r.id)).toContain('594994');
+    expect(titles('floor-hockey').every((t) => /floor hockey/i.test(t))).toBe(true);
+    expect(titles('badminton').length).toBeGreaterThan(1);
   });
 });

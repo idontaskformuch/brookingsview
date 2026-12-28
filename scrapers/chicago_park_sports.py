@@ -34,7 +34,11 @@ ROWS_URL = "https://data.cityofchicago.org/resource/tn7v-6rnw.json"
 META_URL = "https://data.cityofchicago.org/api/views/tn7v-6rnw.json"
 FIELDS = ("activity_id", "type", "title", "category", "activity_type", "age_range", "fee", "start_date", "end_date", "date_notes",
           "location_facility", "address", "zip", "latitude", "longitude")
-WANTED = re.compile(r"\bpickleball\b|\btable tennis\b|\bboxing\b|\barchery\b", re.I)
+WANTED = re.compile(r"\bpickleball\b|\btable tennis\b|\bboxing\b|\barchery\b|\bvolleyball\b|\bbadminton\b|\bfloor hockey\b", re.I)
+# By the title without its park: "Bitty Basketball at Veteran's Memorial" is not for veterans. The swims are the sessions without a teacher, and the
+# notices that a pool is closed (owner 28 Dec 2026).
+VETERANS = re.compile(r"\bveterans\b", re.I)
+SWIM = re.compile(r"^(?:adult|senior|teen|youth|youth and teen|open|lap|parent and (?:child|tot)) swim\b|\bpool closed\b", re.I)
 ADAPTIVE = re.compile(r"\badaptive\b|\bspec(?:ial)? rec|\bspecial olympics\b|\bdeaf\b|\bblind\b|\bwheelchair\b|\bsled hockey\b|\bgoalball\b", re.I)
 MIN_ROWS = 200       # about 750 rows on 27 Dec 2026; between two seasons the list is shorter
 ROW_LIMIT = 20000    # 8,852 rows that day
@@ -54,7 +58,8 @@ def text(value) -> str:
 
 def wanted(row: dict) -> bool:
     title = text(row.get("title"))
-    return bool(ADAPTIVE.search(title) or WANTED.search(title) or WANTED.search(text(row.get("category"))))
+    base = title.rpartition(" at ")[0] or title
+    return bool(VETERANS.search(base) or SWIM.search(base) or ADAPTIVE.search(title) or WANTED.search(title) or WANTED.search(text(row.get("category"))))
 
 
 def _json(got, url: str):

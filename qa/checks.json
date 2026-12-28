@@ -1582,6 +1582,11 @@
       "born_from": "Owner 28 Dec 2026, /sports/pickleball/ live: Amundsen Park (6200 W. Bloomingdale Ave.) under Logan Square, 4 miles off, as the activity list has its point; River Park and Morgan Park Sports Center without a ZIP code; the same wrong point in the events block of /area/logan-square/ (events 338389). Fix: site/src/lib/park-register.ts. Fixture: park-sports-register-2026-12-28.json (628295, 595547, 598986), park-sports.test.ts.",
       "what": "a park activity lies more than half a mile from its park in the Park District's register, has no ZIP code or one more than 4 miles off when the register has it, or the register's ZIP code replaces a good one of the source (Eckhart Park 60642, owner 28 Dec 2026; vitest)"
     },
+    "content.park-sports-pools-veterans": {
+      "severity": "hard",
+      "born_from": "Dry run 28 Dec 2026 of /sports/open-swim/ and /sports/veterans/: the Park District's list has 'West Pullman Pool Closed for Repairs' beside that pool's own swims, 'from 11:15pm to 12:15am' (595454) and the classes at Veteran's Memorial park. Fix: poolOpen, parseSchedule, VETERANS_TITLES in site/src/lib/park-sports.ts. Fixture: park-sports-next-2026-12-28.json, park-sports.test.ts.",
+      "what": "a swim is listed at a pool that the same list says is closed, hours in the middle of the night are shown, or /sports/veterans/ has a row that is not for veterans as a group (vitest)"
+    },
     "content.park-sports-words": {
       "severity": "hard",
       "born_from": "Owner 28 Dec 2026, the five pages read live: '(ASMG)' in the titles of Gately Park, 'Open play' over boxing, 'Table Tennis' on every row of /sports/table-tennis/, '1833 East71st Street'. Fix: site/src/lib/park-sports.ts. Fixture: park-sports-register-2026-12-28.json (625325, 625330, 597030, 596023, 598395), park-sports.test.ts.",

@@ -1,0 +1,791 @@
+{
+ "source": "data.cityofchicago.org tn7v-6rnw as sent, 28 Dec 2026",
+ "rows": [
+  {
+   "activity_id": "589967",
+   "type": "Program",
+   "title": "Volleyball Partnership at Wicker",
+   "category": "Sports - Volleyball",
+   "activity_type": "Partnership Group",
+   "age_range": "Youth",
+   "fee": "279",
+   "start_date": "2026-11-04T18:00:00.000",
+   "end_date": "2027-01-20T18:45:00.000",
+   "date_notes": "From November 4, 2026 to January 20, 2027 Each Wednesday from 6pm to 6:45pm Except the following dates: Wednesday, Nov 25, 2026 Wednesday, Dec 23, 2026 Wednesday, Dec 30, 2026",
+   "location_facility": "Wicker (Charles, Joel) Park",
+   "address": "1425 N. Damen Avenue",
+   "zip": "60622",
+   "latitude": "41.9080486",
+   "longitude": "-87.676738",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/589967"
+   }
+  },
+  {
+   "activity_id": "594162",
+   "type": "Program",
+   "title": "Adaptive/Veterans Rock Climbing at Offsite",
+   "category": "Sports - Seasonal Sports",
+   "activity_type": "Instruction",
+   "age_range": "All Ages",
+   "fee": "0",
+   "start_date": "2027-01-04T18:00:00.000",
+   "end_date": "2027-03-15T20:30:00.000",
+   "date_notes": "From January 4, 2027 to March 15, 2027 Each Monday from 6pm to 8:30pm Except the following dates: Monday, Jan 18, 2027 Monday, Feb 15, 2027",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/594162"
+   }
+  },
+  {
+   "activity_id": "594994",
+   "type": "Program",
+   "title": "Girls Volleyball Tournament at Hale",
+   "category": "Sports - Volleyball",
+   "activity_type": "Tournament",
+   "age_range": "Teen",
+   "fee": "53",
+   "start_date": "2027-02-15T09:00:00.000",
+   "end_date": "2027-02-15T17:00:00.000",
+   "date_notes": "From February 15, 2027 to February 15, 2027 Each Monday from 9am to 5pm",
+   "location_facility": "Hale (Nathan) Park",
+   "address": "6258 W. 62nd St.",
+   "zip": "60638",
+   "latitude": "41.7798885",
+   "longitude": "-87.7784666",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/594994"
+   }
+  },
+  {
+   "activity_id": "595454",
+   "type": "Program",
+   "title": "Parent and Tot Swim at Kosciuszko",
+   "category": "Open",
+   "activity_type": "Open",
+   "age_range": "Early Childhood",
+   "fee": "0",
+   "start_date": "2027-01-04T10:30:00.000",
+   "end_date": "2027-03-08T11:30:00.000",
+   "date_notes": "From January 4, 2027 to March 8, 2027 Each Monday from 10:30am to 11:30am Each Tuesday,Wednesday,Thursday,Friday from 10:30am to 11:30am Each Saturday from 11:15pm to 12:15am Each Monday,Tuesday,Wednesday,Thursday,Friday from 10:30am to 11:30am Each Saturday from 11:15am to 12:15pm Except the following dates: Monday, Jan 18, 2027 Monday, Feb 15, 2027",
+   "location_facility": "Kosciuszko (Thadeuz) Park",
+   "address": "2732 N. Avers Ave.",
+   "zip": "60647",
+   "latitude": "41.9315116",
+   "longitude": "-87.7237361",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/595454"
+   }
+  },
+  {
+   "activity_id": "599534",
+   "type": "Program",
+   "title": "Veterans Archery at McKinley",
+   "category": "Sports - Archery",
+   "activity_type": "Instruction",
+   "age_range": "Adult",
+   "fee": "0",
+   "start_date": "2027-01-04T10:00:00.000",
+   "end_date": "2027-03-22T12:00:00.000",
+   "date_notes": "From January 4, 2027 to March 22, 2027 Each Monday,Thursday from 10am to 12pm Except the following dates: Monday, Jan 18, 2027 Monday, Feb 8, 2027 Thursday, Feb 11, 2027 Monday, Feb 15, 2027",
+   "location_facility": "McKinley (William) Park",
+   "address": "2210 W. Pershing Rd.",
+   "zip": "60609",
+   "latitude": "41.8237382",
+   "longitude": "-87.6824446",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/599534"
+   }
+  },
+  {
+   "activity_id": "599535",
+   "type": "Program",
+   "title": "Veterans Boxing, Strength & Conditioning at Park No. 571",
+   "category": "Sports - Boxing",
+   "activity_type": "Instruction",
+   "age_range": "Adult",
+   "fee": "0",
+   "start_date": "2027-01-08T09:00:00.000",
+   "end_date": "2027-03-26T10:00:00.000",
+   "date_notes": "From January 8, 2027 to March 26, 2027 Each Friday from 9am to 10am Except the following dates: Friday, Feb 12, 2027",
+   "location_facility": "Park No. 571",
+   "address": "2828 S. Eleanor St.",
+   "zip": "60608",
+   "latitude": "41.8437361",
+   "longitude": "-87.6628082",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/599535"
+   }
+  },
+  {
+   "activity_id": "599536",
+   "type": "Program",
+   "title": "Veterans Boxing, Strength & Conditioning at Park No. 571",
+   "category": "Sports - Boxing",
+   "activity_type": "Instruction",
+   "age_range": "Adult",
+   "fee": "0",
+   "start_date": "2027-01-06T10:00:00.000",
+   "end_date": "2027-03-24T11:00:00.000",
+   "date_notes": "From January 6, 2027 to March 24, 2027 Each Wednesday from 10am to 11am Except the following dates: Wednesday, Feb 10, 2027",
+   "location_facility": "Park No. 571",
+   "address": "2828 S. Eleanor St.",
+   "zip": "60608",
+   "latitude": "41.8437361",
+   "longitude": "-87.6628082",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/599536"
+   }
+  },
+  {
+   "activity_id": "599537",
+   "type": "Program",
+   "title": "Veterans Indoor Rowing at Park No. 571",
+   "category": "Aquatics - Rowing",
+   "activity_type": "Instruction",
+   "age_range": "Adult",
+   "fee": "0",
+   "start_date": "2027-01-06T11:00:00.000",
+   "end_date": "2027-03-24T12:00:00.000",
+   "date_notes": "From January 6, 2027 to March 24, 2027 Each Wednesday from 11am to 12pm",
+   "location_facility": "Park No. 571",
+   "address": "2828 S. Eleanor St.",
+   "zip": "60608",
+   "latitude": "41.8437361",
+   "longitude": "-87.6628082",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/599537"
+   }
+  },
+  {
+   "activity_id": "599538",
+   "type": "Program",
+   "title": "Veterans Indoor Rowing at Park No. 571",
+   "category": "Aquatics - Rowing",
+   "activity_type": "Instruction",
+   "age_range": "Adult",
+   "fee": "0",
+   "start_date": "2027-01-08T10:00:00.000",
+   "end_date": "2027-03-26T11:00:00.000",
+   "date_notes": "From January 8, 2027 to March 26, 2027 Each Friday from 10am to 11am Except the following dates: Friday, Feb 12, 2027",
+   "location_facility": "Park No. 571",
+   "address": "2828 S. Eleanor St.",
+   "zip": "60608",
+   "latitude": "41.8437361",
+   "longitude": "-87.6628082",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/599538"
+   }
+  },
+  {
+   "activity_id": "599539",
+   "type": "Program",
+   "title": "Veterans Judo at McKinley",
+   "category": "Self-Defense",
+   "activity_type": "Instruction",
+   "age_range": "Adult",
+   "fee": "0",
+   "start_date": "2027-01-04T12:00:00.000",
+   "end_date": "2027-03-22T13:30:00.000",
+   "date_notes": "From January 4, 2027 to March 22, 2027 Each Monday from 12pm to 1:30pm Except the following dates: Monday, Jan 18, 2027 Monday, Feb 8, 2027 Monday, Feb 15, 2027",
+   "location_facility": "McKinley (William) Park",
+   "address": "2210 W. Pershing Rd.",
+   "zip": "60609",
+   "latitude": "41.8237382",
+   "longitude": "-87.6824446",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/599539"
+   }
+  },
+  {
+   "activity_id": "599540",
+   "type": "Program",
+   "title": "Veterans Padel at Offsite",
+   "category": "Sports - Tennis",
+   "activity_type": "Instruction",
+   "age_range": "All Ages",
+   "fee": "0",
+   "start_date": "2027-01-07T10:00:00.000",
+   "end_date": "2027-05-27T12:00:00.000",
+   "date_notes": "From January 7, 2027 to May 27, 2027 Each Thursday from 10am to 12pm Except the following dates: Thursday, Feb 11, 2027",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/599540"
+   }
+  },
+  {
+   "activity_id": "599541",
+   "type": "Program",
+   "title": "Veterans Pickleball at Kennicott",
+   "category": "Sports - Pickleball",
+   "activity_type": "Instruction",
+   "age_range": "Adult",
+   "fee": "0",
+   "start_date": "2027-01-05T10:00:00.000",
+   "end_date": "2027-03-23T12:00:00.000",
+   "date_notes": "From January 5, 2027 to March 23, 2027 Each Tuesday from 10am to 12pm",
+   "location_facility": "Kennicott (Jonathan) Park",
+   "address": "4434 S. Lake Park Ave.",
+   "zip": "60653",
+   "latitude": "41.8142767",
+   "longitude": "-87.5973772",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/599541"
+   }
+  },
+  {
+   "activity_id": "599542",
+   "type": "Program",
+   "title": "Veterans Seasonal Sports at McKinley",
+   "category": "Sports - Seasonal Sports",
+   "activity_type": "Instruction",
+   "age_range": "Adult",
+   "fee": "0",
+   "start_date": "2027-01-04T10:30:00.000",
+   "end_date": "2027-03-22T14:30:00.000",
+   "date_notes": "From January 4, 2027 to March 22, 2027 Each Monday,Thursday from 10:30am to 2:30pm Except the following dates: Monday, Jan 18, 2027 Monday, Feb 8, 2027 Thursday, Feb 11, 2027 Monday, Feb 15, 2027",
+   "location_facility": "McKinley (William) Park",
+   "address": "2210 W. Pershing Rd.",
+   "zip": "60609",
+   "latitude": "41.8237382",
+   "longitude": "-87.6824446",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/599542"
+   }
+  },
+  {
+   "activity_id": "599544",
+   "type": "Program",
+   "title": "Veterans Water Aerobics & Lap Swim at Ellis",
+   "category": "Aquatics - Fitness",
+   "activity_type": "Instruction",
+   "age_range": "Adult",
+   "fee": "0",
+   "start_date": "2027-01-05T13:00:00.000",
+   "end_date": "2027-03-23T14:45:00.000",
+   "date_notes": "From January 5, 2027 to March 23, 2027 Each Tuesday from 1pm to 2:45pm",
+   "location_facility": "Ellis (Samuel) Park",
+   "address": "3520 S. Cottage Grove Ave.",
+   "zip": "60653",
+   "latitude": "41.8306379",
+   "longitude": "-87.6108915",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/599544"
+   }
+  },
+  {
+   "activity_id": "599843",
+   "type": "Program",
+   "title": "Veterans Wellness Workshop at Online",
+   "category": "Fitness",
+   "activity_type": "Instruction",
+   "age_range": "Adult",
+   "fee": "0",
+   "start_date": "2027-01-06T13:00:00.000",
+   "end_date": "2027-05-26T14:00:00.000",
+   "date_notes": "From January 6, 2027 to May 26, 2027 Each Wednesday from 1pm to 2pm Except the following dates: Wednesday, Feb 10, 2027",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/599843"
+   }
+  },
+  {
+   "activity_id": "629336",
+   "type": "Program",
+   "title": "Veterans Mixed Media Art at Park No. 571",
+   "category": "Decorative Arts",
+   "activity_type": "Instruction",
+   "age_range": "Adult",
+   "fee": "0",
+   "start_date": "2027-01-08T12:00:00.000",
+   "end_date": "2027-03-12T13:30:00.000",
+   "date_notes": "From January 8, 2027 to March 12, 2027 Each Friday from 12pm to 1:30pm Except the following dates: Friday, Feb 12, 2027",
+   "location_facility": "Park No. 571",
+   "address": "2828 S. Eleanor St.",
+   "zip": "60608",
+   "latitude": "41.8437361",
+   "longitude": "-87.6628082",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/629336"
+   }
+  },
+  {
+   "activity_id": "629338",
+   "type": "Program",
+   "title": "Veterans Walking Club at Ridge",
+   "category": "Walking",
+   "activity_type": "Open",
+   "age_range": "Adult",
+   "fee": "0",
+   "start_date": "2027-01-06T11:00:00.000",
+   "end_date": "2027-03-24T12:00:00.000",
+   "date_notes": "From January 6, 2027 to March 24, 2027 Each Wednesday from 11am to 12pm Except the following dates: Wednesday, Feb 10, 2027",
+   "location_facility": "Ridge Park",
+   "address": "1817 W. 96th Street",
+   "zip": "60643",
+   "latitude": "41.7187548",
+   "longitude": "-87.6677416",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/629338"
+   }
+  },
+  {
+   "activity_id": "629339",
+   "type": "Program",
+   "title": "Veterans Games Club at Ridge",
+   "category": "Fun &amp; Games",
+   "activity_type": "Instruction",
+   "age_range": "Adult",
+   "fee": "0",
+   "start_date": "2027-01-06T12:00:00.000",
+   "end_date": "2027-03-24T14:00:00.000",
+   "date_notes": "From January 6, 2027 to March 24, 2027 Each Wednesday from 12pm to 2pm Except the following dates: Wednesday, Feb 10, 2027",
+   "location_facility": "Ridge Park",
+   "address": "1817 W. 96th Street",
+   "zip": "60643",
+   "latitude": "41.7187548",
+   "longitude": "-87.6677416",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/629339"
+   }
+  },
+  {
+   "activity_id": "629340",
+   "type": "Program",
+   "title": "Veterans Drawing and Painting at McKinley",
+   "category": "Painting",
+   "activity_type": "Instruction",
+   "age_range": "Adult",
+   "fee": "0",
+   "start_date": "2027-01-07T12:30:00.000",
+   "end_date": "2027-03-11T14:30:00.000",
+   "date_notes": "From January 7, 2027 to March 11, 2027 Each Thursday from 12:30pm to 2:30pm Except the following dates: Thursday, Feb 11, 2027",
+   "location_facility": "McKinley (William) Park",
+   "address": "2210 W. Pershing Rd.",
+   "zip": "60609",
+   "latitude": "41.8237382",
+   "longitude": "-87.6824446",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/629340"
+   }
+  },
+  {
+   "activity_id": "629341",
+   "type": "Program",
+   "title": "Veterans Yoga at Park No. 571",
+   "category": "Yoga",
+   "activity_type": "Instruction",
+   "age_range": "Adult",
+   "fee": "0",
+   "start_date": "2027-01-06T09:00:00.000",
+   "end_date": "2027-03-10T09:45:00.000",
+   "date_notes": "From January 6, 2027 to March 10, 2027 Each Wednesday from 9am to 9:45am Except the following dates: Wednesday, Feb 10, 2027",
+   "location_facility": "Park No. 571",
+   "address": "2828 S. Eleanor St.",
+   "zip": "60608",
+   "latitude": "41.8437361",
+   "longitude": "-87.6628082",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/629341"
+   }
+  },
+  {
+   "activity_id": "629811",
+   "type": "Program",
+   "title": "Veterans Pickleball at Ridge",
+   "category": "Sports - Pickleball",
+   "activity_type": "Instruction",
+   "age_range": "Adult",
+   "fee": "0",
+   "start_date": "2027-01-06T14:00:00.000",
+   "end_date": "2027-03-24T16:00:00.000",
+   "date_notes": "From January 6, 2027 to March 24, 2027 Each Wednesday from 2pm to 4pm",
+   "location_facility": "Ridge Park",
+   "address": "1817 W. 96th Street",
+   "zip": "60643",
+   "latitude": "41.7187548",
+   "longitude": "-87.6677416",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/629811"
+   }
+  },
+  {
+   "activity_id": "630586",
+   "type": "Program",
+   "title": "West Pullman Pool Closed for Repairs",
+   "category": "Open",
+   "activity_type": "Open",
+   "age_range": "All Ages",
+   "fee": "0",
+   "start_date": "2027-01-04T07:00:00.000",
+   "end_date": "2027-03-12T08:00:00.000",
+   "date_notes": "From January 4, 2027 to March 12, 2027 Each Monday,Tuesday,Wednesday,Thursday,Friday from 7am to 8am Except the following dates: Monday, Jan 18, 2027 Monday, Feb 15, 2027",
+   "location_facility": "West Pullman Park",
+   "address": "401 W. 123rd St.",
+   "zip": "60628",
+   "latitude": "41.6700406",
+   "longitude": "-87.6320972",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/630586"
+   }
+  },
+  {
+   "activity_id": "633031",
+   "type": "Event",
+   "title": "Veterans Line Dancing at Kennicott",
+   "category": "Dance, Night Out in the Parks",
+   "age_range": "18 and up",
+   "fee": "0",
+   "start_date": "2027-01-15T12:00:00.000",
+   "end_date": "2027-01-15T13:30:00.000",
+   "location_facility": "Kennicott (Jonathan) Park",
+   "address": "4434 S. Lake Park Ave.",
+   "zip": "60653",
+   "latitude": "41.8142767",
+   "longitude": "-87.5973772",
+   "registration_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/633031"
+   },
+   "information_link": {
+    "url": "https://www.chicagoparkdistrict.com/events/veterans-line-dancing-kennicott-2"
+   }
+  },
+  {
+   "activity_id": "596994",
+   "type": "Program",
+   "title": "Bitty Basketball at Veteran's Memorial",
+   "category": "Sports - Basketball",
+   "activity_type": "Instruction",
+   "age_range": "Early Childhood",
+   "fee": "5",
+   "start_date": "2027-01-07T15:30:00.000",
+   "end_date": "2027-03-11T16:30:00.000",
+   "date_notes": "From January 7, 2027 to March 11, 2027 Each Thursday from 3:30pm to 4:30pm Except the following dates: Thursday, Feb 11, 2027",
+   "location_facility": "Veterans' Memorial Park",
+   "address": "2820 E. 98th St.",
+   "zip": "60617",
+   "latitude": "41.7176475",
+   "longitude": "-87.5558444",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/596994"
+   }
+  },
+  {
+   "activity_id": "595156",
+   "type": "Program",
+   "title": "Lap Swim at Austin Town Hall",
+   "category": "Open",
+   "activity_type": "Open",
+   "age_range": "Adult",
+   "fee": "42",
+   "start_date": "2027-01-04T12:00:00.000",
+   "end_date": "2027-03-27T13:00:00.000",
+   "date_notes": "From January 4, 2027 to March 27, 2027 Each Monday,Tuesday,Wednesday,Thursday,Friday from 12pm to 1pm Each Saturday from 9am to 10am Except the following dates: Monday, Jan 18, 2027 Monday, Feb 15, 2027",
+   "location_facility": "Austin Town Hall Park",
+   "address": "5610 W. Lake St.",
+   "zip": "60644",
+   "latitude": "41.8882977",
+   "longitude": "-87.7658014",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/595156"
+   }
+  },
+  {
+   "activity_id": "595168",
+   "type": "Program",
+   "title": "Learn to Swim at Austin Town Hall",
+   "category": "Aquatics - Lessons",
+   "activity_type": "Instruction",
+   "age_range": "Youth",
+   "fee": "0",
+   "start_date": "2027-01-09T13:45:00.000",
+   "end_date": "2027-03-13T14:45:00.000",
+   "date_notes": "From January 9, 2027 to March 13, 2027 Each Saturday from 1:45pm to 2:45pm Except the following dates: Saturday, Feb 13, 2027",
+   "location_facility": "Austin Town Hall Park",
+   "address": "5610 W. Lake St.",
+   "zip": "60644",
+   "latitude": "41.8882977",
+   "longitude": "-87.7658014",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/595168"
+   }
+  },
+  {
+   "activity_id": "596118",
+   "type": "Program",
+   "title": "Tiny Tot Swim - Level I at Austin Town Hall",
+   "category": "Aquatics - Lessons",
+   "activity_type": "Instruction",
+   "age_range": "Early Childhood",
+   "fee": "45",
+   "start_date": "2027-01-09T11:15:00.000",
+   "end_date": "2027-03-13T12:15:00.000",
+   "date_notes": "From January 9, 2027 to March 13, 2027 Each Saturday from 11:15am to 12:15pm Except the following dates: Saturday, Feb 13, 2027",
+   "location_facility": "Austin Town Hall Park",
+   "address": "5610 W. Lake St.",
+   "zip": "60644",
+   "latitude": "41.8882977",
+   "longitude": "-87.7658014",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/596118"
+   }
+  },
+  {
+   "activity_id": "596682",
+   "type": "Program",
+   "title": "Badminton at Haines School",
+   "category": "Sports - Badminton",
+   "activity_type": "Instruction",
+   "age_range": "Youth",
+   "fee": "22",
+   "start_date": "2027-01-12T16:30:00.000",
+   "end_date": "2027-03-09T17:30:00.000",
+   "date_notes": "From January 12, 2027 to March 9, 2027 Each Tuesday from 4:30pm to 5:30pm",
+   "location_facility": "Haines School Park",
+   "address": "247 W. 23rd Pl",
+   "zip": "60616",
+   "latitude": "41.8497616",
+   "longitude": "-87.6339015",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/596682"
+   }
+  },
+  {
+   "activity_id": "596673",
+   "type": "Program",
+   "title": "Badminton - Open at Broadway Armory",
+   "category": "Sports - Badminton",
+   "activity_type": "Open",
+   "age_range": "Adult",
+   "fee": "40",
+   "start_date": "2027-01-04T09:30:00.000",
+   "end_date": "2027-03-12T11:30:00.000",
+   "date_notes": "From January 4, 2027 to March 12, 2027 Each Monday,Wednesday,Friday from 9:30am to 11:30am Except the following dates: Monday, Jan 18, 2027 Friday, Jan 29, 2027 Monday, Feb 8, 2027 Wednesday, Feb 10, 2027 Friday, Feb 12, 2027 Monday, Feb 15, 2027",
+   "location_facility": "Broadway Armory Park",
+   "address": "5917 N. Broadway",
+   "zip": "60660",
+   "latitude": "41.9892661",
+   "longitude": "-87.6597274",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/596673"
+   }
+  },
+  {
+   "activity_id": "594581",
+   "type": "Program",
+   "title": "Floor Hockey at Kelvyn",
+   "category": "Sports - Floor Hockey",
+   "activity_type": "Instruction",
+   "age_range": "Youth",
+   "fee": "11",
+   "start_date": "2027-01-06T17:00:00.000",
+   "end_date": "2027-03-10T17:45:00.000",
+   "date_notes": "From January 6, 2027 to March 10, 2027 Each Wednesday from 5pm to 5:45pm",
+   "location_facility": "Kelvyn (William) Park",
+   "address": "4438 W. Wrightwood Ave.",
+   "zip": "60639",
+   "latitude": "41.928971",
+   "longitude": "-87.7381063",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/594581"
+   }
+  },
+  {
+   "activity_id": "594857",
+   "type": "Program",
+   "title": "Floor Hockey League at Kelvyn",
+   "category": "Sports - Floor Hockey",
+   "activity_type": "League (Individual)",
+   "age_range": "Adult",
+   "fee": "26",
+   "start_date": "2027-01-05T19:00:00.000",
+   "end_date": "2027-03-09T21:30:00.000",
+   "date_notes": "From January 5, 2027 to March 9, 2027 Each Tuesday from 7pm to 9:30pm Except the following dates: Tuesday, Feb 9, 2027",
+   "location_facility": "Kelvyn (William) Park",
+   "address": "4438 W. Wrightwood Ave.",
+   "zip": "60639",
+   "latitude": "41.928971",
+   "longitude": "-87.7381063",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/594857"
+   }
+  },
+  {
+   "activity_id": "627079",
+   "type": "Program",
+   "title": "Stick & Puck at McFetridge",
+   "category": "Sports - Hockey",
+   "activity_type": "Open",
+   "age_range": "All Ages",
+   "fee": "10",
+   "start_date": "2027-01-17T06:00:00.000",
+   "end_date": "2027-01-17T07:30:00.000",
+   "date_notes": "From January 17, 2027 to January 17, 2027 Each Sunday from 6am to 7:30am",
+   "location_facility": "McFetridge Sports Center",
+   "address": "3843 N. California Ave.",
+   "zip": "60618",
+   "latitude": "41.9517076",
+   "longitude": "-87.6970874",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/627079"
+   }
+  },
+  {
+   "activity_id": "594588",
+   "type": "Program",
+   "title": "Volleyball - Open at Avondale",
+   "category": "Sports - Volleyball",
+   "activity_type": "Open",
+   "age_range": "Teen",
+   "fee": "0",
+   "start_date": "2027-01-08T17:30:00.000",
+   "end_date": "2027-03-12T19:30:00.000",
+   "date_notes": "From January 8, 2027 to March 12, 2027 Each Friday from 5:30pm to 7:30pm",
+   "location_facility": "Avondale Park",
+   "address": "3516 W. School St.",
+   "zip": "60618",
+   "latitude": "41.9412821",
+   "longitude": "-87.7152465",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/594588"
+   }
+  },
+  {
+   "activity_id": "628777",
+   "type": "Program",
+   "title": "Adult Swim at West Pullman",
+   "category": "Open",
+   "activity_type": "Open",
+   "age_range": "Adult",
+   "fee": "0",
+   "start_date": "2027-01-04T12:30:00.000",
+   "end_date": "2027-03-12T13:45:00.000",
+   "date_notes": "From January 4, 2027 to March 12, 2027 Each Monday,Friday from 12:30pm to 1:45pm Each Tuesday,Wednesday,Thursday from 1pm to 1:45pm Each Monday,Tuesday from 6:45pm to 7:45pm Each Saturday from 9:15am to 10:15am Each Saturday from 10:15am to 11:15am Each Monday,Friday from 12:30pm to 1:45pm Each Monday,Tuesday from 6:45pm to 7:45pm Each Tuesday,Wednesday,Thursday from 1pm to 1:45pm Each Saturday from 9:15am to 10:15am Each Saturday from 10:15am to 11:15am Except the following dates: Monday, Jan 18, 2027 Monday, Feb 15, 2027",
+   "location_facility": "West Pullman Park",
+   "address": "401 W. 123rd St.",
+   "zip": "60628",
+   "latitude": "41.6700406",
+   "longitude": "-87.6320972",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/628777"
+   }
+  },
+  {
+   "activity_id": "628797",
+   "type": "Program",
+   "title": "Senior Swim at West Pullman",
+   "category": "Open",
+   "activity_type": "Open",
+   "age_range": "Senior",
+   "fee": "0",
+   "start_date": "2027-01-04T11:15:00.000",
+   "end_date": "2027-03-12T12:15:00.000",
+   "date_notes": "From January 4, 2027 to March 12, 2027 Each Monday,Friday from 11:15am to 12:15pm Each Monday,Tuesday,Wednesday,Friday from 9:15am to 10:15am Each Monday,Wednesday,Friday from 10:15am to 11:15am Each Monday,Friday from 11:15am to 12:15pm Each Monday,Wednesday,Friday from 10:15am to 11:15am Each Monday,Tuesday,Wednesday,Friday from 9:15am to 10:15am Except the following dates: Monday, Jan 18, 2027 Monday, Feb 15, 2027",
+   "location_facility": "West Pullman Park",
+   "address": "401 W. 123rd St.",
+   "zip": "60628",
+   "latitude": "41.6700406",
+   "longitude": "-87.6320972",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/628797"
+   }
+  },
+  {
+   "activity_id": "633473",
+   "type": "Program",
+   "title": "Senior Swim at West Pullman",
+   "category": "Open",
+   "activity_type": "Open",
+   "age_range": "Senior",
+   "fee": "0",
+   "start_date": "2027-01-02T09:15:00.000",
+   "end_date": "2027-01-02T10:15:00.000",
+   "date_notes": "From January 2, 2027 to January 2, 2027 Each Saturday from 9:15am to 10:15am",
+   "location_facility": "West Pullman Park",
+   "address": "401 W. 123rd St.",
+   "zip": "60628",
+   "latitude": "41.6700406",
+   "longitude": "-87.6320972",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/633473"
+   }
+  },
+  {
+   "activity_id": "633474",
+   "type": "Program",
+   "title": "Adult Swim at West Pullman",
+   "category": "Open",
+   "activity_type": "Open",
+   "age_range": "Adult",
+   "fee": "0",
+   "start_date": "2027-01-02T10:15:00.000",
+   "end_date": "2027-01-02T11:15:00.000",
+   "date_notes": "From January 2, 2027 to January 2, 2027 Each Saturday from 10:15am to 11:15am Each Saturday from 11:15am to 12:15pm",
+   "location_facility": "West Pullman Park",
+   "address": "401 W. 123rd St.",
+   "zip": "60628",
+   "latitude": "41.6700406",
+   "longitude": "-87.6320972",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/633474"
+   }
+  },
+  {
+   "activity_id": "595402",
+   "type": "Program",
+   "title": "Open Swim (Special Rec) at Independence",
+   "category": "Open",
+   "activity_type": "Open",
+   "age_range": "All Ages",
+   "fee": "0",
+   "start_date": "2027-01-15T18:00:00.000",
+   "end_date": "2027-03-12T19:00:00.000",
+   "date_notes": "From January 15, 2027 to March 12, 2027 Each Friday from 6pm to 7pm Except the following dates: Friday, Feb 12, 2027",
+   "location_facility": "Independence Park",
+   "address": "3945 N. Springfield Ave.",
+   "zip": "60618",
+   "latitude": "41.9529315",
+   "longitude": "-87.7247755",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/595402"
+   }
+  },
+  {
+   "activity_id": "596432",
+   "type": "Program",
+   "title": "Adult Swim at Mann",
+   "category": "Open",
+   "activity_type": "Open",
+   "age_range": "Adult",
+   "fee": "0",
+   "start_date": "2027-01-05T09:00:00.000",
+   "end_date": "2027-03-13T10:00:00.000",
+   "date_notes": "From January 5, 2027 to March 13, 2027 Each Tuesday,Wednesday,Thursday,Friday from 9am to 10am Each Tuesday,Wednesday,Thursday,Friday from 1pm to 2pm Each Saturday from 8:45am to 9:45am Each Saturday from 3:45pm to 4:45pm Each Tuesday,Thursday from 6:30pm to 7:30pm Each Tuesday,Thursday from 11am to 12pm Each Tuesday,Thursday from 6:30pm to 7:30pm Each Tuesday,Wednesday,Thursday,Friday from 1pm to 2pm Each Tuesday,Thursday from 11am to 12pm Each Tuesday,Wednesday,Thursday,Friday from 9am to 10am Each Saturday from 8:45am to 9:45am Each Saturday from 3:45pm to 4:45pm Except the following dates: Friday, Jan 29, 2027 Friday, Feb 12, 2027 Friday, Jan 29, 2027 Friday, Feb 12, 2027",
+   "location_facility": "Mann (James) Park",
+   "address": "3035 E. 130th St.",
+   "zip": "60633",
+   "latitude": "41.659128",
+   "longitude": "-87.5490374",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/596432"
+   }
+  },
+  {
+   "activity_id": "633433",
+   "type": "Program",
+   "title": "Adult Swim at Mann",
+   "category": "Open",
+   "activity_type": "Open",
+   "age_range": "Adult",
+   "fee": "0",
+   "start_date": "2027-01-02T08:45:00.000",
+   "end_date": "2027-01-02T09:45:00.000",
+   "date_notes": "From January 2, 2027 to January 2, 2027 Each Saturday from 8:45am to 9:45am Each Saturday from 3:45am to 4:45am",
+   "location_facility": "Mann (James) Park",
+   "address": "3035 E. 130th St.",
+   "zip": "60633",
+   "latitude": "41.659128",
+   "longitude": "-87.5490374",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/633433"
+   }
+  }
+ ]
+}
