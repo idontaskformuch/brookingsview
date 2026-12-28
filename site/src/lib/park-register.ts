@@ -2,7 +2,8 @@
  *  The list has Amundsen Park, 6200 W. Bloomingdale Ave., 4 miles east of itself, and ZIP codes of other parts of the city. Pure.
  *
  *  - More than REGISTER_MILES apart: the register's point and the community area it lies in.
- *  - Another ZIP code, or none: the register's, as long as it is one of the city's (the register has Carver Park in 60627, which is not on the list).
+ *  - The ZIP code is the source's (owner 28 Dec 2026: the register's are old for Eckhart, Pulaski and Gage Park). The register's is taken only when the
+ *    source has none or one more than ZIP_MILES from the park, and only when it is one of the city's. Fixed ones: SiteConfig.parkSports.zips.
  *  - The District's events (chicago_park_events.py) come from the same list: their point is checked too (eventsAtRegister).
  *  - A park is matched by its name, else by its street address, and only to one park. No match (Maggie Daley Park): the row as it came. */
 import type { ParkActivity } from './park-sports';
@@ -11,6 +12,8 @@ import { distanceKm } from './help-geo';
 
 export interface RegisterPark { park: string | null; street: string | null; zip: string | null; lat: number | null; lon: number | null }
 export const REGISTER_MILES = 0.5;
+/** As MAX_ZIP_MILES in scrapers/chicago_park_sports.py, which has already taken away a ZIP code far from the row's own point. */
+export const ZIP_MILES = 4;
 
 /** "Tom (Ping) Memorial Park" and "TOM (PING) MEML." -> "tom ping meml". */
 const nameKey = (s: string): string => s.toLowerCase().replace(/\(park no\. \d+\)/, '').replace(/[^a-z0-9]+/g, ' ')
@@ -38,13 +41,20 @@ function otherPoint(p: RegisterPark, lat: number | null, lon: number | null): { 
   return lat == null || lon == null || distanceKm({ lat, lon }, at) / 1.609 > REGISTER_MILES ? at : null;
 }
 
-export function withRegister(rows: ParkActivity[], register: RegisterPark[], areaSlugAt: (lat: number, lon: number) => string | null, isCityZip: (zip: string) => boolean): ParkActivity[] {
+/** `zipPoints`: a point for each ZIP code of the city. `fixedZips`: park as the source writes it -> its ZIP code, before every rule. */
+export function withRegister(rows: ParkActivity[], register: RegisterPark[], areaSlugAt: (lat: number, lon: number) => string | null, zipPoints: Record<string, number[]>, fixedZips: Record<string, string> = {}): ParkActivity[] {
   const find = finder(register);
+  const far = (zip: string, p: RegisterPark) => {
+    const at = Object.hasOwn(zipPoints, zip) ? zipPoints[zip] : null;
+    return !at || (p.lat != null && p.lon != null && distanceKm({ lat: at[0], lon: at[1] }, { lat: p.lat, lon: p.lon }) / 1.609 > ZIP_MILES);
+  };
   return rows.map((r) => {
+    const fixed = r.location_facility && Object.hasOwn(fixedZips, r.location_facility) ? fixedZips[r.location_facility] : null;
     const p = find(r.location_facility, r.address);
-    if (!p) return r;
+    if (!p) return fixed ? { ...r, zip: fixed } : r;
     const out = { ...r };
-    if (p.zip && isCityZip(p.zip)) out.zip = p.zip;
+    if (fixed) out.zip = fixed;
+    else if (p.zip && Object.hasOwn(zipPoints, p.zip) && (!r.zip || far(r.zip, p))) out.zip = p.zip;
     const at = otherPoint(p, r.latitude ? Number(r.latitude) : null, r.longitude ? Number(r.longitude) : null);
     if (at) Object.assign(out, { latitude: String(at.lat), longitude: String(at.lon), area: areaSlugAt(at.lat, at.lon) ?? undefined });
     return out;

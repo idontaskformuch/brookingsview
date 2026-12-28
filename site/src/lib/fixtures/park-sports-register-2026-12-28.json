@@ -225,6 +225,63 @@
    "activity_id": "628573",
    "activity_type": "Open",
    "location_facility": "Maggie Daley Park"
+  },
+  {
+   "fee": "11",
+   "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/596585",
+   "zip": "60642",
+   "area": "west-town",
+   "type": "Program",
+   "title": "Archery at Pulaski",
+   "address": "1419 W. Blackhawk St.",
+   "category": "Sports - Archery",
+   "end_date": "2027-03-17T19:30:00.000",
+   "latitude": "41.9067683",
+   "age_range": "Youth",
+   "longitude": "-87.6633132",
+   "date_notes": "From January 6, 2027 to March 17, 2027 Each Wednesday from 6:30pm to 7:30pm Except the following dates: Wednesday, Feb 10, 2027",
+   "start_date": "2027-01-06T18:30:00.000",
+   "activity_id": "596585",
+   "activity_type": "Instruction",
+   "location_facility": "Pulaski (Casimer) Park"
+  },
+  {
+   "fee": "16",
+   "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/597528",
+   "zip": "60632",
+   "area": "gage-park",
+   "type": "Program",
+   "title": "Fun and Games (Special Rec) at Gage",
+   "address": "2411 W. 55th St.",
+   "category": "Fun & Games",
+   "end_date": "2027-03-10T17:00:00.000",
+   "latitude": "41.7935846",
+   "age_range": "Adult",
+   "longitude": "-87.6849628",
+   "date_notes": "From January 5, 2027 to March 10, 2027 Each Tuesday,Wednesday from 3pm to 5pm Except the following dates: Tuesday, Feb 9, 2027 Wednesday, Feb 10, 2027",
+   "start_date": "2027-01-05T15:00:00.000",
+   "activity_id": "597528",
+   "activity_type": "Instruction",
+   "location_facility": "Gage (George) Park"
+  },
+  {
+   "fee": "18",
+   "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/597530",
+   "zip": "60615",
+   "area": "washington-park",
+   "type": "Program",
+   "title": "Fun and Games (Special Rec) at Washington",
+   "address": "5531 S. King Dr.",
+   "category": "Fun & Games",
+   "end_date": "2027-03-12T18:00:00.000",
+   "latitude": "41.7934569",
+   "age_range": "All Ages",
+   "longitude": "-87.6155009",
+   "date_notes": "From January 5, 2027 to March 12, 2027 Each Tuesday,Wednesday,Friday from 3pm to 6pm",
+   "start_date": "2027-01-05T15:00:00.000",
+   "activity_id": "597530",
+   "activity_type": "Instruction",
+   "location_facility": "Washington (George) Park"
   }
  ],
  "register": [
@@ -318,6 +375,20 @@
    "zip": "60610",
    "lat": 41.899279,
    "lon": -87.630577
+  },
+  {
+   "park": "PULASKI (CASIMER)",
+   "street": "1419 W BLACKHAWK ST",
+   "zip": "60622",
+   "lat": 41.906128,
+   "lon": -87.663303
+  },
+  {
+   "park": "GAGE (GEORGE)",
+   "street": "2415 W 55TH ST",
+   "zip": "60629",
+   "lat": 41.792924,
+   "lon": -87.6859
   }
  ]
 }

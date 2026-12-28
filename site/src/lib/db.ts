@@ -2537,7 +2537,7 @@ const getParkRegister = perBuild(async (): Promise<RegisterPark[]> =>
 async function atRegister(rows: ParkActivity[]): Promise<ParkActivity[]> {
   const register = await getParkRegister();
   const zips = zipPointsFor(TOWN_ID) ?? {}, polygons = siteConfig.areas?.polygons;
-  return withRegister(rows, register, (lat, lon) => (polygons ? areaAt(lat, lon, polygons) : null), (zip) => Object.hasOwn(zips, zip));
+  return withRegister(rows, register, (lat, lon) => (polygons ? areaAt(lat, lon, polygons) : null), zips, siteConfig.parkSports?.zips);
 }
 
 /** The Park District's activities behind /sports/<sport>/ as last read well (scrapers/chicago_park_sports.py), or null before the first read or

@@ -139,7 +139,7 @@ describe("a sport's page", () => {
 // Rows and register as stored on 28 Dec 2026 (fixtures/park-sports-register-2026-12-28.json), owner's corrections of that day.
 describe('against the register of parks', () => {
   const stored = checked.rows as unknown as ParkActivity[], zips = zipPointsFor('chicago_il')!, polygons = chicagoAreaPolygons();
-  const fixed = withRegister(stored, checked.register, (lat, lon) => areaAt(lat, lon, polygons), (z) => Object.hasOwn(zips, z));
+  const fixed = withRegister(stored, checked.register, (lat, lon) => areaAt(lat, lon, polygons), zips, { 'Maggie Daley Park': '60601', 'Washington (George) Park': '60637' });
   const of = (id: string) => fixed.find((r) => r.activity_id === id)!;
   it('Amundsen Park (628295), 4 miles off: the point and the area of the register', () => {
     expect(stored.find((r) => r.activity_id === '628295')!.area).toBe('logan-square');
@@ -154,12 +154,20 @@ describe('against the register of parks', () => {
     expect(areaAt(there.raw_data!.lat, there.raw_data!.lon, polygons)).toBe('austin');
     expect(eventsAtRegister([e], checked.register, 'chicago_public_library')).toEqual([e]);
   });
-  it('another ZIP code, or none: the register\'s; a point within half a mile stays', () => {
-    expect(['598986', '595547', '597031'].map((id) => of(id).zip)).toEqual(['60643', '60625', '60622']); // Morgan Park Sports Center, River, Eckhart
+  it('no ZIP code, or one far from the park: the register\'s; a point within half a mile stays', () => {
+    expect(['598986', '595547'].map((id) => of(id).zip)).toEqual(['60643', '60625']); // Morgan Park Sports Center, River
+    const river = { ...stored.find((r) => r.activity_id === '595547')!, zip: '60611' }; // changed: the ZIP code as the source has it
+    expect(withRegister([river], checked.register, () => null, zips)[0].zip).toBe('60625');
     expect(of('595547')).toMatchObject({ latitude: '41.9739812', area: 'lincoln-square' });
   });
-  it("a ZIP code that is not the city's is not taken (Carver, 60627); a park the register lacks stays as it came (Maggie Daley)", () => {
-    expect([of('597029').zip, of('628573').zip]).toEqual(['60827', '60605']);
+  it("the source's ZIP code stays when the register has another (Carver, Eckhart, Pulaski, Gage)", () => {
+    const zipAt = (park: string) => [...new Set(fixed.filter((r) => r.location_facility === park).map((r) => r.zip))];
+    expect(['Carver (George Washington) Park', 'Eckhart (Bernard) Park', 'Pulaski (Casimer) Park', 'Gage (George) Park'].map(zipAt)).toEqual([['60827'], ['60642'], ['60642'], ['60632']]);
+  });
+  it('the two fixed by hand: Washington Park, and Maggie Daley Park, which the register lacks', () => {
+    const washington = (rows: ParkActivity[]) => rows.find((r) => r.location_facility === 'Washington (George) Park')!.zip;
+    expect([washington(stored), washington(fixed)]).toEqual(['60615', '60637']);
+    expect(of('628573').zip).toBe('60601');
     expect(of('628573').area).toBe('loop');
   });
   it('no "(ASMG)", and "East 71st" apart', () => {
