@@ -348,6 +348,26 @@ def test_a_crawl_delay_under_the_cap_is_still_waited_between_requests():
     assert max(slept) > 9
 
 
+def _curling_club(slept, purpose="source", host="chicagocurlingclub.org"):
+    # the first group of chicagocurlingclub.org/robots.txt as fetched 28 Dec 2026
+    pages = [f"https://{host}/calendarMonth.php/2027/0{m}" for m in range(1, 7)]
+    sess = FakeSession({f"https://{host}/robots.txt": (200, "# Rules for all user agents to slow down\nUser-agent: *\nCrawl-delay: 120\n"), **{p: (200, "x") for p in pages}})
+    return pf.PoliteFetcher(purpose, "chicago_il", session=sess, ledger=pf.MemoryLedger(), cache_dir=None, sleep=slept.append), sess, pages
+
+
+def test_the_curling_club_alone_waits_its_full_delay_and_gets_five_requests_a_run():
+    """Owner 28 Dec 2026: robots.txt and four pages, 120 s before each page; every other host above the cap keeps its one request."""
+    slept = []
+    f, sess, pages = _curling_club(slept)
+    got = [f.get(p) for p in pages]
+    assert [isinstance(g, pf.Refused) for g in got] == [False] * 4 + [True] * 2 and len(sess.calls) == 5
+    assert len(slept) == 4 and all(s > 119 for s in slept)
+    for purpose, host in (("evidence", "chicagocurlingclub.org"), ("source", "windycitycurling.example")):  # another purpose, another host
+        f, sess, pages = _curling_club([], purpose, host)
+        assert [isinstance(f.get(p), pf.Refused) for p in pages[:2]] == [False, True] and len(sess.calls) == 2
+    assert pf.LONG_DELAY_SOURCES == {"chicagocurlingclub.org": 5}
+
+
 # --- a higher size cap for one call (owner's one-off yes 2026-11-14: main.withapps.io's _app bundle was cut at MAX_BYTES) -------------
 
 def test_max_bytes_raises_the_cap_for_one_call_and_the_default_cap_is_unchanged(tmp_path):

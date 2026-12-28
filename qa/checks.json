@@ -840,7 +840,7 @@
     "logic.crawl-delay-over-cap": {
       "severity": "hard",
       "born_from": "Moreno source probe 2026-11-14: morenovalleybusiness.com's robots.txt asks \"Crawl-delay: 600\"; polite_fetch cut it to MAX_CRAWL_DELAY_S (60), so robots + 3 requests went out about a minute apart. No built page shows it, so the regression fixture is the pytest: tests/test_polite_fetch.py 'a crawl delay above the cap is never shortened' with tests/fixtures/robots/morenovalleybusiness.txt verbatim (fails on 1dc35be's polite_fetch.py).",
-      "what": "a host whose robots.txt Crawl-delay is above MAX_CRAWL_DELAY_S getting a second request in one run, or any request after a shortened wait (pytest)"
+      "what": "a host whose robots.txt Crawl-delay is above MAX_CRAWL_DELAY_S getting a second request in one run, or any request after a shortened wait; Chicago Curling Club alone (owner 28 Dec 2026) gets at most five a run, robots.txt counted, 120 s apart (pytest)"
     },
     "logic.job-category-alias": {
       "severity": "soft",
@@ -1591,6 +1591,11 @@
       "severity": "hard",
       "born_from": "Owner 28 Dec 2026, order for /sports/bowling/: S3's pages say 'SOLD OUT' and 'There's still space', Better Off Bowling's 'Limited Availability!', and we read them once a week. Fixture: small-sports-2026-12-28.json, small-sports.test.ts; tests/test_chicago_small_sports.py.",
       "what": "a page of the small sports says that a league has room or is sold out (vitest + pytest)"
+    },
+    "data.small-sports-team-price": {
+      "severity": "hard",
+      "born_from": "Owner 28 Dec 2026, /sports/bowling/ live: $595 per team on S3's Sunday league, whose page says FULL TEAM SPOTS ARE SOLD OUT. Fixture: tests/fixtures/small_sports_2026-12-28/s3-sun.html, tests/test_chicago_small_sports.py.",
+      "what": "the price of a full team is shown when the league's page says that those places are gone (pytest)"
     },
     "data.small-sports-kept": {
       "severity": "hard",

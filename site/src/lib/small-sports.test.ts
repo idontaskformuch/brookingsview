@@ -25,7 +25,7 @@ describe('bowling', () => {
     expect(bowlingFacts(better, TODAY)).toEqual(['$74 per person until Jan 1, then $89', 'Ages 21 and up', 'Register by Jan 20']);
     expect(bowlingFacts(better, '2027-01-21')).toEqual(['$89 per person', 'Ages 21 and up']);
     expect(bowlingWhen(s3, TODAY)).toEqual(['5:30 PM', 'Feb 7 – Mar 21, 2027', 'Not on Feb 14']);
-    expect(bowlingFacts(s3, TODAY)).toEqual(['$95 per person', '$595 per team', 'Ages 21 to 42 if you join without a full team']);
+    expect(bowlingFacts(s3, TODAY)).toEqual(['$95 per person', 'Ages 21 to 42 if you join without a full team']);
   });
   it('Youth and Senior, monthly leagues, phone and link on the row; never that a league has room', () => {
     const html = bowlingHtml(sources, TODAY, true);
@@ -60,6 +60,7 @@ describe('roller derby', () => {
     const html = derbyHtml(sources, TODAY);
     expect(html.match(/data-small-sport/g)).toHaveLength(3);
     expect(html).toContain('Sat, Jan 16, 2027');
+    expect([...html.matchAll(/<a href="([^"]+)"[^>]*>Windy City Rollers</g)].map((m) => m[1])).toEqual(['jan', 'feb', 'mar'].map((m) => `https://www.windycityrollers.com/events/home-teams-${m}-2027`));
     expect(html).toContain(`<span class="ss-when">6:30 PM</span> Hell's Bells vs. Double Crossers`);
     expect(html).toContain('The Rink · 1122 East 87th Street, 60619');
     expect(html).toContain('href="https://www.zeffy.com/en-US/ticketing/home-team-season-game-3-january"');

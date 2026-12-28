@@ -20,7 +20,8 @@ Every fetch, the robots.txt fetches included, goes through here:
    and libcal.com are platforms shared by many organisations.
 4. One UA (scrapers/user_agent.py), MAX_BYTES cap, a redirect to another domain = Refused, at least MIN_GAP_S (or the robots
    Crawl-delay) between two requests to one domain. A Crawl-delay above MAX_CRAWL_DELAY_S is never shortened (owner 2026-11-14):
-   that host gets one request per run (per PoliteFetcher), the robots.txt read aside; a second one is Refused.
+   that host gets one request per run (per PoliteFetcher), the robots.txt read aside; a second one is Refused. One exception, LONG_DELAY_SOURCES
+   (owner 28 Dec 2026): the full delay is waited between all requests, at most N a run, robots.txt counted, for purpose source only.
 
 The log is local for now (FileLedger: .claude/fetch-ledger/<YYYY-MM-DD>.jsonl). How local runs and CI share one log is a proposal
 waiting for the owner (state.md); a shared Ledger plugs in here without changing callers.
@@ -49,6 +50,8 @@ DAY_LIMITED = ("evidence", "dryrun", "register")
 MAX_BYTES = 1_500_000
 MIN_GAP_S = 1.0
 MAX_CRAWL_DELAY_S = 60.0
+# host -> requests a run. Only with the owner's yes for that host: Chicago Curling Club, Crawl-delay 120, its class hours stand in its calendar alone.
+LONG_DELAY_SOURCES = {"chicagocurlingclub.org": 5}
 TIMEOUT_S = 25
 BLOCKED_STATUSES = ("403", "challenge")
 # what a failed connection said, kept in the log next to the exception's name
@@ -243,6 +246,7 @@ class PoliteFetcher:
         self._last: dict[str, float] = {}
         self._delay: dict[str, float] = {}
         self._over_cap: dict[str, float] = {}  # host -> its Crawl-delay above MAX_CRAWL_DELAY_S
+        self._left: dict[str, int] = {}  # LONG_DELAY_SOURCES host -> requests left this run
         self._used: set[str] = set()  # over-cap hosts that already had their one request this run
         self._llm_excluded: dict[str, dict] = {}  # url -> {"bot", "rule"}: an AI crawler's group disallows its path
         self._where = "ci" if os.environ.get("GITHUB_ACTIONS") == "true" and os.environ.get("GITHUB_RUN_ID") else "local"
@@ -311,7 +315,11 @@ class PoliteFetcher:
                     return Refused(key, f"already fetched today at {earlier['utc'][11:16]} UTC ({earlier['purpose']}, {earlier['where']}), "
                                         "no saved copy here: use the saved copy")
         host = parts.netloc.lower()
-        if host in self._over_cap:
+        if host in self._left:
+            if self._left[host] <= 0:
+                return Refused(key, f"at most {LONG_DELAY_SOURCES[host]} requests a run to {host}, robots.txt counted: already made")
+            self._left[host] -= 1
+        elif host in self._over_cap:
             if host in self._used:
                 return Refused(key, f"robots.txt Crawl-delay {self._over_cap[host]:g} s is above the {MAX_CRAWL_DELAY_S:g} s cap and is "
                                     "never shortened: one request per host per run, already made")
@@ -356,8 +364,12 @@ class PoliteFetcher:
         verdict = _robots.verdict(status, body, url)
         if verdict.llm_excluded:
             self._llm_excluded[url] = {"bot": verdict.ai_bot, "rule": verdict.ai_rule}
-        if verdict.crawl_delay and verdict.crawl_delay > MAX_CRAWL_DELAY_S:
-            self._over_cap[parts.netloc.lower()] = verdict.crawl_delay
+        host = parts.netloc.lower()
+        if verdict.crawl_delay and verdict.crawl_delay > MAX_CRAWL_DELAY_S and self.purpose == "source" and host in LONG_DELAY_SOURCES:
+            self._delay[registrable(host)] = verdict.crawl_delay
+            self._left.setdefault(host, LONG_DELAY_SOURCES[host] - 1)
+        elif verdict.crawl_delay and verdict.crawl_delay > MAX_CRAWL_DELAY_S:
+            self._over_cap[host] = verdict.crawl_delay
         elif verdict.crawl_delay:
             self._delay[registrable(parts.netloc)] = verdict.crawl_delay
         return verdict

@@ -17,7 +17,7 @@ import type { HubPage } from './sports-hub-page';
 export interface SmallSport { slug: 'bowling' | 'roller-derby' | 'curling'; name: string; h1: string; description: string }
 export const SMALL_SPORTS: SmallSport[] = [
   { slug: 'bowling', name: 'Bowling leagues', h1: 'Bowling leagues in Chicago', description: 'Bowling leagues in Chicago by day of the week, with start times, bowling alleys, addresses, dates and prices.' },
-  { slug: 'roller-derby', name: 'Roller derby', h1: 'Roller derby in Chicago: dates and tickets', description: 'Windy City Rollers home games in Chicago: dates, teams, start times, the rink and tickets.' },
+  { slug: 'roller-derby', name: 'Roller derby: Windy City Rollers', h1: 'Roller derby in Chicago: dates and tickets', description: 'Windy City Rollers, roller derby in Chicago: home game dates, teams, start times, the rink and tickets.' },
   { slug: 'curling', name: 'Curling', h1: 'Curling near Chicago: classes and leagues', description: 'Learn to curl near Chicago: class dates, times, price and address, and the clubs with leagues.' },
 ];
 const NAMES: Record<string, string> = { habetler: 'Habetler Bowl', s3: 'S3 Leagues', betteroff: 'Better Off Bowling', 'windy-rollers': 'Windy City Rollers', ccc: 'Chicago Curling Club' };
@@ -55,7 +55,7 @@ export function bowlingHtml(sources: SmallSportsSource[], today: string, adaptiv
 export function derbyHtml(sources: SmallSportsSource[], today: string): string {
   return `<ul class="ss-rows">${derbyNights(sources, today).map((r) => {
     const date = `${rowDate(r.date, 'en-US')}, ${r.date.slice(0, 4)}`;
-    return `<li class="ss" data-small-sport><h2><time datetime="${r.date}">${esc(date)}</time></h2><ul class="ss-lines">${r.bouts.map((b) => `<li><span class="ss-when">${clockOf(b.time)}</span> ${esc(b.teams.join(' vs. '))}</li>`).join('')}</ul>`
+    return `<li class="ss" data-small-sport><h2><time datetime="${r.date}">${esc(date)}</time></h2><p class="ss-links"><a href="${esc(r.url)}" rel="noopener" aria-label="${esc(`${r.name}, ${date}`)}">${esc(r.name)}</a></p><ul class="ss-lines">${r.bouts.map((b) => `<li><span class="ss-when">${clockOf(b.time)}</span> ${esc(b.teams.join(' vs. '))}</li>`).join('')}</ul>`
       + `<p class="ss-meta">${where(r)}</p>${links(r, r.tickets ?? r.url, r.tickets ? 'Tickets' : 'Details', `roller derby, ${date}`)}</li>`;
   }).join('')}</ul>`;
 }

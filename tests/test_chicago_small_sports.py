@@ -78,25 +78,44 @@ def test_less_than_half_of_the_stored_rows_is_a_bad_read():
 
 def test_a_price_or_an_hour_that_is_not_there_is_left_out():
     rows = parse("s3", lambda url: page(url).replace("PER BOWLER", "").replace("$675", ""))  # changed: no price on the pages
-    assert len(rows) == 3 and not any("fee" in r for r in rows) and [r.get("team_fee") for r in rows] == [595, None, None]
+    assert len(rows) == 3 and not any("fee" in r for r in rows) and not any("team_fee" in r for r in rows)
     first, *rest = parse("ccc", lambda url: page(url).replace("06:00 PM-08:00 PM", "", ) if url.endswith("2027/01") else page(url))  # changed: no hours on 9 Jan
     assert first["date"] == "2027-01-09" and "times" not in first and all("times" in r for r in rest)
 
 
-def test_the_classes_stand_without_hours_when_the_calendar_may_not_be_read():
-    """28 Dec 2026: robots.txt asks for 120 s, above PoliteFetcher's cap, so a run makes one request to the club."""
+def test_a_calendar_that_is_not_read_keeps_the_stored_classes():
     def get(url):
         if "calendarMonth" in url:
             raise ss.BadRead("refused")
         return page(url)
-    rows = parse("ccc", get)
-    assert [r["date"] for r in rows] == [r["date"] for r in ROWS["ccc"]] and not any("times" in r or "ends" in r for r in rows)
+    with pytest.raises(ss.BadRead):
+        parse("ccc", get)
+
+
+def test_five_requests_a_run_to_the_curling_club_at_most(monkeypatch):
+    monkeypatch.setattr(ss, "CCC_MONTHS", 2)  # changed: two months, so that the fixture's March is one too many
+    asked = []
+    rows = parse("ccc", lambda url: asked.append(url) or page(url))
+    assert len(asked) == 3 and [("times" in r) for r in rows] == [True, True, True, True, False]
 
 
 def test_weekly():
     now = datetime(2026, 12, 29, 0, 17, tzinfo=timezone.utc)  # Tuesday
-    assert ss.due(None, now) and ss.due(datetime(2026, 12, 28, 10, 0, tzinfo=timezone.utc), now)
-    assert not ss.due(datetime(2026, 12, 28, 12, 17, tzinfo=timezone.utc), now)
+    assert ss.due("s3", None, now) and ss.due("s3", datetime(2026, 12, 28, 10, 0, tzinfo=timezone.utc), now)
+    assert not ss.due("s3", datetime(2026, 12, 28, 12, 17, tzinfo=timezone.utc), now)
+
+
+def test_the_curling_club_is_read_once_a_week_on_tuesday_also_after_a_failure():
+    read = datetime(2026, 12, 28, 10, 26, tzinfo=timezone.utc)  # its first reading, a Monday
+    at = lambda d, h: datetime(2026 if d > 20 else 2027, 12 if d > 20 else 1, d, h, 30, tzinfo=timezone.utc)
+    assert [ss.due("ccc", read, t) for t in (at(28, 12), at(28, 18), at(29, 6), at(29, 12), at(29, 18), at(30, 0), at(30, 6), at(4, 18), at(5, 12))] == [
+        False, False, False, True, True, False, False, False, True]
+    assert not ss.due("ccc", at(29, 12), at(29, 18))
+
+
+def test_the_price_of_a_full_team_is_not_there_when_those_places_are_gone():
+    """S3's Sunday page: "$595 / FULL TEAM SPOTS ARE SOLD OUT FOR THIS LEAGUE."; Tuesday and Wednesday have the price alone."""
+    assert [r.get("team_fee") for r in parse("s3")] == [None, 675, 675]
 
 
 def test_sources_that_may_not_be_read():

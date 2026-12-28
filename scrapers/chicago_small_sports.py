@@ -8,7 +8,7 @@ Five sources, read once a week without a language model. Terms read 28 Dec 2026 
     s3            s3leagues.com/bowling/, the rows marked WINTER   terms: only for players (waiver)
     betteroff     betteroffbowling.com/chicago + each league       privacy: only about visitors' own data; no terms page
     windy-rollers windycityrollers.com/events                      no terms page
-    ccc           chicagocurlingclub.org Learn2Curl + calendar     no terms page; robots.txt asks for 120 s between requests and has no AI bots
+    ccc           chicagocurlingclub.org Learn2Curl + calendar     no terms page; robots.txt asks for 120 s between requests (waited in full) and has no AI bots
 Never read: leaguesecretary.com (its terms), drbowl.com, timberlanesbowl.com, wavelandbowl.com (asked, waiting for a written yes),
 windycitycurling.com (403 on 28 Dec 2026: a plain link only).
 
@@ -33,6 +33,8 @@ from scrapers.help_sources import DAYS, decode, lines
 TOWN = "chicago_il"
 ALERT_SCOPE = f"small-sports|{TOWN}"
 READ_WEEKDAY, READ_HOUR_UTC = 0, 11  # Monday
+CCC_WEEKDAY = 1  # Tuesday, and only in the run of the 12 hours after 11:00 UTC: once a week also when it fails (owner 28 Dec 2026)
+CCC_MONTHS = 3   # robots.txt, the class page and three months of the calendar = the five requests a run it may have (polite_fetch.LONG_DELAY_SOURCES)
 MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
 HABETLER = "https://www.habetlerbowl.com/"
 S3 = "https://s3leagues.com/bowling/"
@@ -143,7 +145,8 @@ def s3(get, today: date) -> list[dict]:
         off = [day_of(x, wd, today) for x in re.findall(r"NO GAMES \w+day, (\w+ \d+)", body)]
         # A price or an age that is not on the page is not shown (owner 28 Dec 2026).
         price = re.search(r"Individuals & Groups\n\$(\d+)\nPER BOWLER", body)
-        team = re.search(r"Full Teams\n\$(\d+)\n", body)
+        # Nor the price of a full team when the page says that those places are gone (owner 28 Dec 2026).
+        team = None if re.search(r"full team spots? (?:is|are) (?:now )?sold out", body, re.I) else re.search(r"Full Teams\n\$(\d+)\n", body)
         ages = re.search(r"free agent teams are for ages (\d+)\D(\d+)", body)
         address = page[max(k for k, x in enumerate(page) if x == venue) + 1]
         find(r"^\d+ \w", address, f"address on {page_url}")
@@ -233,11 +236,7 @@ def ccc(get, today: date) -> list[dict]:
             continue
         url = CCC_MONTH.format(d)
         if url not in months:
-            try:
-                months[url] = get(url)
-            except BadRead as exc:  # PoliteFetcher makes one request a run to a host whose Crawl-delay is above its cap: the day without hours
-                print(f"ccc: no hours ({exc})")
-                months[url] = ""
+            months[url] = get(url) if len(months) < CCC_MONTHS else ""  # a later month next week: until then the day without hours
         cell = (re.search(rf"(?s)calendarDay\.php/{d:%Y/%m/%d}\".*?</td>", months[url]) or [""])[0]
         hours = re.search(r"(\d\d:\d\d [AP]M)-(\d\d:\d\d [AP]M)<br />\s*<a [^>]*>Learn2Curl</a>", cell)  # none in the calendar: the day alone
         out.append(row(sport="curling", name="Learn2Curl", date=d.isoformat(), times=[clock(hours[1])] if hours else None, ends=clock(hours[2]) if hours else None, fee=int(price), ages=f"{age} and up",
@@ -271,11 +270,13 @@ def check_against_stored(rows: list[dict], before: list[dict], today: str) -> No
         raise BadRead(f"{len(rows)} rows, less than half of the {running} stored ones still running")
 
 
-def due(confirmed: datetime | None, now: datetime) -> bool:
-    """The last good reading is older than the latest Monday 11:00 UTC, so a failed one is made good by the next run."""
+def due(source: str, confirmed: datetime | None, now: datetime) -> bool:
+    """The last good reading is older than the latest Monday 11:00 UTC, so a failed one is made good by the next run. The curling club: CCC_WEEKDAY."""
     slot = now.replace(hour=READ_HOUR_UTC, minute=0, second=0, microsecond=0)
-    while slot > now or slot.weekday() != READ_WEEKDAY:
+    while slot > now or slot.weekday() != (CCC_WEEKDAY if source == "ccc" else READ_WEEKDAY):
         slot -= timedelta(days=1)
+    if source == "ccc" and now - slot >= timedelta(hours=12):
+        return False
     return confirmed is None or confirmed < slot
 
 
@@ -313,8 +314,8 @@ def main(argv: list[str]) -> int:
         stored = {k: (at, rows) for k, at, rows in conn.execute("SELECT source_id, confirmed_at, rows FROM small_sports WHERE town_id = %s", (TOWN,)).fetchall()}
     for source, (url, _) in SOURCES.items():
         at, before = stored.get(source, (None, []))
-        if "--if-due" in argv and not due(at, now):
-            print(f"{source}: read {at:%Y-%m-%d %H:%M} UTC, next reading Monday")
+        if "--if-due" in argv and not due(source, at, now):
+            print(f"{source}: last good reading {at or 'none'}, not due")
             continue
         problem, rows = None, []
         try:  # with no connection open while the pages are read
