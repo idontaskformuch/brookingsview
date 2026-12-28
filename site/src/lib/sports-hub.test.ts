@@ -23,6 +23,9 @@ const rows: HubRow[] = (fixture as any[]).map((r) => ({
   scoreAway: r.score_away, venue: r.venue, competition: r.competition, url: r.url,
 }));
 const games = hubGames(rows, on, ctx);
+/** The same rows with the Clan's entry for 30 Dec 2026 taken out of the config: the span 26 Dec-1 Jan (unconfirmed) decides, as it did until 28 Dec. */
+const beforeBox = hubGames(rows, { ...on, programs: on.programs!.map((p: any) => (p.id === 'glasgow-clan'
+  ? { ...p, venue_overrides: p.venue_overrides.filter((o: any) => o.date !== '2026-12-30') } : p)) }, ctx);
 const byId = (id: number) => games.find((g) => g.id === id)!;
 const team = (id: string) => hubTeams(on).find((t) => t.id === id)!;
 
@@ -50,8 +53,9 @@ describe('a row as the hub shows it', () => {
     expect(byId(3979)).toMatchObject({ title: 'Glasgow Clan v Cardiff Devils', venue: 'Braehead Arena', place: 'Renfrew',
       distance: 'about 5 miles from the city centre', href: 'https://clanihc.com/games/fixtures/' });
   });
-  it('Clan 3986 (30 Dec, F16): venue to be confirmed; 3987 (31 Dec): OVO Hydro, in Glasgow', () => {
-    expect(byId(3986)).toMatchObject({ venue: 'Venue to be confirmed', place: null, distance: null });
+  it('Clan 3986 (30 Dec) and 3987 (31 Dec): OVO Hydro, in Glasgow; 3986 without its own entry (F16, before 28 Dec): venue to be confirmed', () => {
+    expect(byId(3986)).toMatchObject({ venue: 'OVO Hydro', place: null });
+    expect(beforeBox.find((g) => g.id === 3986)).toMatchObject({ venue: 'Venue to be confirmed', place: null, distance: null });
     expect(byId(3987)).toMatchObject({ venue: 'OVO Hydro', place: null });
     expect(configHomeVenue(team('glasgow-clan'), '2027-01-01')).toEqual({ venue: null, tbc: true });
     expect(configHomeVenue(team('glasgow-clan'), '2027-01-02')).toEqual({ venue: 'Braehead Arena', tbc: false });
@@ -208,9 +212,9 @@ describe('/tonight/ and /this-weekend/ sport group (sports-deep S7, owner 2026-1
   // Same real rows (sports-hub.fixture.json, 2026-12-04). Only games at a venue in sports.venues: home games, both groups.
   const ev = eveningSportGames(games, on);
   it('home games of town and around teams, never away, played, or venue-to-be-confirmed games', () => {
-    expect(ev.map((g) => g.id)).toEqual([4016, 262, 1377, 4084, 1414, 3979, 3987, 292]);
+    expect(ev.map((g) => g.id)).toEqual([4016, 262, 1377, 4084, 1414, 3979, 3986, 3987, 292]);
     for (const away of [265, 1378, 3977, 4085]) expect(ev.some((g) => g.id === away)).toBe(false); // Easter Road, Inverness, Nottingham, Leicester
-    expect(ev.some((g) => g.id === 3986)).toBe(false); // "Venue to be confirmed" (Clan, unconfirmed override)
+    expect(eveningSportGames(beforeBox, on).some((g) => g.id === 3986)).toBe(false); // "Venue to be confirmed" (Clan, unconfirmed override)
     expect(ev.some((g) => g.id === 255)).toBe(false); // final
   });
   it('the town is always known: around at East Kilbride, Clan at Braehead in Renfrew, Celtic Park in Glasgow', () => {
