@@ -5,15 +5,21 @@ import { homeGames } from './home-games';
 import { homeGamesHtml, saleIsOpen } from './home-games-page';
 import { arenasOf, homeTeamHtml } from './home-team-page';
 import { normalizeTicketmasterRaw, type RawTicketmasterEvent } from './ticketmaster';
+import { ALL_CONFIGS } from './site-config';
 import { MORENO_VALLEY_HOME_TEAMS } from '../config/home-teams/moreno_valley_ca';
 import { CHICAGO_HOME_TEAMS } from '../config/home-teams/chicago_il';
 
 const items = normalizeTicketmasterRaw(fixture.events as unknown as RawTicketmasterEvent[], { includeSports: true });
 const list = homeGames(items, MORENO_VALLEY_HOME_TEAMS, '2026-12-28', 'Moreno Valley');
-const html = homeGamesHtml(list, 'Home games near Moreno Valley: dates and tickets', 'en-US', '2026-12-28');
+const TITLE = ALL_CONFIGS.find((c) => c.townId === 'moreno_valley_ca')!.homeGames!.title!;
+const html = homeGamesHtml(list, TITLE, 'en-US', '2026-12-28');
 const words = (s: string) => s.replace(/<style>.*?<\/style>/gs, '').replace(/<[^>]+>/g, '|').replace(/\|+/g, '|');
 
 describe("Moreno Valley's home games", () => {
+  it('the title and the H1 name open play too: "Where to play" stands on the page (owner 28 Dec 2026)', () => {
+    expect(TITLE).toBe('Moreno Valley sports: open play, home games and tickets');
+    expect(html).toContain(`<h1>${TITLE}</h1>`);
+  });
   it('six teams within 25 miles; not the Angels, Ducks or Thunder', () => {
     expect(MORENO_VALLEY_HOME_TEAMS.map((t) => t.name)).toEqual(['Ontario Reign', 'Empire Strykers', 'Inland Empire 66ers', 'Lake Elsinore Storm', 'Ontario Tower Buzzers', 'Rancho Cucamonga Quakes']);
   });

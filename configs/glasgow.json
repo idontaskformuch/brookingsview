@@ -290,6 +290,7 @@
       { "id": "west-of-scotland-rugby", "name": "West of Scotland", "sport": "rugby", "gender": "men", "group": "around", "status": "link", "link": "https://westofscotlandfc.co.uk/", "home_venue": "Burnbrae, Milngavie", "note": "Owner answer 6 F5 + 7 F10: out of the Glasgow list, link in 'around Glasgow'. Club site found by web search, not read. Scottish Rugby answer pending as for the other clubs." }
     ],
     "distance_origin": "George Square",
+    "venue_names": { "The city Stadium": "The City Stadium" },
     "venues": {
       "George Square": { "lat": 55.8611567, "lon": -4.2502189, "town": "Glasgow",
         "source": "https://nominatim.openstreetmap.org/search?q=George+Square%2C+Glasgow", "fetched": "2026-11-15" },
@@ -299,7 +300,7 @@
         "source": "https://www.caledoniagladiators.com/mens-fixtures/ (\"PLAYSPORT STEWARTFIELD WAY, EAST KILBRIDE G74 4GT\"); Nominatim 0 hits twice, no more lookups (owner 2026-11-15)", "fetched": "2026-11-15" },
       "Kirkintilloch Community Sport Complex": { "lat": null, "lon": null, "town": "Kirkintilloch",
         "source": "https://queensparkfc.co.uk/calendar/womens-combined-26-27/ (venue name, Queen's Park Women home games); Nominatim q=Kirkintilloch+Community+Sport+Complex 0 hits (owner 2026-11-15: one lookup as for Braehead)", "fetched": "2026-11-15" },
-      "The city Stadium": { "lat": null, "lon": null, "town": "Glasgow",
+      "The City Stadium": { "lat": null, "lon": null, "town": "Glasgow",
         "source": "https://queensparkfc.co.uk/calendar/mens-combined-26-27/ (the club's contact block: \"The City Stadium / Mount Florida / Glasgow, G42 9BA\"); Nominatim q=The+city+Stadium,+Glasgow 0 hits (owner 2026-12-04: one lookup each, no more)", "fetched": "2026-12-04" },
       "Celtic Park": { "lat": 55.8501815, "lon": -4.2068227, "town": "Glasgow",
         "source": "https://nominatim.openstreetmap.org/search?q=Celtic+Park%2C+Glasgow (leisure/stadium, city Glasgow, G40 3RE)", "fetched": "2026-12-04" },

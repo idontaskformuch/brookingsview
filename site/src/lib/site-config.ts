@@ -761,7 +761,7 @@ const CITIES: Record<string, SiteConfig> = {
     ...TOWN_REGISTRY.moreno_valley_ca,
     inTown: { postalTowns: ['Moreno Valley'] },
     townPages: ['burro-bonanza', 'month'],
-    homeGames: { teams: MORENO_VALLEY_HOME_TEAMS, title: 'Home games near Moreno Valley: dates and tickets' },
+    homeGames: { teams: MORENO_VALLEY_HOME_TEAMS, title: 'Moreno Valley sports: open play, home games and tickets' },
     weeklySports: MORENO_VALLEY_WEEKLY_SPORTS,
     workplaceShiftPoll: true,
     gscVerificationFile: 'google1f70310a17e1b00a.html',

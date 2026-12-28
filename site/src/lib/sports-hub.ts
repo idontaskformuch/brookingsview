@@ -40,7 +40,7 @@ export interface HubTeam {
 interface VenueOverride { date?: string; from?: string; to?: string; opponent?: string; status: 'confirmed' | 'unconfirmed'; venue?: string }
 interface Venue { lat: number | null; lon: number | null; town: string }
 export interface HubConfig {
-  enabled?: boolean; programs?: any[]; register?: any[]; venues?: Record<string, Venue>; distance_origin?: string; sources?: any[];
+  enabled?: boolean; programs?: any[]; register?: any[]; venues?: Record<string, Venue>; venue_names?: Record<string, string>; distance_origin?: string; sources?: any[];
 }
 
 /** A sport_events row as the hub reads it (lib/db.ts getHubSportEvents). */
@@ -154,7 +154,8 @@ export function toGame(row: HubRow, block: HubConfig, ctx: HubContext, s: HubStr
   const href = safeHref(row.url) ?? safeHref(team.fixtures_link) ?? safeHref(team.link);
   if (!href) return null;
   const ymd = ymdIn(row.startAt, ctx.tz);
-  let venue = row.venue;
+  // sports.venue_names: a ground the source misspells (Queen's Park's calendar: "The city Stadium").
+  let venue = row.venue ? block.venue_names?.[row.venue] ?? row.venue : null;
   let tbc = false;
   if (!venue && home) ({ venue, tbc } = configHomeVenue(team, ymd));
   const places = block.venues ?? {};

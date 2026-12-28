@@ -67,6 +67,10 @@ describe('a row as the hub shows it', () => {
     expect(byId(1378)).toMatchObject({ title: 'Inverness Caledonian Thistle v Queen\'s Park', venue: 'Caledonian Stadium', place: null });
     expect(byId(3978)).toMatchObject({ title: 'Coventry Blaze v Glasgow Clan', venue: null, place: null });
   });
+  it('Queen\'s Park 1377 at home: the ground as the club\'s own address writes it, not as the calendar row does', () => {
+    expect(rows.find((r) => r.id === 1377)!.venue).toBe('The city Stadium');
+    expect(byId(1377)).toMatchObject({ venue: 'The City Stadium', place: null, venueUnknown: false });
+  });
   it('Queen\'s Park Women 1414 at Kirkintilloch: town without distance', () => {
     expect(byId(1414)).toMatchObject({ venue: 'Kirkintilloch Community Sport Complex', place: 'Kirkintilloch', distance: null });
   });

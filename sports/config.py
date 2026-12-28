@@ -7,7 +7,7 @@ from sports import adapters, registry, venues
 
 NON_ADAPTER_SOURCES = ("manual_verified", "submissions")
 _TOP = {"enabled", "collect", "nearby_radius_miles", "programs", "rivalries", "sources", "source_priority", "submissions",
-        "register", "venues", "distance_origin", "overlap_requires_opponent"}
+        "register", "venues", "venue_names", "distance_origin", "overlap_requires_opponent"}
 _PROGRAM = {"id", "name", "short", "nickname", "colors", "home_venue", "level_default", "kind",
             "group", "status", "sport", "gender", "link", "venue_overrides", "sportmonks_team_id",
             "fixtures_link"}
@@ -122,6 +122,14 @@ def validate_sports_config(cfg: dict) -> list[str]:
                 bad(f"venues[{name!r}].town: required")
             if not (isinstance(v["fetched"], str) and _DATE.match(v["fetched"])):
                 bad(f"venues[{name!r}].fetched: YYYY-MM-DD")
+    # A ground the source misspells, as its own club writes it: {"The city Stadium": "The City Stadium"} (owner 28 Dec 2026).
+    names = block.get("venue_names", {})
+    if not isinstance(names, dict):
+        bad("venue_names: must be an object {name in the source: name shown}")
+        names = {}
+    for wrong, right in names.items():
+        if right not in (places or {}) or wrong in (places or {}):
+            bad(f"venue_names[{wrong!r}]: {right!r} must be in sports.venues, and {wrong!r} must not")
     origin = block.get("distance_origin")
     if origin is not None and origin not in (places or {}):
         bad(f"distance_origin: {origin!r} is not in sports.venues")

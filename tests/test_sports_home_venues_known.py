@@ -40,12 +40,20 @@ def test_every_home_ground_of_a_glasgow_team_has_a_town():
                | _home_venues_sportmonks(("Celtic", "Rangers"))
                | {p["home_venue"] for p in CFG["programs"] if p.get("home_venue")})
     assert {"The city Stadium", "Celtic Park", "Ibrox Stadium"} <= grounds
-    missing = sorted(g for g in grounds if not (VENUES.get(g) or {}).get("town"))
+    names = CFG["venue_names"]
+    missing = sorted(g for g in {names.get(g, g) for g in grounds} if not (VENUES.get(g) or {}).get("town"))
     assert missing == []
 
 
 def test_the_three_added_on_4_december_are_in_glasgow_with_a_source():
-    for name in ("The city Stadium", "Celtic Park", "Ibrox Stadium"):
+    for name in ("The City Stadium", "Celtic Park", "Ibrox Stadium"):
         v = VENUES[name]
         assert v["town"] == "Glasgow" and v["source"] and v["fetched"] == "2026-12-04"
-    assert VENUES["The city Stadium"]["lat"] is None  # Nominatim 0 hits: the town is from the club's page, no distance
+    assert VENUES["The City Stadium"]["lat"] is None  # Nominatim 0 hits: the town is from the club's page, no distance
+
+
+def test_queens_parks_ground_is_written_as_the_clubs_own_address_writes_it():
+    """Owner 28 Dec 2026: /sports/ said "The city Stadium". The club's address on the same page (all three saved pages) is
+    "The City Stadium / Mount Florida / Glasgow, G42 9BA"; only the game rows have the small c."""
+    assert CFG["venue_names"] == {"The city Stadium": "The City Stadium"}
+    assert "The city Stadium" not in VENUES
