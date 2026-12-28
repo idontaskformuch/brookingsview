@@ -29,6 +29,9 @@ import { MORENO_VALLEY_HOME_TEAMS } from '../config/home-teams/moreno_valley_ca'
 import { CHICAGO_HOME_TEAMS, CHICAGO_STATIONS } from '../config/home-teams/chicago_il';
 import type { HomeStations, HomeTeam } from './home-games';
 import { CHICAGO_SMALL_SPORTS } from '../config/small-sports/chicago_il';
+import { MORENO_VALLEY_WEEKLY_SPORTS } from '../config/weekly-sports/moreno_valley_ca';
+import { GLASGOW_WEEKLY_SPORTS } from '../config/weekly-sports/glasgow';
+import type { WeeklySportsPage } from './weekly-sports';
 import { chicagoAreaRecords, chicagoAreaPolygons, chicagoAliases, type AreaAlias } from './chicago-areas';
 import type { AreaFeatureCollection } from './client/area-lookup-us';
 
@@ -262,6 +265,8 @@ export interface SiteConfig {
   parkSports?: { zips: Record<string, string> };
   /** /sports/bowling/, /sports/roller-derby/ and /sports/curling/ from the organizers' own pages (Chicago, owner 28 Dec 2026; lib/small-sports.ts). */
   smallSports?: SmallSportsConfig;
+  /** /sports/<slug>/ from a source that lists sessions by weekday without dates (Moreno Valley, Glasgow; owner 28 Dec 2026; lib/weekly-sports.ts). */
+  weeklySports?: WeeklySportsPage[];
   /** /sports/ = these teams' upcoming home games from the stored Ticketmaster listings, by team (Chicago, owner 23 Dec 2026;
    *  lib/home-games.ts). Mirrored in astro.config.mjs TOWN_GATED_PAGES '/sports/' (home-games.test.ts). */
   homeGames?: {
@@ -757,6 +762,7 @@ const CITIES: Record<string, SiteConfig> = {
     inTown: { postalTowns: ['Moreno Valley'] },
     townPages: ['burro-bonanza', 'month'],
     homeGames: { teams: MORENO_VALLEY_HOME_TEAMS, title: 'Home games near Moreno Valley: dates and tickets' },
+    weeklySports: MORENO_VALLEY_WEEKLY_SPORTS,
     workplaceShiftPoll: true,
     gscVerificationFile: 'google1f70310a17e1b00a.html',
     content: {
@@ -1044,6 +1050,7 @@ const CITIES: Record<string, SiteConfig> = {
   // yet listed in the US towns' network disclosure. Phase 3 enables sources one by one.
   glasgow: {
     ...TOWN_REGISTRY.glasgow,
+    weeklySports: GLASGOW_WEEKLY_SPORTS,
     inTown: { postalTowns: ['Glasgow'], authorities: ['S12000049'] },  // Glasgow City council area
     // A7a (owner 13 Dec): one area, the same code path Manchester's ten will use. Noindex for good (indexable false, decision 1);
     // meetingsVerifiedOn not set. CoInS meetings have authority_id NULL = this one area.

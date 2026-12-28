@@ -51,6 +51,54 @@
       "why": "The dates on /school-calendar/ (owner 23 Dec 2026): once a month, are both PDFs byte for byte the ones the approved dates were read from, and does the district's page still link them and no other family calendar? Alerts only, never updates a date. See scripts/school_calendar_watch.py.",
       "rules": [ { "kind": "school_calendar", "every_days": 28, "file": "site/src/config/school-holidays/chicago_il.json", "baselines": "configs/shared/source_watch",
         "links": "https://cdn\\.bfldr\\.com/[^\"\\s]*Calend_Fam_SY\\d\\d-\\d\\d_D_EN_SP[^\"\\s]*" } ]
+    },
+    {
+      "id": "moval-open-play",
+      "town": "moreno_valley_ca",
+      "url": "https://moval.org/parks-comm-svc/sports-calendar.html",
+      "title": "[moreno_valley_ca] Open play days, times or fees changed",
+      "why": "/sports/open-play/ has its rows by hand from this page (site/src/config/weekly-sports/moreno_valley_ca.ts, owner 28 Dec 2026). Badminton is shown on Friday only, because the city's two other pages have no Saturday.",
+      "rules": [
+        {
+          "kind": "present",
+          "text": "Youth Basketball, Volleyball, & Badminton Resident: $2 | Nonresident: $2.50 18+ Years Basketball, Volleyball, & Badminton Resident: $4.75 | Nonresident: $6.50",
+          "meaning": "the fees"
+        },
+        {
+          "kind": "present",
+          "text": "Open Play Schedule Community & Recreation Center Day Activity Time Sunday Open Play Volleyball for Kids & Teens 11 am – 2 pm Monday Open Play Basketball for Adults 7:30 am – 11 am Open Play Basketball for Kids & Teens 5 pm – 9 pm Tuesday Open Play Basketball for Adults 7:30 am – 11am Open Play Basketball for Kids & Teens 5 pm – 9 pm Wednesday Open Play Volleyball for Adults 5 pm – 9 pm Thursday Open Play Basketball for Adults 7:30am – 11 am Open Play Volleyball for Adults 5 pm – 9 pm Friday Open Play Basketball for Adults 7:30am – 11 am Open Play Badminton for Youth and Adults 5 pm – 9 pm Saturday Open Play Badminton for Youth and Adults 5 pm – 9 pm Woodland Park Day Activity Time Sunday Open Play Pickleball for All Ages 8 am – 11 am Monday Open Play Pickleball for All Ages 5 pm – 9 pm Tuesday Open Play Pickleball for All Ages 8 am – 11 am Thursday Open Play Pickleball for All Ages 5 pm – 9 pm",
+          "meaning": "the schedule"
+        }
+      ]
+    },
+    {
+      "id": "glasgow-disability-sport",
+      "town": "glasgow",
+      "url": "https://www.glasgowlife.org.uk/sport/accessible-sport-and-activities",
+      "title": "[glasgow] Glasgow Life's weekly disability sport changed",
+      "why": "/sports/disability/ has its nine sessions by hand from this page (site/src/config/weekly-sports/glasgow.ts, owner 28 Dec 2026).",
+      "rules": [
+        {
+          "kind": "present",
+          "text": "Monday @ Glasgow Club Tollcross between 10am - 2.30pm Wednesday @ Glasgow Club Gorbals between 10am – 2.30pm Friday @ Glasgow Club Springburn between 10am - 2pm",
+          "meaning": "the activity days"
+        },
+        {
+          "kind": "present",
+          "text": "This session takes place at Glasgow Club Donald Dewar on a Saturday between 12pm and 2pm. Sessions cost £3.50",
+          "meaning": "basketball"
+        },
+        {
+          "kind": "present",
+          "text": "5pm - 5.45pm: ASN Family Football (5-10 years) Unstructured free play for children to explore, play and have fun alongside their parent/ carer. £3 per session 6pm - 6.45pm: ASN Coached Football Structured activities led by our coaches for children aged 5-10 and 11-15. £5 per session",
+          "meaning": "football"
+        },
+        {
+          "kind": "present",
+          "text": "Sun 10am-12noon: Glasgow Club Tollcross Sun 2pm-4pm: Glasgow Club Palace of Art Sat 9.30am-11.30am (starts 22 March: Glasgow Club Donald Dewar £2.50 per child. To book contact centre directly on: GC Tollcross: 0141 276 8282 GC Palace of Art: 0141 276 3896 GC Donald Dewar: 0141 276 0774",
+          "meaning": "family play"
+        }
+      ]
     }
   ]
 }
