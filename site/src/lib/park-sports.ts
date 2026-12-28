@@ -257,15 +257,17 @@ function session(s: Schedule, from: string, to: string, step: 1 | -1): string | 
 }
 
 const mondayFirst = (d: number) => (d + 6) % 7;
+/** "9–10 AM", "9–10 AM and 1–2 PM", "9–10 AM, noon–1 PM and 2–3 PM". */
+const listed = (xs: string[]): string => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
 /** "Mon, Wed 6:45–8:45 PM"; days with the same hours together, Monday first. */
 export function slotWords(slots: Slot[]): string {
-  const byDay = new Map<number, string>();
+  const byDay = new Map<number, string[]>();
   for (const s of [...slots].sort((a, b) => mondayFirst(a.weekday) - mondayFirst(b.weekday) || a.from.localeCompare(b.from))) {
     const t = timesCompact(s.from, s.to, 'us');
-    byDay.set(s.weekday, byDay.has(s.weekday) ? `${byDay.get(s.weekday)} and ${t}` : t);
+    byDay.set(s.weekday, [...(byDay.get(s.weekday) ?? []), t]);
   }
   const groups = new Map<string, number[]>();
-  for (const [d, t] of byDay) groups.set(t, [...(groups.get(t) ?? []), d]);
+  for (const [d, ts] of byDay) { const t = listed(ts); groups.set(t, [...(groups.get(t) ?? []), d]); }
   return [...groups].map(([t, days]) => `${daysCompact(days)} ${t}`).join('; ');
 }
 
@@ -300,15 +302,17 @@ export function toRow(r: ParkActivity, today: string, areaNames: ReadonlyMap<str
   const title = baseTitle(r.title);
   const first = r.start_date.slice(0, 10), end = r.end_date.slice(0, 10);
   const from = first > today ? first : today;
-  const s: Schedule | null = first === end
-    ? { slots: [{ weekday: weekdayOf(first), from: r.start_date.slice(11, 16), to: r.end_date.slice(11, 16) }], except: parseSchedule(r.date_notes)?.except ?? [] }
-    : parseSchedule(r.date_notes);
+  const said = parseSchedule(r.date_notes);
+  // A single day: every span the sentence has for its weekday (633378 Open Swim, 12:15 and 2:45), else the hours of the row (an event without a sentence).
+  const own = said?.slots.filter((x) => x.weekday === weekdayOf(first)) ?? [];
+  const s: Schedule | null = first !== end ? said
+    : { slots: own.length ? own : [{ weekday: weekdayOf(first), from: r.start_date.slice(11, 16), to: r.end_date.slice(11, 16) }], except: said?.except ?? [] };
   const next = s ? session(s, from, end, 1) : end >= today ? from : null;
   if (!next) return null;
   const fee = num(r.fee);
-  const off = (s?.except ?? []).filter((d) => d >= today && s!.slots.some((x) => x.weekday === weekdayOf(d)));
+  const off = (s?.except ?? []).filter((d) => d >= from && d <= end && s!.slots.some((x) => x.weekday === weekdayOf(d)));
   const { age, ages } = ageOf(r.age_range);
-  const dayHours = first === end ? timesCompact(s!.slots[0].from, s!.slots[0].to, 'us') : null;
+  const dayHours = first === end ? listed(s!.slots.map((x) => timesCompact(x.from, x.to, 'us'))) : null;
   return {
     id: r.activity_id, title: shownTitle(title), park: r.location_facility ? parkName(r.location_facility) : r.title.replace(/\s+/g, ' ').trim().slice(title.length + 4),
     area: r.area ? areaNames.get(r.area) ?? null : null, address: r.address ? shownAddress(r.address) : null, zip: r.zip ?? null, lat: num(r.latitude), lon: num(r.longitude),
@@ -362,12 +366,12 @@ export interface ParkSection { id: string; title: string; rows: ParkSportRow[] }
 const KIND_SECTIONS: { id: Kind; title: string }[] = [{ id: 'open', title: 'Open play' }, { id: 'class', title: 'Classes' }, { id: 'league', title: 'Leagues' }, { id: 'event', title: 'Events' }];
 
 /** The sections of a sport's page, empty ones left out: open play before classes; for adaptive sports one section per sport. */
-export function sectionsOf(sport: ParkSport, rows: ParkActivity[], today: string, areaNames: ReadonlyMap<string, string>): ParkSection[] {
+export function sectionsOf(sport: ParkSport, list: ParkActivity[], today: string, areaNames: ReadonlyMap<string, string>): ParkSection[] {
+  const rows = atOpenPools(list);
   const { match, parts } = sport;
   const base = (r: ParkActivity) => baseTitle(r.title);
   if (parts) {
-    const open = rows.filter(poolOpen(rows));
-    return parts.map((p) => ({ id: p.id, title: p.title, rows: rowsOf(open.filter((r) => p.match.test(base(r))), today, areaNames) })).filter((x) => x.rows.length > 0);
+    return parts.map((p) => ({ id: p.id, title: p.title, rows: rowsOf(rows.filter((r) => p.match.test(base(r))), today, areaNames) })).filter((x) => x.rows.length > 0);
   }
   if (!match) {
     const [titles, sections] = sport.slug === 'veterans' ? [VETERANS_TITLES, VETERANS_SECTIONS] : [ADAPTIVE_TITLES, ADAPTIVE_SECTIONS];
@@ -378,10 +382,29 @@ export function sectionsOf(sport: ParkSport, rows: ParkActivity[], today: string
   return KIND_SECTIONS.map((k) => ({ ...k, title: k.id === 'open' ? sport.openTitle ?? k.title : k.title, rows: all.filter((r) => r.kind === k.id) })).filter((x) => x.rows.length > 0);
 }
 
-/** "West Pullman Pool Closed for Repairs", Jan 4 to Mar 12, stands in the list beside the pool's own swims: those that reach into its dates are not shown. */
-export function poolOpen(rows: ParkActivity[]): (r: ParkActivity) => boolean {
-  const closed = rows.filter((r) => /\bpool closed\b/i.test(r.title));
-  return (r) => !closed.some((c) => c.location_facility === r.location_facility && r.start_date <= c.end_date && r.end_date >= c.start_date);
+const addDays = (ymd: string, n: number) => new Date(Date.parse(`${ymd}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+/** What takes place in the water: the title, or a category "Aquatics - ..." (indoor rowing is on machines). */
+const inPool = (r: ParkActivity) => /\bswim(?:ming)?\b|\baquatic\b|\bwater (?:aerobics|walking|polo)\b/i.test(r.title) || /^Aquatics - (?!Rowing)/.test(r.category ?? '');
+/** Weeks a session must go on after its pool opens again to be shown from then on (owner 28 Dec 2026). */
+const AFTER_CLOSURE_DAYS = 7;
+
+/** "West Pullman Pool Closed for Repairs", Jan 4 to Mar 12, stands in the list beside that pool's own swims and lessons (owner 28 Dec 2026): the days
+ *  inside the closure are taken away, those before it stay, and an activity that goes on for a week or more after it is there from its first session
+ *  then. The closure is read from the list itself, so without that row everything is back. */
+export function atOpenPools(rows: ParkActivity[]): ParkActivity[] {
+  const closures = rows.filter((r) => /\bpool closed\b/i.test(r.title)).map((c) => ({ at: c.location_facility, from: c.start_date.slice(0, 10), to: c.end_date.slice(0, 10) }));
+  return closures.reduce((list, c) => list.flatMap((r) => {
+    const first = r.start_date.slice(0, 10), end = r.end_date.slice(0, 10);
+    if (r.location_facility !== c.at || !inPool(r) || end < c.from || first > c.to) return [r];
+    const s = parseSchedule(r.date_notes), out: ParkActivity[] = [];
+    const between = (a: string, b: string) => {
+      const [x, y] = s && a <= b ? [session(s, a, b, 1), session(s, a, b, -1)] : [null, null];
+      if (x && y) out.push({ ...r, start_date: x + r.start_date.slice(10), end_date: y + r.end_date.slice(10) });
+    };
+    if (first < c.from) between(first, addDays(c.from, -1));
+    if (end >= addDays(c.to, AFTER_CLOSURE_DAYS)) between(addDays(c.to, 1), end);
+    return out;
+  }), rows);
 }
 
 /** Titles for people with disabilities that nobody has read yet: not on /sports/adaptive/ until they are in ADAPTIVE_TITLES. */
@@ -394,7 +417,6 @@ export const unreadVeterans = (rows: ParkActivity[]): string[] =>
 
 /** What the title says besides the sport and the section it stands under ("Pickleball - Drills and Skills - Int. 1" -> "Drills and Skills - Int. 1"). */
 export function titleBeside(title: string, sport: ParkSport): string {
-  if (sport.parts) return sport.parts.some((p) => p.title.toLowerCase() === title.toLowerCase()) ? '' : title;
   if (!sport.match) return title;
   const name = sport.name.replace(/ \(.*\)$/, '');
   const rest = title.replace(/ - Open$/, '');
@@ -403,9 +425,23 @@ export function titleBeside(title: string, sport: ParkSport): string {
   return same && !more ? '' : same && more.startsWith(' - ') ? more.slice(3) : rest;
 }
 
+/** "Open Swim (Special Recreation)" -> "Open swim (Special Recreation)", as the page writes it. */
+export const swimName = (title: string): string => title.replace(/\bSwim\b/, 'swim');
+const SWIM_ORDER = ['open', 'adult', 'senior', 'teen', 'youth', 'parent and child', 'parent and tot', 'lap'];
+const swimRank = (title: string) => { const i = SWIM_ORDER.findIndex((w) => title.toLowerCase().startsWith(w)); return i < 0 ? SWIM_ORDER.length : i; };
+/** The swims of a page pool by pool (owner 28 Dec 2026): each pool once, by name, with every session of it, open swim first and lap swim last. */
+export function poolsOf(sections: ParkSection[]): { pool: ParkCard; swims: ParkCard[] }[] {
+  const pools = new Map<string, ParkCard[]>();
+  for (const c of sections.flatMap((s) => cardsOf(s.rows))) pools.set(c.park, [...(pools.get(c.park) ?? []), c]);
+  return [...pools].sort(([a], [b]) => a.localeCompare(b)).map(([, cards]) => {
+    const swims = [...cards].sort((a, b) => swimRank(a.title) - swimRank(b.title) || a.title.localeCompare(b.title) || (a.age ?? '').localeCompare(b.age ?? ''));
+    return { pool: { ...swims[0], last: swims.map((c) => c.last).sort().at(-1)!, ages: [...new Set(swims.flatMap((c) => c.ages))] }, swims };
+  });
+}
+
 /** The parks of one area per sport, for its page (/area/<slug>/): "Pickleball: Horner Park, Revere Park". */
 export function parkSportsInArea(rows: ParkActivity[], areaSlug: string, today: string): { slug: string; name: string; parks: string[] }[] {
-  const mine = rows.filter((r) => r.area === areaSlug);
+  const mine = atOpenPools(rows).filter((r) => r.area === areaSlug);
   return PARK_SPORTS.map((s) => ({ slug: s.slug, name: s.name, parks: [...new Set(sectionsOf(s, mine, today, new Map()).flatMap((x) => x.rows.map((r) => r.park)))].sort() }))
     .filter((s) => s.parks.length > 0);
 }

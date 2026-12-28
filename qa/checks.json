@@ -1585,7 +1585,7 @@
     "content.park-sports-pools-veterans": {
       "severity": "hard",
       "born_from": "Dry run 28 Dec 2026 of /sports/open-swim/ and /sports/veterans/: the Park District's list has 'West Pullman Pool Closed for Repairs' beside that pool's own swims, 'from 11:15pm to 12:15am' (595454) and the classes at Veteran's Memorial park. Fix: poolOpen, parseSchedule, VETERANS_TITLES in site/src/lib/park-sports.ts. Fixture: park-sports-next-2026-12-28.json, park-sports.test.ts.",
-      "what": "a swim is listed at a pool that the same list says is closed, hours in the middle of the night are shown, or /sports/veterans/ has a row that is not for veterans as a group (vitest)"
+      "what": "a session in the water is listed on a day its pool is closed by the same list, a single day lacks one of the source's spans (633378, 633379, 633440, owner 28 Dec 2026), hours in the middle of the night are shown, or /sports/veterans/ has a row that is not for veterans as a group (vitest)"
     },
     "content.park-sports-words": {
       "severity": "hard",

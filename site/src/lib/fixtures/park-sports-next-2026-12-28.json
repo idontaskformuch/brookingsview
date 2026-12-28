@@ -786,6 +786,306 @@
    "information_link": {
     "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/633433"
    }
+  },
+  {
+   "activity_id": "594169",
+   "type": "Program",
+   "title": "Adult Swim at Independence",
+   "category": "Open",
+   "activity_type": "Open",
+   "age_range": "Adult",
+   "fee": "0",
+   "start_date": "2027-01-04T08:00:00.000",
+   "end_date": "2027-03-13T09:00:00.000",
+   "date_notes": "From January 4, 2027 to March 13, 2027 Each Monday,Tuesday,Wednesday,Thursday,Friday from 8am to 9am Each Monday,Tuesday,Wednesday,Thursday,Friday from 10am to 11am Each Monday,Tuesday,Wednesday,Thursday,Friday from 7pm to 7:45pm Each Monday,Tuesday,Wednesday,Thursday,Friday from 2pm to 3pm Each Saturday from 8:15am to 9am Each Tuesday,Thursday from 6pm to 7pm Each Saturday from 9am to 10am Each Monday,Tuesday,Wednesday,Thursday,Friday from 8am to 9am Each Monday,Tuesday,Wednesday,Thursday,Friday from 10am to 11am Each Monday,Tuesday,Wednesday,Thursday,Friday from 7am to 7:45am Each Monday,Tuesday,Wednesday,Thursday,Friday from 2pm to 3pm Each Tuesday,Thursday from 6pm to 7pm Each Saturday from 8:15am to 9am Each Saturday from 9am to 10am Except the following dates: Monday, Jan 18, 2027 Monday, Feb 15, 2027 Monday, Jan 18, 2027 Monday, Feb 15, 2027 Monday, Jan 18, 2027 Monday, Feb 15, 2027 Monday, Jan 18, 2027 Monday, Feb 15, 2027",
+   "location_facility": "Independence Park",
+   "address": "3945 N. Springfield Ave.",
+   "zip": "60618",
+   "latitude": "41.9529315",
+   "longitude": "-87.7247755",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/594169"
+   }
+  },
+  {
+   "activity_id": "628616",
+   "type": "Program",
+   "title": "Learn to Swim (Special Rec) at West Pullman",
+   "category": "Aquatics - Lessons",
+   "activity_type": "Instruction",
+   "age_range": "All Ages",
+   "fee": "0",
+   "start_date": "2027-01-06T11:15:00.000",
+   "end_date": "2027-03-13T13:00:00.000",
+   "date_notes": "From January 6, 2027 to March 13, 2027 Each Wednesday from 11:15am to 1pm Each Saturday from 1:15pm to 2:15pm Except the following dates: Wednesday, Feb 10, 2027 Saturday, Feb 13, 2027",
+   "location_facility": "West Pullman Park",
+   "address": "401 W. 123rd St.",
+   "zip": "60628",
+   "latitude": "41.6700406",
+   "longitude": "-87.6320972",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/628616"
+   }
+  },
+  {
+   "activity_id": "629238",
+   "type": "Program",
+   "title": "Lap Swim at Ping Tom",
+   "category": "Open",
+   "activity_type": "Open",
+   "age_range": "Adult",
+   "fee": "42",
+   "start_date": "2027-01-04T09:00:00.000",
+   "end_date": "2027-03-27T10:00:00.000",
+   "date_notes": "From January 4, 2027 to March 27, 2027 Each Monday,Tuesday,Wednesday,Thursday,Friday from 9am to 10am Each Monday,Tuesday,Wednesday,Thursday,Friday from 2pm to 3pm Each Monday,Tuesday,Thursday,Friday from 1pm to 2pm Each Saturday from 9am to 9:45am Each Saturday from 3:15pm to 4pm Except the following dates: Monday, Jan 18, 2027 Monday, Feb 15, 2027 Monday, Jan 18, 2027 Monday, Feb 15, 2027 Monday, Jan 18, 2027 Monday, Feb 15, 2027",
+   "location_facility": "Tom (Ping) Memorial Park",
+   "address": "1700 S. Wentworth Ave.",
+   "zip": "60616",
+   "latitude": "41.8591184",
+   "longitude": "-87.6325964",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/629238"
+   }
+  },
+  {
+   "activity_id": "630382",
+   "type": "Program",
+   "title": "Intro to Volleyball (ASMG) at Gately",
+   "category": "Sports - Volleyball",
+   "activity_type": "Instruction",
+   "age_range": "Youth",
+   "fee": "28",
+   "start_date": "2027-01-10T10:00:00.000",
+   "end_date": "2027-01-31T10:45:00.000",
+   "date_notes": "From January 10, 2027 to January 31, 2027 Each Sunday from 10am to 10:45am",
+   "location_facility": "Gately (James) Park",
+   "address": "10201 S. Cottage Grove",
+   "zip": "60628",
+   "latitude": "41.7085158809",
+   "longitude": "-87.6031780243",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/630382"
+   }
+  },
+  {
+   "activity_id": "630384",
+   "type": "Program",
+   "title": "Volleyball - Skills and Drills (ASMG) at Gately",
+   "category": "Sports - Volleyball",
+   "activity_type": "Instruction",
+   "age_range": "Youth",
+   "fee": "28",
+   "start_date": "2027-01-10T11:00:00.000",
+   "end_date": "2027-01-31T11:45:00.000",
+   "date_notes": "From January 10, 2027 to January 31, 2027 Each Sunday from 11am to 11:45am",
+   "location_facility": "Gately (James) Park",
+   "address": "10201 S. Cottage Grove",
+   "zip": "60628",
+   "latitude": "41.7085158809",
+   "longitude": "-87.6031780243",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/630384"
+   }
+  },
+  {
+   "activity_id": "630581",
+   "type": "Program",
+   "title": "Independence Pool Closed for Repairs",
+   "category": "Open",
+   "activity_type": "Open",
+   "age_range": "All Ages",
+   "fee": "0",
+   "start_date": "2027-01-04T07:00:00.000",
+   "end_date": "2027-03-11T08:00:00.000",
+   "date_notes": "From January 4, 2027 to March 11, 2027 Each Monday,Tuesday,Wednesday,Thursday,Friday,Saturday from 7am to 8am Except the following dates: Monday, Jan 18, 2027 Monday, Feb 15, 2027",
+   "location_facility": "Independence Park",
+   "address": "3945 N. Springfield Ave.",
+   "zip": "60618",
+   "latitude": "41.9529315",
+   "longitude": "-87.7247755",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/630581"
+   }
+  },
+  {
+   "activity_id": "630584",
+   "type": "Program",
+   "title": "Ping Tom Pool Closed for Repairs",
+   "category": "Open",
+   "activity_type": "Open",
+   "age_range": "All Ages",
+   "fee": "0",
+   "start_date": "2027-01-04T07:00:00.000",
+   "end_date": "2027-03-13T08:00:00.000",
+   "date_notes": "From January 4, 2027 to March 13, 2027 Each Monday,Tuesday,Wednesday,Thursday,Friday,Saturday from 7am to 8am Except the following dates: Monday, Jan 18, 2027 Monday, Feb 15, 2027",
+   "location_facility": "Tom (Ping) Memorial Park",
+   "address": "1700 S. Wentworth Ave.",
+   "zip": "60616",
+   "latitude": "41.8591184",
+   "longitude": "-87.6325964",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/630584"
+   }
+  },
+  {
+   "activity_id": "633222",
+   "type": "Program",
+   "title": "Special Olympics Family Learn to Swim at Independence",
+   "category": "Sports - Special Olympics",
+   "activity_type": "Instruction",
+   "age_range": "Youth",
+   "fee": "0",
+   "start_date": "2027-03-08T18:00:00.000",
+   "end_date": "2027-04-12T18:45:00.000",
+   "date_notes": "From March 8, 2027 to April 12, 2027 Each Monday from 6pm to 6:45pm",
+   "location_facility": "Independence Park",
+   "address": "3945 N. Springfield Ave.",
+   "zip": "60618",
+   "latitude": "41.9529315",
+   "longitude": "-87.7247755",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/633222"
+   }
+  },
+  {
+   "activity_id": "633378",
+   "type": "Program",
+   "title": "Open Swim at Austin Town Hall",
+   "category": "Open",
+   "activity_type": "Open",
+   "age_range": "All Ages",
+   "fee": "0",
+   "start_date": "2027-01-02T12:15:00.000",
+   "end_date": "2027-01-02T13:30:00.000",
+   "date_notes": "From January 2, 2027 to January 2, 2027 Each Saturday from 12:15pm to 1:30pm Each Saturday from 2:45pm to 4:45pm",
+   "location_facility": "Austin Town Hall Park",
+   "address": "5610 W. Lake St.",
+   "zip": "60644",
+   "latitude": "41.8882977",
+   "longitude": "-87.7658014",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/633378"
+   }
+  },
+  {
+   "activity_id": "633379",
+   "type": "Program",
+   "title": "Parent and Child Swim at Austin Town Hall",
+   "category": "Open",
+   "activity_type": "Open",
+   "age_range": "Youth",
+   "fee": "0",
+   "start_date": "2027-01-02T11:15:00.000",
+   "end_date": "2027-01-02T12:15:00.000",
+   "date_notes": "From January 2, 2027 to January 2, 2027 Each Saturday from 11:15am to 12:15pm Each Saturday from 1:45pm to 2:45pm",
+   "location_facility": "Austin Town Hall Park",
+   "address": "5610 W. Lake St.",
+   "zip": "60644",
+   "latitude": "41.8882977",
+   "longitude": "-87.7658014",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/633379"
+   }
+  },
+  {
+   "activity_id": "633424",
+   "type": "Program",
+   "title": "Open Swim at Independence",
+   "category": "Open",
+   "activity_type": "Open",
+   "age_range": "All Ages",
+   "fee": "0",
+   "start_date": "2027-01-02T13:00:00.000",
+   "end_date": "2027-01-02T14:00:00.000",
+   "date_notes": "From January 2, 2027 to January 2, 2027 Each Saturday from 1pm to 2pm Each Saturday from 9am to 10am",
+   "location_facility": "Independence Park",
+   "address": "3945 N. Springfield Ave.",
+   "zip": "60618",
+   "latitude": "41.9529315",
+   "longitude": "-87.7247755",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/633424"
+   }
+  },
+  {
+   "activity_id": "633440",
+   "type": "Program",
+   "title": "Open Swim at Don Nash",
+   "category": "Open",
+   "activity_type": "Open",
+   "age_range": "All Ages",
+   "fee": "0",
+   "start_date": "2027-01-02T10:00:00.000",
+   "end_date": "2027-01-02T11:00:00.000",
+   "date_notes": "From January 2, 2027 to January 2, 2027 Each Saturday from 10am to 11am Each Saturday from 11am to 12pm Each Saturday from 12pm to 1pm",
+   "location_facility": "Nash (Don) Community Center Park",
+   "address": "1833 East71st Street",
+   "zip": "60649",
+   "latitude": "41.7657913",
+   "longitude": "-87.5798235",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/633440"
+   }
+  },
+  {
+   "activity_id": "633442",
+   "type": "Program",
+   "title": "Lap Swim at Ping Tom",
+   "category": "Open",
+   "activity_type": "Open",
+   "age_range": "Adult",
+   "fee": "42",
+   "start_date": "2027-01-02T09:00:00.000",
+   "end_date": "2027-01-02T09:45:00.000",
+   "date_notes": "From January 2, 2027 to January 2, 2027 Each Saturday from 9am to 9:45am Each Saturday from 3:15pm to 4pm",
+   "location_facility": "Tom (Ping) Memorial Park",
+   "address": "1700 S. Wentworth Ave.",
+   "zip": "60616",
+   "latitude": "41.8591184",
+   "longitude": "-87.6325964",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/633442"
+   }
+  },
+  {
+   "activity_id": "633475",
+   "type": "Program",
+   "title": "Open Swim at West Pullman",
+   "category": "Open",
+   "activity_type": "Open",
+   "age_range": "All Ages",
+   "fee": "0",
+   "start_date": "2027-01-02T12:15:00.000",
+   "end_date": "2027-01-02T13:15:00.000",
+   "date_notes": "From January 2, 2027 to January 2, 2027 Each Saturday from 12:15pm to 1:15pm Each Saturday from 1:15pm to 2:15pm",
+   "location_facility": "West Pullman Park",
+   "address": "401 W. 123rd St.",
+   "zip": "60628",
+   "latitude": "41.6700406",
+   "longitude": "-87.6320972",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/633475"
+   }
+  },
+  {
+   "activity_id": "633425",
+   "type": "Program",
+   "title": "Parent and Child Swim at Independence",
+   "start_date": "2027-01-02T14:00:00.000",
+   "end_date": "2027-01-02T15:00:00.000",
+   "date_notes": "From January 2, 2027 to January 2, 2027 Each Saturday from 2pm to 3pm Each Saturday from 12pm to 1pm Each Saturday from 10am to 11am",
+   "location_facility": "Independence Park",
+   "age_range": "Youth",
+   "activity_type": "Open",
+   "category": "Open",
+   "fee": "0",
+   "information_link": {
+    "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/633425"
+   },
+   "address": "3945 N. Springfield Ave.",
+   "zip": "60618",
+   "latitude": "41.9529315",
+   "longitude": "-87.7247755"
   }
  ]
 }

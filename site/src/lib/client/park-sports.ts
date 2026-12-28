@@ -1,6 +1,7 @@
 /** /sports/<sport>/ in the browser (lib/park-sports-page.ts): only hides and reorders the rows the HTML already holds; without JavaScript all are shown.
  *   - an activity, a line of it or a single day whose last session is past (data-last) is hidden, also between two builds;
  *   - age: a choice shows the rows for that age and those for all ages; pressed again, every row;
+ *     on /sports/open-swim/ also within a pool (data-ps-group);
  *   - ZIP: the point is looked up in the page's own list, no request, nothing stored; each section nearest first, with the distance;
  *   - a section shows PARK_SPORTS_SHOWN rows and "Show all N"; one without rows is hidden with its link. */
 import { distanceKm, sortByDistance } from '../help-geo';
@@ -20,7 +21,7 @@ export function init(doc: Document = document): void {
   }));
   const draw = () => {
     const today = townDate(new Date(), tz);
-    root.querySelectorAll<HTMLElement>('[data-ps] [data-last]').forEach((el) => { el.hidden = el.dataset.last! < today; });
+    root.querySelectorAll<HTMLElement>('[data-ps] [data-last]').forEach((el) => { el.hidden = el.dataset.last! < today || (el.dataset.psGroup !== undefined && !matchesAge(el.dataset.ages, age)); });
     for (const s of sections) {
       const on = s.rows.filter((r) => (r.dataset.last ?? '') >= today && matchesAge(r.dataset.ages, age));
       const shown = new Set(s.open ? on : on.slice(0, PARK_SPORTS_SHOWN));

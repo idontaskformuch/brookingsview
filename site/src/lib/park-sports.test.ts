@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import fixture from './fixtures/park-sports-2026-12-27.json';
 import { matchesAge } from './client/park-sports';
 import {
-  ADAPTIVE_SECTIONS, ADAPTIVE_TITLES, ADAPTIVE_WORDS, PARK_SPORTS, VETERANS_TITLES, unreadVeterans, ageOf, baseTitle, cardsOf, parkName, parseSchedule, parkSportsInArea, sectionsOf, shownTitle, titleBeside, toRow, unreadAdaptive,
+  ADAPTIVE_SECTIONS, ADAPTIVE_TITLES, ADAPTIVE_WORDS, PARK_SPORTS, VETERANS_TITLES, atOpenPools, poolsOf, unreadVeterans, ageOf, baseTitle, cardsOf, parkName, parseSchedule, parkSportsInArea, sectionsOf, shownTitle, titleBeside, toRow, unreadAdaptive,
   type ParkActivity,
 } from './park-sports';
 import { parkSportHtml } from './park-sports-page';
@@ -202,12 +202,41 @@ describe('veterans, swims, volleyball, badminton and floor hockey', () => {
   it('swims: open swim and lap swim apart, no lessons', () => {
     expect(page('open-swim').map((s) => s.title)).toEqual(['Open swim', 'Lap swim']);
     expect(titles('open-swim').join()).not.toMatch(/Learn|Tiny Tot|Water Aerobics/);
-    expect([titleBeside('Open Swim', sport('open-swim')), titleBeside('Lap Swim', sport('open-swim')), titleBeside('Senior Swim', sport('open-swim'))]).toEqual(['', '', 'Senior Swim']);
   });
-  it('a pool the list says is closed for repairs (630586 West Pullman, Jan 4 to Mar 12) shows no swims in those weeks', () => {
-    const pullman = list.filter((r) => /Swim at West Pullman$/.test(r.title));
-    expect(pullman.length).toBeGreaterThan(1);
-    expect(page('open-swim').flatMap((s) => s.rows).filter((r) => r.park === 'West Pullman Park').every((r) => r.last < '2027-01-04')).toBe(true);
+  const byId = (id: string) => list.find((r) => r.activity_id === id)!;
+  it('a single day has every span the source gives it (633440 Don Nash, 633378 and 633379 Austin Town Hall)', () => {
+    expect(['633440', '633378', '633379'].map((id) => toRow(byId(id), DAY, NONE)!.when)).toEqual([
+      'Sat, Jan 2, 10 AM–1 PM', 'Sat, Jan 2, 12:15–1:30 PM and 2:45–4:45 PM', 'Sat, Jan 2, 11:15 AM–12:15 PM and 1:45–2:45 PM']);
+  });
+  it('three spans on one day (633425 Independence): a comma, then "and"', () => {
+    expect(toRow(byId('633425'), DAY, NONE)!.when).toBe('Sat, Jan 2, 10–11 AM, noon–1 PM and 2–3 PM');
+  });
+  it('each pool once, by name, its swims under it, open swim named and first, lap swim last', () => {
+    const pools = poolsOf(page('open-swim'));
+    expect(pools.map((p) => p.pool.park)).toEqual([...new Set(pools.map((p) => p.pool.park))].sort((a, b) => a.localeCompare(b)));
+    const html = parkSportHtml(sport('open-swim'), page('open-swim'), { '60618': [41.95, -87.7] });
+    expect(html.match(/<h3>Austin Town Hall Park</g)).toHaveLength(1);
+    const austin = html.split('<h3>Austin Town Hall Park')[1].split('<h3>')[0];
+    expect([...austin.matchAll(/<b>([^<]+)</g)].map((m) => m[1])).toEqual(['Open swim · All ages', 'Parent and Child swim · Youth', 'Lap swim · Adult · $42']);
+    expect(html).toContain('data-ps-zip');
+    for (const li of html.split('<li class="ps"').slice(1)) expect(li).toMatch(/data-lat=/);
+  });
+  it('a closed pool: no days inside the closure, those before it stay, and what goes on a week after it starts then (629238, 633222)', () => {
+    const open = atOpenPools(list), of = (id: string) => open.filter((r) => r.activity_id === id);
+    expect(['594169', '595402', '628616', '628777'].flatMap(of)).toEqual([]); // Independence and West Pullman, lessons too; two end a day or two after
+    expect(['633424', '633442', '633475'].map((id) => of(id).length)).toEqual([1, 1, 1]); // Open and Lap Swim on Jan 2
+    const lap = toRow(of('629238')[0], DAY, NONE)!, family = toRow(of('633222')[0], DAY, NONE)!;
+    expect([lap.next, lap.period, lap.off]).toEqual(['2027-03-15', 'Mar 15 – Mar 27, 2027', '']);
+    expect([family.next, family.period]).toEqual(['2027-03-15', 'Mar 15 – Apr 12, 2027']);
+    expect(atOpenPools(open)).toEqual(open);
+    const without = list.filter((r) => !/Pool Closed/.test(r.title)); // changed: no closure in the list
+    expect(atOpenPools(without)).toEqual(without);
+    expect(titles('adaptive')).not.toContain('Open Swim (Special Recreation)');
+  });
+  it('no "Open" on /sports/veterans/ and no "(ASMG)" on /sports/volleyball/', () => {
+    expect(parkSportHtml(sport('veterans'), page('veterans'), null)).not.toMatch(/>Open\b/);
+    expect(list.some((r) => /Volleyball.*\(ASMG\)/.test(r.title))).toBe(true);
+    expect(parkSportHtml(sport('volleyball'), page('volleyball'), null)).not.toContain('ASMG');
   });
   it('hours no park is open are not shown (595454: 11:15pm to 12:15am)', () => {
     const r = list.find((x) => x.activity_id === '595454')!;
