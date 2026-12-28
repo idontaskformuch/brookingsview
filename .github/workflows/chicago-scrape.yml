@@ -82,8 +82,7 @@ jobs:
         run: python -m scripts.refresh_club_calendars --apply --if-due
 
   # Bowling, roller derby and curling from the organizers' own pages (owner 28 Dec 2026), once a week: --if-due reads nothing on the other runs. Its
-  # own job, because the curling club's robots.txt asks for 120 seconds between requests (about 8 minutes). A bad reading keeps that source's rows,
-  # alerts and does NOT fail the job.
+  # own job, so that a slow organizer's page never holds back the scrape. A bad reading keeps that source's rows, alerts and does NOT fail the job.
   small-sports:
     runs-on: ubuntu-latest
     timeout-minutes: 25

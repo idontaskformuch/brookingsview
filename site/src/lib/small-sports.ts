@@ -22,11 +22,11 @@ export interface BowlingRow extends Place {
   /** The start is one of `times`, about. */ around?: boolean;
   /** "1st Saturday of the month"; every week when not set. */ every?: string;
   group?: 'Youth' | 'Senior'; start?: string; end?: string; off?: string[];
-  /** Dollars for one person. */ fee?: number; early?: { fee: number; until: string }; register_by?: string; ages?: string;
+  /** Dollars for one person. */ fee?: number; /** For a full team. */ team_fee?: number; early?: { fee: number; until: string }; register_by?: string; ages?: string;
   /** Ages for a person who comes without a full team. */ solo_ages?: string;
 }
 export interface DerbyRow extends Place { sport: 'roller-derby'; name: string; date: string; bouts: { time: string; teams: [string, string] }[]; ends: string; tickets?: string }
-export interface CurlingRow extends Place { sport: 'curling'; name: string; date: string; times: string[]; ends: string; fee?: number; ages?: string }
+export interface CurlingRow extends Place { sport: 'curling'; name: string; date: string; /** Not set when the club gives the day alone. */ times?: string[]; ends?: string; fee?: number; ages?: string }
 export type SmallSportRow = BowlingRow | DerbyRow | CurlingRow;
 export interface SmallSportsSource { source_id: string; source_url: string; confirmed_at: string; rows: SmallSportRow[] }
 
@@ -47,6 +47,13 @@ export function bowlingByDay(sources: SmallSportsSource[], today: string): { id:
     rows: rows.filter((r) => r.weekday === d).sort((a, b) => a.times[0].localeCompare(b.times[0]) || a.name.localeCompare(b.name)) })).filter((d) => d.rows.length > 0);
 }
 
+/** Each alley of the leagues shown, once, by name: its address and phone stand at the end of the page. */
+export function bowlingAlleys(days: { rows: BowlingRow[] }[]): { id: string; row: BowlingRow }[] {
+  const byName = new Map(days.flatMap((d) => d.rows).map((r) => [r.venue, r] as const));
+  return [...byName].sort(([a], [b]) => a.localeCompare(b)).map(([name, row]) => ({ id: alleyId(name), row }));
+}
+export const alleyId = (venue: string): string => `alley-${venue.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+
 /** "5:30 PM · Feb 7 – Mar 21, 2027 · Not on Feb 14" */
 export function bowlingWhen(r: BowlingRow, today: string): string[] {
   const times = r.times.map(clockOf).join(' or ');
@@ -58,7 +65,7 @@ export function bowlingWhen(r: BowlingRow, today: string): string[] {
 export function bowlingFacts(r: BowlingRow, today: string): string[] {
   const early = r.early && r.early.until >= today ? r.early : null;
   return [r.group, r.fee ? (early ? `$${early.fee} per person until ${day(early.until)}, then $${r.fee}` : `$${r.fee} per person`) : null,
-    r.ages ? `Ages ${r.ages}` : null, r.solo_ages ? `Ages ${r.solo_ages} if you join without a full team` : null,
+    r.team_fee ? `$${r.team_fee} per team` : null, r.ages ? `Ages ${r.ages}` : null, r.solo_ages ? `Ages ${r.solo_ages} if you join without a full team` : null,
     r.register_by && r.register_by >= today ? `Register by ${day(r.register_by)}` : null].filter((x): x is string => !!x);
 }
 
@@ -71,7 +78,7 @@ export function curlingClasses(sources: SmallSportsSource[], today: string): Cur
   for (const r of rowsOf<CurlingRow>(sources, 'curling', today).sort((a, b) => a.date.localeCompare(b.date))) {
     const key = JSON.stringify([r.name, r.venue, r.fee, r.ages, r.url]);
     const c = out.get(key) ?? out.set(key, { ...r, sessions: [] }).get(key)!;
-    c.sessions.push({ date: r.date, when: `${rowDate(r.date, 'en-US')}, ${timesCompact(r.times[0], r.ends, 'us')}` });
+    c.sessions.push({ date: r.date, when: [rowDate(r.date, 'en-US'), r.times && r.ends ? timesCompact(r.times[0], r.ends, 'us') : null].filter(Boolean).join(', ') });
   }
   return [...out.values()];
 }

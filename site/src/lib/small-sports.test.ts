@@ -25,14 +25,20 @@ describe('bowling', () => {
     expect(bowlingFacts(better, TODAY)).toEqual(['$74 per person until Jan 1, then $89', 'Ages 21 and up', 'Register by Jan 20']);
     expect(bowlingFacts(better, '2027-01-21')).toEqual(['$89 per person', 'Ages 21 and up']);
     expect(bowlingWhen(s3, TODAY)).toEqual(['5:30 PM', 'Feb 7 – Mar 21, 2027', 'Not on Feb 14']);
-    expect(bowlingFacts(s3, TODAY)).toEqual(['$95 per person', 'Ages 21 to 42 if you join without a full team']);
+    expect(bowlingFacts(s3, TODAY)).toEqual(['$95 per person', '$595 per team', 'Ages 21 to 42 if you join without a full team']);
   });
   it('Youth and Senior, monthly leagues, phone and link on the row; never that a league has room', () => {
     const html = bowlingHtml(sources, TODAY, true);
     expect(html.match(/>Youth</g)).toHaveLength(3);
     expect(html.match(/>Senior</g)).toHaveLength(1);
     expect(html).toContain('7 PM · 1st Saturday of the month');
-    expect(html).toContain('<a href="tel:+17737740500">(773) 774-0500</a>');
+    expect(days[2].rows.filter((r) => r.name === 'S3 Leagues').map((r) => r.team_fee)).toEqual([675]);
+    // Address and phone once for each alley, last on the page; the row's alley links there (owner 28 Dec 2026).
+    expect(html.match(/tel:\+17737740500/g)).toHaveLength(1);
+    expect(html.match(/5250 North Northwest Highway/g)).toHaveLength(1);
+    expect(html.match(/href="#alley-habetler-bowl"/g)).toHaveLength(22);
+    expect([...html.matchAll(/<li class="ss" id="alley-[^"]+"><h3>([^<]+)/g)].map((m) => m[1])).toEqual(['Habetler Bowl', 'Lucky Strike Streeterville', 'Waveland Bowl', 'WhirlyBall Chicago']);
+    expect(html.lastIndexOf('<h2>')).toBe(html.indexOf('<h2>Bowling alleys</h2>'));
     expect(html).toContain('href="/sports/adaptive/#bowling"');
     expect(html).not.toMatch(/spots?\b|sold out|available|availability|\bspace\b|still open/i);
     expect(bowlingHtml(sources, TODAY, false)).not.toContain('/sports/adaptive/');
@@ -78,10 +84,13 @@ describe('roller derby', () => {
 describe('curling', () => {
   it('one card with the five dates and their hours, then the clubs with leagues; the club that refused us is a link only', () => {
     expect(curlingClasses(sources, TODAY).map((c) => c.sessions.map((s) => s.when))).toEqual([['Sat, Jan 9, 6–8 PM', 'Sat, Jan 23, 1–3 PM', 'Sat, Feb 6, 1–3 PM', 'Sat, Feb 13, 6–8 PM', 'Sat, Mar 13, 1–3 PM']]);
+    const noHours = sources.map((s) => ({ ...s, rows: s.rows.map((r) => (r.sport === 'curling' ? { ...r, times: undefined, ends: undefined } : r)) })); // changed: no hours
+    expect(curlingClasses(noHours, TODAY)[0].sessions[0].when).toBe('Sat, Jan 9');
     const html = curlingHtml(sources, TODAY, CHICAGO_SMALL_SPORTS.curlingLeagues);
     expect(html).toContain('$75 per person · Ages 18 and up');
     expect(html).toContain('555 Dundee Road, Northbrook, 60062');
     expect(html).toContain('href="https://windycitycurling.com/"');
+    expect(html).toContain('<h3>Windy City Curling</h3>');
     expect(html).not.toContain('Rookie');
   });
 });

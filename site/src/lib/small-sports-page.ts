@@ -9,7 +9,7 @@ import { buildNowMs } from './build-clock.mjs';
 import { esc } from './ui/ui-html';
 import { rowDate } from './public-holidays';
 import { parkSportSectionIds } from './park-sports-page';
-import { bowlingByDay, bowlingFacts, bowlingWhen, clockOf, curlingClasses, derbyListing, derbyNights, derbyTeam, fresh, type BowlingRow, type SmallSportsSource } from './small-sports';
+import { alleyId, bowlingAlleys, bowlingByDay, bowlingFacts, bowlingWhen, clockOf, curlingClasses, derbyListing, derbyNights, derbyTeam, fresh, type BowlingRow, type SmallSportsSource } from './small-sports';
 import type { TeamGames } from './home-games';
 import type { TicketmasterFeedItem } from './ticketmaster';
 import type { HubPage } from './sports-hub-page';
@@ -32,8 +32,8 @@ const STYLE = `<style>
 
 const dot = (xs: (string | null | undefined)[]) => esc(xs.filter(Boolean).join(' · '));
 const where = (r: { venue: string; address: string; city?: string; zip?: string }) => dot([r.venue, [r.address, r.city, r.zip].filter(Boolean).join(', ')]);
-const links = (r: { phone?: string }, href: string, words: string, about: string) => '<p class="ss-links">'
-  + (r.phone ? `<a href="tel:+1${r.phone.replace(/\D/g, '')}">${esc(r.phone)}</a>` : '')
+const tel = (phone: string | undefined) => (phone ? `<a href="tel:+1${phone.replace(/\D/g, '')}">${esc(phone)}</a>` : '');
+const links = (r: { phone?: string }, href: string, words: string, about: string) => `<p class="ss-links">${tel(r.phone)}`
   + `<a href="${esc(href)}" rel="noopener" aria-label="${esc(`${words}: ${about}`)}">${esc(words)}</a></p>`;
 const jump = (xs: { id: string; title: string }[]) => (xs.length > 1 ? `<ul class="ss-jump" aria-label="On this page">${xs.map((x) => `<li><a href="#${x.id}">${esc(x.title)}</a></li>`).join('')}</ul>` : '');
 const section = (id: string, title: string, rows: string[]) => `<section class="ss-section" id="${id}"><h2>${esc(title)}</h2><ul class="ss-rows">${rows.join('')}</ul></section>`;
@@ -41,13 +41,15 @@ const section = (id: string, title: string, rows: string[]) => `<section class="
 const leagueHtml = (r: BowlingRow, day: string, today: string): string => {
   const facts = bowlingFacts(r, today);
   return `<li class="ss" data-small-sport><h3>${esc(r.name)}</h3><p class="ss-when">${dot(bowlingWhen(r, today))}</p>`
-    + (facts.length ? `<p class="ss-meta">${dot(facts)}</p>` : '') + `<p class="ss-meta">${where(r)}</p>${links(r, r.url, 'Details', `${r.name}, ${day}`)}</li>`;
+    + (facts.length ? `<p class="ss-meta">${dot(facts)}</p>` : '') + `<p class="ss-links"><a href="#${alleyId(r.venue)}">${esc(r.venue)}</a><a href="${esc(r.url)}" rel="noopener" aria-label="${esc(`Details: ${r.name}, ${day}`)}">Details</a></p></li>`;
 };
 
 export function bowlingHtml(sources: SmallSportsSource[], today: string, adaptive: boolean): string {
   const days = bowlingByDay(sources, today);
-  return jump(days) + days.map((d) => section(d.id, d.title, d.rows.map((r) => leagueHtml(r, d.title, today)))).join('')
-    + (adaptive ? '<p class="ss-links"><a href="/sports/adaptive/#bowling">Adaptive bowling in the parks</a></p>' : '');
+  const alleys = bowlingAlleys(days).map(({ id, row }) => `<li class="ss" id="${id}"><h3>${esc(row.venue)}</h3><p class="ss-meta">${esc([row.address, row.zip].filter(Boolean).join(', '))}</p>${row.phone ? `<p class="ss-links">${tel(row.phone)}</p>` : ''}</li>`);
+  return jump([...days, ...(alleys.length ? [{ id: 'alleys', title: 'Bowling alleys' }] : [])]) + days.map((d) => section(d.id, d.title, d.rows.map((r) => leagueHtml(r, d.title, today)))).join('')
+    + (adaptive ? '<p class="ss-links"><a href="/sports/adaptive/#bowling">Adaptive bowling in the parks</a></p>' : '')
+    + (alleys.length ? section('alleys', 'Bowling alleys', alleys) : '');
 }
 
 export function derbyHtml(sources: SmallSportsSource[], today: string): string {

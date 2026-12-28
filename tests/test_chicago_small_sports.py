@@ -65,6 +65,34 @@ def test_a_night_and_a_class_that_are_over_are_not_stored():
     assert [r["date"] for r in parse("ccc", today=date(2027, 2, 7))] == ["2027-02-13", "2027-03-13"]
 
 
+def test_less_than_half_of_the_stored_rows_is_a_bad_read():
+    """Owner 28 Dec 2026, as for the park sports; what is over does not count."""
+    rows = ROWS["habetler"]
+    ss.check_against_stored(rows[:11], rows, "2026-12-28")
+    with pytest.raises(ss.BadRead):
+        ss.check_against_stored(rows[:10], rows, "2026-12-28")
+    ss.check_against_stored([], ROWS["windy-rollers"], "2027-03-14")
+    with pytest.raises(ss.BadRead):
+        ss.check_against_stored([], ROWS["windy-rollers"], "2027-01-01")
+
+
+def test_a_price_or_an_hour_that_is_not_there_is_left_out():
+    rows = parse("s3", lambda url: page(url).replace("PER BOWLER", "").replace("$675", ""))  # changed: no price on the pages
+    assert len(rows) == 3 and not any("fee" in r for r in rows) and [r.get("team_fee") for r in rows] == [595, None, None]
+    first, *rest = parse("ccc", lambda url: page(url).replace("06:00 PM-08:00 PM", "", ) if url.endswith("2027/01") else page(url))  # changed: no hours on 9 Jan
+    assert first["date"] == "2027-01-09" and "times" not in first and all("times" in r for r in rest)
+
+
+def test_the_classes_stand_without_hours_when_the_calendar_may_not_be_read():
+    """28 Dec 2026: robots.txt asks for 120 s, above PoliteFetcher's cap, so a run makes one request to the club."""
+    def get(url):
+        if "calendarMonth" in url:
+            raise ss.BadRead("refused")
+        return page(url)
+    rows = parse("ccc", get)
+    assert [r["date"] for r in rows] == [r["date"] for r in ROWS["ccc"]] and not any("times" in r or "ends" in r for r in rows)
+
+
 def test_weekly():
     now = datetime(2026, 12, 29, 0, 17, tzinfo=timezone.utc)  # Tuesday
     assert ss.due(None, now) and ss.due(datetime(2026, 12, 28, 10, 0, tzinfo=timezone.utc), now)

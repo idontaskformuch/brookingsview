@@ -319,6 +319,7 @@
      "2027-02-14"
     ],
     "fee": 95,
+    "team_fee": 595,
     "solo_ages": "21 to 42",
     "venue": "Waveland Bowl",
     "address": "3700 N Western Ave",
@@ -334,6 +335,7 @@
     "start": "2027-02-02",
     "end": "2027-03-09",
     "fee": 105,
+    "team_fee": 675,
     "solo_ages": "21 to 42",
     "venue": "WhirlyBall Chicago",
     "address": "1825 W Webster Ave",
@@ -349,6 +351,7 @@
     "start": "2027-02-03",
     "end": "2027-03-10",
     "fee": 105,
+    "team_fee": 675,
     "solo_ages": "21 to 42",
     "venue": "WhirlyBall Chicago",
     "address": "1825 W Webster Ave",

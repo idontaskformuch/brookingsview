@@ -12,7 +12,7 @@ Five sources, read once a week without a language model. Terms read 28 Dec 2026 
 Never read: leaguesecretary.com (its terms), drbowl.com, timberlanesbowl.com, wavelandbowl.com (asked, waiting for a written yes),
 windycitycurling.com (403 on 28 Dec 2026: a plain link only).
 
-A parser that does not find what it was written for raises BadRead: that source's stored rows stay, one alert is sent, the step stays green. The
+A parser that does not find what it was written for raises BadRead: that source's stored rows stay, one alert is sent, the step stays green; so too with less than half of the rows. The
 site hides a source's rows 45 days after its last good reading, and a league or a night by itself when it is over. Nothing says that a league has
 room: the pages say "sold out" and "still space" for a day, we read them once a week.
 
@@ -141,12 +141,14 @@ def s3(get, today: date) -> list[dict]:
         venue = after(r"Where We Play:")
         first, last = day_of(after(r"First Games:").split(", ")[1], wd, today), day_of(after(r"Final Games:").split(", ")[1], wd, today)
         off = [day_of(x, wd, today) for x in re.findall(r"NO GAMES \w+day, (\w+ \d+)", body)]
-        price = find(r"Individuals & Groups\n\$(\d+)\nPER BOWLER", body, f"price on {page_url}")[1]
+        # A price or an age that is not on the page is not shown (owner 28 Dec 2026).
+        price = re.search(r"Individuals & Groups\n\$(\d+)\nPER BOWLER", body)
+        team = re.search(r"Full Teams\n\$(\d+)\n", body)
         ages = re.search(r"free agent teams are for ages (\d+)\D(\d+)", body)
         address = page[max(k for k, x in enumerate(page) if x == venue) + 1]
         find(r"^\d+ \w", address, f"address on {page_url}")
         out.append(row(sport="bowling", name="S3 Leagues", weekday=wd, times=[clock(after(r"Games? Start Time:"))], start=first, end=last, off=off,
-                       fee=int(price), solo_ages=f"{ages[1]} to {ages[2]}" if ages else None,
+                       fee=int(price[1]) if price else None, team_fee=int(team[1]) if team else None, solo_ages=f"{ages[1]} to {ages[2]}" if ages else None,
                        venue={"Whirlyball Chicago": "WhirlyBall Chicago"}.get(venue, venue), address=address, url=page_url))
     return out  # none between two seasons
 
@@ -231,10 +233,14 @@ def ccc(get, today: date) -> list[dict]:
             continue
         url = CCC_MONTH.format(d)
         if url not in months:
-            months[url] = get(url)
-        cell = find(rf"(?s)calendarDay\.php/{d:%Y/%m/%d}\".*?</td>", months[url], f"{d} in the calendar")[0]
-        hours = find(r"(?s)(\d\d:\d\d [AP]M)-(\d\d:\d\d [AP]M)<br />\s*<a [^>]*>Learn2Curl</a>", cell, f"hours of {d}")
-        out.append(row(sport="curling", name="Learn2Curl", date=d.isoformat(), times=[clock(hours[1])], ends=clock(hours[2]), fee=int(price), ages=f"{age} and up",
+            try:
+                months[url] = get(url)
+            except BadRead as exc:  # PoliteFetcher makes one request a run to a host whose Crawl-delay is above its cap: the day without hours
+                print(f"ccc: no hours ({exc})")
+                months[url] = ""
+        cell = (re.search(rf"(?s)calendarDay\.php/{d:%Y/%m/%d}\".*?</td>", months[url]) or [""])[0]
+        hours = re.search(r"(\d\d:\d\d [AP]M)-(\d\d:\d\d [AP]M)<br />\s*<a [^>]*>Learn2Curl</a>", cell)  # none in the calendar: the day alone
+        out.append(row(sport="curling", name="Learn2Curl", date=d.isoformat(), times=[clock(hours[1])] if hours else None, ends=clock(hours[2]) if hours else None, fee=int(price), ages=f"{age} and up",
                        venue="Chicago Curling Club", address=street[1], city=street[2], zip=street[3], phone=f"({phone[1]}) {phone[2]}", url=page))
     return out
 
@@ -256,6 +262,13 @@ def read(source: str, fetcher, today: date) -> list[dict]:
         return SOURCES[source][1](get, today)
     except (IndexError, ValueError, StopIteration) as exc:  # another layout than the parser's
         raise BadRead(f"{type(exc).__name__}: {exc}") from exc
+
+
+def check_against_stored(rows: list[dict], before: list[dict], today: str) -> None:
+    """BadRead when less than half of the stored rows that are not over came (owner 28 Dec 2026, as scrapers/chicago_park_sports.py)."""
+    running = sum((r.get("end") or r.get("date") or today) >= today for r in before)
+    if len(rows) * 2 < running:
+        raise BadRead(f"{len(rows)} rows, less than half of the {running} stored ones still running")
 
 
 def due(confirmed: datetime | None, now: datetime) -> bool:
@@ -297,23 +310,28 @@ def main(argv: list[str]) -> int:
         return 0
     from db.db import get_conn  # reads --prod from sys.argv (the write guard)
     with get_conn() as conn:
-        confirmed = dict(conn.execute("SELECT source_id, confirmed_at FROM small_sports WHERE town_id = %s", (TOWN,)).fetchall())
-        for source, (url, _) in SOURCES.items():
-            if "--if-due" in argv and not due(confirmed.get(source), now):
-                print(f"{source}: read {confirmed[source]:%Y-%m-%d %H:%M} UTC, next reading Monday")
-                continue
-            try:
-                rows = read(source, fetcher, today)
-            except BadRead as exc:
-                print(f"::warning title=Small sports not updated::{source}: {exc}; its last good rows stay")
-                alert(conn, source, str(exc))
-                continue
-            conn.execute("INSERT INTO small_sports (town_id, source_id, source_url, confirmed_at, rows) VALUES (%s, %s, %s, now(), %s) "
-                         "ON CONFLICT (town_id, source_id) DO UPDATE SET source_url = EXCLUDED.source_url, confirmed_at = EXCLUDED.confirmed_at, rows = EXCLUDED.rows",
-                         (TOWN, source, url, json.dumps(rows, ensure_ascii=False)))
-            conn.commit()
-            alert(conn, source, None)
-            print(f"{source}: {len(rows)} rows")
+        stored = {k: (at, rows) for k, at, rows in conn.execute("SELECT source_id, confirmed_at, rows FROM small_sports WHERE town_id = %s", (TOWN,)).fetchall()}
+    for source, (url, _) in SOURCES.items():
+        at, before = stored.get(source, (None, []))
+        if "--if-due" in argv and not due(at, now):
+            print(f"{source}: read {at:%Y-%m-%d %H:%M} UTC, next reading Monday")
+            continue
+        problem, rows = None, []
+        try:  # with no connection open while the pages are read
+            rows = read(source, fetcher, today)
+            check_against_stored(rows, before, today.isoformat())
+        except BadRead as exc:
+            problem = str(exc)
+        with get_conn() as conn:
+            if problem:
+                print(f"::warning title=Small sports not updated::{source}: {problem}; its last good rows stay")
+            else:
+                conn.execute("INSERT INTO small_sports (town_id, source_id, source_url, confirmed_at, rows) VALUES (%s, %s, %s, now(), %s) "
+                             "ON CONFLICT (town_id, source_id) DO UPDATE SET source_url = EXCLUDED.source_url, confirmed_at = EXCLUDED.confirmed_at, rows = EXCLUDED.rows",
+                             (TOWN, source, url, json.dumps(rows, ensure_ascii=False)))
+                conn.commit()
+                print(f"{source}: {len(rows)} rows")
+            alert(conn, source, problem)
     return 0
 
 

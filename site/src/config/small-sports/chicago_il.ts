@@ -8,6 +8,6 @@ export const CHICAGO_SMALL_SPORTS: SmallSportsConfig = {
   curlingLeagues: [
     { name: 'Chicago Curling Club', place: 'Northbrook', href: 'https://chicagocurlingclub.org/leagues.php' },
     // robots.txt answered 403 on 28 Dec 2026: a link, never read. The place as Chicago Curling Club's page has it.
-    { name: 'Windy City Curling Club', place: 'Villa Park', href: 'https://windycitycurling.com/' },
+    { name: 'Windy City Curling', place: 'Villa Park', href: 'https://windycitycurling.com/' },
   ],
 };
