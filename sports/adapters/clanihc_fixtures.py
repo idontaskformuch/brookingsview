@@ -14,8 +14,9 @@ level, gender, optional tz.
 The cards name no arena: venue is None, and the site takes the program's home_venue / venue_overrides (sports/venues.py) for home games;
 away games show no arena (spec 1a). A game on both lists comes from the results list. Results-list rows have no time: time_tba with
 keep_known_time, so the clock time stored while the game was on the fixtures list stays (sports/store.py). A results card without two
-scores stays "scheduled" (the source gives no result). A card whose weekday does not match its date is left out. Any page without a
-card raises: a changed layout is an error, not an empty season.
+scores stays "scheduled" (the source gives no result). A card whose weekday does not match its date is left out. A page without a
+card raises: a changed layout is an error, not an empty season. One exception (2026-12-28): a later fixtures page may be empty when the
+page before it has cards and no link to it. The list holds 30 games a page, so page 2 emptied after the game of 23 Dec (28 left on 28 Dec).
 
 Robots: through sports.http.PoliteHttp. clanihc.com robots.txt read 2026-11-15, verbatim "User-agent: * / Disallow: /wp-admin/ / Allow:
 /wp-admin/admin-ajax.php" (evidence clanihc-robots.txt), no Crawl-delay. ToS: no terms page in the sitemap (spec answer 7). Elite League's
@@ -89,6 +90,21 @@ def parse_cards(html: str, params: dict, results: bool) -> list[NormalizedEvent]
     return out
 
 
+def _links_to(html: str, url: str) -> bool:
+    want = url.rstrip("/")
+    return any(a["href"].rstrip("/") == want for a in BeautifulSoup(html, "html.parser").find_all("a", href=True))
+
+
+def parse_pages(pages: list[tuple[str, str]], params: dict) -> list[NormalizedEvent]:
+    """The fixtures pages, (url, html) in order. The list ends before a page with no card that the page before it does not link to."""
+    out: list[NormalizedEvent] = []
+    for i, (url, html) in enumerate(pages):
+        if i and not _cards(html) and not _links_to(pages[i - 1][1], url):
+            break
+        out += parse_cards(html, params, results=False)
+    return out
+
+
 _BOX_WHEN = re.compile(r"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\w*\s+(\d{1,2})(?:st|nd|rd|th)?\s+(\d{4})\s*-\s*(\d{1,2}):(\d{2})\s*([ap])\.?m\.?$", re.I)
 
 
@@ -126,7 +142,7 @@ def merge(fixtures: list[NormalizedEvent], results: list[NormalizedEvent]) -> li
 def fetch(params: dict) -> list[NormalizedEvent]:
     http = params.get("_http") or PoliteHttp(max_crawl_delay=params.get("max_crawl_delay", 60))
     pages = [(url, http.get_text(url)) for url in params.get("pages") or [params["url"]]]
-    fixtures = [e for _url, html in pages for e in parse_cards(html, params, results=False)]
+    fixtures = parse_pages(pages, params)
     box = parse_next_game(pages[0][1], params)
     return Fetched(merge(fixtures, parse_cards(http.get_text(params["results"]), params, results=True)),
                    confirm_only=[box] if box else [])

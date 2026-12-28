@@ -23,7 +23,7 @@ def program(pid):
 @pytest.mark.parametrize("day,expected", [
     (date(2026, 12, 18), ("Braehead Arena", "config")),
     (date(2026, 12, 26), (None, "unconfirmed")),
-    (date(2026, 12, 30), (None, "unconfirmed")),
+    (date(2026, 12, 30), ("OVO Hydro", "override")),  # the Next Game box on clanihc.com/games/fixtures/, read 2026-12-28
     (date(2026, 12, 31), ("OVO Hydro", "override")),
     (date(2027, 1, 1), (None, "unconfirmed")),
     (date(2027, 1, 2), ("Braehead Arena", "config")),

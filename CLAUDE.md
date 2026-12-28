@@ -10,6 +10,9 @@
 2. Sessionsstart: läs .claude/state.md, och bara den aktuella fasen i
    master-specen (inte hela filen). Kör git status; stoppa om trädet är smutsigt
    av något som inte står i state.md.
+   Läs sedan röda körningar sedan förra sessionen, alla workflows, före annat
+   arbete: `gh run list --status failure --limit 50`. Skriv dem överst i
+   state.md (workflow, datum, felrad) och i första svaret till ägaren.
 3. Tester: under arbetet kör bara berörd testfil. Före fas-commit kör
    en gång: hela vitest + pytest, astro check, build för alla fyra städer,
    sitemap/noindex-disjoint-kontrollen. Det enda sättet att köra det är

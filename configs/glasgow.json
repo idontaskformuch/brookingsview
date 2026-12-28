@@ -236,6 +236,8 @@
         "venue_overrides": [
           { "from": "2026-12-26", "to": "2027-01-01", "status": "unconfirmed", "source_url": "https://clanihc.com/ice-hockey-at-the-hydro/",
             "note": "Owner 2026-11-15 (sports-deep answer 9 F16): the Hydro page names three games over the festive period but dates only 31 Dec, so home games 26 Dec-1 Jan show 'venue to be confirmed' until a source names the venue." },
+          { "date": "2026-12-30", "opponent": "Belfast Giants", "status": "confirmed", "venue": "OVO Hydro", "source_url": "https://clanihc.com/games/fixtures/",
+            "quote": "Next Game / Glasgow Clan vs Belfast Giants / Wed 30th 2026 - 7:30 pm / OVO Hydro (read 2026-12-28)" },
           { "date": "2026-12-31", "opponent": "Dundee Stars", "status": "confirmed", "venue": "OVO Hydro", "source_url": "https://clanihc.com/ice-hockey-at-the-hydro/",
             "quote": "This Hogmanay, the Glasgow Clan and Motorpoint Glasgow present Ice Hockey At The OVO Hydro in a huge celebration of ice hockey. / Points will be awarded across the first two fixtures, with the 31 December clash between the Glasgow Clan and Dundee Stars serving as the decider." }
         ] },
@@ -346,7 +348,7 @@
         "level": "pro",
         "gender": "men",
         "url": "https://clanihc.com/games/fixtures/",
-        "note": "sports-deep S4 (owner 2026-11-15 v4, built 2026-11-27): the club's own lists in the server HTML, three reads per run (fixtures pages 1-2 + results). robots.txt allows all but /wp-admin/; no terms page. No arena on the cards: home games take home_venue / venue_overrides. Page 2 holds the rest of the season: if the club adds a page 3, add it to pages.",
+        "note": "sports-deep S4 (owner 2026-11-15 v4, built 2026-11-27): the club's own lists in the server HTML, three reads per run (fixtures pages 1-2 + results). robots.txt allows all but /wp-admin/; no terms page. No arena on the cards: home games take home_venue / venue_overrides. Page 2 holds the rest of the season (30 games a page; empty since 24 Dec 2026, when the rest fitted on page 1): if the club adds a page 3, add it to pages.",
         "params": { "team": "Glasgow Clan", "tz": "Europe/London",
           "pages": ["https://clanihc.com/games/fixtures/", "https://clanihc.com/games/fixtures/page/2/"],
           "results": "https://clanihc.com/games/results/" }

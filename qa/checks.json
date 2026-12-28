@@ -116,6 +116,11 @@
       "born_from": "2026-12-04 S5 F1: clanihc.com moved the next game (sport_events 3976, Glasgow Clan v Belfast Giants, Fri 4 Dec 19:30) out of its list into the Next Game box; the runner counted it as gone and withdrew it on 1 Dec while the game was still on",
       "what": "a stored game that the source shows only in its Next Game box is withdrawn, or the box creates a row of its own, or confirms a row whose weekday, day, time, side or opponent differ or that is more than 14 days ahead (pytest tests/test_sports_clan_next_game.py)"
     },
+    "logic.sport-last-fixtures-page": {
+      "severity": "hard",
+      "born_from": "2026-12-28: glasgow-sports failed every day from 24 Dec with 'no game card on the page': after the game of 23 Dec the season's remaining games fitted on page 1 of clanihc.com/games/fixtures/ and page 2 was empty, so no Clan game or result was stored for four runs",
+      "what": "an empty last fixtures page that the page before it does not link to stops the Clan reader, or an empty page that is linked, or an empty first page, does not (pytest tests/test_sports_clan_last_page.py)"
+    },
     "logic.sport-home-venue-town": {
       "severity": "soft",
       "born_from": "2026-12-04 S5 F4: sports.venues had no town for 'The city Stadium' (Queen's Park), 'Celtic Park' or 'Ibrox Stadium', so the site could not place them in the city or around it",
