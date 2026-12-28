@@ -35,7 +35,7 @@ describe('every template, every town', () => {
         expect(new Set(all).size).toBe(all.length);
       });
       it('no template needs a word cut (2026-11-11: weather and month descriptions ended "...updated through the…")', () => {
-        const all = [...DESCRIPTION_KINDS.map((k) => metaDescription(k, d)), monthDescription(d, 'September 2026'), weekDescription(d, 'Oct 19 to Oct 25', 'SDSU')];
+        const all = [...DESCRIPTION_KINDS.map((k) => metaDescription(k, d)), monthDescription(d, 'September 2026'), weekDescription(d, 'Oct 19 to Oct 25', 'SDSU'), weekDescription(d, 'December 28, 2026 – January 3, 2027', 'SDSU')];
         for (const s of all) expect(s, s).toMatch(/[.!?]$/);
       });
       it('no digits (no daily numbers)', () => {
