@@ -19,7 +19,7 @@
  */
 import type { WarmingRow, WarmingSnapshot } from './warming-centers';
 import type { ParkActivity, ParkSportsSnapshot } from './park-sports';
-import { withRegister, type RegisterPark } from './park-register';
+import { eventsAtRegister, withRegister, type RegisterPark } from './park-register';
 import { zipPointsFor } from './zip-points';
 import { areaAt } from './client/area-lookup-us';
 import type { LateLicense, LateLicenseSnapshot } from './city-open-late';
@@ -2531,9 +2531,11 @@ export const getWarmingCenters = perBuild(async (): Promise<WarmingSnapshot | nu
   return row ? { sourceUpdatedAt: new Date(row.source_updated_at).toISOString(), fetchedAt: new Date(row.fetched_at).toISOString(), rows: row.rows } : null;
 });
 
+const getParkRegister = perBuild(async (): Promise<RegisterPark[]> =>
+  (await sql`SELECT raw_data->>'park' AS park, street_address AS street, postal_code AS zip, lat::float8 AS lat, lon::float8 AS lon
+    FROM places WHERE town_id = ${TOWN_ID} AND verification_method = 'cpd_portal'`) as RegisterPark[]);
 async function atRegister(rows: ParkActivity[]): Promise<ParkActivity[]> {
-  const register = (await sql`SELECT raw_data->>'park' AS park, street_address AS street, postal_code AS zip, lat::float8 AS lat, lon::float8 AS lon
-    FROM places WHERE town_id = ${TOWN_ID} AND verification_method = 'cpd_portal'`) as RegisterPark[];
+  const register = await getParkRegister();
   const zips = zipPointsFor(TOWN_ID) ?? {}, polygons = siteConfig.areas?.polygons;
   return withRegister(rows, register, (lat, lon) => (polygons ? areaAt(lat, lon, polygons) : null), (zip) => Object.hasOwn(zips, zip));
 }
@@ -4216,13 +4218,15 @@ async function loadPortalEventStories(): Promise<Story[]> {
   const now = buildNow();
   const from = new Date(now.getTime() - 12 * 3_600_000);
   const until = new Date(now.getTime() + PORTAL_HORIZON_DAYS * 86_400_000);
-  const records = (await sql`
+  const cpd = sources.find((s) => s.kind === 'cpd_portal_events')?.name ?? null;
+  const read = (await sql`
     SELECT id, source, title, starts_at, ends_at, venue, url, raw_data
       FROM events
      WHERE town_id = ${TOWN_ID} AND source = ANY(${names})
        AND starts_at < ${until.toISOString()}::timestamptz
        AND COALESCE((raw_data->'date_range'->>'last')::date + 1, ends_at, starts_at) >= ${from.toISOString()}::timestamptz
   `) as PortalEventRecord[];
+  const records = cpd ? eventsAtRegister(read, await getParkRegister(), cpd) : read;
   // Every CPL branch (a branch with no closure day has an empty set): the match also names the branch on its feed items, so the
   // branch's own page can list them (owner 19 Dec 2026, batch 2 prep). Closure drops are unchanged (an empty set drops nothing).
   const closures = cpl ? (await sql`

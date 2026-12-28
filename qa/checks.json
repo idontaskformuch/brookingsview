@@ -1579,7 +1579,7 @@
     },
     "data.park-sports-register": {
       "severity": "hard",
-      "born_from": "Owner 28 Dec 2026, /sports/pickleball/ live: Amundsen Park (6200 W. Bloomingdale Ave.) under Logan Square, 4 miles off, as the activity list has its point; River Park and Morgan Park Sports Center without a ZIP code. Fix: site/src/lib/park-register.ts. Fixture: park-sports-register-2026-12-28.json (628295, 595547, 598986), park-sports.test.ts.",
+      "born_from": "Owner 28 Dec 2026, /sports/pickleball/ live: Amundsen Park (6200 W. Bloomingdale Ave.) under Logan Square, 4 miles off, as the activity list has its point; River Park and Morgan Park Sports Center without a ZIP code; the same wrong point in the events block of /area/logan-square/ (events 338389). Fix: site/src/lib/park-register.ts. Fixture: park-sports-register-2026-12-28.json (628295, 595547, 598986), park-sports.test.ts.",
       "what": "a park activity lies more than half a mile from its park in the Park District's register, or has another ZIP code than the register's (vitest)"
     },
     "content.park-sports-words": {

@@ -8,7 +8,7 @@ import {
 } from './park-sports';
 import { parkSportHtml } from './park-sports-page';
 import checked from './fixtures/park-sports-register-2026-12-28.json';
-import { withRegister } from './park-register';
+import { eventsAtRegister, withRegister } from './park-register';
 import { zipPointsFor } from './zip-points';
 import { areaAt } from './client/area-lookup-us';
 import { chicagoAreaPolygons } from './chicago-areas';
@@ -146,6 +146,13 @@ describe('against the register of parks', () => {
     expect(of('628295')).toMatchObject({ latitude: '41.913788', longitude: '-87.779127', area: 'austin', zip: '60639' });
     expect(parkSportsInArea(fixed, 'logan-square', TODAY)).toEqual([]);
     expect(parkSportsInArea(fixed, 'austin', TODAY)).toEqual([{ slug: 'pickleball', name: 'Pickleball', parks: ['Amundsen Park'] }]);
+  });
+  it('an event of the same list (events 338389, Soccer - 3 on 3 at Amundsen) lies there too; another source is not touched', () => {
+    const e = { id: 338389, source: 'chicago_park_district', title: 'Soccer - 3 on 3 at Amundsen', starts_at: '2026-12-28 18:00:00+00', ends_at: '2026-12-28 20:00:00+00', venue: 'Amundsen (Roald) Park', url: 'https://www.chicagoparkdistrict.com/events/soccer-3-3-amundsen',
+      raw_data: { lat: 41.9140216, lon: -87.6976256, address: '6200 W. Bloomingdale Ave., Chicago, IL 60639' } };
+    const [there] = eventsAtRegister([e], checked.register, 'chicago_park_district');
+    expect(areaAt(there.raw_data!.lat, there.raw_data!.lon, polygons)).toBe('austin');
+    expect(eventsAtRegister([e], checked.register, 'chicago_public_library')).toEqual([e]);
   });
   it('another ZIP code, or none: the register\'s; a point within half a mile stays', () => {
     expect(['598986', '595547', '597031'].map((id) => of(id).zip)).toEqual(['60643', '60625', '60622']); // Morgan Park Sports Center, River, Eckhart

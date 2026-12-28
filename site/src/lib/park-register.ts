@@ -3,8 +3,10 @@
  *
  *  - More than REGISTER_MILES apart: the register's point and the community area it lies in.
  *  - Another ZIP code, or none: the register's, as long as it is one of the city's (the register has Carver Park in 60627, which is not on the list).
+ *  - The District's events (chicago_park_events.py) come from the same list: their point is checked too (eventsAtRegister).
  *  - A park is matched by its name, else by its street address, and only to one park. No match (Maggie Daley Park): the row as it came. */
 import type { ParkActivity } from './park-sports';
+import type { PortalEventRecord } from './portal-events';
 import { distanceKm } from './help-geo';
 
 export interface RegisterPark { park: string | null; street: string | null; zip: string | null; lat: number | null; lon: number | null }
@@ -24,17 +26,39 @@ function index(register: RegisterPark[], key: (p: RegisterPark) => string): Map<
   return out;
 }
 
-export function withRegister(rows: ParkActivity[], register: RegisterPark[], areaSlugAt: (lat: number, lon: number) => string | null, isCityZip: (zip: string) => boolean): ParkActivity[] {
+type Finder = (facility: string | null | undefined, address: string | null | undefined) => RegisterPark | null;
+function finder(register: RegisterPark[]): Finder {
   const names = index(register, (p) => nameKey(p.park ?? '')), streets = index(register, (p) => streetKey(p.street ?? ''));
+  return (facility, address) => names.get(nameKey(facility ?? '')) ?? streets.get(streetKey(address ?? '')) ?? null;
+}
+/** The register's point when the row's is missing or more than REGISTER_MILES from it, else null. */
+function otherPoint(p: RegisterPark, lat: number | null, lon: number | null): { lat: number; lon: number } | null {
+  if (p.lat == null || p.lon == null) return null;
+  const at = { lat: p.lat, lon: p.lon };
+  return lat == null || lon == null || distanceKm({ lat, lon }, at) / 1.609 > REGISTER_MILES ? at : null;
+}
+
+export function withRegister(rows: ParkActivity[], register: RegisterPark[], areaSlugAt: (lat: number, lon: number) => string | null, isCityZip: (zip: string) => boolean): ParkActivity[] {
+  const find = finder(register);
   return rows.map((r) => {
-    const p = names.get(nameKey(r.location_facility ?? '')) ?? streets.get(streetKey(r.address ?? ''));
+    const p = find(r.location_facility, r.address);
     if (!p) return r;
     const out = { ...r };
     if (p.zip && isCityZip(p.zip)) out.zip = p.zip;
-    if (p.lat != null && p.lon != null) {
-      const far = !r.latitude || !r.longitude || distanceKm({ lat: Number(r.latitude), lon: Number(r.longitude) }, { lat: p.lat, lon: p.lon }) / 1.609 > REGISTER_MILES;
-      if (far) Object.assign(out, { latitude: String(p.lat), longitude: String(p.lon), area: areaSlugAt(p.lat, p.lon) ?? undefined });
-    }
+    const at = otherPoint(p, r.latitude ? Number(r.latitude) : null, r.longitude ? Number(r.longitude) : null);
+    if (at) Object.assign(out, { latitude: String(at.lat), longitude: String(at.lon), area: areaSlugAt(at.lat, at.lon) ?? undefined });
     return out;
+  });
+}
+
+/** The Park District's event records with the register's point where theirs is wrong; records of other sources, and those without a point, as they came. */
+export function eventsAtRegister(records: PortalEventRecord[], register: RegisterPark[], source: string): PortalEventRecord[] {
+  const find = finder(register);
+  return records.map((r) => {
+    const raw = r.raw_data;
+    if (r.source !== source || typeof raw?.lat !== 'number' || typeof raw.lon !== 'number') return r;
+    const p = find(r.venue, String(raw.address ?? '').split(',')[0]);
+    const at = p && otherPoint(p, raw.lat, raw.lon);
+    return at ? { ...r, raw_data: { ...raw, ...at } } : r;
   });
 }
