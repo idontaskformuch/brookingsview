@@ -27,3 +27,9 @@ export function pausedMeetingsNotice(config: any, lastOkFinishedAt: string | Dat
     : null;
   return { href, lastUpdated };
 }
+
+/** Only the paused source stopped: the county's meetings on the same page are still read, so the sentence names whose meetings the date is about
+ *  (owner 29 Dec 2026: "Our meeting list was last updated" read as if the county's were old too). */
+export function lastUpdatedSentence(authority: string, lastUpdated: string): string {
+  return `${authority} meetings were last updated ${lastUpdated}.`;
+}

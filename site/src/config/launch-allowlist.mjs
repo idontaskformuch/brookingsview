@@ -38,8 +38,8 @@ const CHICAGO_ADDED = ['/sports/', '/weather/', '/school-calendar/',
   '/sports/chicago-bulls/', '/sports/chicago-blackhawks/', '/sports/chicago-fire-fc/', '/sports/chicago-sky/', '/sports/chicago-wolves/',
   // Owner 28 Dec 2026, read live and approved: the sports in the parks (lib/park-sports.ts PARK_SPORTS).
   '/sports/adaptive/', '/sports/pickleball/', '/sports/table-tennis/', '/sports/boxing/', '/sports/archery/',
-  // Owner 28 Dec 2026, read live and approved (lib/small-sports-page.ts). /sports/curling/ follows when its class hours are live.
-  '/sports/bowling/', '/sports/roller-derby/',
+  // Owner 28 Dec 2026, read live and approved (lib/small-sports-page.ts); curling 29 Dec 2026, its five class times read live.
+  '/sports/bowling/', '/sports/roller-derby/', '/sports/curling/',
   // Owner 28 Dec 2026, the whole list read: five more sports in the parks. A sport with no session left is noindex by itself (lib/park-sports-page.ts).
   '/sports/veterans/', '/sports/open-swim/', '/sports/volleyball/', '/sports/badminton/', '/sports/floor-hockey/'];
 

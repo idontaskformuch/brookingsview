@@ -4,7 +4,9 @@
 import { describe, expect, it } from 'vitest';
 import brookingsConfig from '../../../configs/brookings_sd.json';
 import broomfieldConfig from '../../../configs/broomfield_co.json';
-import { pausedMeetingsNotice, publicCalendarUrl } from './meetings-paused';
+import { MEETINGS_TOWNS } from '../config/meetings';
+import { readFileSync } from 'node:fs';
+import { lastUpdatedSentence, pausedMeetingsNotice, publicCalendarUrl } from './meetings-paused';
 
 const LAST_OK = '2026-12-05T23:02:28.316586Z';
 const TZ = 'America/Chicago';
@@ -41,5 +43,18 @@ describe('pausedMeetingsNotice', () => {
     expect(publicCalendarUrl({ type: 'legistar', base_url: 'https://cityofbrookings.legistar.com/' }))
       .toBe('https://cityofbrookings.legistar.com/Calendar.aspx');
     expect(publicCalendarUrl({ type: 'legistar' })).toBeNull();
+  });
+});
+
+describe('lastUpdatedSentence', () => {
+  it('names the City, since the county meetings on the same page are still read', () => {
+    const when = pausedMeetingsNotice(brookingsConfig, LAST_OK, TZ)!.lastUpdated!;
+    expect(lastUpdatedSentence(MEETINGS_TOWNS.brookings_sd.authority, when)).toBe('City of Brookings meetings were last updated December 5, 2026.');
+  });
+
+  it('is what /city-hall/ prints, and the page no longer speaks of the whole list', () => {
+    const page = readFileSync(new URL('../pages/city-hall.astro', import.meta.url), 'utf8');
+    expect(page).toContain('{lastUpdatedSentence(meetingsTown.authority, pausedNotice.lastUpdated)}');
+    expect(page).not.toContain('Our meeting list');
   });
 });

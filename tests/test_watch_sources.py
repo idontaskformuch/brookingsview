@@ -1,6 +1,6 @@
 """scripts/watch_sources.py (owner order 2026-11-26 (13)): a daily, generic source watch; one GitHub issue per watch when a rule no longer holds.
 Fixture: broomfield.org/4401/Holiday-Tree-Recycling as read 2026-11-19 (PoliteFetcher, one request); the committed baseline was written from the
-page of 2026-11-26 and the two are identical. Each failing case changes ONE thing in that real page. The fixture is the page without its <script>
+page of 2026-11-26 and the two are identical. PUBLISHED: the same page as read 2026-12-29, with the season's dates (issue #27). Each failing case changes ONE thing in that real page. The fixture is the page without its <script>
 blocks and with the value of its hidden Google Maps key field emptied (gitleaks refused the page's public keys); the visible text is untouched."""
 from pathlib import Path
 
@@ -9,10 +9,11 @@ from scrapers.polite_fetch import Fetched, Refused
 from scripts import school_calendar_watch as scw
 from scripts import watch_sources as w
 
-FIX = Path(__file__).parent / "fixtures" / "source_watch" / "broomfield-4401-holiday-tree-recycling-2026-11-19.html"
+FIX = Path(__file__).parent / "fixtures" / "source_watch" / "broomfield-4401-holiday-tree-recycling-2026-12-29.html"
 HTML = FIX.read_text(encoding="utf-8")
 WATCH = w.load()[0]
-ANNOUNCE = "Holiday tree recycle drop-off sites and dates for 2026-27 will be announced in the Fall."
+NOVEMBER = FIX.with_name("broomfield-4401-holiday-tree-recycling-2026-11-19.html").read_text(encoding="utf-8")
+DATES = "between Dec. 18 and Jan. 14, 2027"
 
 
 def problems(html: str) -> list[str]:
@@ -23,10 +24,12 @@ def test_the_page_as_it_is_holds_every_rule():
     assert problems(HTML) == []
 
 
-def test_the_announcement_sentence_going_away_is_a_finding():
-    now = HTML.replace("will be announced in the Fall", "are listed below")
+def test_other_dates_than_our_page_gives_are_a_finding():
+    """Issue #27 stood open 5-29 Dec 2026: the rule still waited for "will be announced in the Fall" after our page was published."""
+    now = HTML.replace("Jan. 14, 2027", "Jan. 21, 2027")   # the one changed thing
+    assert now != HTML and len(problems(NOVEMBER)) == 1
     out = problems(now)
-    assert len(out) == 1 and '"will be announced in the Fall" is no longer on the page' in out[0] and "2026-27 sites and dates are not out" in out[0]
+    assert len(out) == 1 and f'"{DATES}" is no longer on the page' in out[0] and "the drop-off dates our page gives" in out[0]
 
 
 def test_a_changed_site_list_says_what_was_added_and_removed():
@@ -46,9 +49,9 @@ def test_a_missing_baseline_or_marker_is_reported_not_ignored(tmp_path):
 
 
 def test_absent_and_unknown_kinds():
-    watch = {"rules": [{"kind": "absent", "text": "will be announced"}, {"kind": "mystery", "x": 1}]}
+    watch = {"rules": [{"kind": "absent", "text": "drop-off sites will be available"}, {"kind": "mystery", "x": 1}]}
     out = w.check_watch(watch, w.page_text(HTML))
-    assert out[0] == 'the text "will be announced" is now on the page' and 'unknown rule kind "mystery"' in out[1]
+    assert out[0] == 'the text "drop-off sites will be available" is now on the page' and 'unknown rule kind "mystery"' in out[1]
     assert w.check_watch({"rules": [{"kind": "absent", "text": "dates are out"}]}, w.page_text(HTML)) == []
 
 
@@ -72,7 +75,7 @@ class Fake:
 def test_run_reads_each_page_once_and_an_unreadable_page_is_no_finding():
     ok = Fetched(WATCH["url"], WATCH["url"], 200, HTML.encode("utf-8"), "utf-8")
     assert w.run([WATCH], lambda t: Fake(ok)) == ([], [])
-    changed = Fetched(WATCH["url"], WATCH["url"], 200, HTML.replace("will be announced in the Fall", "x").encode("utf-8"), "utf-8")
+    changed = Fetched(WATCH["url"], WATCH["url"], 200, HTML.replace("Jan. 14, 2027", "x").encode("utf-8"), "utf-8")
     findings, unreadable = w.run([WATCH], lambda t: Fake(changed))
     assert len(findings) == 1 and unreadable == []
     for bad in (Refused(WATCH["url"], "robots.txt disallows it"), Fetched(WATCH["url"], WATCH["url"], 403)):

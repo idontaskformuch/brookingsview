@@ -5,10 +5,10 @@
       "id": "broomfield-holiday-tree-2026-27",
       "town": "broomfield_co",
       "url": "https://broomfield.org/4401/Holiday-Tree-Recycling",
-      "title": "[broomfield_co] Holiday tree recycling page changed: 2026-27 sites may be out",
-      "why": "/christmas-tree-recycling/ is a draft (site/src/config/city-answers/broomfield_co.ts) until the city publishes the 2026-27 drop-off sites and dates. The owner decides when the page is released; this watch only tells.",
+      "title": "[broomfield_co] Holiday tree recycling page changed: dates or drop-off sites",
+      "why": "/christmas-tree-recycling/ (site/src/config/city-answers/broomfield_co.ts) gives this page's dates and eight drop-off sites; published since 4 Dec 2026. When the city changes either, our page must be read against it; this watch only tells.",
       "rules": [
-        { "kind": "present", "text": "will be announced in the Fall", "meaning": "the city still says the 2026-27 sites and dates are not out" },
+        { "kind": "present", "text": "between Dec. 18 and Jan. 14, 2027", "meaning": "the drop-off dates our page gives" },
         { "kind": "unchanged", "from": "Drop-Off Locations", "to": "Wreaths, live garland", "baseline": "configs/shared/source_watch/broomfield-holiday-tree-2026-27.txt", "meaning": "the list of drop-off sites" }
       ]
     },

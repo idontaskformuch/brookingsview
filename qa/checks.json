@@ -218,7 +218,7 @@
     },
     "ops.source-changed": {
       "severity": "hard",
-      "born_from": "Owner order 2026-11-26 (13): Broomfield's /christmas-tree-recycling/ is a draft until the city publishes the 2026-27 drop-off sites and dates (broomfield.org/4401/Holiday-Tree-Recycling still says they \"will be announced in the Fall\"); a scheduled job, not a Claude session, must tell the owner when that sentence goes or the site list changes, and the same job is to carry the freshness check of the /help/ spec. Regression fixture: tests/fixtures/source_watch/broomfield-4401-holiday-tree-recycling-2026-11-19.html in tests/test_watch_sources.py (the real page; each failing case changes one thing in it).",
+      "born_from": "Owner order 2026-11-26 (13): Broomfield's /christmas-tree-recycling/ is a draft until the city publishes the 2026-27 drop-off sites and dates (broomfield.org/4401/Holiday-Tree-Recycling still says they \"will be announced in the Fall\"); a scheduled job, not a Claude session, must tell the owner when that sentence goes or the site list changes, and the same job is to carry the freshness check of the /help/ spec. Regression fixture: tests/fixtures/source_watch/broomfield-4401-holiday-tree-recycling-2026-11-19.html in tests/test_watch_sources.py (the real page; each failing case changes one thing in it). Issue #27 (5-29 Dec 2026): our page was published on 4 Dec with the city's dates, but the watch still waited for the draft sentence and could never close; it now holds the season's dates and the site list. Fixture: broomfield-4401-holiday-tree-recycling-2026-12-29.html.",
       "what": "a page in configs/shared/source_watch.json no longer holds one of its rules: a text that must be there is gone, one that must not be there appears, or the text between two markers differs from the committed baseline (daily, source-watch.yml, one issue per watch): the owner decides, nothing is published"
     },
     "ops.school-calendar-changed": {
@@ -921,6 +921,11 @@
       "severity": "soft",
       "born_from": "osm-open-late run 50037393189 (Thu 17 Dec 2026 11:00Z): Overpass answered 502 for broomfield_co and moreno_valley_ca (brookings_sd ok, glasgow skipped), leaving both on the 10 Dec snapshot, 14-day limit 24 Dec; same pattern 30 Nov and 10 Dec. Fix (owner 2026-12-18): one same-day retry, the cron dispatcher's first 12:00 UTC alerts tick on Monday/Thursday dispatches osm-open-late.yml again (the 6-day guard skips the towns already refreshed), concurrency group so it never overlaps the 11:00 run. Fixture: cron-dispatcher/test/schedule.test.ts 'OpenStreetMap same-day retry' (fails before the change).",
       "what": "a Monday/Thursday OSM run that fails a town gets no same-day retry, gets more than one, or a retry overlaps the 11:00 run (vitest, cron-dispatcher)"
+    },
+    "build.paused-meetings-named": {
+      "severity": "hard",
+      "born_from": "Owner 29 Dec 2026: Brookings /city-hall/ said \"Our meeting list was last updated December 5, 2026\" while only the City's source is paused; the county's meetings of 15 Dec, 29 Dec and 5 Jan stood in the same list. Fix: lastUpdatedSentence (site/src/lib/meetings-paused.ts) names the paused authority. Fixture: site/src/lib/meetings-paused.test.ts (configs/brookings_sd.json, scrape_runs 16157), fails on 61d76e52.",
+      "what": "/city-hall/ gives a paused source's last-read date as the whole meeting list's instead of naming whose meetings it is about (vitest meetings-paused.test.ts)"
     },
     "ops.legistar-polite-fetch": {
       "severity": "hard",
