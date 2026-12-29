@@ -168,11 +168,15 @@ describe('/new-year/ (owner 24 Dec 2026)', () => {
     expect(sc.map((r) => r.dates!.start!.localDate).sort()).toEqual(['2026-12-24', '2026-12-25', '2026-12-31']);
     expect(sc.every((r) => isNonEventListing(r))).toBe(true);
   });
-  it('Check before you go: bridges, CTA, Metra and bars, each with a source link (owner 26 Dec 2026)', () => {
+  it('Check before you go: bridges, CTA, Metra, Pace and bars, each with a source link (owner 26 and 29 Dec 2026)', () => {
     const travel = newYearFactsFor('chicago_il', 2026)!.travel;
-    expect(travel.map((f) => f.label)).toEqual(['Bridges', 'CTA', 'Metra', 'Bars']);
+    expect(travel.map((f) => f.label)).toEqual(['Bridges', 'CTA', 'Metra', 'Pace', 'Bars']);
     for (const f of travel) expect(f.source.url, f.label).toMatch(/^https:\/\//);
     expect(travel[2].text).toMatch(/The last SouthWest Service train leaves at 12:42 AM\. Jan 1: Sunday schedule/); // owner 26 Dec 2026
+    expect(travel[1].text).toBe('Trains and buses are free from 10 PM to 4 AM. Purple and Yellow Line trains run until 2 AM. Buses 29, 65, 66 and 124 run extra trips on changed routes. Jan 1: Sunday schedule.');
+    expect(travel[1].source.name).toBe('CTA, December 28, 2026');
+    expect(travel[3].text).toBe('Jan 1: Sunday schedule on most routes that run. Many routes have no service.');
+    expect(travel[3].text).not.toMatch(/free/i); // not on Pace's own page (owner 29 Dec 2026)
   });
   it('the Second City with the theater\'s own times, and no 8 PM from Ticketmaster (owner 24 Dec 2026)', () => {
     const shows = newYearFactsFor('chicago_il', 2026)!.shows;
