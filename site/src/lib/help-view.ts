@@ -36,6 +36,8 @@ export interface HelpCard {
   /** Weekly hours, one line per time window ("Mon–Fri" "8:30–9:30am"); weekdays 0=Sun..6=Sat for the browser's today mark. */
   weekly: { days: string; time: string; weekdays: number[] }[];
   openDays: number[];
+  /** "Dec 15 – Jan 12" when the source gives the weekly hours for a period only (the row is hidden after its last day), else null. */
+  season: string | null;
   /** Dated sessions (from a monthly rule) from today on, at most NEXT_DATES. */
   next: { ymd: string; label: string }[];
   /** The source's own words for the schedule: a role's schedule_text, a place's schedule_rule is not read here (its dates are). */
@@ -96,6 +98,13 @@ export function closedWords(days: string[], until: string, country: 'us' | 'gb')
     .map(([from, to]) => (from === to ? shortDate(from, country) : `${shortDate(from, country)} to ${shortDate(to, country)}`)).join(', ') || null;
 }
 
+/** The period a place's weekly hours hold for, when its source gives both days. */
+function seasonWords(e: HelpEntryRow, country: 'us' | 'gb'): string | null {
+  if (e.role || !e.valid_from || !e.valid_to) return null;
+  const day = (iso: string) => shortDate(iso.slice(0, 10), country).replace(/^\w+ /, ''); // without the weekday
+  return `${day(e.valid_from)} – ${day(e.valid_to)}`;
+}
+
 function card(e: HelpEntryRow & { place_id: number }, hours: HelpHoursRow[], closed: HelpClosedRow[], holidays: readonly string[] | undefined, today: string, country: 'us' | 'gb'): HelpCard {
   const own = e.role ? [] : hours.filter((h) => h.place_id === e.place_id);
   const weeklyRows = own.filter((h) => h.valid_from === null && h.opens && h.closes);
@@ -128,7 +137,7 @@ function card(e: HelpEntryRow & { place_id: number }, hours: HelpHoursRow[], clo
   return {
     key: e.key, name: e.name, area: district ?? e.area_name, areaLabel: [district, e.area_name].filter(Boolean).join(' · ') || null, district, postcode: e.postal_code, place: e.location_note, address,
     mapHref: facilityMapLink(e.lat, e.lon, address), phone: e.phone, lat: e.lat, lon: e.lon,
-    weekly, openDays, next,
+    weekly, openDays, next, season: seasonWords(e, country),
     scheduleText: e.role ? e.schedule_text : null,
     closedNext: closedWords(closedDays, plusDays(today, HELP_CLOSED_DAYS), country), closedDays,
     holidayDays: unstated.flat(),
@@ -156,7 +165,7 @@ export const helpCardsInArea = (input: HelpInput, today: string, country: 'us' |
 /** A line for the front-page holiday lead, dated by the last day it speaks of (the selector drops it once that day is past). */
 export interface HelpHolidayLine { ymd: string; text: string }
 
-const joinAnd = (xs: string[]) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
+export const joinAnd = (xs: string[]) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
 
 /** What the shown /help/ places do differently around a holiday, from their own rows only (no model text): a place closed on a day
  *  within HELP_HOLIDAY_DAYS of it (place_hours_exceptions), and a dated session in that span (place_hours with valid_from, from a

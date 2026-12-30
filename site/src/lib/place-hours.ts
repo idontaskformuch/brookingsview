@@ -200,9 +200,10 @@ export function computePlaceOpenStatus(
   for (let offset = 0; offset < 7; offset++) {
     const future = new Date(now.getTime() + offset * 86_400_000);
     const futureParts = localParts(future, timezone);
-    // An unverified holiday ahead: closed now, but no next opening is claimed (it could be that very day, or not).
-    if (offset > 0 && unverified(futureParts.isoDate)) return { known: true, isOpen: false, opensAt: null, opensLabel: null };
     const windows = offset === 0 ? todayWindows : windowsForDate(futureParts.isoDate, futureParts.weekday, hours, exceptions, sun);
+    // An unverified holiday ahead: closed now, but no next opening is claimed (it could be that very day, or not). A day the place never
+    // opens says nothing either way, so the search goes on past it (owner 30 Dec 2026: Larson Nature Center, open Sat and Sun only).
+    if (offset > 0 && windows.length > 0 && unverified(futureParts.isoDate)) return { known: true, isOpen: false, opensAt: null, opensLabel: null };
     for (const w of windows) {
       if (offset === 0 && toMinutes(w.opens) <= minutesOfDay) continue; // today's window already passed
       const label = offset === 0 ? 'today'

@@ -27,7 +27,7 @@ const tel = c.phone ? `tel:${c.phone.replace(/[^\d+]/g, '')}` : null;
     )}
     {c.weekly.length > 0 && (
       <ul class="help-hours">
-        {c.weekly.map((w) => <li data-weekdays={w.weekdays.join(',')}><span class="help-days">{w.days}</span>{w.time && <span class="help-time">{w.time}</span>}</li>)}
+        {c.weekly.map((w) => <li data-weekdays={w.weekdays.join(',')}><span class="help-days">{w.days}</span>{(w.time || c.season) && <span class="help-time">{[w.time, c.season].filter(Boolean).join(', ')}</span>}</li>)}
       </ul>
     )}
     {c.next.length > 0 && (

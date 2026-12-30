@@ -196,3 +196,17 @@ describe('"Hours for the next seven days" follows the exceptions of those dates 
     expect(readFileSync(new URL('../pages/facilities/[slug].astro', import.meta.url), 'utf8')).toMatch(/<td>\{hoursTableCell\(dow, \{ hours, exceptions, dated: !!effective\?\.dated,/);
   });
 });
+
+describe('Larson Nature Center over New Year 2026/27 (owner 30 Dec 2026)', () => {
+  // The guard as /facilities/larson-nature-center/ had it: New Year's Day and the day before it. Dec 31 is a Thursday, Jan 1 a Friday: never open days there.
+  const guard = ['2026-12-31', '2027-01-01'];
+  const at = (iso: string) => computePlaceOpenStatus(clientRows(LARSON, iso.slice(0, 10)), [], new Date(iso), TZ, false, null, guard);
+  it('Wed Dec 30 names Saturday 9 AM: a holiday on a day the place never opens does not end the search', () => {
+    expect(at('2026-12-30T18:00:00Z')).toEqual({ known: true, isOpen: false, opensAt: '9:00 AM', opensLabel: 'Saturday' });
+  });
+  it('a guarded day itself has no badge, and a guarded Saturday is still not claimed (guard changed)', () => {
+    expect(at('2026-12-31T18:00:00Z')).toEqual({ known: false });
+    expect(computePlaceOpenStatus(clientRows(LARSON, '2026-12-30'), [], new Date('2026-12-30T18:00:00Z'), TZ, false, null, ['2027-01-02']))
+      .toEqual({ known: true, isOpen: false, opensAt: null, opensLabel: null });
+  });
+});

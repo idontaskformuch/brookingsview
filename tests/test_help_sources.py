@@ -184,11 +184,29 @@ def test_feeding_brookings():
     assert row.decision == "publish"
 
 
+def test_jacks_cupboard_winter_break_is_a_season():
+    """Issue #34: between the terms the page has the break's hours and dates, and the row was hidden as "hours not found"."""
+    src = hs.SOURCE_BY_ID["jacks-cupboard"]
+    body = (FIX / "jacks_cupboard_2026-12-29.html").read_bytes()
+    [row] = hs.parse(src, {src.url: body}, date(2026, 12, 30))
+    assert row.weekly == ((TUE, "14:00", "17:00"),)
+    assert (row.entry.valid_from, row.entry.valid_to) == (date(2026, 12, 15), date(2027, 1, 12))
+    assert row.entry.requirements_note == "SDSU students only; Bring your student ID"
+    assert (row.entry.location_note, row.decision) == ("Ben Reifel Hall (south side)", "publish")
+    shown = {"category": "food_pantry", "source_kind": "operator", "verification_status": "verified", "verified_date": date(2027, 1, 11),
+             "valid_from": row.entry.valid_from, "valid_to": row.entry.valid_to}
+    assert hp.is_visible(shown, date(2027, 1, 12)) and not hp.is_visible(shown, date(2027, 1, 13))
+    undated = body.replace(b"Dec. 15", b"Dec.")   # the one changed thing: a break without its first day is not guessed
+    assert undated != body
+    with pytest.raises(hs.ParseError, match="winter break dates"):
+        hs.parse(src, {src.url: undated}, date(2026, 12, 30))
+
+
 def test_jacks_cupboard_students_only():
     [row] = run("jacks-cupboard")
     assert row.weekly == ((TUE, "15:00", "18:00"), (WED, "15:00", "18:00"))
     assert row.entry.audience_tags == ("students",)
-    assert row.entry.requirements_evidence == "Currently enrolled SDSU students"
+    assert row.entry.requirements_evidence.split("\n")[0] == "Currently enrolled SDSU students"
     assert row.entry.location_note == "Ben Reifel Hall (south side)"   # the Location: line only, not the sentence after it
     assert row.entry.address is None   # a building, not a street address
     assert row.decision == "publish"
@@ -257,7 +275,7 @@ def test_requirement_labels_come_from_a_fixed_list():
     [bcfp] = run("brookings-county-food-pantry")
     assert bcfp.entry.requirements_note == "Photo ID; Proof of address"
     assert run("feeding-brookings")[0].entry.requirements_note == "No residency requirement"
-    assert run("jacks-cupboard")[0].entry.requirements_note == "SDSU students only"
+    assert run("jacks-cupboard")[0].entry.requirements_note == "SDSU students only; Bring your student ID"
     assert by_name(run("moval-food-pantries"), "Church of Christ").entry.requirements_note == "Call ahead"
     c = card_of("glasgow-sw-foodbank", "Ibrox")
     assert "Needs:    Referral voucher needed" in c and "Trussell Trust policy" not in c

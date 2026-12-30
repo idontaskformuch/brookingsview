@@ -727,6 +727,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--write-baseline", metavar="ID")
     ap.add_argument("--help-only", action="store_true", help="only the help_freshness watches")
+    ap.add_argument("--help-town", metavar="TOWN", help="only this town's help check, whatever its weekday (after a reader was fixed)")
     ap.add_argument("--all-towns", action="store_true", help="every town's help check, whatever its weekday")
     ap.add_argument("--from-cache", metavar="YYYY-MM-DD", help="dry run: read pages from that day's PoliteFetcher cache, no network")
     ap.add_argument("--today", type=date.fromisoformat, default=None)
@@ -747,10 +748,12 @@ def main(argv: list[str] | None = None) -> int:
     everything = load()
     calendars = [x for x in everything if scw.is_calendar_watch(x)]
     everything = [x for x in everything if not scw.is_calendar_watch(x)]
-    help_watches = [x for x in everything if is_help_watch(x) and (args.all_towns or due(x, today))]
+    help_watches = [x for x in everything if is_help_watch(x) and (x["town"] == args.help_town if args.help_town else args.all_towns or due(x, today))]
     watches = [x for x in everything if not is_help_watch(x)]
-    if args.help_only:
-        watches = []
+    if args.help_town and not help_watches:
+        ap.error(f"no help check for {args.help_town}")
+    if args.help_only or args.help_town:
+        watches, calendars = [], []
     help_failed = 0
     if help_watches and not args.write_baseline:
         try:

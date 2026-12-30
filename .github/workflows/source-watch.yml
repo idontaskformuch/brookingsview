@@ -8,7 +8,11 @@ name: source-watch
 on:
   schedule:
     - cron: "53 7 * * *"   # daily, odd minute
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      help_town:
+        description: "Only this town's /help/ check, whatever its weekday (town id; empty = the daily run)"
+        default: ""
 
 permissions:
   contents: read
@@ -29,4 +33,5 @@ jobs:
         # The help_freshness watches (one town a day, Mon-Fri) read and write the /help/ rows in the DB (migration 080).
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        run: python -m scripts.watch_sources
+          HELP_TOWN: ${{ inputs.help_town }}
+        run: python -m scripts.watch_sources ${HELP_TOWN:+--help-town "$HELP_TOWN"}

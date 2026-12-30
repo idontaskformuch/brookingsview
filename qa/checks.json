@@ -922,6 +922,21 @@
       "born_from": "osm-open-late run 50037393189 (Thu 17 Dec 2026 11:00Z): Overpass answered 502 for broomfield_co and moreno_valley_ca (brookings_sd ok, glasgow skipped), leaving both on the 10 Dec snapshot, 14-day limit 24 Dec; same pattern 30 Nov and 10 Dec. Fix (owner 2026-12-18): one same-day retry, the cron dispatcher's first 12:00 UTC alerts tick on Monday/Thursday dispatches osm-open-late.yml again (the 6-day guard skips the towns already refreshed), concurrency group so it never overlaps the 11:00 run. Fixture: cron-dispatcher/test/schedule.test.ts 'OpenStreetMap same-day retry' (fails before the change).",
       "what": "a Monday/Thursday OSM run that fails a town gets no same-day retry, gets more than one, or a retry overlaps the 11:00 run (vitest, cron-dispatcher)"
     },
+    "build.next-opening-past-holiday": {
+      "severity": "hard",
+      "born_from": "Owner 30 Dec 2026: /facilities/larson-nature-center/ said \"Closed now, with no confirmed opening time this week\" while its table had Sat 9-5 and Sun 12-5. computePlaceOpenStatus stopped at the first guarded holiday ahead (Dec 31) although the center never opens on a Thursday or Friday. Fix: only a guarded day with usual hours ends the search. Fixture: site/src/lib/hours-spec.test.ts (the center's own seasons), fails on 221178f6.",
+      "what": "a place's next opening is withheld because of a public holiday on a day it never opens (vitest hours-spec.test.ts)"
+    },
+    "build.club-credit-has-rows": {
+      "severity": "hard",
+      "born_from": "Owner 30 Dec 2026: /live-music/ named Rosa's Lounge among the clubs' own calendars while its calendar had not been read since 26 Dec (moved to another domain, flagged) and no show of it was listed. Fix: creditedClubs (site/src/lib/club-shows.ts). Fixture: club-shows.test.ts.",
+      "what": "/live-music/ credits a club whose calendar gives the page no rows (vitest club-shows.test.ts)"
+    },
+    "scrape.help-break-hours": {
+      "severity": "hard",
+      "born_from": "Issue #34, owner 30 Dec 2026: Jack's Cupboard (Brookings /help/) was hidden from 21 Dec because its page went from the fall term's hours to the winter break's, with their own dates. Fix: the break is read as the row's season (valid_from/valid_to), shown with the hours and gone the day after. Fixture: tests/fixtures/help_sources_2026-11-27/jacks_cupboard_2026-12-29.html in tests/test_help_sources.py; help-view.test.ts.",
+      "what": "a help source's between-terms hours are not read, are shown without their dates, or stay after the last one (pytest test_help_sources.py, vitest help-view.test.ts)"
+    },
     "build.paused-meetings-named": {
       "severity": "hard",
       "born_from": "Owner 29 Dec 2026: Brookings /city-hall/ said \"Our meeting list was last updated December 5, 2026\" while only the City's source is paused; the county's meetings of 15 Dec, 29 Dec and 5 Jan stood in the same list. Fix: lastUpdatedSentence (site/src/lib/meetings-paused.ts) names the paused authority. Fixture: site/src/lib/meetings-paused.test.ts (configs/brookings_sd.json, scrape_runs 16157), fails on 61d76e52.",

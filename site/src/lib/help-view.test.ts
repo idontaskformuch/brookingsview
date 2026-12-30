@@ -243,3 +243,18 @@ describe('Chicago cards', () => {
     expect(helpCardsInArea(input, '2026-12-26', 'us', 'Hyde Park')).toEqual([]);
   });
 });
+
+describe('a period the hours hold for (owner 30 Dec 2026)', () => {
+  // brookings_sd 327 jacks-cupboard as read from its page on 29 Dec 2026 (tests/fixtures/help_sources_2026-11-27/jacks_cupboard_2026-12-29.html).
+  const JACKS = row({ place_id: 327, slug: 'jacks-cupboard', name: 'Jack’s Cupboard', source_kind: 'operator', location_note: 'Ben Reifel Hall (south side)', verified_date: '2026-12-30',
+    valid_from: '2026-12-15', valid_to: '2027-01-12', requirements_note: 'SDSU students only; Bring your student ID' });
+  const input: HelpInput = { entries: [JACKS], hours: [h(327, 2, '14:00:00', '17:00:00')], closed: [] };
+  it('stands with the hours, and the card is gone the day after', () => {
+    const [c] = helpSections(input, '2027-01-12', 'us')[0].cards;
+    expect([c.weekly.map((w) => `${w.days} ${w.time}`), c.season]).toEqual([['Tue 2–5 PM'], 'Dec 15 – Jan 12']);
+    expect(helpSections(input, '2027-01-13', 'us').flatMap((s) => s.cards)).toEqual([]);
+  });
+  it('is not there for a place open all year', () => {
+    expect(helpSections(moreno, '2026-11-28', 'us')[0].cards[0].season).toBeNull();
+  });
+});

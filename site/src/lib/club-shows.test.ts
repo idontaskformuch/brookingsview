@@ -1,7 +1,7 @@
 /** Chicago's club calendars on the pages (owner 26 Dec 2026). Rows: evening_register_entries as written that day; the Ticketmaster listing is Lincoln Hall's
  *  own of 31 Jan. QA data.club-calendars. */
 import { describe, expect, it } from 'vitest';
-import { withClubShows, type ClubRow } from './club-shows';
+import { creditedClubs, withClubShows, type ClubRow } from './club-shows';
 import { slotsOn } from './city-days';
 import { buildEntries } from './event-entries';
 import { buildEventsView } from './event-day-view';
@@ -120,4 +120,19 @@ it("Ticketmaster's age note in a title does not make one show two (Portugal. The
   const metro = row('metro', 'Portugal. The Man: In the Mountain In The Cloud – 15 Year Anniversary Tour', '2027-01-13', ['20:00'], { soldOut: true });
   const got = shows([metro], [tm]);
   expect(got.map((i) => [i.ticketmasterEvent.title, i.ticketmasterEvent.soldOut, i.ticketmasterEvent.ticketUrl])).toEqual([['Portugal the Man', true, 'https://www.ticketmaster.com/event/Z7r9jZ1AA7tPO']]);
+});
+
+describe('the clubs named as sources (owner 30 Dec 2026)', () => {
+  const venues = clubVenues('chicago_il');
+  it("leaves out Rosa's Lounge while its calendar gives no rows, and names it again with one", () => {
+    const rest = venues.filter((v) => v.venue_id !== 'rosas-lounge').map((v) => row(v.venue_id, 'Hans Luchs', '2026-12-26', ['18:00'])); // venue changed
+    expect(creditedClubs(venues, rest)).not.toContain("Rosa's Lounge");
+    expect(creditedClubs(venues, rest)).toEqual(expect.arrayContaining(['Green Mill', 'Metro'].map((n) => venues.find((v) => v.name.includes(n))!.name)));
+    expect(creditedClubs(venues, [...rest, row('rosas-lounge', 'Sheryl Youngblood Band', '2027-01-15', ['21:30', '23:00'])])).toContain("Rosa's Lounge");
+  });
+  it('names no club when no calendar could be read, and never one read out of another venue\'s list', () => {
+    expect(creditedClubs(venues, [])).toEqual([]);
+    const other = venues.find((v) => v.calendar_of)!;
+    expect(creditedClubs(venues, [row(other.venue_id, 'Hans Luchs', '2026-12-26', ['18:00'])])).toEqual([]);
+  });
 });

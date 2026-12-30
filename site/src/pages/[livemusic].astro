@@ -12,6 +12,9 @@ import { loadLiveMusic } from '../lib/live-music';
 import { GIGS_AROUND_MILES } from '../lib/gigs';
 import { liveMusicTitle, liveMusicHeading, liveMusicDescription, topVenues } from '../lib/evening-meta';
 import { clubVenues } from '../lib/register-venues';
+import { creditedClubs } from '../lib/club-shows';
+import { getClubRows } from '../lib/db';
+import { joinAnd } from '../lib/help-view';
 import { weekendFriday } from '../lib/evening-weekend';
 import { localDayNumber } from '../lib/local-day';
 import { buildBreadcrumbJsonLd, type BreadcrumbEntry } from '../lib/article-jsonld';
@@ -34,7 +37,7 @@ const title = liveMusicTitle(city);
 const description = liveMusicDescription(city, topVenues(days.flatMap((d) => d.here.map((r) => ({ venue: r.place[0] ?? null, group: 'Live music' }))), 3, ['Live music']));
 const canonicalUrl = new URL('/live-music/', Astro.site ?? siteConfig.siteUrl).href;
 const trail: BreadcrumbEntry[] = [{ label: 'Home', href: '/' }, { label: h1, href: canonicalUrl }];
-const clubs = clubVenues(siteConfig.townId).filter((v) => !v.calendar_of).map((v) => v.name);
+const clubs = creditedClubs(clubVenues(siteConfig.townId), await getClubRows());
 const attrs = (r: { start: string | null; end: string | null }, iso: string) => ({ 'data-pop-row': '', 'data-start': r.start ?? undefined, 'data-end': r.end ?? undefined, 'data-tz': tz, 'data-day-key': iso });
 ---
 <BaseLayout title={title} canonicalUrl={canonicalUrl} description={description}>
@@ -62,7 +65,7 @@ const attrs = (r: { start: string | null; end: string | null }, iso: string) => 
   </div>
   <p class="ev-more-links">Theater, comedy and games too: <a href="/tonight/">what is on tonight</a> · <a href="/this-weekend/">this weekend</a> · <a href="/whats-on/">concerts and shows</a>.</p>
   <EveningAbout>
-    <Fragment slot="sources">Ticketmaster listings{clubs.length > 0 && <>, and the clubs' own calendars: {clubs.slice(0, -1).join(', ')} and {clubs[clubs.length - 1]}</>}. Check the time with the venue before you go. <a href="/how-we-gather-this/">How we gather this</a>.</Fragment>
+    <Fragment slot="sources">Ticketmaster listings{clubs.length > 0 && <>, and the clubs' own calendars: {joinAnd(clubs)}</>}. Check the time with the venue before you go. <a href="/how-we-gather-this/">How we gather this</a>.</Fragment>
   </EveningAbout>
   <script type="application/ld+json" is:inline set:html={JSON.stringify(buildBreadcrumbJsonLd(trail, canonicalUrl))} />
 </BaseLayout>

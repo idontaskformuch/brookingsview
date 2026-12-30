@@ -60,6 +60,7 @@ REQUIREMENT_LABELS: tuple[tuple[str, re.Pattern], ...] = tuple((label, re.compil
     ("Riverside or San Bernardino County residents only", r"\blive within Riverside and San Bernardino counties\b"),
     ("Call ahead", r"\bcall (?:in advance|ahead)\b"),
     ("SDSU students only", r"\benrolled SDSU students\b"),
+    ("Bring your student ID", r"\bbring\b[^.]*\bstudent ID\b"),
     ("Seniors 50+ only", r"\bseniors 50 and older only\b"),
     # Chicago (owner 26 Dec 2026).
     ("Register on the first visit", r"\bfirst-time visitors will provide their information\b"),

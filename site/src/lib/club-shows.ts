@@ -83,3 +83,11 @@ export function withClubShows(tm: TicketmasterFeedItem[], rows: ClubRow[], venue
   }
   return [...out, ...own];
 }
+
+/** The clubs a page may name as its sources: those with shows on file from a good reading (`rows`, db.getClubRows). A club whose calendar could not
+ *  be read gives the page nothing, so it is not credited (owner 30 Dec 2026: Rosa's Lounge, whose calendar moved to another domain). A venue read
+ *  out of another's list (`calendar_of`) has no calendar of its own to name. */
+export function creditedClubs(venues: readonly ClubVenue[], rows: readonly ClubRow[]): string[] {
+  const withShows = new Set(rows.map((r) => r.venueId));
+  return venues.filter((v) => !v.calendar_of && withShows.has(v.venue_id)).map((v) => v.name);
+}

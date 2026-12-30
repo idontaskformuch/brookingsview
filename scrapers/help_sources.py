@@ -26,7 +26,7 @@ import json
 import re
 import sys
 from dataclasses import dataclass, field, replace
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Callable
 
@@ -525,8 +525,19 @@ def _jacks(src: Source, pages: dict, today: date) -> list[Parsed]:
     """llm_excluded page (sdstate.edu): regex only, nothing from it reaches a model."""
     ls = lines(decode(pages[src.url]))
     flat = " ".join(ls)
-    m = _find(rf"((?:Fall|Spring|Summer) \d{{4}}) Hours\s*:\s*((?:{_DAY_WORD}\s*(?:and|,)?\s*)+)from ({_RANGE.pattern})", flat,
+    # "Fall 2026 Hours", or between the terms "Winter Break 2026 Hours: Tuesdays from 2-5 p.m. Dec. 15-Jan. 12" (issue #34): the break's
+    # own dates are the row's season, so it is gone from /help/ the day after the last one.
+    m = _find(rf"((?:Fall|Spring|Summer|Winter Break) \d{{4}}) Hours\s*:\s*((?:{_DAY_WORD}\s*(?:and|,)?\s*)+)from ({_RANGE.pattern})", flat,
               "hours", re.I)
+    season = {}
+    if m.group(1).casefold().startswith("winter break"):
+        d = re.match(r"\s*([A-Z][a-z]{2})[a-z]*\.? (\d{1,2})\s*[-–]\s*([A-Z][a-z]{2})[a-z]*\.? (\d{1,2})\b", flat[m.end():])
+        if not d:
+            raise ParseError("winter break dates")
+        start = datetime.strptime(f"{d.group(1)} {d.group(2)} {m.group(1)[-4:]}", "%b %d %Y").date()
+        end = datetime.strptime(f"{d.group(3)} {d.group(4)} {start.year}", "%b %d %Y").date()
+        season = {"valid_from": start, "valid_to": end if end >= start else end.replace(year=end.year + 1)}
+    bring = re.search(r"[^.]*\bbring\b[^.]*\bstudent ID\b", flat, re.I)
     where = next((ln.split(":", 1)[1].strip() for ln in ls if ln.startswith("Location:")), None)
     if not where:
         raise ParseError("Location:")
@@ -536,7 +547,8 @@ def _jacks(src: Source, pages: dict, today: date) -> list[Parsed]:
         raise ParseError("Physical Address")
     evidence = " ".join(ls[p + 2:p + 5])
     return [Parsed(entry=_entry(src, "Jack’s Cupboard", "food_pantry", slug="jacks-cupboard", location_note=where,
-                                requirements=[who], audience_tags=("students",), town_evidence=evidence),
+                                requirements=[who, bring.group(0).strip() if bring else None], audience_tags=("students",),
+                                town_evidence=evidence, **season),
                    weekly=_sorted_week(_week(days_in(m.group(2)), *parse_range(m.group(3)))),
                    hours_text=f"{m.group(1)} Hours: {m.group(2).strip()} from {m.group(3)}")]
 
