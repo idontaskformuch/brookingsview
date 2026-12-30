@@ -13,12 +13,16 @@
  *  - /sports/adaptive/ holds only titles reviewed by hand (ADAPTIVE_TITLES). A new one is not there until it is added, and the build log names it. */
 import { daysCompact, timesCompact } from './answer-facility';
 import { rangeLabel, rowDate } from './public-holidays';
+import adaptiveTitles from '../data/park-sports/adaptive-titles.json';
+import known from '../data/park-sports/read-2026-12-30.json';
 
 /** A row as stored (all values are the source's text). */
 export interface ParkActivity {
   activity_id: string; type: string; title: string; category?: string; activity_type?: string; age_range?: string; fee?: string;
   start_date: string; end_date: string; date_notes?: string; location_facility?: string; address?: string; zip?: string;
   latitude?: string; longitude?: string; url: string; area?: string;
+  /** From the registration site (scrapers/chicago_park_sports.py): its "Activity location", and its periods with the sentence they were read for. */
+  site_location?: string; periods?: { date_notes?: string; patterns: DatePattern[] };
 }
 export interface ParkSportsSnapshot { sourceUpdatedAt: string; fetchedAt: string; rows: ParkActivity[] }
 
@@ -26,6 +30,7 @@ export type Kind = 'open' | 'class' | 'league' | 'event';
 export type AgeGroup = 'adult' | 'senior' | 'youth' | 'all';
 export interface ParkSportRow {
   id: string; title: string; park: string; /** Held at another place than the park, which only runs it; its place when confirmed. */ offsite: Offsite | null; area: string | null; address: string | null; zip: string | null; lat: number | null; lon: number | null;
+  /** The link says "Details", not "Register": every adaptive activity, on every page (many need the instructor's approval), every league and all held elsewhere (owner 30 Dec 2026). */ details: boolean;
   kind: Kind; /** "Team league" or "Individual league", when the list says it. */ league: string | null; age: string | null; ages: AgeGroup[];
   /** "Mon, Wed 6:45–8:45 PM"; the source's own words when they are of another form. */
   when: string;
@@ -40,21 +45,84 @@ export interface ParkSportRow {
   start: string; dayHours: string | null;
 }
 
-/** `place`: name and address as shown, null when nobody has confirmed it. A point only for one confirmed place. */
-export interface Offsite { place: string | null; lat: number | null; lon: number | null }
-/** Read by the owner on the registration site, 30 Dec 2026, by activity_id; points from OpenStreetMap the same day. 595904 has two places, so no point. */
-export const CONFIRMED_PLACES: Record<string, Offsite & { place: string }> = {
-  594535: { place: 'Lawn Lanes, 6750 S. Pulaski Rd, 60629', lat: 41.7701, lon: -87.7229 },
-  597015: { place: 'Waveland Bowl, 3700 N. Western Ave., 60618', lat: 41.949, lon: -87.6888 },
-  594528: { place: 'Waveland Bowl, 3700 N. Western Ave., 60618', lat: 41.949, lon: -87.6888 },
-  626391: { place: 'Wintrust Sports Complex, 5499 W. 65th St., Bedford Park', lat: 41.7732, lon: -87.7593 },
-  595904: { place: 'Wintrust Sports Complex, 5499 W. 65th St., Bedford Park, and Hope Student Athletic Center, 2641 W. Harrison St., Chicago', lat: null, lon: null },
-};
-/** The list gives the park that runs an activity, the registration site another "Activity location" for every bowling class and Special Olympics
- *  Sports League (owner 30 Dec 2026): the park's address, area, ZIP code and point are then not the activity's. 598955 has bowling only in its title. */
+/** `place`: name and address as shown, null when it is not known. A point only for one known place. `runBy`: the park, null when the list has none ("at Offsite"). */
+export interface Offsite { place: string | null; runBy: string | null; lat: number | null; lon: number | null }
+export interface Venue { shown: string; /** On the text of placeKey. */ address: RegExp; names: RegExp; lat: number; lon: number }
+/** The places the registration site names, as shown (owner 30 Dec 2026): the town and state only outside Chicago. Points from OpenStreetMap that day,
+ *  of the two parks from the list. */
+export const VENUES: Venue[] = [
+  { shown: 'Wintrust Sports Complex, 5499 W. 65th St., Bedford Park, IL 60638', address: /\b5499 w 65th( st)?\b/, names: /\bwintrust sports complex\b/, lat: 41.7732, lon: -87.7593 },
+  { shown: 'Hope Student Athletic Center, 2641 W. Harrison St., Chicago', address: /\b2641 w harrison( st)?\b/, names: /\bhope student athletic center\b/, lat: 41.8734, lon: -87.6924 },
+  { shown: 'Waveland Bowl, 3700 N. Western Ave., 60618', address: /\b3700 n western ave\b/, names: /\bwaveland bowl\b/, lat: 41.949, lon: -87.6888 },
+  { shown: 'Lawn Lanes, 6750 S. Pulaski Rd, 60629', address: /\b6750 s pulaski( rd)?\b/, names: /\blawn lanes( bowl)?\b/, lat: 41.7701, lon: -87.7229 },
+  { shown: 'Habetler Bowl, 5250 N. Northwest Hwy, 60630', address: /\b5250 n northwest hwy\b/, names: /\bhabetler bowl\b/, lat: 41.9763, lon: -87.771 },
+  { shown: 'Diversey River Bowl, 2211 W. Diversey Pkwy, 60647', address: /\b2211 w diversey pkwy\b/, names: /\bdiversey river bowl\b/, lat: 41.9316, lon: -87.6834 },
+  { shown: 'Arena Lanes, 4700 W. 103rd St., Oak Lawn, IL 60453', address: /\b4700 w 103rd( st)?\b/, names: /\barena lanes\b/, lat: 41.7067, lon: -87.7385 },
+  { shown: 'Olympia Lanes, 4150 Calumet Ave., Hammond, IN 46320', address: /\b4150 calumet ave\b/, names: /\bolympia lanes\b/, lat: 41.638, lon: -87.5097 },
+  { shown: 'Dolton Bowl, 1401 E. Sibley Blvd., Dolton, IL 60419', address: /\b1401 (e )?sibley blvd\b/, names: /\bdolton bowl\b/, lat: 41.622, lon: -87.5828 },
+  { shown: 'First Ascent Avondale, 3516 N. Spaulding Ave., 60618', address: /\b3516 n spaulding ave\b/, names: /\bfirst ascent avondale\b/, lat: 41.9451, lon: -87.7104 },
+  { shown: 'Northside Archery Club, 2818 N. Halsted St.', address: /\b2818 n halsted st\b/, names: /\bnorthside archery club\b/, lat: 41.9334, lon: -87.6494 },
+  { shown: 'Agricultural High School Pool, 3857 W. 111th St.', address: /\b3857 w 111th st\b/, names: /\bagricultural high school pool\b/, lat: 41.6881, lon: -87.719 },
+  { shown: 'Morgan Park Sports Center, 11505 S. Western Ave.', address: /\b11505 s western ave\b/, names: /\bmorgan park sports ctr gymnastics center\b/, lat: 41.6836, lon: -87.6805 },
+  { shown: 'Bessemer Park, 8930 S. Muskegon Ave.', address: /\b8930 s muskegon( ave)?\b/, names: /\bbessemer park\b/, lat: 41.7331, lon: -87.5556 },
+];
+/** By activity_id, before what the site says (owner 30 Dec 2026): 598955 names Lawn Lanes only in its notes, and only the bowling is there. */
+const PLACE_OF_ID: Record<string, string> = { 598955: 'McGuane Park, 2901 S. Poplar Ave., and Lawn Lanes, 6750 S. Pulaski Rd' };
+
+/** "Lawn Lanes Bowl, 6750 S Pulaski Rd." -> "lawn lanes bowl 6750 s pulaski rd". */
+const placeKey = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/\b(north|south|east|west) (?=\w)/g, (_, d: string) => `${d[0]} `).replace(/\bstreet\b/g, 'st').replace(/\bavenue\b/g, 'ave').trim();
+/** What may stand beside the known places; "partially", "Pullman Center" or another name makes the text unclear, and nothing is guessed. */
+const PLACE_FILLER = /^(?:activities|take|place|off|site|offsite|at|t|and|chicago|bedford|park|oak|lawn|dolton|hammond|il|in|\d{2}|\d{5})$/;
+/** "Diversey Bowl, 12 N. State St., Oak Lawn, IL 60453": a place nobody has read yet, in a form that needs no reading. */
+const PLAIN_PLACE = /^([A-Z][\w .'&-]*[A-Za-z]), ?(\d+ [NSEW]\.? [\w .]+?), ?([A-Z][A-Za-z ]+), ?(IL|IN),? (\d{5})$/;
+/** The site's "Activity location" as shown, or no place when it is unclear. */
+export function placeOf(text: string): Pick<Offsite, 'place' | 'lat' | 'lon'> {
+  let rest = placeKey(text);
+  const at = VENUES.filter((v) => v.address.test(rest));
+  for (const v of at) rest = rest.replace(v.address, ' ').replace(v.names, ' ');
+  if (at.length && rest.split(' ').filter(Boolean).every((w) => PLACE_FILLER.test(w))) {
+    return { place: at.map((v) => v.shown).join(', and '), ...(at.length === 1 ? { lat: at[0].lat, lon: at[0].lon } : { lat: null, lon: null }) };
+  }
+  const m = at.length ? null : PLAIN_PLACE.exec(text.replace(/\s+/g, ' ').trim());
+  return { place: m && `${m[1]}, ${m[2]}, ${m[3] === 'Chicago' ? m[5] : `${m[3]}, ${m[4]} ${m[5]}`}`, lat: null, lon: null };
+}
+/** What the registration site says of the place: as stored by the reader, else as read 30 Dec 2026; undefined = not read yet, '' = in the park. */
+const locationOf = (r: ParkActivity): string | undefined => r.site_location ?? (known.places as Record<string, string>)[r.activity_id];
+
+/** Held at another place than the park, or null. The list gives only the park that runs an activity; the place is the registration site's "Activity
+ *  location" (owner 30 Dec 2026). Every bowling class and Special Olympics Sports League is held elsewhere, also when that is not read or not said:
+ *  "see Details". The park's address, area, ZIP code and point are then not the activity's. */
 export function offsiteOf(r: ParkActivity): Offsite | null {
-  if (r.category !== 'Sports - Bowling' && !/\bbowling\b|\bspecial olympics sports league\b/i.test(r.title)) return null;
-  return CONFIRMED_PLACES[r.activity_id] ?? { place: null, lat: null, lon: null };
+  const runBy = r.location_facility ? parkName(r.location_facility) : null;
+  if (Object.hasOwn(PLACE_OF_ID, r.activity_id)) return { place: PLACE_OF_ID[r.activity_id], runBy, lat: null, lon: null };
+  const location = locationOf(r);
+  if (location && !(r.address && placeKey(location).includes(placeKey(r.address)))) return { ...placeOf(location), runBy };
+  return r.category === 'Sports - Bowling' || /\bbowling\b|\bspecial olympics sports league\b/i.test(r.title) ? { place: null, runBy, lat: null, lon: null } : null;
+}
+
+/** The period(s) of an activity as the registration site has them; `slots` in the list's words ("Each Thursday from 9am to 2pm"). */
+export interface DatePattern { from: string; to: string; except: string[]; slots: string[] }
+const longDay = (ymd: string) => { const d = new Date(`${ymd}T00:00:00Z`), part = (o: Intl.DateTimeFormatOptions) => d.toLocaleDateString('en-US', { ...o, timeZone: 'UTC' });
+  return { from: part({ month: 'long', day: 'numeric', year: 'numeric' }), off: part({ weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' }) }; };
+/** An activity with several periods has in the list the days and canceled dates of all of them, but the first and last day of one (598978, owner 30 Dec
+ *  2026: "Not on Feb 4, Feb 11, Feb 18", on all of which another period has it). With the site's own periods known: one row per set of hours, off
+ *  only on the days no period has it. Periods read for another sentence of the list are not used. */
+export function byPeriods(rows: ParkActivity[]): ParkActivity[] {
+  return rows.flatMap((r) => {
+    const { periods, ...row } = r, read = periods ?? (known.periods as Record<string, ParkActivity['periods']>)[r.activity_id];
+    if (!read?.patterns.length || read.date_notes !== r.date_notes) return [row];
+    const sets = new Map<string, DatePattern[]>();
+    for (const p of read.patterns) { const k = p.slots.join(' '); sets.set(k, [...(sets.get(k) ?? []), p]); }
+    return [...sets].flatMap(([slots, ps]) => {
+      const days = new Set(parseSchedule(`From January 1, 2027 to January 1, 2027 ${slots}`)?.slots.map((s) => s.weekday)), held = new Set<string>();
+      for (const p of ps) for (let d = p.from; d <= p.to; d = addDay(d, 1)) if (days.has(weekdayOf(d)) && !p.except.includes(d)) held.add(d);
+      const [from, to] = [[...held].sort()[0], [...held].sort().at(-1)!], off: string[] = [];
+      if (!from) return [];
+      for (let d = from; d <= to; d = addDay(d, 1)) if (days.has(weekdayOf(d)) && !held.has(d)) off.push(longDay(d).off);
+      return [{ ...row, start_date: from + r.start_date.slice(10), end_date: to + r.end_date.slice(10),
+        date_notes: `From ${longDay(from).from} to ${longDay(to).from} ${slots}${off.length ? ` Except the following dates: ${off.join(' ')}` : ''}` }];
+    });
+  });
 }
 
 /** `match`: the title or the category; without it the titles are read by hand (ADAPTIVE_TITLES, VETERANS_TITLES). `parts`: the page's sections by title, not by kind.
@@ -98,94 +166,10 @@ export const ADAPTIVE_SECTIONS: { id: string; title: string }[] = [
 ];
 
 /** Every title for people with disabilities in the list of 27 Dec 2026, read by hand: its sport(s), or [] when it is not on the page. The key is
- *  the title without " at <park>", in lower case. */
-export const ADAPTIVE_TITLES: Record<string, string[]> = {
-  'adult wheelchair basketball': ['wheelchair-basketball'],
-  'youth wheelchair basketball': ['wheelchair-basketball'],
-  'sled hockey season (adaptive)': ['sled-hockey'],
-  'adaptive goalball (blind-vi)': ['goalball'],
-  'adaptive pickleball': ['pickleball'],
-  'adult beginner pickleball pilot (deaf & hoh)': ['pickleball'],
-  'pickleball (deaf & hoh)': ['pickleball'],
-  'pickleball league (deaf & hoh)': ['pickleball'],
-  'adaptive fitness and swimming': ['swimming'],
-  'adult swim (special rec)': ['swimming'],
-  'aquatic exercise (deaf & hoh)': ['swimming'],
-  'aquatic exercise (special rec)': ['swimming'],
-  'fitness and swimming (special rec)': ['swimming'],
-  'learn to swim (special rec)': ['swimming'],
-  'open swim (special rec)': ['swimming'],
-  'parent and child swim (special rec)': ['swimming'],
-  'special olympics family learn to swim': ['swimming'],
-  'special olympics swim team': ['swimming'],
-  'special olympics swimming': ['swimming'],
-  'special olympics swimming (special rec)': ['swimming'],
-  'special recreation parent & child swim': ['swimming'],
-  'swim team (special rec)': ['swimming'],
-  'swimming (special rec)': ['swimming'],
-  'swimming/special olympics seasonal sports': ['swimming'],
-  'adaptive archery': ['archery'],
-  'adaptive archery (blind-vi)': ['archery'],
-  'youth archery (deaf & hoh)': ['archery'],
-  'special olympics snowshoeing and archery': ['snowshoeing', 'archery'],
-  'deaf & hoh basketball': ['basketball'],
-  'special olympics basketball': ['basketball'],
-  'youth basketball & volleyball (deaf & hoh)': ['basketball', 'volleyball'],
-  'bowling (deaf & hoh, blind-vi)': ['bowling'],
-  'bowling (special rec)': ['bowling'],
-  'bowling beginner and intermediate (special rec)': ['bowling'],
-  'bowling/seasonal sports (special rec)': ['bowling'],
-  'special olympics bowling': ['bowling'],
-  'special olympics bowling and barre sculpt': ['bowling'],
-  'adaptive/veterans rock climbing': ['climbing'],
-  'adult low-impact cardio exercise (deaf & hoh)': ['fitness'],
-  'fitness (special rec)': ['fitness'],
-  'fitness & nutrition (special rec)': ['fitness'],
-  'spin #1 (special rec)': ['fitness'],
-  'spin #2 (special rec)': ['fitness'],
-  'yoga & movement (special rec)': ['fitness'],
-  'zumba (special rec)': ['fitness'],
-  'zumba #1 (special rec)': ['fitness'],
-  'zumba # 2 (special rec)': ['fitness'],
-  'gymnastics (special rec)': ['gymnastics'],
-  'gymnastics team (special rec)': ['gymnastics'],
-  'special olympics tiny tot tumbling': ['gymnastics'],
-  'powerlifting (special rec)': ['powerlifting'],
-  'special olympics powerlifting': ['powerlifting'],
-  'special olympics snowshoes': ['snowshoeing'],
-  'special olympics track and field': ['track'],
-  'special olympics volleyball': ['volleyball'],
-  'teen volleyball (deaf & hoh)': ['volleyball'],
-  'walking club (special rec)': ['walking'],
-  'adult sports (deaf & hoh)': ['several'],
-  'teen sports (deaf & hoh)': ['several'],
-  'leisure sport & recreation (special rec)': ['several'],
-  'seasonal sports (special rec)': ['several'],
-  'special olympics future athletes': ['several'],
-  'special olympics seasonal sports': ['several'],
-  'special olympics seasonal sports - spring': ['several'],
-  'special olympics seasonal sports - winter': ['several'],
-  'special olympics seasonal sports and gameshow': ['several'],
-  'special olympics sports league': ['several'],
-  'special olympics sports league (special rec)': ['several'],
-  'special olympics sports league and leisure ed': ['several'],
-  'special olympics young athletes (special rec)': ['several'],
-  // A year package: its Winter and Spring seasons are rows of their own.
-  'special olympics seasonal sports - fws': [],
-  // Not a sport: clubs, crafts, cooking, daily living, games, after-school care, outings.
-  'adult adventure club (special rec)': [], 'adult leadership club (special rec)': [], 'adult social club (special rec)': [],
-  'arts & crafts (deaf & hoh, blind-vi)': [], 'arts & crafts (special rec)': [], 'arts & leisure (special rec)': [],
-  'ceramics (deaf & hoh, blind-vi)': [], 'cooking (special rec)': [], 'daily living skills (special rec)': [],
-  'deaf & hoh social outing to restaurant': [], 'deaf & hard of hearing winter break extravaganza': [], 'deaf kids code partnership (deaf & hoh)': [],
-  'dinner and a movie (special rec)': [], 'dinner w/ friends (special rec)': [], 'family asl class (deaf & hoh)': [],
-  'fun & games (special rec)': [], 'fun and games (special rec)': [], 'leisure ed (special rec) - fall winter spr': [],
-  'leisure ed (special rec) - spring': [], 'leisure ed (special rec) - winter': [], 'leisure education (special rec)': [],
-  'music & board games (special rec)': [], 'music and movement (special rec)': [], 'out of school program (special rec)': [],
-  'park kids (spec rec) - fall winter spring': [], 'park kids (spec rec) - spring': [], 'park kids (spec rec) - winter': [],
-  "post new year's eve party (special rec)": [], 'social club (special rec)': [], 'super saturdays (deaf & hoh)': [],
-  'super saturdays (special rec)': [], 'teen club (deaf & hoh)': [], 'teen leadership club (deaf & hoh)': [],
-  'young adult social club (special rec)': [],
-};
+ *  the title without " at <park>", in lower case. The year package ("- fws") is [] because its Winter and Spring seasons are
+ *  rows of their own; the other [] are no sport: clubs, crafts, cooking, games, after-school care, outings. A file, because the reader asks the
+ *  registration site for the place of these activities (scrapers/chicago_park_sports.py). */
+export const ADAPTIVE_TITLES: Record<string, string[]> = adaptiveTitles;
 export const VETERANS_SECTIONS: { id: string; title: string }[] = [
   { id: 'archery', title: 'Archery' }, { id: 'boxing', title: 'Boxing' }, { id: 'climbing', title: 'Climbing' }, { id: 'judo', title: 'Judo' }, { id: 'padel', title: 'Padel' },
   { id: 'pickleball', title: 'Pickleball' }, { id: 'rowing', title: 'Rowing' }, { id: 'swimming', title: 'Swimming and water aerobics' }, { id: 'walking', title: 'Walking' },
@@ -337,19 +321,21 @@ export function toRow(r: ParkActivity, today: string, areaNames: ReadonlyMap<str
     : { slots: own.length ? own : [{ weekday: weekdayOf(first), from: r.start_date.slice(11, 16), to: r.end_date.slice(11, 16) }], except: said?.except ?? [] };
   const next = s ? session(s, from, end, 1) : end >= today ? from : null;
   if (!next) return null;
+  // The last day canceled: the period ends with the last session, never "Not on" its own last day.
+  const until = s?.except.includes(end) ? session(s, first, end, -1) ?? end : end;
   const fee = num(r.fee);
-  const off = (s?.except ?? []).filter((d) => d >= from && d <= end && s!.slots.some((x) => x.weekday === weekdayOf(d)));
+  const off = (s?.except ?? []).filter((d) => d >= from && d <= until && s!.slots.some((x) => x.weekday === weekdayOf(d)));
   const { age, ages } = ageOf(r.age_range);
-  const offsite = offsiteOf(r);
+  const offsite = offsiteOf(r), kind = kindOf(r, title), league = LEAGUE_TYPES[r.activity_type ?? ''] ?? null;
   const dayHours = first === end ? listed(s!.slots.map((x) => timesCompact(x.from, x.to, 'us'))) : null;
   return {
     id: r.activity_id, title: shownTitle(title), park: r.location_facility ? parkName(r.location_facility) : r.title.replace(/\s+/g, ' ').trim().slice(title.length + 4),
     offsite, ...(offsite ? { area: null, address: null, zip: null, lat: offsite.lat, lon: offsite.lon }
       : { area: r.area ? areaNames.get(r.area) ?? null : null, address: r.address ? shownAddress(r.address) : null, zip: r.zip ?? null, lat: num(r.latitude), lon: num(r.longitude) }),
-    kind: kindOf(r, title), league: LEAGUE_TYPES[r.activity_type ?? ''] ?? null, age, ages,
+    kind, league, details: !!offsite || !!league || kind === 'league' || (ADAPTIVE_TITLES[title.toLowerCase()] ?? []).length > 0, age, ages,
     when: first === end ? `${rowDate(first, 'en-US')}, ${dayHours}`
       : s ? slotWords(s.slots) : (r.date_notes ?? '').replace(/\s+/g, ' ').replace(/^From \w+ \d+, \d{4} to \w+ \d+, \d{4}\s*/, '').trim(),
-    period: first === end ? '' : rangeLabel(first, end, 'en-US'),
+    period: first === end ? '' : rangeLabel(first, until, 'en-US'),
     off: off.map((d) => rowDate(d, 'en-US').split(', ')[1]).join(', '),
     fee: fee ? `$${Number.isInteger(fee) ? fee : fee.toFixed(2)}` : null, url: r.url, next, last: s ? session(s, from, end, -1)! : end,
     start: s?.slots.filter((x) => x.weekday === weekdayOf(next)).map((x) => x.from).sort()[0] ?? '', dayHours,
@@ -363,7 +349,7 @@ const rowsOf = (rows: ParkActivity[], today: string, names: ReadonlyMap<string, 
 
 /** One line of a row: weekly sessions with one registration, or the single days with the same weekday and hours, each with its own. */
 export interface SessionLine { when: string; period: string; off: string; last: string; days: { date: string; label: string; last: string; url: string }[]; url: string }
-export interface ParkCard extends Pick<ParkSportRow, 'title' | 'park' | 'offsite' | 'area' | 'address' | 'zip' | 'lat' | 'lon' | 'kind' | 'league' | 'age' | 'ages' | 'fee' | 'last'> { lines: SessionLine[] }
+export interface ParkCard extends Pick<ParkSportRow, 'title' | 'park' | 'offsite' | 'details' | 'area' | 'address' | 'zip' | 'lat' | 'lon' | 'kind' | 'league' | 'age' | 'ages' | 'fee' | 'last'> { lines: SessionLine[] }
 
 function linesOf(rows: ParkSportRow[]): SessionLine[] {
   const seen = new Set<string>(), lines = new Map<string, SessionLine>();
@@ -397,7 +383,7 @@ const KIND_SECTIONS: { id: Kind; title: string }[] = [{ id: 'open', title: 'Open
 
 /** The sections of a sport's page, empty ones left out: open play before classes; for adaptive sports one section per sport. */
 export function sectionsOf(sport: ParkSport, list: ParkActivity[], today: string, areaNames: ReadonlyMap<string, string>): ParkSection[] {
-  const rows = atOpenPools(list);
+  const rows = atOpenPools(byPeriods(list));
   const { match, parts } = sport;
   const base = (r: ParkActivity) => baseTitle(r.title);
   if (parts) {
@@ -441,6 +427,10 @@ export function atOpenPools(rows: ParkActivity[]): ParkActivity[] {
 export const unreadAdaptive = (rows: ParkActivity[]): string[] =>
   [...new Set(rows.map((r) => baseTitle(r.title)).filter((t) => ADAPTIVE_WORDS.test(t) && !Object.hasOwn(ADAPTIVE_TITLES, t.toLowerCase())))].sort();
 
+/** Places the site names that no page shows with a point: unclear ones ("see Details"), and new ones in plain words. For the build log. */
+export const unreadPlaces = (rows: ParkActivity[]): string[] => rows.filter((r) => { const o = offsiteOf(r); return o && locationOf(r) && !placeOf(locationOf(r)!).place?.split(', and ').every((p) => VENUES.some((v) => v.shown === p)) && !Object.hasOwn(PLACE_OF_ID, r.activity_id); })
+  .map((r) => `${r.activity_id} ${locationOf(r)}`).sort();
+
 /** As unreadAdaptive, for /sports/veterans/ and VETERANS_TITLES. */
 export const unreadVeterans = (rows: ParkActivity[]): string[] =>
   [...new Set(rows.map((r) => baseTitle(r.title)).filter((t) => VETERANS_WORDS.test(t) && !Object.hasOwn(VETERANS_TITLES, t.toLowerCase())))].sort();
@@ -471,7 +461,7 @@ export function poolsOf(sections: ParkSection[]): { pool: ParkCard; swims: ParkC
 
 /** The parks of one area per sport, for its page (/area/<slug>/): "Pickleball: Horner Park, Revere Park"; not a park that only runs it (offsiteOf). */
 export function parkSportsInArea(rows: ParkActivity[], areaSlug: string, today: string): { slug: string; name: string; parks: string[] }[] {
-  const mine = atOpenPools(rows).filter((r) => r.area === areaSlug && !offsiteOf(r));
+  const mine = atOpenPools(byPeriods(rows)).filter((r) => r.area === areaSlug && !offsiteOf(r));
   return PARK_SPORTS.map((s) => ({ slug: s.slug, name: s.name, parks: [...new Set(sectionsOf(s, mine, today, new Map()).flatMap((x) => x.rows.map((r) => r.park)))].sort() }))
     .filter((s) => s.parks.length > 0);
 }

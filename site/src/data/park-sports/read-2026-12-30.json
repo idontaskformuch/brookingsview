@@ -1,0 +1,297 @@
+{
+ "about": "Read once each at the registration site on 30 Dec 2026 (the 137 activities then on /sports/adaptive/; owner's order): the Activity location as written, '' = in the park, and the periods of five activities whose dates the list mixes up. Newer ones are on the stored rows (scrapers/chicago_park_sports.py).",
+ "places": {
+  "586679": "",
+  "589193": "",
+  "590197": "",
+  "594162": "First Ascent Avondale (3516 N. Spaulding Ave, Chicago, IL 60618)",
+  "594528": "Waveland Bowl, 3700 N. Western Ave., Chicago, IL 60618",
+  "594529": "Habetler Bowl, 5250 N. Northwest Hwy, Chicago, IL 60630",
+  "594530": "Diversey River Bowl, 2211 W. Diversey Pkwy, Chicago, IL 60647",
+  "594531": "Arena Lanes, 4700 West 103rd Street, Oak Lawn, IL 60453",
+  "594532": "Habetler Bowl, 5250 N. Northwest Hwy, Chicago, IL 60630",
+  "594534": "Lawn Lanes Bowl, 6750 S Pulaski Rd, Chicago, IL 60629",
+  "594535": "Lawn Lanes, 6750 S. Pulaski Rd, Chicago, IL 60629",
+  "594816": "",
+  "595402": "",
+  "595635": "",
+  "595701": "",
+  "595702": "",
+  "595891": "",
+  "595892": "",
+  "595893": "",
+  "595894": "",
+  "595895": "",
+  "595898": "",
+  "595902": "",
+  "595904": "Activities take place offsite at Wintrust Sports Complex,5499 W. 65th St. Chicago IL 60653 and Hope Student Athletic Center 2641 W Harrison Chicago IL 60612",
+  "595905": "Activities take place offsite at Wintrust Sports Complex, 5499 W. 65th St., Chicago IL 60653 and Hope Student Athletic Center 2641 W Harrison Chicago IL 60612",
+  "595906": "Activities take place offsite at Wintrust Sports Complex, 5499 W. 65th St., Chicago IL 60653 and Hope Student Athletic Center 2641 W Harrison Chicago IL 60612",
+  "595907": "La Villita Park,2800 S. Sacramento , Chicago, Il. 60622CSO Multiplex 1301 E. 47th st.",
+  "595908": "Activities take place offsite at Wintrust Sports Complex, 5499 W. 65th St., Chicago IL 60612",
+  "595909": "Activities take place offsite at Wintrust Sports Complex,5499 W. 65th St.53 and Hope Student Athletic Center 2641 W Harrison Chicago IL 60612",
+  "595910": "Activities take place offsite at Wintrust Sports Complex, 5499 W. 65th St., Chicago IL 60653 and Hope Student Athletic Center 2641 W Harrison Chicago IL 60612",
+  "595912": "Activities take place offsite t Wintrust Sports Complex, 5499 W. 65th St., Chicago IL 60653 and Hope Student Athletic Center 2641 W Harrison Chicago IL 60612",
+  "595918": "",
+  "595919": "",
+  "595920": "",
+  "596008": "",
+  "596009": "",
+  "596010": "",
+  "596288": "",
+  "596384": "",
+  "596419": "",
+  "596420": "Northside Archery Club 2818 N. Halsted St",
+  "596421": "",
+  "596423": "",
+  "596425": "",
+  "596460": "",
+  "596461": "",
+  "596462": "",
+  "596463": "",
+  "596464": "",
+  "597012": "Waveland Bowl, 3700 N. Western Ave., Chicago, IL 60618",
+  "597013": "Waveland Bowl, 3700 N. Western Ave., Chicago, IL 60618",
+  "597014": "Olympia Lanes, 4150 Calumet Ave, Hammond, IN 46320",
+  "597015": "Waveland Bowl, 3700 N. Western Ave., Chicago, IL 60618",
+  "597016": "",
+  "597388": "",
+  "597480": "",
+  "597482": "",
+  "598383": "",
+  "598510": "",
+  "598664": "",
+  "598953": "",
+  "598954": "",
+  "598955": "off site, see the notes",
+  "598956": "Arena Lanes, 4700 W 103rd, Oak Lawn, IL 60453",
+  "598958": "Dolton Bowl 1401 Sibley Blvd. Dolton, IL 60419",
+  "598959": "",
+  "598961": "",
+  "598962": "",
+  "598965": "",
+  "598968": "",
+  "598969": "",
+  "598970": "",
+  "598971": "",
+  "598972": "Wintrust Sports Complex,5499 W 65th St, Bedford Park, IL 60638",
+  "598973": "Activities take place offsite at Wintrust Sports Complex, 5499 W. 65th St. Chicago IL 60653 and Hope Student Athletic Center 2641 W Harrison Chicago IL 60612",
+  "598975": "Wintrust Sports Complex,5499 W 65th St, Bedford Park, IL 60638",
+  "598976": "Wintrust Sports Complex,5499 W 65th St, Bedford Park, IL 60638",
+  "598977": "Activities take place offsite at Wintrust,and Pullman Center Athletic Center 2641 W Harrison Chicago IL 60612",
+  "598978": "Activities partially take place offsite at Wintrust Sports Complex, 5499 W. 65th St., Chicago IL 60653 and Hope Student Athletic Center 2641 W Harrison Chicago IL 60612",
+  "598979": "offsite at Wintrust Sports Complex, 5499 W. 65th St. Chicago, IL",
+  "598981": "Activities take place offsite at Wintrust Sports Complex, 5499 W. 65th St.,Chicago IL 60612",
+  "598982": "",
+  "598983": "",
+  "598985": "",
+  "598986": "",
+  "598988": "",
+  "598989": "",
+  "598990": "",
+  "599633": "",
+  "599793": "",
+  "599799": "",
+  "605556": "",
+  "624907": "Habetler Bowl, 5250 N. Northwest Hwy, Chicago, IL 60630",
+  "624951": "Wintrust Sports Complex 5499 W 65th St, Bedford Park IL",
+  "624952": "",
+  "624953": "",
+  "624980": "",
+  "626391": "Wintrust Sports Complex 5499 W 65th Street Bedford IL",
+  "627004": "",
+  "627438": "",
+  "627527": "",
+  "627529": "",
+  "628326": "",
+  "628331": "",
+  "628616": "",
+  "628718": "Wintrust Sports Complex 5499 W 65th Street Bedford IL",
+  "628857": "",
+  "629096": "Agricultural High School Pool (3857 W 111th St)",
+  "629098": "",
+  "629100": "Morgan Park Sports Ctr Gymnastics Center, 11505 S. Western Ave., Chicago , IL 60655",
+  "629242": "",
+  "629244": "",
+  "629247": "",
+  "629249": "",
+  "629251": "Various Locations",
+  "629252": "",
+  "629253": "",
+  "629259": "",
+  "629264": "Olympia Lanes, 4150 Calumet Ave, Hammond, IN 46320",
+  "629267": "Bessemer Park, 8930 S Muskegon, Chicago, IL",
+  "629281": "",
+  "629304": "",
+  "629305": "",
+  "629320": "",
+  "629321": "",
+  "629480": "",
+  "630153": "",
+  "630154": "",
+  "630471": "",
+  "630472": "",
+  "630535": "",
+  "633030": "",
+  "633222": "",
+  "633255": "",
+  "633455": "",
+  "633515": "",
+  "633523": ""
+ },
+ "periods": {
+  "598276": {
+   "date_notes": "From January 4, 2027 to March 12, 2027 Each Monday,Friday from 10am to 11am Each Tuesday,Wednesday,Thursday from 10am to 11am Each Saturday from 11:15am to 12:15pm Each Sunday from 1pm to 2:45pm Each Monday,Tuesday,Wednesday,Thursday,Friday from 10am to 11am Each Friday from 6:30pm to 7:30pm Each Friday from 11:15am to 12:15pm Except the following dates: Monday, Jan 18, 2027 Friday, Feb 12, 2027 Monday, Feb 15, 2027 Sunday, Mar 21, 2027 Friday, Mar 19, 2027 Friday, Mar 19, 2027 Friday, Mar 26, 2027 Friday, Mar 26, 2027",
+   "patterns": [
+    {
+     "from": "2027-01-04",
+     "to": "2027-03-12",
+     "except": [
+      "2027-01-18",
+      "2027-02-12",
+      "2027-02-15"
+     ],
+     "slots": [
+      "Each Monday,Friday from 10am to 11am"
+     ]
+    },
+    {
+     "from": "2027-02-09",
+     "to": "2027-02-11",
+     "except": [],
+     "slots": [
+      "Each Tuesday,Wednesday,Thursday from 10am to 11am",
+      "Each Saturday from 11:15am to 12:15pm"
+     ]
+    },
+    {
+     "from": "2027-03-15",
+     "to": "2027-03-27",
+     "except": [
+      "2027-03-19",
+      "2027-03-21",
+      "2027-03-26"
+     ],
+     "slots": [
+      "Each Monday,Tuesday,Wednesday,Thursday,Friday from 10am to 11am",
+      "Each Sunday from 1pm to 2:45pm",
+      "Each Friday from 11:15am to 12:15pm",
+      "Each Friday from 6:30pm to 7:30pm"
+     ]
+    }
+   ]
+  },
+  "598280": {
+   "date_notes": "From January 6, 2027 to March 13, 2027 Each Wednesday,Friday from 10am to 11am Each Saturday from 10:15am to 11:15am Each Monday from 10am to 11am Each Tuesday,Thursday from 9am to 10am Each Tuesday from 11am to 12pm Each Monday,Wednesday,Friday from 10am to 11am Each Tuesday,Thursday from 9am to 10am Each Tuesday from 11am to 12pm Each Saturday from 10:15am to 11:15am Except the following dates: Saturday, Mar 13, 2027",
+   "patterns": [
+    {
+     "from": "2027-01-06",
+     "to": "2027-03-13",
+     "except": [
+      "2027-03-13"
+     ],
+     "slots": [
+      "Each Wednesday,Friday from 10am to 11am",
+      "Each Saturday from 10:15am to 11:15am"
+     ]
+    },
+    {
+     "from": "2027-02-08",
+     "to": "2027-02-11",
+     "except": [],
+     "slots": [
+      "Each Monday from 10am to 11am",
+      "Each Tuesday,Thursday from 9am to 10am",
+      "Each Tuesday from 11am to 12pm"
+     ]
+    },
+    {
+     "from": "2027-03-15",
+     "to": "2027-03-27",
+     "except": [],
+     "slots": [
+      "Each Monday,Wednesday,Friday from 10am to 11am",
+      "Each Tuesday,Thursday from 9am to 10am",
+      "Each Tuesday from 11am to 12pm",
+      "Each Saturday from 10:15am to 11:15am"
+     ]
+    }
+   ]
+  },
+  "598978": {
+   "date_notes": "From January 14, 2027 to February 18, 2027 Each Thursday from 9am to 2pm Each Thursday from 9am to 2pm Except the following dates: Thursday, Feb 4, 2027 Thursday, Feb 11, 2027 Thursday, Feb 18, 2027",
+   "patterns": [
+    {
+     "from": "2027-01-14",
+     "to": "2027-02-18",
+     "except": [
+      "2027-02-04",
+      "2027-02-11"
+     ],
+     "slots": [
+      "Each Thursday from 9am to 2pm"
+     ]
+    },
+    {
+     "from": "2027-02-04",
+     "to": "2027-03-11",
+     "except": [
+      "2027-02-18"
+     ],
+     "slots": [
+      "Each Thursday from 9am to 2pm"
+     ]
+    }
+   ]
+  },
+  "598985": {
+   "date_notes": "From January 16, 2027 to March 13, 2027 Each Saturday from 11:30am to 12:30pm Each Saturday from 11am to 11:30am Each Saturday from 12:30pm to 1pm Except the following dates: Saturday, Feb 13, 2027 Saturday, Feb 13, 2027 Saturday, Feb 13, 2027",
+   "patterns": [
+    {
+     "from": "2027-01-09",
+     "to": "2027-03-13",
+     "except": [
+      "2027-02-13"
+     ],
+     "slots": [
+      "Each Saturday from 11am to 11:30am",
+      "Each Saturday from 12:30pm to 1pm"
+     ]
+    },
+    {
+     "from": "2027-01-16",
+     "to": "2027-03-13",
+     "except": [
+      "2027-02-13"
+     ],
+     "slots": [
+      "Each Saturday from 11:30am to 12:30pm"
+     ]
+    }
+   ]
+  },
+  "629096": {
+   "date_notes": "From January 19, 2027 to March 9, 2027 Each Tuesday from 6pm to 7pm Each Tuesday from 6pm to 7pm Except the following dates: Tuesday, Feb 9, 2027",
+   "patterns": [
+    {
+     "from": "2027-01-12",
+     "to": "2027-01-12",
+     "except": [],
+     "slots": [
+      "Each Tuesday from 6pm to 7pm"
+     ]
+    },
+    {
+     "from": "2027-01-19",
+     "to": "2027-03-09",
+     "except": [
+      "2027-02-09"
+     ],
+     "slots": [
+      "Each Tuesday from 6pm to 7pm"
+     ]
+    }
+   ]
+  }
+ }
+}

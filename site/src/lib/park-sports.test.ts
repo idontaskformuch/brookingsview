@@ -29,7 +29,7 @@ describe('a row', () => {
     expect(toRow(byId('596462'), TODAY, NONE)!.when).toBe('Wed 10 AM–noon');
   });
   it('a fee of 0 is no price, never "Free" (594162)', () => {
-    expect(toRow(byId('594162'), TODAY, NONE)).toMatchObject({ fee: null, park: 'Offsite', address: null, lat: null });
+    expect(toRow(byId('594162'), TODAY, NONE)).toMatchObject({ fee: null, park: 'Offsite', address: null, lat: 41.9451 });
   });
   it('one day (633274 Adaptive Pickleball) says its date', () => {
     expect(toRow(byId('633274'), TODAY, NONE)).toMatchObject({ when: 'Tue, Dec 29, 1–3 PM', period: '', kind: 'event', age: '13 and up' });
@@ -104,7 +104,7 @@ describe("a sport's page", () => {
   });
   it('the HTML: a registration link on every row, the ZIP box, no "Free" and no word about a missing price', () => {
     const html = parkSportHtml(sport('pickleball'), sections, { '60618': [41.95, -87.7] });
-    for (const card of html.split('<li class="ps"').slice(1)) expect(card).toMatch(/aria-label="Register: /);
+    for (const card of html.split('<li class="ps"').slice(1)) expect(card).toMatch(/aria-label="(?:Register|Details): /);
     expect(html).toContain('<h1>Pickleball in Chicago parks</h1>');
     expect(html).toContain('data-ps-zip');
     expect(html).not.toMatch(/\bfree\b|\$0/i);

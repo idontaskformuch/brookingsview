@@ -20,6 +20,7 @@ import html
 import json
 import re
 import sys
+import time
 from collections import Counter
 from datetime import datetime, timezone
 from functools import lru_cache
@@ -45,6 +46,14 @@ ROW_LIMIT = 20000    # 8,852 rows that day
 MAX_BYTES = 30_000_000
 ZIP_POINTS = Path(__file__).resolve().parent.parent / "site" / "src" / "data" / "zip-points" / "chicago_il.json"
 MAX_ZIP_MILES = 4.0
+# The registration site (owner 30 Dec 2026): the list names only the park that runs an activity, the site has the "Activity location". Each new
+# activity on /sports/adaptive/ is read once, SITE_GAP_S apart; what was read stays on the stored row ("site_location"; "" = in the park) and goes with
+# it into every later list. READ holds the 137 read by hand on 30 Dec.
+SITE = "https://anc.apm.activecommunities.com/chicagoparkdistrict/rest/activity/detail/"
+SITE_GAP_S = 6
+MAX_SITE_READS = 50  # requests a run, about 6 minutes; the rest the next run (two a day)
+DATA = ZIP_POINTS.parent.parent / "park-sports"
+WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 ALERT_KEY = f"park-sports|{TOWN}"
 
 
@@ -144,6 +153,131 @@ def check_against_stored(rows: list[dict], stored_rows: list[dict], today: str) 
         raise BadRead(f"{len(rows)} rows, less than half of the {running} stored ones still running")
 
 
+@lru_cache(maxsize=1)
+def _read_by_hand() -> dict:
+    return json.loads((DATA / "read-2026-12-30.json").read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=1)
+def _adaptive_titles() -> dict[str, list[str]]:
+    return json.loads((DATA / "adaptive-titles.json").read_text(encoding="utf-8"))
+
+
+def on_adaptive(row: dict) -> bool:
+    """As baseTitle + ADAPTIVE_TITLES in site/src/lib/park-sports.ts."""
+    title = row["title"]
+    return bool(_adaptive_titles().get((title.rpartition(" at ")[0] or title).lower()))
+
+
+def keep_read(rows: list[dict], before: list[dict]) -> set[str]:
+    """What was read of each activity before, onto the new list's rows. Periods only while the list's own sentence is the same; the activities whose
+    sentence has changed are returned, their periods are read again."""
+    changed: set[str] = set()
+    old, hand = {r["activity_id"]: r for r in before}, _read_by_hand()
+    for r in rows:
+        i = r["activity_id"]
+        location = old.get(i, {}).get("site_location", hand["places"].get(i))
+        if location is not None:
+            r["site_location"] = location
+        periods = old.get(i, {}).get("periods") or hand["periods"].get(i)
+        if periods and periods["date_notes"] == r.get("date_notes"):
+            r["periods"] = periods
+        elif periods:
+            changed.add(i)
+    return changed
+
+
+def _dates(texts: list[str]) -> list[str]:
+    """["18 Jan 2027", "12,15 Feb 2027"] -> ISO days."""
+    out = set()
+    for t in texts:
+        days, month, year = t.split(" ")
+        out |= {datetime.strptime(f"{d} {month} {year}", "%d %b %Y").date().isoformat() for d in days.split(",")}
+    return sorted(out)
+
+
+def _clock(hms: str) -> str:
+    h, m = int(hms[:2]), hms[3:5]
+    return f"{h % 12 or 12}{'' if m == '00' else ':' + m}{'pm' if h >= 12 else 'am'}"
+
+
+def patterns_of(body: dict) -> list[dict]:
+    """The site's activity_patterns as periods in the list's words; ValueError or KeyError for a form not seen before."""
+    out = []
+    for p in body["meeting_and_registration_dates"]["activity_patterns"]:
+        if p["weeks_of_month"]:
+            raise ValueError(f"weeks_of_month {p['weeks_of_month']}")
+        slots = []
+        for s in p["pattern_dates"]:
+            short = {"Weekdays": WEEKDAYS[:5], "Weekends": WEEKDAYS[5:]}.get(s["weekdays"])
+            days = short or [next(d for d in WEEKDAYS if d.startswith(w)) for w in s["weekdays"].split(", ") if w in {d[:3] for d in WEEKDAYS}]
+            if not short and len(days) != len(s["weekdays"].split(", ")):
+                raise ValueError(f"weekdays {s['weekdays']}")
+            slots.append(f"Each {','.join(days)} from {_clock(s['starting_time'])} to {_clock(s['ending_time'])}")
+        out.append({"from": p["beginning_date"], "to": p["ending_date"], "except": _dates(p["exception_dates"]), "slots": slots})
+    return out
+
+
+def ends_canceled(row: dict) -> bool:
+    """The list's sentence cancels its own last day (598978) or a later one (598276): the dates of several periods mixed."""
+    off = re.findall(r"day, (\w{3} \d{1,2}, \d{4})", (row.get("date_notes") or "").partition("Except the following dates:")[2])
+    return any(datetime.strptime(d, "%b %d, %Y").date().isoformat() >= row["end_date"][:10] for d in off)
+
+
+def location_of(detail: dict) -> str:
+    said = text(detail.get("location_description"))
+    # 598955: no location, but "Bowling takes place off site at ..." in the notes. Unclear words are "see Details" on the page.
+    return said or ("off site, see the notes" if re.search(r"off.?site", str(detail.get("online_notes")), re.I) else "")
+
+
+def read_site(rows: list[dict], fetcher, changed: set[str] = frozenset(), sleep=time.sleep) -> int:
+    """Reads what is not known yet, onto the rows; the number of requests. A refusal, 403 or 429 ends the reading for this run."""
+    from scrapers.polite_fetch import Refused
+    left = MAX_SITE_READS
+
+    def ask(path: str):
+        nonlocal left
+        if left <= 0:
+            raise StopIteration
+        left -= 1
+        sleep(SITE_GAP_S)
+        got = fetcher.get(f"{SITE}{path}?locale=en-US")
+        if isinstance(got, Refused) or got.status in (403, 429):
+            print(f"::warning title=Park sports places::{path}: {got.reason if isinstance(got, Refused) else got.status}; no more read this run")
+            raise StopIteration
+        if got.status != 200:
+            raise ValueError(f"answered {got.status}")
+        return json.loads(got.text)["body"]
+
+    for r in rows:
+        i = r["activity_id"]
+        new = on_adaptive(r) and "site_location" not in r
+        if not new and not ("periods" not in r and (ends_canceled(r) or i in changed)):
+            continue
+        try:
+            mixed = ends_canceled(r) or i in changed
+            if new:
+                detail = ask(i)["detail"]
+                if str(detail["activity_id"]) != i:
+                    raise ValueError(f"the site answered with {detail['activity_id']}")
+                mixed = mixed or (detail["first_date"], detail["last_date"]) != (r["start_date"][:10], r["end_date"][:10])
+            if mixed and "periods" not in r:
+                body = ask(f"meetingandregistrationdates/{i}")
+                try:
+                    patterns = patterns_of(body)
+                except (KeyError, TypeError, ValueError) as exc:  # a form not seen before: the list's dates stay, and it is not asked again
+                    print(f"::warning title=Park sports dates::{i}: {type(exc).__name__} {exc}")
+                    patterns = []
+                r["periods"] = {"date_notes": r.get("date_notes"), "patterns": patterns}
+            if new:
+                r["site_location"] = location_of(detail)
+        except StopIteration:
+            break
+        except (KeyError, TypeError, ValueError) as exc:
+            print(f"::warning title=Park sports places::{i}: {type(exc).__name__} {exc}")
+    return MAX_SITE_READS - left
+
+
 def report(rows: list[dict], updated: datetime) -> str:
     kinds = Counter(r.get("category", "") for r in rows)
     return (f"park sports: {len(rows)} rows, changed by the city {updated.date()}; adaptive {sum(bool(ADAPTIVE.search(r['title'])) for r in rows)}; "
@@ -177,6 +311,7 @@ def main(argv: list[str]) -> int:
             rows, updated = read(fetcher, today)
             before = conn.execute("SELECT rows FROM park_sports WHERE town_id = %s", (TOWN,)).fetchone()
             check_against_stored(rows, before[0] if before else [], today)
+            changed = keep_read(rows, before[0] if before else [])
         except BadRead as exc:
             print(f"::warning title=Park sports not updated::{exc}; the last good list stays")
             alert(conn, str(exc))
@@ -187,6 +322,11 @@ def main(argv: list[str]) -> int:
                      "rows = EXCLUDED.rows", (TOWN, updated, json.dumps(rows, ensure_ascii=False)))
         conn.commit()
         alert(conn, None)
+        conn.commit()  # nothing open while the site is read, minutes
+        if read_site(rows, fetcher, changed):
+            conn.execute("UPDATE park_sports SET rows = %s WHERE town_id = %s", (json.dumps(rows, ensure_ascii=False), TOWN))
+            conn.commit()
+        print(f"places: {sum('site_location' in r for r in rows)} read, {sum(on_adaptive(r) and 'site_location' not in r for r in rows)} on /sports/adaptive/ left to read")
     return 0
 
 

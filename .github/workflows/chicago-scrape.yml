@@ -21,7 +21,7 @@ concurrency:
 jobs:
   scrape:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25  # Park sports reads up to 50 places at the registration site, about 6 minutes (owner 30 Dec 2026)
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       USER_AGENT: "ViewMediaBot (+https://thechicagoview.com/contact)"

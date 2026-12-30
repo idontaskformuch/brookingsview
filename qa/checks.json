@@ -1750,13 +1750,18 @@
     },
     "data.league-details-link": {
       "severity": "hard",
-      "born_from": "Owner 30 Dec 2026: the floor hockey leagues at Merrimac (594858) and Kelvyn (594857) had a \"Register\" link, but take no registration online (\"Please contact the park\"). Fix: \"Details\" for League (Team) and League (Individual), lib/park-sports-page.ts. Test: site/src/lib/sports-pages-empty.test.ts (leagues in the parks).",
-      "what": "a league of park_sports has the link text or screen reader text \"Register\" (vitest sports-pages-empty.test.ts)"
+      "born_from": "Owner 30 Dec 2026: the floor hockey leagues at Merrimac (594858) and Kelvyn (594857) had a \"Register\" link, but take no registration online (\"Please contact the park\"). Fix: \"Details\" for League (Team) and League (Individual), lib/park-sports-page.ts. Test: site/src/lib/sports-pages-empty.test.ts (leagues in the parks). Widened the same day: every activity of /sports/adaptive/, on every page.",
+      "what": "a league or an adaptive activity of park_sports has the link text or screen reader text \"Register\" (vitest sports-pages-empty.test.ts)"
     },
     "data.offsite-not-at-park": {
       "severity": "hard",
       "born_from": "Owner 30 Dec 2026, /sports/adaptive/ live: 17 bowling classes and 20 Special Olympics Sports Leagues stood at the park that runs them (597015 at Welles Park), while the registration site has another Activity location (Waveland Bowl). tn7v-6rnw has only the park. Fix: offsiteOf in site/src/lib/park-sports.ts. Fixture: park-sports-offsite-2026-12-30.json, sports-pages-empty.test.ts.",
       "what": "a bowling class or Special Olympics Sports League is shown with the address, area, ZIP code or point of the park that runs it, or with \"Register\" (vitest sports-pages-empty.test.ts)"
+    },
+    "data.park-sports-periods": {
+      "severity": "hard",
+      "born_from": "Owner 30 Dec 2026, 598978 (Special Olympics Sports League at Mann): shown Jan 14 to Feb 18, 'Not on Feb 4, Feb 11, Feb 18', while the registration site has nine Thursdays to Mar 11. It has two periods; tn7v-6rnw gives the canceled dates of both and the last day of one. Fix: byPeriods in site/src/lib/park-sports.ts, read_site in scrapers/chicago_park_sports.py. Tests: sports-pages-empty.test.ts, tests/test_chicago_park_sports.py.",
+      "what": "a park activity has 'Not on' its own last day, or a day off on which another of its periods has it (vitest, pytest)"
     }
   }
 }

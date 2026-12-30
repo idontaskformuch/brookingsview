@@ -8,7 +8,7 @@ import { todayIn } from './city-answers';
 import { esc } from './ui/ui-html';
 import { zipPointsFor } from './zip-points';
 import { PORTAL_SOURCES } from './data-portal';
-import { PARK_SPORTS, cardsOf, parkSportsInArea, poolsOf, swimName, sectionsOf, titleBeside, unreadAdaptive, unreadVeterans, type AgeGroup, type Kind, type ParkCard, type ParkSection, type ParkActivity, type ParkSport, type SessionLine } from './park-sports';
+import { PARK_SPORTS, cardsOf, parkSportsInArea, poolsOf, swimName, sectionsOf, titleBeside, unreadAdaptive, unreadPlaces, unreadVeterans, type AgeGroup, type Kind, type ParkCard, type ParkSection, type ParkActivity, type ParkSport, type SessionLine } from './park-sports';
 import type { HubPage } from './sports-hub-page';
 
 const AGES: { id: AgeGroup; label: string }[] = [{ id: 'adult', label: 'Adult' }, { id: 'senior', label: 'Senior' }, { id: 'youth', label: 'Youth' }, { id: 'all', label: 'All ages' }];
@@ -35,11 +35,12 @@ const STYLE = `<style>
 
 const dot = (xs: (string | null | false | undefined)[]) => xs.filter(Boolean).join(' · ');
 
+const listed = (xs: (string | null)[]) => xs.filter(Boolean).join(', ');
+
 const link = (url: string, words: string, about: string) => `<a href="${esc(url)}" rel="noopener" aria-label="${esc(about)}">${esc(words)}</a>`;
 
-/** A league is not always signed up for online (Merrimac and Kelvyn: "Please contact the park"), so its link says "Details" (owner 30 Dec 2026).
- *  So does one that is a league only by its title (598510 at Warren Park: the instructor must approve), and one held elsewhere (offsiteOf). */
-const linkWord = (r: ParkCard): string => (r.league || r.kind === 'league' || r.offsite ? 'Details' : 'Register');
+/** Not everything is signed up for online (ParkSportRow.details). */
+const linkWord = (r: ParkCard): string => (r.details ? 'Details' : 'Register');
 
 function lineHtml(l: SessionLine, about: string, word: string): string {
   const off = l.off ? `<span data-ps-off>Not on ${esc(l.off)}</span> · ` : '';
@@ -50,9 +51,9 @@ function lineHtml(l: SessionLine, about: string, word: string): string {
 
 /** The head of a row: where, with the point for the ZIP search. */
 const headHtml = (r: ParkCard): string => `<li class="ps" data-ps data-last="${esc(r.last)}" data-ages="${r.ages.join(',')}"${r.lat != null && r.lon != null ? ` data-lat="${r.lat.toFixed(4)}" data-lon="${r.lon.toFixed(4)}"` : ''}>`
-  + (r.offsite ? `<h3>${esc(r.title)}</h3><p class="ps-meta">Run by ${esc(r.park)} · <span data-ps-place>Place: ${esc(r.offsite.place ?? 'see Details')}</span></p>` : `<h3>${esc(r.park)}</h3>`)
+  + (r.offsite ? `<h3>${esc(r.title)}</h3><p class="ps-meta">${r.offsite.runBy ? `Run by ${esc(r.offsite.runBy)} · ` : ''}<span data-ps-place>Place: ${esc(r.offsite.place ?? 'see Details')}</span></p>` : `<h3>${esc(r.park)}</h3>`)
   + (r.area || r.address ? `<p class="ps-meta" data-ps-place>${esc(dot([r.area, r.address && [r.address, r.zip].filter(Boolean).join(', ')]))}</p>` : '');
-const linesHtml = (r: ParkCard): string => `<ul class="ps-lines">${r.lines.map((l) => lineHtml(l, `${r.title}, ${r.offsite ? 'run by ' : ''}${r.park}`, linkWord(r))).join('')}</ul>`;
+const linesHtml = (r: ParkCard): string => `<ul class="ps-lines">${r.lines.map((l) => lineHtml(l, listed([r.title, r.offsite ? r.offsite.runBy && `run by ${r.offsite.runBy}` : r.park]), linkWord(r))).join('')}</ul>`;
 
 /** /sports/open-swim/: one row a pool, its swims under it; the age choice works on each swim (data-ps-group). */
 const poolHtml = ({ pool, swims }: ReturnType<typeof poolsOf>[number]): string => headHtml(pool)
@@ -93,6 +94,8 @@ export async function parkSportPaths(): Promise<{ params: { team: string }; prop
   const veterans = unreadVeterans(snap.rows);
   if (veterans.length) console.warn(`::warning::[park-sports] not on /sports/veterans/ until read by hand (lib/park-sports.ts VETERANS_TITLES): ${veterans.join('; ')}`);
   if (unread.length) console.warn(`::warning::[park-sports] not on /sports/adaptive/ until read by hand (lib/park-sports.ts ADAPTIVE_TITLES): ${unread.join('; ')}`);
+  const places = unreadPlaces(snap.rows);
+  if (places.length) console.warn(`::warning::[park-sports] a place unclear or without a point (lib/park-sports.ts VENUES): ${places.join('; ')}`);
   return PARK_SPORTS.map((s) => ({ params: { team: s.slug }, props: { parkSport: s.slug } }));
 }
 
@@ -109,7 +112,7 @@ export async function parkSportPage(slug: string): Promise<HubPage> {
   return {
     title: sport.h1, h1: sport.h1, meta: null, noindex: sportNoindex(sections),
     description: sport.what ? `${sport.name} in Chicago's parks: ${sport.what}.` : sport.match ? `${sport.name} in Chicago's parks: ${(sport.openTitle ?? 'Open play').toLowerCase()} and classes by park, with days, times, ages, prices and the link to register.`
-      : "Wheelchair basketball, sled hockey, goalball, swimming and more in Chicago's parks, by sport, with days, times, ages and the link to register.",
+      : "Wheelchair basketball, sled hockey, goalball, swimming and more in Chicago's parks, by sport, with places, days, times, ages and a link to the details.",
     html: parkSportHtml(sport, sections, zipPointsFor(siteConfig.townId)),
     aboutHtml: '', sources: [{ name: cpd.name, href: cpd.homeUrl }, { name: 'City of Chicago Data Portal', href: cpd.datasetUrl }],
   };

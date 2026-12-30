@@ -99,3 +99,76 @@ def test_the_five_sports_of_28_december():
     left = {r["title"] for r in rows} - kept
     assert {"Veterans Yoga at Park No. 571", "West Pullman Pool Closed for Repairs", "Lap Swim at Austin Town Hall"} <= kept
     assert "Bitty Basketball at Veteran's Memorial" in left and any(t.startswith("Learn to Swim") for t in left) and any(t.startswith("Stick & Puck") for t in left)
+
+
+# ---- the registration site (owner 30 Dec 2026); its real answers of that day: fixtures/chicago_park_site ----
+SITE = ROOT / "tests/fixtures/chicago_park_site"
+STORED = {r["activity_id"]: r for r in json.loads((ROOT / "site/src/lib/fixtures/park-sports-offsite-2026-12-30.json").read_text(encoding="utf-8"))["rows"]}
+
+
+class Site:
+    """Answers with the saved replies of `like`, under any number."""
+    def __init__(self, like, status=200):
+        self.like, self.status, self.asked = like, status, []
+
+    def get(self, url):
+        from types import SimpleNamespace
+        path = url.removeprefix(ps.SITE).split("?")[0]
+        self.asked.append(path)
+        kind = "dates" if path.startswith("meeting") else "detail"
+        body = (SITE / f"{kind}-{self.like}.json").read_text(encoding="utf-8").replace(self.like, path.rpartition("/")[2])
+        return SimpleNamespace(status=self.status, text=body)
+
+
+def fresh(like: str, number: str = "700001") -> dict:
+    return {**STORED[like], "activity_id": number}  # changed: the number
+
+
+def test_a_new_adaptive_activity_is_read_once_and_kept_through_the_next_lists():
+    site, waits, row = Site("597015"), [], fresh("597015")
+    assert ps.keep_read([row], []) == set() and "site_location" not in row
+    assert ps.read_site([row], site, sleep=waits.append) == 1 and site.asked == ["700001"] and waits == [ps.SITE_GAP_S] and ps.SITE_GAP_S >= 6
+    assert row["site_location"] == "Waveland Bowl, 3700 N. Western Ave., Chicago, IL 60618"
+    later = fresh("597015")
+    ps.keep_read([later], [row])
+    assert later["site_location"] == row["site_location"] and ps.read_site([later], site, sleep=waits.append) == 0
+
+
+def test_the_137_read_by_hand_are_not_read_again():
+    row = dict(STORED["597015"])
+    ps.keep_read([row], [])
+    assert row["site_location"].startswith("Waveland Bowl") and ps.read_site([row], Site("597015"), sleep=lambda _s: None) == 0
+    assert len(ps._read_by_hand()["places"]) == 137
+
+
+def test_two_periods_are_read_when_the_list_has_mixed_them():
+    row = fresh("598978")
+    site = Site("598978")
+    assert ps.read_site([row], site, sleep=lambda _s: None) == 2 and site.asked[1] == "meetingandregistrationdates/700001"
+    assert row["periods"]["patterns"] == [
+        {"from": "2027-01-14", "to": "2027-02-18", "except": ["2027-02-04", "2027-02-11"], "slots": ["Each Thursday from 9am to 2pm"]},
+        {"from": "2027-02-04", "to": "2027-03-11", "except": ["2027-02-18"], "slots": ["Each Thursday from 9am to 2pm"]}]
+    moved = {**fresh("598978"), "date_notes": "From January 14, 2027 to March 11, 2027 Each Thursday from 9am to 2pm"}  # changed: the sentence
+    assert ps.keep_read([moved], [row]) == {"700001"} and "periods" not in moved
+    # Parent and Tot Swim at Gill, on no adaptive page: only its dates
+    gill, site = fresh("598276"), Site("598276")
+    assert ps.read_site([gill], site, sleep=lambda _s: None) == 1 and "site_location" not in gill
+    assert gill["periods"]["patterns"][2]["slots"][0] == "Each Monday,Tuesday,Wednesday,Thursday,Friday from 10am to 11am"
+    assert gill["periods"]["patterns"][2]["slots"][3] == "Each Friday from 6:30pm to 7:30pm"
+
+
+def test_a_refusal_ends_the_reading_and_the_limit_holds(monkeypatch):
+    rows = [fresh("597015", str(700001 + i)) for i in range(5)]
+    site = Site("597015", status=403)
+    ps.read_site(rows, site, sleep=lambda _s: None)
+    assert len(site.asked) == 1 and not any("site_location" in r for r in rows)
+    monkeypatch.setattr(ps, "MAX_SITE_READS", 3)
+    site = Site("597015")
+    ps.read_site(rows, site, sleep=lambda _s: None)
+    assert len(site.asked) == 3 and sum("site_location" in r for r in rows) == 3
+
+
+def test_no_location_is_in_the_park_unless_the_notes_say_off_site():
+    def detail(i):
+        return json.loads((SITE / f"detail-{i}.json").read_text(encoding="utf-8"))["body"]["detail"]
+    assert ps.location_of(detail("586679")) == "" and ps.location_of(detail("598955")) == "off site, see the notes"

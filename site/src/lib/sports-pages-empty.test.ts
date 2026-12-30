@@ -5,7 +5,7 @@ import parks from './fixtures/park-sports-2026-12-27.json';
 import leagues from './fixtures/park-sports-leagues-2026-12-28.json';
 import offsite from './fixtures/park-sports-offsite-2026-12-30.json';
 import small from './fixtures/small-sports-2026-12-28.json';
-import { CONFIRMED_PLACES, PARK_SPORTS, offsiteOf, parkSportsInArea, sectionsOf, type ParkActivity } from './park-sports';
+import { ADAPTIVE_TITLES, PARK_SPORTS, baseTitle, byPeriods, offsiteOf, parkSportsInArea, placeOf, sectionsOf, toRow, unreadPlaces, type ParkActivity } from './park-sports';
 import { parkSportHtml, parkSportsList, sportNoindex } from './park-sports-page';
 import { SMALL_SPORTS, countOf, smallSportsList } from './small-sports-page';
 import { fresh, type SmallSportsSource } from './small-sports';
@@ -53,13 +53,13 @@ describe('leagues in the parks', () => {
     expect(html).toContain('Adult · Team league · $315');
     expect(html).toContain('Adult · Individual league · $26');
   });
-  it('a league, or a class held elsewhere, links with "Details", for screen readers too; open play and classes keep "Register", on every sport\'s page', () => {
+  it('a league, an adaptive activity or one held elsewhere links with "Details", for screen readers too; open play and classes keep "Register", on every sport\'s page', () => {
     let leagueRows = 0, others = 0;
     for (const sport of PARK_SPORTS) {
       const sections = sectionsOf(sport, rows, TODAY, NONE);
       for (const section of sections) for (const r of section.rows) {
         const html = parkSportHtml(sport, [{ ...section, rows: [r] }], null);
-        const details = r.league || r.kind === 'league' || r.offsite;
+        const details = r.league || r.kind === 'league' || r.offsite || (ADAPTIVE_TITLES[baseTitle(rows.find((x) => x.activity_id === r.id)!.title).toLowerCase()] ?? []).length > 0;
         const [word, not] = details ? ['Details', 'Register'] : ['Register', 'Details'];
         if (details) leagueRows++; else others++;
         expect(html, `${sport.slug} ${r.id}`).toContain(`aria-label="${word}: `);
@@ -68,48 +68,90 @@ describe('leagues in the parks', () => {
       }
     }
     expect(leagueRows).toBeGreaterThanOrEqual(2);
-    expect(others).toBeGreaterThan(20);
+    expect(others).toBeGreaterThan(15);
   });
 });
 
-describe('held at another place than the park (owner 30 Dec 2026)', () => {
+describe('the place on the registration site (owner 30 Dec 2026)', () => {
   const list = offsite.rows as unknown as ParkActivity[], adaptive = PARK_SPORTS.find((s) => s.slug === 'adaptive')!;
-  const names = new Map(list.map((r) => [r.area!, `Area ${r.area}`]));
-  const rowsNow = sectionsOf(adaptive, list, '2026-12-30', names).flatMap((s) => s.rows);
-  const htmlOf = (id: string, sport = adaptive) => parkSportHtml(sport, [{ id: 'x', title: 'X', rows: sectionsOf(sport, list, '2026-12-30', names).flatMap((s) => s.rows).filter((r) => r.id === id) }], null);
+  const NOW = '2026-12-30';
+  const names = new Map(list.filter((r) => r.area).map((r) => [r.area!, `Area ${r.area}`]));
+  const htmlOf = (id: string, slug = 'adaptive', from = list) => {
+    const sport = PARK_SPORTS.find((s) => s.slug === slug)!;
+    return parkSportHtml(sport, [{ id: 'x', title: 'X', rows: sectionsOf(sport, from, NOW, names).flatMap((s) => s.rows).filter((r) => r.id === id) }], null);
+  };
+  const WINTRUST = 'Wintrust Sports Complex, 5499 W. 65th St., Bedford Park, IL 60638', HOPE = 'Hope Student Athletic Center, 2641 W. Harrison St., Chicago';
+  // The owner's list of 30 Dec 2026, by activity_id; null = "see Details".
+  const SHOWN: Record<string, string | null> = {
+    629096: 'Agricultural High School Pool, 3857 W. 111th St.', 629100: 'Morgan Park Sports Center, 11505 S. Western Ave.', 629267: 'Bessemer Park, 8930 S. Muskegon Ave.',
+    594162: 'First Ascent Avondale, 3516 N. Spaulding Ave., 60618', 596420: 'Northside Archery Club, 2818 N. Halsted St.',
+    ...Object.fromEntries(['594529', '594532', '624907'].map((i) => [i, 'Habetler Bowl, 5250 N. Northwest Hwy, 60630'])),
+    ...Object.fromEntries(['594528', '597015', '597012', '597013'].map((i) => [i, 'Waveland Bowl, 3700 N. Western Ave., 60618'])),
+    ...Object.fromEntries(['594534', '594535'].map((i) => [i, 'Lawn Lanes, 6750 S. Pulaski Rd, 60629'])),
+    598955: 'McGuane Park, 2901 S. Poplar Ave., and Lawn Lanes, 6750 S. Pulaski Rd', 594530: 'Diversey River Bowl, 2211 W. Diversey Pkwy, 60647',
+    ...Object.fromEntries(['594531', '598956'].map((i) => [i, 'Arena Lanes, 4700 W. 103rd St., Oak Lawn, IL 60453'])),
+    ...Object.fromEntries(['597014', '629264'].map((i) => [i, 'Olympia Lanes, 4150 Calumet Ave., Hammond, IN 46320'])),
+    598958: 'Dolton Bowl, 1401 E. Sibley Blvd., Dolton, IL 60419',
+    ...Object.fromEntries(['595908', '598972', '598975', '598976', '598979', '598981', '624951', '628718', '626391'].map((i) => [i, WINTRUST])),
+    ...Object.fromEntries(['595904', '595905', '595906', '595909', '595910', '595912', '598973'].map((i) => [i, `${WINTRUST}, and ${HOPE}`])),
+    595907: null, 598977: null, 629251: null, 597016: null, 598978: null,
+  };
 
-  it('17 bowling classes and 20 Special Olympics Sports Leagues: no address, area, ZIP code or point of the park', () => {
-    const held = list.filter((r) => offsiteOf(r));
-    expect([held.filter((r) => /bowling/i.test(r.title)).length, held.length]).toEqual([17, 37]);
-    for (const r of held) {
-      expect(rowsNow.find((x) => x.id === r.activity_id), r.activity_id).toMatchObject({ area: null, address: null, zip: null });
-      const html = htmlOf(r.activity_id);
-      for (const gone of [r.address!, `Area ${r.area}`, Number(r.latitude).toFixed(4), 'Register']) expect(html, `${r.activity_id} ${gone}`).not.toContain(gone);
-      if (!CONFIRMED_PLACES[r.activity_id]) { expect(html).toContain('Place: see Details'); expect(html).not.toContain('data-lat'); }
-      expect(parkSportsInArea([r], r.area!, '2026-12-30')).toEqual([]);
+  it('each of the 42 activities held elsewhere has its place; nothing of the park that runs it but the name', () => {
+    expect(Object.keys(SHOWN)).toHaveLength(42);
+    expect(list.filter((r) => offsiteOf(r)).map((r) => r.activity_id).sort()).toEqual(Object.keys(SHOWN).sort());
+    for (const r of list.filter((x) => offsiteOf(x))) {
+      const id = r.activity_id, html = htmlOf(id);
+      expect(html, id).toContain(`Place: ${SHOWN[id] ?? 'see Details'}</span></p>`);
+      expect(html.includes('data-lat'), id).toBe(!!SHOWN[id] && !SHOWN[id]!.includes(', and '));  // two places, or none known: last in "Nearest first"
+      const gone = ['Register', ...(r.area ? [`Area ${r.area}`] : []), ...(r.address && id !== '598955' ? [r.address] : []), ...(r.latitude ? [Number(r.latitude).toFixed(4)] : [])];
+      for (const g of gone) expect(html, `${id} ${g}`).not.toContain(g);
+      if (r.area) expect(parkSportsInArea([r], r.area, NOW)).toEqual([]);
     }
-    expect(parkSportsList(held, '2026-12-30')).not.toMatch(/\d parks?</);
   });
-  it('the park runs it; the link says "Details", for screen readers too (594532 Norwood)', () => {
-    const html = htmlOf('594532');
-    expect(html).toContain('<h3>Bowling (Special Recreation)</h3><p class="ps-meta">Run by Norwood Park · <span data-ps-place>Place: see Details</span></p>');
-    expect(html).toMatch(/aria-label="Details: Bowling \(Special Recreation\), run by Norwood Park, [^"]+">Details<\/a>/);
-  });
-  it('the five confirmed places are shown, with a point for "Nearest first" when there is one place', () => {
-    for (const [id, p] of Object.entries(CONFIRMED_PLACES)) {
-      const html = htmlOf(id);
-      expect(html, id).toContain(`Place: ${p.place}</span>`);
-      expect(html.includes('data-lat'), id).toBe(id !== '595904');
+  it('the park runs it; without a park (594162, 596420 "at Offsite") only the place is there', () => {
+    expect(htmlOf('597015')).toContain('<h3>Bowling (Special Recreation)</h3><p class="ps-meta">Run by Welles Park · <span data-ps-place>Place: Waveland Bowl, 3700 N. Western Ave., 60618</span></p>');
+    expect(htmlOf('597015')).toMatch(/aria-label="Details: Bowling \(Special Recreation\), run by Welles Park, [^"]+">Details<\/a>/);
+    for (const [id, slug] of [['594162', 'adaptive'], ['594162', 'veterans'], ['596420', 'adaptive'], ['596420', 'archery']]) {
+      expect(htmlOf(id, slug), `${id} ${slug}`).toContain('<p class="ps-meta"><span data-ps-place>Place: ');
+      expect(htmlOf(id, slug), `${id} ${slug}`).not.toMatch(/Offsite|Run by|Register/);
     }
-    expect(htmlOf('597015')).toContain('Run by Welles Park · <span data-ps-place>Place: Waveland Bowl, 3700 N. Western Ave., 60618</span>');
   });
-  it('Pickleball League at Warren Park (598510): the park is right and stays, the link says "Details"', () => {
-    for (const slug of ['adaptive', 'pickleball']) {
-      const html = htmlOf('598510', PARK_SPORTS.find((s) => s.slug === slug)!);
-      expect(html, slug).toContain('<h3>Warren Park</h3>');
-      expect(html, slug).toContain('6601 N. Western Ave., 60645');
-      expect(html, slug).toContain('>Details</a>');
-      expect(html, slug).not.toContain('Register');
+  it('an unclear text is no place, a new one in plain words is shown and named in the build log', () => {
+    for (const t of ['Various Locations', 'Activities take place offsite at Wintrust,and Pullman Center  Athletic Center 2641 W Harrison Chicago IL 60612',
+      'La Villita Park,2800 S. Sacramento , Chicago, Il. 60622CSO Multiplex 1301 E. 47th st.', 'off site, see the notes']) expect(placeOf(t).place, t).toBeNull();
+    const fresh = { ...list.find((r) => r.activity_id === '597015')!, activity_id: '999', site_location: 'Timber Lanes, 1851 W. Irving Park Rd., Chicago, IL 60613' }; // changed: number, place
+    expect(offsiteOf(fresh)).toMatchObject({ place: 'Timber Lanes, 1851 W. Irving Park Rd., 60613', lat: null });
+    expect(unreadPlaces([fresh])).toEqual(['999 Timber Lanes, 1851 W. Irving Park Rd., Chicago, IL 60613']);
+    expect(offsiteOf({ ...fresh, site_location: undefined })).toMatchObject({ place: null, runBy: 'Welles Park' }); // not read yet
+    const swim = list.find((r) => r.activity_id === '598985')!;
+    expect([offsiteOf({ ...swim, site_location: '' }), offsiteOf({ ...swim, site_location: 'Welles Park, 2333 W. Sunnyside Ave., Chicago' })]).toEqual([null, null]);
+  });
+  it('every adaptive activity links with "Details", also on the pages of its sport (598510 Warren Park, 598985)', () => {
+    for (const s of sectionsOf(adaptive, list, NOW, names)) expect(parkSportHtml(adaptive, [s], null)).not.toContain('Register');
+    expect(htmlOf('598510')).toContain('6601 N. Western Ave., 60645');
+    expect(htmlOf('598510', 'pickleball')).toContain('>Details</a>');
+    expect(htmlOf('598510', 'pickleball')).not.toContain('Register');
+  });
+});
+
+describe('an activity with several periods (598978, owner 30 Dec 2026)', () => {
+  const list = offsite.rows as unknown as ParkActivity[], of = (id: string) => byPeriods(list.filter((r) => r.activity_id === id)).map((r) => toRow(r, '2026-12-30', NONE)!);
+  it('the days no period has are off, the others are not: nine Thursdays to Mar 11', () => {
+    expect(of('598978')).toMatchObject([{ when: 'Thu 9 AM–2 PM', period: 'Jan 14 – Mar 11, 2027', off: '', last: '2027-03-11' }]);
+    expect(of('629096')).toMatchObject([{ period: 'Jan 12 – Mar 9, 2027', off: 'Feb 9' }]);
+    expect(of('598985').map((r) => [r.when, r.period, r.off])).toEqual([['Sat 11–11:30 AM and 12:30–1 PM', 'Jan 9 – Mar 13, 2027', 'Feb 13'], ['Sat 11:30 AM–12:30 PM', 'Jan 16 – Mar 13, 2027', 'Feb 13']]);
+    expect(of('598280').map((r) => [r.when, r.period, r.off])).toEqual([['Wed, Fri 10–11 AM; Sat 10:15–11:15 AM', 'Jan 6 – Mar 12, 2027', ''],
+      ['Mon 10–11 AM; Tue 9–10 AM and 11 AM–noon; Thu 9–10 AM', 'Feb 8 – Feb 11, 2027', ''], ['Mon, Wed, Fri 10–11 AM; Tue 9–10 AM and 11 AM–noon; Thu 9–10 AM; Sat 10:15–11:15 AM', 'Mar 15 – Mar 27, 2027', '']]);
+  });
+  it('"Not on" never names the last day shown, with or without the site\'s periods', () => {
+    for (const r of [...list, ...list.map((x) => ({ ...x, activity_id: `${x.activity_id}0` })), ...rows]) for (const x of byPeriods([r])) {  // changed: the number, so that nothing is known of it
+      const row = toRow(x, '2026-12-30', NONE);
+      if (row?.off) expect(row.period.replace(/, \d{4}$/, '').endsWith(row.off.split(', ').at(-1)!), `${r.activity_id} ${row.period} not on ${row.off}`).toBe(false);
     }
+  });
+  it('periods read for another sentence of the list are not used', () => {
+    const r = { ...list.find((x) => x.activity_id === '598978')!, date_notes: 'From January 14, 2027 to March 11, 2027 Each Thursday from 9am to 2pm' }; // changed: the sentence
+    expect(byPeriods([r])).toEqual([r]);
   });
 });
