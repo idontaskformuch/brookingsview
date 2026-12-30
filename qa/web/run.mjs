@@ -5,7 +5,7 @@
 //           axe (WCAG A/AA), images, empty sections, client-fill, stale alerts, past events.
 //   Pass C  /today, /events, / with the browser clock set to 07:00, 19:00 and 23:30 town time
 //           (past events / stale alerts / buckets that never fill), assets blocked.
-//   Links   (--links on, weekly) internal links outside the sitemap + external links, once each.
+//   Links   (--links on, Mon-Wed) internal links outside the sitemap + external links, a third a day: once a week each (links.mjs).
 // Usage: node qa/web/run.mjs --town brookings_sd [--base URL] [--pass A,B,C] [--links on|off] [--limit N] [--out file]
 //
 // TRAFFIC HYGIENE (owner requirement 2026-10-21: QA must not pollute visitor stats, and must not
@@ -22,6 +22,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { linksToday, linkPart, inPart, registerVerdict, registerFinding } from './links.mjs';
 import {
   checkPage, checkDiag, checkRun, compileBlocklist, applyWaivers, zonedInstant, ALLOW_SIBLING_SELECTOR,
   KEY_PAGES, CLOCK_TIMES, CLOCK_PAGES, routeFindings, EVENING_PAGES, weekPagePath, DIGEST_LINK_RE, eveningFindings, safetyFindings,
@@ -361,7 +362,11 @@ async function linkChecks(context, snaps, inSitemap) {
   }
   curPass = 'links';
   const out = [];
-  await pool([...internal], 4, async ([p, from]) => {
+  const now = new Date();
+  const today = linksToday([...external.keys()], now);
+  const register = new Set(today.register), results = [];
+  const inner = [...internal].filter(([p]) => inPart(p, linkPart(now)));
+  await pool(inner, 4, async ([p, from]) => {
     requests.links++;
     const mk = (m) => ({ check: 'web.status', town, url: `${base}${p}`, path: p, message: `broken internal link (${m}), linked from ${from}` });
     try {
@@ -371,18 +376,26 @@ async function linkChecks(context, snaps, inSitemap) {
   });
   // external: one request each, one host at a time, politely spaced; 401/403/429 are bot walls, not breakage
   const byHost = new Map();
-  for (const [k, from] of external) { const h = new URL(k).host; (byHost.get(h) ?? byHost.set(h, []).get(h)).push([k, from]); }
+  let registerRefused = false;
+  for (const k of [...today.read, ...today.register]) { const from = external.get(k); const h = new URL(k).host; (byHost.get(h) ?? byHost.set(h, []).get(h)).push([k, from]); }
   await pool([...byHost.values()], 4, async (list) => {
     for (const [k, from] of list) {
+      if (register.has(k) && registerRefused) { results.push({ url: k, from, verdict: 'unread' }); continue; } // a refusal is a no: no more requests
       try {
         const r = await fetch(k, { method: 'GET', headers: { 'user-agent': UA }, redirect: 'follow', signal: AbortSignal.timeout(20000) });
+        if (register.has(k)) { results.push({ url: k, from, verdict: registerVerdict(k, r.status, r.url) }); registerRefused ||= [401, 403, 429].includes(r.status); }
         if (r.status >= 400 && ![401, 403, 429].includes(r.status)) out.push({ check: 'web.extlink', town, url: k, path: from, message: `external link HTTP ${r.status}, linked from ${from}` });
         await r.body?.cancel();
-      } catch (e) { out.push({ check: 'web.extlink', town, url: k, path: from, message: `external link unreachable (${String(e.cause?.code ?? e.message).slice(0, 60)}), linked from ${from}` }); }
+      } catch (e) { if (register.has(k)) results.push({ url: k, from, verdict: 'unread' }); out.push({ check: 'web.extlink', town, url: k, path: from, message: `external link unreachable (${String(e.cause?.code ?? e.message).slice(0, 60)}), linked from ${from}` }); }
       await new Promise((r) => setTimeout(r, 1000));
     }
   });
-  return { findings: out, checked: internal.size + external.size };
+  const bad = registerFinding(town, base, results);
+  if (bad) out.push(bad);
+  const n = (v) => results.filter((x) => x.verdict === v).length;
+  return { findings: out, checked: inner.length + today.read.length + register.size,
+    plan: { part: today.part + 1, internal: inner.length, external: today.read.length, of: internal.size + external.size - today.registerTotal, register: register.size, register_of: today.registerTotal,
+      register_ok: n('ok'), register_wrong: n('wrong'), register_unread: n('unread') } };
 }
 
 async function main() {
@@ -474,11 +487,11 @@ async function main() {
     }
   }
 
-  let linkFindings = [], linksChecked = 0;
+  let linkFindings = [], linksChecked = 0, linkPlan = null;
   if (withLinks) {
     const ctx = await newContext(browser, {});
     const r = await linkChecks(ctx, snapsA, inSitemap);
-    linkFindings = r.findings; linksChecked = r.checked;
+    linkFindings = r.findings; linksChecked = r.checked; linkPlan = r.plan;
     await ctx.close();
   }
   await browser.close();
@@ -518,11 +531,12 @@ async function main() {
   for (const s of snapsBC) if (s.label?.startsWith('@') && s.nowIso && !clock_seen[s.label]) clock_seen[s.label] = s.nowIso;
 
   const total = Object.values(requests).reduce((a, b) => a + b, 0);
-  const result = { town, base, started, finished: new Date().toISOString(), passes: [...passes], loads: counts, links_checked: linksChecked,
+  const result = { town, base, started, finished: new Date().toISOString(), passes: [...passes], loads: counts, links_checked: linksChecked, link_plan: linkPlan,
     pages: counts.A ?? 0, requests, requests_total: total, clock_seen, user_agent: UA, bypass_header: !!BYPASS, findings };
   mkdirSync(dirname(outFile), { recursive: true });
   writeFileSync(outFile, JSON.stringify(result, null, 2));
   const by = findings.reduce((a, f) => ((a[f.check] = (a[f.check] ?? 0) + 1), a), {});
+  if (linkPlan) console.log(`[qa] ${town}: links ${JSON.stringify(linkPlan)}`);
   console.log(`[qa] ${town}: loads ${JSON.stringify(counts)}, requests ${JSON.stringify(requests)} = ${total}, findings ${JSON.stringify(by)}`);
 }
 

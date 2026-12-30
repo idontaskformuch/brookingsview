@@ -32,6 +32,8 @@ from pathlib import Path
 
 REGISTRY = json.loads((Path(__file__).parent / "checks.json").read_text(encoding="utf-8"))["checks"]
 LABEL_AUTO = "qa-auto"
+# files its issue also while QA_REPORT_ONLY is on (owner 30 Dec 2026: "larma om fler än 2 av 20 är fel")
+ALWAYS_FILED = "web.register-links"
 CLEAN_MARK = "<!-- qa-clean -->"
 RECUR_MARK = "<!-- qa-recur -->"
 NEW_MARK = "<!-- qa-new -->"
@@ -241,7 +243,9 @@ def summary_md(res: dict) -> str:
     return (f"### QA {res['town']}\n"
             f"Sidladdningar {res.get('loads', {})}, extra länkar {res.get('links_checked', 0)}. "
             f"Förfrågningar mot sajten: **{res['requests_total']}** ({per}). UA `{res['user_agent']}`, bypass-header: {res['bypass_header']}.\n\n"
-            f"| kontroll | allvar | antal |\n|---|---|---|\n{rows}\n")
+            + (f"Länkar, del {lp['part']} av 3: {lp['internal'] + lp['external']} av {lp['of']}. Anmälningslänkar: {lp['register']} av {lp['register_of']} lästa, "
+               f"{lp['register_ok']} rätt, {lp['register_wrong']} fel, {lp['register_unread']} utan svar.\n\n" if (lp := res.get("link_plan")) else "")
+            + f"| kontroll | allvar | antal |\n|---|---|---|\n{rows}\n")
 
 
 def main() -> int:
@@ -259,8 +263,13 @@ def main() -> int:
     if args.summary_file:
         with open(args.summary_file, "a", encoding="utf-8") as fh:
             fh.write(md + "\n")
-    report(res["findings"], report_only=report_only, scope_towns={res["town"]}, run_url=run_url,
-           scope_checks=lambda c: not c.startswith("ops."))  # the web QA never closes a watchdog's issue
+    report([f for f in res["findings"] if f["check"] != ALWAYS_FILED], report_only=report_only, scope_towns={res["town"]}, run_url=run_url,
+           scope_checks=lambda c: not c.startswith("ops.") and c != ALWAYS_FILED)  # the web QA never closes a watchdog's issue
+    # Registration links: a sample once a week. Only a run that read the whole sample may close the issue; the other days say nothing about it.
+    always = [f for f in res["findings"] if f["check"] == ALWAYS_FILED]
+    plan = res.get("link_plan") or {}
+    if always or (plan.get("register") and not plan.get("register_unread")):
+        report(always, report_only=False, scope_towns={res["town"]}, clean_to_close=1, run_url=run_url, scope_checks=lambda c: c == ALWAYS_FILED)
     return 0
 
 

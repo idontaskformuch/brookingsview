@@ -309,7 +309,7 @@
     },
     "web.extlink": {
       "severity": "soft",
-      "born_from": "Q1: external links checked weekly only (load reduction)",
+      "born_from": "Q1: external links checked weekly only (load reduction); a third a day Monday to Wednesday since 30 Dec 2026 (qa/web/links.mjs, vitest qa-links.test.ts)",
       "what": "external link answering 4xx/5xx (401/403/429 ignored as bot walls) or unreachable"
     },
     "web.routes": {
@@ -1741,6 +1741,17 @@
       "severity": "hard",
       "born_from": "Issue #41 (30 Dec 2026): Chicago's sweep in qa-daily.yml was cut off at 25 minutes on 29 and 30 Dec, so the run was 'cancelled' though the four other towns were green; the reserve run of 29 Dec then read every outside link a second time the same day. Fix: 45 minutes, Chicago in a job of its own, no outside links in a second run the same UTC day, the minutes per town on the run's summary page. Test: tests/test_qa_daily_workflow.py (fails on the workflow before the fix).",
       "what": "the daily sweep has less than 45 minutes per town, Chicago shares a job with the others, or a second run the same day reads the outside links again (pytest test_qa_daily_workflow.py)"
+    },
+    "web.register-links": {
+      "severity": "hard",
+      "closes": "nästa måndag då högst 2 av 20 är fel och alla 20 gav svar",
+      "born_from": "Owner 30 Dec 2026: apm.activecommunities.com answers a number that does not exist with 200 and its plain search page (tested with 999999999), so web.extlink never sees a dead registration link; and reading all 1 300 took Chicago's sweep past its time limit. Fix: 20 at random on Mondays, qa/web/links.mjs. Test: site/src/lib/qa-links.test.ts (the real answers for 594858 and 999999999, read 30 Dec).",
+      "what": "more than 2 of 20 registration links on the parks' sports pages do not lead to their own activity"
+    },
+    "data.league-details-link": {
+      "severity": "hard",
+      "born_from": "Owner 30 Dec 2026: the floor hockey leagues at Merrimac (594858) and Kelvyn (594857) had a \"Register\" link, but take no registration online (\"Please contact the park\"). Fix: \"Details\" for League (Team) and League (Individual), lib/park-sports-page.ts. Test: site/src/lib/sports-pages-empty.test.ts (leagues in the parks).",
+      "what": "a league of park_sports has the link text or screen reader text \"Register\" (vitest sports-pages-empty.test.ts)"
     }
   }
 }

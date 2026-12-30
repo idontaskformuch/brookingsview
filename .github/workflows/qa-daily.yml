@@ -23,7 +23,7 @@ on:
         description: "Max pages per town (0 = all)"
         default: "0"
       links:
-        description: "Check links outside the sitemap + external links (on/off; default: Mondays only)"
+        description: "Check links outside the sitemap + external links (on/off; default: Monday to Wednesday, a third a day)"
         default: ""
 
 permissions:
@@ -98,14 +98,14 @@ jobs:
       - run: python -m qa.export_blocklist
       - name: Sweep ${{ matrix.town }}
         # Pass A (all sitemap URLs, no images/fonts), B (key pages, 4 combos, axe), C (clock 07:00/19:00/23:30). E (/tonight + /this-weekend, noindex so not in the sitemap: 3 clocks).
-        # Links outside the sitemap + external links only on Mondays (UTC) or when asked: load reduction.
-        # Actions minutes (private repo, 2026-10-28): Pass A (every sitemap URL) runs every third day, and the link check only on such
-        # a day in the first half of the week; Pass B (key pages x 4 combos) and C (clock times) run every day on the key pages only.
+        # Links outside the sitemap + external links: a third a day, Monday to Wednesday (UTC), every link once a week (owner 30 Dec 2026, qa/web/links.mjs).
+        # Actions minutes (private repo, 2026-10-28): Pass A (every sitemap URL) runs every third day and with
+        # the link check; Pass B (key pages x 4 combos) and C (clock times) run every day on the key pages only.
         run: |
           PASSES="B,C,E"
           LINKS="${{ needs.guard.outputs.links || inputs.links }}"
+          if [ -z "$LINKS" ]; then if [ "$(date -u +%u)" -le 3 ]; then LINKS=on; else LINKS=off; fi; fi
           if [ "$(( $(date -u +%j | sed 's/^0*//') % 3 ))" = "0" ] || [ -n "${{ inputs.limit }}" ] || [ "$LINKS" = "on" ]; then PASSES="A,B,C,E"; fi
-          if [ -z "$LINKS" ]; then if [ "$PASSES" = "A,B,C,E" ] && [ "$(date -u +%u)" -le 3 ]; then LINKS=on; else LINKS=off; fi; fi
           node qa/web/run.mjs --town ${{ matrix.town }} --pass "$PASSES" --limit "${{ inputs.limit || 0 }}" --links "$LINKS"
       - name: Report
         if: always()
