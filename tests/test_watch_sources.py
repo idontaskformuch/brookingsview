@@ -2,6 +2,7 @@
 Fixture: broomfield.org/4401/Holiday-Tree-Recycling as read 2026-11-19 (PoliteFetcher, one request); the committed baseline was written from the
 page of 2026-11-26 and the two are identical. PUBLISHED: the same page as read 2026-12-29, with the season's dates (issue #27). Each failing case changes ONE thing in that real page. The fixture is the page without its <script>
 blocks and with the value of its hidden Google Maps key field emptied (gitleaks refused the page's public keys); the visible text is untouched."""
+import re
 from pathlib import Path
 
 from qa.report import fingerprint, group, plan_actions
@@ -100,3 +101,14 @@ def test_the_config_is_valid():
             continue
         assert watch["url"].startswith("https://")
         assert all(r["kind"] in w.RULES for r in watch["rules"])
+
+
+def test_moreno_valley_open_play_holds_the_page_as_made_over_and_our_page_has_its_fees():
+    """Issue #42 (30 Dec 2026): the city had made the page over, with new fees; the schedule was the same."""
+    watch = next(x for x in w.load() if x["id"] == "moval-open-play")
+    html = FIX.with_name("moval-sports-calendar-2026-12-30.html").read_text(encoding="utf-8")
+    assert w.check_watch(watch, w.page_text(html)) == []
+    assert len(w.check_watch(watch, w.page_text(html.replace("$5.20", "$5.50")))) == 1  # changed: one fee
+    ours = (Path(__file__).parent.parent / "site/src/config/weekly-sports/moreno_valley_ca.ts").read_text(encoding="utf-8")
+    fees = re.findall(r"\$[\d.]+", watch["rules"][0]["text"])
+    assert fees == ["$2.05", "$2.65", "$5.20", "$6.75"] and all(f"{fee} " in ours or f"{fee} nonresidents" in ours for fee in fees)

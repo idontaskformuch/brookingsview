@@ -61,12 +61,12 @@
       "rules": [
         {
           "kind": "present",
-          "text": "Youth Basketball, Volleyball, & Badminton Resident: $2 | Nonresident: $2.50 18+ Years Basketball, Volleyball, & Badminton Resident: $4.75 | Nonresident: $6.50",
+          "text": "Youth Open Play Basketball, Volleyball, & Badminton Resident $2.05 Nonresident $2.65 Adult Open Play 18+ Years Basketball, Volleyball, & Badminton Resident $5.20 Nonresident $6.75",
           "meaning": "the fees"
         },
         {
           "kind": "present",
-          "text": "Open Play Schedule Community & Recreation Center Day Activity Time Sunday Open Play Volleyball for Kids & Teens 11 am – 2 pm Monday Open Play Basketball for Adults 7:30 am – 11 am Open Play Basketball for Kids & Teens 5 pm – 9 pm Tuesday Open Play Basketball for Adults 7:30 am – 11am Open Play Basketball for Kids & Teens 5 pm – 9 pm Wednesday Open Play Volleyball for Adults 5 pm – 9 pm Thursday Open Play Basketball for Adults 7:30am – 11 am Open Play Volleyball for Adults 5 pm – 9 pm Friday Open Play Basketball for Adults 7:30am – 11 am Open Play Badminton for Youth and Adults 5 pm – 9 pm Saturday Open Play Badminton for Youth and Adults 5 pm – 9 pm Woodland Park Day Activity Time Sunday Open Play Pickleball for All Ages 8 am – 11 am Monday Open Play Pickleball for All Ages 5 pm – 9 pm Tuesday Open Play Pickleball for All Ages 8 am – 11 am Thursday Open Play Pickleball for All Ages 5 pm – 9 pm",
+          "text": "Community & Recreation Center Day Activity Time Sunday Open Play Volleyball for Kids & Teens 11 am – 2 pm Monday Open Play Basketball for Adults 7:30 am – 11 am Open Play Basketball for Kids & Teens 5 pm – 9 pm Tuesday Open Play Basketball for Adults 7:30 am – 11 am Open Play Basketball for Kids & Teens 5 pm – 9 pm Wednesday Open Play Volleyball for Adults 5 pm – 9 pm Thursday Open Play Basketball for Adults 7:30 am – 11 am Open Play Volleyball for Adults 5 pm – 9 pm Friday Open Play Basketball for Adults 7:30 am – 11 am Open Play Badminton for Youth and Adults 5 pm – 9 pm Saturday Open Play Badminton for Youth and Adults 5 pm – 9 pm Woodland Park Day Activity Time Sunday Open Play Pickleball for All Ages 8 am – 11 am Monday Open Play Pickleball for All Ages 5 pm – 9 pm Tuesday Open Play Pickleball for All Ages 8 am – 11 am Thursday Open Play Pickleball for All Ages 5 pm – 9 pm",
           "meaning": "the schedule"
         }
       ]

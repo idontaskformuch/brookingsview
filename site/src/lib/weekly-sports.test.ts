@@ -23,7 +23,7 @@ describe('weekly sports', () => {
     expect(t).not.toContain('Saturday');
     expect(by('pickleball').fees).toBeUndefined();
     // each volleyball session with its own age group's price only; badminton is for all ages: both
-    const under = 'Under 18: $2 residents, $2.50 nonresidents', adults = 'Adults: $4.75 residents, $6.50 nonresidents';
+    const under = 'Under 18: $2.05 residents, $2.65 nonresidents', adults = 'Adults: $5.20 residents, $6.75 nonresidents';
     expect(by('volleyball').fees).toBeUndefined();
     expect(by('volleyball').sessions.map((s) => [s.ages, s.price])).toEqual([['Kids and teens', under], ['Adults', adults], ['Adults', adults]]);
     expect(by('badminton').fees).toBe(`${under}. ${adults}`);

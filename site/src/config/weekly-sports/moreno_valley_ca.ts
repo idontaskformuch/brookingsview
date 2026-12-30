@@ -1,8 +1,8 @@
 /** Moreno Valley's open play, read by hand 28 Dec 2026 from moval.org/parks-comm-svc/sports-calendar.html, sports-adult.html and sports-youth.html
- *  (evidence/small-sports-all-2026-12-28). Badminton is Friday only (owner 28 Dec 2026): the calendar also has Saturday, the two other pages do not. */
+ *  (evidence/small-sports-all-2026-12-28); the fees of 30 Dec 2026, when the city had made the calendar page over (evidence/moval-open-play-2026-12-30). Badminton is Friday only (owner 28 Dec 2026): the calendar also has Saturday, the two other pages do not. */
 import type { WeeklySportsPage } from '../../lib/weekly-sports';
 
-const UNDER_18 = 'Under 18: $2 residents, $2.50 nonresidents', ADULTS = 'Adults: $4.75 residents, $6.50 nonresidents';
+const UNDER_18 = 'Under 18: $2.05 residents, $2.65 nonresidents', ADULTS = 'Adults: $5.20 residents, $6.75 nonresidents';
 const CRC = { place: 'Conference and Recreation Center', address: '14075 Frederick St' };
 
 export const MORENO_VALLEY_WEEKLY_SPORTS: WeeklySportsPage[] = [{
