@@ -37,8 +37,9 @@ const dot = (xs: (string | null | false | undefined)[]) => xs.filter(Boolean).jo
 
 const link = (url: string, words: string, about: string) => `<a href="${esc(url)}" rel="noopener" aria-label="${esc(about)}">${esc(words)}</a>`;
 
-/** A league is not always signed up for online (Merrimac and Kelvyn: "Please contact the park"), so its link says "Details" (owner 30 Dec 2026). */
-const linkWord = (r: ParkCard): string => (r.league ? 'Details' : 'Register');
+/** A league is not always signed up for online (Merrimac and Kelvyn: "Please contact the park"), so its link says "Details" (owner 30 Dec 2026).
+ *  So does one that is a league only by its title (598510 at Warren Park: the instructor must approve), and one held elsewhere (offsiteOf). */
+const linkWord = (r: ParkCard): string => (r.league || r.kind === 'league' || r.offsite ? 'Details' : 'Register');
 
 function lineHtml(l: SessionLine, about: string, word: string): string {
   const off = l.off ? `<span data-ps-off>Not on ${esc(l.off)}</span> · ` : '';
@@ -49,16 +50,16 @@ function lineHtml(l: SessionLine, about: string, word: string): string {
 
 /** The head of a row: where, with the point for the ZIP search. */
 const headHtml = (r: ParkCard): string => `<li class="ps" data-ps data-last="${esc(r.last)}" data-ages="${r.ages.join(',')}"${r.lat != null && r.lon != null ? ` data-lat="${r.lat.toFixed(4)}" data-lon="${r.lon.toFixed(4)}"` : ''}>`
-  + `<h3>${esc(r.park)}</h3>`
+  + (r.offsite ? `<h3>${esc(r.title)}</h3><p class="ps-meta">Run by ${esc(r.park)} · <span data-ps-place>Place: ${esc(r.offsite.place ?? 'see Details')}</span></p>` : `<h3>${esc(r.park)}</h3>`)
   + (r.area || r.address ? `<p class="ps-meta" data-ps-place>${esc(dot([r.area, r.address && [r.address, r.zip].filter(Boolean).join(', ')]))}</p>` : '');
-const linesHtml = (r: ParkCard): string => `<ul class="ps-lines">${r.lines.map((l) => lineHtml(l, `${r.title}, ${r.park}`, linkWord(r))).join('')}</ul>`;
+const linesHtml = (r: ParkCard): string => `<ul class="ps-lines">${r.lines.map((l) => lineHtml(l, `${r.title}, ${r.offsite ? 'run by ' : ''}${r.park}`, linkWord(r))).join('')}</ul>`;
 
 /** /sports/open-swim/: one row a pool, its swims under it; the age choice works on each swim (data-ps-group). */
 const poolHtml = ({ pool, swims }: ReturnType<typeof poolsOf>[number]): string => headHtml(pool)
   + swims.map((c) => `<div class="ps-swim" data-ps-group data-last="${esc(c.last)}" data-ages="${c.ages.join(',')}"><p><b>${esc(dot([swimName(c.title), c.age, c.fee]))}</b></p>${linesHtml(c)}</div>`).join('') + '</li>';
 
 function rowHtml(r: ParkCard, sport: ParkSport): string {
-  const title = titleBeside(r.title, sport);
+  const title = r.offsite ? '' : titleBeside(r.title, sport);  // held elsewhere: the title is the heading
   // Among adaptive sports a class is the usual thing and is not named (owner 27 Dec 2026).
   const facts = dot([sport.slug === 'adaptive' && !r.league && r.kind !== 'class' && KIND_LABEL[r.kind], r.age, r.league, r.fee]);
   return headHtml(r) + (title ? `<p>${esc(title)}</p>` : '')

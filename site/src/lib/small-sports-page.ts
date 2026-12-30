@@ -48,7 +48,7 @@ export function bowlingHtml(sources: SmallSportsSource[], today: string, adaptiv
   const days = bowlingByDay(sources, today);
   const alleys = bowlingAlleys(days).map(({ id, row }) => `<li class="ss" id="${id}"><h3>${esc(row.venue)}</h3><p class="ss-meta">${esc([row.address, row.zip].filter(Boolean).join(', '))}</p>${row.phone ? `<p class="ss-links">${tel(row.phone)}</p>` : ''}</li>`);
   return jump([...days, ...(alleys.length ? [{ id: 'alleys', title: 'Bowling alleys' }] : [])]) + days.map((d) => section(d.id, d.title, d.rows.map((r) => leagueHtml(r, d.title, today)))).join('')
-    + (adaptive ? '<p class="ss-links"><a href="/sports/adaptive/#bowling">Adaptive bowling in the parks</a></p>' : '')
+    + (adaptive ? '<p class="ss-links"><a href="/sports/adaptive/#bowling">Adaptive bowling</a></p>' : '')
     + (alleys.length ? section('alleys', 'Bowling alleys', alleys) : '');
 }
 

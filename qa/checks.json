@@ -1752,6 +1752,11 @@
       "severity": "hard",
       "born_from": "Owner 30 Dec 2026: the floor hockey leagues at Merrimac (594858) and Kelvyn (594857) had a \"Register\" link, but take no registration online (\"Please contact the park\"). Fix: \"Details\" for League (Team) and League (Individual), lib/park-sports-page.ts. Test: site/src/lib/sports-pages-empty.test.ts (leagues in the parks).",
       "what": "a league of park_sports has the link text or screen reader text \"Register\" (vitest sports-pages-empty.test.ts)"
+    },
+    "data.offsite-not-at-park": {
+      "severity": "hard",
+      "born_from": "Owner 30 Dec 2026, /sports/adaptive/ live: 17 bowling classes and 20 Special Olympics Sports Leagues stood at the park that runs them (597015 at Welles Park), while the registration site has another Activity location (Waveland Bowl). tn7v-6rnw has only the park. Fix: offsiteOf in site/src/lib/park-sports.ts. Fixture: park-sports-offsite-2026-12-30.json, sports-pages-empty.test.ts.",
+      "what": "a bowling class or Special Olympics Sports League is shown with the address, area, ZIP code or point of the park that runs it, or with \"Register\" (vitest sports-pages-empty.test.ts)"
     }
   }
 }
