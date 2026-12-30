@@ -5,7 +5,7 @@ import parks from './fixtures/park-sports-2026-12-27.json';
 import leagues from './fixtures/park-sports-leagues-2026-12-28.json';
 import offsite from './fixtures/park-sports-offsite-2026-12-30.json';
 import small from './fixtures/small-sports-2026-12-28.json';
-import { ADAPTIVE_TITLES, PARK_SPORTS, baseTitle, byPeriods, offsiteOf, parkSportsInArea, placeOf, sectionsOf, toRow, unreadPlaces, type ParkActivity } from './park-sports';
+import { PARK_SPORTS, byPeriods, offsiteOf, parkSportsInArea, placeOf, sectionsOf, toRow, unreadPlaces, type ParkActivity } from './park-sports';
 import { parkSportHtml, parkSportsList, sportNoindex } from './park-sports-page';
 import { SMALL_SPORTS, countOf, smallSportsList } from './small-sports-page';
 import { fresh, type SmallSportsSource } from './small-sports';
@@ -53,22 +53,17 @@ describe('leagues in the parks', () => {
     expect(html).toContain('Adult · Team league · $315');
     expect(html).toContain('Adult · Individual league · $26');
   });
-  it('a league, an adaptive activity or one held elsewhere links with "Details", for screen readers too; open play and classes keep "Register", on every sport\'s page', () => {
-    let leagueRows = 0, others = 0;
+  it('every activity links with "Details", for screen readers too, never "Register": open play, classes, leagues and swims, on every sport\'s page', () => {
+    const seen = new Set<string>();
     for (const sport of PARK_SPORTS) {
-      const sections = sectionsOf(sport, rows, TODAY, NONE);
-      for (const section of sections) for (const r of section.rows) {
+      for (const section of sectionsOf(sport, rows, TODAY, NONE)) for (const r of section.rows) {
         const html = parkSportHtml(sport, [{ ...section, rows: [r] }], null);
-        const details = r.league || r.kind === 'league' || r.offsite || (ADAPTIVE_TITLES[baseTitle(rows.find((x) => x.activity_id === r.id)!.title).toLowerCase()] ?? []).length > 0;
-        const [word, not] = details ? ['Details', 'Register'] : ['Register', 'Details'];
-        if (details) leagueRows++; else others++;
-        expect(html, `${sport.slug} ${r.id}`).toContain(`aria-label="${word}: `);
-        expect(html, `${sport.slug} ${r.id}`).not.toContain(`${not}: `);
-        expect(html, `${sport.slug} ${r.id}`).not.toContain(`>${not}</a>`);
+        seen.add(r.kind);
+        expect(html, `${sport.slug} ${r.id}`).toContain('aria-label="Details: ');
+        expect(html, `${sport.slug} ${r.id}`).not.toMatch(/\bregister\b/i);
       }
     }
-    expect(leagueRows).toBeGreaterThanOrEqual(2);
-    expect(others).toBeGreaterThan(15);
+    expect([...seen].sort()).toEqual(['class', 'event', 'league', 'open']);
   });
 });
 
@@ -84,7 +79,7 @@ describe('the place on the registration site (owner 30 Dec 2026)', () => {
   // The owner's list of 30 Dec 2026, by activity_id; null = "see Details".
   const SHOWN: Record<string, string | null> = {
     629096: 'Agricultural High School Pool, 3857 W. 111th St.', 629100: 'Morgan Park Sports Center, 11505 S. Western Ave.', 629267: 'Bessemer Park, 8930 S. Muskegon Ave.',
-    594162: 'First Ascent Avondale, 3516 N. Spaulding Ave., 60618', 596420: 'Northside Archery Club, 2818 N. Halsted St.',
+    594162: 'First Ascent Avondale, 3516 N. Spaulding Ave., 60618', 596420: 'Northside Archery Club, 2818 N. Halsted St.', 599540: 'Cube Padel Chicago, 3900 S. Ashland Ave., 60609',
     ...Object.fromEntries(['594529', '594532', '624907'].map((i) => [i, 'Habetler Bowl, 5250 N. Northwest Hwy, 60630'])),
     ...Object.fromEntries(['594528', '597015', '597012', '597013'].map((i) => [i, 'Waveland Bowl, 3700 N. Western Ave., 60618'])),
     ...Object.fromEntries(['594534', '594535'].map((i) => [i, 'Lawn Lanes, 6750 S. Pulaski Rd, 60629'])),
@@ -97,11 +92,11 @@ describe('the place on the registration site (owner 30 Dec 2026)', () => {
     595907: null, 598977: null, 629251: null, 597016: null, 598978: null,
   };
 
-  it('each of the 42 activities held elsewhere has its place; nothing of the park that runs it but the name', () => {
-    expect(Object.keys(SHOWN)).toHaveLength(42);
+  it('each of the 43 activities held elsewhere has its place; nothing of the park that runs it but the name', () => {
+    expect(Object.keys(SHOWN)).toHaveLength(43);
     expect(list.filter((r) => offsiteOf(r)).map((r) => r.activity_id).sort()).toEqual(Object.keys(SHOWN).sort());
     for (const r of list.filter((x) => offsiteOf(x))) {
-      const id = r.activity_id, html = htmlOf(id);
+      const id = r.activity_id, html = htmlOf(id, id === '599540' ? 'veterans' : 'adaptive');
       expect(html, id).toContain(`Place: ${SHOWN[id] ?? 'see Details'}</span></p>`);
       expect(html.includes('data-lat'), id).toBe(!!SHOWN[id] && !SHOWN[id]!.includes(', and '));  // two places, or none known: last in "Nearest first"
       const gone = ['Register', ...(r.area ? [`Area ${r.area}`] : []), ...(r.address && id !== '598955' ? [r.address] : []), ...(r.latitude ? [Number(r.latitude).toFixed(4)] : [])];
@@ -109,10 +104,10 @@ describe('the place on the registration site (owner 30 Dec 2026)', () => {
       if (r.area) expect(parkSportsInArea([r], r.area, NOW)).toEqual([]);
     }
   });
-  it('the park runs it; without a park (594162, 596420 "at Offsite") only the place is there', () => {
+  it('the park runs it; without a park (594162, 596420, 599540 "at Offsite") only the place is there', () => {
     expect(htmlOf('597015')).toContain('<h3>Bowling (Special Recreation)</h3><p class="ps-meta">Run by Welles Park · <span data-ps-place>Place: Waveland Bowl, 3700 N. Western Ave., 60618</span></p>');
     expect(htmlOf('597015')).toMatch(/aria-label="Details: Bowling \(Special Recreation\), run by Welles Park, [^"]+">Details<\/a>/);
-    for (const [id, slug] of [['594162', 'adaptive'], ['594162', 'veterans'], ['596420', 'adaptive'], ['596420', 'archery']]) {
+    for (const [id, slug] of [['594162', 'adaptive'], ['594162', 'veterans'], ['596420', 'adaptive'], ['596420', 'archery'], ['599540', 'veterans']]) {
       expect(htmlOf(id, slug), `${id} ${slug}`).toContain('<p class="ps-meta"><span data-ps-place>Place: ');
       expect(htmlOf(id, slug), `${id} ${slug}`).not.toMatch(/Offsite|Run by|Register/);
     }

@@ -138,7 +138,7 @@ def test_the_137_read_by_hand_are_not_read_again():
     row = dict(STORED["597015"])
     ps.keep_read([row], [])
     assert row["site_location"].startswith("Waveland Bowl") and ps.read_site([row], Site("597015"), sleep=lambda _s: None) == 0
-    assert len(ps._read_by_hand()["places"]) == 137
+    assert len(ps._read_by_hand()["places"]) == 138  # and 599540, Veterans Padel, by the owner
 
 
 def test_two_periods_are_read_when_the_list_has_mixed_them():

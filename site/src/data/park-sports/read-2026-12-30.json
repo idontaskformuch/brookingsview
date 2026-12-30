@@ -1,5 +1,5 @@
 {
- "about": "Read once each at the registration site on 30 Dec 2026 (the 137 activities then on /sports/adaptive/; owner's order): the Activity location as written, '' = in the park, and the periods of five activities whose dates the list mixes up. Newer ones are on the stored rows (scrapers/chicago_park_sports.py).",
+ "about": "Read once each at the registration site on 30 Dec 2026 (the 137 activities then on /sports/adaptive/, and 599540 by the owner; owner's order): the Activity location as written, '' = in the park, and the periods of five activities whose dates the list mixes up. Newer ones are on the stored rows (scrapers/chicago_park_sports.py).",
  "places": {
   "586679": "",
   "589193": "",
@@ -128,6 +128,7 @@
   "629321": "",
   "629480": "",
   "630153": "",
+  "599540": "Cube Padel Chicago, 3900 S. Ashland Ave., Chicago, IL 60609",
   "630154": "",
   "630471": "",
   "630472": "",

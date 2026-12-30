@@ -39,21 +39,21 @@ const listed = (xs: (string | null)[]) => xs.filter(Boolean).join(', ');
 
 const link = (url: string, words: string, about: string) => `<a href="${esc(url)}" rel="noopener" aria-label="${esc(about)}">${esc(words)}</a>`;
 
-/** Not everything is signed up for online (ParkSportRow.details). */
-const linkWord = (r: ParkCard): string => (r.details ? 'Details' : 'Register');
+/** Never "Register": not everything is signed up for online, and the page behind the link says how (owner 30 Dec 2026). */
+const LINK_WORD = 'Details';
 
-function lineHtml(l: SessionLine, about: string, word: string): string {
+function lineHtml(l: SessionLine, about: string): string {
   const off = l.off ? `<span data-ps-off>Not on ${esc(l.off)}</span> · ` : '';
   return `<li data-last="${esc(l.last)}"><span class="ps-when">${esc(dot([l.when, l.period]))}</span> · <span class="ps-meta">${off}`
-    + (l.days.length === 0 ? link(l.url, word, `${word}: ${about}, ${l.when}`)
-      : `${word}: ${l.days.map((d) => `<span class="ps-day" data-last="${esc(d.last)}">${link(d.url, d.label, `${word}: ${about}, ${d.label}, ${l.when}`)}</span>`).join(' ')}`) + '</span></li>';
+    + (l.days.length === 0 ? link(l.url, LINK_WORD, `${LINK_WORD}: ${about}, ${l.when}`)
+      : `${LINK_WORD}: ${l.days.map((d) => `<span class="ps-day" data-last="${esc(d.last)}">${link(d.url, d.label, `${LINK_WORD}: ${about}, ${d.label}, ${l.when}`)}</span>`).join(' ')}`) + '</span></li>';
 }
 
 /** The head of a row: where, with the point for the ZIP search. */
 const headHtml = (r: ParkCard): string => `<li class="ps" data-ps data-last="${esc(r.last)}" data-ages="${r.ages.join(',')}"${r.lat != null && r.lon != null ? ` data-lat="${r.lat.toFixed(4)}" data-lon="${r.lon.toFixed(4)}"` : ''}>`
   + (r.offsite ? `<h3>${esc(r.title)}</h3><p class="ps-meta">${r.offsite.runBy ? `Run by ${esc(r.offsite.runBy)} · ` : ''}<span data-ps-place>Place: ${esc(r.offsite.place ?? 'see Details')}</span></p>` : `<h3>${esc(r.park)}</h3>`)
   + (r.area || r.address ? `<p class="ps-meta" data-ps-place>${esc(dot([r.area, r.address && [r.address, r.zip].filter(Boolean).join(', ')]))}</p>` : '');
-const linesHtml = (r: ParkCard): string => `<ul class="ps-lines">${r.lines.map((l) => lineHtml(l, listed([r.title, r.offsite ? r.offsite.runBy && `run by ${r.offsite.runBy}` : r.park]), linkWord(r))).join('')}</ul>`;
+const linesHtml = (r: ParkCard): string => `<ul class="ps-lines">${r.lines.map((l) => lineHtml(l, listed([r.title, r.offsite ? r.offsite.runBy && `run by ${r.offsite.runBy}` : r.park]))).join('')}</ul>`;
 
 /** /sports/open-swim/: one row a pool, its swims under it; the age choice works on each swim (data-ps-group). */
 const poolHtml = ({ pool, swims }: ReturnType<typeof poolsOf>[number]): string => headHtml(pool)
@@ -111,7 +111,7 @@ export async function parkSportPage(slug: string): Promise<HubPage> {
   const cpd = PORTAL_SOURCES.find((s) => s.kind === 'cpd_portal_events')!;
   return {
     title: sport.h1, h1: sport.h1, meta: null, noindex: sportNoindex(sections),
-    description: sport.what ? `${sport.name} in Chicago's parks: ${sport.what}.` : sport.match ? `${sport.name} in Chicago's parks: ${(sport.openTitle ?? 'Open play').toLowerCase()} and classes by park, with days, times, ages, prices and the link to register.`
+    description: sport.what ? `${sport.name} in Chicago's parks: ${sport.what}.` : sport.match ? `${sport.name} in Chicago's parks: ${(sport.openTitle ?? 'Open play').toLowerCase()} and classes by park, with days, times, ages, prices and a link to the details.`
       : "Wheelchair basketball, sled hockey, goalball, swimming and more in Chicago's parks, by sport, with places, days, times, ages and a link to the details.",
     html: parkSportHtml(sport, sections, zipPointsFor(siteConfig.townId)),
     aboutHtml: '', sources: [{ name: cpd.name, href: cpd.homeUrl }, { name: 'City of Chicago Data Portal', href: cpd.datasetUrl }],

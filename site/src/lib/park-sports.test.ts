@@ -104,7 +104,7 @@ describe("a sport's page", () => {
   });
   it('the HTML: a registration link on every row, the ZIP box, no "Free" and no word about a missing price', () => {
     const html = parkSportHtml(sport('pickleball'), sections, { '60618': [41.95, -87.7] });
-    for (const card of html.split('<li class="ps"').slice(1)) expect(card).toMatch(/aria-label="(?:Register|Details): /);
+    for (const card of html.split('<li class="ps"').slice(1)) expect(card).toMatch(/aria-label="Details: /);
     expect(html).toContain('<h1>Pickleball in Chicago parks</h1>');
     expect(html).toContain('data-ps-zip');
     expect(html).not.toMatch(/\bfree\b|\$0/i);

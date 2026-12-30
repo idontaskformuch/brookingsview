@@ -1,5 +1,5 @@
 {
- "_source": "park_sports.rows (chicago_il) as stored 30 Dec 2026 12:20Z: the 37 rows of bowling and the Special Olympics Sports League, five more held elsewhere (594162, 596420, 629096, 629100, 629267), 598510, and three with several periods (598985, 598276, 598280)",
+ "_source": "park_sports.rows (chicago_il) as stored 30 Dec 2026 12:20Z: the 37 rows of bowling and the Special Olympics Sports League, five more held elsewhere (594162, 596420, 629096, 629100, 629267), 598510, and three with several periods (598985, 598276, 598280), and 599540 (Veterans Padel at Offsite)",
  "rows": [
   {
    "fee": "0",
@@ -862,6 +862,19 @@
    "activity_id": "629267",
    "activity_type": "Instruction",
    "location_facility": "Owens (Jesse) Park"
+  },
+  {
+   "fee": "0",
+   "url": "http://apm.activecommunities.com/chicagoparkdistrict/Activity_Search/599540",
+   "type": "Program",
+   "title": "Veterans Padel at Offsite",
+   "category": "Sports - Tennis",
+   "end_date": "2027-05-27T12:00:00.000",
+   "age_range": "All Ages",
+   "date_notes": "From January 7, 2027 to May 27, 2027 Each Thursday from 10am to 12pm Except the following dates: Thursday, Feb 11, 2027",
+   "start_date": "2027-01-07T10:00:00.000",
+   "activity_id": "599540",
+   "activity_type": "Instruction"
   }
  ]
 }

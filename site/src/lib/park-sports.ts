@@ -30,7 +30,6 @@ export type Kind = 'open' | 'class' | 'league' | 'event';
 export type AgeGroup = 'adult' | 'senior' | 'youth' | 'all';
 export interface ParkSportRow {
   id: string; title: string; park: string; /** Held at another place than the park, which only runs it; its place when confirmed. */ offsite: Offsite | null; area: string | null; address: string | null; zip: string | null; lat: number | null; lon: number | null;
-  /** The link says "Details", not "Register": every adaptive activity, on every page (many need the instructor's approval), every league and all held elsewhere (owner 30 Dec 2026). */ details: boolean;
   kind: Kind; /** "Team league" or "Individual league", when the list says it. */ league: string | null; age: string | null; ages: AgeGroup[];
   /** "Mon, Wed 6:45–8:45 PM"; the source's own words when they are of another form. */
   when: string;
@@ -62,6 +61,7 @@ export const VENUES: Venue[] = [
   { shown: 'Dolton Bowl, 1401 E. Sibley Blvd., Dolton, IL 60419', address: /\b1401 (e )?sibley blvd\b/, names: /\bdolton bowl\b/, lat: 41.622, lon: -87.5828 },
   { shown: 'First Ascent Avondale, 3516 N. Spaulding Ave., 60618', address: /\b3516 n spaulding ave\b/, names: /\bfirst ascent avondale\b/, lat: 41.9451, lon: -87.7104 },
   { shown: 'Northside Archery Club, 2818 N. Halsted St.', address: /\b2818 n halsted st\b/, names: /\bnorthside archery club\b/, lat: 41.9334, lon: -87.6494 },
+  { shown: 'Cube Padel Chicago, 3900 S. Ashland Ave., 60609', address: /\b3900 s ashland ave\b/, names: /\bcube padel chicago\b/, lat: 41.8226, lon: -87.6667 },
   { shown: 'Agricultural High School Pool, 3857 W. 111th St.', address: /\b3857 w 111th st\b/, names: /\bagricultural high school pool\b/, lat: 41.6881, lon: -87.719 },
   { shown: 'Morgan Park Sports Center, 11505 S. Western Ave.', address: /\b11505 s western ave\b/, names: /\bmorgan park sports ctr gymnastics center\b/, lat: 41.6836, lon: -87.6805 },
   { shown: 'Bessemer Park, 8930 S. Muskegon Ave.', address: /\b8930 s muskegon( ave)?\b/, names: /\bbessemer park\b/, lat: 41.7331, lon: -87.5556 },
@@ -132,13 +132,13 @@ export interface ParkSport { slug: string; name: string; h1: string; match?: Reg
 /** The sports with a page, in the order of the list on /sports/. */
 export const PARK_SPORTS: ParkSport[] = [
   { slug: 'adaptive', name: 'Adaptive sports', h1: 'Adaptive sports in Chicago' },
-  { slug: 'veterans', name: 'Sports for veterans', h1: 'Sports for veterans in Chicago parks', what: 'archery, boxing, rowing, water aerobics, yoga and more, with days, times and the link to register' },
+  { slug: 'veterans', name: 'Sports for veterans', h1: 'Sports for veterans in Chicago parks', what: 'archery, boxing, rowing, water aerobics, yoga and more, with days, times and a link to the details' },
   { slug: 'pickleball', name: 'Pickleball', h1: 'Pickleball in Chicago parks', match: /\bpickleball\b/i },
   { slug: 'table-tennis', name: 'Table tennis (ping pong)', h1: 'Table tennis (ping pong) in Chicago parks', match: /\btable tennis\b/i },
   { slug: 'badminton', name: 'Badminton', h1: 'Badminton in Chicago parks', match: /\bbadminton\b/i },
-  { slug: 'volleyball', name: 'Volleyball', h1: 'Volleyball in Chicago parks', match: /\bvolleyball\b/i, leave: /\bpartnership\b/i, what: 'open play, classes and leagues by park, with days, times, ages, prices and the link to register' },
-  { slug: 'floor-hockey', name: 'Floor hockey', h1: 'Floor hockey in Chicago parks', match: /\bfloor hockey\b/i, what: 'open play, classes and leagues by park, with days, times, ages, prices and the link to register' },
-  { slug: 'open-swim', name: 'Open swim and lap swim', h1: 'Open swim and lap swim in Chicago parks', what: 'open swim and lap swim by pool, with days, times, ages, prices and the link to register',
+  { slug: 'volleyball', name: 'Volleyball', h1: 'Volleyball in Chicago parks', match: /\bvolleyball\b/i, leave: /\bpartnership\b/i, what: 'open play, classes and leagues by park, with days, times, ages, prices and a link to the details' },
+  { slug: 'floor-hockey', name: 'Floor hockey', h1: 'Floor hockey in Chicago parks', match: /\bfloor hockey\b/i, what: 'open play, classes and leagues by park, with days, times, ages, prices and a link to the details' },
+  { slug: 'open-swim', name: 'Open swim and lap swim', h1: 'Open swim and lap swim in Chicago parks', what: 'open swim and lap swim by pool, with days, times, ages, prices and a link to the details',
     // Sessions without a teacher; "Learn to Swim", "Tiny Tot Swim" and the swim teams are not here (owner 28 Dec 2026).
     parts: [{ id: 'open-swim', title: 'Open swim', match: /^(?:open|adult|senior|teen|youth|youth and teen|parent and (?:child|tot)) swim\b/i }, { id: 'lap-swim', title: 'Lap swim', match: /^lap swim\b/i }] },
   { slug: 'boxing', name: 'Boxing', h1: 'Boxing in Chicago parks', match: /\bboxing\b/i, openTitle: 'Open sessions' },
@@ -332,7 +332,7 @@ export function toRow(r: ParkActivity, today: string, areaNames: ReadonlyMap<str
     id: r.activity_id, title: shownTitle(title), park: r.location_facility ? parkName(r.location_facility) : r.title.replace(/\s+/g, ' ').trim().slice(title.length + 4),
     offsite, ...(offsite ? { area: null, address: null, zip: null, lat: offsite.lat, lon: offsite.lon }
       : { area: r.area ? areaNames.get(r.area) ?? null : null, address: r.address ? shownAddress(r.address) : null, zip: r.zip ?? null, lat: num(r.latitude), lon: num(r.longitude) }),
-    kind, league, details: !!offsite || !!league || kind === 'league' || (ADAPTIVE_TITLES[title.toLowerCase()] ?? []).length > 0, age, ages,
+    kind, league, age, ages,
     when: first === end ? `${rowDate(first, 'en-US')}, ${dayHours}`
       : s ? slotWords(s.slots) : (r.date_notes ?? '').replace(/\s+/g, ' ').replace(/^From \w+ \d+, \d{4} to \w+ \d+, \d{4}\s*/, '').trim(),
     period: first === end ? '' : rangeLabel(first, until, 'en-US'),
@@ -349,7 +349,7 @@ const rowsOf = (rows: ParkActivity[], today: string, names: ReadonlyMap<string, 
 
 /** One line of a row: weekly sessions with one registration, or the single days with the same weekday and hours, each with its own. */
 export interface SessionLine { when: string; period: string; off: string; last: string; days: { date: string; label: string; last: string; url: string }[]; url: string }
-export interface ParkCard extends Pick<ParkSportRow, 'title' | 'park' | 'offsite' | 'details' | 'area' | 'address' | 'zip' | 'lat' | 'lon' | 'kind' | 'league' | 'age' | 'ages' | 'fee' | 'last'> { lines: SessionLine[] }
+export interface ParkCard extends Pick<ParkSportRow, 'title' | 'park' | 'offsite' | 'area' | 'address' | 'zip' | 'lat' | 'lon' | 'kind' | 'league' | 'age' | 'ages' | 'fee' | 'last'> { lines: SessionLine[] }
 
 function linesOf(rows: ParkSportRow[]): SessionLine[] {
   const seen = new Set<string>(), lines = new Map<string, SessionLine>();

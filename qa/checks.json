@@ -1750,8 +1750,8 @@
     },
     "data.league-details-link": {
       "severity": "hard",
-      "born_from": "Owner 30 Dec 2026: the floor hockey leagues at Merrimac (594858) and Kelvyn (594857) had a \"Register\" link, but take no registration online (\"Please contact the park\"). Fix: \"Details\" for League (Team) and League (Individual), lib/park-sports-page.ts. Test: site/src/lib/sports-pages-empty.test.ts (leagues in the parks). Widened the same day: every activity of /sports/adaptive/, on every page.",
-      "what": "a league or an adaptive activity of park_sports has the link text or screen reader text \"Register\" (vitest sports-pages-empty.test.ts)"
+      "born_from": "Owner 30 Dec 2026: the floor hockey leagues at Merrimac (594858) and Kelvyn (594857) had a \"Register\" link, but take no registration online (\"Please contact the park\"). Fix: \"Details\" for League (Team) and League (Individual), lib/park-sports-page.ts. Test: site/src/lib/sports-pages-empty.test.ts (leagues in the parks). Widened the same day: every activity of /sports/adaptive/, then every activity of park_sports, on every page.",
+      "what": "an activity of park_sports has the link text or screen reader text \"Register\" (vitest sports-pages-empty.test.ts)"
     },
     "data.offsite-not-at-park": {
       "severity": "hard",
