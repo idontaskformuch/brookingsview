@@ -36,34 +36,41 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       skip: ${{ steps.g.outputs.skip }}
+      links: ${{ steps.g.outputs.links }}
     steps:
+      # links=off when the sweep was already started earlier the same UTC day: an outside address is read at most once a day. On 29 Dec 2026
+      # the reserve run read every outside link a second time, after Chicago's sweep had been cut off in the morning (issue #41).
+      # The unfiltered list, as in scripts/check_qa_liveness.py: GitHub's filtered one can leave out a run (issue #28).
       - id: g
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if [ "${{ github.event_name }}" != "schedule" ]; then echo "skip=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           today=$(date -u +%F)
-          green=$(gh api "repos/${{ github.repository }}/actions/workflows/qa-daily.yml/runs?event=workflow_dispatch&created=%3E%3D${today}&per_page=20"             --jq '[.workflow_runs[] | select(.conclusion == "success")] | length')
-          echo "dispatched runs green today (${today} UTC): ${green}"
-          if [ "${green:-0}" -gt 0 ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; else echo "skip=false" >> "$GITHUB_OUTPUT"; fi
+          runs=$(gh api "repos/${{ github.repository }}/actions/workflows/qa-daily.yml/runs?per_page=30" --jq "[.workflow_runs[] | select(.id != ${{ github.run_id }} and (.created_at | startswith(\"${today}\")))]")
+          earlier=$(jq 'length' <<< "$runs")
+          green=$(jq '[.[] | select(.event == "workflow_dispatch" and .conclusion == "success")] | length' <<< "$runs")
+          echo "earlier runs today (${today} UTC): ${earlier}, dispatched and green: ${green}"
+          if [ "$earlier" -gt 0 ] || [ "${{ github.run_attempt }}" -gt 1 ]; then echo "links=off" >> "$GITHUB_OUTPUT"; else echo "links=" >> "$GITHUB_OUTPUT"; fi
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$green" -gt 0 ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; else echo "skip=false" >> "$GITHUB_OUTPUT"; fi
 
   sweep:
     needs: guard
     if: needs.guard.outputs.skip != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         # Glasgow (SPEC Fas 5, owner 2026-12-03): Cloudflare challenges some visitors outside the UK. run.mjs checks the home page
         # first; a challenge gives ONE web.status finding and no sweep. The WAF rule for x-qa-bypass (vm-qa-skip) exists on every
         # city zone since 13 Dec 2026; it lets QA through once secrets.QA_BYPASS_TOKEN holds the same value as .env (qa/README.md).
-        town: [brookings_sd, moreno_valley_ca, broomfield_co, glasgow, chicago_il]
-    env:
+        # Chicago has its own job below (sweep-chicago).
+        town: [brookings_sd, moreno_valley_ca, broomfield_co, glasgow]
+    env: &sweep-env
       QA_BYPASS_TOKEN: ${{ secrets.QA_BYPASS_TOKEN }}
       QA_REPORT_ONLY:  ${{ vars.QA_REPORT_ONLY || '1' }}
       GITHUB_TOKEN:    ${{ secrets.GITHUB_TOKEN }}
-    steps:
+    steps: &sweep-steps
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
@@ -90,7 +97,7 @@ jobs:
         # a day in the first half of the week; Pass B (key pages x 4 combos) and C (clock times) run every day on the key pages only.
         run: |
           PASSES="B,C,E"
-          LINKS="${{ inputs.links }}"
+          LINKS="${{ needs.guard.outputs.links || inputs.links }}"
           if [ "$(( $(date -u +%j | sed 's/^0*//') % 3 ))" = "0" ] || [ -n "${{ inputs.limit }}" ] || [ "$LINKS" = "on" ]; then PASSES="A,B,C,E"; fi
           if [ -z "$LINKS" ]; then if [ "$PASSES" = "A,B,C,E" ] && [ "$(date -u +%u)" -le 3 ]; then LINKS=on; else LINKS=off; fi; fi
           node qa/web/run.mjs --town ${{ matrix.town }} --pass "$PASSES" --limit "${{ inputs.limit || 0 }}" --links "$LINKS"
@@ -103,6 +110,39 @@ jobs:
           name: qa-${{ matrix.town }}
           path: qa/out/${{ matrix.town }}.json
           retention-days: 14
+
+  # Chicago in a job of its own (owner 30 Dec 2026, issue #41): it has by far the most outside links and takes the longest.
+  # Same steps as the other towns (YAML anchors); the matrix of one gives the steps their matrix.town.
+  sweep-chicago:
+    needs: guard
+    if: needs.guard.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      matrix:
+        town: [chicago_il]
+    env: *sweep-env
+    steps: *sweep-steps
+
+  # How long each town took (owner 30 Dec 2026), on the run's summary page and in this job's log. Runs also when a sweep was red or cut off.
+  times:
+    needs: [guard, sweep, sweep-chicago]
+    if: always() && needs.guard.outputs.skip == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            echo "### Tid per stad (tak 45 min)"
+            echo
+            echo "| stad | minuter | resultat |"
+            echo "|---|---|---|"
+            gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}/jobs?per_page=100" --jq '[.jobs[] | select((.name | startswith("sweep")) and .started_at != null and .completed_at != null) | {town: (.name | capture("\\((?<t>[^)]+)\\)").t), min: (((.completed_at | fromdate) - (.started_at | fromdate)) / 6 | round / 10), res: .conclusion}] | sort_by(-.min)[] | "| \(.town) | \(.min) | \(.res) |"'
+          } > times.md
+          cat times.md
+          cat times.md >> "$GITHUB_STEP_SUMMARY"
 
   # Owner 2026-11-15 (part 3, option A): the live sitemap and the robots tags of the data-driven pages, once a day per town, kept 90 days,
   # so the next inventory can count index switches (scripts/snapshot_live_index.mjs). Glasgow: only the sitemap and the addresses its

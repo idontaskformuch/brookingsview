@@ -23,8 +23,11 @@ def test_the_registry_is_read():
 
 
 def test_every_launched_town_is_in_every_matrix():
-    for workflow, jobs in (("qa-daily.yml", 2), ("source-staleness-check.yml", 1)):
-        found = matrices(workflow)
-        assert len(found) == jobs, workflow
-        for m in found:
-            assert launched_towns() <= m, f"{workflow}: {launched_towns() - m} missing"
+    # qa-daily.yml: the sweep is two jobs, Chicago in its own (owner 30 Dec 2026), then index-snapshot
+    qa = matrices("qa-daily.yml")
+    assert len(qa) == 3
+    assert not qa[0] & qa[1]
+    staleness = matrices("source-staleness-check.yml")
+    assert len(staleness) == 1
+    for name, towns in (("qa-daily.yml sweep", qa[0] | qa[1]), ("qa-daily.yml index-snapshot", qa[2]), ("source-staleness-check.yml", staleness[0])):
+        assert launched_towns() <= towns, f"{name}: {launched_towns() - towns} missing"

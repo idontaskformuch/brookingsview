@@ -1736,6 +1736,11 @@
       "severity": "hard",
       "born_from": "Owner 26 Dec 2026: Dugan's on Chicago's /open-late/ linked dugansonhalsted.com, by then a gambling page; the sweep of that day found the same on Broomfield's rows (Lodo's, The Crab House, Zoe's, Twenty Brew) and over a dozen of Chicago's. The Lounge (nisosprime.com/thelounge, a 404 the owner found by hand the same day) cannot be found by the check: the site refuses our reader, and a refused page keeps its link; it is on the hand list. Fix: scrapers/link_check.py in the weekly read, site/src/lib/osm-links.ts, site/src/config/osm-links.json. Tests: tests/test_link_check.py, site/src/lib/osm-links.test.ts.",
       "what": "a website from OpenStreetMap is linked without having been checked, or a dead, moved, parked or gambling page passes (pytest test_link_check.py, vitest osm-links.test.ts)"
+    },
+    "ci.qa-daily-time-and-links": {
+      "severity": "hard",
+      "born_from": "Issue #41 (30 Dec 2026): Chicago's sweep in qa-daily.yml was cut off at 25 minutes on 29 and 30 Dec, so the run was 'cancelled' though the four other towns were green; the reserve run of 29 Dec then read every outside link a second time the same day. Fix: 45 minutes, Chicago in a job of its own, no outside links in a second run the same UTC day, the minutes per town on the run's summary page. Test: tests/test_qa_daily_workflow.py (fails on the workflow before the fix).",
+      "what": "the daily sweep has less than 45 minutes per town, Chicago shares a job with the others, or a second run the same day reads the outside links again (pytest test_qa_daily_workflow.py)"
     }
   }
 }
