@@ -191,3 +191,15 @@ def test_an_activity_with_several_times_is_read_place_and_periods_once():
     assert not ps.several({**fosco, "date_notes": "From February 8, 2027 to February 13, 2027 Each Saturday from 10am to 11am"})  # changed: the sentence
     assert not ps.several({**fosco, "activity_type": "Activity Package"})  # changed: the type
     assert not ps.several({**fosco, "title": "Fun and Games (Special Rec) at Kosciuszko"})  # changed: the title, of 628947
+
+
+def test_a_canceled_activity_is_marked_and_stays_so_while_the_list_has_it():
+    rows = {r["activity_id"]: r for r in json.loads((ROOT / "site/src/lib/fixtures/park-sports-periods-2026-12-30.json").read_text(encoding="utf-8"))["rows"]}
+    ada, site = {**rows["587239"], "activity_id": "700003"}, Site("587239")  # changed: the number
+    assert ps.read_site([ada], site, sleep=lambda _s: None) == 1 and ada["canceled"] == "Cancelled as of Jul 27, 2026."
+    later = {**rows["587239"], "activity_id": "700003"}
+    ps.keep_read([later], [ada])
+    assert later["canceled"] == ada["canceled"] and ps.read_site([later], site, sleep=lambda _s: None) == 0
+    known = dict(rows["587239"])
+    ps.keep_read([known], [])
+    assert known["canceled"] and not ps.canceled_of(json.loads((SITE / "detail-629438.json").read_text(encoding="utf-8"))["body"]["detail"])

@@ -22,7 +22,7 @@ export interface ParkActivity {
   start_date: string; end_date: string; date_notes?: string; location_facility?: string; address?: string; zip?: string;
   latitude?: string; longitude?: string; url: string; area?: string;
   /** From the registration site (scrapers/chicago_park_sports.py): its "Activity location", and its periods with the sentence they were read for. */
-  site_location?: string; periods?: { date_notes?: string; patterns: DatePattern[] };
+  site_location?: string; /** "Cancelled as of Jul 27, 2026."; '' = read and not canceled. */ canceled?: string; periods?: { date_notes?: string; patterns: DatePattern[] };
 }
 export interface ParkSportsSnapshot { sourceUpdatedAt: string; fetchedAt: string; rows: ParkActivity[] }
 
@@ -105,6 +105,8 @@ export function offsiteOf(r: ParkActivity): Offsite | null {
 export interface DatePattern { from: string; to: string; except: string[]; slots: string[]; unclear?: string[] }
 const longDay = (ymd: string) => { const d = new Date(`${ymd}T00:00:00Z`), part = (o: Intl.DateTimeFormatOptions) => d.toLocaleDateString('en-US', { ...o, timeZone: 'UTC' });
   return { from: part({ month: 'long', day: 'numeric', year: 'numeric' }), off: part({ weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' }) }; };
+/** Canceled on the registration site; the city's list keeps such an activity as if it were held (587239 Boxing at Ada, owner 30 Dec 2026). */
+export const isCanceled = (r: ParkActivity): boolean => !!(r.canceled ?? (known.canceled as Record<string, string>)[r.activity_id]);
 /** The site's periods of an activity, only while the list's sentence is the one they were read for. */
 const periodsOf = (r: ParkActivity): DatePattern[] => {
   const read = r.periods ?? (known.periods as Record<string, ParkActivity['periods']>)[r.activity_id];
@@ -120,9 +122,11 @@ function canceledOnlyInList(r: ParkActivity, patterns: DatePattern[]): string[] 
  *    line ("Feb 8–13 and Mar 15–27", linesOf), never as one span;
  *  - other days or hours: a row per period;
  *  - a canceled day is off only in its own period, and not where another period with the same hours has it;
+ *  - a canceled activity is on no page: every list of them starts here;
  *  - an unclear time is not shown: canceled in one of the two sources, or fewer cancellations than times that day, is off. */
 export function byPeriods(rows: ParkActivity[]): ParkActivity[] {
   return rows.flatMap((r) => {
+    if (isCanceled(r)) return [];
     const { periods: _, ...row } = r, patterns = periodsOf(r);
     if (!patterns.length) return [row];
     const unsure = canceledOnlyInList(r, patterns), sets = new Map<string, { words: string; days: Set<number>; ps: DatePattern[] }>();
@@ -152,7 +156,7 @@ export function byPeriods(rows: ParkActivity[]): ParkActivity[] {
 }
 /** Days on which it is not clear what is held, by activity ("598276 2027-03-19, 2027-03-26"). For the build log; the page shows the times as off. */
 export const unclearDates = (rows: ParkActivity[], today: string): string[] => rows.flatMap((r) => {
-  const patterns = periodsOf(r), days = [...patterns.flatMap((p) => p.unclear ?? []), ...(patterns.length ? canceledOnlyInList(r, patterns) : [])];
+  const patterns = isCanceled(r) ? [] : periodsOf(r), days = [...patterns.flatMap((p) => p.unclear ?? []), ...(patterns.length ? canceledOnlyInList(r, patterns) : [])];
   const left = [...new Set(days)].filter((d) => d >= today).sort();
   return left.length ? [`${r.activity_id} ${left.join(', ')}`] : [];
 });

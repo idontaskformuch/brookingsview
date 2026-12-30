@@ -1758,6 +1758,11 @@
       "born_from": "Owner 30 Dec 2026, /sports/adaptive/ live: 17 bowling classes and 20 Special Olympics Sports Leagues stood at the park that runs them (597015 at Welles Park), while the registration site has another Activity location (Waveland Bowl). tn7v-6rnw has only the park. Fix: offsiteOf in site/src/lib/park-sports.ts. Fixture: park-sports-offsite-2026-12-30.json, sports-pages-empty.test.ts.",
       "what": "a bowling class or Special Olympics Sports League is shown with the address, area, ZIP code or point of the park that runs it, or with \"Register\" (vitest sports-pages-empty.test.ts)"
     },
+    "data.park-sports-canceled": {
+      "severity": "hard",
+      "born_from": "Owner 30 Dec 2026: 587239, 587240 and 587241 (Boxing at Ada) stood on /sports/boxing/, while the registration site has 'Cancelled as of Jul 27, 2026'. tn7v-6rnw keeps canceled activities without a word. The field is space_status in rest/activity/detail/<number>. Fix: isCanceled in site/src/lib/park-sports.ts, canceled_of in scrapers/chicago_park_sports.py. Fixtures: park-sports-periods-2026-12-30.json, chicago_park_site/detail-587239.json.",
+      "what": "an activity the registration site has as Cancelled is on a sports or area page (vitest sports-pages-empty.test.ts, pytest)"
+    },
     "data.park-sports-periods": {
       "severity": "hard",
       "born_from": "Owner 30 Dec 2026, 598978 (Special Olympics Sports League at Mann): shown Jan 14 to Feb 18, 'Not on Feb 4, Feb 11, Feb 18', while the registration site has nine Thursdays to Mar 11. It has two periods; tn7v-6rnw gives the canceled dates of both and the last day of one. Fix: byPeriods in site/src/lib/park-sports.ts, read_site in scrapers/chicago_park_sports.py. Widened the same day by the owner's rule for periods: 629438 (Adult Swim at Fosco) was shown Feb 8 to Feb 13, while the site has Mar 15 to 27 too; 127 of 227 activities read had such an error. Fixture: park-sports-periods-2026-12-30.json. Tests: sports-pages-empty.test.ts, tests/test_chicago_park_sports.py.",

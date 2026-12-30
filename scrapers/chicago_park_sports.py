@@ -189,6 +189,9 @@ def keep_read(rows: list[dict], before: list[dict]) -> set[str]:
         location = old.get(i, {}).get("site_location", hand["places"].get(i))
         if location is not None:
             r["site_location"] = location
+        canceled = old.get(i, {}).get("canceled", hand["canceled"].get(i))
+        if canceled is not None:
+            r["canceled"] = canceled
         periods = old.get(i, {}).get("periods") or hand["periods"].get(i)
         if periods and periods["date_notes"] == r.get("date_notes"):
             r["periods"] = periods
@@ -238,6 +241,11 @@ def ends_canceled(row: dict) -> bool:
     return any(datetime.strptime(d, "%b %d, %Y").date().isoformat() >= row["end_date"][:10] for d in off)
 
 
+def canceled_of(detail: dict) -> str:
+    """The site's word for a canceled activity ("Cancelled as of Jul 27, 2026."), '' for any other; the city's list does not have it."""
+    return (text(detail.get("space_message")) or "Cancelled") if detail.get("space_status") == "Cancelled" else ""
+
+
 def location_of(detail: dict) -> str:
     said = text(detail.get("location_description"))
     # 598955: no location, but "Bowling takes place off site at ..." in the notes. Unclear words are "see Details" on the page.
@@ -267,13 +275,17 @@ def read_site(rows: list[dict], fetcher, changed: set[str] = frozenset(), sleep=
         i = r["activity_id"]
         new = (on_adaptive(r) or several(r)) and "site_location" not in r
         mixed = several(r) or ends_canceled(r) or i in changed
-        if not new and not ("periods" not in r and mixed):
+        if r.get("canceled") or not new and not ("periods" not in r and mixed):
             continue
         try:
             if new:
                 detail = ask(i)["detail"]
                 if str(detail["activity_id"]) != i:
                     raise ValueError(f"the site answered with {detail['activity_id']}")
+                r["canceled"] = canceled_of(detail)
+                if r["canceled"]:
+                    r["site_location"] = location_of(detail)
+                    continue
                 mixed = mixed or (detail["first_date"], detail["last_date"]) != (r["start_date"][:10], r["end_date"][:10])
             if mixed and "periods" not in r:
                 body = ask(f"meetingandregistrationdates/{i}")

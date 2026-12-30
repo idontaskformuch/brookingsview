@@ -169,10 +169,21 @@ describe('periods as on the registration site, shown by the owner\'s rule of 30 
     expect(lines('594168')[0][0]).toBe('Mon–Fri 1–2:45 PM');
     expect(lines('629573').map(([, period]) => period)).toEqual(['Feb 8 – Feb 14, 2027', 'Mar 15 – Mar 28, 2027']); // the site has no 11 o'clock on Sundays in March
   });
-  it('unclear times are off and named in the build log (598276 at Gill; 587239 at Ada, canceled in the list only; 629638)', () => {
+  it('unclear times are off and named in the build log (598276 at Gill; 629638; a day canceled in the list only)', () => {
     expect(lines('598276')).toEqual([['Mon, Fri 10–11 AM', 'Jan 4 – Mar 12, 2027', 'Jan 18, Feb 12, Feb 15'], ['Tue–Thu 10–11 AM', 'Feb 9 – Feb 11, 2027', ''], ['Mon–Thu 10–11 AM', 'Mar 15 – Mar 25, 2027', '']]);
-    expect(lines('587239')).toEqual([['Tue, Fri 8–9:30 PM; Sat 4–5:30 PM', 'Sep 8 – Jan 2, 2027', 'Jan 1']]);
+    const ada = { ...all.find((r) => r.activity_id === '587239')!, canceled: '' }; // changed: not canceled as a whole
+    expect(lines('587239', NOW, [ada])).toEqual([['Tue, Fri 8–9:30 PM; Sat 4–5:30 PM', 'Sep 8 – Jan 2, 2027', 'Jan 1']]);
     expect(lines('629638')[0][2]).toBe('Jan 18, Feb 10, Feb 12, Feb 15');
-    expect(unclearDates(all, NOW)).toEqual(['587239 2027-01-01', '629638 2027-02-10, 2027-02-12', '598276 2027-03-19, 2027-03-26']);
+    expect(unclearDates([ada], NOW)).toEqual(['587239 2027-01-01']);
+    expect(unclearDates(all, NOW)).toEqual(['629638 2027-02-10, 2027-02-12', '598276 2027-03-19, 2027-03-26']);
+  });
+  it('an activity canceled on the registration site is on no page and no area, though the city\'s list has it (587239 Boxing at Ada, owner 30 Dec 2026)', () => {
+    const ada = all.find((r) => r.activity_id === '587239')!, boxing = PARK_SPORTS.find((s) => s.slug === 'boxing')!;
+    const shown = (r: ParkActivity) => [sectionsOf(boxing, [r], NOW, NONE).length, parkSportsInArea([r], r.area!, NOW).length, parkSportsList([r], NOW) ? 1 : 0];
+    expect(ada.area).toBeTruthy();
+    expect(shown(ada)).toEqual([0, 0, 0]);
+    const fresh = { ...ada, activity_id: '700003' }; // changed: the number, so nothing is known of it
+    expect(shown(fresh)).toEqual([1, 1, 1]);
+    expect(shown({ ...fresh, canceled: 'Cancelled as of Jul 27, 2026.' })).toEqual([0, 0, 0]);
   });
 });

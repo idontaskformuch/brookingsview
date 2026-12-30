@@ -1,5 +1,5 @@
 {
- "about": "Read once each at the registration site on 30 Dec 2026, owner's order: the 137 activities then on /sports/adaptive/, 599540, and the 227 on the other sports pages with several times in the list's sentence. places: the Activity location as written, '' = in the park. periods: all periods of those 227 and of three on /sports/adaptive/ whose dates the list mixes up. Newer ones are on the stored rows (scrapers/chicago_park_sports.py).",
+ "about": "Read once each at the registration site on 30 Dec 2026, owner's order: the 137 activities then on /sports/adaptive/, 599540, and the 227 on the other sports pages with several times in the list's sentence. places: the Activity location as written, '' = in the park. canceled: the site's words for the canceled ones, which the city's list still has. periods: all periods of those 227 and of three on /sports/adaptive/ whose dates the list mixes up. Newer ones are on the stored rows (scrapers/chicago_park_sports.py).",
  "places": {
   "586679": "",
   "587239": "",
@@ -366,6 +366,11 @@
   "633493": "",
   "633515": "",
   "633523": ""
+ },
+ "canceled": {
+  "587239": "Cancelled as of Jul 27, 2026.",
+  "587240": "Cancelled as of Jul 27, 2026.",
+  "587241": "Cancelled as of Jul 27, 2026."
  },
  "periods": {
   "587239": {"date_notes": "From September 8, 2026 to January 2, 2027 Each Tuesday,Friday from 8pm to 9:30pm Each Saturday from 4pm to 5:30pm Except the following dates: Friday, Dec 25, 2026 Friday, Jan 1, 2027", "patterns": [{"from": "2026-09-08", "to": "2027-01-02", "except": [], "slots": ["Each Tuesday,Friday from 8pm to 9:30pm", "Each Saturday from 4pm to 5:30pm"]}]},
