@@ -52,4 +52,20 @@ describe('leagues in the parks', () => {
     expect(html).toContain('Adult · Team league · $315');
     expect(html).toContain('Adult · Individual league · $26');
   });
+  it('a league links with "Details", for screen readers too; open play and classes keep "Register", on every sport\'s page', () => {
+    let leagueRows = 0, others = 0;
+    for (const sport of PARK_SPORTS) {
+      const sections = sectionsOf(sport, rows, TODAY, NONE);
+      for (const section of sections) for (const r of section.rows) {
+        const html = parkSportHtml(sport, [{ ...section, rows: [r] }], null);
+        const [word, not] = r.league ? ['Details', 'Register'] : ['Register', 'Details'];
+        if (r.league) leagueRows++; else others++;
+        expect(html, `${sport.slug} ${r.id}`).toContain(`aria-label="${word}: `);
+        expect(html, `${sport.slug} ${r.id}`).not.toContain(`${not}: `);
+        expect(html, `${sport.slug} ${r.id}`).not.toContain(`>${not}</a>`);
+      }
+    }
+    expect(leagueRows).toBeGreaterThanOrEqual(2);
+    expect(others).toBeGreaterThan(20);
+  });
 });

@@ -37,18 +37,21 @@ const dot = (xs: (string | null | false | undefined)[]) => xs.filter(Boolean).jo
 
 const link = (url: string, words: string, about: string) => `<a href="${esc(url)}" rel="noopener" aria-label="${esc(about)}">${esc(words)}</a>`;
 
-function lineHtml(l: SessionLine, about: string): string {
+/** A league is not always signed up for online (Merrimac and Kelvyn: "Please contact the park"), so its link says "Details" (owner 30 Dec 2026). */
+const linkWord = (r: ParkCard): string => (r.league ? 'Details' : 'Register');
+
+function lineHtml(l: SessionLine, about: string, word: string): string {
   const off = l.off ? `<span data-ps-off>Not on ${esc(l.off)}</span> · ` : '';
   return `<li data-last="${esc(l.last)}"><span class="ps-when">${esc(dot([l.when, l.period]))}</span> · <span class="ps-meta">${off}`
-    + (l.days.length === 0 ? link(l.url, 'Register', `Register: ${about}, ${l.when}`)
-      : `Register: ${l.days.map((d) => `<span class="ps-day" data-last="${esc(d.last)}">${link(d.url, d.label, `Register: ${about}, ${d.label}, ${l.when}`)}</span>`).join(' ')}`) + '</span></li>';
+    + (l.days.length === 0 ? link(l.url, word, `${word}: ${about}, ${l.when}`)
+      : `${word}: ${l.days.map((d) => `<span class="ps-day" data-last="${esc(d.last)}">${link(d.url, d.label, `${word}: ${about}, ${d.label}, ${l.when}`)}</span>`).join(' ')}`) + '</span></li>';
 }
 
 /** The head of a row: where, with the point for the ZIP search. */
 const headHtml = (r: ParkCard): string => `<li class="ps" data-ps data-last="${esc(r.last)}" data-ages="${r.ages.join(',')}"${r.lat != null && r.lon != null ? ` data-lat="${r.lat.toFixed(4)}" data-lon="${r.lon.toFixed(4)}"` : ''}>`
   + `<h3>${esc(r.park)}</h3>`
   + (r.area || r.address ? `<p class="ps-meta" data-ps-place>${esc(dot([r.area, r.address && [r.address, r.zip].filter(Boolean).join(', ')]))}</p>` : '');
-const linesHtml = (r: ParkCard): string => `<ul class="ps-lines">${r.lines.map((l) => lineHtml(l, `${r.title}, ${r.park}`)).join('')}</ul>`;
+const linesHtml = (r: ParkCard): string => `<ul class="ps-lines">${r.lines.map((l) => lineHtml(l, `${r.title}, ${r.park}`, linkWord(r))).join('')}</ul>`;
 
 /** /sports/open-swim/: one row a pool, its swims under it; the age choice works on each swim (data-ps-group). */
 const poolHtml = ({ pool, swims }: ReturnType<typeof poolsOf>[number]): string => headHtml(pool)
