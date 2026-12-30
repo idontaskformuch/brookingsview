@@ -138,7 +138,7 @@ def test_the_137_read_by_hand_are_not_read_again():
     row = dict(STORED["597015"])
     ps.keep_read([row], [])
     assert row["site_location"].startswith("Waveland Bowl") and ps.read_site([row], Site("597015"), sleep=lambda _s: None) == 0
-    assert len(ps._read_by_hand()["places"]) == 138  # and 599540, Veterans Padel, by the owner
+    assert len(ps._read_by_hand()["places"]) == 365  # and 599540 by the owner, and the 227 with several times
 
 
 def test_two_periods_are_read_when_the_list_has_mixed_them():
@@ -150,9 +150,10 @@ def test_two_periods_are_read_when_the_list_has_mixed_them():
         {"from": "2027-02-04", "to": "2027-03-11", "except": ["2027-02-18"], "slots": ["Each Thursday from 9am to 2pm"]}]
     moved = {**fresh("598978"), "date_notes": "From January 14, 2027 to March 11, 2027 Each Thursday from 9am to 2pm"}  # changed: the sentence
     assert ps.keep_read([moved], [row]) == {"700001"} and "periods" not in moved
-    # Parent and Tot Swim at Gill, on no adaptive page: only its dates
-    gill, site = fresh("598276"), Site("598276")
-    assert ps.read_site([gill], site, sleep=lambda _s: None) == 1 and "site_location" not in gill
+    # Parent and Tot Swim at Gill, its place known: only its dates. On Mar 19 and 26 two of three Friday times are canceled, the site does not say which.
+    gill, site = {**fresh("598276"), "site_location": ""}, Site("598276")
+    assert ps.read_site([gill], site, sleep=lambda _s: None) == 1
+    assert gill["periods"]["patterns"][2]["unclear"] == ["2027-03-19", "2027-03-26"] and "unclear" not in gill["periods"]["patterns"][0]
     assert gill["periods"]["patterns"][2]["slots"][0] == "Each Monday,Tuesday,Wednesday,Thursday,Friday from 10am to 11am"
     assert gill["periods"]["patterns"][2]["slots"][3] == "Each Friday from 6:30pm to 7:30pm"
 
@@ -172,3 +173,21 @@ def test_no_location_is_in_the_park_unless_the_notes_say_off_site():
     def detail(i):
         return json.loads((SITE / f"detail-{i}.json").read_text(encoding="utf-8"))["body"]["detail"]
     assert ps.location_of(detail("586679")) == "" and ps.location_of(detail("598955")) == "off site, see the notes"
+
+
+def test_an_activity_with_several_times_is_read_place_and_periods_once():
+    rows = {r["activity_id"]: r for r in json.loads((ROOT / "site/src/lib/fixtures/park-sports-periods-2026-12-30.json").read_text(encoding="utf-8"))["rows"]}
+    fosco = {**rows["629438"], "activity_id": "700002"}  # changed: the number
+    site = Site("629438")
+    assert ps.several(fosco) and ps.read_site([fosco], site, sleep=lambda _s: None) == 2 and site.asked == ["700002", "meetingandregistrationdates/700002"]
+    assert fosco["site_location"] == "" and [(p["from"], p["to"]) for p in fosco["periods"]["patterns"]] == [("2027-02-08", "2027-02-13"), ("2027-03-15", "2027-03-27")]
+    assert ps.read_site([fosco], site, sleep=lambda _s: None) == 0
+    known = dict(rows["629438"])
+    ps.keep_read([known], [])
+    assert known["periods"]["patterns"] == fosco["periods"]["patterns"] and ps.read_site([known], site, sleep=lambda _s: None) == 0
+    # "Everyday" (Ridge); one time, a year package and a club are not asked for
+    ridge = json.loads((SITE / "dates-629573.json").read_text(encoding="utf-8"))["body"]
+    assert ps.patterns_of(ridge)[0]["slots"][0] == "Each Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday from 10am to 11am"
+    assert not ps.several({**fosco, "date_notes": "From February 8, 2027 to February 13, 2027 Each Saturday from 10am to 11am"})  # changed: the sentence
+    assert not ps.several({**fosco, "activity_type": "Activity Package"})  # changed: the type
+    assert not ps.several({**fosco, "title": "Fun and Games (Special Rec) at Kosciuszko"})  # changed: the title, of 628947

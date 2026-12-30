@@ -1760,8 +1760,8 @@
     },
     "data.park-sports-periods": {
       "severity": "hard",
-      "born_from": "Owner 30 Dec 2026, 598978 (Special Olympics Sports League at Mann): shown Jan 14 to Feb 18, 'Not on Feb 4, Feb 11, Feb 18', while the registration site has nine Thursdays to Mar 11. It has two periods; tn7v-6rnw gives the canceled dates of both and the last day of one. Fix: byPeriods in site/src/lib/park-sports.ts, read_site in scrapers/chicago_park_sports.py. Tests: sports-pages-empty.test.ts, tests/test_chicago_park_sports.py.",
-      "what": "a park activity has 'Not on' its own last day, or a day off on which another of its periods has it (vitest, pytest)"
+      "born_from": "Owner 30 Dec 2026, 598978 (Special Olympics Sports League at Mann): shown Jan 14 to Feb 18, 'Not on Feb 4, Feb 11, Feb 18', while the registration site has nine Thursdays to Mar 11. It has two periods; tn7v-6rnw gives the canceled dates of both and the last day of one. Fix: byPeriods in site/src/lib/park-sports.ts, read_site in scrapers/chicago_park_sports.py. Widened the same day by the owner's rule for periods: 629438 (Adult Swim at Fosco) was shown Feb 8 to Feb 13, while the site has Mar 15 to 27 too; 127 of 227 activities read had such an error. Fixture: park-sports-periods-2026-12-30.json. Tests: sports-pages-empty.test.ts, tests/test_chicago_park_sports.py.",
+      "what": "a park activity has 'Not on' its own last day, or a day off on which another of its periods has it, or two periods with a break or other hours as one span (vitest, pytest)"
     }
   }
 }

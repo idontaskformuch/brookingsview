@@ -48,11 +48,13 @@ ZIP_POINTS = Path(__file__).resolve().parent.parent / "site" / "src" / "data" / 
 MAX_ZIP_MILES = 4.0
 # The registration site (owner 30 Dec 2026): the list names only the park that runs an activity, the site has the "Activity location". Each new
 # activity on /sports/adaptive/ is read once, SITE_GAP_S apart; what was read stays on the stored row ("site_location"; "" = in the park) and goes with
-# it into every later list. READ holds the 137 read by hand on 30 Dec.
+# it into every later list. So is an activity with several times in the list's sentence ("Each ... Each ..."), place and periods: the list mixes the days of
+# several periods and has the end of one (629438 Adult Swim at Fosco, to Feb 13, while the site has Mar 15 to 27 too). DATA has those read on 30 Dec.
 SITE = "https://anc.apm.activecommunities.com/chicagoparkdistrict/rest/activity/detail/"
 SITE_GAP_S = 6
 MAX_SITE_READS = 50  # requests a run, about 6 minutes; the rest the next run (two a day)
 DATA = ZIP_POINTS.parent.parent / "park-sports"
+LEFT_OUT = ("Activity Package", "Permit Application Fee", "Internal Staff Offering")  # as park-sports.ts
 WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 ALERT_KEY = f"park-sports|{TOWN}"
 
@@ -169,6 +171,14 @@ def on_adaptive(row: dict) -> bool:
     return bool(_adaptive_titles().get((title.rpartition(" at ")[0] or title).lower()))
 
 
+def several(row: dict) -> bool:
+    """More than one "Each" in the list's sentence, for an activity that can be on a page (not a club or a craft, nor a year package)."""
+    title = row["title"]
+    base = title.rpartition(" at ")[0] or title
+    on_page = on_adaptive(row) or not ADAPTIVE.search(title) and (VETERANS.search(base) or SWIM.search(base) or WANTED.search(f"{title} {row.get('category', '')}"))
+    return bool(on_page) and row.get("activity_type") not in LEFT_OUT and (row.get("date_notes") or "").count("Each ") > 1
+
+
 def keep_read(rows: list[dict], before: list[dict]) -> set[str]:
     """What was read of each activity before, onto the new list's rows. Periods only while the list's own sentence is the same; the activities whose
     sentence has changed are returned, their periods are read again."""
@@ -187,13 +197,13 @@ def keep_read(rows: list[dict], before: list[dict]) -> set[str]:
     return changed
 
 
-def _dates(texts: list[str]) -> list[str]:
-    """["18 Jan 2027", "12,15 Feb 2027"] -> ISO days."""
-    out = set()
+def _dates(texts: list[str]) -> Counter:
+    """["18 Jan 2027", "12,15,15 Feb 2027"] -> ISO days, how many times each: a day is there once for every time that is canceled."""
+    out = Counter()
     for t in texts:
         days, month, year = t.split(" ")
-        out |= {datetime.strptime(f"{d} {month} {year}", "%d %b %Y").date().isoformat() for d in days.split(",")}
-    return sorted(out)
+        out.update(datetime.strptime(f"{d} {month} {year}", "%d %b %Y").date().isoformat() for d in days.split(","))
+    return out
 
 
 def _clock(hms: str) -> str:
@@ -207,14 +217,18 @@ def patterns_of(body: dict) -> list[dict]:
     for p in body["meeting_and_registration_dates"]["activity_patterns"]:
         if p["weeks_of_month"]:
             raise ValueError(f"weeks_of_month {p['weeks_of_month']}")
-        slots = []
+        slots, times = [], Counter()
         for s in p["pattern_dates"]:
-            short = {"Weekdays": WEEKDAYS[:5], "Weekends": WEEKDAYS[5:]}.get(s["weekdays"])
+            short = {"Weekdays": WEEKDAYS[:5], "Weekend": WEEKDAYS[5:], "Everyday": WEEKDAYS}.get(s["weekdays"])
             days = short or [next(d for d in WEEKDAYS if d.startswith(w)) for w in s["weekdays"].split(", ") if w in {d[:3] for d in WEEKDAYS}]
             if not short and len(days) != len(s["weekdays"].split(", ")):
                 raise ValueError(f"weekdays {s['weekdays']}")
+            times.update(days)
             slots.append(f"Each {','.join(days)} from {_clock(s['starting_time'])} to {_clock(s['ending_time'])}")
-        out.append({"from": p["beginning_date"], "to": p["ending_date"], "except": _dates(p["exception_dates"]), "slots": slots})
+        canceled = _dates(p["exception_dates"])
+        # Fewer cancellations than times that day (598276 at Gill, Mar 19: three times, two canceled): which one is held is not said.
+        unclear = sorted(d for d, n in canceled.items() if n < times[WEEKDAYS[datetime.fromisoformat(d).weekday()]])
+        out.append({"from": p["beginning_date"], "to": p["ending_date"], "except": sorted(canceled), "slots": slots, **({"unclear": unclear} if unclear else {})})
     return out
 
 
@@ -251,11 +265,11 @@ def read_site(rows: list[dict], fetcher, changed: set[str] = frozenset(), sleep=
 
     for r in rows:
         i = r["activity_id"]
-        new = on_adaptive(r) and "site_location" not in r
-        if not new and not ("periods" not in r and (ends_canceled(r) or i in changed)):
+        new = (on_adaptive(r) or several(r)) and "site_location" not in r
+        mixed = several(r) or ends_canceled(r) or i in changed
+        if not new and not ("periods" not in r and mixed):
             continue
         try:
-            mixed = ends_canceled(r) or i in changed
             if new:
                 detail = ask(i)["detail"]
                 if str(detail["activity_id"]) != i:
@@ -326,7 +340,8 @@ def main(argv: list[str]) -> int:
         if read_site(rows, fetcher, changed):
             conn.execute("UPDATE park_sports SET rows = %s WHERE town_id = %s", (json.dumps(rows, ensure_ascii=False), TOWN))
             conn.commit()
-        print(f"places: {sum('site_location' in r for r in rows)} read, {sum(on_adaptive(r) and 'site_location' not in r for r in rows)} on /sports/adaptive/ left to read")
+        print(f"places: {sum('site_location' in r for r in rows)} read, {sum((on_adaptive(r) or several(r)) and 'site_location' not in r for r in rows)} left to read; "
+              f"periods: {sum('periods' in r for r in rows)} read, {sum(several(r) and 'periods' not in r for r in rows)} left")
     return 0
 
 

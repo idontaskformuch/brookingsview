@@ -8,7 +8,7 @@ import { todayIn } from './city-answers';
 import { esc } from './ui/ui-html';
 import { zipPointsFor } from './zip-points';
 import { PORTAL_SOURCES } from './data-portal';
-import { PARK_SPORTS, cardsOf, parkSportsInArea, poolsOf, swimName, sectionsOf, titleBeside, unreadAdaptive, unreadPlaces, unreadVeterans, type AgeGroup, type Kind, type ParkCard, type ParkSection, type ParkActivity, type ParkSport, type SessionLine } from './park-sports';
+import { PARK_SPORTS, cardsOf, parkSportsInArea, poolsOf, swimName, sectionsOf, titleBeside, unclearDates, unreadAdaptive, unreadPlaces, unreadVeterans, type AgeGroup, type Kind, type ParkCard, type ParkSection, type ParkActivity, type ParkSport, type SessionLine } from './park-sports';
 import type { HubPage } from './sports-hub-page';
 
 const AGES: { id: AgeGroup; label: string }[] = [{ id: 'adult', label: 'Adult' }, { id: 'senior', label: 'Senior' }, { id: 'youth', label: 'Youth' }, { id: 'all', label: 'All ages' }];
@@ -96,6 +96,8 @@ export async function parkSportPaths(): Promise<{ params: { team: string }; prop
   if (unread.length) console.warn(`::warning::[park-sports] not on /sports/adaptive/ until read by hand (lib/park-sports.ts ADAPTIVE_TITLES): ${unread.join('; ')}`);
   const places = unreadPlaces(snap.rows);
   if (places.length) console.warn(`::warning::[park-sports] a place unclear or without a point (lib/park-sports.ts VENUES): ${places.join('; ')}`);
+  const unclear = unclearDates(snap.rows, todayIn(siteConfig.timezone));
+  if (unclear.length) console.warn(`::warning::[park-sports] days with an unclear time, not shown (the registration site's own dates): ${unclear.join('; ')}`);
   return PARK_SPORTS.map((s) => ({ params: { team: s.slug }, props: { parkSport: s.slug } }));
 }
 

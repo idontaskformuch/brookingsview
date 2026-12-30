@@ -34,7 +34,7 @@ export interface ParkSportRow {
   /** "Mon, Wed 6:45–8:45 PM"; the source's own words when they are of another form. */
   when: string;
   /** "Jan 4 – Mar 8, 2027"; '' for a single day, which `when` says. */
-  period: string;
+  period: string; /** Its first and last day (YYYY-MM-DD). */ span: [string, string];
   /** "Jan 18, Feb 15": canceled dates from today on. */
   off: string;
   fee: string | null; url: string;
@@ -100,30 +100,62 @@ export function offsiteOf(r: ParkActivity): Offsite | null {
   return r.category === 'Sports - Bowling' || /\bbowling\b|\bspecial olympics sports league\b/i.test(r.title) ? { place: null, runBy, lat: null, lon: null } : null;
 }
 
-/** The period(s) of an activity as the registration site has them; `slots` in the list's words ("Each Thursday from 9am to 2pm"). */
-export interface DatePattern { from: string; to: string; except: string[]; slots: string[] }
+/** The period(s) of an activity as the registration site has them; `slots` in the list's words ("Each Thursday from 9am to 2pm"). `unclear`: canceled days
+ *  with more times than cancellations, so that nobody can tell which is held; they are in `except` too. */
+export interface DatePattern { from: string; to: string; except: string[]; slots: string[]; unclear?: string[] }
 const longDay = (ymd: string) => { const d = new Date(`${ymd}T00:00:00Z`), part = (o: Intl.DateTimeFormatOptions) => d.toLocaleDateString('en-US', { ...o, timeZone: 'UTC' });
   return { from: part({ month: 'long', day: 'numeric', year: 'numeric' }), off: part({ weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' }) }; };
+/** The site's periods of an activity, only while the list's sentence is the one they were read for. */
+const periodsOf = (r: ParkActivity): DatePattern[] => {
+  const read = r.periods ?? (known.periods as Record<string, ParkActivity['periods']>)[r.activity_id];
+  return read && read.date_notes === r.date_notes ? read.patterns : [];
+};
+/** Days the list cancels and no period does, though one has a session then (587239 Boxing at Ada, Dec 25 and Jan 1). */
+function canceledOnlyInList(r: ParkActivity, patterns: DatePattern[]): string[] {
+  return (parseSchedule(r.date_notes)?.except ?? []).filter((d) => !patterns.some((p) => p.except.includes(d)));
+}
 /** An activity with several periods has in the list the days and canceled dates of all of them, but the first and last day of one (598978, owner 30 Dec
- *  2026: "Not on Feb 4, Feb 11, Feb 18", on all of which another period has it). With the site's own periods known: one row per set of hours, off
- *  only on the days no period has it. Periods read for another sentence of the list are not used. */
+ *  2026). With the site's own periods known (rule of the owner, the same day):
+ *  - periods with the same days and hours and no session missed between them are one; with a break they are one row per stretch, which the page puts on one
+ *    line ("Feb 8–13 and Mar 15–27", linesOf), never as one span;
+ *  - other days or hours: a row per period;
+ *  - a canceled day is off only in its own period, and not where another period with the same hours has it;
+ *  - an unclear time is not shown: canceled in one of the two sources, or fewer cancellations than times that day, is off. */
 export function byPeriods(rows: ParkActivity[]): ParkActivity[] {
   return rows.flatMap((r) => {
-    const { periods, ...row } = r, read = periods ?? (known.periods as Record<string, ParkActivity['periods']>)[r.activity_id];
-    if (!read?.patterns.length || read.date_notes !== r.date_notes) return [row];
-    const sets = new Map<string, DatePattern[]>();
-    for (const p of read.patterns) { const k = p.slots.join(' '); sets.set(k, [...(sets.get(k) ?? []), p]); }
-    return [...sets].flatMap(([slots, ps]) => {
-      const days = new Set(parseSchedule(`From January 1, 2027 to January 1, 2027 ${slots}`)?.slots.map((s) => s.weekday)), held = new Set<string>();
-      for (const p of ps) for (let d = p.from; d <= p.to; d = addDay(d, 1)) if (days.has(weekdayOf(d)) && !p.except.includes(d)) held.add(d);
-      const [from, to] = [[...held].sort()[0], [...held].sort().at(-1)!], off: string[] = [];
-      if (!from) return [];
-      for (let d = from; d <= to; d = addDay(d, 1)) if (days.has(weekdayOf(d)) && !held.has(d)) off.push(longDay(d).off);
-      return [{ ...row, start_date: from + r.start_date.slice(10), end_date: to + r.end_date.slice(10),
-        date_notes: `From ${longDay(from).from} to ${longDay(to).from} ${slots}${off.length ? ` Except the following dates: ${off.join(' ')}` : ''}` }];
+    const { periods: _, ...row } = r, patterns = periodsOf(r);
+    if (!patterns.length) return [row];
+    const unsure = canceledOnlyInList(r, patterns), sets = new Map<string, { words: string; days: Set<number>; ps: DatePattern[] }>();
+    for (const p of [...patterns].sort((a, b) => a.from.localeCompare(b.from))) {
+      const slots = parseSchedule(`From January 1, 2027 to January 1, 2027 ${p.slots.join(' ')}`)?.slots ?? [], key = JSON.stringify(slots);
+      if (!slots.length) continue;
+      const set = sets.get(key) ?? { words: p.slots.join(' '), days: new Set(slots.map((s) => s.weekday)), ps: [] };
+      set.ps.push(p);
+      sets.set(key, set);
+    }
+    return [...sets.values()].flatMap(({ words, days, ps }) => {
+      const eachDay = (from: string, to: string) => { const out: string[] = []; for (let d = from; d <= to; d = addDay(d, 1)) if (days.has(weekdayOf(d))) out.push(d); return out; };
+      const spans: { to: string; ps: DatePattern[] }[] = [];
+      for (const p of ps) {
+        const last = spans.at(-1);
+        if (last && !eachDay(addDay(last.to, 1), addDay(p.from, -1)).length) { last.ps.push(p); if (p.to > last.to) last.to = p.to; } else spans.push({ to: p.to, ps: [p] });
+      }
+      return spans.flatMap((span) => {
+        const held = new Set(span.ps.flatMap((p) => eachDay(p.from, p.to).filter((d) => !p.except.includes(d) && !unsure.includes(d)))), sorted = [...held].sort();
+        if (!sorted.length) return [];
+        const from = sorted[0], to = sorted.at(-1)!, off = eachDay(from, to).filter((d) => !held.has(d)).map((d) => longDay(d).off);
+        return [{ ...row, start_date: from + r.start_date.slice(10), end_date: to + r.end_date.slice(10),
+          date_notes: `From ${longDay(from).from} to ${longDay(to).from} ${words}${off.length ? ` Except the following dates: ${off.join(' ')}` : ''}` }];
+      });
     });
   });
 }
+/** Days on which it is not clear what is held, by activity ("598276 2027-03-19, 2027-03-26"). For the build log; the page shows the times as off. */
+export const unclearDates = (rows: ParkActivity[], today: string): string[] => rows.flatMap((r) => {
+  const patterns = periodsOf(r), days = [...patterns.flatMap((p) => p.unclear ?? []), ...(patterns.length ? canceledOnlyInList(r, patterns) : [])];
+  const left = [...new Set(days)].filter((d) => d >= today).sort();
+  return left.length ? [`${r.activity_id} ${left.join(', ')}`] : [];
+});
 
 /** `match`: the title or the category; without it the titles are read by hand (ADAPTIVE_TITLES, VETERANS_TITLES). `parts`: the page's sections by title, not by kind.
  *  `leave`: titles left out all the same. `what`: the page's description after the sport's name. */
@@ -335,7 +367,7 @@ export function toRow(r: ParkActivity, today: string, areaNames: ReadonlyMap<str
     kind, league, age, ages,
     when: first === end ? `${rowDate(first, 'en-US')}, ${dayHours}`
       : s ? slotWords(s.slots) : (r.date_notes ?? '').replace(/\s+/g, ' ').replace(/^From \w+ \d+, \d{4} to \w+ \d+, \d{4}\s*/, '').trim(),
-    period: first === end ? '' : rangeLabel(first, until, 'en-US'),
+    period: first === end ? '' : rangeLabel(first, until, 'en-US'), span: [first, until],
     off: off.map((d) => rowDate(d, 'en-US').split(', ')[1]).join(', '),
     fee: fee ? `$${Number.isInteger(fee) ? fee : fee.toFixed(2)}` : null, url: r.url, next, last: s ? session(s, from, end, -1)! : end,
     start: s?.slots.filter((x) => x.weekday === weekdayOf(next)).map((x) => x.from).sort()[0] ?? '', dayHours,
@@ -351,9 +383,24 @@ const rowsOf = (rows: ParkActivity[], today: string, names: ReadonlyMap<string, 
 export interface SessionLine { when: string; period: string; off: string; last: string; days: { date: string; label: string; last: string; url: string }[]; url: string }
 export interface ParkCard extends Pick<ParkSportRow, 'title' | 'park' | 'offsite' | 'area' | 'address' | 'zip' | 'lat' | 'lon' | 'kind' | 'league' | 'age' | 'ages' | 'fee' | 'last'> { lines: SessionLine[] }
 
+/** "Feb 8–13", "Mar 29 – Apr 10": a stretch of an activity with a break. */
+function stretch([from, to]: [string, string]): string {
+  const [a, b] = [from, to].map((d) => rowDate(d, 'en-US').split(', ')[1]);
+  return from === to ? a : from.slice(0, 7) === to.slice(0, 7) ? `${a}–${Number(to.slice(8))}` : `${a} – ${b}`;
+}
+/** The stretches of one activity with the same days and hours as one row: "Feb 8–13 and Mar 15–27" (629438, owner 30 Dec 2026). */
+function joinStretches(rows: ParkSportRow[]): ParkSportRow[] {
+  const groups = new Map<string, ParkSportRow[]>();
+  for (const r of rows) { const k = r.dayHours === null ? `${r.id}|${r.when}` : `${r.id}|${r.when}|${r.next}`; groups.set(k, [...(groups.get(k) ?? []), r]); }
+  return [...groups.values()].map((g) => (g.length === 1 ? g[0] : {
+    ...g[0], last: g.at(-1)!.last, off: g.map((r) => r.off).filter(Boolean).join(', '),
+    period: new Set(g.flatMap((r) => r.span.map((d) => d.slice(0, 4)))).size > 1 ? listed(g.map((r) => r.period)) : listed(g.map((r) => stretch(r.span))),
+  }));
+}
+
 function linesOf(rows: ParkSportRow[]): SessionLine[] {
   const seen = new Set<string>(), lines = new Map<string, SessionLine>();
-  for (const r of [...rows].sort((a, b) => a.next.localeCompare(b.next) || a.start.localeCompare(b.start) || a.id.localeCompare(b.id))) {
+  for (const r of joinStretches([...rows].sort((a, b) => a.next.localeCompare(b.next) || a.start.localeCompare(b.start) || a.id.localeCompare(b.id)))) {
     const once = `${r.when}|${r.period}`;
     if (seen.has(once)) continue;
     seen.add(once);

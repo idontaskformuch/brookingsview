@@ -4,8 +4,9 @@ import { describe, expect, it } from 'vitest';
 import parks from './fixtures/park-sports-2026-12-27.json';
 import leagues from './fixtures/park-sports-leagues-2026-12-28.json';
 import offsite from './fixtures/park-sports-offsite-2026-12-30.json';
+import periodRows from './fixtures/park-sports-periods-2026-12-30.json';
 import small from './fixtures/small-sports-2026-12-28.json';
-import { PARK_SPORTS, byPeriods, offsiteOf, parkSportsInArea, placeOf, sectionsOf, toRow, unreadPlaces, type ParkActivity } from './park-sports';
+import { PARK_SPORTS, byPeriods, cardsOf, offsiteOf, parkSportsInArea, placeOf, sectionsOf, toRow, unclearDates, unreadPlaces, type ParkActivity } from './park-sports';
 import { parkSportHtml, parkSportsList, sportNoindex } from './park-sports-page';
 import { SMALL_SPORTS, countOf, smallSportsList } from './small-sports-page';
 import { fresh, type SmallSportsSource } from './small-sports';
@@ -148,5 +149,30 @@ describe('an activity with several periods (598978, owner 30 Dec 2026)', () => {
   it('periods read for another sentence of the list are not used', () => {
     const r = { ...list.find((x) => x.activity_id === '598978')!, date_notes: 'From January 14, 2027 to March 11, 2027 Each Thursday from 9am to 2pm' }; // changed: the sentence
     expect(byPeriods([r])).toEqual([r]);
+  });
+});
+
+describe('periods as on the registration site, shown by the owner\'s rule of 30 Dec 2026', () => {
+  const all = [...periodRows.rows, ...offsite.rows] as unknown as ParkActivity[], NOW = '2026-12-30';
+  const lines = (id: string, today = NOW, list = all) => cardsOf(byPeriods(list.filter((r) => r.activity_id === id)).map((r) => toRow(r, today, NONE)!).filter(Boolean)).flatMap((c) => c.lines).map((l) => [l.when, l.period, l.off]);
+  it('a break: one line with each stretch, never one span (629438, 629426)', () => {
+    expect(lines('629438')).toEqual([['Mon, Wed–Thu 6–7 PM; Sat 10–11 AM', 'Feb 8–13 and Mar 15–27', '']]);
+    expect(lines('629426')).toEqual([['Mon–Fri 4–5 PM; Sat 12:30–2:30 PM', 'Feb 8–13 and Mar 15–27', '']]);
+    expect(lines('629438', '2027-02-14')).toEqual([['Mon, Wed–Thu 6–7 PM; Sat 10–11 AM', 'Mar 15 – Mar 27, 2027', '']]); // the first stretch is over
+    expect(lines('618723')).toEqual([['Wed 6:30–9:30 PM', 'Sep 9 – Mar 3, 2027 and Apr 14 – May 12, 2027', '']]); // over the new year, with the years
+  });
+  it('no session missed between two periods with the same days and hours: one (595781, a weekend between)', () => {
+    expect(lines('595781')).toEqual([['Mon, Fri 9:15–10:15 AM', 'Jan 4 – Mar 26, 2027', 'Jan 18, Feb 15']]);
+  });
+  it('other days or hours: a row per period, canceled days only in their own (594168, 629573)', () => {
+    expect(lines('594168').map(([, period, off]) => [period, off])).toEqual([['Jan 4 – Mar 12, 2027', 'Jan 18, Feb 15'], ['Feb 8 – Feb 13, 2027', ''], ['Mar 15 – Mar 27, 2027', '']]);
+    expect(lines('594168')[0][0]).toBe('Mon–Fri 1–2:45 PM');
+    expect(lines('629573').map(([, period]) => period)).toEqual(['Feb 8 – Feb 14, 2027', 'Mar 15 – Mar 28, 2027']); // the site has no 11 o'clock on Sundays in March
+  });
+  it('unclear times are off and named in the build log (598276 at Gill; 587239 at Ada, canceled in the list only; 629638)', () => {
+    expect(lines('598276')).toEqual([['Mon, Fri 10–11 AM', 'Jan 4 – Mar 12, 2027', 'Jan 18, Feb 12, Feb 15'], ['Tue–Thu 10–11 AM', 'Feb 9 – Feb 11, 2027', ''], ['Mon–Thu 10–11 AM', 'Mar 15 – Mar 25, 2027', '']]);
+    expect(lines('587239')).toEqual([['Tue, Fri 8–9:30 PM; Sat 4–5:30 PM', 'Sep 8 – Jan 2, 2027', 'Jan 1']]);
+    expect(lines('629638')[0][2]).toBe('Jan 18, Feb 10, Feb 12, Feb 15');
+    expect(unclearDates(all, NOW)).toEqual(['587239 2027-01-01', '629638 2027-02-10, 2027-02-12', '598276 2027-03-19, 2027-03-26']);
   });
 });
