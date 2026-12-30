@@ -152,7 +152,7 @@ const holidayGuardJson = JSON.stringify(holidayGuardDates(siteConfig.townId, sit
         {g.matrixRows.length > 0 && <p class="fac-digest" data-fwm-digest hidden></p>}
         {g.matrixRows.length > 0 && (
           <WeekMatrix rows={g.matrixRows} id={`week-${cat}`} label={groupLabel(cat)} tz={siteConfig.timezone}
-            sun={JSON.stringify(siteConfig.townCenter)} guard={holidayGuardJson} />
+            sun={JSON.stringify(siteConfig.townCenter)} guard={holidayGuardJson} today={buildDay} country={siteConfig.country} />
         )}
         {g.blocks.map((b) => (
           <Fragment>

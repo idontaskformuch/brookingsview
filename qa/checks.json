@@ -922,6 +922,11 @@
       "born_from": "osm-open-late run 50037393189 (Thu 17 Dec 2026 11:00Z): Overpass answered 502 for broomfield_co and moreno_valley_ca (brookings_sd ok, glasgow skipped), leaving both on the 10 Dec snapshot, 14-day limit 24 Dec; same pattern 30 Nov and 10 Dec. Fix (owner 2026-12-18): one same-day retry, the cron dispatcher's first 12:00 UTC alerts tick on Monday/Thursday dispatches osm-open-late.yml again (the 6-day guard skips the towns already refreshed), concurrency group so it never overlaps the 11:00 run. Fixture: cron-dispatcher/test/schedule.test.ts 'OpenStreetMap same-day retry' (fails before the change).",
       "what": "a Monday/Thursday OSM run that fails a town gets no same-day retry, gets more than one, or a retry overlaps the 11:00 run (vitest, cron-dispatcher)"
     },
+    "build.matrix-exception-days": {
+      "severity": "hard",
+      "born_from": "Owner 30 Dec 2026: Moreno Valley's libraries close at 5 PM on Dec 31 and are closed on Jan 1 (place_hours_exceptions 1715-1720), but the week matrix on /facilities/ printed only the usual week (Thu 9a-8p). Fix: exceptionDays (site/src/lib/facilities-week.ts) under the name. Fixture: site/src/lib/facilities-exceptions.test.ts.",
+      "what": "/facilities/ does not say a place's dated exception of the coming days beside its usual week, or still says it when the day has passed (vitest facilities-exceptions.test.ts)"
+    },
     "build.next-opening-past-holiday": {
       "severity": "hard",
       "born_from": "Owner 30 Dec 2026: /facilities/larson-nature-center/ said \"Closed now, with no confirmed opening time this week\" while its table had Sat 9-5 and Sun 12-5. computePlaceOpenStatus stopped at the first guarded holiday ahead (Dec 31) although the center never opens on a Thursday or Friday. Fix: only a guarded day with usual hours ends the search. Fixture: site/src/lib/hours-spec.test.ts (the center's own seasons), fails on 221178f6.",

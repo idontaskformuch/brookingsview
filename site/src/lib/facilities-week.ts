@@ -9,6 +9,7 @@
  *  Today's column, open/closed and the group digest are worked out in the browser (lib/client/facilities-week.ts). */
 import type { PlaceHoursRow } from './db';
 import { clockWord } from './facility-lede';
+import { shortDate } from './answer-facility';
 import { weeklyHoursLine } from './facilities-hub';
 import { isRoundTheClock } from './facility-hours';
 import { DAY_MS } from './units';
@@ -183,4 +184,14 @@ export function exceptionsJson(list: readonly DayException[], buildDay: string):
 /** Slugs that stand in a merged row (listed under the matrix, without an hours line of their own). */
 export function mergedSlugs(rows: WeekRow[]): Set<string> {
   return new Set(rows.flatMap((r) => r.members));
+}
+
+/** A row's dated exceptions from `today` on, in words: "Thu Dec 31 9am–5pm", "Fri Jan 1 closed". The week beside them is the usual one, so without
+ *  this line the page said 8pm for a library that closes at 5 (owner 30 Dec 2026). The browser takes a day away once it has passed. */
+export function exceptionDays(json: string, today: string, country: 'us' | 'gb'): { date: string; text: string }[] {
+  const list = (JSON.parse(json) as DayException[]).filter((e) => e.date >= today).sort((a, b) => a.date.localeCompare(b.date) || (a.opens ?? '').localeCompare(b.opens ?? ''));
+  return [...new Set(list.map((e) => e.date))].map((date) => {
+    const windows = list.filter((e) => e.date === date && e.opens && e.closes).map((e) => windowText(e.opens!, e.closes!, false));
+    return { date, text: `${shortDate(date, country)} ${windows.length > 0 ? windows.join(', ') : 'closed'}` };
+  });
 }

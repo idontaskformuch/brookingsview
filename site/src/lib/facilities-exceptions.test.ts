@@ -2,7 +2,7 @@
  *  Real rows, read live 25 Dec 2026: Harold Washington Library Center (places 364) and Albany Park Branch (places 333), Chicago. */
 import { describe, expect, it } from 'vitest';
 import { closedToday, rowState } from './client/facilities-week';
-import { exceptionsJson, statusRowsJson, weekMatrixRows, type DayException } from './facilities-week';
+import { exceptionDays, exceptionsJson, statusRowsJson, weekMatrixRows, type DayException } from './facilities-week';
 import { holidayGuardDates } from './public-holidays';
 import type { PlaceHoursRow } from './db';
 
@@ -51,5 +51,20 @@ describe('the build side', () => {
     const p = (slug: string, exceptions: string) => ({ slug, name: slug, rows: HAROLD, statusJson: statusRowsJson(HAROLD), exceptionsJson: exceptions, note: null });
     const all = JSON.stringify(EXC);
     expect(weekMatrixRows([p('a', all), p('b', all), p('c', all), p('d', '[]')]).map((r) => r.count)).toEqual([3, 1]);
+  });
+});
+
+describe('the dated days said under a place in the week matrix (owner 30 Dec 2026)', () => {
+  // place_hours_exceptions 1715 and 1716, moreno_valley_ca main-library: moval.org/mv-library/pdfs/2026-Holiday-Schedule.pdf
+  const MAIN = JSON.stringify([{ date: '2026-12-31', opens: '09:00:00', closes: '17:00:00' }, { date: '2027-01-01', opens: null, closes: null }]);
+  it('says the earlier closing and the closed day, and drops a day once it has passed', () => {
+    expect(exceptionDays(MAIN, '2026-12-30', 'us').map((d) => d.text)).toEqual(['Thu Dec 31 9am–5pm', 'Fri Jan 1 closed']);
+    expect(exceptionDays(MAIN, '2027-01-01', 'us').map((d) => d.text)).toEqual(['Fri Jan 1 closed']);
+    expect(exceptionDays('[]', '2026-12-30', 'us')).toEqual([]);
+  });
+  it('the library says "Open now" on Dec 31 until 5 PM only, and never on Jan 1', () => {
+    const week = [{ day_of_week: 4, opens: '09:00:00', closes: '20:00:00', valid_from: null, valid_to: null }, { day_of_week: 5, opens: '09:00:00', closes: '18:00:00', valid_from: null, valid_to: null }];
+    const at = (iso: string) => rowState(week, new Date(iso), 'America/Los_Angeles', null, ['2026-12-31', '2027-01-01'], JSON.parse(MAIN))?.state;
+    expect([at('2027-01-01T00:59:00Z'), at('2027-01-01T01:01:00Z'), at('2027-01-01T20:00:00Z')]).toEqual(['open', 'closed', 'closed']);
   });
 });

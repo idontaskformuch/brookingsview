@@ -76,6 +76,7 @@ export function applyFacilitiesWeek(doc: Document, now: Date): void {
     const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
     const guarded = guard.includes(todayIso);
     root.querySelectorAll<HTMLElement>('[data-dow]').forEach((el) => el.classList.toggle('is-today', el.dataset.dow === wd));
+    root.querySelectorAll<HTMLElement>('[data-fwm-date]').forEach((el) => { el.hidden = (el.dataset.fwmDate ?? '') < todayIso; });
     root.querySelectorAll<HTMLElement>('[data-fwm-today]').forEach((el) => { el.hidden = el.closest<HTMLElement>('[data-dow]')?.dataset.dow !== wd; });
 
     const digest: DigestRow[] = [];
