@@ -36,22 +36,28 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       skip: ${{ steps.g.outputs.skip }}
-      links: ${{ steps.g.outputs.links }}
+      links: ${{ steps.l.outputs.links }}
     steps:
-      # links=off when the sweep was already started earlier the same UTC day: an outside address is read at most once a day. On 29 Dec 2026
-      # the reserve run read every outside link a second time, after Chicago's sweep had been cut off in the morning (issue #41).
-      # The unfiltered list, as in scripts/check_qa_liveness.py: GitHub's filtered one can leave out a run (issue #28).
       - id: g
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then echo "skip=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           today=$(date -u +%F)
-          runs=$(gh api "repos/${{ github.repository }}/actions/workflows/qa-daily.yml/runs?per_page=30" --jq "[.workflow_runs[] | select(.id != ${{ github.run_id }} and (.created_at | startswith(\"${today}\")))]")
-          earlier=$(jq 'length' <<< "$runs")
-          green=$(jq '[.[] | select(.event == "workflow_dispatch" and .conclusion == "success")] | length' <<< "$runs")
-          echo "earlier runs today (${today} UTC): ${earlier}, dispatched and green: ${green}"
+          green=$(gh api "repos/${{ github.repository }}/actions/workflows/qa-daily.yml/runs?event=workflow_dispatch&created=%3E%3D${today}&per_page=20"             --jq '[.workflow_runs[] | select(.conclusion == "success")] | length')
+          echo "dispatched runs green today (${today} UTC): ${green}"
+          if [ "${green:-0}" -gt 0 ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; else echo "skip=false" >> "$GITHUB_OUTPUT"; fi
+      # links=off when the sweep was already started earlier the same UTC day: an outside address is read at most once a day. On 29 Dec 2026
+      # the reserve run read every outside link a second time, after Chicago's sweep had been cut off in the morning (issue #41).
+      # The unfiltered list, as in scripts/check_qa_liveness.py: GitHub's filtered one can leave out a run (issue #28).
+      - id: l
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          today=$(date -u +%F)
+          earlier=$(gh api "repos/${{ github.repository }}/actions/workflows/qa-daily.yml/runs?per_page=30" --jq "[.workflow_runs[] | select(.id != ${{ github.run_id }} and (.created_at | startswith(\"${today}\")))] | length")
+          echo "earlier runs today (${today} UTC): ${earlier}"
           if [ "$earlier" -gt 0 ] || [ "${{ github.run_attempt }}" -gt 1 ]; then echo "links=off" >> "$GITHUB_OUTPUT"; else echo "links=" >> "$GITHUB_OUTPUT"; fi
-          if [ "${{ github.event_name }}" = "schedule" ] && [ "$green" -gt 0 ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; else echo "skip=false" >> "$GITHUB_OUTPUT"; fi
 
   sweep:
     needs: guard
