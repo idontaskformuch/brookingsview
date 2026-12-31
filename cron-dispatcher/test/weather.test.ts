@@ -13,7 +13,7 @@ describe('weather towns mirror the configs', () => {
       const c = cfg(t.townId);
       expect([t.lat, t.lon]).toEqual([c.coordinates.lat, c.coordinates.lon]);
       expect(t.timezone).toBe(c.timezone);
-      expect(t.kind).toBe(t.townId === 'glasgow' ? 'metoffice' : 'nws');
+      expect(t.kind).toBe(['glasgow', 'greater_manchester'].includes(t.townId) ? 'metoffice' : 'nws');
     });
   }
 });

@@ -14,7 +14,7 @@
     "lon": -2.2445
   },
   "_coordinates_note": "St Peter's Square (recon 13 Dec, owner-approved Ticketmaster centre). Ticketmaster radius 18 mi (Wigan ~17 mi out). M0 test query 20 Dec: 1,130 events, 8 calls, 0 capped.",
-  "_status": "SKELETON (Manchester M2, 2026-12-20; plan .claude/specs/tm-rollout-and-multi-council-plan.md 'M-PHASE REFRESH AFTER THE CHICAGO LAUNCH'): site-wide noindex ON, every data source and feature disabled. Nothing scrapes or publishes for this town yet. M7 adds sources one by one, each behind its own enabled flag and its own yes.",
+  "_status": "Etapp 1 (owner 31 Dec 2026): Met Office forecast and warnings, Ticketmaster from the store (manchester-scrape.yml). Site-wide noindex ON until the owner says yes. Other sources come stage by stage, each behind its own enabled flag.",
   "identity": {
     "terms": ["Greater Manchester Combined Authority", "Manchester City Council", "Transport for Greater Manchester", "Trafford Council", "Salford City Council"],
     "derived_terms": false,

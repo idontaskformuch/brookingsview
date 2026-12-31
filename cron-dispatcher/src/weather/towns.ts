@@ -10,6 +10,7 @@ export const WEATHER_TOWNS: WeatherTown[] = [
   { townId: 'broomfield_co', kind: 'nws', lat: 39.9205, lon: -105.0866, timezone: 'America/Denver' },
   { townId: 'chicago_il', kind: 'nws', lat: 41.8372, lon: -87.686, timezone: 'America/Chicago' },
   { townId: 'glasgow', kind: 'metoffice', lat: 55.8642, lon: -4.2518, timezone: 'Europe/London' },
+  { townId: 'greater_manchester', kind: 'metoffice', lat: 53.478, lon: -2.2445, timezone: 'Europe/London' },
 ];
 
 /** Forecasts change about hourly: the weather job runs on the whole-hour ticks of the 15-minute cron. */

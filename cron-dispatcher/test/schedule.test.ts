@@ -15,7 +15,7 @@ describe('wrangler.jsonc', () => {
 });
 
 describe('scrape cron', () => {
-  it('dispatches all four scrape workflows (Glasgow included)', () => {
+  it('dispatches every scrape workflow (Glasgow and Manchester included)', () => {
     expect(dueWorkflowsAll(SCRAPE_CRON, at('2026-10-21T06:00:00Z'))).toEqual(SCRAPE_WORKFLOWS);
   });
   it('adds the OpenStreetMap snapshot on Monday and Thursday 11:00 UTC, the venue register on Monday only', () => {
@@ -121,6 +121,7 @@ describe('forced morning build (owner 2026-11-24)', () => {
   const MOVAL = 'moval-deploy.yml';
   const BROOM = 'broomfield-deploy.yml';
   const GLA = 'glasgow-deploy.yml';
+  const MAN = 'manchester-deploy.yml';
   const BROOK = 'deploy.yml';
   const builds = (day: string) =>
     ['04', '05', '06', '10', '11', '12', '13'].flatMap((h) => dueWorkflowsAll(MORNING_CRON, at(`${day}T${h}:30:00Z`)).filter((w) => !w.includes('closure-watch')).map((w) => `${h}:${w}`));
@@ -130,15 +131,15 @@ describe('forced morning build (owner 2026-11-24)', () => {
       expect(readFileSync(new URL(`../../.github/workflows/${workflow}`, import.meta.url), 'utf8')).toContain('workflow_dispatch');
     }
   });
-  it('summer (DST): Glasgow 04:30Z (BST), Broomfield 11:30Z (MDT), Moreno 12:30Z (PDT) on a Saturday', () => {
-    expect(builds('2026-07-18')).toEqual([`04:${GLA}`, `10:${BROOK}`, `11:${BROOM}`, `12:${MOVAL}`]);
+  it('summer (DST): Glasgow and Manchester 04:30Z (BST), Broomfield 11:30Z (MDT), Moreno 12:30Z (PDT) on a Saturday', () => {
+    expect(builds('2026-07-18')).toEqual([`04:${GLA}`, `04:${MAN}`, `10:${BROOK}`, `11:${BROOM}`, `12:${MOVAL}`]);
   });
-  it('winter: Glasgow 05:30Z (GMT), Broomfield 12:30Z (MST), Moreno 13:30Z (PST) on a Sunday', () => {
-    expect(builds('2026-12-20')).toEqual([`05:${GLA}`, `11:${BROOK}`, `12:${BROOM}`, `13:${MOVAL}`]);
+  it('winter: Glasgow and Manchester 05:30Z (GMT), Broomfield 12:30Z (MST), Moreno 13:30Z (PST) on a Sunday', () => {
+    expect(builds('2026-12-20')).toEqual([`05:${GLA}`, `05:${MAN}`, `11:${BROOK}`, `12:${BROOM}`, `13:${MOVAL}`]);
   });
   it('on a weekday Moreno is covered by moval-closure-watch-morning.yml, never also by moval-deploy.yml (no double deploy)', () => {
-    expect(builds('2026-07-15')).toEqual([`04:${GLA}`, `11:${BROOM}`]);
-    expect(builds('2026-12-16')).toEqual([`05:${GLA}`, `12:${BROOM}`]);
+    expect(builds('2026-07-15')).toEqual([`04:${GLA}`, `04:${MAN}`, `11:${BROOM}`]);
+    expect(builds('2026-12-16')).toEqual([`05:${GLA}`, `05:${MAN}`, `12:${BROOM}`]);
     expect(dueWorkflowsAll(MORNING_CRON, at('2026-12-16T13:30:00Z'))).toEqual(['moval-closure-watch-morning.yml']);
   });
   it('on a weekday Brookings is covered by closure-watch-morning.yml, never also by deploy.yml (no double deploy)', () => {

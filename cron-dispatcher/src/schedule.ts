@@ -23,6 +23,8 @@ export const SCRAPE_WORKFLOWS = [
   'broomfield-scrape.yml',
   // Glasgow: scrape + publish + build + deploy + live check (since 2026-10-24).
   'glasgow-scrape.yml',
+  // Manchester View, etapp 1 (owner 31 Dec 2026): same steps, still noindex.
+  'manchester-scrape.yml',
 ];
 
 // Chicago's scrape (owner 2026-12-28): GitHub's own schedule for 12:17 UTC started it 17:43-18:52, and on 28 Dec not at all before 19:28. The same two
@@ -86,12 +88,13 @@ export const MORNING_TOWNS = [
 // at 05:30 local, so "today"-dependent pages roll over even when no data changed. Moreno Valley's weekdays are covered by
 // moval-closure-watch-morning.yml and closure-watch-morning.yml (Brookings), which deploy unconditionally; dispatching the town's deploy
 // workflow as well would start two deploys at once, so on weekdays only the closure-watch run goes (owner 2026-11-24).
-// Broomfield and Glasgow have no closure-watch run, so they get the deploy workflow every day.
+// Broomfield, Glasgow and Manchester have no closure-watch run, so they get the deploy workflow every day.
 export const MORNING_BUILDS = [
   { workflow: 'deploy.yml', timeZone: 'America/Chicago', days: 'weekend' }, // Brookings
   { workflow: 'moval-deploy.yml', timeZone: 'America/Los_Angeles', days: 'weekend' },
   { workflow: 'broomfield-deploy.yml', timeZone: 'America/Denver', days: 'all' },
   { workflow: 'glasgow-deploy.yml', timeZone: 'Europe/London', days: 'all' },
+  { workflow: 'manchester-deploy.yml', timeZone: 'Europe/London', days: 'all' },
 ] as const;
 
 export const MORNING_LOCAL_HOUR = 5;

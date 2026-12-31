@@ -10,6 +10,7 @@ export const ALERT_TOWNS: AlertTown[] = [
   { townId: 'broomfield_co', kind: 'nws', zones: ['COZ039', 'COZ040', 'COZ239', 'COZ240'], counties: ['COC014'] },
   { townId: 'chicago_il', kind: 'nws', zones: ['ILZ104', 'ILZ014'], counties: ['ILC031'] },
   { townId: 'glasgow', kind: 'metoffice', lat: 55.8642, lon: -4.2518 },
+  { townId: 'greater_manchester', kind: 'metoffice', lat: 53.478, lon: -2.2445 },
 ];
 
 /** Cron expression registered in wrangler.jsonc for this job. */
