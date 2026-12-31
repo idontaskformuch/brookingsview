@@ -78,7 +78,7 @@ import { hasVenueClosures, venueClosedAt } from './venue-closures';
 import { buildNow, buildNowMs, pinnedNowIso } from './build-clock.mjs';
 import { STALLED_AFTER_DAYS } from './constants';
 import { withReadCache } from './query-cache';
-import type { TmEventRow, TmRunRow } from './ticketmaster-store';
+import { readAllPages, type TmEventRow, type TmRunRow } from './ticketmaster-store';
 export { STALLED_AFTER_DAYS };
 
 // Per-build read cache (A6 step 1, owner 12 Dec 2026; rules in lib/query-cache.ts): on in a production build only.
@@ -4197,20 +4197,21 @@ export async function getEventSourceStarts(): Promise<{ source: string; first: s
 }
 
 /** tm_events T2 (source "db", lib/ticketmaster-store.ts): every run and every stored Ticketmaster event for this town's query_key.
- *  Read only: the ingest (scrapers/tm_ingest.py) is the only writer. */
+ *  Read only: the ingest (scrapers/tm_ingest.py) is the only writer. The events come TM_PAGE at a time, by tm_id: Neon's HTTP answer
+ *  is at most 64 MB, and Chicago's 7,449 rows were 75 MB on 31 Dec 2026 (3,619 of them the Balloon Museum's entry times). */
+const TM_PAGE = 2000;
 export async function getTicketmasterStore(queryKey: string): Promise<{ runs: TmRunRow[]; events: TmEventRow[] }> {
-  const [runs, events] = await Promise.all([
-    sql`
-      SELECT id, started_at, covered_until, outcome, capped_windows FROM tm_fetch_runs
-       WHERE town_id = ${TOWN_ID} AND query_key = ${queryKey}
-       ORDER BY started_at DESC
-    `,
-    sql`
-      SELECT tm_id, start_at, raw, last_seen_run_id FROM tm_events
-       WHERE town_id = ${TOWN_ID} AND query_key = ${queryKey}
-    `,
-  ]);
-  return { runs: runs as TmRunRow[], events: events as TmEventRow[] };
+  const runs = (await sql`
+    SELECT id, started_at, covered_until, outcome, capped_windows FROM tm_fetch_runs
+     WHERE town_id = ${TOWN_ID} AND query_key = ${queryKey}
+     ORDER BY started_at DESC
+  `) as TmRunRow[];
+  const events = await readAllPages(TM_PAGE, async (after) => (await sql`
+    SELECT tm_id, start_at, raw, last_seen_run_id FROM tm_events
+     WHERE town_id = ${TOWN_ID} AND query_key = ${queryKey} AND tm_id COLLATE "C" > ${after}
+     ORDER BY tm_id COLLATE "C" LIMIT ${TM_PAGE}
+  `) as TmEventRow[]);
+  return { runs, events };
 }
 
 

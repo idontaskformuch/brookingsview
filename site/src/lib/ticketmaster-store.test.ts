@@ -3,7 +3,7 @@
 // No database: lib/db.ts is mocked; the rows below are what its two SELECTs return.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
-  readTicketmasterStore, tmEventVerdict, isTmEventShown, TicketmasterStoreMissing, TM_CAP_STREAK_WARN,
+  readAllPages, readTicketmasterStore, tmEventVerdict, isTmEventShown, TicketmasterStoreMissing, TM_CAP_STREAK_WARN,
   type TmEventRow, type TmRunRow,
 } from './ticketmaster-store';
 import {
@@ -514,5 +514,24 @@ describe('source "db" hides events that are already over (owner 2026-12-16)', as
     const src = (await import('node:fs')).readFileSync(new URL('./ticketmaster.ts', import.meta.url), 'utf8');
     expect(src).toMatch(/readTicketmasterStore\(queryKey, runs, events, buildNow\(\), timezone\)/);
     expect(src).toMatch(/readTicketmasterFromStore\(cacheKey, siteConfig\.timezone, inner\)/);
+  });
+});
+
+describe('the stored rows are read a page at a time (Neon answers at most 64 MB; Chicago was 75 MB on 31 Dec 2026)', () => {
+  // Four of the Balloon Museum's stored ids and one of FitzGerald's, tm_events chicago_il, 31 Dec 2026.
+  const ids = ['LvZ18QS4Kd6tpZUJmFWlQ', 'LvZ18QS4Kd6tpZUJmFWlh', 'LvZ18QS4Kd6tpZUJmFWlj', 'LvZ18QS4Kd6tpZUJmFWlq', 'rZ7HnEZ1A4AKZS'];
+  const rows = ids.map((tm_id) => ({ tm_id, start_at: START, raw: realRow({ id: tm_id }), last_seen_run_id: 167 }));
+  it.each([[2, 3], [5, 2], [2000, 1]])('pages of %i: every row once, %i reads', async (size, reads) => {
+    const asked: string[] = [];
+    const got = await readAllPages(size, async (after) => { asked.push(after); return rows.filter((r) => r.tm_id > after).slice(0, size); });
+    expect(got.map((r) => r.tm_id)).toEqual(ids);
+    expect(asked).toHaveLength(reads);
+  });
+  it('no read of tm_events.raw without a limit', async () => {
+    const { readFileSync } = await import('node:fs');
+    const db = readFileSync(new URL('./db.ts', import.meta.url), 'utf8');
+    const reads = db.match(/SELECT[^;`]*\braw\b[^;`]*FROM tm_events[^`]*`/g) ?? [];
+    expect(reads.length).toBeGreaterThan(0);
+    for (const r of reads) expect(r).toContain('LIMIT');
   });
 });

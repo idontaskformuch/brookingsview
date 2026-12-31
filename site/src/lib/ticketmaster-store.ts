@@ -32,6 +32,16 @@ export interface TmEventRow {
   last_seen_run_id: string | number;
 }
 
+/** Every stored row, `size` at a time in tm_id order: `page(after)` gives the next rows after that id ('' = from the start). */
+export async function readAllPages(size: number, page: (after: string) => Promise<TmEventRow[]>): Promise<TmEventRow[]> {
+  const all: TmEventRow[] = [];
+  for (;;) {
+    const rows = await page(all.at(-1)?.tm_id ?? '');
+    all.push(...rows);
+    if (rows.length < size) return all;
+  }
+}
+
 /** Thrown when no run at all exists for the town's query_key (new site, or radius/centre/horizon changed): the build fails, as an empty
  *  event list did before (no empty event pages deployed). Remedy: run the ingest once. The only hard fail of source "db". */
 export class TicketmasterStoreMissing extends Error {}
