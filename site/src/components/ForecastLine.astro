@@ -1,0 +1,10 @@
+---
+/** The one-line forecast of an evening or day page, by weekday. The browser drops the days that have passed (lib/client/town-date.ts). */
+import { forecastLine, currentPeriods, type FPeriod } from '../lib/weather-format';
+import { forecastData } from '../lib/client/town-date';
+
+interface Props { periods: FPeriod[]; tz: string; now: Date }
+const { periods, tz, now } = Astro.props;
+const line = forecastLine(periods, tz, now);
+---
+{line && <Fragment><span data-forecast={forecastData(currentPeriods(periods, tz, now))}>{line}</span>{' '}</Fragment>}

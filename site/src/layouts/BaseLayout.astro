@@ -47,6 +47,7 @@ import LiveAlerts from '../components/LiveAlerts.astro';
 import LiveWeather from '../components/LiveWeather.astro';
 import RailLayout from '../components/RailLayout.astro';
 import { buildNow } from '../lib/build-clock.mjs';
+import { townDateLabel } from '../lib/client/town-date';
 
 interface Props {
   title: string;
@@ -122,10 +123,8 @@ const siblingSiteUrls = ALL_SITES.filter((s) => s.townId !== siteConfig.townId).
 const now = buildNow();
 const year = now.getFullYear();
 // Datumraden byggs om varje timme tillsammans med resten av sajten.
-const dateline = now.toLocaleDateString(countryProfile(siteConfig.country).locale, {
-  weekday: 'long', month: 'long', day: 'numeric', year: 'numeric',
-  timeZone: siteConfig.timezone,
-});
+// The browser writes the town's own day over it (lib/client/town-date.ts, owner 31 Dec 2026).
+const dateline = townDateLabel(now, siteConfig.timezone, countryProfile(siteConfig.country).locale);
 
 // The section list (route, label, per-town gating) lives in lib/nav-sections.ts -- one registry for the
 // header (SectionNav / legacy two-tier nav) and the footer below. Notes that used to sit on individual
@@ -765,7 +764,7 @@ main { padding-block: 1.75rem 3.5rem; }
   <div class="shell">
     <a class="masthead__name" href="/">{siteConfig.brandLead} <em>{siteConfig.brandTail}</em></a>
   </div>
-  <div class="dateline">{dateline} &middot; {placeLabel(siteConfig)}</div>
+  <div class="dateline"><span data-town-date>{dateline}</span> &middot; {placeLabel(siteConfig)}</div>
   <div class="shell">
     <SectionNav nav={sectionNav} path={path} />
   </div>
@@ -863,8 +862,12 @@ main { padding-block: 1.75rem 3.5rem; }
       import { countEventsToday, relativeDayLabel, type CountableEntry } from '../lib/local-day';
       import { sweepEnded } from '../lib/hide-ended';
       import { applyRelDays } from '../lib/client/time-status';
+      import { applyTownDates } from '../lib/client/town-date';
       // Fas 3: "today" / "in 5 days" / "6 days away" from [data-rel-day] in the town's zone; every minute, so an open tab rolls over at midnight.
       const townTz = document.documentElement.dataset.timezone || 'America/Chicago';
+      const townDates = () => applyTownDates(document, new Date(), townTz, document.documentElement.lang === 'en-GB' ? 'en-GB' : 'en-US');
+      townDates();
+      setInterval(townDates, 60_000);
       applyRelDays(document, new Date(), townTz);
       setInterval(() => applyRelDays(document, new Date(), townTz), 60_000);
       document.querySelectorAll<HTMLElement>('[data-day-label]').forEach((el) => {

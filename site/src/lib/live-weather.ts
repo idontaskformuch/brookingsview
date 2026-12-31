@@ -6,7 +6,8 @@
  *  A failed request, an empty answer or a page without these elements changes nothing. Lives here, not inline, so a test can run it
  *  in a real browser (live-weather.test.ts). All text is set with textContent. */
 import { computeHeatTier, heatTierLine } from './heat-advisory';
-import { forecastLine, signWeather, signWeatherText, statusWeatherText, type FPeriod } from './weather-format';
+import { forecastData } from './client/town-date';
+import { currentPeriods, forecastLine, signWeather, signWeatherText, statusWeatherText, type FPeriod } from './weather-format';
 import { viewFor, weatherRegionHtml, type WeatherConfig } from './weather-html';
 import type { WxPoint } from './weather-model';
 
@@ -59,7 +60,7 @@ export function applyWeather(doc: Document, w: WeatherAnswer, tz: string, countr
 
   const todayEl = doc.querySelector<HTMLElement>('[data-weather-today]');
   const line = forecastLine(periods, tz, now);
-  if (todayEl && line) { todayEl.textContent = line; todayEl.hidden = false; }
+  if (todayEl && line) { todayEl.textContent = line; todayEl.hidden = false; todayEl.dataset.forecast = forecastData(currentPeriods(periods, tz, now)); }
 
   const regionEl = doc.querySelector<HTMLElement>('[data-weather-region]');
   if (regionEl) redrawRegion(doc, regionEl, w, now);

@@ -104,6 +104,8 @@ export interface Props {
   tmShows?: TodayShow[];
   /** gb: the built one-line forecast (lib/weather-format.ts forecastLine); the browser replaces it with /api/weather's when that answers. */
   forecastText?: string;
+  /** The periods behind it (client/town-date.ts forecastData): the browser drops the days that have passed. */
+  forecastPeriods?: string;
   /** The dedicated /today/ page wants its own <h1>+chrome around this
    *  block; the homepage mount wants a plain heading, no page-level
    *  semantics duplicated inside a component that isn't the page itself. */
@@ -129,7 +131,7 @@ export interface Props {
 
 const {
   cityName, timezone, asOf, temperature, activeAlerts, closureStatus, traffic,
-  cityHallFacility, facilities = [], candidates, tmShows = [], forecastText, headingLevel = 'h2', headingText, serverNow, dateLine,
+  cityHallFacility, facilities = [], candidates, tmShows = [], forecastText, forecastPeriods, headingLevel = 'h2', headingText, serverNow, dateLine,
   nearby = new Set<EventEntry>(), topTonight = null,
 } = Astro.props;
 
@@ -287,9 +289,9 @@ const activeClosureClass = showClosureLine && closureState ? `today-block__closu
   <Heading class="today-block__heading">
     {resolvedHeadingText} <span class="today-block__asof">Updated {asOfLabel}</span>
   </Heading>
-  {dateLine && <p class="today-block__date"><time datetime={dateLine.iso}>{dateLine.label}</time></p>}
+  {dateLine && <p class="today-block__date"><time datetime={dateLine.iso} data-town-date="day">{dateLine.label}</time></p>}
 
-  {forecastText !== undefined && <p class="today-block__forecast" data-weather-today hidden={!forecastText}>{forecastText}</p>}
+  {forecastText !== undefined && <p class="today-block__forecast" data-weather-today data-forecast={forecastPeriods} hidden={!forecastText}>{forecastText}</p>}
 
   {rightNowHasContent && (
     <div class="today-block__right-now" data-right-now>

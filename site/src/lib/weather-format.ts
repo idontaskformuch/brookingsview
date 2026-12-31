@@ -55,12 +55,29 @@ export function currentPeriods<T extends { start: string | null }>(periods: T[],
   return periods.filter((p) => !p.start || daysBetween(today, localYMD(new Date(p.start), tz)) >= 0);
 }
 
-/** /today's one-line forecast: "Today: 14°C cloudy. Tonight: 8°C clear." from the first two periods that are not in the past. '' when there is none. */
+const hourIn = (at: Date, tz: string): number => Number(new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', hourCycle: 'h23' }).format(at));
+/** The source's "Overnight": a night period that starts after midnight and is over at 6 AM. */
+const isEarly = (p: Pick<FPeriod, 'start' | 'is_daytime'>, tz: string): boolean => !p.is_daytime && hourIn(new Date(p.start as string), tz) < 12;
+
+/** The period by its weekday, which stays true however old the page is: "Thursday", "Thursday night", "Early Thursday" (owner 31 Dec 2026). */
+function weekdayOf(p: Pick<FPeriod, 'start' | 'is_daytime'>, tz: string): string {
+  const d = localYMD(new Date(p.start as string), tz), name = WEEKDAYS[new Date(Date.UTC(d.y, d.m - 1, d.d)).getUTCDay()];
+  return p.is_daytime ? name : isEarly(p, tz) ? `Early ${name}` : `${name} night`;
+}
+
+/** Over earlier on the town's present day: the early hours at 6 AM, the day at 6 PM (the source's own hours). */
+function overToday(p: FPeriod, tz: string, now: Date): boolean {
+  if (daysBetween(localYMD(now, tz), localYMD(new Date(p.start as string), tz)) !== 0) return false;
+  return p.is_daytime ? hourIn(now, tz) >= 18 : isEarly(p, tz) && hourIn(now, tz) >= 6;
+}
+
+/** The one-line forecast of /today/ and /tonight/: "Wednesday: 14°C cloudy. Wednesday night: 8°C clear." from the first two periods that are not over.
+ *  '' when there is none. The browser writes it again (client/town-date.ts). */
 export function forecastLine(periods: FPeriod[], tz: string, now: Date): string {
   const text = currentPeriods(periods, tz, now)
-    .filter((p) => p.temp !== null && p.temp !== undefined)
+    .filter((p) => p.start && p.temp !== null && p.temp !== undefined && !overToday(p, tz, now))
     .slice(0, 2)
-    .map((p) => `${relabelPeriod(p, tz, now)}: ${Math.round(p.temp as number)}°${p.unit ?? ''}${p.short ? ` ${p.short.toLowerCase()}` : ''}`)
+    .map((p) => `${weekdayOf(p, tz)}: ${Math.round(p.temp as number)}°${p.unit ?? ''}${p.short ? ` ${p.short.toLowerCase()}` : ''}`)
     .join('. ');
   return text ? `${text}.` : '';
 }

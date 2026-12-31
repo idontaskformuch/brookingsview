@@ -36,7 +36,7 @@ export function liveMusicDays(d: CityDaysInput, now: Date): LiveMusicDay[] {
   const repeating = repeatingSeries(d.ticketmaster);
   const first = localDayNumber(now, d.tz);
   const env = rowEnvFor(siteConfig, now);
-  const music = { ...d, programs: [], ticketmaster: d.ticketmaster.filter((i) => i.occurs_at && musicGroup(i, d.tz) === 'Live music') };
+  const music = { ...d, eve: d.eve && { ...d.eve, shows: [] }, programs: [], ticketmaster: d.ticketmaster.filter((i) => i.occurs_at && musicGroup(i, d.tz) === 'Live music') };
   const out: LiveMusicDay[] = [];
   for (let day = first; day < first + GIGS_DAYS; day++) {
     const iso = isoOfDay(day);

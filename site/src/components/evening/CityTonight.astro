@@ -6,6 +6,7 @@ import Breadcrumbs from '../Breadcrumbs.astro';
 import ShareButton from '../ShareButton.astro';
 import EveningAbout from './EveningAbout.astro';
 import CityDayLists from './CityDayLists.astro';
+import ForecastLine from '../ForecastLine.astro';
 import { getWeather, getActiveAlerts } from '../../lib/db';
 import { siteConfig } from '../../lib/site-config';
 import { cityDay, cityThresholdItems, isoOfDay, loadCityDays, repeatingSeries } from '../../lib/city-days';
@@ -44,7 +45,7 @@ console.log(`[tonight] ${siteConfig.townId}: ${evenings.map((e) => `${e.iso} sho
   <header class="ev-head"><h1>{pageMeta.h1}</h1><ShareButton title={pageMeta.title} /></header>
   <p class="ev-updated">Updated {updated} · <a href="#about-this-page">How we gather this</a></p>
   {(forecast || alerts.length > 0) && (
-    <p class="ev-weather">{forecast && <span>{forecast} </span>}{alerts.length > 0
+    <p class="ev-weather"><ForecastLine periods={periods} tz={tz} now={now} />{alerts.length > 0
       ? <a href="/weather/">{alerts.length} active weather {alerts.length === 1 ? 'alert' : 'alerts'}: check before you head out</a>
       : <a href="/weather/">Full forecast</a>}</p>
   )}

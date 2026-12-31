@@ -190,6 +190,18 @@ describe('/new-year/ (owner 24 Dec 2026)', () => {
     expect(day.evening.shows.map((r) => r.start)).toEqual([...day.evening.shows.map((r) => r.start)].sort());
     expect(day.evening.shows.find((r) => r.title === 'Pandemonium, Please Hold')).toMatchObject({ start: '2027-01-01T01:00:00.000Z', href: shows[1].source.url });
   });
+  it('/tonight/ has the same evening as /new-year/ from 5 PM (owner 31 Dec 2026: 26 rows against 28)', () => {
+    const said = newYearFactsFor('chicago_il', 2026)!;
+    const eve = { iso: '2026-12-31', soldOut: said.soldOut, shows: said.shows };
+    const tonight = cityDay('2026-12-31', 17, { ...nyInput, eve });
+    const there = cityNewYear(['2026-12-31'], nyInput, said.soldOut, said.shows).evening;
+    expect(tonight.shows.map((r) => [r.time, r.title, r.extra])).toEqual(there.shows.map((r) => [r.time, r.title, r.extra]));
+    const titles31 = tonight.shows.map((r) => r.title);
+    expect(titles31).toEqual(expect.arrayContaining(['Pandemonium, Please Hold', 'Reality Detox: The Improv Experience']));
+    expect(titles31).not.toContain('Best of The Second City'); // 3 PM
+    expect(tonight.shows.find((r) => r.title === 'Whethan')!.extra).toContain('Sold out');
+    expect(cityDay('2026-12-30', 17, { ...nyInput, eve }).shows.map((r) => r.title)).not.toContain('Pandemonium, Please Hold');
+  });
   it('the White Sox park has its present name', () => {
     expect(stored.some((r) => r._embedded!.venues![0].name === 'Guaranteed Rate Field - Parking Lot A')).toBe(true);
     expect(ny.evening.shows.find((r) => r.title === 'Light Of Christmas Drive Thru')!.place[0]).toBe('Rate Field - Parking Lot A');

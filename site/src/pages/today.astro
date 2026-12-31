@@ -38,7 +38,8 @@ import { buildBreadcrumbJsonLd, type BreadcrumbEntry } from '../lib/article-json
 import { buildClusterBreadcrumbTrail, resolveHubBacklink } from '../lib/clusters';
 import { resolvePageMeta } from '../lib/page-meta';
 import { getTicketmasterEventsForTown } from '../lib/ticketmaster';
-import { forecastLine } from '../lib/weather-format';
+import { currentPeriods, forecastLine } from '../lib/weather-format';
+import { forecastData } from '../lib/client/town-date';
 import { enabledSections } from '../lib/nav-sections';
 import OpenTonight from '../components/OpenTonight.astro';
 import RailModules from '../components/rail/RailModules.astro';
@@ -48,7 +49,7 @@ import { openTonightRows, openTonightSection, openLatePageIndexable } from '../l
 import { usualHoursOff } from '../lib/usual-hours-off';
 import { withVenueDays } from '../lib/venue-closures';
 import { DAY_MS } from '../lib/units';
-import { eventDayNumber, localDayNumber, TONIGHT_FROM_HOUR } from '../lib/local-day';
+import { eventDayNumber, localDayNumber, localMidnightIso, TONIGHT_FROM_HOUR } from '../lib/local-day';
 import { cityDay, isoOfDay, loadCityDays, topShow } from '../lib/city-days';
 import { neighborhoodsFor } from '../lib/neighborhoods';
 
@@ -122,6 +123,9 @@ const noEventsThisWeek = candidates.filter((e) => !nearbySet.has(e)).length === 
 const todayCfg = siteConfig.todayPage;
 const gb = siteConfig.country === 'gb';
 const dateLine = todayCfg ? todayDate(now, siteConfig.timezone, gb) : undefined;
+// Weather, meetings and hours "today" are the build's day: gone from the page at the town's midnight, until the next build (owner 31 Dec 2026).
+const nextDay = new Date((localDayNumber(now, siteConfig.timezone) + 1) * DAY_MS);
+const dayEnds = localMidnightIso({ y: nextDay.getUTCFullYear(), m: nextDay.getUTCMonth() + 1, d: nextDay.getUTCDate() }, siteConfig.timezone);
 const weatherLines = todayCfg ? weatherToday(periods, now, siteConfig.timezone) : [];
 const meetings = todayCfg ? ((await loadUpcomingMeetings())?.meetings ?? []).filter((m) => !m.quorumNotice) : [];
 const meetingsToday = meetings.filter((m) => m.ymd === dateLine?.iso);
@@ -206,19 +210,20 @@ const moreLinks = enabledSections(siteConfig).filter((s) => ['cityhall', 'facili
     nearby={nearbySet}
     topTonight={topTonight}
     forecastText={siteConfig.country === 'gb' ? forecastLine(periods, siteConfig.timezone, buildNow()) : undefined}
+    forecastPeriods={siteConfig.country === 'gb' ? forecastData(currentPeriods(periods, siteConfig.timezone, buildNow())) : undefined}
     headingLevel="h1"
     headingText={pageMeta.h1}
     serverNow={todayCfg ? now : undefined}
     dateLine={dateLine}
   />
   {weatherLines.length > 0 && (
-    <section class="today-day" aria-label="Weather today">
+    <section class="today-day" aria-label="Weather today" data-ends={dayEnds}>
       <SectionHeader title="Weather today" seeAllHref="/weather/" seeAllLabel="Full forecast" />
       {weatherLines.map((w) => <CompactRow>{w}</CompactRow>)}
     </section>
   )}
   {meetingsToday.length > 0 && (
-    <section class="today-day" aria-label="Meetings today">
+    <section class="today-day" aria-label="Meetings today" data-ends={dayEnds}>
       <SectionHeader title="Meetings today" seeAllHref="/city-hall/" seeAllLabel="All meetings" />
       {meetingsToday.map((m) => (
         <CompactRow cat="civic" href={m.agendaUrl ?? '/city-hall/'}>
@@ -229,7 +234,7 @@ const moreLinks = enabledSections(siteConfig).filter((s) => ['cityhall', 'facili
     </section>
   )}
   {hoursLines.length > 0 && (
-    <section class="today-day" aria-label="Hours today">
+    <section class="today-day" aria-label="Hours today" data-ends={dayEnds}>
       <SectionHeader title="Hours today" seeAllHref="/facilities/" seeAllLabel="All places" />
       {hoursLines.map((h) => (
         <CompactRow href={`/facilities/${h.slug}/`}>{h.name}<Fragment slot="aside">{h.text}</Fragment></CompactRow>

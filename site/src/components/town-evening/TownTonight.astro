@@ -45,6 +45,7 @@ import { buildSummary, openAfterOneCount, lastSubwayTime } from '../../lib/eveni
 import { hasEnded, localDayNumber, localHourOf } from '../../lib/local-day';
 import { EVENING_LAST_START_HOUR } from '../../lib/evening-threshold';
 import { forecastLine } from '../../lib/weather-format';
+import ForecastLine from '../ForecastLine.astro';
 import { resolvePageMeta } from '../../lib/page-meta';
 import { TICKET_LINK_REL } from '../../lib/whats-on';
 import { buildBreadcrumbJsonLd, type BreadcrumbEntry } from '../../lib/article-jsonld';
@@ -181,7 +182,7 @@ const sourceNames = (siteConfig.hasWhatsOn ? 'Local event calendars and Ticketma
 
       {(forecast || alertCount > 0) && (
         <p class="ev-weather">
-          {forecast && <span>{forecast} </span>}
+          <ForecastLine periods={periods} tz={tz} now={now} />
           {alertCount > 0
             ? <a href="/weather/">{alertCount} active weather {alertCount === 1 ? 'alert' : 'alerts'}: check before you head out</a>
             : <a href="/weather/">Full forecast</a>}
@@ -231,7 +232,7 @@ const sourceNames = (siteConfig.hasWhatsOn ? 'Local event calendars and Ticketma
 
   {(forecast || alertCount > 0) && (
     <p class="ev-weather">
-      {forecast && <span>{forecast} </span>}
+      <ForecastLine periods={periods} tz={tz} now={now} />
       {alertCount > 0
         ? <a href="/weather/">{alertCount} active weather {alertCount === 1 ? 'alert' : 'alerts'}: check before you head out</a>
         : <a href="/weather/">Full forecast</a>}
