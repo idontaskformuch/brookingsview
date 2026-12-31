@@ -32,6 +32,16 @@ export interface TmEventRow {
   last_seen_run_id: string | number;
 }
 
+/** A day's many entry times are stored as one row (scrapers/tm_compact.py fold, owner 31 Dec 2026): back to one event per time, each with its own id,
+ *  start, status and link, so nothing after this knows of the row. Any other row is itself. */
+export function unfoldSlots(raw: RawTicketmasterEvent): RawTicketmasterEvent[] {
+  if (!raw.slots) return [raw];
+  const { slots, firstDates, ...row } = raw;
+  const first = { ...row, dates: firstDates };
+  // null in a slot: the first time has the field, this one has not
+  return slots.map((s) => Object.fromEntries(Object.entries({ ...first, ...s }).filter(([, v]) => v !== null)) as unknown as RawTicketmasterEvent);
+}
+
 /** Every stored row, `size` at a time in tm_id order: `page(after)` gives the next rows after that id ('' = from the start). */
 export async function readAllPages(size: number, page: (after: string) => Promise<TmEventRow[]>): Promise<TmEventRow[]> {
   const all: TmEventRow[] = [];
@@ -116,7 +126,14 @@ export function readTicketmasterStore(queryKey: string, runs: TmRunRow[], events
     throw new TicketmasterStoreMissing(`[ticketmaster] no tm_fetch_runs row for query_key ${queryKey} (source "db") -- failing the build so empty event pages are not deployed. Run the ingest once for this town (scripts/tm-fetch.ts + python -m scrapers.tm_ingest).`);
   }
   const nowMs = now.getTime();
-  const ruled = events.filter((e) => isTmEventShown(e, runs));
+  const unfolded = events.filter((e) => isTmEventShown(e, runs)).flatMap((e) => unfoldSlots(e.raw).map((raw) => ({ ...e, raw })));
+  // An entry time can stand in a day's row and, from a run that did not reach the end of that day, on its own: the newest reading counts.
+  const newestOf = new Map<string, TmEventRow>();
+  for (const e of unfolded) {
+    const other = newestOf.get(e.raw.id);
+    if (!other || Number(e.last_seen_run_id) > Number(other.last_seen_run_id)) newestOf.set(e.raw.id, e);
+  }
+  const ruled = [...newestOf.values()];
   const shown = ruled.filter((e) => !tmEventOver(e.raw, now, timezone));
   const over = ruled.length - shown.length;
   const usable = usableRuns(runs);
@@ -145,6 +162,6 @@ export function readTicketmasterStore(queryKey: string, runs: TmRunRow[], events
   const startedById = new Map(runs.map((r) => [key(r.id), ms(r.started_at)]));
   const parts = [...served.entries()].sort((a, b) => (startedById.get(b[0]) ?? 0) - (startedById.get(a[0]) ?? 0))
     .map(([id, n]) => `run ${id}: ${n} (${startedById.has(id) ? `${Math.floor((nowMs - startedById.get(id)!) / HOUR_MS)} h old` : 'run row missing'})`);
-  const summary = `[ticketmaster] source db for ${queryKey}: ${shown.length} of ${events.length} stored event(s) shown; ${over > 0 ? `${over} already over; ` : ''}${parts.join(', ') || 'none served'}`;
+  const summary = `[ticketmaster] source db for ${queryKey}: ${shown.length} of ${ruled.length} event(s) in ${events.length} stored row(s) shown; ${over > 0 ? `${over} already over; ` : ''}${parts.join(', ') || 'none served'}`;
   return { raw: shown.map((e) => e.raw), warnings, summary };
 }

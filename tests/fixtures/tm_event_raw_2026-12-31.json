@@ -1,0 +1,487 @@
+{
+ "id": "LvZ18QS4Kd6tpZUJmFWlQ",
+ "url": "https://www.universe.com/events/balloon-museum-emotionair-art-you-can-feel-chicago-tickets-XZFMJ7?ref=ticketmaster",
+ "name": "Balloon Museum | EmotionAir - Art You Can Feel - Chicago",
+ "test": false,
+ "type": "event",
+ "dates": {
+  "end": {
+   "dateTime": "2027-01-29T16:15:00Z",
+   "localTime": "10:00:00",
+   "approximate": false,
+   "noSpecificTime": false
+  },
+  "start": {
+   "dateTBA": false,
+   "dateTBD": false,
+   "timeTBA": false,
+   "dateTime": "2027-01-29T16:00:00Z",
+   "localDate": "2027-01-29",
+   "localTime": "10:00:00",
+   "noSpecificTime": false
+  },
+  "access": {
+   "endDateTime": "2027-01-29T16:15:00Z",
+   "startDateTime": "2026-04-07T18:22:19Z",
+   "endApproximate": false,
+   "startApproximate": false
+  },
+  "status": {
+   "code": "onsale"
+  },
+  "timezone": "America/Chicago",
+  "spanMultipleDays": false
+ },
+ "sales": {
+  "public": {
+   "startTBA": false,
+   "startTBD": false,
+   "endDateTime": "2027-01-29T16:15:00Z",
+   "startDateTime": "2026-03-24T21:04:47Z"
+  }
+ },
+ "units": "MILES",
+ "_links": {
+  "self": {
+   "href": "/discovery/v2/events/LvZ18QS4Kd6tpZUJmFWlQ?locale=en-us"
+  },
+  "venues": [
+   {
+    "href": "/discovery/v2/venues/KovZ917AV_N?locale=en-us"
+   }
+  ],
+  "attractions": [
+   {
+    "href": "/discovery/v2/attractions/K8vZ917hYyf?locale=en-us"
+   },
+   {
+    "href": "/discovery/v2/attractions/K8vZ917qyR0?locale=en-us"
+   }
+  ]
+ },
+ "images": [
+  {
+   "url": "https://s1.ticketm.net/dam/a/c3f/b0066d0b-c019-41b2-bd7f-976408921c3f_TABLET_LANDSCAPE_16_9.jpg",
+   "ratio": "16_9",
+   "width": 1024,
+   "height": 576,
+   "fallback": false
+  },
+  {
+   "url": "https://s1.ticketm.net/dam/a/c3f/b0066d0b-c019-41b2-bd7f-976408921c3f_RETINA_PORTRAIT_3_2.jpg",
+   "ratio": "3_2",
+   "width": 640,
+   "height": 427,
+   "fallback": false
+  },
+  {
+   "url": "https://s1.ticketm.net/dam/a/c3f/b0066d0b-c019-41b2-bd7f-976408921c3f_EVENT_DETAIL_PAGE_16_9.jpg",
+   "ratio": "16_9",
+   "width": 205,
+   "height": 115,
+   "fallback": false
+  },
+  {
+   "url": "https://s1.ticketm.net/dam/a/c3f/b0066d0b-c019-41b2-bd7f-976408921c3f_SOURCE",
+   "width": 2426,
+   "height": 1465,
+   "fallback": false
+  },
+  {
+   "url": "https://s1.ticketm.net/dam/a/c3f/b0066d0b-c019-41b2-bd7f-976408921c3f_TABLET_LANDSCAPE_3_2.jpg",
+   "ratio": "3_2",
+   "width": 1024,
+   "height": 683,
+   "fallback": false
+  },
+  {
+   "url": "https://s1.ticketm.net/dam/a/c3f/b0066d0b-c019-41b2-bd7f-976408921c3f_ARTIST_PAGE_3_2.jpg",
+   "ratio": "3_2",
+   "width": 305,
+   "height": 203,
+   "fallback": false
+  },
+  {
+   "url": "https://s1.ticketm.net/dam/a/c3f/b0066d0b-c019-41b2-bd7f-976408921c3f_RETINA_PORTRAIT_16_9.jpg",
+   "ratio": "16_9",
+   "width": 640,
+   "height": 360,
+   "fallback": false
+  },
+  {
+   "url": "https://s1.ticketm.net/dam/a/c3f/b0066d0b-c019-41b2-bd7f-976408921c3f_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+   "ratio": "16_9",
+   "width": 2048,
+   "height": 1152,
+   "fallback": false
+  },
+  {
+   "url": "https://s1.ticketm.net/dam/a/c3f/b0066d0b-c019-41b2-bd7f-976408921c3f_CUSTOM.jpg",
+   "ratio": "4_3",
+   "width": 305,
+   "height": 225,
+   "fallback": false
+  },
+  {
+   "url": "https://s1.ticketm.net/dam/a/c3f/b0066d0b-c019-41b2-bd7f-976408921c3f_RECOMENDATION_16_9.jpg",
+   "ratio": "16_9",
+   "width": 100,
+   "height": 56,
+   "fallback": false
+  },
+  {
+   "url": "https://s1.ticketm.net/dam/a/c3f/b0066d0b-c019-41b2-bd7f-976408921c3f_RETINA_LANDSCAPE_16_9.jpg",
+   "ratio": "16_9",
+   "width": 1136,
+   "height": 639,
+   "fallback": false
+  }
+ ],
+ "locale": "en-us",
+ "distance": 7.02,
+ "_embedded": {
+  "venues": [
+   {
+    "id": "KovZ917AV_N",
+    "url": "https://www.ticketmaster.com/the-fields-studios-tickets-chicago/venue/33297",
+    "city": {
+     "name": "Chicago"
+    },
+    "dmas": [
+     {
+      "id": 249
+     },
+     {
+      "id": 373
+     }
+    ],
+    "name": "The Fields Studios",
+    "test": false,
+    "type": "venue",
+    "state": {
+     "name": "Illinois",
+     "stateCode": "IL"
+    },
+    "units": "MILES",
+    "_links": {
+     "self": {
+      "href": "/discovery/v2/venues/KovZ917AV_N?locale=en-us"
+     }
+    },
+    "locale": "en-us",
+    "address": {
+     "line1": "4120 W Diversey Ave"
+    },
+    "country": {
+     "name": "United States Of America",
+     "countryCode": "US"
+    },
+    "markets": [
+     {
+      "id": "3",
+      "name": "Chicagoland and Northern Il"
+     }
+    ],
+    "distance": 7.02,
+    "location": {
+     "latitude": "41.93307591",
+     "longitude": "-87.73113280"
+    },
+    "timezone": "America/Chicago",
+    "postalCode": "60639",
+    "upcomingEvents": {
+     "tmr": 1,
+     "_total": 1563,
+     "universe": 1561,
+     "_filtered": 0,
+     "ticketmaster": 1
+    }
+   }
+  ],
+  "attractions": [
+   {
+    "id": "K8vZ917hYyf",
+    "url": "https://www.ticketmaster.com/balloon-museum-tickets/artist/3061962",
+    "name": "Balloon Museum",
+    "test": false,
+    "type": "attraction",
+    "_links": {
+     "self": {
+      "href": "/discovery/v2/attractions/K8vZ917hYyf?locale=en-us"
+     }
+    },
+    "images": [
+     {
+      "url": "https://s1.ticketm.net/dam/a/c3f/b0066d0b-c019-41b2-bd7f-976408921c3f_EVENT_DETAIL_PAGE_16_9.jpg",
+      "ratio": "16_9",
+      "width": 205,
+      "height": 115,
+      "fallback": false
+     },
+     {
+      "url": "https://s1.ticketm.net/dam/a/c3f/b0066d0b-c019-41b2-bd7f-976408921c3f_SOURCE",
+      "width": 2426,
+      "height": 1465,
+      "fallback": false
+     },
+     {
+      "url": "https://s1.ticketm.net/dam/a/c3f/b0066d0b-c019-41b2-bd7f-976408921c3f_RETINA_PORTRAIT_3_2.jpg",
+      "ratio": "3_2",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     },
+     {
+      "url": "https://s1.ticketm.net/dam/a/c3f/b0066d0b-c019-41b2-bd7f-976408921c3f_RETINA_PORTRAIT_16_9.jpg",
+      "ratio": "16_9",
+      "width": 640,
+      "height": 360,
+      "fallback": false
+     },
+     {
+      "url": "https://s1.ticketm.net/dam/a/c3f/b0066d0b-c019-41b2-bd7f-976408921c3f_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "ratio": "16_9",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "url": "https://s1.ticketm.net/dam/a/c3f/b0066d0b-c019-41b2-bd7f-976408921c3f_ARTIST_PAGE_3_2.jpg",
+      "ratio": "3_2",
+      "width": 305,
+      "height": 203,
+      "fallback": false
+     },
+     {
+      "url": "https://s1.ticketm.net/dam/a/c3f/b0066d0b-c019-41b2-bd7f-976408921c3f_RECOMENDATION_16_9.jpg",
+      "ratio": "16_9",
+      "width": 100,
+      "height": 56,
+      "fallback": false
+     },
+     {
+      "url": "https://s1.ticketm.net/dam/a/c3f/b0066d0b-c019-41b2-bd7f-976408921c3f_CUSTOM.jpg",
+      "ratio": "4_3",
+      "width": 305,
+      "height": 225,
+      "fallback": false
+     },
+     {
+      "url": "https://s1.ticketm.net/dam/a/c3f/b0066d0b-c019-41b2-bd7f-976408921c3f_TABLET_LANDSCAPE_16_9.jpg",
+      "ratio": "16_9",
+      "width": 1024,
+      "height": 576,
+      "fallback": false
+     },
+     {
+      "url": "https://s1.ticketm.net/dam/a/c3f/b0066d0b-c019-41b2-bd7f-976408921c3f_RETINA_LANDSCAPE_16_9.jpg",
+      "ratio": "16_9",
+      "width": 1136,
+      "height": 639,
+      "fallback": false
+     },
+     {
+      "url": "https://s1.ticketm.net/dam/a/c3f/b0066d0b-c019-41b2-bd7f-976408921c3f_TABLET_LANDSCAPE_3_2.jpg",
+      "ratio": "3_2",
+      "width": 1024,
+      "height": 683,
+      "fallback": false
+     }
+    ],
+    "locale": "en-us",
+    "upcomingEvents": {
+     "_total": 5787,
+     "universe": 5785,
+     "_filtered": 0,
+     "ticketmaster": 2
+    },
+    "classifications": [
+     {
+      "type": {
+       "id": "KZAyXgnZfZ7v7lt",
+       "name": "Event Style"
+      },
+      "genre": {
+       "id": "KnvZfZ7vA1n",
+       "name": "Family"
+      },
+      "family": true,
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7n1",
+       "name": "Miscellaneous"
+      },
+      "subType": {
+       "id": "KZFzBErXgnZfZ7vA6I",
+       "name": "Exhibit"
+      },
+      "subGenre": {
+       "id": "KZazBEonSMnZfZ7vaav",
+       "name": "Other"
+      }
+     }
+    ]
+   },
+   {
+    "id": "K8vZ917qyR0",
+    "url": "https://www.ticketmaster.com/emotionair-tickets/artist/3521754",
+    "name": "EmotionAir",
+    "test": false,
+    "type": "attraction",
+    "_links": {
+     "self": {
+      "href": "/discovery/v2/attractions/K8vZ917qyR0?locale=en-us"
+     }
+    },
+    "images": [
+     {
+      "url": "https://s1.ticketm.net/dam/a/d1c/339dc7a6-f268-47a9-82c3-85e059f31d1c_TABLET_LANDSCAPE_16_9.jpg",
+      "ratio": "16_9",
+      "width": 1024,
+      "height": 576,
+      "fallback": false
+     },
+     {
+      "url": "https://s1.ticketm.net/dam/a/d1c/339dc7a6-f268-47a9-82c3-85e059f31d1c_RETINA_PORTRAIT_3_2.jpg",
+      "ratio": "3_2",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     },
+     {
+      "url": "https://s1.ticketm.net/dam/a/d1c/339dc7a6-f268-47a9-82c3-85e059f31d1c_RECOMENDATION_16_9.jpg",
+      "ratio": "16_9",
+      "width": 100,
+      "height": 56,
+      "fallback": false
+     },
+     {
+      "url": "https://s1.ticketm.net/dam/a/d1c/339dc7a6-f268-47a9-82c3-85e059f31d1c_RETINA_LANDSCAPE_16_9.jpg",
+      "ratio": "16_9",
+      "width": 1136,
+      "height": 639,
+      "fallback": false
+     },
+     {
+      "url": "https://s1.ticketm.net/dam/a/d1c/339dc7a6-f268-47a9-82c3-85e059f31d1c_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "ratio": "16_9",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "url": "https://s1.ticketm.net/dam/a/d1c/339dc7a6-f268-47a9-82c3-85e059f31d1c_TABLET_LANDSCAPE_3_2.jpg",
+      "ratio": "3_2",
+      "width": 1024,
+      "height": 683,
+      "fallback": false
+     },
+     {
+      "url": "https://s1.ticketm.net/dam/a/d1c/339dc7a6-f268-47a9-82c3-85e059f31d1c_CUSTOM.jpg",
+      "ratio": "4_3",
+      "width": 305,
+      "height": 225,
+      "fallback": false
+     },
+     {
+      "url": "https://s1.ticketm.net/dam/a/d1c/339dc7a6-f268-47a9-82c3-85e059f31d1c_RETINA_PORTRAIT_16_9.jpg",
+      "ratio": "16_9",
+      "width": 640,
+      "height": 360,
+      "fallback": false
+     },
+     {
+      "url": "https://s1.ticketm.net/dam/a/d1c/339dc7a6-f268-47a9-82c3-85e059f31d1c_ARTIST_PAGE_3_2.jpg",
+      "ratio": "3_2",
+      "width": 305,
+      "height": 203,
+      "fallback": false
+     },
+     {
+      "url": "https://s1.ticketm.net/dam/a/d1c/339dc7a6-f268-47a9-82c3-85e059f31d1c_EVENT_DETAIL_PAGE_16_9.jpg",
+      "ratio": "16_9",
+      "width": 205,
+      "height": 115,
+      "fallback": false
+     },
+     {
+      "url": "https://s1.ticketm.net/dam/a/d1c/339dc7a6-f268-47a9-82c3-85e059f31d1c_SOURCE",
+      "ratio": "16_9",
+      "width": 2426,
+      "height": 1365,
+      "fallback": false
+     }
+    ],
+    "locale": "en-us",
+    "draftStatus": "ACCEPTED",
+    "externalLinks": {
+     "homepage": [
+      {
+       "url": "https://tickets.balloonmuseum.world/emotion-air-san-francisco/"
+      }
+     ]
+    },
+    "upcomingEvents": {
+     "_total": 1555,
+     "universe": 1554,
+     "_filtered": 0,
+     "ticketmaster": 1
+    },
+    "classifications": [
+     {
+      "type": {
+       "id": "KZAyXgnZfZ7v7lt",
+       "name": "Event Style"
+      },
+      "genre": {
+       "id": "KnvZfZ7v7nl",
+       "name": "Fine Art"
+      },
+      "family": false,
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7na",
+       "name": "Arts & Theatre"
+      },
+      "subType": {
+       "id": "KZFzBErXgnZfZ7vAAt",
+       "name": "Touring Show/Production"
+      },
+      "subGenre": {
+       "id": "KZazBEonSMnZfZ7v7ld",
+       "name": "Fine Art"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "nameOrigin": "custom",
+ "description": "Balloon Museum brings EmotionAir to Chicago for the very first time, transforming The Fields Studios into a space where art, inflatables, and emotions collide. This interactive exhibition invites all ages to explore air as both a physical and symbolic medium, featuring large-scale installations, light displays, and hands-on artworks for an unforgettable experience.\n\nFor more information, please see our FAQ.",
+ "classifications": [
+  {
+   "type": {
+    "id": "KZAyXgnZfZ7v7lt",
+    "name": "Event Style"
+   },
+   "genre": {
+    "id": "KnvZfZ7vA1n",
+    "name": "Family"
+   },
+   "family": true,
+   "primary": true,
+   "segment": {
+    "id": "KZFzniwnSyZfZ7v7n1",
+    "name": "Miscellaneous"
+   },
+   "subType": {
+    "id": "KZFzBErXgnZfZ7vA6I",
+    "name": "Exhibit"
+   },
+   "subGenre": {
+    "id": "KZazBEonSMnZfZ7vaav",
+    "name": "Other"
+   }
+  }
+ ]
+}

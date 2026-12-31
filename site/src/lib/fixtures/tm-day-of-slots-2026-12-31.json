@@ -1,0 +1,933 @@
+{
+ "_source": "tm_events (chicago_il), run 167, 31 Dec 2026: the first seven entry times of the Balloon Museum on 29 Jan 2027. events: as slim() stores them one by one; row: the one row fold() makes of them",
+ "events": [
+  {
+   "id": "LvZ18QS4Kd6tpZUJmFWlQ",
+   "name": "Balloon Museum | EmotionAir - Art You Can Feel - Chicago",
+   "url": "https://www.universe.com/events/balloon-museum-emotionair-art-you-can-feel-chicago-tickets-XZFMJ7?ref=ticketmaster",
+   "images": [
+    {
+     "url": "https://s1.ticketm.net/dam/a/c3f/b0066d0b-c019-41b2-bd7f-976408921c3f_SOURCE",
+     "width": 2426,
+     "height": 1465
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-29T16:00:00Z",
+     "localDate": "2027-01-29",
+     "localTime": "10:00:00",
+     "noSpecificTime": false
+    },
+    "end": {
+     "dateTime": "2027-01-29T16:15:00Z",
+     "localTime": "10:00:00",
+     "approximate": false,
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2027-01-29T16:15:00Z",
+     "startDateTime": "2026-03-24T21:04:47Z"
+    }
+   },
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Miscellaneous"
+     },
+     "genre": {
+      "name": "Family"
+     },
+     "type": {
+      "name": "Event Style"
+     }
+    }
+   ],
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ917AV_N",
+      "name": "The Fields Studios",
+      "postalCode": "60639",
+      "location": {
+       "latitude": "41.93307591",
+       "longitude": "-87.73113280"
+      },
+      "distance": 7.02,
+      "address": {
+       "line1": "4120 W Diversey Ave"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "stateCode": "IL"
+      },
+      "country": {
+       "countryCode": "US"
+      }
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917hYyf",
+      "name": "Balloon Museum"
+     },
+     {
+      "id": "K8vZ917qyR0",
+      "name": "EmotionAir"
+     }
+    ]
+   }
+  },
+  {
+   "id": "LvZ18QS4Kd6tpZUJmFWlh",
+   "name": "Balloon Museum | EmotionAir - Art You Can Feel - Chicago",
+   "url": "https://www.universe.com/events/balloon-museum-emotionair-art-you-can-feel-chicago-tickets-XZFMJ7?ref=ticketmaster",
+   "images": [
+    {
+     "url": "https://s1.ticketm.net/dam/a/c3f/b0066d0b-c019-41b2-bd7f-976408921c3f_SOURCE",
+     "width": 2426,
+     "height": 1465
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-29T16:15:00Z",
+     "localDate": "2027-01-29",
+     "localTime": "10:15:00",
+     "noSpecificTime": false
+    },
+    "end": {
+     "dateTime": "2027-01-29T16:30:00Z",
+     "localTime": "10:15:00",
+     "approximate": false,
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2027-01-29T16:30:00Z",
+     "startDateTime": "2026-03-24T21:04:47Z"
+    }
+   },
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Miscellaneous"
+     },
+     "genre": {
+      "name": "Family"
+     },
+     "type": {
+      "name": "Event Style"
+     }
+    }
+   ],
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ917AV_N",
+      "name": "The Fields Studios",
+      "postalCode": "60639",
+      "location": {
+       "latitude": "41.93307591",
+       "longitude": "-87.73113280"
+      },
+      "distance": 7.02,
+      "address": {
+       "line1": "4120 W Diversey Ave"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "stateCode": "IL"
+      },
+      "country": {
+       "countryCode": "US"
+      }
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917hYyf",
+      "name": "Balloon Museum"
+     },
+     {
+      "id": "K8vZ917qyR0",
+      "name": "EmotionAir"
+     }
+    ]
+   }
+  },
+  {
+   "id": "LvZ18QS4Kd6tpZUJmFWlj",
+   "name": "Balloon Museum | EmotionAir - Art You Can Feel - Chicago",
+   "url": "https://www.universe.com/events/balloon-museum-emotionair-art-you-can-feel-chicago-tickets-XZFMJ7?ref=ticketmaster",
+   "images": [
+    {
+     "url": "https://s1.ticketm.net/dam/a/c3f/b0066d0b-c019-41b2-bd7f-976408921c3f_SOURCE",
+     "width": 2426,
+     "height": 1465
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-29T16:30:00Z",
+     "localDate": "2027-01-29",
+     "localTime": "10:30:00",
+     "noSpecificTime": false
+    },
+    "end": {
+     "dateTime": "2027-01-29T16:45:00Z",
+     "localTime": "10:30:00",
+     "approximate": false,
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2027-01-29T16:45:00Z",
+     "startDateTime": "2026-03-24T21:04:47Z"
+    }
+   },
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Miscellaneous"
+     },
+     "genre": {
+      "name": "Family"
+     },
+     "type": {
+      "name": "Event Style"
+     }
+    }
+   ],
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ917AV_N",
+      "name": "The Fields Studios",
+      "postalCode": "60639",
+      "location": {
+       "latitude": "41.93307591",
+       "longitude": "-87.73113280"
+      },
+      "distance": 7.02,
+      "address": {
+       "line1": "4120 W Diversey Ave"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "stateCode": "IL"
+      },
+      "country": {
+       "countryCode": "US"
+      }
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917hYyf",
+      "name": "Balloon Museum"
+     },
+     {
+      "id": "K8vZ917qyR0",
+      "name": "EmotionAir"
+     }
+    ]
+   }
+  },
+  {
+   "id": "LvZ18QS4Kd6tpZUJmFWlq",
+   "name": "Balloon Museum | EmotionAir - Art You Can Feel - Chicago",
+   "url": "https://www.universe.com/events/balloon-museum-emotionair-art-you-can-feel-chicago-tickets-XZFMJ7?ref=ticketmaster",
+   "images": [
+    {
+     "url": "https://s1.ticketm.net/dam/a/c3f/b0066d0b-c019-41b2-bd7f-976408921c3f_SOURCE",
+     "width": 2426,
+     "height": 1465
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-29T16:45:00Z",
+     "localDate": "2027-01-29",
+     "localTime": "10:45:00",
+     "noSpecificTime": false
+    },
+    "end": {
+     "dateTime": "2027-01-29T17:00:00Z",
+     "localTime": "10:45:00",
+     "approximate": false,
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2027-01-29T17:00:00Z",
+     "startDateTime": "2026-03-24T21:04:47Z"
+    }
+   },
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Miscellaneous"
+     },
+     "genre": {
+      "name": "Family"
+     },
+     "type": {
+      "name": "Event Style"
+     }
+    }
+   ],
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ917AV_N",
+      "name": "The Fields Studios",
+      "postalCode": "60639",
+      "location": {
+       "latitude": "41.93307591",
+       "longitude": "-87.73113280"
+      },
+      "distance": 7.02,
+      "address": {
+       "line1": "4120 W Diversey Ave"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "stateCode": "IL"
+      },
+      "country": {
+       "countryCode": "US"
+      }
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917hYyf",
+      "name": "Balloon Museum"
+     },
+     {
+      "id": "K8vZ917qyR0",
+      "name": "EmotionAir"
+     }
+    ]
+   }
+  },
+  {
+   "id": "LvZ18QS4Kd6tpZUJmFWlr",
+   "name": "Balloon Museum | EmotionAir - Art You Can Feel - Chicago",
+   "url": "https://www.universe.com/events/balloon-museum-emotionair-art-you-can-feel-chicago-tickets-XZFMJ7?ref=ticketmaster",
+   "images": [
+    {
+     "url": "https://s1.ticketm.net/dam/a/c3f/b0066d0b-c019-41b2-bd7f-976408921c3f_SOURCE",
+     "width": 2426,
+     "height": 1465
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-29T17:00:00Z",
+     "localDate": "2027-01-29",
+     "localTime": "11:00:00",
+     "noSpecificTime": false
+    },
+    "end": {
+     "dateTime": "2027-01-29T17:15:00Z",
+     "localTime": "11:00:00",
+     "approximate": false,
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2027-01-29T17:15:00Z",
+     "startDateTime": "2026-03-24T21:04:47Z"
+    }
+   },
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Miscellaneous"
+     },
+     "genre": {
+      "name": "Family"
+     },
+     "type": {
+      "name": "Event Style"
+     }
+    }
+   ],
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ917AV_N",
+      "name": "The Fields Studios",
+      "postalCode": "60639",
+      "location": {
+       "latitude": "41.93307591",
+       "longitude": "-87.73113280"
+      },
+      "distance": 7.02,
+      "address": {
+       "line1": "4120 W Diversey Ave"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "stateCode": "IL"
+      },
+      "country": {
+       "countryCode": "US"
+      }
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917hYyf",
+      "name": "Balloon Museum"
+     },
+     {
+      "id": "K8vZ917qyR0",
+      "name": "EmotionAir"
+     }
+    ]
+   }
+  },
+  {
+   "id": "LvZ18QS4Kd6tpZUJmFWlL",
+   "name": "Balloon Museum | EmotionAir - Art You Can Feel - Chicago",
+   "url": "https://www.universe.com/events/balloon-museum-emotionair-art-you-can-feel-chicago-tickets-XZFMJ7?ref=ticketmaster",
+   "images": [
+    {
+     "url": "https://s1.ticketm.net/dam/a/c3f/b0066d0b-c019-41b2-bd7f-976408921c3f_SOURCE",
+     "width": 2426,
+     "height": 1465
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-29T17:15:00Z",
+     "localDate": "2027-01-29",
+     "localTime": "11:15:00",
+     "noSpecificTime": false
+    },
+    "end": {
+     "dateTime": "2027-01-29T17:30:00Z",
+     "localTime": "11:15:00",
+     "approximate": false,
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2027-01-29T17:30:00Z",
+     "startDateTime": "2026-03-24T21:04:47Z"
+    }
+   },
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Miscellaneous"
+     },
+     "genre": {
+      "name": "Family"
+     },
+     "type": {
+      "name": "Event Style"
+     }
+    }
+   ],
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ917AV_N",
+      "name": "The Fields Studios",
+      "postalCode": "60639",
+      "location": {
+       "latitude": "41.93307591",
+       "longitude": "-87.73113280"
+      },
+      "distance": 7.02,
+      "address": {
+       "line1": "4120 W Diversey Ave"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "stateCode": "IL"
+      },
+      "country": {
+       "countryCode": "US"
+      }
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917hYyf",
+      "name": "Balloon Museum"
+     },
+     {
+      "id": "K8vZ917qyR0",
+      "name": "EmotionAir"
+     }
+    ]
+   }
+  },
+  {
+   "id": "LvZ18QS4Kd6tpZUJmFWlO",
+   "name": "Balloon Museum | EmotionAir - Art You Can Feel - Chicago",
+   "url": "https://www.universe.com/events/balloon-museum-emotionair-art-you-can-feel-chicago-tickets-XZFMJ7?ref=ticketmaster",
+   "images": [
+    {
+     "url": "https://s1.ticketm.net/dam/a/c3f/b0066d0b-c019-41b2-bd7f-976408921c3f_SOURCE",
+     "width": 2426,
+     "height": 1465
+    }
+   ],
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-29T17:30:00Z",
+     "localDate": "2027-01-29",
+     "localTime": "11:30:00",
+     "noSpecificTime": false
+    },
+    "end": {
+     "dateTime": "2027-01-29T17:45:00Z",
+     "localTime": "11:30:00",
+     "approximate": false,
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2027-01-29T17:45:00Z",
+     "startDateTime": "2026-03-24T21:04:47Z"
+    }
+   },
+   "classifications": [
+    {
+     "primary": true,
+     "segment": {
+      "name": "Miscellaneous"
+     },
+     "genre": {
+      "name": "Family"
+     },
+     "type": {
+      "name": "Event Style"
+     }
+    }
+   ],
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ917AV_N",
+      "name": "The Fields Studios",
+      "postalCode": "60639",
+      "location": {
+       "latitude": "41.93307591",
+       "longitude": "-87.73113280"
+      },
+      "distance": 7.02,
+      "address": {
+       "line1": "4120 W Diversey Ave"
+      },
+      "city": {
+       "name": "Chicago"
+      },
+      "state": {
+       "stateCode": "IL"
+      },
+      "country": {
+       "countryCode": "US"
+      }
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917hYyf",
+      "name": "Balloon Museum"
+     },
+     {
+      "id": "K8vZ917qyR0",
+      "name": "EmotionAir"
+     }
+    ]
+   }
+  }
+ ],
+ "row": {
+  "id": "day-0cea2280a392b0830fac",
+  "name": "Balloon Museum | EmotionAir - Art You Can Feel - Chicago",
+  "url": "https://www.universe.com/events/balloon-museum-emotionair-art-you-can-feel-chicago-tickets-XZFMJ7?ref=ticketmaster",
+  "images": [
+   {
+    "url": "https://s1.ticketm.net/dam/a/c3f/b0066d0b-c019-41b2-bd7f-976408921c3f_SOURCE",
+    "width": 2426,
+    "height": 1465
+   }
+  ],
+  "dates": {
+   "start": {
+    "dateTBA": false,
+    "dateTBD": false,
+    "timeTBA": false,
+    "dateTime": "2027-01-29T16:00:00Z",
+    "localDate": "2027-01-29",
+    "localTime": "10:00:00",
+    "noSpecificTime": false
+   },
+   "end": {
+    "dateTime": "2027-01-29T17:45:00Z"
+   },
+   "status": {
+    "code": "onsale"
+   }
+  },
+  "sales": {
+   "public": {
+    "startTBA": false,
+    "startTBD": false,
+    "endDateTime": "2027-01-29T16:15:00Z",
+    "startDateTime": "2026-03-24T21:04:47Z"
+   }
+  },
+  "classifications": [
+   {
+    "primary": true,
+    "segment": {
+     "name": "Miscellaneous"
+    },
+    "genre": {
+     "name": "Family"
+    },
+    "type": {
+     "name": "Event Style"
+    }
+   }
+  ],
+  "_embedded": {
+   "venues": [
+    {
+     "id": "KovZ917AV_N",
+     "name": "The Fields Studios",
+     "postalCode": "60639",
+     "location": {
+      "latitude": "41.93307591",
+      "longitude": "-87.73113280"
+     },
+     "distance": 7.02,
+     "address": {
+      "line1": "4120 W Diversey Ave"
+     },
+     "city": {
+      "name": "Chicago"
+     },
+     "state": {
+      "stateCode": "IL"
+     },
+     "country": {
+      "countryCode": "US"
+     }
+    }
+   ],
+   "attractions": [
+    {
+     "id": "K8vZ917hYyf",
+     "name": "Balloon Museum"
+    },
+    {
+     "id": "K8vZ917qyR0",
+     "name": "EmotionAir"
+    }
+   ]
+  },
+  "firstDates": {
+   "start": {
+    "dateTBA": false,
+    "dateTBD": false,
+    "timeTBA": false,
+    "dateTime": "2027-01-29T16:00:00Z",
+    "localDate": "2027-01-29",
+    "localTime": "10:00:00",
+    "noSpecificTime": false
+   },
+   "end": {
+    "dateTime": "2027-01-29T16:15:00Z",
+    "localTime": "10:00:00",
+    "approximate": false,
+    "noSpecificTime": false
+   },
+   "status": {
+    "code": "onsale"
+   }
+  },
+  "slots": [
+   {
+    "id": "LvZ18QS4Kd6tpZUJmFWlQ"
+   },
+   {
+    "id": "LvZ18QS4Kd6tpZUJmFWlh",
+    "dates": {
+     "start": {
+      "dateTBA": false,
+      "dateTBD": false,
+      "timeTBA": false,
+      "dateTime": "2027-01-29T16:15:00Z",
+      "localDate": "2027-01-29",
+      "localTime": "10:15:00",
+      "noSpecificTime": false
+     },
+     "end": {
+      "dateTime": "2027-01-29T16:30:00Z",
+      "localTime": "10:15:00",
+      "approximate": false,
+      "noSpecificTime": false
+     },
+     "status": {
+      "code": "onsale"
+     }
+    },
+    "sales": {
+     "public": {
+      "startTBA": false,
+      "startTBD": false,
+      "endDateTime": "2027-01-29T16:30:00Z",
+      "startDateTime": "2026-03-24T21:04:47Z"
+     }
+    }
+   },
+   {
+    "id": "LvZ18QS4Kd6tpZUJmFWlj",
+    "dates": {
+     "start": {
+      "dateTBA": false,
+      "dateTBD": false,
+      "timeTBA": false,
+      "dateTime": "2027-01-29T16:30:00Z",
+      "localDate": "2027-01-29",
+      "localTime": "10:30:00",
+      "noSpecificTime": false
+     },
+     "end": {
+      "dateTime": "2027-01-29T16:45:00Z",
+      "localTime": "10:30:00",
+      "approximate": false,
+      "noSpecificTime": false
+     },
+     "status": {
+      "code": "onsale"
+     }
+    },
+    "sales": {
+     "public": {
+      "startTBA": false,
+      "startTBD": false,
+      "endDateTime": "2027-01-29T16:45:00Z",
+      "startDateTime": "2026-03-24T21:04:47Z"
+     }
+    }
+   },
+   {
+    "id": "LvZ18QS4Kd6tpZUJmFWlq",
+    "dates": {
+     "start": {
+      "dateTBA": false,
+      "dateTBD": false,
+      "timeTBA": false,
+      "dateTime": "2027-01-29T16:45:00Z",
+      "localDate": "2027-01-29",
+      "localTime": "10:45:00",
+      "noSpecificTime": false
+     },
+     "end": {
+      "dateTime": "2027-01-29T17:00:00Z",
+      "localTime": "10:45:00",
+      "approximate": false,
+      "noSpecificTime": false
+     },
+     "status": {
+      "code": "onsale"
+     }
+    },
+    "sales": {
+     "public": {
+      "startTBA": false,
+      "startTBD": false,
+      "endDateTime": "2027-01-29T17:00:00Z",
+      "startDateTime": "2026-03-24T21:04:47Z"
+     }
+    }
+   },
+   {
+    "id": "LvZ18QS4Kd6tpZUJmFWlr",
+    "dates": {
+     "start": {
+      "dateTBA": false,
+      "dateTBD": false,
+      "timeTBA": false,
+      "dateTime": "2027-01-29T17:00:00Z",
+      "localDate": "2027-01-29",
+      "localTime": "11:00:00",
+      "noSpecificTime": false
+     },
+     "end": {
+      "dateTime": "2027-01-29T17:15:00Z",
+      "localTime": "11:00:00",
+      "approximate": false,
+      "noSpecificTime": false
+     },
+     "status": {
+      "code": "onsale"
+     }
+    },
+    "sales": {
+     "public": {
+      "startTBA": false,
+      "startTBD": false,
+      "endDateTime": "2027-01-29T17:15:00Z",
+      "startDateTime": "2026-03-24T21:04:47Z"
+     }
+    }
+   },
+   {
+    "id": "LvZ18QS4Kd6tpZUJmFWlL",
+    "dates": {
+     "start": {
+      "dateTBA": false,
+      "dateTBD": false,
+      "timeTBA": false,
+      "dateTime": "2027-01-29T17:15:00Z",
+      "localDate": "2027-01-29",
+      "localTime": "11:15:00",
+      "noSpecificTime": false
+     },
+     "end": {
+      "dateTime": "2027-01-29T17:30:00Z",
+      "localTime": "11:15:00",
+      "approximate": false,
+      "noSpecificTime": false
+     },
+     "status": {
+      "code": "onsale"
+     }
+    },
+    "sales": {
+     "public": {
+      "startTBA": false,
+      "startTBD": false,
+      "endDateTime": "2027-01-29T17:30:00Z",
+      "startDateTime": "2026-03-24T21:04:47Z"
+     }
+    }
+   },
+   {
+    "id": "LvZ18QS4Kd6tpZUJmFWlO",
+    "dates": {
+     "start": {
+      "dateTBA": false,
+      "dateTBD": false,
+      "timeTBA": false,
+      "dateTime": "2027-01-29T17:30:00Z",
+      "localDate": "2027-01-29",
+      "localTime": "11:30:00",
+      "noSpecificTime": false
+     },
+     "end": {
+      "dateTime": "2027-01-29T17:45:00Z",
+      "localTime": "11:30:00",
+      "approximate": false,
+      "noSpecificTime": false
+     },
+     "status": {
+      "code": "onsale"
+     }
+    },
+    "sales": {
+     "public": {
+      "startTBA": false,
+      "startTBD": false,
+      "endDateTime": "2027-01-29T17:45:00Z",
+      "startDateTime": "2026-03-24T21:04:47Z"
+     }
+    }
+   }
+  ]
+ }
+}

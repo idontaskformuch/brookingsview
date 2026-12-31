@@ -159,6 +159,10 @@ export interface RawTicketmasterEvent {
   name: string;
   url?: string;
   images?: { url: string; width: number; height: number; ratio?: string; fallback?: boolean }[];
+  /** Only on a stored row that holds a day's many entry times (scrapers/tm_compact.py; ticketmaster-store.ts unfoldSlots): every time, as its id and
+   *  what differs from the first, and the first one's own dates (`dates.end` of the row is the last entry's). */
+  slots?: ({ id: string } & { [K in keyof RawTicketmasterEvent]?: RawTicketmasterEvent[K] | null })[];
+  firstDates?: RawTicketmasterEvent['dates'];
   /** noSpecificTime/timeTBA/dateTBA: Ticketmaster's own no-time flags (a date-only listing has no dateTime and no localTime). */
   /** end: present on some listings (e.g. Òran Mór panto sessions), absent on most (e.g. the SEC Scrooge run); only end.dateTime is read. */
   dates?: { start?: { dateTime?: string; localDate?: string; localTime?: string; noSpecificTime?: boolean; timeTBA?: boolean; dateTBA?: boolean; dateTBD?: boolean }; end?: { dateTime?: string; localDate?: string; localTime?: string }; status?: { code?: string };

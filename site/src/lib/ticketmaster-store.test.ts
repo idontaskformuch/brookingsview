@@ -3,7 +3,7 @@
 // No database: lib/db.ts is mocked; the rows below are what its two SELECTs return.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
-  readAllPages, readTicketmasterStore, tmEventVerdict, isTmEventShown, TicketmasterStoreMissing, TM_CAP_STREAK_WARN,
+  readAllPages, readTicketmasterStore, unfoldSlots, tmEventVerdict, isTmEventShown, TicketmasterStoreMissing, TM_CAP_STREAK_WARN,
   type TmEventRow, type TmRunRow,
 } from './ticketmaster-store';
 import {
@@ -11,6 +11,7 @@ import {
   _resetTicketmasterCacheForTests, _resetTicketmasterLimiterForTests, DAILY_CALL_LIMIT, TICKETMASTER_HORIZON_DAYS,
   type RawTicketmasterEvent,
 } from './ticketmaster';
+import daySlots from './fixtures/tm-day-of-slots-2026-12-31.json';
 import { rowFromTicketmaster, rowEnvFor } from './event-row';
 import { rankTicketmasterEvents, collapseMarqueeRuns } from './whats-on';
 
@@ -467,7 +468,7 @@ describe('source "db" hides events that are already over (owner 2026-12-16)', as
   it('Glasgow 18:00Z: the 16 Dec 12:00 and 14:00 panto sessions are gone, 17 Dec 12:00 stays', () => {
     const read = readTicketmasterStore(gl.query_key, gl.runs, gl.events, new Date('2026-12-16T18:00:00Z'), 'Europe/London');
     expect(ids(read)).toEqual(['LvZ18QJdQPF2Fw5aEYE0L']);
-    expect(read.summary).toMatch(/1 of 3 stored event\(s\) shown; 2 already over; run 21: 1 /);
+    expect(read.summary).toMatch(/1 of 3 event\(s\) in 3 stored row\(s\) shown; 2 already over; run 21: 1 /);
   });
 
   it('Òran Mór (has an end): hidden once its end has passed -- the end instant counts, one ms before it does not', () => {
@@ -533,5 +534,42 @@ describe('the stored rows are read a page at a time (Neon answers at most 64 MB;
     const reads = db.match(/SELECT[^;`]*\braw\b[^;`]*FROM tm_events[^`]*`/g) ?? [];
     expect(reads.length).toBeGreaterThan(0);
     for (const r of reads) expect(r).toContain('LIMIT');
+  });
+});
+
+describe("a day's many entry times stored as one row (scrapers/tm_compact.py, owner 31 Dec 2026)", () => {
+  const events = daySlots.events as unknown as RawTicketmasterEvent[], row = daySlots.row as unknown as RawTicketmasterEvent;
+  const NOW = new Date('2026-12-31T12:30:00Z'), QKC = '41.8372,-87.686,20,365';
+  const run = (id: number, started: string, covered = '2027-12-31T00:18:33Z'): TmRunRow => ({ id, started_at: started, covered_until: covered, outcome: 'complete', capped_windows: 0 });
+  const RUNS = [run(167, '2026-12-31T00:18:33Z'), run(162, '2026-12-30T12:18:31Z')];
+  const lastStart = events.at(-1)!.dates!.start!.dateTime!;
+  const single = (raw: RawTicketmasterEvent, id = 167): TmEventRow => ({ tm_id: raw.id, start_at: raw.dates!.start!.dateTime!, raw, last_seen_run_id: id });
+  const day = (raw = row, id = 167): TmEventRow => ({ tm_id: raw.id, start_at: lastStart, raw, last_seen_run_id: id });
+  const read = (rows: TmEventRow[], now = NOW, runs = RUNS) => readTicketmasterStore(QKC, runs, rows, now, 'America/Chicago').raw;
+
+  it('unfolds to the very same events; any other row is itself', () => {
+    expect(unfoldSlots(row)).toEqual(events);
+    expect(unfoldSlots(events[0])).toEqual([events[0]]);
+    expect(normalizeTicketmasterRaw(read([day()]))).toEqual(normalizeTicketmasterRaw(read(events.map((e) => single(e)))));
+  });
+  it('a time that is over goes, the later ones of the day stay', () => {
+    const at = new Date('2027-01-29T16:40:00Z'); // 10:40 in Chicago; the 10:15 entry ends 10:30
+    expect(read([day()], at)).toEqual(read(events.map((e) => single(e)), at));
+    expect(read([day()], at)[0].id).toBe(events[2].id);
+  });
+  it('the single rows of an earlier run do not come beside the day, nor does a day a later run no longer has', () => {
+    expect(read([day(), ...events.map((e) => single(e, 162))])).toHaveLength(events.length);
+    expect(read([day(row, 162)])).toEqual([]);
+  });
+  it('a run that stopped in the middle of the day leaves the whole day of the run before, and the newest reading of a time counts', () => {
+    const half = [run(167, '2026-12-31T00:18:33Z', '2027-01-29T16:40:00Z'), RUNS[1]];
+    const sold = { ...events[0], dates: { ...events[0].dates, status: { code: 'offsale' } } }; // changed: the status
+    const got = read([day(row, 162), single(sold)], NOW, half);
+    expect(got.map((r) => r.id).sort()).toEqual(events.map((e) => e.id).sort());
+    expect(got.find((r) => r.id === sold.id)!.dates!.status!.code).toBe('offsale');
+  });
+  it('a field the first time has and another has not is not carried over', () => {
+    const slots = [{ id: 'a' }, { id: 'b', info: null }];
+    expect(unfoldSlots({ ...row, info: 'x', slots }).map((r) => r.info)).toEqual(['x', undefined]);
   });
 });

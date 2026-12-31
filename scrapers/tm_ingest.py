@@ -12,6 +12,8 @@ db/db.py (get_conn: the --prod / ALLOW_PROD_WRITE gate locally, the CI exception
 start_at: dates.start.dateTime; a date-only event: its localDate at 00:00 in the town's time zone (configs/<town>.json timezone), for the
 read rule only (display never uses it); NULL when the API gives no date (TBA).
 
+raw: only the fields the build reads, and a day's many entry times as one row (scrapers/tm_compact.py, owner 31 Dec 2026).
+
 Exit 0 for outcome complete and for a run that is partial only because of capped windows (a ::warning::); 1 (with ::error::) when the
 run stopped early (429, 5xx, network, quota, other) or failed -- after recording it, so the build falls back to earlier runs.
 
@@ -29,6 +31,7 @@ from zoneinfo import ZoneInfo
 from psycopg.types.json import Jsonb
 
 from db import db
+from scrapers.tm_compact import fold, slim
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 FILE_VERSION = 1
@@ -125,7 +128,7 @@ def parse_file(data: dict) -> tuple[dict, list[dict]]:
             if not raw.get("id"):
                 continue
             start_at, local_date = event_start(raw, tz)
-            events[raw["id"]] = {"tm_id": raw["id"], "start_at": start_at, "start_local_date": local_date, "raw": raw}
+            events[raw["id"]] = {"tm_id": raw["id"], "start_at": start_at, "start_local_date": local_date, "raw": slim(raw)}
     if data["outcome"] == "failed" and events:
         raise IngestFileError("a failed run has events in complete windows")
     run = {
@@ -135,7 +138,7 @@ def parse_file(data: dict) -> tuple[dict, list[dict]]:
         "windows": data["windows"], "capped_windows": data["capped_windows"], "calls": data["calls"],
         "raw_count": len(events), "api_total": data.get("api_total"),
     }
-    return run, list(events.values())
+    return run, fold(list(events.values()), run["covered_until"], tz)
 
 
 def write(conn, run: dict, events: list[dict]) -> dict:
@@ -180,7 +183,7 @@ def main(argv: list[str] | None = None) -> int:
         counts = write(conn, run, events)
     print(f"[tm_ingest] {run['town_id']} {run['query_key']}: run {counts['run_id']} outcome {run['outcome']}"
           f"{' (' + run['stop_reason'] + ')' if run['stop_reason'] else ''}, covered until {run['covered_until'] or 'nothing'}, "
-          f"{counts['upserted']} event(s) upserted; retention removed {counts['deleted_events']} past event(s) and "
+          f"{run['raw_count']} event(s) as {counts['upserted']} row(s) upserted; retention removed {counts['deleted_events']} past event(s) and "
           f"{counts['deleted_runs']} old run(s)")
     code = exit_code(run)
     if run["stop_reason"] == "capped":

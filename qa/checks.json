@@ -1773,6 +1773,11 @@
       "born_from": "Owner 30 Dec 2026, /sports/adaptive/ live: 17 bowling classes and 20 Special Olympics Sports Leagues stood at the park that runs them (597015 at Welles Park), while the registration site has another Activity location (Waveland Bowl). tn7v-6rnw has only the park. Fix: offsiteOf in site/src/lib/park-sports.ts. Fixture: park-sports-offsite-2026-12-30.json, sports-pages-empty.test.ts.",
       "what": "a bowling class or Special Olympics Sports League is shown with the address, area, ZIP code or point of the park that runs it, or with \"Register\" (vitest sports-pages-empty.test.ts)"
     },
+    "data.tm-compact": {
+      "severity": "hard",
+      "born_from": "31 Dec 2026: 4,711 of Chicago's 7,449 stored Ticketmaster rows were entry times of the Balloon Museum, 75 MB in all. scrapers/tm_compact.py stores the fields the build reads and a day's many entry times as one row; ticketmaster-store.ts unfoldSlots gives the same events back",
+      "what": "a field the build reads is not stored, or a folded day does not unfold to the same events (pytest test_tm_compact.py, vitest ticketmaster-store.test.ts)"
+    },
     "build.tm-events-paged": {
       "severity": "hard",
       "born_from": "31 Dec 2026: every Chicago build failed with Neon's 507 'response is too large (max is 67108864 bytes)'. Ticketmaster had listed the Balloon Museum with 3,619 entry times, and all stored rows (75 MB) were read in one answer. Fix: getTicketmasterStore in site/src/lib/db.ts reads 2,000 rows at a time (readAllPages).",
