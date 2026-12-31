@@ -72,6 +72,26 @@ export function ticketBase(title: string): { title: string; days: boolean } {
   return { title: title.replace(SINGLE_DAY, '').trim() || title, days: false };
 }
 
+/** The kinds of ticket one day of an event is sold as (owner 31 Dec 2026, Manchester), 0 = the ordinary one: "Parklife 2027 - Weekend GA" / "VIP" /
+ *  "Backstage", "Creamfields 2027 - Friday - Gold", "... - 2 Day Non Camping (Friday/Saturday) Gold", "Olly Murs + Racing - County Enclosure",
+ *  "Dynamo (Early Show)". Only lib/ticketmaster.ts oneRowPerDay asks, and it changes a title only when the day has the same event twice. */
+const STAY = /\s*[-–—]\s*\d+ day (?:non )?camping(?:\s*\([^)]*\))?$/i;
+const PLAIN_KIND = /\s*[-–—:]?\s*(?:\b(?:weekend\s+)?(?:general admission|ga|standard)|\bgrandstand & paddock|\((?:early|late) show\))$/i;
+const OTHER_KIND = /\s*[-–—:]?\s*\b(?:weekend\s+)?(?:vip|backstage|gold|silver|bronze|platinum|county enclosure)$/i;
+export function ticketKind(title: string): { title: string; rank: number } {
+  let t = title.trim(), rank = 0;
+  if (OTHER_KIND.test(t)) { t = t.replace(OTHER_KIND, ''); rank = 2; } else if (PLAIN_KIND.test(t)) { t = t.replace(PLAIN_KIND, ''); rank = 1; }
+  if (STAY.test(t)) { t = t.replace(STAY, ''); rank += 3; }
+  // "Creamfields 2027 - Friday": the row's own day, but only where a kind of ticket stood after it.
+  if (rank > 0) t = t.replace(/\s*[-–—]\s*(?:mon|tues|wednes|thurs|fri|satur|sun)day$/i, '');
+  return t.trim() ? { title: t.trim(), rank } : { title, rank: 0 };
+}
+/** Sold beside a festival, never the festival: its parking, lockers, souvenirs and tents. */
+export const isFestivalExtra = (title: string): boolean => /[-–—].*\bparking\b|\blocker$|\bsouvenir ticket$|^pre-pitched tents\b|^(?:dreamfields|freshfields)\b/i.test(title);
+
+/** The words of a title in any order, without "with": "NYE w/ Tinlicker (DJ Set)" and "TINLICKER (DJ SET) NYE" are the same. */
+export const wordSet = (t: string): string => titleWords(t).split(' ').filter((w) => w !== 'w' && w !== 'with').sort().join(' ');
+
 /** A seat section sold beside the show, with the hall's name first: "Paramount Theatre Club Seating: David Spade" -> "David Spade" (owner 25 Dec
  *  2026). Null for any other title. */
 const SEATING = /^(?:.*\s)?club (?:level )?seating\s*[:\-–—]\s*(.+)$/i;

@@ -9,7 +9,7 @@
 import { appendFileSync } from 'node:fs';
 import { formatPriceRange } from './text-hygiene';
 import { displayTitle } from './evening-names';
-import { cleanTicketmasterTitle, hasAgeNote, hasLostCharacters, isFixedTitle, isTicketProduct, movedTo, sameOrPrefix, saysFree, seatingShow, splitSoldOut, ticketBase, titleWords, withEventName, withoutOwnDate } from './ticketmaster-titles';
+import { cleanTicketmasterTitle, hasAgeNote, hasLostCharacters, isFixedTitle, isFestivalExtra, isTicketProduct, movedTo, sameOrPrefix, saysFree, seatingShow, splitSoldOut, ticketBase, ticketKind, titleWords, wordSet, withEventName, withoutOwnDate } from './ticketmaster-titles';
 export { cleanTicketmasterTitle };
 import { cachedPostcode, normalizePostcode, type PostcodeAuthority } from './place-locality';
 import { buildNow } from './build-clock.mjs';
@@ -821,7 +821,8 @@ export function runTimes(first: TicketmasterFeedItem, members: TicketmasterFeedI
   const uniq = (xs: (string | null | undefined)[]) => [...new Set(xs.filter((x): x is string => !!x))].sort();
   return {
     dates: uniq(members.map((m) => m.ticketmasterEvent.localDate)),
-    dayTimes: uniq(members.filter((m) => m.ticketmasterEvent.localDate === day).map((m) => m.ticketmasterEvent.localTime)),
+    // a member that is itself a day of several starts (oneRowPerDay) has them all
+    dayTimes: uniq(members.filter((m) => m.ticketmasterEvent.localDate === day).flatMap((m) => m.ticketmasterEvent.run?.dayTimes ?? [m.ticketmasterEvent.localTime])),
   };
 }
 
@@ -998,6 +999,39 @@ export function withoutDoubleListings(items: TicketmasterFeedItem[]): Ticketmast
     }
   }
   return items.filter((i) => !gone.has(i));
+}
+
+/** One row per event and day (owner 31 Dec 2026, Manchester; SiteConfig.ticketmaster.oneRowPerDay): the kinds of ticket for one day at one venue
+ *  ("Parklife 2027 - Weekend GA", "VIP", "Backstage") are one listing, under the event's own name and with the ordinary ticket's link; so are two
+ *  listings of one start whose titles have the same words ("NYE w/ Tinlicker (DJ Set)", "TINLICKER (DJ SET) NYE"). Different start times stay on
+ *  the row, as a run of that one day. */
+export function oneRowPerDay(items: TicketmasterFeedItem[]): TicketmasterFeedItem[] {
+  const kept = items.filter((i) => !isFestivalExtra(i.ticketmasterEvent.title));
+  const kinds = new Map(kept.map((i) => [i, ticketKind(i.ticketmasterEvent.title)] as const));
+  const groups = new Map<string, TicketmasterFeedItem[]>();
+  for (const i of kept) {
+    const e = i.ticketmasterEvent;
+    const key = `${dayOfListing(i)}::${e.venueId ?? e.venueName ?? i.ticketmasterEvent.id}::${wordSet(kinds.get(i)!.title)}`;
+    (groups.get(key) ?? groups.set(key, []).get(key)!).push(i);
+  }
+  const at = (i: TicketmasterFeedItem) => i.occurs_at ?? '~';
+  const resale = (i: TicketmasterFeedItem) => Number(!/\bticketmaster\./.test(i.ticketmasterEvent.ticketUrl ?? ''));
+  const row = new Map<TicketmasterFeedItem, TicketmasterFeedItem>();
+  for (const g of groups.values()) {
+    if (g.length < 2) { row.set(g[0], g[0]); continue; }
+    // The ordinary ticket first, then Ticketmaster's own listing, then the earliest start.
+    const [best] = [...g].sort((a, b) => kinds.get(a)!.rank - kinds.get(b)!.rank || resale(a) - resale(b) || at(a).localeCompare(at(b))
+      || a.ticketmasterEvent.id.localeCompare(b.ticketmasterEvent.id));
+    const rank = kinds.get(best)!.rank;
+    const starts = [...new Map(g.filter((i) => i.occurs_at && kinds.get(i)!.rank <= Math.max(rank, 1)).map((i) => [i.occurs_at, i])).values()].sort((a, b) => at(a).localeCompare(at(b)));
+    const e = { ...best.ticketmasterEvent, title: kinds.get(best)!.title };
+    if (starts.length < 2) { row.set(g[0], { ...best, ticketmasterEvent: e }); continue; }
+    // The row stands under the day's first start; the link is the ordinary ticket's.
+    const [first] = starts, last = starts[starts.length - 1];
+    row.set(g[0], { ...best, occurs_at: first.occurs_at, ticketmasterEvent: { ...e, localTime: first.ticketmasterEvent.localTime,
+      run: { slots: starts.length, days: 1, lastOccursAt: last.occurs_at, lastLocalDate: last.ticketmasterEvent.localDate ?? null, ...runTimes(first, starts), ...dayEnd(first, starts) } } });
+  }
+  return kept.flatMap((i) => (row.has(i) ? [row.get(i)!] : []));
 }
 
 /** One leaf window of a query (tm_events T2). `complete`: every page arrived and the API total is under the cap. `capped`: every page
@@ -1421,6 +1455,9 @@ export function _resetTicketmasterCacheForTests(): void {
   _clubSlots.clear();
 }
 
+/** Venues whose postcode lies in the council next door: Heaton Park (M25 0EQ, Bury by its postcode) is Manchester's own park (owner 31 Dec 2026). */
+const COUNCIL_OF_VENUE: Record<string, string> = { 'Heaton Park': 'Manchester' };
+
 /** Greater Manchester is ten councils under one postal town: Old Trafford and Salford Community Stadium are "Manchester" to the seller. A venue in one of the
  *  town's own councils, by its postcode, is said to be there (owner 22 Dec 2026, M7a). A town of one council, and a venue outside them, stay as they are. */
 export function withCouncils(items: TicketmasterFeedItem[], authorities: string[] = [], cache?: Record<string, PostcodeAuthority>): TicketmasterFeedItem[] {
@@ -1431,7 +1468,7 @@ export function withCouncils(items: TicketmasterFeedItem[], authorities: string[
   return items.map((i, n) => {
     const e = i.ticketmasterEvent;
     // A postcode postcodes.io does not know (M50 2AZ, The Lowry): the seller's town, when it is one of the councils.
-    const name = council(hits[n]) ?? (!hits[n]?.gss && e.venueCountryCode === 'GB' && names.has(e.venueCity) ? e.venueCity : null);
+    const name = COUNCIL_OF_VENUE[e.venueName ?? ''] ?? council(hits[n]) ?? (!hits[n]?.gss && e.venueCountryCode === 'GB' && names.has(e.venueCity) ? e.venueCity : null);
     return name ? { ...i, ticketmasterEvent: { ...e, venueCity: name, venuePostTown: e.venueCity } } : i;
   });
 }
@@ -1465,7 +1502,7 @@ type TownTicketmasterConfig = {
   inTown?: { authorities?: string[] };
   /** The town's IANA zone: source "db" needs it for date-only events (shown all of their local day); every SiteConfig has one. */
   timezone?: string;
-  ticketmaster?: { enabled: boolean; latitude: number; longitude: number; radiusMiles: number; source?: 'api' | 'db'; groupRepeats?: boolean; placeholderPoints?: { lat: number; lon: number }[]; venuePoints?: { street: string; lat: number; lon: number }[] };
+  ticketmaster?: { enabled: boolean; latitude: number; longitude: number; radiusMiles: number; source?: 'api' | 'db'; groupRepeats?: boolean; oneRowPerDay?: boolean; placeholderPoints?: { lat: number; lon: number }[]; venuePoints?: { street: string; lat: number; lon: number }[] };
   bigShows?: { enabled: boolean; maxMiles: number };
   /** A town with a venue register: its start times go before Ticketmaster's door times (lib/register-times.ts). */
   townId?: string;
@@ -1529,6 +1566,7 @@ export async function getTicketmasterEventsForTown(
     const slots = items
       .then((items) => { reportUncachedVenuePostcodes(items); return dropMisplacedVenues(withVenuePoints(withoutPlaceholderPoints(items, siteConfig.ticketmaster!.placeholderPoints), siteConfig.ticketmaster!.venuePoints, { latitude, longitude }), { latitude, longitude }, fetchRadius); })
       .then((items) => withCouncils(items, siteConfig.inTown?.authorities))
+      .then((items) => (siteConfig.ticketmaster!.oneRowPerDay ? oneRowPerDay(items) : items))
       .then((items) => withKnownSoldOut(items, siteConfig.townId))
       .then(async (items) => (await import('./venue-shows')).withVenueShows(items, { townId: siteConfig.townId, timezone: siteConfig.timezone, center: { latitude, longitude } }, buildNow()))
       .then((items) => startsFromRegister(items, siteConfig));

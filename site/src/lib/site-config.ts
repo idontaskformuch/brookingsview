@@ -523,6 +523,8 @@ export interface SiteConfig {
   ticketmaster?: { enabled: boolean; latitude: number; longitude: number; radiusMiles: number; source?: 'api' | 'db';
     /** A9 C3 (owner 17 Dec): fold repeated time slots of one event at one venue into one listing (lib/ticketmaster.ts groupRepeatSlots). */
     groupRepeats?: boolean;
+    /** The kinds of ticket for one event on one day are one row (owner 31 Dec 2026): lib/ticketmaster.ts oneRowPerDay. */
+    oneRowPerDay?: boolean;
     /** Map points that are not the venue's own: lib/ticketmaster.ts withoutPlaceholderPoints. */
     placeholderPoints?: { lat: number; lon: number }[];
     /** The building's own point by street address, where Ticketmaster gives the middle of the postcode: lib/ticketmaster.ts withVenuePoints. */
@@ -1292,7 +1294,7 @@ const CITIES: Record<string, SiteConfig> = {
     // St Peter's Square (recon 13 Dec); Ticketmaster (M7a) uses it with 18 mi, source "db" from day one.
     townCenter: { lat: 53.478, lon: -2.2445 },
     // Etapp 1 (owner 31 Dec 2026): Ticketmaster GB for all of Greater Manchester from the scrape-time store (manchester-scrape.yml).
-    ticketmaster: { enabled: true, latitude: 53.478, longitude: -2.2445, radiusMiles: 18, source: 'db' },
+    ticketmaster: { enabled: true, latitude: 53.478, longitude: -2.2445, radiusMiles: 18, source: 'db', oneRowPerDay: true },
     hasWhatsOn: true,
     // Glasgow's evening pages. The venue's own town on each row (Salford, Stockport, Bolton), not "In Manchester" for all ten boroughs.
     eveningLayer: { mode: 'threshold', maxMiles: 18, includeTicketmasterSports: true, h1: 'Tonight in Greater Manchester', cards: { regions: {}, cityLabels: true } },

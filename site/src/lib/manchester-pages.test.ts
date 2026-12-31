@@ -1,10 +1,11 @@
 /** Manchester's first pages with data (etapp 1, owner 31 Dec 2026): what was wrong when they were first read, and must not come back. The rows are stored
  *  Ticketmaster rows of 31 Dec 2026 (fixtures/tm-manchester-2026-12-31.json).
- *  QA build.premium-tickets-suffix, build.council-by-postcode, build.british-copy, build.flood-link-by-nation. */
+ *  QA build.one-row-per-event-and-day, build.premium-tickets-suffix, build.council-by-postcode, build.british-copy, build.flood-link-by-nation. */
 import { describe, expect, it } from 'vitest';
 import fixture from './fixtures/tm-manchester-2026-12-31.json';
+import kinds from './fixtures/tm-manchester-ticket-kinds-2026-12-31.json';
 import postcodes from '../data/postcodes/authorities.json';
-import { normalizeTicketmasterRaw, venuePlaceLabel, withCouncils, type RawTicketmasterEvent } from './ticketmaster';
+import { normalizeTicketmasterRaw, oneRowPerDay, venuePlaceLabel, withCouncils, type RawTicketmasterEvent } from './ticketmaster';
 import { ALL_CONFIGS } from './site-config';
 import { CLUSTERS, SPOKE_NAV_COPY } from '../config/clusters';
 import { localCopy, localWeekLabel } from './british-copy';
@@ -40,6 +41,33 @@ describe('Manchester, the seller\'s rows', () => {
   });
   it('a town of one council is untouched', () => {
     expect(withCouncils(items, ['S12000049'])).toBe(items);
+  });
+});
+
+describe('Manchester, one row per event and day (owner 31 Dec 2026)', () => {
+  const cache = (postcodes as unknown as { postcodes: Parameters<typeof withCouncils>[2] }).postcodes;
+  const all = withCouncils(normalizeTicketmasterRaw(kinds.rows as unknown as RawTicketmasterEvent[]), gm.inTown!.authorities, cache);
+  const rows = oneRowPerDay(all).map((i) => i.ticketmasterEvent);
+  const named = (re: RegExp) => rows.filter((e) => re.test(e.title));
+  it('the town asks for it, and no other town does', () => {
+    expect(ALL_CONFIGS.filter((c) => c.ticketmaster?.oneRowPerDay).map((c) => c.townId)).toEqual(['greater_manchester']);
+  });
+  it('Parklife: one row, the link is the ordinary (GA) ticket, in Manchester', () => {
+    expect(all.filter((i) => /parklife/i.test(i.ticketmasterEvent.title))).toHaveLength(3);
+    expect(named(/parklife/i).map((e) => [e.title, e.localDate, venuePlaceLabel(e, 'Manchester')])).toEqual([['Parklife 2027', '2027-07-10', 'In Manchester']]);
+    expect(named(/parklife/i)[0].ticketUrl).toMatch(/parklife-2027-weekend-ga/);
+  });
+  it('Tinlicker: one row, Ticketmaster\'s own listing', () => {
+    expect(named(/tinlicker/i).map((e) => [e.title, e.run])).toEqual([['NYE w/ Tinlicker (DJ Set)', undefined]]);
+    expect(named(/tinlicker/i)[0].ticketUrl).toMatch(/ticketmaster\.co\.uk/);
+  });
+  it('two start times on one day are both on the row', () => {
+    expect(named(/^dynamo/i).map((e) => [e.title, e.run?.days, e.run?.dayTimes])).toEqual([['Dynamo', 1, ['17:30:00', '20:15:00']]]);
+  });
+  it('a festival day is one row; its parking and lockers are none', () => {
+    expect(named(/creamfields|locker/i).map((e) => [e.title, e.localDate])).toEqual([['Creamfields 2027', '2027-08-28']]);
+    expect(named(/creamfields/i)[0].ticketUrl).toMatch(/standard/);
+    expect(named(/olly murs/i).map((e) => e.title)).toHaveLength(1);
   });
 });
 
