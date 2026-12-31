@@ -13,6 +13,7 @@ import {
   type FeedItem, isToday, isThisWeekend, isFreeEvent, isLibraryEvent, isKidsEvent, isCampusEvent, isOutdoorEvent,
 } from './events';
 import { siteConfig } from './site-config';
+import { localCopy } from './british-copy';
 import { forCountry } from './country-profile';
 
 export interface FacetContext {
@@ -45,7 +46,7 @@ export const EVENT_FACETS: EventFacet[] = [
     heading: "Today's events",
     titleTemplate: (cityName, siteName) => `Events Today in ${cityName} — ${siteName}`,
     descriptionTemplate: (cityName) =>
-      `What's happening today in ${cityName} — library programs, city events and community happenings, updated daily.`,
+      localCopy(`What's happening today in ${cityName} — library programs, city events and community happenings, updated daily.`, siteConfig.townId),
     intro: (cityName) => `Everything on the calendar today in ${cityName}, updated daily.`,
     matches: (item, ctx) => isToday(item, ctx.today, ctx.timezone),
   },
@@ -65,7 +66,7 @@ export const EVENT_FACETS: EventFacet[] = [
     heading: 'Free events',
     titleTemplate: (cityName, siteName) => `Free Events in ${cityName} This Week — ${siteName}`,
     descriptionTemplate: (cityName) =>
-      `Free things to do in ${cityName} this week — library, park and ${forCountry(siteConfig.country, 'community-center', 'community-centre')} programs, updated daily.`,
+      localCopy(`Free things to do in ${cityName} this week — library, park and ${forCountry(siteConfig.country, 'community-center', 'community-centre')} programs, updated daily.`, siteConfig.townId),
     intro: (cityName) =>
       `Free things to do in ${cityName} this week, updated daily. Limited to events at the ` +
       'library, parks and ' + forCountry(siteConfig.country, 'community centers', 'community centres') + ' -- the only venues where "free" is a known fact, not a guess.',

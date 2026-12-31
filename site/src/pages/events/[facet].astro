@@ -29,7 +29,6 @@ import { getFacetData, liveFacetSlugs, townFacets } from '../../lib/event-facets
 import { buildEventJsonLd } from '../../lib/event-jsonld';
 import { type EventFacet } from '../../lib/event-facets';
 import { siteConfig } from '../../lib/site-config';
-import { localCopy } from '../../lib/british-copy';
 import { countryProfile } from '../../lib/country-profile';
 import { buildBreadcrumbJsonLd, type BreadcrumbEntry } from '../../lib/article-jsonld';
 import { buildClusterBreadcrumbTrail, resolveHubBacklink } from '../../lib/clusters';
@@ -64,7 +63,7 @@ const { facet, items: facetItems, alsoListedBy, facilities, live } = Astro.props
 const items: OwnFeedItem[] = facetItems.filter(isOwnFeedItem);
 
 const title = facet.titleTemplate(siteConfig.cityName, siteConfig.siteName);
-const description = localCopy(facet.descriptionTemplate(siteConfig.cityName), siteConfig.townId);
+const description = facet.descriptionTemplate(siteConfig.cityName);
 const canonicalUrl = new URL(`/events/${facet.slug}/`, Astro.site ?? siteConfig.siteUrl).href;
 // AdSense "low value content" remediation, Phase A4: a facet with fewer
 // than 3 matching events is functionally the "empty state" this page

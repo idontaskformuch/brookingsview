@@ -12,7 +12,7 @@ const WORDS: [RegExp, string][] = [
   [/\b(development|project) or ordinance\b/g, '$1'],
   [/\bdevelopments, ordinances and civic projects\b/g, 'developments and civic projects'],
   [/\blibrary programs, city events and community happenings\b/g, 'shows, library events and community events'],
-  [/\blibrary, park and community-center programs\b/g, 'library, park and community centre events'], // gb-spelling
+  [/\blibrary, park and community-cent(?:er|re) programs\b/g, 'library, park and community centre events'], // gb-spelling
   [/\bcity hall and other public facilities\b/g, 'council offices and other public facilities'],
   [/\bCity [Hh]all\b/g, 'Council'], [/\bcity hall\b/g, 'council'],
   [/\bTheater/g, 'Theatre'], [/\btheater/g, 'theatre'],
