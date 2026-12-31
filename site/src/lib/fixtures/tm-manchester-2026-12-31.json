@@ -1,0 +1,1129 @@
+{
+ "read": "2026-12-31",
+ "town": "greater_manchester",
+ "rows": [
+  {
+   "id": "G5vHZ_2RAIfu-",
+   "url": "https://www.ticketmaster.co.uk/manchester-storm-vs-sheffield-steelers-manchester-01-01-2027/event/1F0064FBC5A14361",
+   "info": "Doors: 16:30 Face Off: 18:00",
+   "name": "Manchester Storm vs Sheffield Steelers",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-01T18:00:00Z",
+     "localDate": "2027-01-01",
+     "localTime": "18:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2027-01-01T20:00:00Z",
+     "startDateTime": "2026-08-03T09:00:00Z"
+    }
+   },
+   "images": [
+    {
+     "url": "https://s1.ticketm.net/dam/a/ae9/2948bb63-a028-47b9-9c94-a3510ef7cae9_SOURCE",
+     "width": 2426,
+     "height": 1365
+    }
+   ],
+   "promoter": {
+    "id": "6862",
+    "name": "MANCHESTER STORM ICE HOCKEY"
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ9177A4f",
+      "city": {
+       "name": "Manchester"
+      },
+      "name": "AO Arena",
+      "address": {
+       "line1": "Victoria Station, Hunts Bank"
+      },
+      "country": {
+       "countryCode": "GB"
+      },
+      "distance": 0.7,
+      "location": {
+       "latitude": "53.48816400",
+       "longitude": "-2.24406600"
+      },
+      "postalCode": "M3 1AR"
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9174gA7",
+      "name": "Manchester Storm"
+     },
+     {
+      "id": "K8vZ9175VuV",
+      "name": "Sheffield Steelers"
+     }
+    ]
+   },
+   "pleaseNote": "Under 14s must be accompanied by an adult over 18.",
+   "classifications": [
+    {
+     "type": {
+      "name": "Group"
+     },
+     "genre": {
+      "name": "Hockey"
+     },
+     "primary": true,
+     "segment": {
+      "name": "Sports"
+     }
+    }
+   ]
+  },
+  {
+   "id": "G5vHZ_2Xv2etH",
+   "url": "https://www.ticketmaster.co.uk/manchester-storm-vs-sheffield-steelers-premium-manchester-01-01-2027/event/1F0064FF813C2A7C",
+   "info": "Mezz Restaurant: 5.30pm Mezz Entry: 5.30pm Fast Track: 6pm Schweppes Signature Lounge: 6pm Beautiful North: 6pm Private Suites: 6pm Shared Suites: 6pm",
+   "name": "Manchester Storm vs Sheffield Steelers - Premium Tickets",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-01T18:00:00Z",
+     "localDate": "2027-01-01",
+     "localTime": "18:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2027-01-01T17:30:00Z",
+     "startDateTime": "2026-08-03T09:00:00Z"
+    }
+   },
+   "images": [
+    {
+     "url": "https://s1.ticketm.net/dam/a/ae9/2948bb63-a028-47b9-9c94-a3510ef7cae9_SOURCE",
+     "width": 2426,
+     "height": 1365
+    }
+   ],
+   "promoter": {
+    "id": "4580",
+    "name": "ASM T-A AO ARENA"
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ9177A4f",
+      "city": {
+       "name": "Manchester"
+      },
+      "name": "AO Arena",
+      "address": {
+       "line1": "Victoria Station, Hunts Bank"
+      },
+      "country": {
+       "countryCode": "GB"
+      },
+      "distance": 0.7,
+      "location": {
+       "latitude": "53.48816400",
+       "longitude": "-2.24406600"
+      },
+      "postalCode": "M3 1AR"
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9174gA7",
+      "name": "Manchester Storm"
+     },
+     {
+      "id": "K8vZ9175VuV",
+      "name": "Sheffield Steelers"
+     }
+    ]
+   },
+   "pleaseNote": "Under 14s must be accompanied by an adult over 18. A max of 6 tickets per person and per household applies. Tickets in excess of 6 will be cancelled.",
+   "classifications": [
+    {
+     "type": {
+      "name": "Group"
+     },
+     "genre": {
+      "name": "Hockey"
+     },
+     "primary": true,
+     "segment": {
+      "name": "Sports"
+     }
+    }
+   ]
+  },
+  {
+   "id": "G5vHZ_4p_xxUM",
+   "url": "https://www.ticketmaster.co.uk/toto-venue-premium-tickets-manchester-20-06-2027/event/1F006555998A2DB7",
+   "name": "Toto - Venue Premium Tickets",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-06-20T16:30:00Z",
+     "localDate": "2027-06-20",
+     "localTime": "17:30:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2027-06-20T16:30:00Z",
+     "startDateTime": "2026-10-23T09:00:00Z"
+    }
+   },
+   "images": [
+    {
+     "url": "https://s1.ticketm.net/dam/a/6f6/d7e511cb-d03a-4754-a31f-d633f589e6f6_SOURCE",
+     "width": 6720,
+     "height": 4480
+    }
+   ],
+   "promoter": {
+    "id": "4580",
+    "name": "ASM T-A AO ARENA"
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ9177A4f",
+      "city": {
+       "name": "Manchester"
+      },
+      "name": "AO Arena",
+      "address": {
+       "line1": "Victoria Station, Hunts Bank"
+      },
+      "country": {
+       "countryCode": "GB"
+      },
+      "distance": 0.7,
+      "location": {
+       "latitude": "53.48816400",
+       "longitude": "-2.24406600"
+      },
+      "postalCode": "M3 1AR"
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ91712y7",
+      "name": "Toto"
+     },
+     {
+      "id": "K8vZ917h7GV",
+      "name": "AO Arena - Premium Packages"
+     }
+    ]
+   },
+   "pleaseNote": "Under 14s must be accompanied by an adult over 18. A max of 6 tickets per person and per household applies. Tickets in excess of 6 will be cancelled.",
+   "classifications": [
+    {
+     "type": {
+      "name": "Undefined"
+     },
+     "genre": {
+      "name": "Rock"
+     },
+     "primary": true,
+     "segment": {
+      "name": "Music"
+     }
+    }
+   ]
+  },
+  {
+   "id": "G5vHZ_bnvqo9d",
+   "url": "https://www.ticketmaster.co.uk/misfits-boxing-venue-premium-manchester-23-01-2027/event/1F00658A817515C3",
+   "name": "Misfits Boxing - Venue Premium",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-23T16:30:00Z",
+     "localDate": "2027-01-23",
+     "localTime": "16:30:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "offsale"
+    }
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false
+    }
+   },
+   "images": [
+    {
+     "url": "https://s1.ticketm.net/dam/a/889/ede7125d-ab53-42de-80e0-c6985801f889_SOURCE",
+     "width": 2426,
+     "height": 1365
+    }
+   ],
+   "promoter": {
+    "id": "4580",
+    "name": "ASM T-A AO ARENA"
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ9177A4f",
+      "city": {
+       "name": "Manchester"
+      },
+      "name": "AO Arena",
+      "address": {
+       "line1": "Victoria Station, Hunts Bank"
+      },
+      "country": {
+       "countryCode": "GB"
+      },
+      "distance": 0.7,
+      "location": {
+       "latitude": "53.48816400",
+       "longitude": "-2.24406600"
+      },
+      "postalCode": "M3 1AR"
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917QJQ0",
+      "name": "Misfits Boxing"
+     },
+     {
+      "id": "K8vZ917h7GV",
+      "name": "AO Arena - Premium Packages"
+     }
+    ]
+   },
+   "pleaseNote": "Under 14s must be accompanied by an adult over 18. A max of 6 tickets per person and per household applies. Tickets in excess of 6 will be cancelled.",
+   "classifications": [
+    {
+     "type": {
+      "name": "Undefined"
+     },
+     "genre": {
+      "name": "Boxing"
+     },
+     "primary": true,
+     "segment": {
+      "name": "Sports"
+     }
+    }
+   ]
+  },
+  {
+   "id": "1AMZk3pGkdb2gTs",
+   "url": "https://www.eventtravel.com/rush-vip-tickets-europe-2027?agentCodeWeblink=AF294",
+   "name": "Rush: Official Premium Ticket & VIP Ticket & Hotel Experiences",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-03-12T19:31:00Z",
+     "localDate": "2027-03-12",
+     "localTime": "19:31:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2027-03-12T19:31:00Z",
+     "startDateTime": "2026-02-22T10:00:00Z"
+    }
+   },
+   "images": [
+    {
+     "url": "https://s1.ticketm.net/dam/a/6bd/c02199ad-8d22-4668-8973-f400d85826bd_SOURCE",
+     "width": 2426,
+     "height": 1365
+    }
+   ],
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ9177z1f",
+      "city": {
+       "name": "Manchester"
+      },
+      "name": "Co-op Live",
+      "address": {
+       "line1": "1 Sports City Way"
+      },
+      "country": {
+       "countryCode": "GB"
+      },
+      "distance": 1.94,
+      "location": {
+       "latitude": "53.48661136",
+       "longitude": "-2.19957970"
+      },
+      "postalCode": "M11 3DU"
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917184V",
+      "name": "RUSH"
+     }
+    ]
+   },
+   "classifications": [
+    {
+     "type": {
+      "name": "Undefined"
+     },
+     "genre": {
+      "name": "Community/Civic"
+     },
+     "primary": true,
+     "segment": {
+      "name": "Miscellaneous"
+     }
+    }
+   ]
+  },
+  {
+   "id": "1AwZk3eGkdym-7N",
+   "url": "https://www.ticketweb.uk/event/charlotte-wessels-the-obsession-manchester-club-academy-tickets/14831463?REFERRAL_ID=tmfeed",
+   "name": "Charlotte Wessels Â the Obsession",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-02-07T18:30:00Z",
+     "localDate": "2027-02-07",
+     "localTime": "18:30:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2027-02-07T18:30:00Z",
+     "startDateTime": "2026-04-08T09:00:00Z"
+    }
+   },
+   "images": [],
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpZAn1FkA",
+      "city": {
+       "name": "Manchester"
+      },
+      "name": "Manchester Club Academy",
+      "address": {
+       "line1": "Manchester University Union"
+      },
+      "country": {
+       "countryCode": "GB"
+      },
+      "distance": 1.07,
+      "location": {
+       "latitude": "53.46438600",
+       "longitude": "-2.23222500"
+      },
+      "postalCode": "M13 9PR"
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917hdy0",
+      "name": "Charlotte Wessels"
+     }
+    ]
+   },
+   "classifications": [
+    {
+     "type": {
+      "name": "Undefined"
+     },
+     "genre": {
+      "name": "Pop"
+     },
+     "primary": true,
+     "segment": {
+      "name": "Music"
+     }
+    }
+   ]
+  },
+  {
+   "id": "G5vHZ_1MN4zdn",
+   "url": "https://www.ticketmaster.co.uk/emma-doran-emmaculate-salford-21-02-2027/event/1F0064ADE35780EA",
+   "info": "START: 20:00",
+   "name": "Emma Doran - Emmaculate",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-02-21T20:00:00Z",
+     "localDate": "2027-02-21",
+     "localTime": "20:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2027-02-21T20:00:00Z",
+     "startDateTime": "2026-05-13T15:10:02Z"
+    }
+   },
+   "images": [
+    {
+     "url": "https://s1.ticketm.net/dam/a/949/c47fde8b-b339-4015-945f-facda704f949_SOURCE",
+     "width": 2426,
+     "height": 1365
+    }
+   ],
+   "promoter": {
+    "id": "3427",
+    "name": "AVALON PROMOTIONS LTD"
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpZAn1dEA",
+      "city": {
+       "name": "Salford"
+      },
+      "name": "Quays Theatre - The Lowry",
+      "address": {
+       "line1": "Quays Theatre, The Lowry"
+      },
+      "country": {
+       "countryCode": "GB"
+      },
+      "distance": 2.2,
+      "location": {
+       "latitude": "53.47109661",
+       "longitude": "-2.29681249"
+      },
+      "postalCode": "M503AZ"
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917pAf7",
+      "name": "Emma Doran"
+     }
+    ]
+   },
+   "pleaseNote": "Over 14s only. A max of 6 tickets per person and per household applies. Tickets in excess of 6 will be cancelled.",
+   "classifications": [
+    {
+     "type": {
+      "name": "Undefined"
+     },
+     "genre": {
+      "name": "Comedy"
+     },
+     "primary": true,
+     "segment": {
+      "name": "Arts & Theatre"
+     }
+    }
+   ]
+  },
+  {
+   "id": "G5dzZ_23mpvhX",
+   "url": "https://www.ticketmaster.co.uk/ministry-hate-to-go-goodbye-europe-manchester-06-04-2027/event/3E0064F4AE5816FE",
+   "info": "Security - Bag Policy: Large bags including rucksacks are not allowed. There are no facilities to leave large bags or luggage. If you really have to bring a bag - and it's preferable you don't, please make sure it's small. Only one small bag per person is permitted and it must not be bigger than A4 size. Height: 28.7cm Width: 21cm Depth 15cm",
+   "name": "Ministry - Hate To Go, Goodbye Europe 2027",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-04-06T17:00:00Z",
+     "localDate": "2027-04-06",
+     "localTime": "18:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2027-04-06T20:00:00Z",
+     "startDateTime": "2026-07-27T09:00:00Z"
+    }
+   },
+   "images": [
+    {
+     "url": "https://s1.ticketm.net/dam/a/7cb/e270fe79-90d2-437a-a06b-603cabf557cb_SOURCE",
+     "width": 2426,
+     "height": 1365
+    }
+   ],
+   "promoter": {
+    "id": "4906",
+    "name": "ACADEMY MUSIC GROUP (O2 ACADEMY VICTORIA WAREHOUSE MANCHESTER)"
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ9177A50",
+      "city": {
+       "name": "Manchester"
+      },
+      "name": "O2 Victoria Warehouse Manchester",
+      "address": {
+       "line1": "Trafford Wharf Road"
+      },
+      "country": {
+       "countryCode": "GB"
+      },
+      "distance": 1.92,
+      "location": {
+       "latitude": "53.46437070",
+       "longitude": "-2.28530540"
+      },
+      "postalCode": "M17 1AB"
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9171Fef",
+      "name": "Ministry"
+     },
+     {
+      "id": "K8vZ917GoM7",
+      "name": "Die Krupps"
+     }
+    ]
+   },
+   "pleaseNote": "Age Restrictions: Over 14s Only. No Refunds will be given for incorrect ticket purchasing. Under 25s require ID to purchase alcohol. A max of 4 tickets per person and per household applies for the presale, rising to a max of 8 tickets per person and per household for the general sale. Tickets in excess of this will be cancelled.",
+   "classifications": [
+    {
+     "type": {
+      "name": "Undefined"
+     },
+     "genre": {
+      "name": "Rock"
+     },
+     "primary": true,
+     "segment": {
+      "name": "Music"
+     }
+    }
+   ]
+  },
+  {
+   "id": "G5vHZ_5MRHlX9",
+   "url": "https://www.ticketmaster.co.uk/cashh-manchester-05-03-2027/event/1F0064BDEFF2BF97",
+   "info": "Plus support from DJ Prime",
+   "name": "Cashh",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-03-05T19:30:00Z",
+     "localDate": "2027-03-05",
+     "localTime": "19:30:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "rescheduled"
+    }
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2027-03-05T19:30:00Z",
+     "startDateTime": "2026-06-05T09:00:00Z"
+    }
+   },
+   "images": [],
+   "promoter": {
+    "id": "6677",
+    "name": "METROPOLIS MUSIC FOR ARTIST, TOUR, FESTIVAL AND PRESALE NEWS"
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpZAnJkkA",
+      "city": {
+       "name": "Manchester"
+      },
+      "name": "Band On The Wall.",
+      "address": {
+       "line1": "25 Swan Street"
+      },
+      "country": {
+       "countryCode": "GB"
+      },
+      "distance": 0.65,
+      "location": {
+       "latitude": "53.48523500",
+       "longitude": "-2.23438900"
+      },
+      "postalCode": "M4 5JZ"
+     }
+    ]
+   },
+   "pleaseNote": "Over 10s only. Under 16s must be accompanied by an adult over 18. A max of 6 tickets per person and per household applies. Tickets in excess of 6 will be cancelled.",
+   "classifications": [
+    {
+     "type": {
+      "name": "Undefined"
+     },
+     "genre": {
+      "name": "Undefined"
+     },
+     "primary": true,
+     "segment": {
+      "name": "Undefined"
+     }
+    }
+   ]
+  },
+  {
+   "id": "G5vHZ_3mp7eAd",
+   "url": "https://www.ticketmaster.co.uk/flowerovlove-manchester-09-02-2027/event/1F00652B96102143",
+   "name": "Flowerovlove",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-02-09T19:00:00Z",
+     "localDate": "2027-02-09",
+     "localTime": "19:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2027-02-09T19:00:00Z",
+     "startDateTime": "2026-09-18T09:00:00Z"
+    }
+   },
+   "images": [
+    {
+     "url": "https://s1.ticketm.net/dam/a/31c/3928c2b5-0c55-43aa-97ff-d94e36b3f31c_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+     "width": 2048,
+     "height": 1152
+    }
+   ],
+   "promoter": {
+    "id": "6680",
+    "name": "SJM LIMITED (NEW)"
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZpZAnFvdA",
+      "city": {
+       "name": "Manchester"
+      },
+      "name": "Manchester The Deaf Institute.",
+      "address": {
+       "line1": "135 Grosvenor Street"
+      },
+      "country": {
+       "countryCode": "GB"
+      },
+      "distance": 0.64,
+      "location": {
+       "latitude": "53.47014000",
+       "longitude": "-2.23615900"
+      },
+      "postalCode": "M1 7HE"
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917Q5Gf",
+      "name": "Flowerovlove"
+     }
+    ]
+   },
+   "pleaseNote": "Over 14s only. A max of 6 tickets per person and per household applies. Tickets in excess of 6 will be cancelled.",
+   "classifications": [
+    {
+     "type": {
+      "name": "Undefined"
+     },
+     "genre": {
+      "name": "Rock"
+     },
+     "primary": true,
+     "segment": {
+      "name": "Music"
+     }
+    }
+   ]
+  },
+  {
+   "id": "17uYv0G61QfCeMI",
+   "url": "https://www.ticketmaster.co.uk/whitney-queen-of-the-night-warrington-04-02-2027/event/370064A694382DE8",
+   "name": "Whitney Queen of the Night",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-02-04T19:30:00Z",
+     "localDate": "2027-02-04",
+     "localTime": "19:30:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2027-02-04T19:30:00Z",
+     "startDateTime": "2026-05-15T09:00:00Z"
+    }
+   },
+   "images": [
+    {
+     "url": "https://s1.ticketm.net/dam/a/a83/85411686-97e8-4e24-a82a-f69c09ae5a83_SOURCE",
+     "width": 2560,
+     "height": 1440
+    }
+   ],
+   "promoter": {
+    "id": "3251",
+    "name": "CUFFE & TAYLOR EVENT MANAGEMENT"
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ9177W47",
+      "city": {
+       "name": "Warrington"
+      },
+      "name": "Pyramid and Parr Hall",
+      "address": {
+       "line1": "Palmyra Square"
+      },
+      "country": {
+       "countryCode": "GB"
+      },
+      "distance": 15.79,
+      "location": {
+       "latitude": "53.38737400",
+       "longitude": "-2.59668500"
+      },
+      "postalCode": "WA1 1BL"
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ917pU60",
+      "name": "Whitney Queen of the Night"
+     }
+    ]
+   },
+   "pleaseNote": "Under 14s must be accompanied by an adult over 18. A max of 6 tickets per person and per household applies. Tickets in excess of 6 will be cancelled.",
+   "classifications": [
+    {
+     "type": {
+      "name": "Undefined"
+     },
+     "genre": {
+      "name": "Rock"
+     },
+     "primary": true,
+     "segment": {
+      "name": "Music"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ZfqgVMyxjZBYPEHlIZA71F",
+   "url": "https://www.eticketing.co.uk/bwfc/EDP/Event/Index/4397",
+   "info": "Sky Bet Championship",
+   "name": "Bolton Wanderers v Charlton Athletic",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-26T19:45:00Z",
+     "localDate": "2027-01-26",
+     "localTime": "19:45:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2027-01-26T19:45:00Z",
+     "startDateTime": "2026-01-20T00:00:00Z"
+    }
+   },
+   "images": [],
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ917709f",
+      "city": {
+       "name": "Bolton"
+      },
+      "name": "Toughsheet Community Stadium",
+      "address": {
+       "line1": "Burnden Way"
+      },
+      "country": {
+       "countryCode": "GB"
+      },
+      "distance": 13.91,
+      "location": {
+       "latitude": "53.58017300",
+       "longitude": "-2.53627900"
+      },
+      "postalCode": "BL6 6JW"
+     }
+    ]
+   },
+   "pleaseNote": "Bolton Wanderers v Charlton Athletic",
+   "classifications": [
+    {
+     "segment": {
+      "name": "Undefined"
+     }
+    }
+   ]
+  },
+  {
+   "id": "G5vHZ_2RpQgoU",
+   "url": "https://www.ticketmaster.co.uk/rumours-of-fleetwood-mac-50th-anniversary-salford-20-06-2027/event/1F0064FBD66B5476",
+   "info": "Start time: 19:30",
+   "name": "Rumours of Fleetwood Mac - 50th Anniversary Tour 2027",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-06-20T18:00:00Z",
+     "localDate": "2027-06-20",
+     "localTime": "19:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2027-06-20T18:00:00Z",
+     "startDateTime": "2026-08-07T09:00:00Z"
+    }
+   },
+   "images": [
+    {
+     "url": "https://s1.ticketm.net/dam/a/c88/507a3924-fd6d-400c-a9e1-200723836c88_SOURCE",
+     "width": 2469,
+     "height": 2489
+    }
+   ],
+   "promoter": {
+    "id": "44",
+    "name": "CMP (UK) LTD"
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ9177F37",
+      "city": {
+       "name": "Salford"
+      },
+      "name": "The Lowry",
+      "address": {
+       "line1": "Pier 8"
+      },
+      "country": {
+       "countryCode": "GB"
+      },
+      "distance": 2.04,
+      "location": {
+       "latitude": "53.47399300",
+       "longitude": "-2.29374100"
+      },
+      "postalCode": "M502AZ"
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9175no7",
+      "name": "Rumours of Fleetwood Mac"
+     }
+    ]
+   },
+   "pleaseNote": "Under 14s must be accompanied by an adult over 18. A max of 6 tickets per person and per household applies. Tickets in excess of 6 will be cancelled.",
+   "classifications": [
+    {
+     "type": {
+      "name": "Group"
+     },
+     "genre": {
+      "name": "Undefined"
+     },
+     "primary": true,
+     "segment": {
+      "name": "Music"
+     }
+    }
+   ]
+  },
+  {
+   "id": "17uYv0G6GSrP7ni",
+   "url": "https://www.ticketmaster.co.uk/electric-callboy-vip-guided-tour-experience-manchester-23-01-2027/event/370064CCDE944AAC",
+   "info": "Does not include event ticket",
+   "name": "Electric Callboy - VIP Guided Tour Experience",
+   "dates": {
+    "start": {
+     "dateTBA": false,
+     "dateTBD": false,
+     "timeTBA": false,
+     "dateTime": "2027-01-23T18:00:00Z",
+     "localDate": "2027-01-23",
+     "localTime": "18:00:00",
+     "noSpecificTime": false
+    },
+    "status": {
+     "code": "onsale"
+    }
+   },
+   "sales": {
+    "public": {
+     "startTBA": false,
+     "startTBD": false,
+     "endDateTime": "2027-01-23T18:00:00Z",
+     "startDateTime": "2026-06-15T14:00:00Z"
+    }
+   },
+   "images": [
+    {
+     "url": "https://s1.ticketm.net/dam/a/51a/cc08889a-d9f6-4527-9764-91786f47151a_SOURCE",
+     "width": 5975,
+     "height": 4779
+    }
+   ],
+   "promoter": {
+    "id": "5910",
+    "name": "CO-OP LIVE"
+   },
+   "_embedded": {
+    "venues": [
+     {
+      "id": "KovZ9177z1f",
+      "city": {
+       "name": "Manchester"
+      },
+      "name": "Co-op Live",
+      "address": {
+       "line1": "1 Sports City Way"
+      },
+      "country": {
+       "countryCode": "GB"
+      },
+      "distance": 1.94,
+      "location": {
+       "latitude": "53.48661136",
+       "longitude": "-2.19957970"
+      },
+      "postalCode": "M11 3DU"
+     }
+    ],
+    "attractions": [
+     {
+      "id": "K8vZ9172L3f",
+      "name": "Electric Callboy"
+     }
+    ]
+   },
+   "pleaseNote": "Over 16s only on the standing floor. Under 15s must be accompanied by adult over 18 and be seated. A max of 8 tickets per person and per household applies. Tickets in excess of 8 will be cancelled.",
+   "classifications": [
+    {
+     "type": {
+      "name": "Undefined"
+     },
+     "genre": {
+      "name": "Metal"
+     },
+     "primary": true,
+     "segment": {
+      "name": "Music"
+     }
+    }
+   ]
+  }
+ ]
+}

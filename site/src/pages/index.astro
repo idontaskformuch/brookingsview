@@ -43,6 +43,7 @@ import { buildTownEventsView } from '../lib/events-town-view';
 import { homeBlocks, type DayRow } from '../lib/event-day-view';
 import { loadUpcomingMeetings } from '../lib/meetings-data';
 import { siteConfig } from '../lib/site-config';
+import { localCopy } from '../lib/british-copy';
 import { isSectionBuilt, linksToBuiltSection } from '../lib/sections';
 import { placeAbbr, countryProfile } from '../lib/country-profile';
 import { getHelpEntries, helpPageIsBuilt, resolveThisWeekImage } from '../lib/db';
@@ -250,7 +251,7 @@ const placesBlock: BlockItem[] = wants.has('places')
 const BLOCKS: Record<HomeBlockId, { kicker?: string; title: string; seeAllHref?: string; seeAllLabel?: string; variant: 'cards' | 'list'; items: BlockItem[]; links?: { href: string; label: string }[] }> = {
   tonight_weekend: { kicker: 'Out and about', title: 'Tonight & this weekend', seeAllHref: tonightSeeAll, variant: 'cards', items: tonightItems, links: tonightLinks },
   sports: { kicker: 'Sports', title: 'Next games and results', seeAllHref: isSectionBuilt('jackrabbits', siteConfig) ? '/jackrabbits/' : '/sports/', variant: 'list', items: sportsBlock },
-  cityhall: { kicker: 'City Hall', title: 'Meetings and decisions', seeAllHref: '/city-hall/', seeAllLabel: 'All meetings', variant: 'list', items: cityHallBlock },
+  cityhall: { kicker: localCopy('City Hall', siteConfig.townId), title: 'Meetings and decisions', seeAllHref: '/city-hall/', seeAllLabel: 'All meetings', variant: 'list', items: cityHallBlock },
   guides: { kicker: 'Guides', title: `Living in ${siteConfig.cityName}`, variant: 'cards', items: guidesBlock },
   places: { kicker: 'Places', title: 'Places to go', seeAllHref: '/facilities/', variant: 'cards', items: placesBlock },
   getting_around: { kicker: 'Getting around', title: 'Traffic and road closures', seeAllHref: '/traffic/', variant: 'list', items: gettingAroundBlock },

@@ -21,7 +21,7 @@ export const GIGS_MIN_IN_TOWN = siteThresholds().gigs.minInTown;
 export const GIGS_AROUND_MILES = siteThresholds().gigs.aroundMiles;
 export const GIGS_DAYS = siteThresholds().gigs.days;
 /** Towns that may get the page (owner: Glasgow first; Broomfield on 5 dec p3, Brookings and Moreno Valley off). */
-export const GIGS_TOWNS = new Set(['glasgow', 'broomfield_co']);
+export const GIGS_TOWNS = new Set(['glasgow', 'broomfield_co', 'greater_manchester']);
 
 /** "In town" for gigs: the layer's near radius, else IN_TOWN_THRESHOLD_MILES -- also for a card town (Moreno Valley, Glasgow), where
  *  /tonight/ itself does not split, so "at least 5 in town" means in town and not "anywhere within maxMiles" (owner 4 dec p4). */

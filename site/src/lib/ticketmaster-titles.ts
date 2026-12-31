@@ -16,6 +16,7 @@ export const TITLE_FIXES: Record<string, string> = {
   'M??kel?? Conducts Beethoven 9': 'Mäkelä Conducts Beethoven 9',
   'Keenan Trevonâ\u0080\u0099S Flowers After Dark Tour W/ Tba': 'Keenan Trevon’s Flowers After Dark Tour W/ Tba',
   'That 1 Guy Â\u0080\u0093 Salty Snacks Tour': 'That 1 Guy – Salty Snacks Tour',
+  'Charlotte Wessels Â\u0080\u0093 the Obsession': 'Charlotte Wessels – the Obsession',
   'Anime Nightâ® Feat. Shadow Realm': 'Anime Night® Feat. Shadow Realm',
   'Swimming Paul ??? North America Tour 2027 - 18+': 'Swimming Paul – North America Tour 2027 - 18+',
   'Rally ???Round The Family - Ages 16+': 'Rally ’Round The Family - Ages 16+',
@@ -53,8 +54,9 @@ export function splitSoldOut(title: string): { title: string; soldOut: boolean }
 /** Something sold beside a show, never the show itself: "MVP Court Pass (Check In By 1:30PM)", "Reggies Rooftop New Years Eve Package", "Dru Hill |
  *  Official Caesars Ticket + Hotel Packages", "The Pre-Show Speakeasy with Hazlett - *Not a Concert Ticket*", "Deacon Blue - Merch Bundle Upgrade
  *  (No Ticket Included)", "STEPS - Official VIP & Premium Ticket Experiences", "2027 National Western Stock Show Season Grounds Pass Jan 9-24",
- *  "2027 Stock Show Gift Certificates". */
-const TICKET_PRODUCT = /\b(?:court|fan) pass\b|\bpackages?\b(?!\s+tour)|\breplica game ball\b|\bnot a concert ticket\b|\bno ticket included\b|\bnot include event ticket\b|\bpremium ticket experiences?\b|\bvip upgrades?\s*$|\bseason (?:grounds )?pass\b|\bgift (?:certificate|card|voucher)s?\b/i;
+ *  "2027 Stock Show Gift Certificates", "Manchester Storm vs Sheffield Steelers - Premium Tickets", "Toto - Venue Premium Tickets",
+ *  "Rush: Official Premium Ticket & VIP Ticket & Hotel Experiences". */
+const TICKET_PRODUCT = /\b(?:court|fan) pass\b|\bpackages?\b(?!\s+tour)|\breplica game ball\b|\bnot a concert ticket\b|\bno ticket included\b|\bnot include event ticket\b|\bpremium ticket experiences?\b|\bvip upgrades?\s*$|\bseason (?:grounds )?pass\b|\bgift (?:certificate|card|voucher)s?\b|[-–—:]\s*(?:venue )?premium(?: tickets?)?\s*$|\bofficial premium ticket\b/i;
 export const isTicketProduct = (title: string | null | undefined): boolean => !!title && TICKET_PRODUCT.test(title);
 
 /** One ticket for several days: "Led Zeppelin 2 - 2 Day Ticket", "Dark Star Orchestra: 2-DAY Ticket", "Kiltro (TWO-DAY TICKETS)", "Mt. Joy - 2 DAY

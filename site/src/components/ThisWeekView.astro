@@ -13,6 +13,7 @@ import { publicBody, linkTarget } from '../lib/ai-text';
 import { buildDisplayRows } from '../lib/this-week';
 import type { ThisWeekProps } from '../lib/this-week-pages';
 import { siteConfig } from '../lib/site-config';
+import { localCopy, localWeekLabel } from '../lib/british-copy';
 import { weekDescription } from '../lib/meta-description';
 import { resolvePageMeta } from '../lib/page-meta';
 import { thisWeekTitle } from '../lib/evening-meta';
@@ -31,7 +32,7 @@ const liveFacets = await getLiveFacetSlugs(); // an empty event facet is not lin
 // Model-written text is never printed (lib/ai-text.ts): an AI weekly story gives no intro, the generic line below shows instead.
 const weeklyParagraphs = (weeklyStory ? publicBody(weeklyStory) : '').split('\n').map((p) => p.trim()).filter(Boolean);
 const weeklyIntro = weeklyParagraphs[0] ?? '';
-const pageMeta = resolvePageMeta('this-week', siteConfig, { WeekLabel: week.label });
+const pageMeta = resolvePageMeta('this-week', siteConfig, { WeekLabel: localWeekLabel(week, siteConfig.townId) });
 const hubBacklink = resolveHubBacklink('this-week', siteConfig);
 // The current week gets its own title for the whole week (owner 4 dec 2026, ctr answer 2: "This week in Glasgow, 30 Nov–6 Dec"); a past week,
 // noindex, keeps the dated pattern.
@@ -39,7 +40,7 @@ const title = isCurrent
   ? thisWeekTitle(siteConfig.cityName, Date.UTC(week.monday.y, week.monday.m - 1, week.monday.d) / 86_400_000, siteConfig.country === 'gb' ? 'gb' : 'us', siteConfig.siteName)
   : pageMeta.title;
 const university = siteConfig.university ?? null;
-const description = weekDescription(siteConfig, week.label, university?.name ?? null);
+const description = weekDescription(siteConfig, localWeekLabel(week, siteConfig.townId), university?.name ?? null);
 const canonicalUrl = new URL(`/this-week/${week.slug}/`, Astro.site ?? siteConfig.siteUrl).href;
 // Only a sports page this town builds (F18, 2026-11-13: Broomfield's weeks linked /sports/, a redirect to /).
 const sportsHref = townSportsHref(siteConfig);
@@ -106,7 +107,7 @@ const itemListJsonLd = hasAnyItems ? {
     <a href="/events/">All events →</a>
     {liveFacets.has('free') && <a href="/events/free/">Free events</a>}
     {liveFacets.has('kids') && <a href="/events/kids/">Kids &amp; family</a>}
-    <a href="/city-hall/">City hall</a>
+    <a href="/city-hall/">{localCopy('City hall', siteConfig.townId)}</a>
     {university?.campusFacet && liveFacets.has('campus')
       ? <a href="/events/campus/">{university.name}</a>
       : null}
@@ -114,7 +115,7 @@ const itemListJsonLd = hasAnyItems ? {
   </nav>
 
   {prevWeek && (
-    <p class="prev-week"><a href={`/this-week/${prevWeek.slug}/`}>← Week of {prevWeek.label}</a></p>
+    <p class="prev-week"><a href={`/this-week/${prevWeek.slug}/`}>← Week of {localWeekLabel(prevWeek, siteConfig.townId)}</a></p>
   )}
 
   {itemListJsonLd && (

@@ -49,6 +49,7 @@
     "england": {
       "label": "England",
       "holidays": [],
+      "officialLink": { "note": "Flood warnings", "label": "Environment Agency", "url": "https://check-for-flooding.service.gov.uk/" },
       "sources": { "police": "police-uk", "planning": "planning-portal", "property": "hm-land-registry", "foodHygiene": "fhrs", "floodWarnings": "environment-agency", "traffic": "national-highways" }
     }
   },

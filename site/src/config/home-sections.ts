@@ -61,7 +61,7 @@ export const HOME_SECTIONS_BY_TOWN: Record<string, HomeSections> = {
   },
   // Manchester M2 skeleton: as Chicago's C2 skeleton, only the blocks every town builds; M7 adds the rest.
   greater_manchester: {
-    upper: [], beside: ['cityhall'], lower: [],
+    upper: ['tonight_weekend'], beside: ['cityhall'], lower: [],
     guides: [],
   },
 };

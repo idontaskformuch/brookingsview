@@ -1778,6 +1778,26 @@
       "born_from": "31 Dec 2026: every Chicago build failed with Neon's 507 'response is too large (max is 67108864 bytes)'. Ticketmaster had listed the Balloon Museum with 3,619 entry times, and all stored rows (75 MB) were read in one answer. Fix: getTicketmasterStore in site/src/lib/db.ts reads 2,000 rows at a time (readAllPages).",
       "what": "tm_events.raw is read without a limit, or a page's rows are lost or doubled (vitest ticketmaster-store.test.ts)"
     },
+    "build.premium-tickets-suffix": {
+      "severity": "hard",
+      "born_from": "31 Dec 2026, first Manchester pages: 'Manchester Storm vs Sheffield Steelers - Premium Tickets' stood instead of the match, and 60 more AO Arena rows ended in '- Venue Premium' or '- Venue Premium Tickets'. Only the form with the words first (Glasgow) was known. Fix: TICKET_PRODUCT in site/src/lib/ticketmaster-titles.ts. Fixture: tm-manchester-2026-12-31.json.",
+      "what": "premium seats are listed as a show or instead of it (vitest manchester-pages.test.ts)"
+    },
+    "build.council-by-postcode": {
+      "severity": "hard",
+      "born_from": "31 Dec 2026, first Manchester pages: The Lowry (Salford) and O2 Victoria Warehouse (Trafford) stood as 'In Manchester', Bolton as '~14 miles away' (owner 22 Dec, M7a: by postcode). Fix: withCouncils in site/src/lib/ticketmaster.ts. Fixture: tm-manchester-2026-12-31.json.",
+      "what": "in a town of several councils a venue is not said to be in the council its postcode lies in (vitest manchester-pages.test.ts)"
+    },
+    "build.british-copy": {
+      "severity": "hard",
+      "born_from": "Owner 31 Dec 2026, Manchester: 'Council', not 'City hall', and no 'ordinance' or 'commission'. The first pages had all of them, 'Theater' and 'December 28, 2026 – January 3, 2027'. Fix: site/src/lib/british-copy.ts (Manchester only; Glasgow has the same words).",
+      "what": "a heading, menu label or description of Manchester has an American word or a week with the month first (vitest manchester-pages.test.ts)"
+    },
+    "build.flood-link-by-nation": {
+      "severity": "hard",
+      "born_from": "31 Dec 2026, first Manchester /weather/: 'Flood warnings: SEPA Floodline', which covers Scotland only. Fix: officialLink per nation in config/countries/gb.json.",
+      "what": "an English town links Scotland's flood warnings, or the other way round (vitest manchester-pages.test.ts, WeatherOfficialLinks.test.ts)"
+    },
     "data.park-sports-canceled": {
       "severity": "hard",
       "born_from": "Owner 30 Dec 2026: 587239, 587240 and 587241 (Boxing at Ada) stood on /sports/boxing/, while the registration site has 'Cancelled as of Jul 27, 2026'. tn7v-6rnw keeps canceled activities without a word. The field is space_status in rest/activity/detail/<number>. Fix: isCanceled in site/src/lib/park-sports.ts, canceled_of in scrapers/chicago_park_sports.py. Fixtures: park-sports-periods-2026-12-30.json, chicago_park_site/detail-587239.json.",

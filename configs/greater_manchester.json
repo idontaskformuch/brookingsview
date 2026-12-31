@@ -41,14 +41,14 @@
     "events": { "type": "multi", "enabled": false, "_notes": "M7: Ticketmaster via tm_events (source db, 53.478,-2.2445, 18 mi) first; then Visit Manchester JSON-LD, Octagon Bolton, Stockport Plaza, each with its own rule-13 check and yes." },
     "facilities": { "type": "osm", "enabled": false, "_notes": "M7c: libraries, parks, leisure from OpenStreetMap (Overpass, API_TERMS), credit '© OpenStreetMap contributors' (ODbL, owner 20 Dec). No Bury datasets (non-commercial OGL, owner 20 Dec)." },
     "transit_alerts": { "type": "tfgm", "enabled": false, "_notes": "TfGM UNAVAILABLE (owner 20 Dec): its real-time open data portal is closed and issues no new keys. /traffic/ stays off for the launch. A later /traffic/ phase evaluates national sources (BODS disruptions API, National Highways, National Rail Darwin), nothing built (plan 'Owner decision 20 Dec (TfGM)')." },
-    "weather": { "type": "api", "enabled": false, "provider": "met_office" },
-    "weather_alerts": { "type": "met_office", "enabled": false }
+    "weather": { "type": "api", "enabled": true, "provider": "met_office_datahub", "refresh_minutes": 120, "_notes": "As Glasgow (owner 31 Dec 2026): Met Office DataHub Site Specific, the point in `coordinates`, MET_OFFICE_API_KEY." },
+    "weather_alerts": { "type": "met_office_warnings", "enabled": true, "_notes": "As Glasgow (owner 31 Dec 2026): Met Office NSWWS, a warning is stored only when the point in `coordinates` is inside its polygon." }
   },
   "features": {
     "closure_watch": { "enabled": false, "districts": [], "weather_zones": [] },
     "new_in_town": { "enabled": false },
     "housing_market": { "enabled": false, "sales_source": null },
-    "whats_on": { "enabled": false },
+    "whats_on": { "enabled": true, "ticketmaster": { "enabled": true, "radius_miles": 18, "_notes": "Owner 31 Dec 2026: Ticketmaster GB for all of Greater Manchester. 18 mi from St Peter's Square; 20 mi adds only Daresbury (Creamfields) and Blackburn, nothing in the ten boroughs. Split by date (lib/ticketmaster.ts): 2 windows, 0 at the 1,000 cap. Mirrors site-config.ts." } },
     "workplace_watch": { "enabled": false },
     "comments": { "enabled": false },
     "games": { "enabled": false }

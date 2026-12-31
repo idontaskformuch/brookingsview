@@ -430,7 +430,7 @@ async function buildLastmodMap(townId, databaseUrl) {
     broomfield_co: ['/reviews/', '/recipes/', '/editorials/', '/columns/'],
     glasgow: ['/traffic/', '/advertising/', '/reviews/', '/recipes/', '/editorials/', '/columns/'],
     chicago_il: ['/advertising/', '/reviews/', '/recipes/', '/editorials/', '/columns/'],
-    greater_manchester: ['/facilities/', '/traffic/', '/weather/', '/advertising/', '/reviews/', '/recipes/', '/editorials/', '/columns/'],
+    greater_manchester: ['/facilities/', '/traffic/', '/advertising/', '/reviews/', '/recipes/', '/editorials/', '/columns/'],
   };
   for (const p of DISABLED_PAGES[townId] ?? []) noindexThinPageUrls.add(p);
   // /safety/ exists only where siteConfig.safetyNotices is set (mirror, checked by src/lib/safety-view.test.ts); elsewhere it is a redirect stub and stays out of the sitemap.

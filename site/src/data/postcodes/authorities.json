@@ -1,6 +1,13 @@
 {
  "_source": "postcodes.io bulk lookup (codes.admin_district, latitude, longitude). Contains OS data (c) Crown copyright and database right; Royal Mail data (c) Royal Mail copyright and database right; source: Office for National Statistics. Written by scripts/refresh_postcode_authorities.py; edit by re-running it, not by hand.",
  "postcodes": {
+  "BL6 6JW": {
+   "gss": "E08000001",
+   "name": "Bolton",
+   "lat": 53.580185,
+   "lon": -2.536279,
+   "checked": "2026-12-31"
+  },
   "G1 1DA": {
    "gss": "S12000049",
    "name": "Glasgow City",
@@ -496,6 +503,363 @@
    "lon": -4.348555,
    "checked": "2026-12-12"
   },
+  "M1 1BE": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.482702,
+   "lon": -2.232941,
+   "checked": "2026-12-31"
+  },
+  "M1 1DF": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.483356,
+   "lon": -2.233848,
+   "checked": "2026-12-31"
+  },
+  "M1 1FL": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.483682,
+   "lon": -2.232539,
+   "checked": "2026-12-31"
+  },
+  "M1 1JN": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.482616,
+   "lon": -2.235276,
+   "checked": "2026-12-31"
+  },
+  "M1 2QF": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.476016,
+   "lon": -2.227375,
+   "checked": "2026-12-31"
+  },
+  "M1 5NQ": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.474422,
+   "lon": -2.24308,
+   "checked": "2026-12-31"
+  },
+  "M1 5WW": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.474017,
+   "lon": -2.243274,
+   "checked": "2026-12-31"
+  },
+  "M1 5WZ": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.474191,
+   "lon": -2.250507,
+   "checked": "2026-12-31"
+  },
+  "M1 6FT": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.475136,
+   "lon": -2.24087,
+   "checked": "2026-12-31"
+  },
+  "M1 7DB": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.474117,
+   "lon": -2.238333,
+   "checked": "2026-12-31"
+  },
+  "M1 7FS": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.472875,
+   "lon": -2.238959,
+   "checked": "2026-12-31"
+  },
+  "M1 7HE": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.470328,
+   "lon": -2.236338,
+   "checked": "2026-12-31"
+  },
+  "M1 7HL": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.471066,
+   "lon": -2.235725,
+   "checked": "2026-12-31"
+  },
+  "M11 3DU": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.486852,
+   "lon": -2.199462,
+   "checked": "2026-12-31"
+  },
+  "M11 3FF": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.484222,
+   "lon": -2.202811,
+   "checked": "2026-12-31"
+  },
+  "M11 4DQ": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.486398,
+   "lon": -2.196838,
+   "checked": "2026-12-31"
+  },
+  "M12 4TF": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.460305,
+   "lon": -2.191431,
+   "checked": "2026-12-31"
+  },
+  "M12 6AP": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.469429,
+   "lon": -2.221962,
+   "checked": "2026-12-31"
+  },
+  "M12 6HR": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.475429,
+   "lon": -2.224389,
+   "checked": "2026-12-31"
+  },
+  "M13 9PR": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.464394,
+   "lon": -2.232209,
+   "checked": "2026-12-31"
+  },
+  "M13 9RD": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.468574,
+   "lon": -2.236961,
+   "checked": "2026-12-31"
+  },
+  "M14 6LW": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.444776,
+   "lon": -2.220644,
+   "checked": "2026-12-31"
+  },
+  "M15 4FN": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.472932,
+   "lon": -2.246597,
+   "checked": "2026-12-31"
+  },
+  "M15 6AD": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.468037,
+   "lon": -2.240016,
+   "checked": "2026-12-31"
+  },
+  "M15 6SY": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.462182,
+   "lon": -2.237408,
+   "checked": "2026-12-31"
+  },
+  "M17 1AB": {
+   "gss": "E08000009",
+   "name": "Trafford",
+   "lat": 53.464317,
+   "lon": -2.284943,
+   "checked": "2026-12-31"
+  },
+  "M17 1EH": {
+   "gss": "E08000009",
+   "name": "Trafford",
+   "lat": 53.469674,
+   "lon": -2.333245,
+   "checked": "2026-12-31"
+  },
+  "M2 3GX": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.47622,
+   "lon": -2.247279,
+   "checked": "2026-12-31"
+  },
+  "M2 3WS": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.475351,
+   "lon": -2.245994,
+   "checked": "2026-12-31"
+  },
+  "M2 5QR": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.478401,
+   "lon": -2.248874,
+   "checked": "2026-12-31"
+  },
+  "M23 0AB": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.403926,
+   "lon": -2.283307,
+   "checked": "2026-12-31"
+  },
+  "M24 2DB": {
+   "gss": "E08000005",
+   "name": "Rochdale",
+   "lat": 53.551727,
+   "lon": -2.178908,
+   "checked": "2026-12-31"
+  },
+  "M25 0EQ": {
+   "gss": "E08000002",
+   "name": "Bury",
+   "lat": 53.523804,
+   "lon": -2.264058,
+   "checked": "2026-12-31"
+  },
+  "M3 1AR": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.488063,
+   "lon": -2.244152,
+   "checked": "2026-12-31"
+  },
+  "M3 3HP": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.478845,
+   "lon": -2.251378,
+   "checked": "2026-12-31"
+  },
+  "M3 4EN": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.477374,
+   "lon": -2.249832,
+   "checked": "2026-12-31"
+  },
+  "M3 4JQ": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.478799,
+   "lon": -2.255988,
+   "checked": "2026-12-31"
+  },
+  "M3 4JR": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.476532,
+   "lon": -2.256879,
+   "checked": "2026-12-31"
+  },
+  "M30 7EY": {
+   "gss": "E08000006",
+   "name": "Salford",
+   "lat": 53.469646,
+   "lon": -2.376012,
+   "checked": "2026-12-31"
+  },
+  "M33 7ZF": {
+   "gss": "E08000009",
+   "name": "Trafford",
+   "lat": 53.425127,
+   "lon": -2.320001,
+   "checked": "2026-12-31"
+  },
+  "M4 1LE": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.483356,
+   "lon": -2.23409,
+   "checked": "2026-12-31"
+  },
+  "M4 1LJ": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.484329,
+   "lon": -2.232874,
+   "checked": "2026-12-31"
+  },
+  "M4 1LT": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.484146,
+   "lon": -2.234531,
+   "checked": "2026-12-31"
+  },
+  "M4 1LW": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.483652,
+   "lon": -2.234513,
+   "checked": "2026-12-31"
+  },
+  "M4 4AH": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.486725,
+   "lon": -2.239563,
+   "checked": "2026-12-31"
+  },
+  "M4 4JT": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.490059,
+   "lon": -2.235242,
+   "checked": "2026-12-31"
+  },
+  "M4 5JZ": {
+   "gss": "E08000003",
+   "name": "Manchester",
+   "lat": 53.485261,
+   "lon": -2.234341,
+   "checked": "2026-12-31"
+  },
+  "M44 6BR": {
+   "gss": "E08000006",
+   "name": "Salford",
+   "lat": 53.444067,
+   "lon": -2.420937,
+   "checked": "2026-12-31"
+  },
+  "M50 2AZ": {
+   "gss": null,
+   "name": null,
+   "lat": null,
+   "lon": null,
+   "checked": "2026-12-31"
+  },
+  "M50 3AZ": {
+   "gss": "E08000006",
+   "name": "Salford",
+   "lat": 53.470757,
+   "lon": -2.294071,
+   "checked": "2026-12-31"
+  },
+  "OL14 6LZ": {
+   "gss": "E08000033",
+   "name": "Calderdale",
+   "lat": 53.712133,
+   "lon": -2.098596,
+   "checked": "2026-12-31"
+  },
   "PA1 1JF": {
    "gss": "S12000038",
    "name": "Renfrewshire",
@@ -503,12 +867,68 @@
    "lon": -4.421789,
    "checked": "2026-12-12"
   },
+  "SK1 1SL": {
+   "gss": "E08000007",
+   "name": "Stockport",
+   "lat": 53.412246,
+   "lon": -2.159502,
+   "checked": "2026-12-31"
+  },
+  "SK1 1SP": {
+   "gss": "E08000007",
+   "name": "Stockport",
+   "lat": 53.409241,
+   "lon": -2.161371,
+   "checked": "2026-12-31"
+  },
   "SL7 2AE": {
    "gss": "E06000060",
    "name": "Buckinghamshire",
    "lat": 51.567742,
    "lon": -0.776946,
    "checked": "2026-12-12"
+  },
+  "WA1 1BL": {
+   "gss": "E06000007",
+   "name": "Warrington",
+   "lat": 53.387382,
+   "lon": -2.596669,
+   "checked": "2026-12-31"
+  },
+  "WA12 0HQ": {
+   "gss": "E08000013",
+   "name": "St. Helens",
+   "lat": 53.480923,
+   "lon": -2.627185,
+   "checked": "2026-12-31"
+  },
+  "WA2 7NE": {
+   "gss": "E06000007",
+   "name": "Warrington",
+   "lat": 53.39673,
+   "lon": -2.59477,
+   "checked": "2026-12-31"
+  },
+  "WA4 1DG": {
+   "gss": null,
+   "name": null,
+   "lat": null,
+   "lon": null,
+   "checked": "2026-12-31"
+  },
+  "WA4 6SN": {
+   "gss": "E06000007",
+   "name": "Warrington",
+   "lat": 53.361484,
+   "lon": -2.602167,
+   "checked": "2026-12-31"
+  },
+  "WN5 0UH": {
+   "gss": "E08000010",
+   "name": "Wigan",
+   "lat": 53.544169,
+   "lon": -2.653322,
+   "checked": "2026-12-31"
   }
  }
 }

@@ -154,14 +154,20 @@ const CHICAGO_CURATED: CuratedSource[] = [
   { refs: ['weather_alerts'], name: 'National Weather Service alerts', url: 'https://alerts.weather.gov' },
 ];
 
+// Manchester View, etapp 1 (owner 31 Dec 2026).
+const MANCHESTER_CURATED: CuratedSource[] = [
+  { refs: ['ticketmaster'], name: 'Ticketmaster (concerts & tickets)', url: 'https://www.ticketmaster.co.uk' },
+  { refs: ['weather'], name: 'Met Office forecast', url: 'https://www.metoffice.gov.uk' },
+  { refs: ['weather_alerts'], name: 'Met Office weather warnings', url: 'https://www.metoffice.gov.uk/weather/warnings-and-advice/uk-warnings' },
+];
+
 const CURATED_BY_TOWN: Record<string, { config: any; curated: CuratedSource[] }> = {
   brookings_sd: { config: brookingsConfig, curated: BROOKINGS_CURATED },
   moreno_valley_ca: { config: morenoValleyConfig, curated: MORENO_VALLEY_CURATED },
   broomfield_co: { config: broomfieldConfig, curated: BROOMFIELD_CURATED },
   glasgow: { config: glasgowConfig, curated: GLASGOW_CURATED },
   chicago_il: { config: chicagoConfig, curated: CHICAGO_CURATED },
-  // M2 skeleton: no source runs, nothing curated yet (M7 adds rows with each source).
-  greater_manchester: { config: manchesterConfig, curated: [] },
+  greater_manchester: { config: manchesterConfig, curated: MANCHESTER_CURATED },
 };
 
 // 'live' = runs; 'off' = disabled, stub or manual curation (a pre-written row may wait for it);
@@ -326,7 +332,9 @@ const BLURB_BODIES: Record<string, BlurbBody[]> = {
     { refs: ['transit_alerts'], label: 'the Chicago Transit Authority' },
     { refs: ['weather', 'weather_alerts'], label: 'the National Weather Service' },
   ],
-  greater_manchester: [],
+  greater_manchester: [
+    { refs: ['weather', 'weather_alerts'], label: 'the Met Office' },
+  ],
 };
 
 function joinList(items: string[]): string {

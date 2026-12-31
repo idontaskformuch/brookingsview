@@ -115,7 +115,7 @@ def test_every_after_step_gets_the_deploy_check_secret():
     steps = []
     for wf in sorted((cc.ROOT / ".github" / "workflows").glob("*.yml")):
         steps += [(wf.name, s) for s in re.split(r"\n\s*- ", wf.read_text(encoding="utf-8")) if "scripts.ci_changed after" in s]
-    assert len(steps) == 10
+    assert len(steps) == 11
     for name, step in steps:
         assert "DEPLOY_CHECK_SECRET: ${{ secrets.DEPLOY_CHECK_SECRET }}" in step, name
 

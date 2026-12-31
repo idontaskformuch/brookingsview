@@ -19,7 +19,7 @@ import { siteConfig } from '../lib/site-config';
 import { isSectionBuilt } from '../lib/sections';
 import { metaDescription } from '../lib/meta-description';
 if (!isSectionBuilt('weather', siteConfig)) return Astro.redirect('/', 302);
-import { countryProfile } from '../lib/country-profile';
+import { countryProfile, weatherOfficialLink } from '../lib/country-profile';
 import { resolvePageMeta } from '../lib/page-meta';
 import { resolveHubBacklink } from '../lib/clusters';
 import { ownPageHref } from '../lib/ai-text';
@@ -49,7 +49,7 @@ const inWindow = (start: string | null) => !!start && Date.parse(start) >= build
 const pageData = { periods: snapshot.periods, hourly: (snapshot.hourly ?? []).filter((h) => inWindow(h.start)), fetched_at: snapshot.fetchedAt ?? null };
 const region = weatherRegionHtml(view);
 const authority = profile.weather.authority;
-const official = profile.weather.officialLink;
+const official = weatherOfficialLink(siteConfig.country, siteConfig.nation);
 ---
 <BaseLayout title={pageMeta.title} ogSlug="section-weather" description={metaDescription('weather', siteConfig)}>
   {siteConfig.hasMetOfficeWarnings && <MetOfficeWarnings timezone={tz} variant="full" />}

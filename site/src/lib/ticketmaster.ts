@@ -284,6 +284,8 @@ export interface TicketmasterEvent {
   venueLongitude: number | null;
   venueAddress: string | null;
   venueCity: string | null;
+  /** Only in a town of several councils (withCouncils): venueCity is then the council the postcode lies in, and this the postal town the seller gives. */
+  venuePostTown?: string | null;
   venueStateCode: string | null;
   /** ISO country of the venue ("US", "GB"); optional so the JSON-LD builder
    *  falls back to "US" for any caller that predates it. */
@@ -514,7 +516,9 @@ export const EXCLUDED_TICKETMASTER_IDS: Record<string, string> = {
  *  mlb.com/whitesox/ballpark: "Rate Field: Home of the White Sox"). */
 const RENAMED_VENUES: [RegExp, string][] = [
   [/^Toyota Arena-CA$/, 'Toyota Arena'], [/^LAKE ELSINORE DIAMOND STADIUM$/, 'Lake Elsinore Diamond Stadium'], // as written on /sports/ (owner 27 Dec 2026)
-  [/^Guaranteed Rate Field\b/i, 'Rate Field']];
+  [/^Guaranteed Rate Field\b/i, 'Rate Field'],
+  // the seller's stray full stop, and the town put before the name (Manchester, 31 Dec 2026)
+  [/^Band On The Wall\.$/, 'Band on the Wall'], [/^Manchester The Deaf Institute\.$/, 'The Deaf Institute']];
 export const currentVenueName = (name: string | null | undefined): string | null =>
   (name == null ? null : RENAMED_VENUES.reduce((n, [old, now]) => n.replace(old, now), name));
 
@@ -559,7 +563,7 @@ export function isVenueTourTitle(title: string | null | undefined, venueName?: s
  *  classification check above stays the primary signal; this catches the products Ticketmaster files as ordinary events. */
 const UPGRADE_PRODUCT = /^(venue premium|club level seating|club seats?|premium seating|vip(?:\s+(?:package|experience|ticket|upgrade|lounge))?|suites?|loge boxes?|hospitality(?:\s+package)?|parking(?:\s+pass)?|fast\s*lane|early entry|meet\s*(?:&|and)\s*greet(?:\s+package)?|pre-?show(?:\s+party)?|lounge access)\s*[:\-–—]/i;
 /** Suffix form: "N-Dubz Official Vip Ticket Experiences" (OVO Hydro, seen live 2026-10-28) is a hospitality product, not a show. */
-const UPGRADE_SUFFIX = /\b(?:official\s+)?vip\s+(?:ticket\s+)?experiences?\s*$/i;
+const UPGRADE_SUFFIX = /\b(?:official\s+)?vip\s+(?:ticket\s+|guided\s+tour\s+)?experiences?\s*$/i;
 export function isUpgradeProductTitle(title: string | null | undefined): boolean {
   return !!title && (UPGRADE_PRODUCT.test(title.trim()) || UPGRADE_SUFFIX.test(title.trim()));
 }
@@ -1417,6 +1421,24 @@ export function _resetTicketmasterCacheForTests(): void {
   _clubSlots.clear();
 }
 
+/** Greater Manchester is ten councils under one postal town: Old Trafford and Salford Community Stadium are "Manchester" to the seller. A venue in one of the
+ *  town's own councils, by its postcode, is said to be there (owner 22 Dec 2026, M7a). A town of one council, and a venue outside them, stay as they are. */
+export function withCouncils(items: TicketmasterFeedItem[], authorities: string[] = [], cache?: Record<string, PostcodeAuthority>): TicketmasterFeedItem[] {
+  if (authorities.length < 2) return items;
+  const hits = items.map((i) => (i.ticketmasterEvent.venueCountryCode === 'GB' ? cachedPostcode(normalizePostcode(i.ticketmasterEvent.venuePostalCode), cache) : undefined));
+  const council = (h: PostcodeAuthority | undefined) => (h?.gss && authorities.includes(h.gss) ? h.name : null);
+  const names = new Set(hits.map(council).filter(Boolean));
+  return items.map((i, n) => {
+    const e = i.ticketmasterEvent;
+    // A postcode postcodes.io does not know (M50 2AZ, The Lowry): the seller's town, when it is one of the councils.
+    const name = council(hits[n]) ?? (!hits[n]?.gss && e.venueCountryCode === 'GB' && names.has(e.venueCity) ? e.venueCity : null);
+    return name ? { ...i, ticketmasterEvent: { ...e, venueCity: name, venuePostTown: e.venueCity } } : i;
+  });
+}
+/** Where a listing's venue is, in words: "In Salford" by its council, else "In <town>" or the distance. */
+export const venuePlaceLabel = (e: Pick<TicketmasterEvent, 'venueCity' | 'venuePostTown' | 'venueDistanceMiles'>, cityName: string): string | null =>
+  (e.venuePostTown !== undefined && e.venueCity ? `In ${e.venueCity}` : distanceLabel(e.venueDistanceMiles, cityName));
+
 /** SiteConfig.ticketmaster.placeholderPoints: map points Ticketmaster gives several venues of one town instead of their own. Such a point says
  *  nothing about where the venue is, so it is taken away and the venue's own city speaks (lib/place-locality.ts). Its distance stays. */
 export function withoutPlaceholderPoints(items: TicketmasterFeedItem[], points: { lat: number; lon: number }[] = []): TicketmasterFeedItem[] {
@@ -1440,6 +1462,7 @@ export function withVenuePoints(items: TicketmasterFeedItem[], points: { street:
 }
 
 type TownTicketmasterConfig = {
+  inTown?: { authorities?: string[] };
   /** The town's IANA zone: source "db" needs it for date-only events (shown all of their local day); every SiteConfig has one. */
   timezone?: string;
   ticketmaster?: { enabled: boolean; latitude: number; longitude: number; radiusMiles: number; source?: 'api' | 'db'; groupRepeats?: boolean; placeholderPoints?: { lat: number; lon: number }[]; venuePoints?: { street: string; lat: number; lon: number }[] };
@@ -1505,6 +1528,7 @@ export async function getTicketmasterEventsForTown(
     const group = siteConfig.ticketmaster.groupRepeats === true;
     const slots = items
       .then((items) => { reportUncachedVenuePostcodes(items); return dropMisplacedVenues(withVenuePoints(withoutPlaceholderPoints(items, siteConfig.ticketmaster!.placeholderPoints), siteConfig.ticketmaster!.venuePoints, { latitude, longitude }), { latitude, longitude }, fetchRadius); })
+      .then((items) => withCouncils(items, siteConfig.inTown?.authorities))
       .then((items) => withKnownSoldOut(items, siteConfig.townId))
       .then(async (items) => (await import('./venue-shows')).withVenueShows(items, { townId: siteConfig.townId, timezone: siteConfig.timezone, center: { latitude, longitude } }, buildNow()))
       .then((items) => startsFromRegister(items, siteConfig));

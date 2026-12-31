@@ -14,6 +14,7 @@
  */
 import { CLUSTERS, CLUSTER_TOWN_OVERRIDES, ROUTE_AVAILABILITY, HUB_HREF, SPOKE_NAV_COPY, type ClusterDefinition, type SpokeNavCopy } from '../config/clusters';
 import type { SiteConfig } from './site-config';
+import { localCopy } from './british-copy';
 import type { BreadcrumbEntry } from './article-jsonld';
 
 export type ClusterRole = 'hub' | 'primary-spoke' | 'secondary-spoke';
@@ -86,7 +87,7 @@ export function computeTownGraph(townConfig: SiteConfig): TownClusterGraph {
       if (isAvailable(routeKey, townConfig)) spokes.push({ routeKey, role: 'secondary-spoke' });
     }
 
-    clusters.push({ key: cluster.key, label: cluster.label, hubRoute, hubAvailable, spokes });
+    clusters.push({ key: cluster.key, label: localCopy(cluster.label, townConfig.townId), hubRoute, hubAvailable, spokes });
   }
 
   return { townId: townConfig.townId, clusters };
@@ -327,7 +328,7 @@ export function resolveHubNavItems(hubRouteKey: string, townConfig: SiteConfig):
   for (const routeKey of definition.primarySpokes) {
     if (!available.has(routeKey)) continue;
     const copy = SPOKE_NAV_COPY[routeKey];
-    if (copy) items.push(copy);
+    if (copy) items.push({ ...copy, description: localCopy(copy.description, townConfig.townId) });
   }
   return items;
 }

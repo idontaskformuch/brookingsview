@@ -328,5 +328,7 @@ export const TOWN_OVERRIDES: Record<string, Partial<Record<string, Partial<PageM
       titlePattern: 'Greater Manchester council meetings | {Site}',
       h1Pattern: 'Greater Manchester council meetings',
     },
+    'city-hall/archive': { h1Pattern: "Every {Town} Council and Committee Meeting We've Covered" },
+    'whats-on': { h1Pattern: 'Concerts, Theatre and Shows in Greater Manchester' }, // gb-spelling
   },
 };

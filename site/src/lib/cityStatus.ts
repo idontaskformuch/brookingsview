@@ -46,7 +46,7 @@ import { computeHeatTier } from './heat-advisory';
 import { mayClaimNoClosure } from './closure-watch';
 import { statusWeatherText } from './weather-format';
 import { siteConfig, type SiteConfig } from './site-config';
-import { getTicketmasterEventsForTown, distanceLabel, stateNote, type TicketmasterFeedItem } from './ticketmaster';
+import { getTicketmasterEventsForTown, venuePlaceLabel, stateNote, type TicketmasterFeedItem } from './ticketmaster';
 import { rankTicketmasterEvents, collapseMarqueeRuns } from './whats-on';
 import { normalizeSportTitle } from './week-groups';
 import { ownPageHref } from './ai-text';
@@ -266,7 +266,7 @@ export function buildWhatsOnStatus(items: TicketmasterFeedItem[], cfg: SiteConfi
 
   const top = entries[0];
   const e = top.primary.ticketmasterEvent;
-  const distance = distanceLabel(e.venueDistanceMiles, cfg.cityName);
+  const distance = venuePlaceLabel(e, cfg.cityName);
   const value = [distance ? `${e.title} (${distance})` : e.title, stateNote(e)].filter(Boolean).join(' · ');
 
   return {

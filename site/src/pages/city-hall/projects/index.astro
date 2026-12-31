@@ -8,6 +8,7 @@ import SectionRule from '../../../components/SectionRule.astro';
 import ShareButton from '../../../components/ShareButton.astro';
 import { getProjects, PROJECT_STATUS_LABELS } from '../../../lib/db';
 import { siteConfig } from '../../../lib/site-config';
+import { localCopy } from '../../../lib/british-copy';
 import { metaDescription } from '../../../lib/meta-description';
 import { placeAbbr } from '../../../lib/country-profile';
 import { resolvePageMeta } from '../../../lib/page-meta';
@@ -52,9 +53,9 @@ const statuses = [...byStatus.keys()].sort((a, b) => STATUS_ORDER.indexOf(a) - S
     <p class="back">Projects the City builds itself (roads, parks, water, buildings) are on
       <a href="/projects/">capital projects</a>, with the City's own timelines.</p>
   )}
-  <p class="back"><a href="/city-hall/">← City hall</a></p>
+  <p class="back"><a href="/city-hall/">← {localCopy('City hall', siteConfig.townId)}</a></p>
   <AboutThisPage slot="about">
-    <p>Real developments, ordinances and civic projects in {siteConfig.cityName} —
+    <p>{localCopy('Real developments, ordinances and civic projects', siteConfig.townId)} in {siteConfig.cityName} —
     each one tracked through every meeting that touches it, from first review
     to a final vote. Updated as new meetings happen.
     {hubBacklink && <> Looking for a specific meeting instead? See <a href={hubBacklink.hubHref}>{hubBacklink.clusterLabel}</a>.</>}</p>

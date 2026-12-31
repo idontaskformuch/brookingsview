@@ -18,6 +18,7 @@ import MeetingsFollow from '../components/meetings/MeetingsFollow.astro';
 import { loadUpcomingMeetings } from '../lib/meetings-data';
 import { buildMeetingJsonLd, nextMeetingDescription, followableOrgans } from '../lib/meetings-view';
 import { siteConfig } from '../lib/site-config';
+import { localCopy } from '../lib/british-copy';
 import { metaDescription } from '../lib/meta-description';
 import { placeLabel, forCountry } from '../lib/country-profile';
 import { buildBreadcrumbJsonLd, type BreadcrumbEntry } from '../lib/article-jsonld';
@@ -53,7 +54,7 @@ const pausedNotice = townRawConfig?.data_sources?.city_meetings?.paused
 const canonicalUrl = new URL('/city-hall/', Astro.site ?? siteConfig.siteUrl).href;
 const breadcrumbTrail: BreadcrumbEntry[] = [
   { label: 'Home', href: '/' },
-  { label: 'City hall', href: canonicalUrl },
+  { label: localCopy('City hall', siteConfig.townId), href: canonicalUrl },
 ];
 // Sitewide title/H1/lede handoff, Phase 1: this is the spec's own
 // reference example -- title/H1 now come from the shared pattern catalog
@@ -65,7 +66,10 @@ const breadcrumbTrail: BreadcrumbEntry[] = [
 const pageMeta = resolvePageMeta('city-hall', siteConfig);
 const clusterNavItems = resolveHubNavItems('city-hall', siteConfig);
 
-const ledeText = `What ${siteConfig.cityName}'s ${forCountry(siteConfig.country, 'city council, county commission and committees', 'council and committees')} are deciding — the agenda items exactly as the published agendas give them, without taking sides, each linked to the original document.`;
+// A town of several councils whose agendas we do not have yet (Manchester until etapp 4): the page is the list of links, and says so.
+const ledeText = siteConfig.areas && !data?.meetings?.length && past.length === 0
+  ? `Each council in ${siteConfig.areas.placeName} publishes its own meeting dates, agendas and minutes. Choose yours for the link to its website.`
+  : `What ${siteConfig.cityName}'s ${forCountry(siteConfig.country, 'city council, county commission and committees', 'council and committees')} are deciding — the agenda items exactly as the published agendas give them, without taking sides, each linked to the original document.`;
 const todayYmd = data?.todayYmd ?? '';
 const upcomingMeetings = data?.meetings ?? [];
 const followOrgans = meetingsTown ? followableOrgans(upcomingMeetings, meetingsTown) : [];
@@ -188,7 +192,7 @@ const eventJsonLd = meetingsTown
     </section>
   )}
 
-  <ClusterNav clusterLabel="City hall" items={clusterNavItems} />
+  <ClusterNav clusterLabel={localCopy('City hall', siteConfig.townId)} items={clusterNavItems} />
 
   <RelatedContent pageType="city_hall" exclude={clusterNavItems.map((i) => i.href)} />
 

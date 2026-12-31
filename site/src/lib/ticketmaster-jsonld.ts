@@ -46,7 +46,7 @@ export function buildTicketmasterEventJsonLd(
     address: {
       '@type': 'PostalAddress',
       streetAddress: e.venueAddress,
-      addressLocality: e.venueCity,
+      addressLocality: e.venuePostTown ?? e.venueCity,
       addressRegion: e.venueStateCode ?? undefined,
       postalCode: e.venuePostalCode ?? undefined,
       addressCountry: country,

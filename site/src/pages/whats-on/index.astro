@@ -211,6 +211,9 @@ const eventsJsonLd = city ? null : buildTicketmasterListJsonLd(
   <AboutThisPage slot="about">
     {city ? (
       <p>Concerts, theater and touring shows inside the {siteConfig.cityName} city limits for the next {ALSO_ON_DAYS} days, then shows in other towns within {radiusMiles} miles of the center of the city. Powered by Ticketmaster{siteConfig.clubCalendars && "; the music clubs' shows are from their own calendars"}.</p>
+    ) : siteConfig.areas && (siteConfig.inTown?.authorities?.length ?? 0) > 1 ? (
+      <p>Concerts, theatre and touring shows within {radiusMiles} miles of the middle of {siteConfig.cityName}. Each show says which council its
+      venue is in; a venue outside {siteConfig.areas.placeName} says how far away it is. Powered by Ticketmaster.</p>
     ) : siteConfig.country === 'gb' ? (
       <p>Concerts, theatre and touring shows within {radiusMiles ?? 75} miles of {siteConfig.cityName}. 
       Shows outside the city say how far away they are, so a regional show never reads as a local one;

@@ -11,7 +11,7 @@ import type { DayRow, RowFacts } from './event-day-view';
 import { linkTarget } from './ai-text';
 import { portalCredit } from './data-portal';
 import { eventClock, seriesKicker } from './time';
-import { distanceLabel, runTimes, stateNotes, type TicketmasterFeedItem } from './ticketmaster';
+import { venuePlaceLabel, runTimes, stateNotes, type TicketmasterFeedItem } from './ticketmaster';
 import { joinTimes, seriesLabel } from './event-entries';
 import { ticketmasterHref, TICKET_LINK_REL } from './whats-on';
 import { runLabel, showDate } from './whats-on-dates';
@@ -199,7 +199,7 @@ export function rowFromTicketmaster(item: TicketmasterFeedItem, env: RowEnv, run
     time: sets ?? (run ? dayTimes : e.localTime ? clockFromLocalTime(e.localTime, env.lowerClock)
       : item.occurs_at && !e.localDate ? eventClock(item.occurs_at, env.tz, null, '', env.lowerClock) : ''),
     title: e.title, href, rel: href ? (e.club ? 'noopener' : TICKET_LINK_REL) : null,
-    place: [e.venueName ?? 'Venue TBA', distanceLabel(e.venueDistanceMiles, env.cityName)].filter((v): v is string => !!v),
+    place: [e.venueName ?? 'Venue TBA', venuePlaceLabel(e, env.cityName)].filter((v): v is string => !!v),
     extra: [oneDay ? null : run, e.priceRangeText, ...stateNotes(e)].filter((v): v is string => !!v),
     category: null,
   };

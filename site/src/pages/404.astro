@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { siteConfig } from '../lib/site-config';
+import { localCopy } from '../lib/british-copy';
 import { hasTownPage } from '../lib/town-pages';
 ---
 <BaseLayout title={`Page not found — ${siteConfig.siteName}`}>
@@ -11,7 +12,7 @@ import { hasTownPage } from '../lib/town-pages';
     <nav class="notfound__links">
       <a href="/">Home</a>
       <a href="/events/">Events</a>
-      <a href="/city-hall/">City hall</a>
+      <a href="/city-hall/">{localCopy('City hall', siteConfig.townId)}</a>
       {hasTownPage(siteConfig, 'jackrabbits') && <a href="/jackrabbits/">Jackrabbits</a>}
     </nav>
   </div>

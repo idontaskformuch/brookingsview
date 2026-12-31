@@ -29,6 +29,8 @@ export interface NationProfile {
   holidays: string[];
   publicHolidays?: PublicHolidayProfile | null;
   newYear?: NewYearProfile;
+  /** The nation's own official warnings link: floods are SEPA's in Scotland and the Environment Agency's in England. */
+  officialLink?: CountryProfile['weather']['officialLink'];
   sources: Record<string, string>;
 }
 
@@ -83,6 +85,11 @@ export function holidayIdsFor(country: CountryId | undefined, nation?: string): 
 /** The town's official holiday list: the nation's when it has one, else the country's; null = no list (no /holidays/ table). */
 export function publicHolidayProfile(country: CountryId | undefined, nation?: string): PublicHolidayProfile | null {
   return nationProfile(country, nation)?.publicHolidays ?? countryProfile(country).publicHolidays ?? null;
+}
+
+/** Where the official warnings live, under the forecast: the nation's own when it has one, else the country's. */
+export function weatherOfficialLink(country: CountryId | undefined, nation?: string): CountryProfile['weather']['officialLink'] {
+  return nationProfile(country, nation)?.officialLink ?? countryProfile(country).weather.officialLink;
 }
 
 /** The /new-year/ words: the nation's when it has its own (Hogmanay in Scotland), else the country's. */

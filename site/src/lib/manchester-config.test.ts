@@ -10,7 +10,7 @@ import manchesterJson from '../../../configs/greater_manchester.json';
 
 const gm = ALL_CONFIGS.find((c) => c.townId === 'greater_manchester')!;
 
-describe('greater_manchester skeleton (M2)', () => {
+describe('greater_manchester before launch', () => {
   it('is noindex site-wide, with an empty launch allowlist, not in the network, no ads, no GA4 yet', () => {
     expect(TOWN_REGISTRY.greater_manchester.noindexSite).toBe(true);
     expect(TOWN_REGISTRY.greater_manchester.siteName).toBe('Manchester View');
@@ -23,11 +23,11 @@ describe('greater_manchester skeleton (M2)', () => {
     expect(gm.nation).toBe('england');
   });
 
-  it('runs no source (configs/greater_manchester.json)', () => {
+  it('runs the Met Office sources and Ticketmaster from the store (etapp 1, owner 31 Dec 2026)', () => {
     const on = Object.entries(manchesterJson.data_sources).filter(([, v]) => (v as { enabled: boolean }).enabled).map(([k]) => k);
-    expect(on).toEqual([]);
+    expect(on).toEqual(['weather', 'weather_alerts']);
     expect(gm.disabledSections).toContain('traffic'); // TfGM unavailable, off for the launch (owner 20 Dec)
-    expect(gm.ticketmaster).toBeUndefined();
+    expect(gm.ticketmaster).toMatchObject({ enabled: true, source: 'db', radiusMiles: 18 });
   });
 
   it('has the ten GM councils as areas, each with a bin finder and an https meetings link (link-only)', () => {

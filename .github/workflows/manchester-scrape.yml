@@ -1,0 +1,170 @@
+name: manchester-scrape
+# Manchester View (greater_manchester): fetch -> publish -> build -> deploy -> check of the live site, the same steps as glasgow-scrape.yml.
+# Etapp 1 (owner 31 Dec 2026): weather, warnings and Ticketmaster. The site is noindex until the owner says yes (town-registry.mjs noindexSite).
+# Started by the cron-dispatcher once its first run by hand is green.
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  scrape:
+    permissions:
+      contents: read
+      issues: write
+    runs-on: ubuntu-latest
+    # A hung call must never run to GitHub's 6 h default (owner 2026-11-20). Longest run so far 26 min (moval 2026-11-16).
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      MET_OFFICE_WARNINGS_API_KEY: ${{ secrets.MET_OFFICE_WARNINGS_API_KEY }}
+      MET_OFFICE_API_KEY: ${{ secrets.MET_OFFICE_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      USER_AGENT:   "ViewMediaBot (+https://manchesterview.co.uk/contact)"
+      ALERT_WEBHOOK:      ${{ secrets.ALERT_WEBHOOK }}
+    steps:
+      - name: Start time (run time per run in the verify-outcome artifact; SPEC Fas 5 2d)
+        run: echo "RUN_T0=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version-file: .python-version
+      - run: pip install -r requirements.txt
+      - name: Fingerprint before
+        run: python -m scripts.ci_changed before greater_manchester --preset data
+      - name: Kör scrapers (skriver rådata till DB)
+        run: python -m scrapers.runner --config configs/greater_manchester.json
+      - name: Formatera och publicera stories (Stage 3 -> stories, UK-spärrar)
+        run: python -m ai_pipeline.publish --config configs/greater_manchester.json
+      - name: Image pool rotation (category images)
+        run: python -m ai_pipeline.assign_category_image_rotation --config configs/greater_manchester.json
+      - name: Did the site content change?
+        id: changed
+        env:
+          # ci_changed reads the live <meta data-built-at> like check_deployed_content (named Cloudflare bypass from GitHub's IPs)
+          DEPLOY_CHECK_SECRET: ${{ secrets.DEPLOY_CHECK_SECRET }}
+        run: python -m scripts.ci_changed after greater_manchester --preset data
+      # Owner 12 dec (multi-authority A4 follow-up): the postcode cache refresh is automatic. The committed seed
+      # (site/src/data/postcodes/authorities.json) + the postcode_lookups table + any new places postcode, looked up at
+      # postcodes.io (PoliteFetcher) and stored in the table; the merged cache goes to the WORKSPACE copy of the JSON for the
+      # build below (never committed). Any failure is a ::warning:: and exit 0: the address decides as before.
+      - name: Postcode cache (places; merge postcode_lookups into the build's copy)
+        if: steps.changed.outputs.changed == 'true'
+        continue-on-error: true
+        run: python -m scripts.refresh_postcode_authorities --store db
+      - uses: actions/setup-node@v4
+        if: steps.changed.outputs.changed == 'true'
+        with:
+          node-version-file: site/.nvmrc
+      - name: Install site deps
+        if: steps.changed.outputs.changed == 'true'
+        working-directory: site
+        run: npm ci
+      # SPEC Fas 5 2e (owner 10 dec; 2a in broomfield-scrape.yml): the same build + checks as the deploy workflow, with ONE rebuild on red.
+      # Red twice = this step fails, the deploy below is skipped and the previous version stays live.
+      - name: Build (Manchester) + build checks (one rebuild on red; scripts/build_verify.sh)
+        if: steps.changed.outputs.changed == 'true'
+        working-directory: site
+        env:
+          VERIFY_OUTCOME_FILE: ${{ runner.temp }}/verify-outcome.jsonl  # green / green-after-rebuild / red-twice, seconds, failed checks
+          SITE_CITY: greater_manchester
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          IMAGE_HISTORY_WRITE: '1'  # production build: may record this week's image (site/src/lib/db.ts)
+          # Ticketmaster is read from the store (source db); the tm-events job below fills it.
+          # UK Ticketmaster venue postcodes not in the cache yet (lib/ticketmaster.ts reportUncachedVenuePostcodes()); a file, not a DB write
+          POSTCODES_WANTED_FILE: ${{ runner.temp }}/postcodes-wanted.txt
+        run: bash ../scripts/build_verify.sh greater_manchester
+      # Look up the venue postcodes the build found missing and store them for the next build. Runs even when the build was red.
+      - name: Postcode cache (Ticketmaster venues the build found missing)
+        if: always() && steps.changed.outputs.changed == 'true'
+        continue-on-error: true
+        run: python -m scripts.refresh_postcode_authorities --store db --no-places --from-file "$RUNNER_TEMP/postcodes-wanted.txt"
+      - name: Deploy to Cloudflare Workers (Manchester)
+        # deploy only ever from main: a dispatch on another branch builds and checks but never deploys (owner 3 dec (8))
+        if: steps.changed.outputs.changed == 'true' && github.ref == 'refs/heads/main'
+        working-directory: site
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: bash ../scripts/wrangler_deploy_retry.sh --env manchester
+      # Se deploy.yml:s purge-steg (2026-10-15-incidenten): Workers Static Assets
+      # cachar HTML vid kanten utan automatisk invalidering. continue-on-error så
+      # att ett purge-fel syns men inte stoppar live-kontrollen nedan.
+      - name: Purge Cloudflare cache
+        if: success() && steps.changed.outputs.changed == 'true'
+        continue-on-error: true
+        env:
+          CLOUDFLARE_CACHE_PURGE_TOKEN: ${{ secrets.CLOUDFLARE_CACHE_PURGE_TOKEN }}
+          CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID_MANCHESTER }}
+        run: python -m scripts.purge_cloudflare_cache --town greater_manchester
+      # Owner 5 dec (2): the same post-deploy check as the US towns; alert through alert_state (deployed-content|greater_manchester).
+      - name: Kontrollera att den deployade sajten är rätt stad och färsk
+        if: success() && steps.changed.outputs.changed == 'true'
+        env:
+          DEPLOY_CHECK_SECRET: ${{ secrets.DEPLOY_CHECK_SECRET }}
+        run: python -m scripts.check_deployed_content --config configs/greater_manchester.json
+      # SPEC Fas 5 2e (as broomfield-scrape.yml 2b + 2d): red twice -> ONE alert via ALERT_WEBHOOK (alert_state key
+      # build-verify|greater_manchester|manchester-scrape: new / daily reminder / resolved on the next green build), and one "kind":"run" line in the outcome
+      # file. Always exits 0.
+      - name: Build-check alert + run measurement
+        if: always()
+        env:
+          BUILT: ${{ steps.changed.outputs.changed }}
+          JOB_STATUS: ${{ job.status }}
+        run: >-
+          python -m scripts.verify_run_report --town greater_manchester --workflow manchester-scrape
+          --outcome-file "$RUNNER_TEMP/verify-outcome.jsonl" --built "${BUILT:-false}" --job-status "$JOB_STATUS"
+      - name: Keep the build-check outcome and the run line (green-after-rebuild counts as a flake)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-outcome-greater_manchester-${{ github.run_id }}
+          path: ${{ runner.temp }}/verify-outcome.jsonl
+          if-no-files-found: ignore
+          retention-days: 90
+      # A6 step 2c (owner 13 Dec): IndexNow is pinged here, last, not inside the deploy step: it waits only what is left of the 20 s
+      # since the deploy (scripts/indexnow_after_deploy.sh) and can never fail or hold up the job. No recorded deploy = no ping.
+      - name: IndexNow ping (after the deploy; never fails the job)
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+        continue-on-error: true
+        run: bash scripts/indexnow_after_deploy.sh manchester
+      # A failed run, whatever step it was, opens one issue for the site; the next green deploy closes it (owner 31 Dec 2026).
+      - name: Deploy alert (last; never fails the job)
+        if: always() && github.ref == 'refs/heads/main'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >-
+          python -m scripts.deploy_alert --town greater_manchester --env manchester
+          --workflow manchester-scrape --job-status "${{ job.status }}"
+
+  # tm_events T3 (.claude/specs/tm-events-design.md, owner 13 Dec): the scrape-time Ticketmaster fetch + ingest. Its own job with no
+  # needs:, so it starts at workflow start in parallel with the scrape job; the tm-<town_id> group (cancel-in-progress false) keeps two
+  # runs for one town from overlapping (a manual scrape during the scheduled one waits). tests/test_tm_events_job.py checks this shape.
+  # The ingest exits 1 (::error::) on a run that stopped early, after recording it: the build keeps serving earlier runs.
+  tm-events:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: tm-greater_manchester
+      cancel-in-progress: false
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: site/.nvmrc
+      - name: Install site deps
+        working-directory: site
+        run: npm ci
+      - name: Ticketmaster fetch (one Discovery query; writes the run file, never the DB)
+        working-directory: site
+        env:
+          SITE_CITY: greater_manchester
+          TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
+        run: npx vite-node --config vite-node.config.ts scripts/tm-fetch.ts --town greater_manchester --out "$RUNNER_TEMP/tm-fetch.json"
+      - uses: actions/setup-python@v6
+        with:
+          python-version-file: .python-version
+      - run: pip install -r requirements.txt
+      - name: Ticketmaster ingest (one transaction through db/db.py)
+        run: python -m scrapers.tm_ingest "$RUNNER_TEMP/tm-fetch.json"

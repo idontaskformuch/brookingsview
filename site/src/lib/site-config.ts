@@ -1272,9 +1272,10 @@ const CITIES: Record<string, SiteConfig> = {
     // Until M10 the site flag + the empty launch allowlist keep every hub noindex.
     areas: { label: 'Councils', lookup: 'uk-postcode', indexable: true, list: gmAreaRecords(GM_BINS), placeName: 'Greater Manchester' },
     nav: {
-      tabs: ['today', 'events', 'thisweek'],
+      tabs: ['today', 'tonight', 'events'],
+      desktop: ['gigs', 'whatson', 'areas', 'cityhall', 'weather', 'thisweek'],
       groups: {
-        Now: ['today', 'thisweek', 'events'],
+        Now: ['today', 'tonight', 'gigs', 'thisweek', 'events', 'whatson', 'weather'],
         // holidays: once Manchester has its own holiday pages (no gb page is shared across towns: QA build.gb-christmas-per-town).
         City: ['areas', 'cityhall'],
       },
@@ -1282,7 +1283,7 @@ const CITIES: Record<string, SiteConfig> = {
     navLabels: { cityhall: 'Council' },
     // No source behind these yet (M7). /traffic/ stays off for the launch: TfGM's open data portal is closed, no new keys (owner
     // 20 Dec); national alternatives come in a later phase. The content track is never built.
-    disabledSections: ['facilities', 'traffic', 'weather', 'advertising', 'reviews', 'recipes', 'editorials', 'columns'],
+    disabledSections: ['facilities', 'traffic', 'advertising', 'reviews', 'recipes', 'editorials', 'columns'],
     contentTrackRetired: true,
     help: { enabled: false, foodTerm: 'Food banks', postcodeSearch: true },
     renderWindow: NO_RENDER_WINDOW,
@@ -1290,7 +1291,22 @@ const CITIES: Record<string, SiteConfig> = {
     region: 'England',
     // St Peter's Square (recon 13 Dec); Ticketmaster (M7a) uses it with 18 mi, source "db" from day one.
     townCenter: { lat: 53.478, lon: -2.2445 },
-    statusModules: [],
+    // Etapp 1 (owner 31 Dec 2026): Ticketmaster GB for all of Greater Manchester from the scrape-time store (manchester-scrape.yml).
+    ticketmaster: { enabled: true, latitude: 53.478, longitude: -2.2445, radiusMiles: 18, source: 'db' },
+    hasWhatsOn: true,
+    // Glasgow's evening pages. The venue's own town on each row (Salford, Stockport, Bolton), not "In Manchester" for all ten boroughs.
+    eveningLayer: { mode: 'threshold', maxMiles: 18, includeTicketmasterSports: true, h1: 'Tonight in Greater Manchester', cards: { regions: {}, cityLabels: true } },
+    todayPage: { minBlocks: 3, requireOpenTonightData: true },
+    hasMetOfficeWarnings: true,
+    officialLinks: {
+      links: [
+        { label: 'Met Office weather warnings', url: 'https://weather.metoffice.gov.uk/warnings-and-advice/uk-warnings' },
+        { label: 'Greater Manchester Police', url: 'https://www.gmp.police.uk/' },
+        { label: 'Greater Manchester Fire and Rescue Service', url: 'https://manchesterfire.gov.uk/' },
+      ],
+      emergencyNumber: '999',
+    },
+    statusModules: ['whats_on'],
     // No GA4 id until the owner creates the property (M6); gb = opt-in (lib/ga4.ts). Cloudflare Web Analytics: automatic setup,
     // lite OFF as Glasgow (UK), the site is added in the dashboard at M6; true here so privacy/cookies name it (Chicago gap, L10).
     cfWebAnalytics: true,

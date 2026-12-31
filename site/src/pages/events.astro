@@ -15,6 +15,7 @@ import {
   type FeedItem, type OwnFeedItem,
 } from '../lib/events';
 import { siteConfig } from '../lib/site-config';
+import { localCopy } from '../lib/british-copy';
 import { countEventsWindow, eventsIndexable, writeEventsVerdict, EVENTS_INDEX_MIN } from '../lib/events-index-verdict';
 import { isSectionBuilt } from '../lib/sections';
 import { metaDescription } from '../lib/meta-description';
@@ -190,7 +191,7 @@ const webPageJsonLd = dateModified ? {
 //   Ticketmaster shows within bigShows.maxMiles: its own block, never part of the local lists or counts above (lib/big-shows.ts)
 ---
 <BaseLayout title={pageMeta.title} wide ogSlug="section-events" noindex={!indexable}
-  description={metaDescription('events', siteConfig)}>
+  description={localCopy(metaDescription('events', siteConfig), siteConfig.townId)}>
   <Breadcrumbs trail={breadcrumbTrail} />
   <header class="ev-head">
     <h1>{pageMeta.h1}</h1>
