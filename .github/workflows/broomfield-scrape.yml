@@ -10,6 +10,9 @@ on:
 
 jobs:
   scrape:
+    permissions:
+      contents: read
+      issues: write
     runs-on: ubuntu-latest
     # A hung call must never run to GitHub's 6 h default (owner 2026-11-20). Longest run so far 26 min (moval 2026-11-16).
     timeout-minutes: 30
@@ -151,6 +154,14 @@ jobs:
         if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
         continue-on-error: true
         run: bash scripts/indexnow_after_deploy.sh broomfield
+      # A failed run, whatever step it was, opens one issue for the site; the next green deploy closes it (owner 31 Dec 2026).
+      - name: Deploy alert (last; never fails the job)
+        if: always() && github.ref == 'refs/heads/main'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >-
+          python -m scripts.deploy_alert --town broomfield_co --env broomfield
+          --workflow broomfield-scrape --job-status "${{ job.status }}"
 
   # tm_events T3 (.claude/specs/tm-events-design.md, owner 13 Dec): the scrape-time Ticketmaster fetch + ingest. Its own job with no
   # needs:, so it starts at workflow start in parallel with the scrape job; the tm-<town_id> group (cancel-in-progress false) keeps two

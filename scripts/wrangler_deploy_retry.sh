@@ -45,6 +45,8 @@ while true; do
   $cmd "$@" 2>&1 | tee "$log"
   rc=${PIPESTATUS[0]}
   if [ "$rc" -eq 0 ]; then
+    # scripts/deploy_alert.py: only a run that deployed closes the site's issue
+    date +%s > "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/deployed-$indexnow_env" 2>/dev/null || true
     if [ -n "$indexnow_env" ] && [ "${INDEXNOW_SKIP:-}" != "1" ]; then
       date +%s > "${INDEXNOW_MARK_DIR:-${RUNNER_TEMP:-${TMPDIR:-/tmp}}}/indexnow-deployed-$indexnow_env" 2>/dev/null \
         || echo "indexnow: could not record the deploy time (ignored)" >&2

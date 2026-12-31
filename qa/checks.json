@@ -101,6 +101,12 @@
       "born_from": "2026-10-28: qa/web/run.mjs had a syntax error from 2026-10-24 and no QA ran for four days without anything complaining; watchdog scripts/check_qa_liveness.py on GitHub's own schedule",
       "what": "qa-daily has not finished green for 30 h"
     },
+    "ops.deploy-failed": {
+      "severity": "hard",
+      "born_from": "31 Dec 2026 00:25 UTC: chicago-deploy failed in the build (Neon's 507) and nothing said so; the site stayed up with old pages. Every deploying workflow ends with scripts/deploy_alert.py since",
+      "what": "a run that deploys a site failed, in any step",
+      "closes": "vid nästa gröna deploy av samma sajt"
+    },
     "ops.chicago-scrape-late": {
       "severity": "hard",
       "born_from": "2026-12-28: GitHub's own schedule had not started the 12:17 UTC run of chicago-scrape at 19:28 UTC and nothing said so; the Cloudflare Worker starts it since, and this check at 14:00 UTC (scripts/check_chicago_scrape.py)",

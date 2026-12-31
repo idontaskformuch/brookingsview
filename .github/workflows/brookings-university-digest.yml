@@ -14,6 +14,9 @@ on:
 
 jobs:
   digest:
+    permissions:
+      contents: read
+      issues: write
     runs-on: ubuntu-latest
     env:
       DATABASE_URL:      ${{ secrets.DATABASE_URL }}
@@ -77,3 +80,11 @@ jobs:
         if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
         continue-on-error: true
         run: bash scripts/indexnow_after_deploy.sh brookings
+      # A failed run, whatever step it was, opens one issue for the site; the next green deploy closes it (owner 31 Dec 2026).
+      - name: Deploy alert (last; never fails the job)
+        if: always() && github.ref == 'refs/heads/main'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >-
+          python -m scripts.deploy_alert --town brookings_sd --env brookings
+          --workflow brookings-university-digest --job-status "${{ job.status }}"

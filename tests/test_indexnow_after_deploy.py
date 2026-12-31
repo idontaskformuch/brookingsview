@@ -116,8 +116,10 @@ def test_ping_is_the_last_step_of_the_deploying_job_and_cannot_fail_it(wf):
     job_end = next((i for i in range(dep + 1, len(lines)) if re.match(r"^  [\w-]+:\s*$|^\S", lines[i])), len(lines))
     steps = [i for i in range(dep, job_end) if re.match(r"^      - ", lines[i])]
     assert steps, f"{wf.name}: nothing after the deploy step"
-    last = "\n".join(lines[steps[-1]:job_end])
-    assert f"run: bash scripts/indexnow_after_deploy.sh {env}" in last, f"{wf.name}: the ping is not the job's last step"
+    # only the deploy alert, which reports how the whole job went, stands after it (owner 31 Dec 2026, tests/test_deploy_alert.py)
+    assert "scripts.deploy_alert" in "\n".join(lines[steps[-1]:job_end])
+    last = "\n".join(lines[steps[-2]:steps[-1]])
+    assert f"run: bash scripts/indexnow_after_deploy.sh {env}" in last, f"{wf.name}: the ping is not the last step before the alert"
     assert re.search(r"^\s+continue-on-error: true$", last, re.M)
     cond = re.search(r"^\s+if:\s*(.*)$", last, re.M)[1]
     assert "success()" not in cond and "!cancelled()" in cond  # a later red check must not lose the ping of a live deploy
