@@ -23,6 +23,8 @@ export interface NewYearProfile {
   label: string;
   /** Dec 31's own name: "Hogmanay" / "New Year’s Eve". */
   eve: string;
+  /** On /holidays/, January 1 to 4 link to /new-year/ and not to /christmas/ (Scotland, owner 31 Dec 2026). */
+  ownsJanuaryDays?: boolean;
   /** {city}, {y1} (Dec 31's year), {y2} (Jan 1's year), {yy2} (its last two digits: "2026/27"). */
   title: string;
   h1: string;

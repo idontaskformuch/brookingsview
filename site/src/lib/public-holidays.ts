@@ -204,7 +204,7 @@ export function holidayPageChanges(entries: HolidayPageEntry[], dayIso: string):
 /** The official list for the two years plus the town's local holidays, by date, each row with what it changes in the town. */
 export function publicHolidayRows(
   dataset: HolidayDataset, years: [number, number], todayIso: string, townId: string, entries: HolidayPageEntry[],
-  opts: { local?: LocalHolidays | null; commonNames?: Record<string, string>; newYearLabel?: string } = {},
+  opts: { local?: LocalHolidays | null; commonNames?: Record<string, string>; newYearLabel?: string; newYearOnly?: boolean } = {},
 ): PublicHolidayRow[] {
   const rules = holidayEffectRules(townId);
   const inYears = (iso: string) => { const y = Number(iso.slice(0, 4)); return y >= years[0] && y <= years[1]; };
@@ -224,9 +224,11 @@ export function publicHolidayRows(
     }
   }
   return base.sort((a, b) => a.date.localeCompare(b.date)).map((r) => {
+    // Scotland (owner 31 Dec 2026): January 1 to 4 link to /new-year/ only. Its Christmas window runs past New Year.
+    const newYearOnly = !!opts.newYearOnly && !!opts.newYearLabel && r.date.slice(5) <= NEW_YEAR_DAYS.closuresTo;
     const changes = [
-      ...holidayPageChanges(entries, r.date),
-      ...rules.filter((rule) => rule.matches(dayOf(r.date))).map((rule) => ({ label: rule.label, href: rule.href, line: null })),
+      ...holidayPageChanges(newYearOnly ? entries.filter((e) => e.def.slug !== 'christmas') : entries, r.date),
+      ...rules.filter((rule) => rule.matches(dayOf(r.date))).map((rule) => ({ label: rule.label, href: rule.href, line: rule.line ?? null })),
     ];
     return { ...r, past: r.date < todayIso, changes: [...changes, ...newYearChanges(entries, r.date, opts.newYearLabel, changes)] };
   });

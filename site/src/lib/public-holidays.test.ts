@@ -77,8 +77,8 @@ describe('what changes', () => {
     expect(rowsFor('glasgow', 'gb-scotland').find((x) => x.date === '2026-11-30')).toMatchObject({ name: 'St Andrew’s Day', changes: [] });
     expect(rowsFor('glasgow', 'gb-scotland').find((x) => x.date === '2027-01-04')?.changes.map((c) => c.href)).toEqual(['/christmas/']);
   });
-  it('a town with no rule and no page that day has nothing (Moreno Valley, Labor Day 2027)', () => {
-    expect(rowsFor('moreno_valley_ca', 'us-federal').find((x) => x.date === '2027-09-06')?.changes).toEqual([]);
+  it('a town with no rule and no page that day has nothing (Broomfield, Labor Day 2027)', () => {
+    expect(rowsFor('broomfield_co', 'us-federal').find((x) => x.date === '2027-09-06')?.changes).toEqual([]);
   });
   it('every holiday page of every town is linked from some row', () => {
     for (const [town, ds] of [['brookings_sd', 'us-federal'], ['moreno_valley_ca', 'us-federal'], ['broomfield_co', 'us-federal'], ['glasgow', 'gb-scotland']] as const) {

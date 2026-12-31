@@ -22,7 +22,7 @@ export interface PublicHolidayProfile {
 }
 
 /** /new-year/ (search-fixes Phase 2, owner 2026-12-10): the page's words. {city}, {y1} (Dec 31's year), {y2} (Jan 1's year). */
-export interface NewYearProfile { label: string; eve: string; title: string; h1: string }
+export interface NewYearProfile { label: string; eve: string; title: string; h1: string; ownsJanuaryDays?: boolean }
 
 export interface NationProfile {
   label: string;

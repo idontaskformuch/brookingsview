@@ -18,6 +18,9 @@ const checked = '2026-11-19';
 const CHECKED_DEC4 = '2026-12-04';
 /** /4401 and /2995 read again 2026-12-23 through PoliteFetcher, evidence in .claude/evidence/gsc-pass-2026-12-23/. */
 const CHECKED_DEC23 = '2026-12-23';
+/** /2995 read again 2026-12-31 through PoliteFetcher (owner 31 Dec 2026, the year in the titles): word for word the page of Dec 23; its only
+ *  closed day in 2027 is Jan 2. Evidence in .claude/evidence/year-change-2026-12-31/. */
+const CHECKED_DEC31 = '2026-12-31';
 
 /** The leaf and branch drop-off as data (owner order 2026-11-26 (11)): the page's fact rows, closed days, FAQ sentence, <title> and meta
  *  description are all made from this (lib/answer-facility.ts). Facts as read from the Tree Branch Recycling page on 2026-11-19. */
@@ -94,7 +97,7 @@ export const BROOMFIELD_ANSWERS: AnswerPage[] = [
     about: "Broomfield's free drop-off for leaves, branches and yard waste, from the City and County of Broomfield's Tree Branch Recycling Facility page. Closed days drop off this page once they have passed.",
     answers: [
       {
-        id: 'where', question: 'Where do I take leaves and branches?', sources: [BRANCH], checked, checkAt: '2027-01-15',
+        id: 'where', question: 'Where do I take leaves and branches?', sources: [BRANCH], checked: CHECKED_DEC31, checkAt: '2027-01-15',
         blocks: [
           { kind: 'facility-facts' },
           { kind: 'p', text: 'The site may close if it is extremely muddy or wet. If in doubt, call 303-464-5651.' },
@@ -102,14 +105,14 @@ export const BROOMFIELD_ANSWERS: AnswerPage[] = [
         faq: facilityFaq(LEAF),
       },
       {
-        id: 'what', question: 'What can I bring?', sources: [BRANCH], checked, checkAt: '2027-01-15',
+        id: 'what', question: 'What can I bring?', sources: [BRANCH], checked: CHECKED_DEC31, checkAt: '2027-01-15',
         blocks: [
           { kind: 'p', text: '**Yes:** tree and shrub branches (branches more than 18 inches in diameter must be cut into 4-foot lengths), grass clippings, weeds, leaves, pumpkins (separate dumpster) and perennial flower clippings.' },
           { kind: 'p', text: '**No:** paper or plastic bags (empty them into the bin), wire, nails or metal of any kind, and household hazardous waste.' },
         ],
       },
       {
-        id: 'closed', question: 'When is it closed?', sources: [BRANCH], checked, checkAt: '2027-01-15',
+        id: 'closed', question: 'When is it closed?', sources: [BRANCH], checked: CHECKED_DEC31, checkAt: '2027-01-15',
         blocks: [
           { kind: 'facility-closed', intro: 'Closed on these days:', none: 'No closed days are listed for the coming weeks. Call 303-464-5651 if in doubt.' },
         ],

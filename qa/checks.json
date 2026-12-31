@@ -1812,6 +1812,11 @@
       "severity": "hard",
       "born_from": "Owner 31 Dec 2026, Manchester's first pages: Parklife 2027 stood three times on /whats-on/ (Weekend Backstage, GA and VIP), Tinlicker twice on /tonight/ ('NYE w/ Tinlicker (DJ Set)' and 'TINLICKER (DJ SET) NYE'), and Heaton Park was 'In Bury' by its postcode. Fix: oneRowPerDay and COUNCIL_OF_VENUE in site/src/lib/ticketmaster.ts, ticketKind in ticketmaster-titles.ts; only a town with ticketmaster.oneRowPerDay. Fixture: tm-manchester-ticket-kinds-2026-12-31.json. Test: manchester-pages.test.ts.",
       "what": "one event has two rows on one day in Manchester, or its link is a VIP ticket's while an ordinary one is sold (vitest)"
+    },
+    "data.holidays-january-new-year-link": {
+      "severity": "hard",
+      "born_from": "Owner 31 Dec 2026: Glasgow's /holidays/ rows for Jan 1 and Jan 4, 2027 linked to /christmas/ beside /new-year/. The Christmas window runs past New Year there. Fix: publicHolidayRows in site/src/lib/public-holidays.ts leaves the Christmas page out from Jan 1 to 4 in Glasgow. Test: new-year.test.ts, with the Scottish dataset's own rows.",
+      "what": "a /holidays/ row from January 1 to 4 links to /christmas/ (vitest)"
     }
   }
 }

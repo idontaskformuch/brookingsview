@@ -41,7 +41,8 @@ const local = dataset ? localHolidaysFor(townId) : null;
 // Closure days the place reader stored (Chicago Public Library, owner 23 Dec 2026) come first in the "What changes" cell; a town whose
 // holiday pages already say what closes keeps those lines alone.
 const stored = entries.length > 0 ? null : systemClosures(await getSystemClosureRows());
-const officialRows = dataset ? publicHolidayRows(dataset, years, today, townId, entries, { local, commonNames: profile?.commonNames, newYearLabel: newYearProfile(siteConfig.country, siteConfig.nation).label }) : [];
+const newYear = newYearProfile(siteConfig.country, siteConfig.nation);
+const officialRows = dataset ? publicHolidayRows(dataset, years, today, townId, entries, { local, commonNames: profile?.commonNames, newYearLabel: newYear.label, newYearOnly: newYear.ownsJanuaryDays }) : [];
 const rows = officialRows.map((r) => { const c = closureChange(stored, r.date); return c ? { ...r, changes: [c, ...r.changes] } : r; });
 const tableLabel = profile ? (local ? `${profile.tableLabel} and ${local.tableLabel}` : profile.tableLabel) : '';
 const shownYears = yearsInOrder(years, today, local, dataset);

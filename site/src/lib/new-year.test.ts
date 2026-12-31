@@ -11,7 +11,7 @@ import { offDayCell, closureGrid, seasonClosureGrid } from './holiday-view';
 import type { ConfirmedFact } from './holiday-page';
 import { holidayMatrix } from './holiday-festive';
 import { newYearProfile } from './country-profile';
-import { DATASETS, newYearChanges, publicHolidayRows } from './public-holidays';
+import { DATASETS, newYearChanges, nextPublicHoliday, publicHolidayRows } from './public-holidays';
 import { frontPageHolidays } from './front-page-holidays';
 import { postVisible } from './front-page';
 import { FRONT_PAGE_BY_TOWN } from '../config/front-page';
@@ -135,6 +135,24 @@ describe('/holidays/ rows Dec 24 - Jan 4 take their closures from /new-year/ (ow
     expect(xm.changes.find((c) => c.href === '/new-year/')?.line).toMatch(/^Closed: .*Libraries/);
     // St Andrew's Day is outside the window: no link.
     expect(rows.find((r) => r.date === '2026-11-30')!.changes.some((c) => c.href === '/new-year/')).toBe(false);
+  });
+  it('Glasgow Jan 1 and Jan 4, 2027: the New Year page only, with what is closed; Dec 28 keeps both links (owner 31 Dec 2026)', () => {
+    const rows = publicHolidayRows(DATASETS['gb-scotland'], [2026, 2027], '2026-12-31', 'glasgow', holidayPagesForTown('glasgow'), { newYearLabel: 'Hogmanay and New Year', newYearOnly: true });
+    const links = (iso: string) => rows.find((r) => r.date === iso)!.changes.map((c) => c.href);
+    expect(links('2027-01-01')).toEqual(['/new-year/']);
+    expect(links('2027-01-04')).toEqual(['/new-year/']);
+    expect(rows.find((r) => r.date === '2027-01-01')!.changes[0].line).toMatch(/^Closed: /);
+    expect(links('2026-12-28')).toEqual(['/christmas/', '/new-year/']);
+  });
+  it('Martin Luther King Jr. Day, Jan 18, 2027, is next from Jan 2, with what each city has published (owner 31 Dec 2026)', () => {
+    const rowsOf = (t: string) => publicHolidayRows(DATASETS['us-federal'], [2027, 2028], '2027-01-03', t, holidayPagesForTown(t), { newYearLabel: 'New Year' });
+    for (const t of ['brookings_sd', 'broomfield_co', 'moreno_valley_ca', 'chicago_il']) expect(nextPublicHoliday(rowsOf(t), '2027-01-03')!.date).toBe('2027-01-18');
+    const mlk = (t: string) => nextPublicHoliday(rowsOf(t), '2027-01-03')!.changes.map((c) => [c.line, c.label]);
+    expect(mlk('brookings_sd')).toEqual([[null, 'Trash pickup moves'], ['City offices are usually closed.', 'City offices']]);
+    expect(mlk('moreno_valley_ca')).toEqual([['Trash is picked up on the usual day.', 'Waste holiday schedule']]);
+    const mv = (iso: string) => rowsOf('moreno_valley_ca').find((r) => r.date === iso)!.changes.map((c) => c.line);
+    expect(mv('2027-05-31')).toEqual(['No trash pickup; the rest of the week is one day later.']);
+    expect(mv('2027-07-05')).toEqual(['Trash is picked up on the usual day.']); // July 4 is a Sunday
   });
   it('Brookings Christmas Day already says what is closed on the Christmas link: the New Year link adds no second line', () => {
     const entries = holidayPagesForTown('brookings_sd');
