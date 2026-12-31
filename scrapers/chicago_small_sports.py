@@ -3,13 +3,15 @@
 
 Resident question: which bowling league can I join on which day, when is roller derby on, where do I learn curling, and what does it cost?
 
-Five sources, read once a week without a language model. Terms read 28 Dec 2026 (evidence/small-sports-2026-12-28):
+Six sources, read once a week without a language model. Terms read 28 Dec 2026 (evidence/small-sports-2026-12-28):
     habetler      habetlerbowl.com, "Habetler leagues."          terms: general information; nothing against reading or reuse
     s3            s3leagues.com/bowling/, the rows marked WINTER   terms: only for players (waiver)
     betteroff     betteroffbowling.com/chicago + each league       privacy: only about visitors' own data; no terms page
     windy-rollers windycityrollers.com/events                      no terms page
+    drbowl        drbowl.com/bowling-leagues/                      written yes from the bowling alley 28 Dec 2026 (owner): the league's name, day,
+                  time, start date, team size and price, and a link to their page; no other text, no picture; at most one read a day
     ccc           chicagocurlingclub.org Learn2Curl + calendar     no terms page; robots.txt asks for 120 s between requests (waited in full) and has no AI bots
-Never read: leaguesecretary.com (its terms), drbowl.com, timberlanesbowl.com, wavelandbowl.com (asked, waiting for a written yes),
+Never read: leaguesecretary.com (its terms), timberlanesbowl.com,wavelandbowl.com (asked, waiting for a written yes),
 windycitycurling.com (403 on 28 Dec 2026: a plain link only).
 
 A parser that does not find what it was written for raises BadRead: that source's stored rows stay, one alert is sent, the step stays green; so too with less than half of the rows. The
@@ -34,11 +36,13 @@ TOWN = "chicago_il"
 ALERT_SCOPE = f"small-sports|{TOWN}"
 READ_WEEKDAY, READ_HOUR_UTC = 0, 11  # Monday
 CCC_WEEKDAY = 1  # Tuesday, and only in the run of the 12 hours after 11:00 UTC: once a week also when it fails (owner 28 Dec 2026)
-CCC_MONTHS = 3   # robots.txt, the class page and three months of the calendar = the five requests a run it may have (polite_fetch.LONG_DELAY_SOURCES)
+ONCE_A_WEEK = {"ccc", "drbowl"}  # a failed reading waits for the next week, so never two reads in a day
+CCC_MONTHS = 3  # robots.txt, the class page and three months of the calendar = the five requests a run it may have (polite_fetch.LONG_DELAY_SOURCES)
 MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
 HABETLER = "https://www.habetlerbowl.com/"
 S3 = "https://s3leagues.com/bowling/"
 BETTEROFF = "https://betteroffbowling.com/chicago"
+DRBOWL = "https://www.drbowl.com/bowling-leagues/"
 ROLLERS = "https://www.windycityrollers.com/events"
 CCC = "https://chicagocurlingclub.org/customPage.php/learn2curl"
 CCC_MONTH = "https://chicagocurlingclub.org/calendarMonth.php/{:%Y/%m}"
@@ -192,6 +196,33 @@ def betteroff(get, today: date) -> list[dict]:
     return out
 
 
+def drbowl(get, today: date) -> list[dict]:
+    text = lines(get(DRBOWL))
+    if "Find Your League" not in text:
+        raise BadRead("no league list")
+    find(r"^2211 W\.? Diversey P", "\n".join(text), "address", re.M | re.I)
+    out = []
+    days = [i for i, x in enumerate(text) if x.startswith("Day:")]
+    for i, stop in zip(days, [*days[1:], len(text)]):
+        body = "\n".join(text[i:stop])
+        name = find(r"^Sign Up for (.+)$", body, "name", re.M)[1]  # the button under each league
+        if name not in text[:i]:
+            raise BadRead(f"no heading {name!r}")
+        wd = weekday(find(r"^Day: Every (\w+day)$", body, f"weekday of {name}", re.M)[1])
+        starts = find(r"^Starts: (\w+ \d+), (\d{4})$", body, f"start of {name}", re.M)
+        first = day_of(starts[1], wd, today, int(starts[2]))
+        weeks = int(find(r"^Season Length: (\d+) weeks$", body, f"length of {name}", re.M)[1])
+        # Not shown, only when the row goes: a page left as it was does not keep an old season here.
+        over = (date.fromisoformat(first) + timedelta(weeks=weeks)).isoformat()
+        if over < today.isoformat():
+            continue
+        out.append(row(sport="bowling", name=name, weekday=wd, times=[clock(find(r"^Time: (.+)$", body, f"time of {name}", re.M)[1])], start=first, over=over,
+                       team_size=int(find(r"^Team Size: (\d+) bowlers$", body, f"team size of {name}", re.M)[1]),
+                       week_fee=int(find(r"^Weekly Price: \$(\d+) per bowler$", body, f"price of {name}", re.M)[1]),
+                       venue="Diversey River Bowl", address="2211 W. Diversey Pkwy", zip="60647", url=DRBOWL))
+    return out
+
+
 # --- roller derby ----------------------------------------------------------------------------------------------------------------
 def rollers(get, today: date) -> list[dict]:
     html = get(ROLLERS)
@@ -244,7 +275,8 @@ def ccc(get, today: date) -> list[dict]:
     return out
 
 
-SOURCES = {"habetler": (HABETLER, habetler), "s3": (S3, s3), "betteroff": (BETTEROFF, betteroff), "windy-rollers": (ROLLERS, rollers), "ccc": (CCC, ccc)}
+SOURCES = {"habetler": (HABETLER, habetler), "s3": (S3, s3), "betteroff": (BETTEROFF, betteroff), "drbowl": (DRBOWL, drbowl),
+           "windy-rollers": (ROLLERS, rollers), "ccc": (CCC, ccc)}
 
 
 def read(source: str, fetcher, today: date) -> list[dict]:
@@ -265,17 +297,17 @@ def read(source: str, fetcher, today: date) -> list[dict]:
 
 def check_against_stored(rows: list[dict], before: list[dict], today: str) -> None:
     """BadRead when less than half of the stored rows that are not over came (owner 28 Dec 2026, as scrapers/chicago_park_sports.py)."""
-    running = sum((r.get("end") or r.get("date") or today) >= today for r in before)
+    running = sum((r.get("end") or r.get("over") or r.get("date") or today) >= today for r in before)
     if len(rows) * 2 < running:
         raise BadRead(f"{len(rows)} rows, less than half of the {running} stored ones still running")
 
 
 def due(source: str, confirmed: datetime | None, now: datetime) -> bool:
-    """The last good reading is older than the latest Monday 11:00 UTC, so a failed one is made good by the next run. The curling club: CCC_WEEKDAY."""
+    """The last good reading is older than the latest Monday 11:00 UTC, so a failed one is made good by the next run (not ONCE_A_WEEK). The curling club: CCC_WEEKDAY."""
     slot = now.replace(hour=READ_HOUR_UTC, minute=0, second=0, microsecond=0)
     while slot > now or slot.weekday() != (CCC_WEEKDAY if source == "ccc" else READ_WEEKDAY):
         slot -= timedelta(days=1)
-    if source == "ccc" and now - slot >= timedelta(hours=12):
+    if source in ONCE_A_WEEK and now - slot >= timedelta(hours=12):
         return False
     return confirmed is None or confirmed < slot
 

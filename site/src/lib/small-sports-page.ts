@@ -20,7 +20,7 @@ export const SMALL_SPORTS: SmallSport[] = [
   { slug: 'roller-derby', name: 'Roller derby: Windy City Rollers', h1: 'Roller derby in Chicago: dates and tickets', description: 'Windy City Rollers, roller derby in Chicago: home game dates, teams, start times, the rink and tickets.' },
   { slug: 'curling', name: 'Curling', h1: 'Curling near Chicago: classes and leagues', description: 'Learn to curl near Chicago: class dates, times, price and address, and the clubs with leagues.' },
 ];
-const NAMES: Record<string, string> = { habetler: 'Habetler Bowl', s3: 'S3 Leagues', betteroff: 'Better Off Bowling', 'windy-rollers': 'Windy City Rollers', ccc: 'Chicago Curling Club' };
+const NAMES: Record<string, string> = { habetler: 'Habetler Bowl', s3: 'S3 Leagues', betteroff: 'Better Off Bowling', drbowl: 'Diversey River Bowl', 'windy-rollers': 'Windy City Rollers', ccc: 'Chicago Curling Club' };
 
 const STYLE = `<style>
 .ss-jump{display:flex;flex-wrap:wrap;gap:0 var(--ui-3);margin:0 0 var(--ui-3);padding:0;list-style:none;font-family:var(--font-ui);font-size:0.875rem}.ss-jump a,.ss-links a{display:inline-flex;align-items:center;min-height:44px}

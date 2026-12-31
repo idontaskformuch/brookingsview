@@ -23,6 +23,8 @@ export interface BowlingRow extends Place {
   /** "1st Saturday of the month"; every week when not set. */ every?: string;
   group?: 'Youth' | 'Senior'; start?: string; end?: string; off?: string[];
   /** Dollars for one person. */ fee?: number; /** For a full team. */ team_fee?: number; early?: { fee: number; until: string }; register_by?: string; ages?: string;
+  /** Bowlers in a team. */ team_size?: number; /** Dollars for one person, a week. */ week_fee?: number;
+  /** The row goes after this day; not shown, the source gives no last day. */ over?: string;
   /** Ages for a person who comes without a full team. */ solo_ages?: string;
 }
 export interface DerbyRow extends Place { sport: 'roller-derby'; name: string; date: string; bouts: { time: string; teams: [string, string] }[]; ends: string; tickets?: string }
@@ -34,7 +36,7 @@ export const fresh = (sources: SmallSportsSource[], nowMs: number): SmallSportsS
   sources.filter((s) => nowMs - Date.parse(s.confirmed_at) <= STALE_DAYS * DAY_MS);
 
 const rowsOf = <T extends SmallSportRow>(sources: SmallSportsSource[], sport: T['sport'], today: string): T[] =>
-  sources.flatMap((s) => s.rows).filter((r): r is T => r.sport === sport && (r.sport === 'bowling' ? !r.end || r.end >= today : (r as DerbyRow | CurlingRow).date >= today));
+  sources.flatMap((s) => s.rows).filter((r): r is T => r.sport === sport && (r.sport === 'bowling' ? (r.end ?? r.over ?? today) >= today : (r as DerbyRow | CurlingRow).date >= today));
 
 export const clockOf = (hhmm: string): string => clockFromLocalTime(hhmm, false);
 const day = (ymd: string) => rowDate(ymd, 'en-US').split(', ')[1];
@@ -58,14 +60,14 @@ export const alleyId = (venue: string): string => `alley-${venue.toLowerCase().r
 export function bowlingWhen(r: BowlingRow, today: string): string[] {
   const times = r.times.map(clockOf).join(' or ');
   const off = (r.off ?? []).filter((d) => d >= today);
-  return [r.around ? `About ${times}` : times, r.every, r.start && r.end ? rangeLabel(r.start, r.end, 'en-US') : null, off.length ? `Not on ${off.map(day).join(', ')}` : null].filter((x): x is string => !!x);
+  return [r.around ? `About ${times}` : times, r.every, r.start && r.end ? rangeLabel(r.start, r.end, 'en-US') : r.start ? `${r.start >= today ? 'Starts' : 'Started'} ${day(r.start)}, ${r.start.slice(0, 4)}` : null, off.length ? `Not on ${off.map(day).join(', ')}` : null].filter((x): x is string => !!x);
 }
 
 /** "$74 per person until Jan 1, then $89", "Ages 21 and up", "Register by Jan 20": what still holds today. */
 export function bowlingFacts(r: BowlingRow, today: string): string[] {
   const early = r.early && r.early.until >= today ? r.early : null;
   return [r.group, r.fee ? (early ? `$${early.fee} per person until ${day(early.until)}, then $${r.fee}` : `$${r.fee} per person`) : null,
-    r.team_fee ? `$${r.team_fee} per team` : null, r.ages ? `Ages ${r.ages}` : null, r.solo_ages ? `Ages ${r.solo_ages} if you join without a full team` : null,
+    r.week_fee ? `$${r.week_fee} per person a week` : null, r.team_size ? `Teams of ${r.team_size}` : null, r.team_fee ? `$${r.team_fee} per team` : null, r.ages ? `Ages ${r.ages}` : null, r.solo_ages ? `Ages ${r.solo_ages} if you join without a full team` : null,
     r.register_by && r.register_by >= today ? `Register by ${day(r.register_by)}` : null].filter((x): x is string => !!x);
 }
 

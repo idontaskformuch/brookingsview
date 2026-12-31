@@ -118,6 +118,28 @@ def test_the_price_of_a_full_team_is_not_there_when_those_places_are_gone():
     assert [r.get("team_fee") for r in parse("s3")] == [None, 675, 675]
 
 
+DRBOWL_PAGE = (PAGES / "drbowl-leagues-2026-12-31.html").read_text(encoding="utf-8")
+DRBOWL_ROWS = [
+    {"sport": "bowling", "name": "Thursday Trios", "weekday": 4, "times": ["22:00"], "start": "2027-01-07", "over": "2027-04-29", "team_size": 3, "week_fee": 30,
+     "venue": "Diversey River Bowl", "address": "2211 W. Diversey Pkwy", "zip": "60647", "url": ss.DRBOWL},
+    {"sport": "bowling", "name": "Sunday Mixed", "weekday": 0, "times": ["18:30"], "start": "2027-01-10", "over": "2027-05-02", "team_size": 4, "week_fee": 30,
+     "venue": "Diversey River Bowl", "address": "2211 W. Diversey Pkwy", "zip": "60647", "url": ss.DRBOWL}]
+
+
+def test_diversey_river_bowl_only_what_it_said_yes_to():
+    """Written yes 28 Dec 2026: name, day, time, start date, team size and price. `over` is ours and never shown."""
+    assert ss.drbowl(lambda url: DRBOWL_PAGE, date(2026, 12, 31)) == DRBOWL_ROWS
+
+
+def test_diversey_river_bowl_a_season_that_is_over_is_gone_though_the_page_still_has_it():
+    assert [r["name"] for r in ss.drbowl(lambda url: DRBOWL_PAGE, date(2027, 4, 30))] == ["Sunday Mixed"]
+
+
+def test_diversey_river_bowl_is_asked_on_mondays_and_never_twice_a_day():
+    at = lambda d, h: datetime(2027, 1, d, h, 17, tzinfo=timezone.utc)  # 4 Jan 2027 is a Monday; the runs are 00:17 and 12:17
+    assert [ss.due("drbowl", None, t) for t in (at(4, 0), at(4, 12), at(5, 0), at(5, 12), at(11, 12))] == [False, True, False, False, True]
+
+
 def test_sources_that_may_not_be_read():
     code = " ".join(url for url, _ in ss.SOURCES.values())
-    assert not [h for h in ("leaguesecretary", "drbowl", "timberlanesbowl", "wavelandbowl", "windycitycurling") if h in code]
+    assert not [h for h in ("leaguesecretary", "timberlanesbowl", "wavelandbowl", "windycitycurling") if h in code]

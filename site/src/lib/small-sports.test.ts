@@ -1,7 +1,7 @@
 /** Rows: fixtures/small-sports-2026-12-28.json, what scrapers/chicago_small_sports.py read from the five sources on 28 Dec 2026. */
 import { describe, expect, it } from 'vitest';
 import fixture from './fixtures/small-sports-2026-12-28.json';
-import { bowlingByDay, bowlingFacts, bowlingWhen, curlingClasses, derbyListing, derbyNights, derbyTeam, fresh, type SmallSportsSource } from './small-sports';
+import { bowlingByDay, bowlingFacts, bowlingWhen, curlingClasses, derbyListing, derbyNights, derbyTeam, fresh, type BowlingRow, type SmallSportsSource } from './small-sports';
 import { bowlingHtml, curlingHtml, derbyHtml } from './small-sports-page';
 import { homeGamesHtml } from './home-games-page';
 import { CHICAGO_SMALL_SPORTS } from '../config/small-sports/chicago_il';
@@ -42,6 +42,17 @@ describe('bowling', () => {
     expect(html).toContain('href="/sports/adaptive/#bowling"');
     expect(html).not.toMatch(/spots?\b|sold out|available|availability|\bspace\b|still open/i);
     expect(bowlingHtml(sources, TODAY, false)).not.toContain('/sports/adaptive/');
+  });
+  it('Diversey River Bowl: start date, price a week and team size; the day the season is over is not shown (written yes 28 Dec 2026)', () => {
+    // As drbowl() reads it from tests/fixtures/small_sports_2026-12-28/drbowl-leagues-2026-12-31.html.
+    const row: BowlingRow = { sport: 'bowling', name: 'Thursday Trios', weekday: 4, times: ['22:00'], start: '2027-01-07', over: '2027-04-29', team_size: 3, week_fee: 30,
+      venue: 'Diversey River Bowl', address: '2211 W. Diversey Pkwy', zip: '60647', url: 'https://www.drbowl.com/bowling-leagues/' };
+    const source: SmallSportsSource[] = [{ source_id: 'drbowl', source_url: row.url, confirmed_at: '2026-12-31T20:00:00Z', rows: [row] }];
+    expect(bowlingWhen(row, '2026-12-31')).toEqual(['10 PM', 'Starts Jan 7, 2027']);
+    expect(bowlingWhen(row, '2027-01-08')).toEqual(['10 PM', 'Started Jan 7, 2027']);
+    expect(bowlingFacts(row, '2026-12-31')).toEqual(['$30 per person a week', 'Teams of 3']);
+    expect(bowlingHtml(source, '2026-12-31', false)).not.toMatch(/Apr|2027-04/);
+    expect([bowlingByDay(source, '2027-04-29').length, bowlingByDay(source, '2027-04-30').length]).toEqual([1, 0]);
   });
   it('a league that is over is gone', () => {
     expect(bowlingByDay(sources, '2027-03-22').flatMap((d) => d.rows).every((r) => r.venue === 'Habetler Bowl')).toBe(true);
