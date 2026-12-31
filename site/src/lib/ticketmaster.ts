@@ -1506,6 +1506,7 @@ export async function getTicketmasterEventsForTown(
     const slots = items
       .then((items) => { reportUncachedVenuePostcodes(items); return dropMisplacedVenues(withVenuePoints(withoutPlaceholderPoints(items, siteConfig.ticketmaster!.placeholderPoints), siteConfig.ticketmaster!.venuePoints, { latitude, longitude }), { latitude, longitude }, fetchRadius); })
       .then((items) => withKnownSoldOut(items, siteConfig.townId))
+      .then(async (items) => (await import('./venue-shows')).withVenueShows(items, { townId: siteConfig.townId, timezone: siteConfig.timezone, center: { latitude, longitude } }, buildNow()))
       .then((items) => startsFromRegister(items, siteConfig));
     _slotsCache.set(cacheKey, slots);
     cached = slots

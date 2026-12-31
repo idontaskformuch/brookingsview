@@ -19,7 +19,11 @@ vi.mock('./site-config', async (orig) => {
 const { byVenueSize, cityDay, cityNewYear, cityThresholdItems, goingOut, largestOpen, neighborhoodOf, topShow, repeatingSeries, slotsOn } = await import('./city-days');
 const { cityShows } = await import('./city-shows');
 const { dayRowBuilder } = await import('./new-year-days');
-const { groupRepeatSlots, isClosureNoticeTitle, isNonEventListing, normalizeTicketmasterRaw, withoutPlaceholderPoints } = await import('./ticketmaster');
+const { groupRepeatSlots, isClosureNoticeTitle, isNonEventListing, normalizeTicketmasterRaw, withKnownSoldOut, withoutPlaceholderPoints } = await import('./ticketmaster');
+const { buildWeekDays, weekInfoForInstant } = await import('./this-week');
+const { timeLabel } = await import('./week-groups');
+const { withVenueShows } = await import('./venue-shows');
+const { buildTownEventsView } = await import('./events-town-view');
 const { categorize } = await import('./event-category');
 
 type Raw = import('./ticketmaster').RawTicketmasterEvent;
@@ -144,8 +148,12 @@ describe('the largest venues are seen first (owner 24 Dec 2026)', () => {
 
 describe('/new-year/ (owner 24 Dec 2026)', () => {
   const stored = newYear.events as unknown as Raw[];
-  const nyInput = { ...input, ticketmaster: goingOut(withoutPlaceholderPoints(normalizeTicketmasterRaw(stored, { includeSports: true }), points)) };
-  const ny = cityNewYear(['2026-12-31', '2027-01-01', '2027-01-02'], nyInput, [{ title: 'Whethan', venue: 'Navy Pier', source: { name: '', url: '' } }]);
+  const eveNow = new Date('2026-12-31T18:00:00Z');
+  const center = { latitude: 41.8781, longitude: -87.6298 };
+  const venuesSay = (items: ReturnType<typeof goingOut>, at = eveNow) => withVenueShows(withKnownSoldOut(items, 'chicago_il'), { townId: 'chicago_il', timezone: TZ, center }, at);
+  const plain = goingOut(withoutPlaceholderPoints(normalizeTicketmasterRaw(stored, { includeSports: true }), points));
+  const nyInput = { ...input, ticketmaster: venuesSay(plain) };
+  const ny = cityNewYear(['2026-12-31', '2027-01-01', '2027-01-02'], nyInput);
   const titles = ny.evening.shows.map((r) => r.title);
   it('every show from 5 PM, with or without "New Year" in its title', () => {
     for (const t of ["Kingston Mines New Year's Eve Blues Bash", 'Roy Davis Jr', 'Greensky Bluegrass with Holly Bowling', 'DJ LEX', 'Ravefurrest Chicago - NYE']) {
@@ -183,24 +191,38 @@ describe('/new-year/ (owner 24 Dec 2026)', () => {
     // EDGE (id changed on the stored 31 Dec 8 PM listing): Ticketmaster lists the same show again under a new id, which no exclusion knows.
     const again = goingOut(normalizeTicketmasterRaw([{ ...stored.find((r) => r.id === 'Z7r9jZ1A7rep7')!, id: 'new-id' }], { includeSports: true }));
     expect(again).toHaveLength(1);
-    const day = cityNewYear(['2026-12-31'], { ...nyInput, ticketmaster: [...nyInput.ticketmaster, ...again] }, [], shows);
+    const day = cityNewYear(['2026-12-31'], { ...nyInput, ticketmaster: venuesSay([...plain, ...again]) });
     const rows = (d: typeof day.evening) => d.shows.filter((r) => /second city|pandemonium|reality detox/i.test([r.title, ...r.place].join(' '))).map((r) => [r.time, r.title]);
     expect(rows(day.evening)).toEqual([['7 PM & 10 PM', 'Pandemonium, Please Hold'], ['7 PM & 10 PM', 'Reality Detox: The Improv Experience']]);
     expect(rows(day.daytime)).toEqual([['3 PM', 'Best of The Second City']]);
     expect(day.evening.shows.map((r) => r.start)).toEqual([...day.evening.shows.map((r) => r.start)].sort());
-    expect(day.evening.shows.find((r) => r.title === 'Pandemonium, Please Hold')).toMatchObject({ start: '2027-01-01T01:00:00.000Z', href: shows[1].source.url });
+    expect(day.evening.shows.find((r) => r.title === 'Pandemonium, Please Hold')).toMatchObject({ start: expect.stringMatching(/^2027-01-01T01:00:00/), href: shows[1].source.url });
   });
   it('/tonight/ has the same evening as /new-year/ from 5 PM (owner 31 Dec 2026: 26 rows against 28)', () => {
-    const said = newYearFactsFor('chicago_il', 2026)!;
-    const eve = { iso: '2026-12-31', soldOut: said.soldOut, shows: said.shows };
-    const tonight = cityDay('2026-12-31', 17, { ...nyInput, eve });
-    const there = cityNewYear(['2026-12-31'], nyInput, said.soldOut, said.shows).evening;
+    const tonight = cityDay('2026-12-31', 17, nyInput);
+    const there = ny.evening;
     expect(tonight.shows.map((r) => [r.time, r.title, r.extra])).toEqual(there.shows.map((r) => [r.time, r.title, r.extra]));
     const titles31 = tonight.shows.map((r) => r.title);
     expect(titles31).toEqual(expect.arrayContaining(['Pandemonium, Please Hold', 'Reality Detox: The Improv Experience']));
     expect(titles31).not.toContain('Best of The Second City'); // 3 PM
     expect(tonight.shows.find((r) => r.title === 'Whethan')!.extra).toContain('Sold out');
-    expect(cityDay('2026-12-30', 17, { ...nyInput, eve }).shows.map((r) => r.title)).not.toContain('Pandemonium, Please Hold');
+    expect(tonight.shows.find((r) => r.title === 'Pandemonium, Please Hold')!.place).toEqual(['The Second City: Mainstage', 'Lincoln Park']);
+    expect(cityDay('2026-12-30', 17, nyInput).shows.map((r) => r.title)).not.toContain('Pandemonium, Please Hold');
+  });
+  it('/events/, /today/ and /this-week/ read the same listings; a show is gone when its last start is over, and in another town (owner 31 Dec 2026)', () => {
+    const { view } = buildTownEventsView([], [], [], eveNow, plain.length ? nyInput.ticketmaster : []);
+    const day = view.days.flatMap((d) => d.rows).map((r) => (r.item.sourceKind === 'ticketmaster' ? r.item.ticketmasterEvent.title : ''));
+    for (const t of ['Pandemonium, Please Hold', 'Reality Detox: The Improv Experience', 'Best of The Second City']) expect(day.filter((x) => x === t), t).toHaveLength(1);
+    const week = weekInfoForInstant(eveNow, TZ);
+    const days = buildWeekDays(week, TZ, { eventStories: [], meetingStories: [], artsEvents: [], projectUpdates: [], games: [], regionalGames: [], ticketmaster: nyInput.ticketmaster,
+      town: { cityName: chicago.cityName, townId: chicago.townId, townCenter: chicago.townCenter } } as unknown as Parameters<typeof buildWeekDays>[2]);
+    const item = days.flatMap((d) => d.items).find((x) => x.title === 'Pandemonium, Please Hold')!;
+    expect(timeLabel(item, TZ)).toBe('7pm & 10pm');
+    expect(Date.parse(item.endsAt!)).toBeGreaterThan(Date.parse('2027-01-01T04:00:00Z')); // still listed at the 10 PM show
+    const own = (at: string) => venuesSay([], new Date(at)).map((i) => i.ticketmasterEvent.title);
+    expect(own('2027-01-01T03:30:00Z')).toEqual(['Pandemonium, Please Hold', 'Reality Detox: The Improv Experience']); // 9:30 PM
+    expect(own('2027-01-01T12:00:00Z')).toEqual([]);
+    expect(withVenueShows([], { townId: 'glasgow', timezone: 'Europe/London', center }, eveNow)).toEqual([]);
   });
   it('the White Sox park has its present name', () => {
     expect(stored.some((r) => r._embedded!.venues![0].name === 'Guaranteed Rate Field - Parking Lot A')).toBe(true);

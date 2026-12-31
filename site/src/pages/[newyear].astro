@@ -60,7 +60,7 @@ const days = await newYearEveningDays(isos, words.eve);
 const facts = newYearFactsFor(siteConfig.townId, season.year);
 // A big city: the same day lists as /tonight/ and /this-weekend/ (lib/city-days.ts), Dec 31 from 5 PM with every show.
 const openLate = await loadCityOpenLate();
-const lists = siteConfig.cityEvenings ? cityNewYear(isos, await loadCityDays(), facts?.soldOut, facts?.shows) : null;
+const lists = siteConfig.cityEvenings ? cityNewYear(isos, await loadCityDays()) : null;
 const rowsOf = (d: CityDay) => d.shows.length + d.nearby.length + d.programs.length;
 const also = lists ? [
   { id: 'ny-daytime', heading: `${words.eve}, before 5 PM`, day: lists.daytime },

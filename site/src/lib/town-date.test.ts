@@ -1,7 +1,7 @@
 /** Between midnight and the morning's build (owner 31 Dec 2026): at 4:20 AM in Chicago on Dec 31 the header of /today/, /tonight/ and /new-year/ said
  *  "Wednesday, December 30". QA build.town-date. */
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { applyTownDates, forecastData, townDateLabel } from './client/town-date';
 import { forecastLine } from './weather-format';
 
@@ -86,5 +86,11 @@ describe('the pages carry the marks', () => {
     }
     expect(src('components/TodayBlock.astro')).toContain('data-forecast={forecastPeriods}');
     expect(src('pages/today.astro').match(/class="today-day"[^>]*data-ends=\{dayEnds\}/g)).toHaveLength(3); // weather, meetings, hours: the build's day only
+  });
+  it('"Updated ..." is the build\'s date and never follows the day (owner 31 Dec 2026): only the header and /today/\'s date line do', () => {
+    const files = (readdirSync(new URL('../', import.meta.url), { recursive: true }) as string[]).map((f) => f.replaceAll('\\', '/')).filter((f) => f.endsWith('.astro'));
+    const marked = files.flatMap((f) => src(f).split('\n').filter((l) => /<[^>]*data-town-date/.test(l)).map((l) => [f, l] as const));
+    expect(marked.map(([f]) => f).sort()).toEqual(['components/TodayBlock.astro', 'layouts/BaseLayout.astro']);
+    for (const [, l] of marked) expect(l).not.toMatch(/updated/i);
   });
 });

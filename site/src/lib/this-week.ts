@@ -239,6 +239,8 @@ export interface DayItem {
   /** ISO start instant when the source has a real time (events, games); null for date-only items (meetings). */
   startsAt?: string | null;
   endsAt?: string | null;
+  /** The day's start times ("HH:MM", town clock) of a show with several: "7pm & 10pm". */
+  times?: string[];
   /** Venue text and source categories, used only to place the item in a theme group (lib/week-groups.ts). */
   venue?: string | null;
   categories?: string[];
@@ -323,7 +325,7 @@ export function buildWeekDays(
         const city = (e.venueCity ?? '').trim().replace(/\s+[A-Z]{2}$/, '');
         items.push({
           vertical: 'events', title: displayTitle(e.title), href: ticketmasterHref(e), external: true, detail: '',
-          startsAt: item.occurs_at, endsAt: null,
+          startsAt: item.occurs_at, endsAt: e.sets?.endsAt ?? null, ...((e.sets?.times.length ?? 0) > 1 ? { times: e.sets!.times } : {}),
           // A nearby venue says its town on the row, as an own event in another town does (owner 2026-11-26).
           // No comma: the week's shortVenue keeps the text before the first comma. The Nearby block's heading says "Nearby".
           venue: e.venueName ? (zone.zone === 'nearby' && city ? `${e.venueName} · ${city}` : e.venueName) : null,

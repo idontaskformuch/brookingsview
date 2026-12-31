@@ -60,7 +60,7 @@ export function cityFront(d: CityDaysInput & { now: Date }, eveName: string, fac
   const newYear = ny && (() => {
     const facts = factsFor(ny.year);
     const eve = ny.iso.endsWith('-12-31');
-    const lists = cityNewYear([`${ny.year}-12-31`, `${ny.year + 1}-01-01`], d, facts?.soldOut, facts?.shows);
+    const lists = cityNewYear([`${ny.year}-12-31`, `${ny.year + 1}-01-01`], d);
     const fireworks: BlockItem[] = eve ? (facts?.events ?? []).filter((f) => f.fireworks).map((f) => ({ href: '/new-year/', title: f.label, meta: f.text })) : [];
     return block({
       id: 'new-year', kicker: newYearDateLabel(ny.iso, 'en-US'), title: newYearHeading(ny.iso, eveName), seeAllHref: '/new-year/', until: ny.iso,

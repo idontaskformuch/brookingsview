@@ -108,8 +108,8 @@
     },
     "build.new-year-eve-same-evening": {
       "severity": "hard",
-      "born_from": "Owner 31 Dec 2026: /new-year/ had Pandemonium, Please Hold and Reality Detox (Second City, 7 and 10 PM) and Whethan as sold out, /tonight/ did not. Fix: lib/city-days.ts cityDay takes the venues' own facts for the day on every page. Test: site/src/lib/city-days.test.ts",
-      "what": "/tonight/ on Dec 31 has other shows from 5 PM than /new-year/"
+      "born_from": "Owner 31 Dec 2026: /new-year/ had Pandemonium, Please Hold and Reality Detox (Second City, 7 and 10 PM) and Whethan as sold out, /tonight/ did not. /today/, /events/ and /this-week/ lacked them too. Fix: lib/venue-shows.ts puts them in the one list of listings every page reads. Test: site/src/lib/city-days.test.ts",
+      "what": "a page that lists Dec 31 has other shows than /new-year/"
     },
     "ops.park-status": {
       "severity": "hard",

@@ -16,7 +16,8 @@ import { isAllDay, localMidnightIso } from './local-day';
 import { formatClockCompact } from './country-profile';
 import type { DayBucket, DayItem } from './this-week';
 import { otherTownOf } from './place-locality';
-import type { DayGroupData, EventRowData } from './event-row';
+import { clockFromLocalTime, type DayGroupData, type EventRowData } from './event-row';
+import { joinTimes } from './event-entries';
 import type { Category } from './ui/ui-helpers';
 import { categorize } from './event-category';
 import { WEEK_CAROUSEL_MIN_DAYS as CAROUSEL_MIN_DAYS } from './constants';
@@ -97,7 +98,8 @@ export interface WeekGroup { id: ThemeId; label: string; rows: WeekRow[] }
 const SHORT_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 /** The clock part of a row: "7pm", "7:30pm", "all day", or "" when the source has no time. */
-export function timeLabel(item: Pick<DayItem, 'startsAt' | 'endsAt'>, timezone: string): string {
+export function timeLabel(item: Pick<DayItem, 'startsAt' | 'endsAt' | 'times'>, timezone: string): string {
+  if (item.times) return joinTimes(item.times.map((t) => clockFromLocalTime(t, true) || '12am'));
   if (!item.startsAt) return '';
   const start = new Date(item.startsAt);
   if (Number.isNaN(start.getTime())) return '';
