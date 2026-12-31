@@ -8,7 +8,7 @@ import postcodes from '../data/postcodes/authorities.json';
 import { normalizeTicketmasterRaw, oneRowPerDay, venuePlaceLabel, withCouncils, type RawTicketmasterEvent } from './ticketmaster';
 import { ALL_CONFIGS } from './site-config';
 import { CLUSTERS, SPOKE_NAV_COPY } from '../config/clusters';
-import { localCopy, localWeekLabel } from './british-copy';
+import { localCopy, localWeekLabel, titleWeekLabel } from './british-copy';
 import { metaDescription } from './meta-description';
 import { EVENT_FACETS } from './event-facets';
 import { resolvePageMeta } from './page-meta';
@@ -80,13 +80,22 @@ describe('Manchester, the site\'s own words', () => {
     expect([...own, ...heads].filter((t) => NOT_BRITISH.test(t))).toEqual([]);
   });
   it('other towns keep theirs', () => {
-    for (const t of ['brookings_sd', 'glasgow']) expect(localCopy('City hall', t)).toBe('City hall');
+    for (const t of ['brookings_sd', 'chicago_il']) expect(localCopy('City hall', t)).toBe('City hall');
   });
   it('a week is written day first', () => {
     const week = { label: 'December 28, 2026 – January 3, 2027', monday: { y: 2026, m: 12, d: 28 }, sunday: { y: 2027, m: 1, d: 3 } };
     expect(localWeekLabel(week, gm.townId)).toBe('28 December 2026 – 3 January 2027');
-    expect(localWeekLabel(week, 'glasgow')).toBe(week.label);
+    expect(localWeekLabel(week, 'brookings_sd')).toBe(week.label);
     expect(localWeekLabel({ label: '', monday: { y: 2026, m: 8, d: 24 }, sunday: { y: 2026, m: 8, d: 30 } }, gm.townId)).toBe('24–30 August 2026');
+  });
+  it('Glasgow has the British words, and its titles and H1s as before (owner 31 Dec 2026)', () => {
+    const week = { label: 'December 28, 2026 – January 3, 2027', monday: { y: 2026, m: 12, d: 28 }, sunday: { y: 2027, m: 1, d: 3 } };
+    expect(localWeekLabel(week, 'glasgow')).toBe('28 December 2026 – 3 January 2027');
+    expect(titleWeekLabel(week, 'glasgow')).toBe(week.label);
+    expect(titleWeekLabel(week, gm.townId)).toBe('28 December 2026 – 3 January 2027');
+    for (const [us, gb] of [['City hall', 'Council'], ['Active city hall projects', 'Active projects'], ['Real developments and ordinances, tracked meeting by meeting.', 'Real developments, tracked meeting by meeting.'],
+      ['Council and commission decisions on roads, permits and closures.', 'Council and committee decisions on roads, permits and closures.'],
+      ['Agendas for Glasgow council, commission and committee meetings, and how to follow or speak.', 'Agendas for Glasgow council and committee meetings, and how to follow or speak.']]) expect(localCopy(us, 'glasgow')).toBe(gb);
   });
   it('flood warnings: the Environment Agency in England, SEPA in Scotland', () => {
     expect(weatherOfficialLink('gb', 'england').url).toBe('https://check-for-flooding.service.gov.uk/');

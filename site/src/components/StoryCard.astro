@@ -197,7 +197,7 @@ const timeMachineValue = timeSource ? new Date(timeSource).toISOString() : null;
 // sub-groups on the SAME page) -- so only the generic fallback is dropped,
 // nothing else. `null` here means "no kicker line at all" for that row, not
 // an empty string.
-const kicker = kickerOverride ?? (isAlert ? 'Alert' : isMeeting ? 'City hall'
+const kicker = kickerOverride ?? (isAlert ? 'Alert' : isMeeting ? CATEGORY_LABELS.meeting
   : isEvent ? (siteConfig.country === 'gb' && story.meta?.category ? story.meta.category : TOWN_EVENT_KICKER) + (siteConfig.country === 'gb' && story.meta?.tags?.length ? ` · ${story.meta.tags.join(' · ')}` : '')
   : hasByline ? (CATEGORY_LABELS[story.source_type] ?? 'Feature') : null);
 

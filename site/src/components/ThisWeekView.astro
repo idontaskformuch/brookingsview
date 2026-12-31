@@ -13,7 +13,7 @@ import { publicBody, linkTarget } from '../lib/ai-text';
 import { buildDisplayRows } from '../lib/this-week';
 import type { ThisWeekProps } from '../lib/this-week-pages';
 import { siteConfig } from '../lib/site-config';
-import { localCopy, localWeekLabel } from '../lib/british-copy';
+import { localCopy, localWeekLabel, titleWeekLabel } from '../lib/british-copy';
 import { weekDescription } from '../lib/meta-description';
 import { resolvePageMeta } from '../lib/page-meta';
 import { thisWeekTitle } from '../lib/evening-meta';
@@ -32,7 +32,7 @@ const liveFacets = await getLiveFacetSlugs(); // an empty event facet is not lin
 // Model-written text is never printed (lib/ai-text.ts): an AI weekly story gives no intro, the generic line below shows instead.
 const weeklyParagraphs = (weeklyStory ? publicBody(weeklyStory) : '').split('\n').map((p) => p.trim()).filter(Boolean);
 const weeklyIntro = weeklyParagraphs[0] ?? '';
-const pageMeta = resolvePageMeta('this-week', siteConfig, { WeekLabel: localWeekLabel(week, siteConfig.townId) });
+const pageMeta = resolvePageMeta('this-week', siteConfig, { WeekLabel: titleWeekLabel(week, siteConfig.townId) });
 const hubBacklink = resolveHubBacklink('this-week', siteConfig);
 // The current week gets its own title for the whole week (owner 4 dec 2026, ctr answer 2: "This week in Glasgow, 30 Nov–6 Dec"); a past week,
 // noindex, keeps the dated pattern.

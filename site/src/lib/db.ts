@@ -77,6 +77,7 @@ import { FROZEN_EVENT_SOURCES, hiddenFrozenSlugs } from './frozen-sources.mjs';
 import { hasVenueClosures, venueClosedAt } from './venue-closures';
 import { buildNow, buildNowMs, pinnedNowIso } from './build-clock.mjs';
 import { STALLED_AFTER_DAYS } from './constants';
+import { localCopy } from './british-copy';
 import { withReadCache } from './query-cache';
 import { readAllPages, type TmEventRow, type TmRunRow } from './ticketmaster-store';
 export { STALLED_AFTER_DAYS };
@@ -199,8 +200,8 @@ export const CATEGORY_LABELS: Partial<Record<SourceType, string>> = {
   // adding them here is new (for breadcrumbs specifically), not a change
   // to any existing rendering.
   event: 'Events',
-  meeting: 'City hall',
-  meeting_followup: 'City hall',
+  meeting: localCopy('City hall', siteConfig.townId),
+  meeting_followup: localCopy('City hall', siteConfig.townId),
   weekly: 'This week',
 };
 
@@ -1416,7 +1417,10 @@ export async function getRelatedContent(pageType: RelatedPageType): Promise<Rela
       && daysBetween(todayIn(siteConfig.timezone), election.election_date) >= 0) {
     merged.unshift({ href: '/vote/', title: 'How to vote', kicker: 'Election 2026', description: 'Key dates, where to vote and what is on the ballot, from official sources.' });
   }
-  return merged.filter((item) => linksToBuiltSection(item.href, siteConfig)); // lib/sections.ts (F18 2026-11-13)
+  // The site's own words for the council pages, as the town says them (lib/british-copy.ts).
+  const own = (t: string) => localCopy(t, siteConfig.townId);
+  return merged.filter((item) => linksToBuiltSection(item.href, siteConfig)) // lib/sections.ts (F18 2026-11-13)
+    .map((i) => (['/city-hall/', '/city-hall/projects/'].includes(i.href) ? { ...i, title: own(i.title), kicker: own(i.kicker), description: i.description && own(i.description) } : i));
 }
 
 /* -------------------------------------------------- strukturerad data ------ */

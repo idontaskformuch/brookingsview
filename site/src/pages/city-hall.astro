@@ -74,7 +74,7 @@ const todayYmd = data?.todayYmd ?? '';
 const upcomingMeetings = data?.meetings ?? [];
 const followOrgans = meetingsTown ? followableOrgans(upcomingMeetings, meetingsTown) : [];
 const nextReal = upcomingMeetings.find((m) => !m.quorumNotice && !m.cancelled);
-const description = (nextReal && nextMeetingDescription(nextReal, siteConfig.cityName)) || metaDescription('city-hall', siteConfig);
+const description = (nextReal && localCopy(nextMeetingDescription(nextReal, siteConfig.cityName) ?? '', siteConfig.townId)) || metaDescription('city-hall', siteConfig);
 const eventJsonLd = meetingsTown
   ? upcomingMeetings.slice(0, 10)
       .map((m) => buildMeetingJsonLd(m, siteConfig.timezone, meetingsTown.place, meetingsTown.authority, canonicalUrl))
@@ -137,8 +137,8 @@ const eventJsonLd = meetingsTown
       </div>
       {projects.length > 0 && (
         <p class="projects-teaser">
-          Tracking a real development or ordinance through every meeting that
-          touches it? See <a href="/city-hall/projects/">active city hall projects →</a>
+          {localCopy('Tracking a real development or ordinance through every meeting that', siteConfig.townId)}
+          touches it? See <a href="/city-hall/projects/">{localCopy('active city hall projects', siteConfig.townId)} →</a>
         </p>
       )}
       {siteConfig.capitalProjects && (
@@ -158,8 +158,8 @@ const eventJsonLd = meetingsTown
 
       {projects.length > 0 && (
         <p class="projects-teaser">
-          Tracking a real development or ordinance through every meeting that
-          touches it? See <a href="/city-hall/projects/">active city hall projects →</a>
+          {localCopy('Tracking a real development or ordinance through every meeting that', siteConfig.townId)}
+          touches it? See <a href="/city-hall/projects/">{localCopy('active city hall projects', siteConfig.townId)} →</a>
         </p>
       )}
       {siteConfig.capitalProjects && (

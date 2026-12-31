@@ -11,7 +11,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import ShareButton from '../../../components/ShareButton.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import {
-  getProjects, getProjectBySlug, getProjectUpdates, PROJECT_STATUS_LABELS,
+  getProjects, getProjectBySlug, getProjectUpdates, PROJECT_STATUS_LABELS, CATEGORY_LABELS,
   PROJECT_PENDING_OUTCOME_LABEL, formatDate, projectActivityState, STALLED_AFTER_DAYS, isSandboxUrl,
 } from '../../../lib/db';
 import type { ProjectUpdate } from '../../../lib/db';
@@ -98,7 +98,7 @@ function voteSentence(u: ProjectUpdate): string | null {
 const earliestDate = updates[0]?.meeting_date ?? project.updated_at;
 const breadcrumbTrail: BreadcrumbEntry[] = [
   { label: 'Home', href: '/' },
-  { label: 'City hall', href: '/city-hall/' },
+  { label: CATEGORY_LABELS.meeting, href: '/city-hall/' },
   { label: 'Projects', href: '/city-hall/projects/' },
   { label: project.title, href: canonicalUrl },
 ];
@@ -192,7 +192,7 @@ const itemListJsonLd = updates.length > 0 ? {
       </>
     ) : null}
 
-    <p class="back"><a href="/city-hall/projects/">← All active projects</a> · <a href="/city-hall/">City hall</a></p>
+    <p class="back"><a href="/city-hall/projects/">← All active projects</a> · <a href="/city-hall/">{CATEGORY_LABELS.meeting}</a></p>
   </article>
 
   <script type="application/ld+json" is:inline set:html={JSON.stringify(articleJsonLd)} />
