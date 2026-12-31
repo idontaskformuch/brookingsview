@@ -193,6 +193,28 @@ def test_an_activity_with_several_times_is_read_place_and_periods_once():
     assert not ps.several({**fosco, "title": "Fun and Games (Special Rec) at Kosciuszko"})  # changed: the title, of 628947
 
 
+def test_every_new_activity_on_a_sports_page_is_read_the_first_to_start_first():
+    rows = {r["activity_id"]: r for r in json.loads((ROOT / "site/src/lib/fixtures/park-sports-periods-2026-12-30.json").read_text(encoding="utf-8"))["rows"]}
+    # changed: the numbers, the sentence to one time (no periods), the later one's start
+    one = {**rows["629438"], "activity_id": "700010", "date_notes": "From February 8, 2027 to February 13, 2027 Each Saturday from 10am to 11am"}
+    late = {**one, "activity_id": "700011", "start_date": "2027-04-05T00:00:00.000"}
+    assert not ps.several(one) and not ps.on_adaptive(one) and ps.unread(one)
+    site = Site("629438")
+    ps.read_site([late, one], site, sleep=lambda _s: None)
+    assert [a for a in site.asked if not a.startswith("meeting")] == ["700010", "700011"]
+    assert one["site_location"] == "" and one["canceled"] == "" and not ps.unread(one)
+    assert one["periods"]["patterns"]  # the site has other dates (Feb 8 to Mar 27) than the list
+    # not a club, nor the notice that a pool is closed (changed: the titles)
+    fresh_one = {k: v for k, v in one.items() if k != "site_location"}
+    assert not ps.unread({**fresh_one, "title": "Fun and Games (Special Rec) at Kosciuszko"})
+    assert ps.unread(fresh_one) and not ps.unread({**fresh_one, "title": "La Follette Pool Closed for Repairs"})
+
+
+def test_a_door_of_the_park_is_no_other_place():
+    assert ps.location_of({"location_description": "Enter through oor 6 on 42d and Mozart"}) == ""  # 599589 Volleyball at Kelly
+    assert ps.location_of({"location_description": "Palmisano Park, 2700 S. Halsted St. Chicago, IL 60608"}).startswith("Palmisano")  # 598433
+
+
 def test_a_canceled_activity_is_marked_and_stays_so_while_the_list_has_it():
     rows = {r["activity_id"]: r for r in json.loads((ROOT / "site/src/lib/fixtures/park-sports-periods-2026-12-30.json").read_text(encoding="utf-8"))["rows"]}
     ada, site = {**rows["587239"], "activity_id": "700003"}, Site("587239")  # changed: the number

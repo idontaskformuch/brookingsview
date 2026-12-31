@@ -22,7 +22,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { linksToday, linkPart, inPart, registerVerdict, registerFinding } from './links.mjs';
+import { linksToday, linkPart, inPart } from './links.mjs';
 import {
   checkPage, checkDiag, checkRun, compileBlocklist, applyWaivers, zonedInstant, ALLOW_SIBLING_SELECTOR,
   KEY_PAGES, CLOCK_TIMES, CLOCK_PAGES, routeFindings, EVENING_PAGES, weekPagePath, DIGEST_LINK_RE, eveningFindings, safetyFindings,
@@ -364,7 +364,6 @@ async function linkChecks(context, snaps, inSitemap) {
   const out = [];
   const now = new Date();
   const today = linksToday([...external.keys()], now);
-  const register = new Set(today.register), results = [];
   const inner = [...internal].filter(([p]) => inPart(p, linkPart(now)));
   await pool(inner, 4, async ([p, from]) => {
     requests.links++;
@@ -376,26 +375,19 @@ async function linkChecks(context, snaps, inSitemap) {
   });
   // external: one request each, one host at a time, politely spaced; 401/403/429 are bot walls, not breakage
   const byHost = new Map();
-  let registerRefused = false;
-  for (const k of [...today.read, ...today.register]) { const from = external.get(k); const h = new URL(k).host; (byHost.get(h) ?? byHost.set(h, []).get(h)).push([k, from]); }
+  for (const k of today.read) { const from = external.get(k); const h = new URL(k).host; (byHost.get(h) ?? byHost.set(h, []).get(h)).push([k, from]); }
   await pool([...byHost.values()], 4, async (list) => {
     for (const [k, from] of list) {
-      if (register.has(k) && registerRefused) { results.push({ url: k, from, verdict: 'unread' }); continue; } // a refusal is a no: no more requests
       try {
         const r = await fetch(k, { method: 'GET', headers: { 'user-agent': UA }, redirect: 'follow', signal: AbortSignal.timeout(20000) });
-        if (register.has(k)) { results.push({ url: k, from, verdict: registerVerdict(k, r.status, r.url) }); registerRefused ||= [401, 403, 429].includes(r.status); }
         if (r.status >= 400 && ![401, 403, 429].includes(r.status)) out.push({ check: 'web.extlink', town, url: k, path: from, message: `external link HTTP ${r.status}, linked from ${from}` });
         await r.body?.cancel();
-      } catch (e) { if (register.has(k)) results.push({ url: k, from, verdict: 'unread' }); out.push({ check: 'web.extlink', town, url: k, path: from, message: `external link unreachable (${String(e.cause?.code ?? e.message).slice(0, 60)}), linked from ${from}` }); }
+      } catch (e) { out.push({ check: 'web.extlink', town, url: k, path: from, message: `external link unreachable (${String(e.cause?.code ?? e.message).slice(0, 60)}), linked from ${from}` }); }
       await new Promise((r) => setTimeout(r, 1000));
     }
   });
-  const bad = registerFinding(town, base, results);
-  if (bad) out.push(bad);
-  const n = (v) => results.filter((x) => x.verdict === v).length;
-  return { findings: out, checked: inner.length + today.read.length + register.size,
-    plan: { part: today.part + 1, internal: inner.length, external: today.read.length, of: internal.size + external.size - today.registerTotal, register: register.size, register_of: today.registerTotal,
-      register_ok: n('ok'), register_wrong: n('wrong'), register_unread: n('unread') } };
+  return { findings: out, checked: inner.length + today.read.length,
+    plan: { part: today.part + 1, internal: inner.length, external: today.read.length, of: internal.size + external.size - today.registerTotal, register_of: today.registerTotal } };
 }
 
 async function main() {

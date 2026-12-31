@@ -47,9 +47,10 @@ MAX_BYTES = 30_000_000
 ZIP_POINTS = Path(__file__).resolve().parent.parent / "site" / "src" / "data" / "zip-points" / "chicago_il.json"
 MAX_ZIP_MILES = 4.0
 # The registration site (owner 30 Dec 2026): the list names only the park that runs an activity, the site has the "Activity location". Each new
-# activity on /sports/adaptive/ is read once, SITE_GAP_S apart; what was read stays on the stored row ("site_location"; "" = in the park) and goes with
-# it into every later list. So is an activity with several times in the list's sentence ("Each ... Each ..."), place and periods: the list mixes the days of
-# several periods and has the end of one (629438 Adult Swim at Fosco, to Feb 13, while the site has Mar 15 to 27 too). DATA has those read on 30 Dec.
+# activity on any sports page (owner 31 Dec 2026; first /sports/adaptive/) is read once, the first to start first, SITE_GAP_S apart; what was read stays on
+# the stored row ("site_location"; "" = in the park, "canceled") and goes with it into every later list. Its periods are read too when the list's sentence has
+# several times ("Each ... Each ...") or other dates than the site: the list mixes the days of several periods and has the end of one (629438 Adult Swim at
+# Fosco, to Feb 13, while the site has Mar 15 to 27 too). DATA has those read on 30 and 31 Dec.
 SITE = "https://anc.apm.activecommunities.com/chicagoparkdistrict/rest/activity/detail/"
 SITE_GAP_S = 6
 MAX_SITE_READS = 50  # requests a run, about 6 minutes; the rest the next run (two a day)
@@ -184,6 +185,11 @@ def several(row: dict) -> bool:
     return on_a_page(row) and (row.get("date_notes") or "").count("Each ") > 1
 
 
+def unread(row: dict) -> bool:
+    """Can be on a page and not read yet. Not the notices that a pool is closed."""
+    return on_a_page(row) and "site_location" not in row and not row.get("canceled") and "pool closed" not in row["title"].lower()
+
+
 def keep_read(rows: list[dict], before: list[dict]) -> set[str]:
     """What was read of each activity before, onto the new list's rows. Periods only while the list's own sentence is the same; the activities whose
     sentence has changed are returned, their periods are read again."""
@@ -253,6 +259,9 @@ def canceled_of(detail: dict) -> str:
 
 def location_of(detail: dict) -> str:
     said = text(detail.get("location_description"))
+    # 599589 Volleyball at Kelly: "Enter through oor 6 on 42d and Mozart" is a door of the park, not another place.
+    if re.match(r"enter (?:through|at|by|from|via)\b", said, re.I):
+        said = ""
     # 598955: no location, but "Bowling takes place off site at ..." in the notes. Unclear words are "see Details" on the page.
     return said or ("off site, see the notes" if re.search(r"off.?site", str(detail.get("online_notes")), re.I) else "")
 
@@ -276,9 +285,9 @@ def read_site(rows: list[dict], fetcher, changed: set[str] = frozenset(), sleep=
             raise ValueError(f"answered {got.status}")
         return json.loads(got.text)["body"]
 
-    for r in rows:
+    for r in sorted(rows, key=lambda r: r["start_date"]):
         i = r["activity_id"]
-        new = (on_adaptive(r) or several(r)) and "site_location" not in r
+        new = unread(r)
         mixed = several(r) or ends_canceled(r) or i in changed
         if r.get("canceled") or not new and not ("periods" not in r and mixed):
             continue
@@ -357,7 +366,7 @@ def main(argv: list[str]) -> int:
         if read_site(rows, fetcher, changed):
             conn.execute("UPDATE park_sports SET rows = %s WHERE town_id = %s", (json.dumps(rows, ensure_ascii=False), TOWN))
             conn.commit()
-        print(f"places: {sum('site_location' in r for r in rows)} read, {sum((on_adaptive(r) or several(r)) and 'site_location' not in r for r in rows)} left to read; "
+        print(f"places: {sum('site_location' in r for r in rows)} read, {sum(map(unread, rows))} left to read; "
               f"periods: {sum('periods' in r for r in rows)} read, {sum(several(r) and 'periods' not in r for r in rows)} left")
     return 0
 

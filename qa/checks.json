@@ -101,6 +101,16 @@
       "born_from": "2026-10-28: qa/web/run.mjs had a syntax error from 2026-10-24 and no QA ran for four days without anything complaining; watchdog scripts/check_qa_liveness.py on GitHub's own schedule",
       "what": "qa-daily has not finished green for 30 h"
     },
+    "build.town-date": {
+      "severity": "hard",
+      "born_from": "Owner 31 Dec 2026: at 4:20 AM in Chicago the header of /today/, /tonight/ and /new-year/ said Wednesday, December 30, the day of the evening's build, and the forecast line \"Tonight / Tomorrow\" was a day late. Fix: site/src/lib/client/town-date.ts writes the town's present day; the forecast names weekdays. Test: site/src/lib/town-date.test.ts",
+      "what": "the date in the header or the forecast line is another day than the town's present one"
+    },
+    "build.new-year-eve-same-evening": {
+      "severity": "hard",
+      "born_from": "Owner 31 Dec 2026: /new-year/ had Pandemonium, Please Hold and Reality Detox (Second City, 7 and 10 PM) and Whethan as sold out, /tonight/ did not. Fix: lib/city-days.ts cityDay takes the venues' own facts for the day on every page. Test: site/src/lib/city-days.test.ts",
+      "what": "/tonight/ on Dec 31 has other shows from 5 PM than /new-year/"
+    },
     "ops.park-status": {
       "severity": "hard",
       "born_from": "Owner 31 Dec 2026: seven canceled park activities stood on Chicago's sports pages and four were gone from the registration site, while the city's list had them all. scrapers/chicago_park_status.py looks every Monday (.github/workflows/chicago-park-status.yml)",
@@ -1752,12 +1762,6 @@
       "severity": "hard",
       "born_from": "Issue #41 (30 Dec 2026): Chicago's sweep in qa-daily.yml was cut off at 25 minutes on 29 and 30 Dec, so the run was 'cancelled' though the four other towns were green; the reserve run of 29 Dec then read every outside link a second time the same day. Fix: 45 minutes, Chicago in a job of its own, no outside links in a second run the same UTC day, the minutes per town on the run's summary page. Test: tests/test_qa_daily_workflow.py (fails on the workflow before the fix).",
       "what": "the daily sweep has less than 45 minutes per town, Chicago shares a job with the others, or a second run the same day reads the outside links again (pytest test_qa_daily_workflow.py)"
-    },
-    "web.register-links": {
-      "severity": "hard",
-      "closes": "nästa måndag då högst 2 av 20 är fel och alla 20 gav svar",
-      "born_from": "Owner 30 Dec 2026: apm.activecommunities.com answers a number that does not exist with 200 and its plain search page (tested with 999999999), so web.extlink never sees a dead registration link; and reading all 1 300 took Chicago's sweep past its time limit. Fix: 20 at random on Mondays, qa/web/links.mjs. Test: site/src/lib/qa-links.test.ts (the real answers for 594858 and 999999999, read 30 Dec).",
-      "what": "more than 2 of 20 registration links on the parks' sports pages do not lead to their own activity"
     },
     "data.league-details-link": {
       "severity": "hard",
