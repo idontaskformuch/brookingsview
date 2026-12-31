@@ -62,11 +62,16 @@ _NO_ANSWER_WORDS = ("certificate has expired", "Hostname mismatch", "doesn't mat
 # facility catalog pages its list with a POST). Same robots.txt, UA, log and 403 rule as a GET; any other address is Refused.
 # postcodes.io bulk lookup (owner 2026-12-12, A4): up to 100 postcodes per request, the body is JSON ({"postcodes": [...]}), listed
 # in POST_JSON. Used by scripts/refresh_postcode_authorities.py for the in-town rule's postcode -> local authority step.
+# The Chicago Park District's registration site (owner 2026-12-31): its activity search, 20 a page, for the weekly check of canceled activities
+# (scrapers/chicago_park_status.py). The page number goes in a header of its own, `page_info`: POST_HEADERS. 7 from
+# start to start: at least the owner's 6 between two requests.
 # Andy's Jazz Club (owner 2026-12-26): the "Load More" button of its front page, the only place its next month stands; its robots.txt asks for 30 s.
 POST_ALLOWLIST = {"https://www.cityofbrookings-sd.gov/Facilities/Facility/Search": 10.0, "https://api.postcodes.io/postcodes": 1.0,
-                  "https://andysjazzclub.com/wp-admin/admin-ajax.php": 30.0}
+                  "https://andysjazzclub.com/wp-admin/admin-ajax.php": 30.0,
+                  "https://anc.apm.activecommunities.com/chicagoparkdistrict/rest/activities/list?locale=en-US": 7.0}
 MAX_FORM_IN_LOG = 2000  # a longer form (the button sends 29 kB of the calendar's own settings) stands in the log as its hash
-POST_JSON = {"https://api.postcodes.io/postcodes"}
+POST_JSON = {"https://api.postcodes.io/postcodes", "https://anc.apm.activecommunities.com/chicagoparkdistrict/rest/activities/list?locale=en-US"}
+POST_HEADERS = {"page_info"}  # the only headers a POST may add; never the User-Agent
 
 
 @dataclass(frozen=True)
@@ -264,19 +269,23 @@ class PoliteFetcher:
         return self._polite(url, url, send_url, None, max(max_bytes or MAX_BYTES, MAX_BYTES), tuple(secret_params or ()),
                             timeout_s)
 
-    def post(self, url: str, data: dict) -> Fetched | Refused:
+    def post(self, url: str, data: dict, headers: dict[str, str] | None = None) -> Fetched | Refused:
         """A form POST to an address in POST_ALLOWLIST, nothing else. Logged and cached under "<url>#POST?<form>", so two
-        different forms to the same address are two entries (one per day each, as for a GET)."""
+        different forms to the same address are two entries (one per day each, as for a GET). `headers`: only those in POST_HEADERS, part of the entry."""
         if url not in POST_ALLOWLIST:
             return Refused(url, "POST only to an address in POST_ALLOWLIST (owner 2026-11-25)")
+        if set(headers or {}) - POST_HEADERS:
+            return Refused(url, f"a POST may add only the headers {', '.join(sorted(POST_HEADERS))}")
         domain = registrable(urlparse(url).netloc)
         self._delay[domain] = max(self._delay.get(domain, 0.0), POST_ALLOWLIST[url])
         form = urlencode(sorted((k, '' if v is None else str(v)) for k, v in data.items()))
         key = f"{url}#POST?{form if len(form) <= MAX_FORM_IN_LOG else 'sha256=' + _sha(form.encode())}"
-        return self._polite(url, key, url, data, MAX_BYTES, ())
+        if headers:
+            key += "&" + urlencode(sorted(headers.items()))
+        return self._polite(url, key, url, data, MAX_BYTES, (), headers=headers)
 
     def _polite(self, url: str, key: str, send_url: str | None, data: dict | None, cap: int, secret_keys: tuple,
-                timeout_s: float = TIMEOUT_S) -> Fetched | Refused:
+                timeout_s: float = TIMEOUT_S, headers: dict[str, str] | None = None) -> Fetched | Refused:
         """robots.txt, the 403 rule, the day limit and the Crawl-delay for one request. `key` is what the log and the day cache
         record (the URL itself for a GET)."""
         parts = urlparse(url)
@@ -325,7 +334,7 @@ class PoliteFetcher:
                                     "never shortened: one request per host per run, already made")
             self._used.add(host)
         got = self._request(key, domain, self.purpose, max_bytes=cap, send_url=send_url, secret_keys=secret_keys, data=data,
-                            timeout_s=timeout_s)
+                            timeout_s=timeout_s, headers=headers)
         if isinstance(got, Fetched):
             got.llm_excluded = excluded
         return got
@@ -424,7 +433,7 @@ class PoliteFetcher:
     # --- the request --------------------------------------------------------------------------------------------------------
     def _request(self, url: str, domain: str, purpose: str, same_domain: bool = True, max_bytes: int = MAX_BYTES,
                  send_url: str | None = None, secret_keys: tuple = (), data: dict | None = None,
-                 timeout_s: float = TIMEOUT_S) -> Fetched | Refused:
+                 timeout_s: float = TIMEOUT_S, headers: dict[str, str] | None = None) -> Fetched | Refused:
         gap = max(MIN_GAP_S, self._delay.get(domain, 0.0))
         wait = self._last.get(domain, -1e9) + gap - time.monotonic()
         if wait > 0:
@@ -433,7 +442,7 @@ class PoliteFetcher:
         try:
             if data is not None:  # only ever reached through post(), i.e. an address in POST_ALLOWLIST
                 body_kw = {"json": data} if url.split("#", 1)[0] in POST_JSON else {"data": data}
-                res = self.session.post(send_url, headers={"User-Agent": self.ua}, timeout=timeout_s, allow_redirects=True,
+                res = self.session.post(send_url, headers={**(headers or {}), "User-Agent": self.ua}, timeout=timeout_s, allow_redirects=True,
                                         stream=True, **body_kw)
             else:
                 res = self.session.get(send_url or url, headers={"User-Agent": self.ua}, timeout=timeout_s, allow_redirects=True,

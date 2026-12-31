@@ -507,3 +507,14 @@ def test_the_permission_is_no_exception_to_the_403_challenge_rule():
     f, sess = gcc_fetcher({GCC_TERMS: (200, "ok")}, ledger)
     got = f.get(GCC_TERMS)
     assert isinstance(got, pf.Refused) and got.link_only and urls(sess) == []
+
+
+def test_a_post_may_add_only_the_page_header_and_each_page_is_its_own_entry():
+    """owner 2026-12-31: the Chicago Park District's activity search has its page number in a header."""
+    search = "https://anc.apm.activecommunities.com/chicagoparkdistrict/rest/activities/list?locale=en-US"
+    ledger = pf.MemoryLedger()
+    f, sess = fetcher({"https://anc.apm.activecommunities.com/robots.txt": (404, ""), search: (200, "{}")}, "evidence", ledger)
+    assert isinstance(f.post(search, {"a": "1"}, headers={"User-Agent": "x"}), pf.Refused)
+    for page in ("1", "2"):
+        assert f.post(search, {"a": "1"}, headers={"page_info": page}).status == 200
+    assert [e["url"].rpartition("&")[2] for e in ledger.entries() if e["url"].startswith(search)] == ["page_info=1", "page_info=2"]

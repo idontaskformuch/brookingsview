@@ -101,6 +101,11 @@
       "born_from": "2026-10-28: qa/web/run.mjs had a syntax error from 2026-10-24 and no QA ran for four days without anything complaining; watchdog scripts/check_qa_liveness.py on GitHub's own schedule",
       "what": "qa-daily has not finished green for 30 h"
     },
+    "ops.park-status": {
+      "severity": "hard",
+      "born_from": "Owner 31 Dec 2026: seven canceled park activities stood on Chicago's sports pages and four were gone from the registration site, while the city's list had them all. scrapers/chicago_park_status.py looks every Monday (.github/workflows/chicago-park-status.yml)",
+      "what": "the weekly check would hide more than 20 activities at once, or could not be finished; in both cases it changed nothing"
+    },
     "ops.deploy-failed": {
       "severity": "hard",
       "born_from": "31 Dec 2026 00:25 UTC: chicago-deploy failed in the build (Neon's 507) and nothing said so; the site stayed up with old pages. Every deploying workflow ends with scripts/deploy_alert.py since",

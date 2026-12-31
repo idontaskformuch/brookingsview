@@ -171,12 +171,17 @@ def on_adaptive(row: dict) -> bool:
     return bool(_adaptive_titles().get((title.rpartition(" at ")[0] or title).lower()))
 
 
-def several(row: dict) -> bool:
-    """More than one "Each" in the list's sentence, for an activity that can be on a page (not a club or a craft, nor a year package)."""
+def on_a_page(row: dict) -> bool:
+    """An activity that can be on a page: not a club or a craft, nor a year package."""
     title = row["title"]
     base = title.rpartition(" at ")[0] or title
     on_page = on_adaptive(row) or not ADAPTIVE.search(title) and (VETERANS.search(base) or SWIM.search(base) or WANTED.search(f"{title} {row.get('category', '')}"))
-    return bool(on_page) and row.get("activity_type") not in LEFT_OUT and (row.get("date_notes") or "").count("Each ") > 1
+    return bool(on_page) and row.get("activity_type") not in LEFT_OUT
+
+
+def several(row: dict) -> bool:
+    """More than one "Each" in the list's sentence, for an activity that can be on a page."""
+    return on_a_page(row) and (row.get("date_notes") or "").count("Each ") > 1
 
 
 def keep_read(rows: list[dict], before: list[dict]) -> set[str]:

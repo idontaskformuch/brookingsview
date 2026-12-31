@@ -1,0 +1,92 @@
+{
+ "_source": "POST rest/activities/list, 'Boxing', 31 Dec 2026, pages 1 and 2 (two activities of each); 'Swim at Carver' the same day has 328388 as Cancelled",
+ "boxing": [
+  {
+   "headers": {
+    "sessionRefreshedOn": null,
+    "sessionExtendedCount": 0,
+    "response_code": "0000",
+    "response_message": "Successful",
+    "page_info": {
+     "order_by": "Name",
+     "order_option": "ASC",
+     "total_page": 7,
+     "total_records_per_page": 20,
+     "total_records": 121,
+     "page_number": 1
+    }
+   },
+   "body": {
+    "activity_items": [
+     {
+      "id": 625330,
+      "name": "Adult Boxing (ASMG) at Gately",
+      "urgent_message": {
+       "group_id": 0,
+       "status_description": "",
+       "no_urgency_status_description": null
+      }
+     },
+     {
+      "id": 626607,
+      "name": "Adult Self Defense & Kickboxing Workshop at Morgan Park SC",
+      "urgent_message": {
+       "group_id": 0,
+       "status_description": "",
+       "no_urgency_status_description": null
+      }
+     }
+    ]
+   }
+  },
+  {
+   "headers": {
+    "sessionRefreshedOn": null,
+    "sessionExtendedCount": 0,
+    "response_code": "0000",
+    "response_message": "Successful",
+    "page_info": {
+     "order_by": "Name",
+     "order_option": "ASC",
+     "total_page": 7,
+     "total_records_per_page": 20,
+     "total_records": 121,
+     "page_number": 2
+    }
+   },
+   "body": {
+    "activity_items": [
+     {
+      "id": 628483,
+      "name": "Boxing - Intermediate at Scottsdale",
+      "urgent_message": {
+       "group_id": 0,
+       "status_description": "",
+       "no_urgency_status_description": null
+      }
+     },
+     {
+      "id": 628484,
+      "name": "Boxing - Intermediate at Scottsdale",
+      "urgent_message": {
+       "group_id": 0,
+       "status_description": "",
+       "no_urgency_status_description": null
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "canceled": [
+  {
+   "id": 328388,
+   "name": "Lap Swim Week 1 at Carver",
+   "urgent_message": {
+    "group_id": 4,
+    "status_description": "Cancelled",
+    "no_urgency_status_description": null
+   }
+  }
+ ]
+}

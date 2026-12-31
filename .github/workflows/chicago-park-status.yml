@@ -1,0 +1,35 @@
+name: chicago-park-status
+# Monday: which park activities on the Chicago sports pages are canceled or gone on the registration site? (owner 31 Dec 2026,
+# scrapers/chicago_park_status.py: about 85 searches and some 20 single reads, 6 seconds apart, 10 to 25 minutes.) It only writes `canceled` on the
+# stored rows; the day's 12:17 UTC chicago-scrape and the deploy after it bring it to the pages, so nothing is built here.
+# The same concurrency group as chicago-scrape: they read the same site and write the same row, and never run at the same time.
+on:
+  schedule:
+    - cron: "41 4 * * 1"  # Mondays; hours late (GitHub's schedule) is still before the scrape
+  workflow_dispatch: {}
+
+concurrency:
+  group: scrape-chicago_il
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      USER_AGENT: "ViewMediaBot (+https://thechicagoview.com/contact)"
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version-file: .python-version
+      - run: pip install -r requirements.txt
+      - name: Canceled and gone activities (more than 20 at once, or a refusal, changes nothing and opens an issue)
+        run: python -m scrapers.chicago_park_status --apply
