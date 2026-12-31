@@ -48,7 +48,7 @@ export interface ParkSportRow {
 export interface Offsite { place: string | null; runBy: string | null; lat: number | null; lon: number | null }
 export interface Venue { shown: string; /** On the text of placeKey. */ address: RegExp; names: RegExp; lat: number; lon: number }
 /** The places the registration site names, as shown (owner 30 Dec 2026): the town and state only outside Chicago. Points from OpenStreetMap that day,
- *  of the two parks from the list. */
+ *  of the two parks from the list, Palmisano Park from the park register (31 Dec). */
 export const VENUES: Venue[] = [
   { shown: 'Wintrust Sports Complex, 5499 W. 65th St., Bedford Park, IL 60638', address: /\b5499 w 65th( st)?\b/, names: /\bwintrust sports complex\b/, lat: 41.7732, lon: -87.7593 },
   { shown: 'Hope Student Athletic Center, 2641 W. Harrison St., Chicago', address: /\b2641 w harrison( st)?\b/, names: /\bhope student athletic center\b/, lat: 41.8734, lon: -87.6924 },
@@ -64,6 +64,7 @@ export const VENUES: Venue[] = [
   { shown: 'Cube Padel Chicago, 3900 S. Ashland Ave., 60609', address: /\b3900 s ashland ave\b/, names: /\bcube padel chicago\b/, lat: 41.8226, lon: -87.6667 },
   { shown: 'Agricultural High School Pool, 3857 W. 111th St.', address: /\b3857 w 111th st\b/, names: /\bagricultural high school pool\b/, lat: 41.6881, lon: -87.719 },
   { shown: 'Morgan Park Sports Center, 11505 S. Western Ave.', address: /\b11505 s western ave\b/, names: /\bmorgan park sports ctr gymnastics center\b/, lat: 41.6836, lon: -87.6805 },
+  { shown: 'Palmisano Park, 2700 S. Halsted St., 60608', address: /\b2700 s halsted( st)?\b/, names: /\bpalmisano park\b/, lat: 41.8427, lon: -87.6487 },
   { shown: 'Bessemer Park, 8930 S. Muskegon Ave.', address: /\b8930 s muskegon( ave)?\b/, names: /\bbessemer park\b/, lat: 41.7331, lon: -87.5556 },
 ];
 /** By activity_id, before what the site says (owner 30 Dec 2026): 598955 names Lawn Lanes only in its notes, and only the bowling is there. */

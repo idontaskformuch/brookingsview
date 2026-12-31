@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import parks from './fixtures/park-sports-2026-12-27.json';
 import leagues from './fixtures/park-sports-leagues-2026-12-28.json';
 import offsite from './fixtures/park-sports-offsite-2026-12-30.json';
+import gone from './fixtures/park-sports-gone-2026-12-31.json';
 import periodRows from './fixtures/park-sports-periods-2026-12-30.json';
 import small from './fixtures/small-sports-2026-12-28.json';
 import { PARK_SPORTS, byPeriods, cardsOf, offsiteOf, parkSportsInArea, placeOf, sectionsOf, toRow, unclearDates, unreadPlaces, type ParkActivity } from './park-sports';
@@ -185,5 +186,22 @@ describe('periods as on the registration site, shown by the owner\'s rule of 30 
     const fresh = { ...ada, activity_id: '700003' }; // changed: the number, so nothing is known of it
     expect(shown(fresh)).toEqual([1, 1, 1]);
     expect(shown({ ...fresh, canceled: 'Cancelled as of Jul 27, 2026.' })).toEqual([0, 0, 0]);
+  });
+  it('598433 is in Palmisano Park, not in McGuane Park; the four swims the registration site no longer has are on no page (owner 31 Dec 2026)', () => {
+    const list = gone.rows as unknown as ParkActivity[], html = (slug: string, from: ParkActivity[]) => {
+      const sport = PARK_SPORTS.find((s) => s.slug === slug)!;
+      return parkSportHtml(sport, sectionsOf(sport, from, '2026-12-31', NONE), null);
+    };
+    const mcguane = html('pickleball', list);
+    expect(mcguane).toContain('Run by McGuane Park · <span data-ps-place>Place: Palmisano Park, 2700 S. Halsted St., 60608</span>');
+    expect(mcguane).not.toContain('2901 S. Poplar');
+    expect(parkSportsInArea(list, 'bridgeport', '2026-12-31')).toEqual([]);
+    const swims = list.filter((r) => r.activity_id !== '598433');
+    expect(swims).toHaveLength(4);
+    for (const r of swims) {
+      expect(sectionsOf(PARK_SPORTS.find((s) => s.slug === 'open-swim')!, [r], '2026-12-31', NONE), r.activity_id).toEqual([]);
+      expect(parkSportsInArea([r], r.area!, '2026-12-31'), r.activity_id).toEqual([]);
+      expect(sectionsOf(PARK_SPORTS.find((s) => s.slug === 'open-swim')!, [{ ...r, canceled: '' }], '2026-12-31', NONE), r.activity_id).toHaveLength(1); // changed: back on the site
+    }
   });
 });
