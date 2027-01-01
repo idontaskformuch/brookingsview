@@ -26,7 +26,7 @@ def findings(gaps: list[dict]) -> list[dict]:
     """One finding per town and season. Pure."""
     return [{"check": CHECK_ID, "town": g["town"], "pattern": g["season"], "path": f"/#{g['season']}-photos",
              "message": f"{g['town']} has {g['have']} \"This week\" photo(s) for {g['season']} and needs {g['need']}. "
-                        "Until they are added the front page shows a neutral photo of the town. Add them with scripts/source_this_week_images.py."}
+                        "Until they are added the front page has a neutral photo of the town or none. Add them with scripts/source_this_week_images.py."}
             for g in gaps]
 
 

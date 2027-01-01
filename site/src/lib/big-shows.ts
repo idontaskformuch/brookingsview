@@ -4,7 +4,7 @@
  *  The question it answers: "which big shows can I get to from here?" -- not "what is on in <town>". Price is hidden until we know what
  *  Ticketmaster's priceRanges contain (fees in or out). */
 import type { TicketmasterFeedItem } from './ticketmaster';
-import { getTicketmasterEventsForTown } from './ticketmaster';
+import { getTicketmasterEventsForTown, stateNote } from './ticketmaster';
 import { distanceMetres } from './tonight-cards';
 import { hasEnded, localDayNumber } from './local-day';
 import { showDate, showTimeGb } from './whats-on-dates';
@@ -32,6 +32,8 @@ export interface BigShow {
   cat: Category | null;
   /** Further dates of the same show at the same venue, folded into this row. */
   moreDates: number;
+  /** "Sold out", "New date" (lib/ticketmaster.ts stateNote), as in every other list. */
+  state?: string | null;
 }
 
 export const BIG_SHOWS_HORIZON_DAYS = siteThresholds().bigShows.horizonDays;
@@ -56,7 +58,7 @@ export function bigShowDays(shows: BigShow[], timezone: string): PopDay[] {
     const row = {
       dayKey: key, timeLabel: s.timeLabel, title: s.title, venue: s.venue, area: [s.city, `${s.miles < 1 ? '<1' : s.miles} mi`].filter(Boolean).join(' · '),
       free: false, kids: false, teens: false, cat: s.cat, start: s.start, end: null, recurrence: 'one_off' as const, href: s.href,
-      note: s.moreDates > 0 ? `+ ${s.moreDates} more ${s.moreDates === 1 ? 'date' : 'dates'}` : undefined,
+      note: [s.state, s.moreDates > 0 && `+ ${s.moreDates} more ${s.moreDates === 1 ? 'date' : 'dates'}`].filter(Boolean).join(' · ') || undefined,
     };
     const last = out[out.length - 1];
     if (last && last.dayKey === key) last.rows.push(row);
@@ -87,7 +89,7 @@ export function buildBigShows(
     if (miles == null || miles > o.maxMiles) continue;
     rows.push({
       id: e.id, title: e.title, start: item.occurs_at, dateLabel: dayLabel(start), timeLabel: showTimeGb(item.occurs_at, o.timezone),
-      venue: e.venueName, city: e.venueCity, miles: Math.round(miles), href: e.ticketUrl, cat: bigShowCategory(e.segment, e.genre, e.title), moreDates: 0,
+      venue: e.venueName, city: e.venueCity, miles: Math.round(miles), href: e.ticketUrl, cat: bigShowCategory(e.segment, e.genre, e.title), moreDates: 0, state: stateNote(e),
     });
   }
   rows.sort((a, b) => a.start.localeCompare(b.start) || a.title.localeCompare(b.title));

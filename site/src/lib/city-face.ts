@@ -89,8 +89,11 @@ export function pickWeekImage(i: WeekImageInput): WeekImagePick {
 
 /** A missing photo never stops a build (owner 1 Jan 2027: spring had no photos in four towns, and every build would have failed from 30 Jan).
  *  When the week has no eligible photo: the season's photo shown longest ago, although it was up within 60 days; without any for the season a
- *  photo of the town from its category pools, which belong to no season; null when the town has none at all (a page without a photo). Never
+ *  category photo, which belongs to no season, in a town whose category photos show the town; else null (a page without a photo). Never
  *  recorded in the history, so a photo added later in the week takes over. The issue is opened by scripts/check_season_images.py. */
+/** Towns whose category photos are of the town itself. Brookings', Moreno Valley's and Broomfield's are stock photos from elsewhere (Moreno
+ *  Valley's city_hall-1 shows the Beverly Hills Civic Center, seen 1 Jan 2027): never the front page's photo of the town. */
+export const TOWNS_WITH_OWN_CATEGORY_PHOTOS: ReadonlySet<string> = new Set(['glasgow', 'chicago_il']);
 const NEUTRAL_ORDER: ImageCategory[] = ['city_hall', 'events', 'university', 'traffic'];
 export function neutralWeekImage(
   i: WeekImageInput, categories: Partial<Record<ImageCategory, ImageRef[]>> = categoryImagesFor(i.town),
@@ -101,6 +104,7 @@ export function neutralWeekImage(
   const own = i.seasonPool.filter((img) => img.town_ids.includes(i.town as never) && img.seasons.includes(season))
     .sort((a, b) => shown(a.id) - shown(b.id) || a.id.localeCompare(b.id));
   if (own.length > 0) return own[0];
+  if (!TOWNS_WITH_OWN_CATEGORY_PHOTOS.has(i.town)) return null;
   const pool = NEUTRAL_ORDER.map((c) => categories[c] ?? []).find((p) => p.length > 0);
   if (!pool) return null;
   const pick = pool[seed % pool.length];

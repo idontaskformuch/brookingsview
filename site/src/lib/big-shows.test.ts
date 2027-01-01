@@ -81,6 +81,12 @@ describe('bigShowDays (the date-tile list)', () => {
       ['2026-11-19', ['Early', 'Late']], ['2026-11-21', ['Next day']], ['2026-11-30', ['Tour']],
     ]);
   });
+  it('a moved show says "New date" and a sold-out one "Sold out", beside the folded dates (QA build.new-date-label; "El David Aguilar", Denver, 7 Feb 2027)', () => {
+    const moved = build([tm('1E0064C8B4318CCA', 'El David Aguilar', '2026-12-07T02:00:00Z', { moved: { from: null } })]); // real row, only the date changed
+    expect(bigShowDays(moved, TZ)[0].rows[0].note).toBe('New date');
+    const both = build([tm('a', 'Tour', '2026-12-01T02:00:00Z', { moved: { from: null }, soldOut: true }), tm('b', 'Tour', '2026-12-02T02:00:00Z')]);
+    expect(bigShowDays(both, TZ)[0].rows[0].note).toBe('Sold out · New date · + 1 more date');
+  });
   it('a row links to Ticketmaster, reads "Venue · City · N mi" with the time first, and carries the folded dates and no price', () => {
     const [row] = bigShowDays(shows, TZ).flatMap((d) => d.rows).filter((r) => r.title === 'Tour');
     expect(row.href).toBe('https://www.ticketmaster.com/e/d');

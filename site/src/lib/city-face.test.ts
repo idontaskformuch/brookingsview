@@ -53,9 +53,13 @@ describe('a missing photo never stops a build (QA build.season-photo-missing, ow
     const w = week(iso, town);
     return { town, isoYearWeek: w.slug, monday: w.monday, sunday: w.sunday, seasonPool, history, now: new Date(iso) };
   };
-  it.each(TOWNS)('%s on 1 March without spring photos: a photo of the town from its category pools', (town) => {
-    const notSpring = thisWeekImagesFor(town).filter((i) => !i.seasons.includes('spring'));
-    const i = input(town, '2027-03-01T18:00:00Z', notSpring);
+  const noSpring = (town: string) => input(town, '2027-03-01T18:00:00Z', thisWeekImagesFor(town).filter((i) => !i.seasons.includes('spring')));
+  it.each(['brookings_sd', 'moreno_valley_ca', 'broomfield_co'])('%s on 1 March without spring photos: none (its category photos are from elsewhere)', (town) => {
+    expect(pickWeekImage(noSpring(town)).image).toBeNull();
+    expect(neutralWeekImage(noSpring(town))).toBeNull();
+  });
+  it.each(['glasgow', 'chicago_il'])('%s on 1 March without spring photos: a photo of the town from its category pools', (town) => {
+    const i = noSpring(town);
     expect(pickWeekImage(i).image).toBeNull();
     const img = neutralWeekImage(i)!;
     expect(img.id).toBe(`neutral:${img.path}`);
