@@ -1,0 +1,1101 @@
+[
+ {
+  "source_id": "trafford",
+  "source_url": "https://opendata.leisurecloud.live/api/feeds/TraffordCommunityLeisureTrust-live-session-series?afterTimestamp=147958556&afterId=U4CLJNR13001026",
+  "confirmed_at": "2027-01-01T15:47:59.806339+00:00",
+  "rows": [
+   {
+    "id": "E2CL1300STA0223",
+    "name": "Stay Active Badminton",
+    "venue": "Sale Leisure Centre",
+    "category": "Stay Active Sessions",
+    "times": [
+     {
+      "days": [
+       2
+      ],
+      "from": "13:00",
+      "to": "15:00",
+      "start": "2023-02-28"
+     }
+    ],
+    "prices": [
+     [
+      "Adult",
+      4.15
+     ],
+     [
+      "Concession Adult Member",
+      4.15
+     ]
+    ],
+    "text": "Stay Active Badminton\nStay Fit & Play Badminton together. \nBadminton Courts are available for you to play on.\nPre Book to Secure Your Place\nPAYG - Once Booked we cannot cancel/refund the Booking"
+   },
+   {
+    "id": "LKOCC1HKNG07UFH",
+    "name": "Walking Football",
+    "venue": "Sale Leisure Centre",
+    "category": "Sale Leisure Centre",
+    "times": [
+     {
+      "days": [
+       3
+      ],
+      "from": "11:45",
+      "to": "13:15",
+      "start": "2026-02-25"
+     }
+    ],
+    "prices": [
+     [
+      "Adult",
+      4.4
+     ],
+     [
+      "Concession Adult Member",
+      3.67
+     ]
+    ],
+    "text": "A slower paced version of football designed for those looking for a fun, low impact way to stay active. All ages and abilities welcome."
+   },
+   {
+    "id": "U6CLCMB12000824",
+    "name": "Clip & Climb",
+    "venue": "Move Urmston",
+    "category": "Clip And Climb Sessions",
+    "times": [
+     {
+      "days": [
+       6
+      ],
+      "from": "12:00",
+      "to": "13:00",
+      "start": "2024-08-24"
+     }
+    ],
+    "prices": [
+     [
+      "Adult",
+      11.0
+     ],
+     [
+      "Concession Adult Member",
+      8.95
+     ],
+     [
+      "Junior 1-15",
+      8.95
+     ]
+    ],
+    "text": "Clip And Climb\n-Each session is 50 minutes including a safety briefing. \n-Suitable for ages 4 and over-\nNo-show: £1. Late cancellation (within 3 hrs): 50p.\n\nPAYG - Once Booked we can not cancel/refund the Booking"
+   },
+   {
+    "id": "S7AQ0815GEN0123",
+    "name": "General Swim Small Pool",
+    "venue": "Stretford Village Chester",
+    "category": "General Swim",
+    "times": [
+     {
+      "days": [
+       0
+      ],
+      "from": "08:15",
+      "to": "09:00",
+      "start": "2023-02-05"
+     }
+    ],
+    "prices": [
+     [
+      "Adult",
+      6.3
+     ],
+     [
+      "Concession Adult Member",
+      3.15
+     ],
+     [
+      "Junior 1-15",
+      3.25
+     ]
+    ],
+    "text": "General Swim session in the Small Pool - ideal for those less confident or prefer shallow/warmer water. \n1 adult to 2 under 8s ratio. \nSwimming Pool Admission Policy - Trafford Leisure\nPAYG - Once Booked we cannot cancel/refund the Booking"
+   },
+   {
+    "id": "M2AQSS10000926",
+    "name": "Send Swim - Teaching Pool",
+    "venue": "Move Altrincham",
+    "category": "General Swim",
+    "times": [
+     {
+      "from": "10:00",
+      "to": "10:55",
+      "start": "2026-09-08"
+     }
+    ],
+    "prices": [
+     [
+      "Adult",
+      6.3
+     ],
+     [
+      "Concession Adult Member",
+      3.15
+     ],
+     [
+      "Junior 1-15",
+      3.25
+     ]
+    ],
+    "text": "SEND swim session - a shallow water swim for all to enjoy with pool pod access for those that require wheel chair safe enviroment fully inclusive accesable chaining areas dimmed lighting if required and gentle music on request. T & C`s apply"
+   },
+   {
+    "id": "E1AQ0845LAN0123",
+    "name": "Lane Swim - Main Pool",
+    "venue": "Sale Leisure Centre",
+    "category": "Lane Swimming",
+    "times": [
+     {
+      "days": [
+       1,
+       3
+      ],
+      "from": "08:45",
+      "to": "09:30",
+      "start": "2023-02-06"
+     }
+    ],
+    "prices": [
+     [
+      "Adult",
+      6.3
+     ],
+     [
+      "Concession Adult Member",
+      3.15
+     ],
+     [
+      "Junior 1-15",
+      3.25
+     ]
+    ],
+    "text": "Swimmers must be able to swim 25 metre unaided. \nEach lane has a board telling you which side to swim up and which side to swim down. \nSwimming Pool Admission Policy - Trafford Leisure                  \nPAYG - Once Booked we cannot cancel/refund"
+   },
+   {
+    "id": "ALTGYMNAST35",
+    "name": "Send Drop In",
+    "venue": "Move Altrincham",
+    "category": "Gymnastics Hub",
+    "times": [
+     {
+      "from": "10:30",
+      "to": "12:00",
+      "start": "2027-01-02",
+      "end": "2027-01-02"
+     }
+    ],
+    "prices": [
+     [
+      "Adult",
+      7.5
+     ],
+     [
+      "Concession Adult Member",
+      7.5
+     ],
+     [
+      "Junior 1-15",
+      7.5
+     ]
+    ],
+    "text": "A drop in play session for S.E.N.D children under the age of 16yrs, supervised by coaches. Parent or guardians must assist their child throughout. Price includes 1 child and 1 adult. Please arrive gym ready. No jeans or hoodies. Jewellery removed."
+   },
+   {
+    "id": "ALTGYMNAST13",
+    "name": "S.E.N.D. Drop In",
+    "venue": "Move Altrincham",
+    "category": "Gymnastics Hub",
+    "times": [
+     {
+      "days": [
+       3
+      ],
+      "from": "15:00",
+      "to": "16:00",
+      "start": "2025-09-03"
+     }
+    ],
+    "prices": [
+     [
+      "Adult",
+      5.0
+     ],
+     [
+      "Concession Adult Member",
+      5.0
+     ],
+     [
+      "Junior 1-15",
+      5.0
+     ]
+    ],
+    "text": "A drop in play session for S.E.N.D children under the age of 16yrs, supervised by coaches. Parent or guardians must assist their child throughout. Price includes 1 child and 1 adult. Please arrive gym ready. No jeans or hoodies. Jewellery removed."
+   },
+   {
+    "id": "E4CLSTB13300826",
+    "name": "Stay Active Badminton",
+    "venue": "Sale Leisure Centre",
+    "category": "Sale Leisure Centre",
+    "times": [
+     {
+      "days": [
+       4
+      ],
+      "from": "13:30",
+      "to": "15:30",
+      "start": "2026-08-06"
+     }
+    ],
+    "prices": [
+     [
+      "Adult",
+      4.15
+     ],
+     [
+      "Concession Adult Member",
+      4.15
+     ]
+    ],
+    "text": "Stay Active Badminton\nStay Fit & Play Badminton together. \nBadminton Courts are available for you to play on.\nPre Book to Secure Your Place\nPAYG - Once Booked we cannot cancel/refund the Booking"
+   },
+   {
+    "id": "E1AQLAN08001222",
+    "name": "Lane Swim - Main Pool",
+    "venue": "Sale Leisure Centre",
+    "category": "Lane Swimming",
+    "times": [
+     {
+      "days": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "from": "08:00",
+      "to": "08:45",
+      "start": "2023-01-03"
+     }
+    ],
+    "prices": [
+     [
+      "Adult",
+      6.3
+     ],
+     [
+      "Concession Adult Member",
+      3.15
+     ],
+     [
+      "Junior 1-15",
+      3.25
+     ]
+    ],
+    "text": "Swimmers must be able to swim 25 metre unaided. \nEach lane has a board telling you which side to swim up and which side to swim down. \nSwimming Pool Admission Policy - Trafford Leisure                  \nPAYG - Once Booked we cannot cancel/refund"
+   }
+  ]
+ },
+ {
+  "source_id": "wigan",
+  "source_url": "https://opendata.leisurecloud.live/api/feeds/WiganLeisureandCultureTrust-live-session-series?afterTimestamp=84096425&afterId=COM5CWT10001226",
+  "confirmed_at": "2027-01-01T15:48:02.571948+00:00",
+  "rows": [
+   {
+    "id": "WLC1GYM12000326",
+    "name": "Gym Session",
+    "venue": "Wigan Life Centre",
+    "category": "Gym",
+    "times": [
+     {
+      "days": [
+       1
+      ],
+      "from": "12:00",
+      "to": "13:00",
+      "start": "2026-03-18"
+     }
+    ],
+    "prices": [
+     [
+      "Adult",
+      8.4
+     ],
+     [
+      "Concession",
+      5.0
+     ],
+     [
+      "Junior 14-15",
+      5.0
+     ],
+     [
+      "Junior 11-13",
+      5.0
+     ],
+     [
+      "Senior",
+      8.4
+     ]
+    ],
+    "text": "(11yrs+)  Work towards your goals in the gym, with a full range of equipment to support your health, wellbeing and fitness.  A Gym Consultaion is required before attending the gym for the first time"
+   },
+   {
+    "id": "ALC3CAA12000924",
+    "name": "Aqua Aerobics",
+    "venue": "Ashton Leisure Centre",
+    "category": "Aqua",
+    "times": [
+     {
+      "days": [
+       3
+      ],
+      "from": "12:00",
+      "to": "12:45",
+      "start": "2024-09-04"
+     }
+    ],
+    "prices": [
+     [
+      "Adult",
+      6.0
+     ],
+     [
+      "Concession",
+      4.7
+     ],
+     [
+      "Junior 14-15",
+      6.0
+     ],
+     [
+      "Senior",
+      6.0
+     ]
+    ],
+    "text": "(14yrs+) Aqua Aerobics is a fun, water-based alternative to studio aerobics. The water lowers the impact on your body while still providing an all-round resistance workout."
+   },
+   {
+    "id": "SLC2CHB19300425",
+    "name": "Hatton Boxing",
+    "venue": "Standish Leisure Centre",
+    "category": "Strength And Conditioning",
+    "times": [
+     {
+      "days": [
+       2
+      ],
+      "from": "19:30",
+      "to": "20:15",
+      "start": "2025-04-22"
+     }
+    ],
+    "prices": [
+     [
+      "Adult",
+      6.0
+     ],
+     [
+      "Concession",
+      4.7
+     ],
+     [
+      "Senior",
+      6.0
+     ]
+    ],
+    "text": "(16yrs+) Hatton Boxing teaches you the fundamentals of boxing for a fun, effective workout – combining real boxing with real fitness! Suitable for all levels of fitness."
+   },
+   {
+    "id": "COM2CWF14380325",
+    "name": "W F A: Two Wheeled Bike",
+    "venue": "Community Venues",
+    "category": "Wheels For All",
+    "times": [
+     {
+      "days": [
+       2
+      ],
+      "from": "14:30",
+      "to": "15:00",
+      "start": "2025-03-04"
+     }
+    ],
+    "prices": [
+     [
+      "Adult",
+      4.5
+     ],
+     [
+      "Concession",
+      4.5
+     ],
+     [
+      "Junior 14-15",
+      4.5
+     ],
+     [
+      "Junior 11-13",
+      4.5
+     ],
+     [
+      "Junior 4-10",
+      4.5
+     ],
+     [
+      "Senior",
+      4.5
+     ]
+    ],
+    "text": "Adult bike, suitable for confident cyclists.  For more information please email inclusion@bewellwigan.org."
+   },
+   {
+    "id": "COM2CWF14390325",
+    "name": "W F A: Xl Red Trike",
+    "venue": "Community Venues",
+    "category": "Wheels For All",
+    "times": [
+     {
+      "days": [
+       2
+      ],
+      "from": "14:30",
+      "to": "15:00",
+      "start": "2025-03-04"
+     }
+    ],
+    "prices": [
+     [
+      "Adult",
+      4.5
+     ],
+     [
+      "Concession",
+      4.5
+     ],
+     [
+      "Junior 14-15",
+      4.5
+     ],
+     [
+      "Junior 11-13",
+      4.5
+     ],
+     [
+      "Junior 4-10",
+      4.5
+     ],
+     [
+      "Senior",
+      4.5
+     ]
+    ],
+    "text": "XL Red/ Yellow Trike - Suitable for tall adults and experienced cyclists.  For more information please email inclusion@bewellwigan.org."
+   },
+   {
+    "id": "LLC1PNSB1400082",
+    "name": "No Strings Badminton",
+    "venue": "Leigh Leisure Centre",
+    "category": "Sports Session",
+    "times": [
+     {
+      "from": "14:00",
+      "to": "16:00",
+      "start": "2026-08-31"
+     }
+    ],
+    "prices": [
+     [
+      "Adult",
+      6.5
+     ],
+     [
+      "Concession",
+      6.5
+     ],
+     [
+      "Senior",
+      6.5
+     ]
+    ],
+    "text": "(16rs+) A Be Well Sports session."
+   },
+   {
+    "id": "COM3CMP11000926",
+    "name": "Social Tennis",
+    "venue": "Community Venues",
+    "category": "Park Tennis",
+    "times": [
+     {
+      "days": [
+       3
+      ],
+      "from": "11:00",
+      "to": "12:00",
+      "start": "2026-09-09"
+     }
+    ],
+    "prices": [
+     [
+      "Adult",
+      0
+     ],
+     [
+      "Concession",
+      0
+     ],
+     [
+      "Senior",
+      0
+     ]
+    ],
+    "text": "(16yrs+) Mesnes Park, WN1 1TU. Join our fun, inclusive tennis sessions at Mesnse Park! All skill levels welcome. Equipment provided."
+   },
+   {
+    "id": "ALC3PB17000726",
+    "name": "Pickleball",
+    "venue": "Ashton Leisure Centre",
+    "category": "Sports Session",
+    "times": [
+     {
+      "days": [
+       3
+      ],
+      "from": "17:00",
+      "to": "18:00",
+      "start": "2026-07-01",
+      "end": "2027-02-17"
+     }
+    ],
+    "prices": [
+     [
+      "Adult",
+      4.5
+     ],
+     [
+      "Concession",
+      4.5
+     ],
+     [
+      "Senior",
+      4.5
+     ]
+    ],
+    "text": "(16yrs+) A Be Well Sports session, ideal for anyone looking to return to a sport or looking to try something new!  For more information email sport@bewellwigan.org."
+   },
+   {
+    "id": "RPL2CNS14000424",
+    "name": "No Strings Badminton",
+    "venue": "Robin Park Leisure Centre",
+    "category": "Sports Session",
+    "times": [
+     {
+      "days": [
+       2
+      ],
+      "from": "14:00",
+      "to": "16:00",
+      "start": "2024-07-23"
+     }
+    ],
+    "prices": [
+     [
+      "Adult",
+      6.5
+     ],
+     [
+      "Concession",
+      6.5
+     ],
+     [
+      "Senior",
+      6.5
+     ]
+    ],
+    "text": "(16yrs+) A Be Well Sports session, ideal for anyone looking to return to a sport or looking to try something new!  For more information email sport@bewellwigan.org."
+   },
+   {
+    "id": "RPL8CFT16001126",
+    "name": "T360 Free Tennis Session",
+    "venue": "Robin Park Leisure Centre",
+    "category": "Tennis",
+    "times": [
+     {
+      "days": [
+       1,
+       2
+      ],
+      "from": "16:00",
+      "to": "17:00",
+      "start": "2026-11-16"
+     }
+    ],
+    "prices": [
+     [
+      "Adult",
+      0
+     ],
+     [
+      "Concession",
+      0
+     ],
+     [
+      "Junior 11-13",
+      0
+     ],
+     [
+      "Junior 4-10",
+      0
+     ],
+     [
+      "Senior",
+      0
+     ]
+    ],
+    "text": "(7-11yrs) Fun and inclusive FREE tennis sessions for 7-11 year olds to develop skills and confidence.  The sessions take place indoors in a supportive and friendly environment.  Part of the Tennis Lancashire T360 pathway.  All Equipment provided."
+   },
+   {
+    "id": "RPL3NS17300424",
+    "name": "No Strings Badminton",
+    "venue": "Robin Park Leisure Centre",
+    "category": "Sports Session",
+    "times": [
+     {
+      "days": [
+       3
+      ],
+      "from": "17:30",
+      "to": "19:00",
+      "start": "2024-09-25"
+     }
+    ],
+    "prices": [
+     [
+      "Adult",
+      5.5
+     ],
+     [
+      "Concession",
+      5.5
+     ],
+     [
+      "Senior",
+      5.5
+     ]
+    ],
+    "text": "(16yrs+) A Be Well Sports session, ideal for anyone looking to return to a sport or looking to try something new!  For more information email sport@bewellwigan.org."
+   },
+   {
+    "id": "WLC2CAL12050924",
+    "name": "Adult Lessons",
+    "venue": "Wigan Life Centre",
+    "category": "Adult Swim Lessons",
+    "times": [
+     {
+      "days": [
+       2
+      ],
+      "from": "12:05",
+      "to": "12:35",
+      "start": "2024-09-03"
+     }
+    ],
+    "prices": [
+     [
+      "Adult",
+      6.5
+     ],
+     [
+      "Concession",
+      6.5
+     ],
+     [
+      "Senior",
+      6.5
+     ]
+    ],
+    "text": "(16yrs+) A structured swimming lesson, suitable for all ages and abilities.  Open to complete beginners or those who wish to improve their technique."
+   },
+   {
+    "id": "RPL4N2P11300124",
+    "name": "New To Pickleball",
+    "venue": "Robin Park Leisure Centre",
+    "category": "Sports Session",
+    "times": [
+     {
+      "from": "11:30",
+      "to": "13:00",
+      "start": "2027-01-07",
+      "end": "2027-01-07"
+     }
+    ],
+    "prices": [
+     [
+      "Adult",
+      22.0
+     ],
+     [
+      "Concession",
+      22.0
+     ],
+     [
+      "Junior 11-13",
+      22.0
+     ],
+     [
+      "Junior 4-10",
+      22.0
+     ]
+    ],
+    "text": "(16yrs+) A Be Well Sports session."
+   },
+   {
+    "id": "COM4CMP13000926",
+    "name": "Pickleball In The Park",
+    "venue": "Community Venues",
+    "category": "Park Sports",
+    "times": [
+     {
+      "days": [
+       4
+      ],
+      "from": "13:00",
+      "to": "14:00",
+      "start": "2026-09-10"
+     }
+    ],
+    "prices": [
+     [
+      "Adult",
+      0
+     ],
+     [
+      "Concession",
+      0
+     ],
+     [
+      "Senior",
+      0
+     ]
+    ],
+    "text": "(16+) Mesnes Park, Wigan, WN1 1TU, Come and try the wonderful game of Pickleball! Whether you`re a complete beginner or have played before, everyone is welcome. All equipment provided. (Meeting point will be on the outdoor courts)"
+   },
+   {
+    "id": "RPL4CNS17000424",
+    "name": "No Strings Badminton",
+    "venue": "Robin Park Leisure Centre",
+    "category": "Sports Session",
+    "times": [
+     {
+      "days": [
+       4
+      ],
+      "from": "17:00",
+      "to": "19:00",
+      "start": "2024-07-04"
+     }
+    ],
+    "prices": [
+     [
+      "Adult",
+      6.5
+     ],
+     [
+      "Concession",
+      6.5
+     ],
+     [
+      "Senior",
+      6.5
+     ]
+    ],
+    "text": "(16yrs+) A Be Well Sports session, ideal for anyone looking to return to a sport or looking to try something new!  For more information email sport@bewellwigan.org."
+   },
+   {
+    "id": "HLC4WB19001126",
+    "name": "Women`s Badminton",
+    "venue": "Hindley Leisure Centre",
+    "category": "Sports Session",
+    "times": [
+     {
+      "days": [
+       4
+      ],
+      "from": "19:00",
+      "to": "20:00",
+      "start": "2026-11-26"
+     }
+    ],
+    "prices": [
+     [
+      "Adult",
+      4.5
+     ],
+     [
+      "Concession",
+      4.5
+     ],
+     [
+      "Senior",
+      4.5
+     ]
+    ],
+    "text": "(16yrs+) A Be Well Sports session, a social Women`s Badminton session with no ties, no commitment. All equipment provided."
+   },
+   {
+    "id": "LLC5CWW11000924",
+    "name": "Wellness Walking Football",
+    "venue": "Leigh Leisure Centre",
+    "category": "Sports Session",
+    "times": [
+     {
+      "days": [
+       5
+      ],
+      "from": "11:00",
+      "to": "12:00",
+      "start": "2024-09-06"
+     }
+    ],
+    "prices": [
+     [
+      "Adult",
+      4.5
+     ],
+     [
+      "Concession",
+      4.5
+     ],
+     [
+      "Senior",
+      4.5
+     ]
+    ],
+    "text": "Invite only. (16yrs+) A Be Well Sports session. For more information email sport@bewellwigan.org."
+   },
+   {
+    "id": "WLC5CAI18301225",
+    "name": "S.E.N.D. Fun And Floats",
+    "venue": "Wigan Life Centre",
+    "category": "Swimming",
+    "times": [
+     {
+      "days": [
+       5
+      ],
+      "from": "18:30",
+      "to": "19:30",
+      "start": "2026-01-02"
+     }
+    ],
+    "prices": [
+     [
+      "Adult",
+      4.9
+     ],
+     [
+      "Concession",
+      3.5
+     ],
+     [
+      "Junior 14-15",
+      3.5
+     ],
+     [
+      "Junior 11-13",
+      3.5
+     ],
+     [
+      "Junior 4-10",
+      3.5
+     ],
+     [
+      "Senior",
+      4.9
+     ],
+     [
+      "Infant 0-3",
+      1.4
+     ]
+    ],
+    "text": "(0+) S.E.N.D. An unstructured swim session ideal for a quiet, relaxed swim, or for families wanting to enjoy time together in the pool. Ages 0-3yrs must be accompanied by an adult on a 1:1 ratio; ages 4-7yrs permitted on a 2:1 ratio."
+   }
+  ]
+ },
+ {
+  "source_id": "oldham",
+  "source_url": "https://opendata.leisurecloud.live/api/feeds/OldhamCommunityLeisure-live-session-series?afterTimestamp=24798560&afterId=91T4ZYOOBL8H7KZ",
+  "confirmed_at": "2027-01-01T15:48:04.155716+00:00",
+  "rows": [
+   {
+    "id": "PO2TWP9QZQ7ZR2X",
+    "name": "Table Tennis 50+ Session",
+    "venue": "Chadderton Wellbeing",
+    "category": "Table Tennis",
+    "times": [
+     {
+      "days": [
+       4
+      ],
+      "from": "13:30",
+      "to": "15:30",
+      "start": "2021-08-09"
+     }
+    ],
+    "prices": [
+     [
+      "Non Member Adult",
+      2.7
+     ],
+     [
+      "Non Member Concession",
+      2.7
+     ]
+    ],
+    "text": "Table tennis open session for 50+. Two tables set up for rotation between 12 participants."
+   },
+   {
+    "id": "VSTDIY5WFCCBF9E",
+    "name": "Table Tennis 50+ Session",
+    "venue": "Chadderton Wellbeing",
+    "category": "Table Tennis",
+    "times": [
+     {
+      "days": [
+       1
+      ],
+      "from": "10:30",
+      "to": "12:00",
+      "start": "2021-08-09"
+     }
+    ],
+    "prices": [
+     [
+      "Non Member Adult",
+      2.7
+     ],
+     [
+      "Non Member Concession",
+      2.7
+     ]
+    ],
+    "text": "Table tennis open session for 50+. Two tables set up for rotation between 12 participants."
+   },
+   {
+    "id": "37FDVRKHR5ASHP9",
+    "name": "Public Swim",
+    "venue": "Saddleworth Pool & Leisure Centre",
+    "category": "Public Swim",
+    "times": [
+     {
+      "from": "15:00",
+      "to": "16:00",
+      "start": "2027-01-05",
+      "end": "2027-01-05"
+     }
+    ],
+    "prices": [],
+    "text": "This session is suitable for all ages and abilities.*Pool Admission Policy applies please visit: oldhamactive.co.uk/policy-governance"
+   },
+   {
+    "id": "HCSEXJSXU3ANTU2",
+    "name": "Lane Swim",
+    "venue": "Saddleworth Pool & Leisure Centre",
+    "category": "Lane Swim",
+    "times": [
+     {
+      "from": "06:00",
+      "to": "09:00",
+      "start": "2027-01-06"
+     }
+    ],
+    "prices": [],
+    "text": "For swimmers 8yrs+. Must be able to swim two continuous lengths unaided. Swimmers unable to meet this requirement may be asked to leave and directed to a more suitable session.* Pool Admission Policy applies visit: oldhamactive.co.uk/policy-governance"
+   },
+   {
+    "id": "PNIXUO9DGSCKF4A",
+    "name": "Table Tennis 50+ Session",
+    "venue": "Chadderton Wellbeing",
+    "category": "Table Tennis",
+    "times": [
+     {
+      "from": "11:45",
+      "to": "13:45",
+      "start": "2021-10-22"
+     }
+    ],
+    "prices": [
+     [
+      "Non Member Adult",
+      2.7
+     ],
+     [
+      "Non Member Concession",
+      2.7
+     ]
+    ],
+    "text": "Table tennis open session for 50+. Two tables set up for rotation between 12 participants."
+   }
+  ]
+ },
+ {
+  "source_id": "oldham-dates",
+  "source_url": "https://opendata.leisurecloud.live/api/feeds/OldhamCommunityLeisure-live-scheduled-sessions?afterTimestamp=24799562&afterId=00000000000060349926",
+  "confirmed_at": "2027-01-01T15:48:05.804309+00:00",
+  "rows": [
+   {
+    "id": "00000000000020273635",
+    "series": "VSTDIY5WFCCBF9E",
+    "start": "2027-01-04T10:30"
+   },
+   {
+    "id": "00000000000020273752",
+    "series": "PO2TWP9QZQ7ZR2X",
+    "start": "2027-01-07T13:30"
+   },
+   {
+    "id": "00000000000020273797",
+    "series": "PNIXUO9DGSCKF4A",
+    "start": "2027-01-08T11:45"
+   },
+   {
+    "id": "00000000000020274007",
+    "series": "VSTDIY5WFCCBF9E",
+    "start": "2027-01-11T10:30"
+   },
+   {
+    "id": "00000000000020274113",
+    "series": "PO2TWP9QZQ7ZR2X",
+    "start": "2027-01-14T13:30"
+   },
+   {
+    "id": "00000000000020274161",
+    "series": "PNIXUO9DGSCKF4A",
+    "start": "2027-01-15T11:45"
+   },
+   {
+    "id": "00000000000060361575",
+    "series": "37FDVRKHR5ASHP9",
+    "start": "2027-01-05T15:00"
+   },
+   {
+    "id": "00000000000060361577",
+    "series": "HCSEXJSXU3ANTU2",
+    "start": "2027-01-06T06:00"
+   },
+   {
+    "id": "00000000000060361578",
+    "series": "HCSEXJSXU3ANTU2",
+    "start": "2027-01-13T06:00"
+   }
+  ]
+ }
+]

@@ -11,11 +11,12 @@ import { isSectionBuilt } from '../lib/sections';
 import { resolveHubNavItems } from '../lib/clusters';
 import { sportsHubPage, townIsSportsHub } from '../lib/sports-hub-page';
 import { homeGamesPage } from '../lib/home-games-page';
+import { openSportsHub } from '../lib/open-sessions-page';
 
 if (!isSectionBuilt('sports', siteConfig)) {
   return Astro.redirect('/', 302);
 }
-const page = townIsSportsHub() ? await sportsHubPage() : await homeGamesPage();
+const page = townIsSportsHub() ? await sportsHubPage() : siteConfig.openSessions ? await openSportsHub() : await homeGamesPage();
 const clusterNavItems = resolveHubNavItems('sports', siteConfig);
 ---
 <BaseLayout title={page.title} description={page.description} noindex={page.noindex}>

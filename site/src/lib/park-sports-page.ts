@@ -14,7 +14,8 @@ import type { HubPage } from './sports-hub-page';
 const AGES: { id: AgeGroup; label: string }[] = [{ id: 'adult', label: 'Adult' }, { id: 'senior', label: 'Senior' }, { id: 'youth', label: 'Youth' }, { id: 'all', label: 'All ages' }];
 const KIND_LABEL: Record<Exclude<Kind, 'class'>, string> = { open: 'Open', league: 'League', event: 'Event' };
 
-const STYLE = `<style>
+/** Also for lib/open-sessions-page.ts. */
+export const PARK_SPORTS_STYLE = `<style>
 .ps-tools{display:flex;flex-wrap:wrap;gap:var(--ui-2) var(--ui-4);align-items:center;margin:var(--ui-3) 0;font-family:var(--font-ui);font-size:var(--ui-meta)}
 .ps-tools form,.ps-ages{display:flex;flex-wrap:wrap;gap:var(--ui-1);align-items:center}.ps-tools [hidden]{display:none}
 .ps-tools label,.ps-ages span,.ps-status{color:var(--ink-soft)}
@@ -73,7 +74,7 @@ export function parkSportHtml(sport: ParkSport, sections: ParkSection[], zipPoin
   const lists = sport.parts ? (rows.length ? [{ id: 'pools', title: 'Pools', items: poolsOf(sections).map(poolHtml) }] : [])
     : sections.map((s) => ({ id: s.id, title: s.title, items: cardsOf(s.rows).map((r) => rowHtml(r, sport)) }));
   const ages = AGES.filter((a) => rows.some((r) => r.ages.includes(a.id)));
-  return `${STYLE}<header class="lede"><h1>${esc(sport.h1)}</h1></header><div data-park-sport="${esc(sport.slug)}"><div class="ps-tools">`
+  return `${PARK_SPORTS_STYLE}<header class="lede"><h1>${esc(sport.h1)}</h1></header><div data-park-sport="${esc(sport.slug)}"><div class="ps-tools">`
     + (zipPoints ? `<form data-ps-zip hidden><label for="ps-zip">Your ZIP code</label><input id="ps-zip" name="zip" autocomplete="postal-code" inputmode="numeric" maxlength="5" placeholder="60640"><button type="submit">Nearest first</button>`
       + `<span class="ps-status" data-ps-status aria-live="polite"></span><script type="application/json" data-ps-zip-points>${JSON.stringify(zipPoints)}</script></form>` : '')
     + (ages.length > 1 ? `<div class="ps-ages" role="group" aria-label="Age" data-ps-ages hidden><span aria-hidden="true">Age</span>${ages.map((a) => `<button type="button" aria-pressed="false" data-age="${a.id}">${a.label}</button>`).join('')}</div>` : '')

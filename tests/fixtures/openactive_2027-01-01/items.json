@@ -1,0 +1,551 @@
+{
+ "trafford": {
+  "items": [
+   {
+    "state": "updated",
+    "id": "E2CL1300STA0223",
+    "data": {
+     "@context": "https://openactive.io/",
+     "@type": "SessionSeries",
+     "@id": "https://traffordleisure.leisurecloud.net/OpenActive/api/session-series/E2CL1300STA0223",
+     "eventSchedule": [
+      {
+       "@type": "PartialSchedule",
+       "byDay": [
+        "https://schema.org/Tuesday"
+       ],
+       "duration": "PT2H",
+       "endTime": "15:00",
+       "startDate": "2023-02-28",
+       "startTime": "13:00"
+      }
+     ],
+     "identifier": "E2CL1300STA0223",
+     "name": "Stay Active Badminton",
+     "attendeeInstructions": "Stay Active Badminton\r\nStay Fit & Play Badminton together. \r\nBadminton Courts are available for you to play on.\r\nPre Book to Secure Your Place\r\nPAYG - Once Booked we cannot cancel/refund the Booking",
+     "category": [
+      "Stay Active Sessions"
+     ],
+     "duration": "PT2H",
+     "genderRestriction": "https://openactive.io/NoRestriction",
+     "location": {
+      "@type": "Place",
+      "identifier": "SAL",
+      "name": "Sale Leisure Centre",
+      "address": {
+       "@type": "PostalAddress"
+      }
+     },
+     "offers": [
+      {
+       "@type": "Offer",
+       "identifier": "NMADULT",
+       "name": "Adult",
+       "description": "Stay Active Badminton",
+       "ageRestriction": {
+        "@type": "QuantitativeValue",
+        "minValue": 16
+       },
+       "price": 4.15,
+       "priceCurrency": "GBP"
+      },
+      {
+       "@type": "Offer",
+       "identifier": "NMCONC",
+       "name": "Concession Adult Member",
+       "description": "Stay Active Badminton",
+       "ageRestriction": {
+        "@type": "QuantitativeValue",
+        "minValue": 16
+       },
+       "price": 4.15,
+       "priceCurrency": "GBP"
+      }
+     ],
+     "organizer": {
+      "@type": "Organization",
+      "@id": "https://traffordleisure.leisurecloud.net/OpenActive/api/organization/1",
+      "name": "Trafford Community Leisure Trust",
+      "legalName": "Trafford Community Leisure Trust"
+     }
+    }
+   },
+   {
+    "state": "updated",
+    "id": "H4CLPOS10000223",
+    "data": {
+     "@context": "https://openactive.io/",
+     "@type": "SessionSeries",
+     "@id": "https://traffordleisure.leisurecloud.net/OpenActive/api/session-series/H4CLPOS10000223",
+     "eventSchedule": [
+      {
+       "@type": "PartialSchedule",
+       "duration": "PT1H",
+       "endTime": "11:00",
+       "startDate": "2023-03-09",
+       "startTime": "10:00"
+      }
+     ],
+     "identifier": "H4CLPOS10000223",
+     "name": "Postural Stability Class",
+     "attendeeInstructions": "Postural Stability Class\r\nAn 8 week programme by assessment only for adults at risk of falling, utilising evidence based exercises for staying active and reducing the chance of falling.",
+     "category": [
+      "Falls Prevention Class"
+     ],
+     "duration": "PT1H",
+     "genderRestriction": "https://openactive.io/NoRestriction",
+     "location": {
+      "@type": "Place",
+      "identifier": "HO",
+      "name": "Head Office",
+      "address": {
+       "@type": "PostalAddress"
+      }
+     },
+     "offers": [
+      {
+       "@type": "Offer",
+       "identifier": "NMADULT",
+       "name": "Adult",
+       "description": "Postural Stability Class",
+       "ageRestriction": {
+        "@type": "QuantitativeValue",
+        "minValue": 16
+       },
+       "price": 0,
+       "priceCurrency": "GBP"
+      },
+      {
+       "@type": "Offer",
+       "identifier": "NMCONC",
+       "name": "Concession Adult Member",
+       "description": "Postural Stability Class",
+       "ageRestriction": {
+        "@type": "QuantitativeValue",
+        "minValue": 16
+       },
+       "price": 0,
+       "priceCurrency": "GBP"
+      }
+     ],
+     "organizer": {
+      "@type": "Organization",
+      "@id": "https://traffordleisure.leisurecloud.net/OpenActive/api/organization/1",
+      "name": "Trafford Community Leisure Trust",
+      "legalName": "Trafford Community Leisure Trust"
+     }
+    }
+   }
+  ]
+ },
+ "oldham": {
+  "items": [
+   {
+    "state": "updated",
+    "id": "PO2TWP9QZQ7ZR2X",
+    "data": {
+     "@context": [
+      "https://openactive.io/",
+      "https://openactive.io/ns-beta"
+     ],
+     "@type": "SessionSeries",
+     "@id": "https://ocll.gs-signature.cloud/OpenActive/api/session-series/PO2TWP9QZQ7ZR2X",
+     "eventSchedule": [
+      {
+       "@type": "PartialSchedule",
+       "byDay": [
+        "https://schema.org/Thursday"
+       ],
+       "duration": "PT2H",
+       "endTime": "15:30",
+       "scheduleTimezone": "Europe/London",
+       "startDate": "2021-08-09",
+       "startTime": "13:30"
+      }
+     ],
+     "identifier": "PO2TWP9QZQ7ZR2X",
+     "name": "Table Tennis 50+ Session",
+     "attendeeInstructions": "Table tennis open session for 50+. Two tables set up for rotation between 12 participants.",
+     "category": [
+      "Table Tennis"
+     ],
+     "duration": "PT2H",
+     "location": {
+      "@type": "Place",
+      "identifier": "2",
+      "name": "Chadderton Wellbeing",
+      "description": "Gym, women only gym, 25m pool, 50+ weekly classes and children's swimming lessons at Chadderton Wellbeing Centre.\n",
+      "address": {
+       "@type": "PostalAddress",
+       "addressCountry": "GB",
+       "addressLocality": "Chadderton",
+       "addressRegion": "Oldham ",
+       "postalCode": "OL9 0JW",
+       "streetAddress": "Chadderton Wellbeing Centre, Burnley St"
+      },
+      "amenityFeature": [
+       {
+        "@type": "ChangingFacilities",
+        "name": "Changing Facilities",
+        "value": true
+       },
+       {
+        "@type": "Showers",
+        "name": "Showers",
+        "value": true
+       },
+       {
+        "@type": "Toilets",
+        "name": "Toilets",
+        "value": true
+       },
+       {
+        "@type": "Lockers",
+        "name": "Lockers",
+        "value": true
+       },
+       {
+        "@type": "Towels",
+        "name": "Towels",
+        "value": true
+       },
+       {
+        "@type": "Creche",
+        "name": "Creche",
+        "value": false
+       },
+       {
+        "@type": "Parking",
+        "name": "Parking",
+        "value": true
+       },
+       {
+        "@type": "BabyChanging",
+        "name": "Baby Changing",
+        "value": true
+       },
+       {
+        "@type": "beta:Cafe",
+        "name": "Cafe",
+        "value": false
+       },
+       {
+        "@type": "beta:Bar",
+        "name": "Bar",
+        "value": false
+       }
+      ],
+      "geo": {
+       "@type": "GeoCoordinates",
+       "latitude": 53.5460642456749,
+       "longitude": -2.14253211076147
+      },
+      "image": [
+       {
+        "@type": "ImageObject",
+        "url": "https://res.cloudinary.com/gladstone/image/upload/OldhamCommunityLeisure-live/l8wr0rb4flzq6c9oxp0c"
+       },
+       {
+        "@type": "ImageObject",
+        "url": "https://res.cloudinary.com/gladstone/image/upload/OldhamCommunityLeisure-live/iebjrhxfoffsnr1vhma2"
+       },
+       {
+        "@type": "ImageObject",
+        "url": "https://res.cloudinary.com/gladstone/image/upload/OldhamCommunityLeisure-live/nkkev4aeytyfyrsau8eg"
+       },
+       {
+        "@type": "ImageObject",
+        "url": "https://res.cloudinary.com/gladstone/image/upload/OldhamCommunityLeisure-live/xugqvpuedcsarymd8ivp"
+       },
+       {
+        "@type": "ImageObject",
+        "url": "https://res.cloudinary.com/gladstone/image/upload/OldhamCommunityLeisure-live/rkdybn0neho1npnodfh0"
+       },
+       {
+        "@type": "ImageObject",
+        "url": "https://res.cloudinary.com/gladstone/image/upload/OldhamCommunityLeisure-live/ai1dxen4qu8yx1xue0kr"
+       },
+       {
+        "@type": "ImageObject",
+        "url": "https://res.cloudinary.com/gladstone/image/upload/OldhamCommunityLeisure-live/jreefebemue7plyozfq3"
+       },
+       {
+        "@type": "ImageObject",
+        "url": "https://res.cloudinary.com/gladstone/image/upload/OldhamCommunityLeisure-live/ic3n0azsjrmbcokmpajy"
+       },
+       {
+        "@type": "ImageObject",
+        "url": "https://res.cloudinary.com/gladstone/image/upload/OldhamCommunityLeisure-live/mrtvrzym6jil39ocj7wv"
+       },
+       {
+        "@type": "ImageObject",
+        "url": "https://res.cloudinary.com/gladstone/image/upload/OldhamCommunityLeisure-live/gu3gontdqsvjtyo5akvo"
+       }
+      ],
+      "openingHoursSpecification": [
+       {
+        "@type": "OpeningHoursSpecification",
+        "closes": "21:00",
+        "dayOfWeek": [
+         "https://schema.org/Monday"
+        ],
+        "opens": "06:30"
+       },
+       {
+        "@type": "OpeningHoursSpecification",
+        "closes": "21:00",
+        "dayOfWeek": [
+         "https://schema.org/Tuesday"
+        ],
+        "opens": "06:30"
+       },
+       {
+        "@type": "OpeningHoursSpecification",
+        "closes": "21:00",
+        "dayOfWeek": [
+         "https://schema.org/Wednesday"
+        ],
+        "opens": "06:30"
+       },
+       {
+        "@type": "OpeningHoursSpecification",
+        "closes": "21:00",
+        "dayOfWeek": [
+         "https://schema.org/Thursday"
+        ],
+        "opens": "06:30"
+       },
+       {
+        "@type": "OpeningHoursSpecification",
+        "closes": "21:00",
+        "dayOfWeek": [
+         "https://schema.org/Friday"
+        ],
+        "opens": "06:30"
+       },
+       {
+        "@type": "OpeningHoursSpecification",
+        "closes": "17:00",
+        "dayOfWeek": [
+         "https://schema.org/Saturday"
+        ],
+        "opens": "08:00"
+       },
+       {
+        "@type": "OpeningHoursSpecification",
+        "closes": "20:00",
+        "dayOfWeek": [
+         "https://schema.org/Sunday"
+        ],
+        "opens": "08:00"
+       }
+      ],
+      "telephone": "0161 207 7000",
+      "url": "https://oldhamactive.co.uk",
+      "beta:formattedDescription": "<p><span style=\"background-color: rgba(0, 0, 0, 0); color: rgba(102, 102, 102, 1)\">Gym, women only gym, 25m pool, 50+ weekly classes and children's swimming lessons at Chadderton Wellbeing Centre.</span></p>"
+     },
+     "offers": [
+      {
+       "@type": "Offer",
+       "identifier": "NMADULT",
+       "name": "Non Member Adult",
+       "description": "50+ Table Tennis Session",
+       "acceptedPaymentMethod": [
+        "http://purl.org/goodrelations/v1#Cash",
+        "http://purl.org/goodrelations/v1#PaymentMethodCreditCard"
+       ],
+       "price": 2.7,
+       "priceCurrency": "GBP"
+      },
+      {
+       "@type": "Offer",
+       "identifier": "NMCON",
+       "name": "Non Member Concession",
+       "description": "50+ Table Tennis Session",
+       "acceptedPaymentMethod": [
+        "http://purl.org/goodrelations/v1#Cash",
+        "http://purl.org/goodrelations/v1#PaymentMethodCreditCard"
+       ],
+       "price": 2.7,
+       "priceCurrency": "GBP"
+      }
+     ],
+     "superEvent": {
+      "@type": "EventSeries",
+      "identifier": 73,
+      "name": "Table Tennis 50+ Session",
+      "description": "Bat and Chat table tennis sessions are for players aged 50+ of all abilities, from those rediscovering the game to absolute beginners - everyone's welcome.\n",
+      "activity": [
+       {
+        "@type": "Concept",
+        "@id": "https://openactive.io/activity-list#1a05993d-b206-4efe-85da-646fa340bdf4",
+        "inScheme": "https://openactive.io/activity-list",
+        "prefLabel": "Table Tennis"
+       },
+       {
+        "@type": "Concept",
+        "@id": "https://openactive.io/activity-list#678b9fc4-1860-4377-85b9-e4c01628582a",
+        "inScheme": "https://openactive.io/activity-list",
+        "prefLabel": "Aerobics"
+       }
+      ],
+      "ageRange": {
+       "@type": "QuantitativeValue",
+       "minValue": 50
+      },
+      "genderRestriction": "https://openactive.io/NoRestriction",
+      "organizer": {
+       "@type": "Organization",
+       "@id": "https://ocll.gs-signature.cloud/OpenActive/api/organization/1",
+       "name": "Oldham Community Leisure",
+       "legalName": "Oldham Community Leisure"
+      },
+      "beta:formattedDescription": "<p>Bat and Chat table tennis sessions are for players aged 50+ of all abilities, from those rediscovering the game to absolute beginners - everyone's welcome.</p>"
+     },
+     "url": "https://oldhamactive.co.uk"
+    }
+   }
+  ]
+ },
+ "better": {
+  "items": [
+   {
+    "state": "updated",
+    "id": "activity_recurrence_group:7426",
+    "data": {
+     "name": "Active Ageing",
+     "offers": [
+      {
+       "@type": "Offer",
+       "name": "Adult",
+       "acceptedPaymentMethod": [
+        "http://purl.org/goodrelations/v1#PaymentMethodCreditCard"
+       ],
+       "priceCurrency": "GBP",
+       "price": 3.5
+      },
+      {
+       "@type": "Offer",
+       "name": "Junior",
+       "acceptedPaymentMethod": [
+        "http://purl.org/goodrelations/v1#PaymentMethodCreditCard"
+       ],
+       "priceCurrency": "GBP",
+       "price": 3.5
+      }
+     ],
+     "location": {
+      "name": "Debdale Outdoor Centre"
+     },
+     "eventSchedule": [
+      {
+       "@type": "PartialSchedule",
+       "byDay": [
+        "https://schema.org/Friday"
+       ],
+       "duration": "PT180M",
+       "endTime": "14:00:00",
+       "repeatFrequency": "P7D",
+       "scheduleTimezone": "Europe/London",
+       "startDate": "2022-03-18",
+       "startTime": "11:00:00"
+      },
+      {
+       "@type": "PartialSchedule",
+       "byDay": [
+        "https://schema.org/Friday"
+       ],
+       "duration": "PT180M",
+       "endTime": "14:00:00",
+       "repeatFrequency": "P7D",
+       "scheduleTimezone": "Europe/London",
+       "startDate": "2022-03-18",
+       "startTime": "11:00:00"
+      }
+     ]
+    }
+   },
+   {
+    "state": "updated",
+    "id": "activity_recurrence_group:11799",
+    "data": {
+     "name": "Core Conditioning",
+     "offers": [
+      {
+       "@type": "Offer",
+       "name": "Adult",
+       "acceptedPaymentMethod": [
+        "http://purl.org/goodrelations/v1#PaymentMethodCreditCard"
+       ],
+       "priceCurrency": "GBP",
+       "price": 9.85,
+       "ageRestriction": {
+        "@type": "QuantitativeValue",
+        "maxValue": 110,
+        "minValue": 16
+       }
+      }
+     ],
+     "location": {
+      "name": "Herne Hill Lifestyle Centre"
+     },
+     "eventSchedule": [
+      {
+       "@type": "PartialSchedule",
+       "byDay": [
+        "https://schema.org/Saturday"
+       ],
+       "duration": "PT45M",
+       "endTime": "14:00:00",
+       "repeatFrequency": "P7D",
+       "scheduleTimezone": "Europe/London",
+       "startDate": "2022-11-08",
+       "startTime": "13:15:00"
+      },
+      {
+       "@type": "PartialSchedule",
+       "byDay": [
+        "https://schema.org/Saturday"
+       ],
+       "duration": "PT45M",
+       "endTime": "14:00:00",
+       "repeatFrequency": "P7D",
+       "scheduleTimezone": "Europe/London",
+       "startDate": "2022-11-08",
+       "startTime": "13:15:00"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "oldham-dates": {
+  "items": [
+   {
+    "state": "updated",
+    "id": "00000000000020273752",
+    "data": {
+     "@context": [
+      "https://openactive.io/",
+      "https://openactive.io/ns-beta"
+     ],
+     "@type": "ScheduledSession",
+     "@id": "https://ocll.gs-signature.cloud/OpenActive/api/scheduled-sessions/20273752",
+     "startDate": "2027-01-07T13:30:00+00:00",
+     "identifier": 20273752,
+     "endDate": "2027-01-07T15:30:00+00:00",
+     "superEvent": "https://ocll.gs-signature.cloud/OpenActive/api/session-series/PO2TWP9QZQ7ZR2X",
+     "duration": "PT2H",
+     "maximumAttendeeCapacity": 18,
+     "remainingAttendeeCapacity": 18,
+     "beta:sportsActivityLocation": [
+      {
+       "@type": "SportsActivityLocation",
+       "name": "Studio"
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

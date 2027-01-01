@@ -20,6 +20,7 @@
 import type { WarmingRow, WarmingSnapshot } from './warming-centers';
 import type { ParkActivity, ParkSportsSnapshot } from './park-sports';
 import type { SmallSportsSource } from './small-sports';
+import type { SessionSource } from './open-sessions';
 import { eventsAtRegister, withRegister, type RegisterPark } from './park-register';
 import { zipPointsFor } from './zip-points';
 import { areaAt } from './client/area-lookup-us';
@@ -2562,6 +2563,16 @@ export const getSmallSports = perBuild(async (): Promise<SmallSportsSource[] | n
     if ((e as { code?: string }).code === '42P01') return null; // no such table yet
     throw e;
   }
+});
+
+/** The leisure centres' sessions (scrapers/openactive_sessions.py; in small_sports, a row per feed), or null before the first read.
+ *  OPEN_SESSIONS_FILE: the reader's dry-run file, for a local build; set in no workflow. */
+export const getOpenSessions = perBuild(async (): Promise<SessionSource[] | null> => {
+  if (!siteConfig.openSessions) return null;
+  const file = process.env.OPEN_SESSIONS_FILE;
+  const rows = (file ? JSON.parse((await import('node:fs')).readFileSync(file, 'utf8'))
+    : await sql`SELECT source_id, confirmed_at, rows FROM small_sports WHERE town_id = ${TOWN_ID} ORDER BY source_id`) as (Omit<SessionSource, 'confirmed_at'> & { confirmed_at: string | Date })[];
+  return rows.length ? rows.map((r) => ({ ...r, confirmed_at: new Date(r.confirmed_at).toISOString() })) : null;
 });
 
 /** Register venues that are actually read: last check passed robots and the identity check (status 'ok', the same rule as

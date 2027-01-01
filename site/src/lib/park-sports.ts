@@ -299,10 +299,10 @@ const mondayFirst = (d: number) => (d + 6) % 7;
 /** "9–10 AM", "9–10 AM and 1–2 PM", "9–10 AM, noon–1 PM and 2–3 PM". */
 const listed = (xs: string[]): string => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
 /** "Mon, Wed 6:45–8:45 PM"; days with the same hours together, Monday first. */
-export function slotWords(slots: Slot[]): string {
+export function slotWords(slots: Slot[], country: 'us' | 'gb' = 'us'): string {
   const byDay = new Map<number, string[]>();
   for (const s of [...slots].sort((a, b) => mondayFirst(a.weekday) - mondayFirst(b.weekday) || a.from.localeCompare(b.from))) {
-    const t = timesCompact(s.from, s.to, 'us');
+    const t = timesCompact(s.from, s.to, country);
     byDay.set(s.weekday, [...(byDay.get(s.weekday) ?? []), t]);
   }
   const groups = new Map<string, number[]>();

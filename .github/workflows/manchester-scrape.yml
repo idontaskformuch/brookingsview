@@ -33,6 +33,10 @@ jobs:
         run: python -m scripts.ci_changed before greater_manchester --preset data
       - name: Kör scrapers (skriver rådata till DB)
         run: python -m scrapers.runner --config configs/greater_manchester.json
+      # The leisure centres' sessions for /sports/<sport>/ (owner 1 Jan 2027): only what changed in the feeds since the last run. A feed that fails
+      # keeps its rows, alerts and does not fail the job.
+      - name: Sport sessions (OpenActive)
+        run: python -m scrapers.openactive_sessions --apply
       - name: Formatera och publicera stories (Stage 3 -> stories, UK-spärrar)
         run: python -m ai_pipeline.publish --config configs/greater_manchester.json
       - name: Image pool rotation (category images)

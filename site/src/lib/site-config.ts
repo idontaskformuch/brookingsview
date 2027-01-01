@@ -29,6 +29,8 @@ import { MORENO_VALLEY_HOME_TEAMS } from '../config/home-teams/moreno_valley_ca'
 import { CHICAGO_HOME_TEAMS, CHICAGO_STATIONS } from '../config/home-teams/chicago_il';
 import type { HomeStations, HomeTeam } from './home-games';
 import { CHICAGO_SMALL_SPORTS } from '../config/small-sports/chicago_il';
+import { GREATER_MANCHESTER_SESSIONS } from '../config/open-sessions/greater_manchester';
+import type { OpenSessionsConfig } from './open-sessions';
 import { MORENO_VALLEY_WEEKLY_SPORTS } from '../config/weekly-sports/moreno_valley_ca';
 import { GLASGOW_WEEKLY_SPORTS } from '../config/weekly-sports/gb/glasgow';
 import type { WeeklySportsPage } from './weekly-sports';
@@ -270,6 +272,9 @@ export interface SiteConfig {
   smallSports?: SmallSportsConfig;
   /** /sports/<slug>/ from a source that lists sessions by weekday without dates (Moreno Valley, Glasgow; owner 28 Dec 2026; lib/weekly-sports.ts). */
   weeklySports?: WeeklySportsPage[];
+  /** /sports/ and /sports/<sport>/ from the leisure centres' OpenActive feeds (Greater Manchester, owner 1 Jan 2027; lib/open-sessions.ts).
+   *  Mirrored in astro.config.mjs TOWN_GATED_PAGES '/sports/'. */
+  openSessions?: OpenSessionsConfig;
   /** /sports/ = these teams' upcoming home games from the stored Ticketmaster listings, by team (Chicago, owner 23 Dec 2026;
    *  lib/home-games.ts). Mirrored in astro.config.mjs TOWN_GATED_PAGES '/sports/' (home-games.test.ts). */
   homeGames?: {
@@ -1284,7 +1289,7 @@ const CITIES: Record<string, SiteConfig> = {
       groups: {
         Now: ['today', 'tonight', 'gigs', 'thisweek', 'events', 'whatson', 'weather'],
         // holidays: once Manchester has its own holiday pages (no gb page is shared across towns: QA build.gb-christmas-per-town).
-        City: ['areas', 'cityhall'],
+        City: ['sports', 'areas', 'cityhall'],
       },
     },
     navLabels: { cityhall: 'Council' },
@@ -1301,6 +1306,7 @@ const CITIES: Record<string, SiteConfig> = {
     // Etapp 1 (owner 31 Dec 2026): Ticketmaster GB for all of Greater Manchester from the scrape-time store (manchester-scrape.yml).
     ticketmaster: { enabled: true, latitude: 53.478, longitude: -2.2445, radiusMiles: 18, source: 'db', oneRowPerDay: true },
     hasWhatsOn: true,
+    openSessions: GREATER_MANCHESTER_SESSIONS,
     // Glasgow's evening pages. The venue's own town on each row (Salford, Stockport, Bolton), not "In Manchester" for all ten boroughs.
     eveningLayer: { mode: 'threshold', maxMiles: 18, includeTicketmasterSports: true, h1: 'Tonight in Greater Manchester', plainNotes: true, cards: { regions: {}, cityLabels: true } },
     todayPage: { minBlocks: 3, requireOpenTonightData: true },

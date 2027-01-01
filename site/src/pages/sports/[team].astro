@@ -9,6 +9,7 @@ import { homeTeamPage, homeTeamPaths } from '../../lib/home-team-page';
 import { parkSportPage, parkSportPaths } from '../../lib/park-sports-page';
 import { smallSportPage, smallSportPaths } from '../../lib/small-sports-page';
 import { weeklySportPage, weeklySportPaths } from '../../lib/weekly-sports-page';
+import { openSportPage, openSportPaths } from '../../lib/open-sessions-page';
 import ParkSportsScript from '../../components/ParkSportsScript.astro';
 import type { HubTeam } from '../../lib/sports-hub';
 import type { HomeTeam } from '../../lib/home-games';
@@ -16,15 +17,15 @@ import type { HomeTeam } from '../../lib/home-games';
 export async function getStaticPaths() {
   // a hub town's teams, or a town with SiteConfig.homeGames (Chicago); the sports in the parks (SiteConfig.parkSports, lib/park-sports-page.ts);
   // bowling, roller derby and curling (SiteConfig.smallSports, lib/small-sports-page.ts); sessions listed by weekday (SiteConfig.weeklySports, lib/weekly-sports-page.ts)
-  return [...hubTeamPaths(), ...homeTeamPaths(), ...(await parkSportPaths()), ...(await smallSportPaths()), ...weeklySportPaths()];
+  return [...hubTeamPaths(), ...homeTeamPaths(), ...(await parkSportPaths()), ...(await smallSportPaths()), ...weeklySportPaths(), ...(await openSportPaths())];
 }
 
-interface Props { team?: HubTeam; homeTeam?: HomeTeam; parkSport?: string; smallSport?: string; weeklySport?: string }
-const { team, homeTeam, parkSport, smallSport, weeklySport } = Astro.props;
-const page = weeklySport ? weeklySportPage(weeklySport) : smallSport ? await smallSportPage(smallSport) : parkSport ? await parkSportPage(parkSport) : homeTeam ? await homeTeamPage(homeTeam) : await teamPage(team!);
+interface Props { team?: HubTeam; homeTeam?: HomeTeam; parkSport?: string; smallSport?: string; weeklySport?: string; openSport?: string }
+const { team, homeTeam, parkSport, smallSport, weeklySport, openSport } = Astro.props;
+const page = openSport ? await openSportPage(openSport) : weeklySport ? weeklySportPage(weeklySport) : smallSport ? await smallSportPage(smallSport) : parkSport ? await parkSportPage(parkSport) : homeTeam ? await homeTeamPage(homeTeam) : await teamPage(team!);
 ---
 <BaseLayout title={page.title} description={page.description} noindex={page.noindex}>
   <Fragment set:html={page.html} />
-  {parkSport && <ParkSportsScript />}
+  {(parkSport || openSport) && <ParkSportsScript />}
   <AboutThisPage slot="about" sources={page.sources}><Fragment set:html={page.aboutHtml} /></AboutThisPage>
 </BaseLayout>
