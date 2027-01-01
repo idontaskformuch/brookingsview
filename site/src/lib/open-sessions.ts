@@ -1,5 +1,5 @@
 /** The weekly sessions of Greater Manchester's leisure centres (OpenActive, CC BY 4.0; scrapers/openactive_sessions.py): which are a sport, when they
- *  are on next and what they cost (owner 1 Jan 2027, .claude/specs/manchester-till-slapp.md). Pure; the pages: lib/open-sessions-page.ts.
+ *  are on next and what they cost (owner 1 Jan 2027, .claude/specs/manchester-till-slapp.md). Pure; the pages: lib/open-sessions-page.gb.ts.
  *
  *  - Only sessions still to come. Oldham's feed has single dates: a session without one is not shown, a week it is off is named. Trafford's and
  *    Wigan's feeds have the weekday and the time only.

@@ -29,7 +29,7 @@ import { MORENO_VALLEY_HOME_TEAMS } from '../config/home-teams/moreno_valley_ca'
 import { CHICAGO_HOME_TEAMS, CHICAGO_STATIONS } from '../config/home-teams/chicago_il';
 import type { HomeStations, HomeTeam } from './home-games';
 import { CHICAGO_SMALL_SPORTS } from '../config/small-sports/chicago_il';
-import { GREATER_MANCHESTER_SESSIONS } from '../config/open-sessions/greater_manchester';
+import { GREATER_MANCHESTER_SESSIONS } from '../config/open-sessions/greater_manchester.gb';
 import type { OpenSessionsConfig } from './open-sessions';
 import { MORENO_VALLEY_WEEKLY_SPORTS } from '../config/weekly-sports/moreno_valley_ca';
 import { GLASGOW_WEEKLY_SPORTS } from '../config/weekly-sports/gb/glasgow';

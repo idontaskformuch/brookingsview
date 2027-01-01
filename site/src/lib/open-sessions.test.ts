@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import fixture from './fixtures/open-sessions-2027-01-01.json';
 import notRunning from '../data/open-sessions/not-running.json';
-import { GREATER_MANCHESTER_SESSIONS as CONFIG } from '../config/open-sessions/greater_manchester';
+import { GREATER_MANCHESTER_SESSIONS as CONFIG } from '../config/open-sessions/greater_manchester.gb';
 import { MIN_SESSIONS, openSports, priceOf, sessionRows, sportRows, type OpenSession, type SessionSource } from './open-sessions';
 import { ALL_CONFIGS } from './site-config';
 import { isSectionBuilt } from './sections';

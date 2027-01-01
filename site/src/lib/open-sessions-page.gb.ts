@@ -10,7 +10,7 @@ import { buildNowMs } from './build-clock.mjs';
 import { esc } from './ui/ui-html';
 import { rowDate } from './public-holidays';
 import { slotWords } from './park-sports';
-import { PARK_SPORTS_STYLE } from './park-sports-page';
+import { PARK_SPORTS_STYLE, SPORT_LIST_STYLE } from './park-sports-page';
 import { OPEN_SPORTS, openSports, sessionRows, sportRows, type OpenSport, type SessionRow } from './open-sessions';
 import type { HubPage } from './sports-hub-page';
 
@@ -87,7 +87,7 @@ export async function openSportPage(slug: string): Promise<HubPage> {
 }
 
 export function openSportsListHtml(rows: SessionRow[]): string {
-  return `<style>.ps-link{display:flex;justify-content:space-between;align-items:center;gap:var(--ui-3);min-height:44px;border-top:1px solid var(--rule)}.ps-link .ps-meta{text-align:right}.ps-link{padding:var(--ui-2) 0}.ps-link a{font-weight:600}.ps-links{list-style:none;margin:var(--ui-3) 0;padding:0}</style><ul class="ps-links" data-open-sports>`
+  return `${SPORT_LIST_STYLE}<ul class="ps-links" data-open-sports>`
     + openSports(rows).map(({ sport, n }) => `<li class="ps-link"><a href="/sports/${sport.slug}/">${esc(sport.name)}</a><span class="ps-meta">${n} a week in ${esc(listed(boroughsOf(sportRows(rows, sport.slug)).map(boroughName)))}</span></li>`).join('') + '</ul>';
 }
 

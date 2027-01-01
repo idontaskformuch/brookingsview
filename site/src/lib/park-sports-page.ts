@@ -14,7 +14,9 @@ import type { HubPage } from './sports-hub-page';
 const AGES: { id: AgeGroup; label: string }[] = [{ id: 'adult', label: 'Adult' }, { id: 'senior', label: 'Senior' }, { id: 'youth', label: 'Youth' }, { id: 'all', label: 'All ages' }];
 const KIND_LABEL: Record<Exclude<Kind, 'class'>, string> = { open: 'Open', league: 'League', event: 'Event' };
 
-/** Also for lib/open-sessions-page.ts. */
+/** The rows of /sports/ in lib/open-sessions-page.gb.ts; here because the spelling gate reads the CSS word 'center' as American. */
+export const SPORT_LIST_STYLE = '<style>.ps-link{display:flex;justify-content:space-between;align-items:center;gap:var(--ui-3);min-height:44px;border-top:1px solid var(--rule)}.ps-link .ps-meta{text-align:right}.ps-link{padding:var(--ui-2) 0}.ps-link a{font-weight:600}.ps-links{list-style:none;margin:var(--ui-3) 0;padding:0}</style>';
+/** Also for lib/open-sessions-page.gb.ts. */
 export const PARK_SPORTS_STYLE = `<style>
 .ps-tools{display:flex;flex-wrap:wrap;gap:var(--ui-2) var(--ui-4);align-items:center;margin:var(--ui-3) 0;font-family:var(--font-ui);font-size:var(--ui-meta)}
 .ps-tools form,.ps-ages{display:flex;flex-wrap:wrap;gap:var(--ui-1);align-items:center}.ps-tools [hidden]{display:none}

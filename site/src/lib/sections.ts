@@ -25,7 +25,7 @@ const GATES = {
   // A town whose sports config is a hub (lib/sports-hub.ts: enabled, register, teams with a group;
   // sports-deep S6, owner 2026-12-04). Glasgow's hub stays off until sports.enabled is true.
   sports: (c: SectionGate) => isSportsHub(townSportsBlock(c.townId))
-    || !!c.openSessions // the leisure centres' sessions (Greater Manchester, owner 1 Jan 2027)
+    || !!c.openSessions // the leisure trusts' sessions (Greater Manchester, owner 1 Jan 2027)
     || (c.homeGames?.teams.length ?? 0) > 0, // home games from the Ticketmaster listings (Chicago, owner 23 Dec 2026; Moreno Valley, 27 Dec)
 } satisfies Record<string, (c: SectionGate) => boolean>;
 

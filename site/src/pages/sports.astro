@@ -11,7 +11,7 @@ import { isSectionBuilt } from '../lib/sections';
 import { resolveHubNavItems } from '../lib/clusters';
 import { sportsHubPage, townIsSportsHub } from '../lib/sports-hub-page';
 import { homeGamesPage } from '../lib/home-games-page';
-import { openSportsHub } from '../lib/open-sessions-page';
+import { openSportsHub } from '../lib/open-sessions-page.gb';
 
 if (!isSectionBuilt('sports', siteConfig)) {
   return Astro.redirect('/', 302);
