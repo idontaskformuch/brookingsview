@@ -1857,6 +1857,11 @@
       "severity": "hard",
       "born_from": "Owner 1 Jan 2027, /facilities/farm-house-collective/: an empty 'Hours' row (no open/closed answer on a public holiday) and 'Upcoming events here' over nothing (Lakers vs Pelicans, 31 Dec, had ended). Fix: data-open-status-row and data-hide-section in site/src/pages/facilities/[slug].astro, ended rows left out at build. Test: hide-ended.test.ts.",
       "what": "a place page shows an Hours row without a value or an events heading without events (vitest)"
+    },
+    "ops.links-never-read-hosts": {
+      "severity": "hard",
+      "born_from": "1 Jan 2027: the owner's hours for the county's DPSS office in Moreno Valley came from rivcodpss.org, read by hand since its robots.txt answers us 403, and no automatic read may be added. The weekly link sweep would have fetched the new link from 4 Jan. Fix: NEVER_READ_HOSTS in qa/web/links.mjs. Test: qa-links.test.ts.",
+      "what": "the link sweep reads a site that refused us and that the owner reads by hand (vitest)"
     }
   }
 }

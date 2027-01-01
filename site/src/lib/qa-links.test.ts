@@ -22,4 +22,8 @@ describe('links outside the sitemap (owner 30 Dec 2026)', () => {
       expect(d.registerTotal).toBe(register.length);
     }
   });
+  it('the county page the owner reads by hand (place 76, 1 Jan 2027) is never read by the sweep', () => {
+    const dpss = 'https://rivcodpss.org/office-locations/more-locations';
+    for (const d of DAYS) expect(linksToday([dpss, dpss.replace('//', '//www.'), ...others], d).read.filter((u: string) => u.includes('rivcodpss'))).toEqual([]);
+  });
 });
