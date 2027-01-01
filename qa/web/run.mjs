@@ -22,7 +22,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { linksToday, linkPart, inPart } from './links.mjs';
+import { linksToday, linkPart, inPart, neverRead, hostKey, readLink } from './links.mjs';
 import {
   checkPage, checkDiag, checkRun, compileBlocklist, applyWaivers, zonedInstant, ALLOW_SIBLING_SELECTOR,
   KEY_PAGES, CLOCK_TIMES, CLOCK_PAGES, routeFindings, EVENING_PAGES, weekPagePath, DIGEST_LINK_RE, eveningFindings, safetyFindings,
@@ -43,6 +43,8 @@ const passes = new Set(arg('pass', 'A,B,C,E').split(','));
 const withLinks = arg('links', 'off') === 'on';
 const limit = Number(arg('limit', 0));
 const outFile = resolve(root, arg('out', `qa/out/${town}.json`));
+// Sites that refused the link sweep before, kept between the runs by the workflow's cache (owner 1 Jan 2027: a 403 is not asked again).
+const refusedFile = resolve(root, `qa/out/refused/${town}.json`);
 const BYPASS = process.env.QA_BYPASS_TOKEN;
 const UA = `ViewMediaQA/1.0 (+${base}/contact)`;
 const BLOCKED = /(googletagmanager|google-analytics|analytics\.google|googlesyndication|doubleclick|googleadservices|cloudflareinsights|adsbygoogle)/i;
@@ -363,7 +365,9 @@ async function linkChecks(context, snaps, inSitemap) {
   curPass = 'links';
   const out = [];
   const now = new Date();
-  const today = linksToday([...external.keys()], now);
+  let refused = {};
+  try { refused = JSON.parse(readFileSync(refusedFile, 'utf8')); } catch { /* the first run */ }
+  const today = linksToday([...external.keys()], now, Object.keys(refused));
   const inner = [...internal].filter(([p]) => inPart(p, linkPart(now)));
   await pool(inner, 4, async ([p, from]) => {
     requests.links++;
@@ -373,19 +377,25 @@ async function linkChecks(context, snaps, inSitemap) {
       if (r.status() >= 400) out.push(mk(`HTTP ${r.status()}`));
     } catch (e) { out.push(mk(String(e.message).slice(0, 80))); }
   });
-  // external: one request each, one host at a time, politely spaced; 401/403/429 are bot walls, not breakage
+  // external: one request each, one host at a time, politely spaced; 401/429 are walls, not breakage; a 403 or a challenge is a no (never-read-hosts.json)
   const byHost = new Map();
   for (const k of today.read) { const from = external.get(k); const h = new URL(k).host; (byHost.get(h) ?? byHost.set(h, []).get(h)).push([k, from]); }
   await pool([...byHost.values()], 4, async (list) => {
     for (const [k, from] of list) {
       try {
-        const r = await fetch(k, { method: 'GET', headers: { 'user-agent': UA }, redirect: 'follow', signal: AbortSignal.timeout(20000) });
-        if (r.status >= 400 && ![401, 403, 429].includes(r.status)) out.push({ check: 'web.extlink', town, url: k, path: from, message: `external link HTTP ${r.status}, linked from ${from}` });
-        await r.body?.cancel();
+        const r = await readLink(k, { refused: Object.keys(refused), userAgent: UA });
+        if (!r) continue; // on the list, or refused a moment ago
+        if (r.refused) refused[hostKey(r.at)] = { date: now.toISOString().slice(0, 10), url: r.at, from };
+        else if (r.status >= 400 && ![401, 429].includes(r.status)) out.push({ check: 'web.extlink', town, url: k, path: from, message: `external link HTTP ${r.status}, linked from ${from}` });
       } catch (e) { out.push({ check: 'web.extlink', town, url: k, path: from, message: `external link unreachable (${String(e.cause?.code ?? e.message).slice(0, 60)}), linked from ${from}` }); }
       await new Promise((r) => setTimeout(r, 1000));
     }
   });
+  mkdirSync(dirname(refusedFile), { recursive: true });
+  writeFileSync(refusedFile, JSON.stringify(refused, null, 1));
+  const missing = Object.entries(refused).filter(([h]) => !neverRead(`https://${h}/`)); // one finding per town, so one issue
+  if (missing.length) out.push({ check: 'web.refused-host', town, url: missing[0][1].url, path: '/#refused-hosts',
+    message: `refused the link sweep and is not asked again; add to qa/web/never-read-hosts.json: ${missing.map(([h, f]) => `${h} (${f.date}, linked from ${f.from})`).join('; ')}` });
   return { findings: out, checked: inner.length + today.read.length,
     plan: { part: today.part + 1, internal: inner.length, external: today.read.length, of: internal.size + external.size - today.registerTotal, register_of: today.registerTotal } };
 }

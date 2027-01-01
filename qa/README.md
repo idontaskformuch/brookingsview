@@ -7,7 +7,7 @@ Spec: `.claude/spec-qa-automation.md`. Phases Q0-Q1.
 | A | every sitemap URL, desktop light: status, console, literals, H1/title, leak | images/fonts/media blocked |
 | B | ~10 key pages x desktop/mobile x light/dark: axe (WCAG A/AA), images, empty sections, client-fill, stale alerts, past events | images only in the 2 light combos |
 | C | /today, /events, / with the browser clock at 07:00 / 19:00 / 23:30 town time | blocked |
-| links | links outside the sitemap + external links, a third a day Monday-Wednesday, once a week each; the parks' registration site (apm.activecommunities.com): 20 at random on Mondays (`--links on`, `web/links.mjs`) | - |
+| links | links outside the sitemap + external links, a third a day Monday-Wednesday, once a week each; never the sites in `web/never-read-hosts.json`, and a site that answers 403 is not asked again (`web.refused-host`); the parks' registration site (apm.activecommunities.com): 20 at random on Mondays (`--links on`, `web/links.mjs`) | - |
 
 Measured 2026-10-21 (requests that really hit the sites, links off): Brookings 1 335, Moreno 1 579, Broomfield 1 118 per run
 = ~4 000/day (was ~8 000 with Q0). The link days add a third of ~400-2 100 internal + ~400 external per town (Chicago: see `.claude/state.md`, 30 Dec 2026).

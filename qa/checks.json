@@ -341,7 +341,12 @@
     "web.extlink": {
       "severity": "soft",
       "born_from": "Q1: external links checked weekly only (load reduction); a third a day Monday to Wednesday since 30 Dec 2026 (qa/web/links.mjs, vitest qa-links.test.ts)",
-      "what": "external link answering 4xx/5xx (401/403/429 ignored as bot walls) or unreachable"
+      "what": "external link answering 4xx/5xx (401/429 ignored as walls, 403 is web.refused-host) or unreachable"
+    },
+    "web.refused-host": {
+      "severity": "soft",
+      "born_from": "Owner 1 Jan 2027: a site that answers 403 in the link sweep goes on the list and is not tried again; until then every 403 was ignored and asked again the next week (qa/web/links.mjs, vitest qa-links.test.ts)",
+      "what": "a linked site answered 403 or a bot challenge and is missing from qa/web/never-read-hosts.json"
     },
     "web.routes": {
       "severity": "hard",
@@ -1860,7 +1865,7 @@
     },
     "ops.links-never-read-hosts": {
       "severity": "hard",
-      "born_from": "1 Jan 2027: the owner's hours for the county's DPSS office in Moreno Valley came from rivcodpss.org, read by hand since its robots.txt answers us 403, and no automatic read may be added. The weekly link sweep would have fetched the new link from 4 Jan. Fix: NEVER_READ_HOSTS in qa/web/links.mjs. Test: qa-links.test.ts.",
+      "born_from": "1 Jan 2027: the owner's hours for the county's DPSS office in Moreno Valley came from rivcodpss.org, read by hand since its robots.txt answers us 403, and no automatic read may be added. The weekly link sweep would have fetched the new link from 4 Jan. Fix: qa/web/never-read-hosts.json, all sites that refused us or whose robots.txt or terms say no. Test: qa-links.test.ts.",
       "what": "the link sweep reads a site that refused us and that the owner reads by hand (vitest)"
     }
   }
