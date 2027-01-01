@@ -33,7 +33,7 @@ export const PARK_SPORTS_STYLE = `<style>
 .ps-lines{list-style:none;margin:0.125rem 0 0;padding:0}.ps-lines li{padding:0.125rem 0;overflow-wrap:anywhere}.ps-lines [hidden]{display:none}
 .ps-swim{margin-top:var(--ui-2)}.ps-swim[hidden]{display:none}.ps-swim b{font-weight:600}
 .ps-day{display:inline-block;margin-right:var(--ui-2)}.ps-day a{display:inline-flex;align-items:center;min-height:44px}
-.ps-meta a{font-weight:600}.ps-distance{color:var(--accent);font-weight:600}
+.ps-meta a{font-weight:600}[data-ps-places] .ps-meta{margin:0}.ps{scroll-margin-top:var(--ui-5)}.ps-distance{color:var(--accent);font-weight:600}
 </style>`;
 
 const dot = (xs: (string | null | false | undefined)[]) => xs.filter(Boolean).join(' · ');

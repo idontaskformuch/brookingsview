@@ -127,3 +127,11 @@ def test_town_timezone_comes_from_the_town_config():
 def test_restriction_checks_counts_so_safety_is_rebuilt():
     # 2026-11-20: broomfield-scrape run 44745867921 wrote restriction_checks rows 1-2 and printed changed=false.
     assert "restriction_checks" in cc.DATA_TABLES and "restriction_checks" not in cc.CONTENT_TABLES
+
+
+def test_sport_sessions_count_but_where_and_when_they_were_read_does_not():
+    # owner 1 Jan 2027: new sessions in Manchester waited for the first build after midnight
+    assert "small_sports" in cc.DATA_TABLES and "small_sports" not in cc.CONTENT_TABLES
+    sql = cc.table_sql("small_sports")
+    assert "- 'confirmed_at'" in sql and "- 'source_url'" in sql and "- 'rows'" not in sql
+    assert "- 'source_url'" not in cc.table_sql("events")

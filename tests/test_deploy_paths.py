@@ -1,6 +1,6 @@
 """A6 step 2b (owner 13 Dec): a push deploys a town unless it touches only tests, docs, .claude/, qa/, sports/ or cron-dispatcher/
 files (the last two are never read by the build or the deploy job: test_deploy_job_reads_below); a change to a config file or
-to anything under site/ or scrapers/ always deploys. This runs the five push-deploy workflows' `paths:` lists the way GitHub does
+to anything under site/ or scrapers/ always deploys. This runs the six push-deploy workflows' `paths:` lists the way GitHub does
 (top to bottom, the LAST matching rule decides; `*` stops at '/', `**` does not, `**/` may match no folder at all).
 File lists are real commits (hash named), not written by hand (CLAUDE.md 15). Plain text: the battery's Python has no PyYAML."""
 import ast
@@ -12,7 +12,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 DEPLOYS = {"deploy.yml": "brookings", "broomfield-deploy.yml": "broomfield", "moval-deploy.yml": "moreno_valley",
-           "glasgow-deploy.yml": "glasgow", "chicago-deploy.yml": "chicago"}  # chicago push trigger: owner 19 Dec 2026 (C4)
+           "glasgow-deploy.yml": "glasgow", "chicago-deploy.yml": "chicago",
+           "manchester-deploy.yml": "greater_manchester"}  # chicago push trigger: owner 19 Dec 2026 (C4)
 US = ["deploy.yml", "broomfield-deploy.yml", "moval-deploy.yml", "chicago-deploy.yml"]
 
 
@@ -154,10 +155,10 @@ def test_deploy_job_reads_below(wf):
         assert f"'{folder}'" not in js and f"{folder}/" not in js.replace("/sports/", ""), (wf, folder)
 
 
-def test_glasgow_only_site_files_deploy_glasgow_only():
+def test_british_site_files_deploy_the_british_towns_only():
     files = ["site/src/components/legal/gb/CookiesBody.astro", "site/src/components/legal/gb/PrivacyBody.astro",
              "site/src/lib/ga4.test.ts"]  # b02975c5
-    assert deploys("glasgow-deploy.yml", files)
+    assert deploys("glasgow-deploy.yml", files) and deploys("manchester-deploy.yml", files)
     assert [wf for wf in US if deploys(wf, files)] == []
 
 

@@ -15,6 +15,7 @@
  *   '<key>.<name>'     one sub-source in data_sources[key].sources (e.g. 'events.library')
  *   'sports.<program>' one entry in the top-level sports.sources (local sports, sports/runner.py)
  *   'ticketmaster'     features.whats_on.ticketmaster
+ *   'open_sessions.x'  features.open_sessions.feeds (scrapers/openactive_sessions.py)
  *   'evening_register.<venue_id>'  one venue in the /tonight register (read while ai.generators.evening_register is on);
  *                      these rows are generated from the register itself (registerRows) and listed separately on /about
  *
@@ -156,6 +157,10 @@ const CHICAGO_CURATED: CuratedSource[] = [
 
 // Manchester View, etapp 1 (owner 31 Dec 2026).
 const MANCHESTER_CURATED: CuratedSource[] = [
+  // The sport sessions (OpenActive, CC BY 4.0), owner 1 Jan 2027.
+  { refs: ['open_sessions.trafford'], name: 'Trafford Community Leisure Trust (sport sessions)', url: 'https://twmove.co.uk/' },
+  { refs: ['open_sessions.wigan'], name: 'Wigan Leisure and Culture Trust (sport sessions)', url: 'https://bewellwigan.org/' },
+  { refs: ['open_sessions.oldham'], name: 'Oldham Community Leisure (sport sessions)', url: 'https://www.oldhamactive.co.uk/' },
   { refs: ['ticketmaster'], name: 'Ticketmaster (concerts & tickets)', url: 'https://www.ticketmaster.co.uk' },
   { refs: ['weather'], name: 'Met Office forecast', url: 'https://www.metoffice.gov.uk' },
   { refs: ['weather_alerts'], name: 'Met Office weather warnings', url: 'https://www.metoffice.gov.uk/weather/warnings-and-advice/uk-warnings' },
@@ -206,6 +211,10 @@ function subStatus(s: any): RefStatus {
 }
 
 export function refStatus(config: any, ref: string): RefStatus {
+  if (ref.startsWith('open_sessions.')) {
+    const o = config.features?.open_sessions;
+    return !o?.feeds?.includes(ref.slice('open_sessions.'.length)) ? 'missing' : o.enabled === true ? 'live' : 'off';
+  }
   if (ref === 'ticketmaster') {
     const tm = config.features?.whats_on?.ticketmaster;
     if (tm === undefined) return 'missing';
@@ -247,6 +256,7 @@ export function runningRefs(config: any): string[] {
     for (const s of config.sports.sources ?? []) if (s?.program) out.push(`sports.${s.program}`);
   }
   if (refStatus(config, 'ticketmaster') === 'live') out.push('ticketmaster');
+  if (config.features?.open_sessions?.enabled === true) for (const f of config.features.open_sessions.feeds) out.push(`open_sessions.${f}`);
   for (const v of config.evening_register?.venues ?? []) if (v?.venue_id && (v.reader || registerRuns(config))) out.push(`evening_register.${v.venue_id}`);
   return out;
 }
@@ -335,6 +345,9 @@ const BLURB_BODIES: Record<string, BlurbBody[]> = {
   greater_manchester: [
     { refs: ['weather', 'weather_alerts'], label: 'the Met Office' },
     { refs: ['ticketmaster'], label: 'Ticketmaster' },
+    { refs: ['open_sessions.trafford'], label: 'Trafford Community Leisure Trust' },
+    { refs: ['open_sessions.wigan'], label: 'Wigan Leisure and Culture Trust' },
+    { refs: ['open_sessions.oldham'], label: 'Oldham Community Leisure' },
   ],
 };
 

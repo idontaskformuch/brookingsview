@@ -7,6 +7,10 @@
  *  - Trafford's feed keeps sessions that no longer run. Those of its sports that were not in the operator's own week 2-7 Jan 2027 are in
  *    data/open-sessions/not-running.json and not shown.
  *  - Left out: gym, classes, spa, one-to-one, lessons and assessments, staff training, "Invite only".
+ *  - No two times of one activity at one place on one weekday overlap (owner 1 Jan 2027, settle()). Wigan puts a holiday's times beside the usual
+ *    ones as series of two weeks (1 Jan 2027: 21 Dec to 5 Jan): such a dated time takes the place of the usual ones it overlaps, that day only; the
+ *    usual ones it was laid around stay. What still overlaps is not shown: "Times vary, see Details".
+ *  - A session whose place is not known is not shown.
  *  - A sport has a page from MIN_SESSIONS a week (owner). A price of 0 is "Free" only when the session's text says so. */
 import { rowDate } from './public-holidays';
 import { DAY_MS } from './units';
@@ -20,16 +24,24 @@ export interface SessionVenue { name: string; borough: string; address?: string;
 export interface OpenSessionsConfig {
   operators: Record<string, { name: string; href: string }>;
   venues: Record<string, SessionVenue>;
-  places: { match: RegExp; name: string; address?: string }[];
+  /** `match`: in the session's name or text. `weekday` and `hours` where the place follows from the time; `href`: the page that says so. */
+  places: { match: RegExp; weekday?: number; hours?: [string, string]; name: string; address?: string; href?: string }[];
+  /** Sessions whose price in the feed is not the one the operator charges. */
+  noPrice: string[];
   elsewhere: { venue: string; borough: string; href: string };
 }
 export interface SessionRow {
   id: string; operator: string; sport: string; title: string; venue: SessionVenue; weekday: number; from: string; to: string;
   age: string | null; price: string | null; period: string; off: string[]; last: string;
+  /** The first day to come. */ next: string;
+  /** A series of at most DATED_DAYS: a holiday's or a single day's time, not a weekly one. */ dated: boolean;
+  /** Its times overlapped (settle): none is shown. */ vary?: true;
 }
-export interface OpenSport { slug: string; name: string; h1: string; match: (s: OpenSession) => boolean; title: (s: OpenSession) => string }
+export interface OpenSport { slug: string; name: string; /** In the heading, where it is not the name. */ heading?: string; match: (s: OpenSession) => boolean; title: (s: OpenSession) => string }
 
 export const MIN_SESSIONS = 5;
+/** The longest series taken for a holiday's or a single day's times; Wigan's over Christmas ran for 16 days. */
+export const DATED_DAYS = 28;
 /** A feed not read for this long is not shown: its times may have changed. */
 export const STALE_DAYS = 14;
 const NO_END = '9999-12-31';
@@ -80,27 +92,26 @@ const own = (fixes: [RegExp, string][], sport: string) => (s: OpenSession): stri
   const n = words(s);
   return fixes.find(([re]) => re.test(n))?.[1] ?? (n.toLowerCase() === sport.toLowerCase() ? '' : n);
 };
-const IN = 'in Greater Manchester';
 export const OPEN_SPORTS: OpenSport[] = [
-  { slug: 'open-swim', name: 'Swimming', h1: `Swimming ${IN}`, match: (s) => SWIM.test(words(s)) && !/\bextreme\b|\btriathlon\b|\baqua/i.test(s.name), title: swimTitle },
-  { slug: 'pickleball', name: 'Pickleball', h1: `Pickleball ${IN}`, match: named(/\bpickleball\b/i), title: own([[/^new to/i, 'New to pickleball'], [/^new-ish/i, 'New-ish to pickleball'], [/in the park/i, 'In the park']], 'Pickleball') },
-  { slug: 'badminton', name: 'Badminton', h1: `Badminton ${IN}`, match: named(/\bbadminton\b/i), title: own([[/^stay active/i, 'Stay Active badminton'], [/^no strings/i, 'No Strings badminton'], [/^women/i, "Women's badminton"]], 'Badminton') },
-  { slug: 'walking-football', name: 'Walking football', h1: `Walking football ${IN}`, match: named(/\bwalking football\b/i), title: own([[/^women/i, "Women's walking football"]], 'Walking football') },
-  { slug: 'table-tennis', name: 'Table tennis', h1: `Table tennis ${IN}`, match: named(/\btable tennis\b/i), title: () => '' },
-  { slug: 'tennis', name: 'Tennis', h1: `Tennis ${IN}`, match: (s) => /\btennis\b/i.test(s.name) && !/\btable tennis\b/i.test(s.name),
+  { slug: 'open-swim', name: 'Swimming', match: (s) => SWIM.test(words(s)) && !/\bextreme\b|\btriathlon\b|\baqua/i.test(s.name), title: swimTitle },
+  { slug: 'pickleball', name: 'Pickleball', match: named(/\bpickleball\b/i), title: own([[/^new to/i, 'New to pickleball'], [/^new-ish/i, 'New-ish to pickleball'], [/in the park/i, 'In the park']], 'Pickleball') },
+  { slug: 'badminton', name: 'Badminton', match: named(/\bbadminton\b/i), title: own([[/^stay active/i, 'Stay Active badminton'], [/^no strings/i, 'No Strings badminton'], [/^women/i, "Women's badminton"]], 'Badminton') },
+  { slug: 'walking-football', name: 'Walking football', match: named(/\bwalking football\b/i), title: own([[/^women/i, "Women's walking football"]], 'Walking football') },
+  { slug: 'table-tennis', name: 'Table tennis', match: named(/\btable tennis\b/i), title: () => '' },
+  { slug: 'tennis', name: 'Tennis', match: (s) => /\btennis\b/i.test(s.name) && !/\btable tennis\b/i.test(s.name),
     title: own([[/^t360/i, 'Free tennis for children'], [/^tennis taster/i, 'Tennis taster'], [/^adult social/i, 'Adult social tennis'], [/^social/i, 'Social tennis'], [/^walking/i, 'Walking tennis'], [/^cardio/i, 'Cardio tennis']], 'Tennis') },
-  { slug: 'basketball', name: 'Basketball', h1: `Basketball ${IN}`, match: named(/\bbasketball\b/i), title: () => '' },
-  { slug: 'netball', name: 'Netball', h1: `Netball ${IN}`, match: named(/\bnetball\b/i), title: own([], 'Netball') },
-  { slug: 'football', name: 'Football', h1: `Football ${IN}`, match: (s) => /\bfootball\b/i.test(s.name) && !/\bwalking\b/i.test(s.name), title: own([], 'Football') },
-  { slug: 'squash', name: 'Squash', h1: `Squash ${IN}`, match: named(/\bsquash\b/i), title: own([], 'Squash') },
-  { slug: 'bowls', name: 'Bowls and petanque', h1: `Bowls and petanque ${IN}`, match: named(/\bbowls\b|\bpetanque\b/i), title: own([], 'Bowls') },
-  { slug: 'climbing', name: 'Climbing', h1: `Climbing ${IN}`, match: named(/\bclip & climb\b|\bclimb session\b|\bhang five\b|\bplay and climb\b/i),
+  { slug: 'basketball', name: 'Basketball', match: named(/\bbasketball\b/i), title: () => '' },
+  { slug: 'netball', name: 'Netball', match: named(/\bnetball\b/i), title: own([], 'Netball') },
+  { slug: 'football', name: 'Football', match: (s) => /\bfootball\b/i.test(s.name) && !/\bwalking\b/i.test(s.name), title: own([], 'Football') },
+  { slug: 'squash', name: 'Squash', match: named(/\bsquash\b/i), title: own([], 'Squash') },
+  { slug: 'bowls', name: 'Bowls and petanque', match: named(/\bbowls\b|\bpetanque\b/i), title: own([], 'Bowls') },
+  { slug: 'climbing', name: 'Climbing', match: named(/\bclip & climb\b|\bclimb session\b|\bhang five\b|\bplay and climb\b/i),
     title: (s) => (/play and climb/i.test(s.name) ? 'SEND play and climb' : /hang five/i.test(s.name) ? 'Hang Five: climb, skate and play' : /clip/i.test(s.name) ? 'Clip and climb' : 'Climb session') },
-  { slug: 'skating', name: 'Skating', h1: `Skating ${IN}`, match: named(/\bskate session\b|\broller disco\b|\bhang five\b/i),
+  { slug: 'skating', name: 'Skating', match: named(/\bskate session\b|\broller disco\b|\bhang five\b/i),
     title: (s) => (/hang five/i.test(s.name) ? 'Hang Five: climb, skate and play' : /disco/i.test(s.name) ? 'Roller disco' : 'Skate session') },
-  { slug: 'running', name: 'Running', h1: `Running groups ${IN}`, match: named(/^5k|\bcouch to 5k\b|\brunning club\b|\brun club\b/i),
+  { slug: 'running', name: 'Running', heading: 'Running groups', match: named(/^5k|\bcouch to 5k\b|\brunning club\b|\brun club\b/i),
     title: own([[/^5k/i, '5k+ running group'], [/^couch/i, 'Couch to 5k, week 1'], [/^move run/i, 'Move run club']], 'Running') },
-  { slug: 'disability', name: 'Disability sport', h1: `Disability sport ${IN}`, match: (s) => DISABILITY.test(words(s)), title: disabilityTitle },
+  { slug: 'disability', name: 'Disability sport', match: (s) => DISABILITY.test(words(s)), title: disabilityTitle },
 ];
 
 const weekdayOf = (ymd: string) => new Date(`${ymd}T00:00:00Z`).getUTCDay();
@@ -135,10 +146,47 @@ export function priceOf(s: Pick<OpenSession, 'prices' | 'text' | 'name'>): strin
   return [adult && pounds(adult), ...rest].filter(Boolean).join(', ');
 }
 
-function placeOf(s: OpenSession, c: OpenSessionsConfig): SessionVenue | null {
+/** null: not known, and the session is not shown (owner 1 Jan 2027). */
+function placeOf(s: OpenSession, c: OpenSessionsConfig, weekday: number, from: string): SessionVenue | null {
   if (s.venue !== c.elsewhere.venue) return c.venues[s.venue] ?? null;
-  const p = c.places.find((x) => x.match.test(s.text));
-  return { name: p?.name ?? 'Place: see Details', address: p?.address, borough: c.elsewhere.borough, href: c.elsewhere.href };
+  const p = c.places.find((x) => x.match.test(`${s.name} ${s.text}`) && (x.weekday ?? weekday) === weekday && (!x.hours || (from >= x.hours[0] && from < x.hours[1])));
+  return p ? { name: p.name, address: p.address, borough: c.elsewhere.borough, href: p.href ?? c.elsewhere.href } : null;
+}
+
+const overlap = (a: SessionRow, b: SessionRow): boolean => a.from < b.to && b.from < a.to;
+/** Whether both are on on some day; of one weekday. */
+const sameDays = (a: SessionRow, b: SessionRow): boolean => a.next <= b.last && b.next <= a.last;
+const activity = (r: SessionRow): string => [r.sport, r.venue.name, r.title, r.weekday].join('|');
+/** The pairs of shown times that overlap: none after settle(). */
+export function clashes(rows: SessionRow[]): [SessionRow, SessionRow][] {
+  const groups = new Map<string, SessionRow[]>();
+  for (const r of rows) if (!r.vary) groups.set(activity(r), [...(groups.get(activity(r)) ?? []), r]);
+  return [...groups.values()].flatMap((g) => g.flatMap((a, i) => g.slice(i + 1)
+    .filter((b) => overlap(a, b) && sameDays(a, b) && !(a.dated !== b.dated && replaced(a.dated ? b : a, a.dated ? a : b))).map((b): [SessionRow, SessionRow] => [a, b])));
+}
+const daysOf = (r: SessionRow): string[] => { const days: string[] = []; for (let d = r.next; d <= r.last; d = addDays(d, 7)) days.push(d); return days; };
+/** Whether the usual time is off on every day of the dated one. */
+const replaced = (usual: SessionRow, dated: SessionRow): boolean => daysOf(dated).every((d) => d < usual.next || usual.off.includes(d));
+
+/** A dated time takes the place of the usual ones it overlaps, on its days; times that still overlap become one "times vary". */
+function settle(rows: SessionRow[]): SessionRow[] {
+  const dated = new Map<string, SessionRow[]>();
+  // a dated time that is the usual one is not said twice
+  const own = rows.filter((r) => !r.dated || !rows.some((u) => !u.dated && activity(u) === activity(r) && u.from === r.from && u.to === r.to && daysOf(r).every((d) => d >= u.next && d <= u.last && !u.off.includes(d))));
+  for (const r of own) if (r.dated) dated.set(activity(r), [...(dated.get(activity(r)) ?? []), r]);
+  const now = own.map((r) => {
+    if (r.dated) return r;
+    const off = (dated.get(activity(r)) ?? []).filter((d) => overlap(r, d)).flatMap(daysOf).filter((d) => d >= r.next && d <= r.last);
+    return off.length ? { ...r, off: [...new Set([...r.off, ...off])].sort() } : r;
+  });
+  const bad = new Set(clashes(now).flat());
+  const vary = new Map<string, SessionRow>();
+  for (const r of bad) {
+    const key = `${activity(r)}|${r.dated ? r.period : ''}`, v = vary.get(key);
+    vary.set(key, !v ? { ...r, from: '', to: '', off: [], vary: true, period: r.dated ? r.period : '' }
+      : { ...v, age: v.age === r.age ? v.age : null, price: v.price === r.price ? v.price : null, last: v.last > r.last ? v.last : r.last, next: v.next < r.next ? v.next : r.next });
+  }
+  return [...now.filter((r) => !bad.has(r)), ...vary.values()];
 }
 
 const isDate = (r: OpenSession | SessionDate): r is SessionDate => 'series' in r;
@@ -157,9 +205,10 @@ export function sessionRows(all: SessionSource[], c: OpenSessionsConfig, today: 
     }
     for (const s of src.rows) {
       if (isDate(s) || gone.has(s.id) || !isSport(s)) continue;
-      const venue = placeOf(s, c), sports = OPEN_SPORTS.filter((x) => x.match(s));
-      if (!venue || !sports.length) continue;
+      const sports = OPEN_SPORTS.filter((x) => x.match(s));
       for (const t of s.times) for (const weekday of t.days ?? [weekdayOf(t.start)]) {
+        const venue = placeOf(s, c, weekday, t.from);
+        if (!venue) continue;
         const from = t.start > today ? t.start : today;
         const mine = [...(dates.get(s.id) ?? [])].filter((d) => weekdayOf(d) === weekday).sort();
         const next = dated ? mine[0] : nextOn(weekday, from, t.end ?? NO_END);
@@ -169,18 +218,33 @@ export function sessionRows(all: SessionSource[], c: OpenSessionsConfig, today: 
         if (dated) for (let d = nextOn(weekday, from > today ? from : addDays(today, 1), until); d && d <= until && d <= last; d = addDays(d, 7)) if (!mine.includes(d)) off.push(d);
         // One day, a start to come, an end within half a year: said; else it is on every week.
         const period = last <= next ? dayMonth(next) : [t.start > addDays(today, 6) && `from ${dayMonth(next)}`, last !== NO_END && last <= addDays(today, 183) && `until ${dayMonth(last)}`].filter(Boolean).join(' ');
+        const isDated = last !== NO_END && addDays(t.start, DATED_DAYS) >= t.end!;
         for (const sport of sports) {
-          const row: SessionRow = { id: s.id, operator: src.source_id, sport: sport.slug, title: sport.title(s), venue, weekday, from: t.from, to: t.to, age: ageOf(s), price: priceOf(s), period, off, last: last <= next ? next : last };
-          const key = [sport.slug, venue.name, row.title, weekday, t.from, t.to].join('|');
+          const row: SessionRow = { id: s.id, operator: src.source_id, sport: sport.slug, title: sport.title(s), venue, weekday, from: t.from, to: t.to, age: ageOf(s), price: c.noPrice.includes(s.id) ? null : priceOf(s), period, off, last: last <= next ? next : last, next, dated: isDated };
+          const key = [sport.slug, venue.name, row.title, weekday, t.from, t.to, isDated].join('|');
           if (!out.has(key)) out.set(key, row);
         }
       }
     }
   }
-  return [...out.values()];
+  return settle([...out.values()]);
 }
 
+/** Times that follow on each other, on the same days, are one: "6:30–9:25am" (owner 1 Jan 2027, for the swims). */
+export function joinRuns(rows: SessionRow[]): SessionRow[] {
+  const out: SessionRow[] = [];
+  const days = (r: SessionRow) => [r.weekday, r.period, r.off.join(), !!r.vary].join('|');
+  for (const r of [...rows].sort((a, b) => days(a).localeCompare(days(b)) || a.from.localeCompare(b.from))) {
+    const before = out.at(-1);
+    if (before && !r.vary && days(before) === days(r) && before.to === r.from) out[out.length - 1] = { ...before, to: r.to, last: before.last > r.last ? before.last : r.last };
+    else out.push(r);
+  }
+  return out;
+}
+
+/** The sessions of an ordinary week: without a holiday's dates and times that are not shown. */
+export const weekly = (rows: SessionRow[]): number => rows.filter((r) => !r.dated && !r.vary).length;
 export const sportRows = (rows: SessionRow[], slug: string): SessionRow[] => rows.filter((r) => r.sport === slug);
 /** The sports with a page now, most sessions first. */
 export const openSports = (rows: SessionRow[]): { sport: OpenSport; n: number }[] =>
-  OPEN_SPORTS.map((sport) => ({ sport, n: sportRows(rows, sport.slug).length })).filter((x) => x.n >= MIN_SESSIONS).sort((a, b) => b.n - a.n);
+  OPEN_SPORTS.map((sport) => ({ sport, n: weekly(sportRows(rows, sport.slug)) })).filter((x) => x.n >= MIN_SESSIONS).sort((a, b) => b.n - a.n);

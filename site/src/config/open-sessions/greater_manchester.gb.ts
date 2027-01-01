@@ -7,6 +7,7 @@ const wigan = (code: string) => `https://bewellwigan.org/timetable/?filterByLoca
 const move = (page: string) => `https://twmove.co.uk/locations/${page}/`;
 const oldham = (page: string) => `https://www.oldhamactive.co.uk/venue/${page}/`;
 const BE_WELL_PARKS = 'https://bewellwigan.org/timetable/';
+const INCLUSIVE = 'https://bewellwigan.org/inclusive-activities/';
 
 export const GREATER_MANCHESTER_SESSIONS: OpenSessionsConfig = {
   operators: {
@@ -40,12 +41,22 @@ export const GREATER_MANCHESTER_SESSIONS: OpenSessionsConfig = {
     'Radclyffe Track': { name: 'Radclyffe Athletics Track', borough: 'oldham', address: 'Hunt Lane, Chadderton, OL9 0LS', href: oldham('radclyffe-leisure-centre') },
     'Debdale Outdoor Centre': { name: 'Debdale Outdoor Centre', borough: 'manchester', address: '1073 Hyde Road, Gorton, M18 7LJ', href: 'https://www.better.org.uk/leisure-centre/manchester/debdale-outdoor-centre' },
   },
-  /** "Community Venues" is no place: the place stands first in the session's text. The first match is shown; none: "see Details". */
+  /** "Community Venues" is no place: the place stands first in the session's text. The first match is shown; a session with none is not shown
+   *  (1 Jan 2027: pickleball on Thursdays at 7pm and 8pm, whose place is neither in the feed nor on bewellwigan.org/activity/pickleball/).
+   *  Wheels for All names none: bewellwigan.org/inclusive-activities/, read 1 Jan 2027, gives the places by day and time, the same as the feed's. */
   places: [
+    { match: /^W F A\b/, weekday: 2, hours: ['14:30', '16:00'], name: 'Robin Park Arena', address: 'Athletics Track, Wigan, WN5 0UH', href: INCLUSIVE },
+    { match: /^W F A\b/, weekday: 4, hours: ['17:30', '18:30'], name: 'Robin Park Arena', address: 'Athletics Track, Wigan, WN5 0UH', href: INCLUSIVE },
+    { match: /^W F A\b/, weekday: 4, hours: ['10:30', '12:30'], name: 'Leigh Harriers Athletics Track', href: INCLUSIVE },
     { match: /\bMesnes Park\b/, name: 'Mesnes Park', address: 'Wigan, WN1 1TU' },
     { match: /\bOrrell Water Park\b/, name: 'Orrell Water Park' },
     { match: /\bAmberswood Nature Reserve\b/, name: 'Amberswood Nature Reserve' },
     { match: /\bAspull Playing Fields\b/, name: 'Aspull Playing Fields', address: 'Car park, Woods Road, WN2 1PL' },
+    { match: /\bAlexandra Park\b/, name: 'Alexandra Park', address: 'Mitchell Street, Newtown, Wigan, WN5 9BY' },
+    { match: /\bWilliam Foster Hub\b/, name: 'William Foster Hub' },
+    { match: /\bLeyland Park\b/, name: 'Leyland Park' },
   ],
+  /** Women's walking football, Move Urmston: £2.50 in the feed, no price under £2.75 on the trust's own page (owner 1 Jan 2027). */
+  noPrice: ['U3CLWWF19000123'],
   elsewhere: { venue: 'Community Venues', borough: 'wigan', href: BE_WELL_PARKS },
 };

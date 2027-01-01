@@ -3,6 +3,7 @@
  *   - age: a choice shows the rows for that age and those for all ages; pressed again, every row;
  *     on /sports/open-swim/ also within a pool (data-ps-group);
  *   - ZIP: the point is looked up in the page's own list, no request, nothing stored; each section nearest first, with the distance;
+ *   - a link to one row (data-ps-to, or the address's #) opens its section first;
  *   - a section shows PARK_SPORTS_SHOWN rows and "Show all N"; one without rows is hidden with its link. */
 import { distanceKm, sortByDistance } from '../help-geo';
 import { PARK_SPORTS_SHOWN } from '../constants';
@@ -34,6 +35,12 @@ export function init(doc: Document = document): void {
     }
   };
   sections.forEach((s) => s.more.addEventListener('click', () => { s.open = true; draw(); }));
+
+  const show = (id: string | undefined) => {
+    const s = id ? sections.find((x) => x.rows.some((r) => r.id === id)) : undefined;
+    if (s && !s.open) { s.open = true; draw(); }
+  };
+  root.querySelectorAll<HTMLElement>('[data-ps-to]').forEach((a) => a.addEventListener('click', () => show(a.dataset.psTo)));
 
   const ages = root.querySelector<HTMLElement>('[data-ps-ages]');
   if (ages) {
@@ -76,4 +83,7 @@ export function init(doc: Document = document): void {
     });
   }
   draw();
+  const at = decodeURIComponent(doc.location?.hash ?? '').slice(1);
+  show(at);
+  if (at) sections.flatMap((s) => s.rows).find((r) => r.id === at)?.scrollIntoView();
 }

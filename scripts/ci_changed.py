@@ -49,6 +49,7 @@ DATA_TABLES = CONTENT_TABLES + [
     # 2026-11-20: the first good restrictions run (13:37 UTC) wrote 2 rows and printed changed=false, so /safety/ kept "Not checked
     # yet". An append log: every run adds a row, so each check (twice a day) rebuilds Broomfield and moves "Last checked".
     "restriction_checks",
+    "small_sports",  # the sport sessions of Greater Manchester and Chicago's bowling leagues (owner 1 Jan 2027: a scrape that changes them builds)
 ]
 PRESETS = {"content": CONTENT_TABLES, "data": DATA_TABLES}
 # last_checked_at (projects) and verified_date (places): stamped on every successful check even when nothing else changed; they
@@ -58,12 +59,14 @@ VOLATILE = ["id", "snapshot_id", "created_at", "updated_at", "first_seen_at", "l
             "last_checked_at", "verified_date"]
 # Warnings are written every 15 minutes by the cron-dispatcher Worker and read through /api/ in the browser; they never cause a build.
 EXTRA_WHERE = {"events": " AND source NOT IN ('nws_alert', 'met_office_warning')"}
+# small_sports: where to read on in the feed and when it was read move on every run
+EXTRA_VOLATILE = {"small_sports": ["confirmed_at", "source_url"]}
 FILE = Path(".ci_fingerprint")
 
 
 def table_sql(table: str) -> str:
     """One digest per table for the town: order-independent hash of the rows minus the volatile columns."""
-    drop = " ".join(f"- '{c}'" for c in VOLATILE)
+    drop = " ".join(f"- '{c}'" for c in VOLATILE + EXTRA_VOLATILE.get(table, []))
     return (f"SELECT COALESCE(md5(string_agg(md5((to_jsonb(x) {drop})::text), '' ORDER BY md5((to_jsonb(x) {drop})::text))), '') "
             f"FROM {table} x WHERE town_id = %s{EXTRA_WHERE.get(table, '')}")
 

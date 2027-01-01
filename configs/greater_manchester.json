@@ -49,6 +49,7 @@
     "new_in_town": { "enabled": false },
     "housing_market": { "enabled": false, "sales_source": null },
     "whats_on": { "enabled": true, "ticketmaster": { "enabled": true, "radius_miles": 18, "_notes": "Owner 31 Dec 2026: Ticketmaster GB for all of Greater Manchester. 18 mi from St Peter's Square; 20 mi adds only Daresbury (Creamfields) and Blackburn, nothing in the ten boroughs. Split by date (lib/ticketmaster.ts): 2 windows, 0 at the 1,000 cap. Mirrors site-config.ts." } },
+    "open_sessions": { "enabled": true, "feeds": ["trafford", "wigan", "oldham"], "_notes": "Sport sessions from the leisure trusts' OpenActive feeds (scrapers/openactive_sessions.py, owner 1 Jan 2027). Named in the footer and on /about/; Better has one session in the city." },
     "workplace_watch": { "enabled": false },
     "comments": { "enabled": false },
     "games": { "enabled": false }

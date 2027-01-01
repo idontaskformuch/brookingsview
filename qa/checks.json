@@ -1843,6 +1843,21 @@
       "born_from": "31 Dec 2026, a Glasgow build set to 5 Jan 2027: /new-year/ went over to Hogmanay 2027/28 and was almost empty. Owner 1 Jan 2027: the table stays under 'New Year 2026/27' until the next season has its own, and title and H1 keep 2026/27 to Jan 31. Fix: newYearSeason, tableHeading in site/src/lib/new-year.ts, pages/[newyear].astro, getSystemClosureRows in db.ts. Test: new-year.test.ts.",
       "what": "in January /new-year/ has no closure table or another season in its H1 (scripts/verify_new_year_page.mjs, vitest)"
     },
+    "data.session-times-overlap": {
+      "severity": "hard",
+      "born_from": "Owner 1 Jan 2027, Manchester live: Ashton 'Fun and floats' on Sundays and Howe Bridge 'General swim' on Thursdays had overlapping times, a holiday's times stood beside the usual ones, 'Place: see Details' was a heading, and women's walking football at Urmston had a price its own operator does not charge. Fix: settle() and placeOf() in site/src/lib/open-sessions.ts. Fixture: open-sessions-clashes-2027-01-01.json.",
+      "what": "two times of one activity at one centre on one weekday overlap, a dated time is added to the usual one instead of replacing it, or a session without a known place is shown (vitest open-sessions-clashes.test.ts)"
+    },
+    "build.manchester-page-words": {
+      "severity": "hard",
+      "born_from": "Owner 1 Jan 2027, Manchester live: pickleball is played in Wigan only but the page said Greater Manchester, the footer left out the three leisure trusts, and the front page said 'Saturday at 18:00'. Fix: headingOf in open-sessions-page.gb.ts, BLURB_BODIES in about-sources.ts, timeLabel in front-page.ts.",
+      "what": "a sport in one borough is headed Greater Manchester, the footer leaves out a leisure trust, or a British front page writes 18:00 for 6pm (vitest open-sessions-clashes.test.ts, about-sources.test.ts)"
+    },
+    "ops.manchester-deploys-itself": {
+      "severity": "hard",
+      "born_from": "Owner 1 Jan 2027: every change to Manchester had to be deployed by hand, and a scrape that changed only the sport sessions did not build. Fix: push trigger in manchester-deploy.yml, small_sports in scripts/ci_changed.py.",
+      "what": "a push to main does not deploy Manchester, or changed sport sessions do not start a build (pytest test_deploy_paths.py, test_ci_changed.py)"
+    },
     "build.manchester-evening-notes": {
       "severity": "hard",
       "born_from": "Owner 1 Jan 2027, Manchester live: /tonight/ said 'read 2027-01-01' and explained drive times it does not show, and the footer named the Met Office only, though every show is Ticketmaster's. Fix: eveningLayer.plainNotes in site/src/lib/site-config.ts, BLURB_BODIES in about-sources.ts. Test: about-sources.test.ts, manchester-pages.test.ts.",

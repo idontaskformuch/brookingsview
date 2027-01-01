@@ -15,6 +15,7 @@ import type { MeetingView } from './meetings-view';
 import type { EveningEntry } from './evening-items';
 import { buildEveningSections } from './evening-page';
 import { buildWeekendSections } from './evening-weekend';
+import { formatClockCompact } from './country-profile';
 import { hasEnded, localDayNumber, localHourOf } from './local-day';
 import { ymdOfDayNumber } from './client/time-status';
 import { dateLong, eventsDeck, meetingDeck, plural, weekdayName, type ShowRef } from './front-page-decks';
@@ -108,8 +109,9 @@ export const leadDeckLines = (it: FrontPageItem): number => (it.type === 'holida
 
 
 const isoWeekday = (day: number) => ((((day + 3) % 7) + 7) % 7) + 1; // 1 = Monday
-const timeLabel = (iso: string, tz: string, locale: string) =>
-  new Date(iso).toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit', timeZone: tz });
+/** "6:30 PM"; British "6pm", as on every other page (owner 1 Jan 2027: the front page said "18:00"). */
+export const timeLabel = (iso: string, tz: string, locale: string): string =>
+  locale === 'en-GB' ? formatClockCompact(new Date(iso), tz) : new Date(iso).toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit', timeZone: tz });
 
 /** Friday 12:00 through Sunday 23:59, city time. */
 export function inWeekendWindow(now: Date, tz: string): boolean {

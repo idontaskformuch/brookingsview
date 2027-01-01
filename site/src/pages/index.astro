@@ -30,7 +30,7 @@ import {
   getUpcomingStories, getActiveAlerts, getSeasonGames, getActiveSchoolAlerts, getUpcomingArtsEvents, getRecentProjectUpdates,
   PROJECT_PENDING_OUTCOME_LABEL, getFacilities, getRegionalSports, getActiveTrafficIncidents, type RegionalGame, type TrafficIncident,
 } from '../lib/db';
-import { selectFrontPage, type FrontPageBigEvent, type FrontPageItem } from '../lib/front-page';
+import { selectFrontPage, timeLabel, type FrontPageBigEvent, type FrontPageItem } from '../lib/front-page';
 import { FRONT_PAGE_BY_TOWN } from '../config/front-page';
 import { seasonalFrontPage } from '../lib/seasonal-errands';
 import { dateLong } from '../lib/front-page-decks';
@@ -184,7 +184,7 @@ const evBlocks = homeBlocks(townEvents.view, weekendAnchor);
 const inWindow = (iso: string) => { const d = dayIndex(iso, quickLinkDate, tz); return d === 0 || (d !== null && d >= weekendAnchor && d <= weekendAnchor + 2); };
 const notOver = (iso: string) => new Date(iso).getTime() > now.getTime() - 60 * 60_000;
 type Cand = { start: string; title: string; build: () => BlockItem };
-const fmtWhen = (iso: string) => `${new Date(iso).toLocaleDateString(locale, { weekday: 'short', timeZone: tz })} · ${new Date(iso).toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit', timeZone: tz })}`;
+const fmtWhen = (iso: string) => `${new Date(iso).toLocaleDateString(locale, { weekday: 'short', timeZone: tz })} · ${timeLabel(iso, tz, locale)}`;
 const rowCands: Cand[] = [...evBlocks.today, ...evBlocks.weekend].flatMap((d) => d.rows).filter((r: DayRow) => notOver(r.end ?? r.start)).map((r: DayRow) => ({
   start: r.start, title: r.title,
   build: () => {

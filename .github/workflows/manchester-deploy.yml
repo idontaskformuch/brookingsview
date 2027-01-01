@@ -1,12 +1,42 @@
 name: manchester-deploy
 # Manchester View (M2 skeleton, 2026-12-20; plan .claude/specs/tm-rollout-and-multi-council-plan.md "M-PHASE REFRESH AFTER THE
-# CHICAGO LAUNCH"). MANUAL ONLY on purpose: the site is noindex and nothing scrapes for greater_manchester yet. Run it from the
-# Actions tab (workflow_dispatch) once M4 (towns row) and M6 (zone, secrets, CLOUDFLARE_ZONE_ID_MANCHESTER, vm-deploy-skip rule) are
-# done. At M10 (launch) add the push trigger (copy chicago-deploy.yml's paths list, tests/test_deploy_paths.py DEPLOYS), the
-# workflow_run trigger after manchester-scrape (L14).
+# CHICAGO LAUNCH"). On every push to main that is not tests/docs/notes/QA only (owner 1 Jan 2027: the same paths list as
+# glasgow-deploy.yml, checked by tests/test_deploy_paths.py DEPLOYS), and every morning at 05:30 (cron-dispatcher). After a scrape that
+# changed data manchester-scrape.yml builds and deploys by itself (scripts/ci_changed.py), so no workflow_run trigger here.
 # IndexNow: the last step, as in every deploying workflow; it submits only sitemap URLs, and a noindex site has none, so it pings
 # nothing until launch.
 on:
+  push:
+    branches: [main]
+    # A6 step 2b (owner 13 Dec): deploy on every push EXCEPT one that touches only tests, docs, .claude/ or qa/ files.
+    # GitHub reads these top to bottom and the LAST matching rule decides (tests/test_deploy_paths.py runs the same logic).
+    paths:
+      - '**'
+      # skipped: tests, docs, notes, QA
+      - '!tests/**'
+      - '!**/*.test.ts'
+      - '!**/*.test.mjs'
+      - '!**/*.md'
+      - '!LICENSE'
+      - '!.claude/**'
+      - '!qa/**'
+      # never read by the build or the deploy job (evidence: tests/test_deploy_paths.py, owner 13 Dec): the cron Worker deploys
+      # separately; sports/ is not imported by any deploy step
+      - '!cron-dispatcher/**'
+      - '!sports/**'
+      # another workflow's file is not part of this deploy; this one is
+      - '!.github/**'
+      - '.github/workflows/manchester-deploy.yml'
+      # always deployed, whatever the rules above say: site code, scrapers, every config file
+      - 'site/**'
+      - 'scrapers/**'
+      - 'configs/**'
+      - 'config/**'
+      - '.python-version'
+      - 'requirements*.txt'
+      # a site test is a test
+      - '!site/**/*.test.ts'
+      - '!site/**/*.test.mjs'
   workflow_dispatch: {}
 
 concurrency:
