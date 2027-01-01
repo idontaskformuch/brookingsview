@@ -27,3 +27,15 @@ def test_a_town_without_entries_fails_and_names_the_paths():
     for path in ("/advertising/", "/safety/"):
         assert path in r.stderr
     assert "/recipes/" not in r.stderr
+
+
+def test_a_built_page_the_worker_redirects_fails(tmp_path):
+    """1 Jan 2027: Manchester built /sports/ while its line was still in the table. /projects/ is a real line there now."""
+    def check(path: str) -> subprocess.CompletedProcess:
+        page = tmp_path / path / path / "index.html"
+        page.parent.mkdir(parents=True)
+        page.write_text("<!doctype html><title>Where to play sport in Greater Manchester</title>", encoding="utf-8")
+        return subprocess.run(["node", str(ROOT / "scripts" / "verify_stub_redirects.mjs"), str(tmp_path / path), "greater_manchester"], capture_output=True, text=True, encoding="utf-8")
+    assert check("sports").returncode == 0
+    r = check("projects")
+    assert r.returncode == 1 and "builds pages the Worker redirects or answers gone: /projects/" in r.stderr

@@ -6,6 +6,7 @@ import { GREATER_MANCHESTER_SESSIONS as CONFIG } from '../config/open-sessions/g
 import { MIN_SESSIONS, openSports, priceOf, sessionRows, sportRows, type OpenSession, type SessionSource } from './open-sessions';
 import { ALL_CONFIGS } from './site-config';
 import { isSectionBuilt } from './sections';
+import { resolveStaticGateRedirect } from '../../server/_shared';
 
 const sources = fixture as unknown as SessionSource[];
 const at = (today: string) => sessionRows(sources.map((s) => ({ ...s, confirmed_at: `${today}T11:00:00Z` })), CONFIG, today);
@@ -77,5 +78,6 @@ describe('the pages', () => {
   it('only Greater Manchester has them, and its /sports/ is built', () => {
     expect(ALL_CONFIGS.filter((c) => c.openSessions).map((c) => c.townId)).toEqual(['greater_manchester']);
     expect(isSectionBuilt('sports', ALL_CONFIGS.find((c) => c.openSessions)!)).toBe(true);
+    expect(resolveStaticGateRedirect('/sports/', 'greater_manchester')).toBeNull(); // the Worker sent it home on 1 Jan 2027
   });
 });

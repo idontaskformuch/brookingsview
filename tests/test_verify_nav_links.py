@@ -3,6 +3,7 @@
 before/ = broomfieldview.com as served 2026-11-12 (build 5beb348): the home page and every page its menu and footer link to.
 /this-week/ answered with a redirect, so its file is the redirect stub the same build wrote to dist/. after/ = the same pages from
 the fixed Broomfield build (nav pruned by site/src/lib/nav-prune.mjs)."""
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -49,4 +50,35 @@ def test_fixed_build_passes_with_a_noindex_today(tmp_path):
     today.write_text('<meta name="robots" content="noindex,follow" />', encoding="utf-8")
     r = run(dist, "broomfield_co")
     assert r.returncode == 0, r.stderr
-    assert run(dist, "brookings_sd").returncode == 0
+    # Broomfield's menu read as Brookings': /today/ is linked; /safety/ is no page there (the Worker check, 1 Jan 2027).
+    assert "not linked" not in run(dist, "brookings_sd").stderr
+
+
+# manchesterview.co.uk's front page as served 1 Jan 2027 (build 143c49c0). Its menu links /sports/, which was built, but the Worker still
+# sent /sports/ to the front page with a 302 (owner 1 Jan 2027).
+MANCHESTER = ROOT / "tests" / "fixtures" / "qa_nav_routes_2027-01-01" / "manchester-front-page.html"
+
+
+def manchester_dist(dist: Path, html: str) -> Path:
+    """The front page and an empty page for every address it links."""
+    for path in {"/"} | set(re.findall(r'href="(/[a-z-]*/)"', html)):
+        (dist / path.strip("/")).mkdir(parents=True, exist_ok=True)
+        (dist / path.strip("/") / "index.html").write_text("<!doctype html><title>Built</title>", encoding="utf-8")
+    (dist / "rss.xml").write_text("<rss/>", encoding="utf-8")
+    (dist / "index.html").write_text(html, encoding="utf-8")
+    return dist
+
+
+def test_manchesters_menu_links_no_page_the_worker_redirects(tmp_path):
+    html = MANCHESTER.read_text(encoding="utf-8")
+    assert 'href="/sports/"' in html
+    r = run(manchester_dist(tmp_path, html), "greater_manchester")
+    assert r.returncode == 0, r.stderr
+
+
+def test_a_menu_link_the_worker_redirects_or_answers_gone_fails(tmp_path):
+    html = MANCHESTER.read_text(encoding="utf-8")
+    for to, why in (("/projects/", "sent to / by the Worker"), ("/jobs/", "answered 410 by the Worker")):
+        r = run(manchester_dist(tmp_path / to.strip("/"), html.replace('href="/sports/"', f'href="{to}"')), "greater_manchester")  # the one change
+        assert r.returncode == 1
+        assert f"{to} ({why})" in r.stderr

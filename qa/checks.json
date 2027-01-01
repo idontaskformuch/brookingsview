@@ -348,6 +348,11 @@
       "born_from": "Owner 1 Jan 2027: a site that answers 403 in the link sweep goes on the list and is not tried again; until then every 403 was ignored and asked again the next week (qa/web/links.mjs, vitest qa-links.test.ts)",
       "what": "a linked site answered 403 or a bot challenge and is missing from qa/web/never-read-hosts.json"
     },
+    "web.nav-routes": {
+      "severity": "hard",
+      "born_from": "Owner 1 Jan 2027: manchesterview.co.uk/sports/ answered 302 to the front page (the skeleton's line in the Worker's STATIC_GATE_REDIRECTS), although the menu linked it and the page was built. The live read of the same day followed the redirect and saved the front page as the sports page. Regression fixture: tests/fixtures/qa_nav_routes_2027-01-01 (the served front page); site/src/lib/qa-checks.test.ts.",
+      "what": "a link in the front page's menu or footer does not answer 200 at its own address, redirects not followed (qa/web/nav-routes.mjs, in run.mjs for every town; by hand after a deploy: node qa/web/nav-routes.mjs <town>)"
+    },
     "web.routes": {
       "severity": "hard",
       "born_from": "2026-10-28 owner: live /ads.txt answered 200 with the body \"Not found\" (public/ads.txt collided with the ads.txt.ts route) and /advertise had no redirect to /advertising/; fixed in astro.config.mjs (ads.txt only for the town with a publisher id) and server/worker.ts; regression fixtures in site/src/lib/qa-checks.test.ts (routeFindings)",
@@ -631,7 +636,7 @@
     "build.stub-redirects": {
       "severity": "hard",
       "born_from": "Audit pass 1 (2026-11-16, .claude/audit/01-built-pages.md 5.2): Glasgow had no STATIC_GATE_REDIRECTS entry, so all 24 of its redirect stubs (/safety/, /advertising/, /vote/ ...) were served as 200 meta refreshes; /safety/ (Brookings), /open-late/ (Moreno) and /university/weeks/ etc. were missing in the other towns. Regression fixture: tests/fixtures/qa_stub_redirects_2026-11-16 (stubs from the Glasgow build of d76bdd3), tests/test_verify_stub_redirects.py; it failed before the table was extended.",
-      "what": "dist/ holds a meta-refresh redirect stub whose path has no entry in the Worker's STATIC_GATE_REDIRECTS or GONE_SECTIONS_BY_TOWN for the building town (scripts/verify_stub_redirects.mjs in every deploy workflow)"
+      "what": "dist/ holds a meta-refresh redirect stub whose path has no entry in the Worker's STATIC_GATE_REDIRECTS or GONE_SECTIONS_BY_TOWN for the building town, or a real page whose path has one (owner 1 Jan 2027, Manchester's /sports/) (scripts/verify_stub_redirects.mjs in every deploy workflow)"
     },
     "build.open-late-page": {
       "severity": "hard",
@@ -726,7 +731,7 @@
     "build.nav-links": {
       "severity": "hard",
       "born_from": "Broomfield AdSense audit 2026-11-11 (F3; owner B3): the first tab on broomfieldview.com was /today/ (noindex, \"Turn on JavaScript\"), and the menu also led to /traffic/, /jobs/ and /vail-resorts/ (noindex) and /this-week/ (a redirect). Rule: site/src/lib/nav-prune.mjs drops a menu/footer entry whose built target is missing or noindex. Regression fixture: tests/fixtures/qa_nav_links_2026-11-12/before (the served pages, build 5beb348), tests/test_verify_nav_links.py; unit tests site/src/lib/nav-prune.test.ts.",
-      "what": "a link in the main menu or the footer of a town in NAV_ONLY_INDEXABLE_TOWNS goes to a path that is not built, is a redirect stub, or carries noindex, /today/ aside (scripts/verify_nav_links.mjs on dist/); in any town, a front page whose menu or footer does not link /today/ (owner 25 Dec 2026)"
+      "what": "a link in the main menu or the footer of a town in NAV_ONLY_INDEXABLE_TOWNS goes to a path that is not built, is a redirect stub, or carries noindex, /today/ aside (scripts/verify_nav_links.mjs on dist/); in any town, such a link to a path that is not built, is a redirect stub, or is redirected or answered gone by the Worker (owner 1 Jan 2027, Manchester's /sports/; fixture tests/fixtures/qa_nav_routes_2027-01-01); in any town, a front page whose menu or footer does not link /today/ (owner 25 Dec 2026)"
     },
     "build.today-page": {
       "severity": "hard",

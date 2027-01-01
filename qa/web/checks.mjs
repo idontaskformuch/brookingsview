@@ -201,6 +201,16 @@ export function routeFindings(town, base, probes) {
   return f;
 }
 
+/** web.nav-routes (owner 1 Jan 2027): every link in the front page's menu and footer answers 200 at its own address. `answers`:
+ *  [{ path, label, status, location }] with redirects NOT followed (qa/web/nav-routes.mjs); `home` is the front page's own status. */
+export function navRouteFindings(town, base, { home, answers }) {
+  const say = (path, message) => ({ check: 'web.nav-routes', town, url: `${base}${path}`, path, message });
+  if (home !== 200) return [say('/', `the front page answers HTTP ${home}, so its menu could not be read`)];
+  if (!answers.length) return [say('/', 'no menu or footer links found on the front page')];
+  return answers.filter((a) => a.status !== 200)
+    .map((a) => say(a.path, `linked in "${a.label}", answers HTTP ${a.status}${a.location ? ` -> ${a.location}` : ''}, expected 200 at its own address`));
+}
+
 /** Run-level checks (cross-page). */
 /** web.duplicate-content (owner 2026-10-23, born_from the University digest finding): when a page is MOSTLY (> 60 %) made of text
  *  that is already on a page that links to it, flag BOTH. Measured with 8-word shingles so a truncated teaser still counts

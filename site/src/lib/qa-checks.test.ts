@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import { parse } from 'ultrahtml';
 import { querySelectorAll } from 'ultrahtml/selector';
 // plain .mjs shared with the Node QA runner (qa/web/run.mjs)
-import { checkPage, checkDiag, checkRun, compileBlocklist, applyWaivers, zonedInstant, duplicateContentFindings, routeFindings, eveningFindings, safetyFindings, challengeFinding } from '../../../qa/web/checks.mjs';
+import { checkPage, checkDiag, checkRun, compileBlocklist, applyWaivers, zonedInstant, duplicateContentFindings, routeFindings, eveningFindings, safetyFindings, challengeFinding, navRouteFindings } from '../../../qa/web/checks.mjs';
+import { navPaths } from './nav-prune.mjs';
 
 describe('qa preflight: a challenged home page is one finding, not one per URL (Glasgow into qa-daily, owner 2026-12-03)', () => {
   it('cf-mitigated: challenge', () => {
@@ -188,6 +189,22 @@ describe('web.routes (born 2026-10-28: soft-404 /ads.txt, /advertise without red
   it('accepts a 301 to /advertising/, relative or absolute', () => {
     expect(run(null, { status: 301, location: '/advertising/' })).toEqual([]);
     expect(run(null, ok301)).toEqual([]);
+  });
+});
+
+describe('web.nav-routes (born 1 Jan 2027: Manchester\'s menu linked /sports/, which answered 302 to the front page)', () => {
+  const html = readFileSync(new URL('../../../tests/fixtures/qa_nav_routes_2027-01-01/manchester-front-page.html', import.meta.url), 'utf8'); // as served
+  const links = [...navPaths(html)].map(([path, label]) => ({ path, label, status: 200, location: null as string | null }));
+  const run = (read: { home: number; answers: typeof links }) => navRouteFindings('greater_manchester', 'https://manchesterview.co.uk', read).map((f: { path: string; message: string }) => [f.path, f.message]);
+  it('reads the menu and the footer', () => expect(links.map((l) => l.path)).toEqual(expect.arrayContaining(['/sports/', '/today/', '/privacy/', '/about/'])));
+  it('the answer of 1 Jan fails, a 200 on every link passes', () => {
+    const served = links.map((l) => (l.path === '/sports/' ? { ...l, status: 302, location: 'https://manchesterview.co.uk/' } : l));
+    expect(run({ home: 200, answers: served })).toEqual([['/sports/', 'linked in "Sections", answers HTTP 302 -> https://manchesterview.co.uk/, expected 200 at its own address']]);
+    expect(run({ home: 200, answers: links })).toEqual([]);
+  });
+  it('a front page that could not be read is not a pass', () => {
+    expect(run({ home: 403, answers: [] })).toHaveLength(1);
+    expect(run({ home: 200, answers: [] })).toHaveLength(1);
   });
 });
 

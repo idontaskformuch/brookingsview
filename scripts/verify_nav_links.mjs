@@ -3,13 +3,16 @@
  * QA build.nav-links (Broomfield AdSense plan F3, 2026-11-12): every link in the main menu ("Sections") and the footer ("All sections",
  * "About this site") goes to a page that is built, is not a redirect stub and does not carry noindex. Runs for the towns in
  * NAV_ONLY_INDEXABLE_TOWNS (site/src/lib/nav-prune.mjs); NAV_ALWAYS (/today/) may be noindex but must be linked from the menu and
- * the footer, in every town (owner 25 Dec 2026). Other towns keep the rest of their nav as it was.
+ * the footer, in every town (owner 25 Dec 2026). In the other towns a link may lead to a noindex page.
+ * Every town (owner 1 Jan 2027): no such link is one the Worker redirects or answers gone (site/server/_shared.ts). Manchester's
+ * menu linked /sports/, which was built, while the Worker still sent it to the front page.
  *
  * Usage: node scripts/verify_nav_links.mjs <dist-dir> <town_id>
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { NAV_ALWAYS, NAV_ONLY_INDEXABLE_TOWNS, distReader } from '../site/src/lib/nav-prune.mjs';
+import { NAV_ALWAYS, NAV_ONLY_INDEXABLE_TOWNS, distReader, navPaths } from '../site/src/lib/nav-prune.mjs';
+import { isGone, resolveStaticGateRedirect, resolveWhatsOnDetailRedirect } from '../site/server/_shared.ts';
 
 const [distDir, townId] = process.argv.slice(2);
 if (!distDir || !townId) {
@@ -28,12 +31,7 @@ for (const label of ['Sections', 'All sections']) {
     console.error(`[nav-links] ${townId}: ${href} (not linked) in "${label}" on /`);
   }
 }
-if (!NAV_ONLY_INDEXABLE_TOWNS.has(townId)) {
-  console.log(`[nav-links] ${townId}: not in NAV_ONLY_INDEXABLE_TOWNS, only ${[...NAV_ALWAYS].join(', ')} checked: ${unlinked} missing`);
-  process.exit(unlinked ? 1 : 0);
-}
-
-const NAV_LABELS = ['Sections', 'All sections', 'About this site'];
+const onlyIndexable = NAV_ONLY_INDEXABLE_TOWNS.has(townId);
 const readPage = distReader(distDir);
 const REFRESH_RE = /<meta\s+http-equiv=["']refresh["']/i;
 const NOINDEX_RE = /<meta\s+name="robots"\s+content="noindex/i;
@@ -43,7 +41,10 @@ function problem(pathname) {
   const html = readPage(pathname);
   if (html === null) return 'missing';
   if (REFRESH_RE.test(html)) return 'redirect stub';
-  if (NOINDEX_RE.test(html) && !NAV_ALWAYS.has(pathname)) return 'noindex';
+  if (onlyIndexable && NOINDEX_RE.test(html) && !NAV_ALWAYS.has(pathname)) return 'noindex';
+  if (isGone(pathname, townId)) return 'answered 410 by the Worker';
+  const to = resolveWhatsOnDetailRedirect(pathname) ?? resolveStaticGateRedirect(pathname, townId)?.to;
+  if (to) return `sent to ${to} by the Worker`;
   return null;
 }
 
@@ -55,20 +56,11 @@ const failures = new Map(); // href -> { reason, nav, example page }
 const checked = new Set();
 for (const file of files) {
   const html = fs.readFileSync(file, 'utf8');
-  for (const label of NAV_LABELS) {
-    const open = html.indexOf(`aria-label="${label}"`);
-    if (open === -1) continue;
-    const close = html.indexOf('</nav>', open);
-    const region = html.slice(open, close);
-    for (const m of region.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)) {
-      const href = m[1];
-      if (!href.startsWith('/') || href.startsWith('//')) continue;
-      const pathname = new URL(href, 'https://site.internal').pathname;
-      checked.add(pathname);
-      if (failures.has(pathname)) continue;
-      const why = problem(pathname);
-      if (why) failures.set(pathname, { why, label, page: '/' + path.relative(distDir, file).split(path.sep).join('/') });
-    }
+  for (const [pathname, label] of navPaths(html)) {
+    checked.add(pathname);
+    if (failures.has(pathname)) continue;
+    const why = problem(pathname);
+    if (why) failures.set(pathname, { why, label, page: '/' + path.relative(distDir, file).split(path.sep).join('/') });
   }
 }
 

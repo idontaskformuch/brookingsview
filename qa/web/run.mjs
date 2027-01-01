@@ -26,8 +26,9 @@ import { linksToday, linkPart, inPart, neverRead, hostKey, readLink } from './li
 import {
   checkPage, checkDiag, checkRun, compileBlocklist, applyWaivers, zonedInstant, ALLOW_SIBLING_SELECTOR,
   KEY_PAGES, CLOCK_TIMES, CLOCK_PAGES, routeFindings, EVENING_PAGES, weekPagePath, DIGEST_LINK_RE, eveningFindings, safetyFindings,
-  challengeFinding,
+  challengeFinding, navRouteFindings,
 } from './checks.mjs';
+import { readNavRoutes } from './nav-routes.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const req = createRequire(resolve(root, 'site/package.json'));
@@ -509,7 +510,9 @@ async function main() {
     } catch { return null; }
   };
   const routeProbes = { adsTxt: await probe('/ads.txt'), advertise: await probe('/advertise') };
-  const routeResults = routeFindings(town, base, routeProbes);
+  const navRoutes = await readNavRoutes(base, firstPartyHeaders());
+  requests.routes += navRoutes.answers.length + 1;
+  const routeResults = [...routeFindings(town, base, routeProbes), ...navRouteFindings(town, base, navRoutes)];
 
   const blocklist = JSON.parse(readFileSync(resolve(root, 'qa/out/blocklist.json'), 'utf8'));
   const compiled = compileBlocklist(blocklist);

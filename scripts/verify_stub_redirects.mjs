@@ -5,6 +5,8 @@
  * or GONE_SECTIONS_BY_TOWN (site/server/_shared.ts). Without one the Worker serves the stub as a 200 meta refresh.
  * Glasgow had no entries at all; Brookings /safety/, Moreno /open-late/ and three more were missing elsewhere.
  * Exits 1 and lists the paths that would be served as 200.
+ * The other way round too (owner 1 Jan 2027): a real built page whose path the Worker redirects or answers gone can never be seen.
+ * Manchester's /sports/ was such a page; the sitemap check could not find it, since a noindex site has an empty sitemap.
  *
  * Usage: node scripts/verify_stub_redirects.mjs <dist-dir> <town_id>   (town_id defaults to $SITE_CITY)
  */
@@ -26,17 +28,19 @@ function* indexFiles(dir) {
   }
 }
 
-const unserved = [];
+const unserved = [], hidden = [];
 let stubs = 0;
 for (const file of indexFiles(dist)) {
-  if (!STUB.test(readFileSync(file, 'utf8'))) continue;
-  stubs += 1;
   const dir = relative(dist, file).split(sep).slice(0, -1).join('/');
   const path = dir ? `/${dir}/` : '/';
-  if (!resolveStaticGateRedirect(path, town) && !isGone(path, town)) unserved.push(path);
+  const taken = resolveStaticGateRedirect(path, town) || isGone(path, town);
+  if (!STUB.test(readFileSync(file, 'utf8'))) { if (taken) hidden.push(path); continue; }
+  stubs += 1;
+  if (!taken) unserved.push(path);
 }
+if (hidden.length) console.error(`verify_stub_redirects: ${town} builds pages the Worker redirects or answers gone: ${hidden.sort().join(', ')}`);
 if (unserved.length) {
   console.error(`verify_stub_redirects: ${town} has redirect stubs the Worker would serve as 200: ${unserved.sort().join(', ')}`);
-  process.exit(1);
 }
+if (unserved.length || hidden.length) process.exit(1);
 console.log(`verify_stub_redirects: ok (${town}, ${stubs} stubs)`);

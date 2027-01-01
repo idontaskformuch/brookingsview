@@ -418,7 +418,8 @@ const STATIC_GATE_REDIRECTS: Record<string, Record<string, StaticGateRedirect>> 
     '/projects/': { to: '/', status: 302 },
     '/safety/': { to: '/', status: 302 },
     '/sdsu-campus-open-to-public/': { to: '/', status: 302 },
-    '/sports/': { to: '/', status: 302 },
+    // '/sports/': built since 1 Jan 2027 (siteConfig.openSessions); the line stayed and sent the page in the menu home
+    // (owner 1 Jan; QA build.nav-links and build.stub-redirects read this table since).
     '/university/': { to: '/', status: 302 },
     '/university/weeks/': { to: '/', status: 302 },
     '/vote/': { to: '/', status: 302 },

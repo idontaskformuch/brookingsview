@@ -16,6 +16,24 @@ export const NAV_ONLY_INDEXABLE_TOWNS = new Set(['broomfield_co']);
 /** Linked from the menu and the footer whatever its robots tag says. */
 export const NAV_ALWAYS = new Set(['/today/']);
 
+/** The labels of the main menu and of the two footer lists (SectionNav.astro, BaseLayout.astro). */
+export const NAV_LABELS = ['Sections', 'All sections', 'About this site'];
+
+/** The site paths a page links in its menu and footer: path -> the label of the list it stands in first. */
+export function navPaths(html) {
+  const out = new Map();
+  for (const label of NAV_LABELS) {
+    const open = html.indexOf(`aria-label="${label}"`);
+    if (open === -1) continue;
+    for (const m of html.slice(open, html.indexOf('</nav>', open)).matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)) {
+      if (!m[1].startsWith('/') || m[1].startsWith('//')) continue;
+      const { pathname } = new URL(m[1], 'https://site.internal');
+      if (!out.has(pathname)) out.set(pathname, label);
+    }
+  }
+  return out;
+}
+
 const REFRESH_RE = /<meta\s+http-equiv=["']refresh["']\s+content=["']\d+;\s*url=([^"']+)["']/i;
 const NOINDEX_RE = /<meta\s+name="robots"\s+content="noindex/i;
 const ORIGIN = 'https://site.internal';
