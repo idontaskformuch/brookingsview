@@ -175,7 +175,7 @@ export type SourceType =
 
 /** Presentation-layer label per source_type, för Byline-raden. Ingen egen DB-kolumn --
  *  category är en ren funktion av source_type, inget som behöver lagras separat. */
-export const CATEGORY_LABELS: Partial<Record<SourceType, string>> = {
+export const CATEGORY_LABELS: Partial<Record<SourceType, string>> & { meeting: string } = {
   culture_essay: 'Culture essay',
   editorial: 'Editorial',
   vetenskap_kronika: 'Science',
@@ -2814,13 +2814,13 @@ export async function getPlaceHoursExceptionsUntil(until: string): Promise<Map<n
   return groupBy(rows, (r) => Number(r.place_id));
 }
 
-/** Stored closure days of the CPL branches in the next `days` days, one row per date and reason (lib/stored-closures.ts decides which
+/** Stored closure days of the CPL branches from Dec 24 of last year on (/new-year/ keeps its table, owner 1 Jan 2027), one row per date and reason (lib/stored-closures.ts decides which
  *  mean every location). [] in a town without cpl_portal places. */
 export const getSystemClosureRows = perBuild(async (): Promise<{ date: string; reason: string | null; branches: number; checked: string }[]> => (await sql`
     SELECT e.date::text AS date, e.reason, count(DISTINCT e.place_id)::int AS branches, max(e.last_verified_at)::date::text AS checked
       FROM place_hours_exceptions e JOIN places p ON p.id = e.place_id
      WHERE p.town_id = ${TOWN_ID} AND p.verification_method = 'cpl_portal' AND e.opens IS NULL AND e.closes IS NULL
-       AND e.date >= COALESCE(${pinnedNowIso()}::timestamptz::date, CURRENT_DATE) - 14
+       AND e.date >= date_trunc('year', COALESCE(${pinnedNowIso()}::timestamptz::date, CURRENT_DATE))::date - 8
      GROUP BY e.date, e.reason
      ORDER BY e.date
   `) as { date: string; reason: string | null; branches: number; checked: string }[]);

@@ -1813,6 +1813,16 @@
       "born_from": "Owner 31 Dec 2026, Manchester's first pages: Parklife 2027 stood three times on /whats-on/ (Weekend Backstage, GA and VIP), Tinlicker twice on /tonight/ ('NYE w/ Tinlicker (DJ Set)' and 'TINLICKER (DJ SET) NYE'), and Heaton Park was 'In Bury' by its postcode. Fix: oneRowPerDay and COUNCIL_OF_VENUE in site/src/lib/ticketmaster.ts, ticketKind in ticketmaster-titles.ts; only a town with ticketmaster.oneRowPerDay. Fixture: tm-manchester-ticket-kinds-2026-12-31.json. Test: manchester-pages.test.ts.",
       "what": "one event has two rows on one day in Manchester, or its link is a VIP ticket's while an ordinary one is sold (vitest)"
     },
+    "build.new-year-table-stays": {
+      "severity": "hard",
+      "born_from": "31 Dec 2026, a Glasgow build set to 5 Jan 2027: /new-year/ went over to Hogmanay 2027/28 and was almost empty. Owner 1 Jan 2027: the table stays under 'New Year 2026/27' until the next season has its own, and title and H1 keep 2026/27 to Jan 31. Fix: newYearSeason, tableHeading in site/src/lib/new-year.ts, pages/[newyear].astro, getSystemClosureRows in db.ts. Test: new-year.test.ts.",
+      "what": "in January /new-year/ has no closure table or another season in its H1 (scripts/verify_new_year_page.mjs, vitest)"
+    },
+    "build.manchester-evening-notes": {
+      "severity": "hard",
+      "born_from": "Owner 1 Jan 2027, Manchester live: /tonight/ said 'read 2027-01-01' and explained drive times it does not show, and the footer named the Met Office only, though every show is Ticketmaster's. Fix: eveningLayer.plainNotes in site/src/lib/site-config.ts, BLURB_BODIES in about-sources.ts. Test: about-sources.test.ts, manchester-pages.test.ts.",
+      "what": "Manchester's /tonight/ has an ISO date or a word on drive times in its notes, or its footer leaves out Ticketmaster (vitest)"
+    },
     "data.holidays-january-new-year-link": {
       "severity": "hard",
       "born_from": "Owner 31 Dec 2026: Glasgow's /holidays/ rows for Jan 1 and Jan 4, 2027 linked to /christmas/ beside /new-year/. The Christmas window runs past New Year there. Fix: publicHolidayRows in site/src/lib/public-holidays.ts leaves the Christmas page out from Jan 1 to 4 in Glasgow. Test: new-year.test.ts, with the Scottish dataset's own rows.",

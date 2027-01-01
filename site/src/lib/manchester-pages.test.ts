@@ -1,6 +1,7 @@
 /** Manchester's first pages with data (etapp 1, owner 31 Dec 2026): what was wrong when they were first read, and must not come back. The rows are stored
  *  Ticketmaster rows of 31 Dec 2026 (fixtures/tm-manchester-2026-12-31.json).
  *  QA build.one-row-per-event-and-day, build.premium-tickets-suffix, build.council-by-postcode, build.british-copy, build.flood-link-by-nation. */
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import fixture from './fixtures/tm-manchester-2026-12-31.json';
 import kinds from './fixtures/tm-manchester-ticket-kinds-2026-12-31.json';
@@ -96,6 +97,12 @@ describe('Manchester, the site\'s own words', () => {
     for (const [us, gb] of [['City hall', 'Council'], ['Active city hall projects', 'Active projects'], ['Real developments and ordinances, tracked meeting by meeting.', 'Real developments, tracked meeting by meeting.'],
       ['Council and commission decisions on roads, permits and closures.', 'Council and committee decisions on roads, permits and closures.'],
       ['Agendas for Glasgow council, commission and committee meetings, and how to follow or speak.', 'Agendas for Glasgow council and committee meetings, and how to follow or speak.']]) expect(localCopy(us, 'glasgow')).toBe(gb);
+  });
+  it('/tonight/: the note has its day as "1 January 2027" and no drive times, which the cards with city labels never show (owner 1 Jan 2027)', () => {
+    expect(gm.eveningLayer).toMatchObject({ plainNotes: true, cards: { cityLabels: true } });
+    const src = readFileSync(new URL('../components/town-evening/TownTonight.astro', import.meta.url), 'utf8');
+    expect(src).toContain("{!layer.plainNotes && 'Drive times are estimates");
+    expect(src).toContain('read {layer.plainNotes ? updatedLabel : checked}.');
   });
   it('flood warnings: the Environment Agency in England, SEPA in Scotland', () => {
     expect(weatherOfficialLink('gb', 'england').url).toBe('https://check-for-flooding.service.gov.uk/');

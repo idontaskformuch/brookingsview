@@ -1,7 +1,8 @@
 ---
 /** /new-year/ (search-fixes spec Phase 2, owner 2026-12-10), every town with holiday data (registry townHasHolidayData): events from Dec 31 to Jan 2 from the event data, and what is
  *  open and closed from Dec 24 to Jan 4 (the town's Christmas page rows, cut to those days), with the official pages to check. A
- *  permanent URL: never deleted, redirected or noindexed out of season; the year is only in the title and rolls on Jan 5. Sections
+ *  permanent URL: never deleted, redirected or noindexed out of season; the year is only in the title and rolls on Feb 1; the
+ *  table of the season that was stays until the next one has its data. Sections
  *  render only with rows (no empty-state text). Data and rules: lib/new-year.ts.
  *
  *  Resident question it answers: what is on over New Year (Hogmanay) here, and what is closed between Christmas Eve and Jan 4? */
@@ -16,7 +17,7 @@ import { holidayMatrix } from '../lib/holiday-festive';
 import { countryProfile, newYearProfile } from '../lib/country-profile';
 import { todayIn } from '../lib/city-answers';
 import { rangeLabel, type Locale } from '../lib/public-holidays';
-import { daysBetween, fillNewYear, newYearMatrix, newYearSeason, newYearSources, officialLinks, seasonEntry, toCheck } from '../lib/new-year';
+import { daysBetween, fillNewYear, newYearMatrix, newYearSeason, newYearSources, officialLinks, seasonEntry, seasonOf, seasonOver, tableHeading, toCheck } from '../lib/new-year';
 import { newYearDateLabel, newYearEveningDays, newYearHeading } from '../lib/new-year-events';
 import { seasonalErrandsFor } from '../lib/seasonal-errands';
 import CityDayLists from '../components/evening/CityDayLists.astro';
@@ -44,12 +45,17 @@ const h1 = fillNewYear(words.h1, city, season);
 
 // A town without a Christmas page (Chicago C2 skeleton) gets no link to one (verify_internal_links).
 const hasChristmasPage = holidayPageFor('christmas', siteConfig.townId) != null;
-const entry = seasonEntry(holidayPageFor('christmas', siteConfig.townId), season);
+const before = seasonOf(season.year - 1);
+const entry = seasonEntry(holidayPageFor('christmas', siteConfig.townId), season) ?? seasonEntry(holidayPageFor('christmas', siteConfig.townId), before);
 const page = entry?.page ?? null;
 // Without a Christmas page: the closure days the place reader stored (Chicago Public Library, owner 23 Dec 2026).
 const earlyClose = LIBRARY_EARLY_CLOSE[siteConfig.townId] ?? null;
 const stored = page ? null : systemClosures(await getSystemClosureRows());
-const matrix = page ? newYearMatrix(holidayMatrix(page, page.season ? seasonClosureGrid(page) : closureGrid(page)), season.closures) : closureMatrix(stored, season.closures, earlyClose);
+const storedNow = closureMatrix(stored, season.closures, earlyClose);
+// The season the table is about: the title's, or the one before it while the coming season has no data (owner 1 Jan 2027).
+const shown = (page ? page.year === season.year : storedNow) ? season : before;
+const matrix = page ? newYearMatrix(holidayMatrix(page, page.season ? seasonClosureGrid(page) : closureGrid(page)), shown.closures) : storedNow ?? closureMatrix(stored, before.closures, earlyClose);
+const shownRange = rangeLabel(shown.closures.from, shown.closures.to, locale);
 const check = page ? toCheck(page) : [];
 const links = page ? officialLinks(page) : [];
 const linkGroups = [...new Set(links.map((l) => l.group!))];
@@ -57,7 +63,7 @@ const linkGroups = [...new Set(links.map((l) => l.group!))];
 const isos = daysBetween(season.events.from, season.events.to);
 const days = await newYearEveningDays(isos, words.eve);
 // What the organizers say about midnight, for this season only (config/new-year/facts.ts).
-const facts = newYearFactsFor(siteConfig.townId, season.year);
+const facts = seasonOver(season, today) ? null : newYearFactsFor(siteConfig.townId, season.year);
 // A big city: the same day lists as /tonight/ and /this-weekend/ (lib/city-days.ts), Dec 31 from 5 PM with every show.
 const openLate = await loadCityOpenLate();
 const lists = siteConfig.cityEvenings ? cityNewYear(isos, await loadCityDays()) : null;
@@ -74,9 +80,9 @@ const configLinks = page ? [] : [
   ...(siteConfig.areas?.wasteLink ? [{ label: 'Garbage and recycling', url: siteConfig.areas.wasteLink.href, linkText: siteConfig.areas.wasteLink.label, own: null }] : []),
 ];
 
-const description = `${h1}: ${anyEvents ? 'events from 31 Dec to 2 Jan, ' : ''}${matrix || page ? 'what is open and closed' : 'what to check'} from ${rangeLabel(season.closures.from, season.closures.to, locale)}.`;
+const description = `${h1}: ${anyEvents ? 'events from 31 Dec to 2 Jan, ' : ''}${matrix || page ? (seasonOver(shown, today) ? 'what was open and closed' : 'what is open and closed') : 'what to check'} from ${shownRange}.`;
 const sources = [
-  ...(page ? newYearSources(page, season.closures) : stored && matrix ? [stored.source] : []),
+  ...(page ? newYearSources(page, shown.closures) : stored && matrix ? [stored.source] : []),
   ...(matrix && !page ? earlyClose?.sources ?? [] : []).map((x) => ({ name: x.name, href: x.url })),
   ...[...(facts?.events ?? []), ...(facts?.travel ?? []), ...(facts?.shows ?? [])].map((f) => ({ name: f.source.name, href: f.source.url })),
 ].filter((x, i, all) => all.findIndex((o) => o.href === x.href) === i);
@@ -103,7 +109,7 @@ const errands = seasonalErrandsFor(siteConfig.townId);
     </CityDayLists>
   )}
 
-  {matrix && <HolidayMatrix matrix={matrix} heading={`Open and closed, ${rangeLabel(season.closures.from, season.closures.to, locale)}`} />}
+  {matrix && <HolidayMatrix matrix={matrix} heading={tableHeading(shown, today, shownRange)} />}
 
   {also.map((x) => (
     <CityDayLists id={x.id} heading={x.heading} dateLabel={newYearDateLabel(x.day.iso, locale, !newYearDateLabel(x.day.iso, locale).startsWith(x.heading))} day={x.day} tz={tz} />

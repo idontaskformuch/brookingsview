@@ -271,13 +271,13 @@ const sourceNames = (siteConfig.hasWhatsOn ? 'Local event calendars and Ticketma
   <p class="ev-more-links">More than tonight: <a href="/this-weekend/">this weekend</a>{gigsLink && <> · <a href="/gigs/">{gigsLink}</a></>} · the <a href="/events/">full events list</a>.</p>
 
   <EveningAbout>
-    <Fragment slot="sources">{sourceNames}, read {checked}. <a href="/how-we-gather-this/">How we gather this</a>.</Fragment>
+    <Fragment slot="sources">{sourceNames}, read {layer.plainNotes ? updatedLabel : checked}. <a href="/how-we-gather-this/">How we gather this</a>.</Fragment>
     {anyLate && (
       <p class="ev-note">Open tonight lists pubs, bars, nightclubs and restaurants whose opening hours keep them open after 6 pm, latest closing first. A closing time is shown only where the hours were checked or edited recently; other places are listed without one. Hours come from <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a>, read {osmChecked}. People edit them by hand, so check with the place before you go.</p>
     )}
     {anyArea && areaData && <p class="ev-note">{areaData.attribution}. The area shown is the nearest mapped one to the venue, so treat it as a guide.</p>}
     {outside && (
-      <p class="ev-note">Drive times are estimates from straight-line distance to the venue, not a route plan. Only shows within {layer.maxMiles} miles of {siteConfig.cityName} are listed.</p>
+      <p class="ev-note">{!layer.plainNotes && 'Drive times are estimates from straight-line distance to the venue, not a route plan. '}Only shows within {layer.maxMiles} miles of {siteConfig.cityName} are listed.</p>
     )}
   </EveningAbout>
 

@@ -2,7 +2,8 @@
  *  Jan 4, in every town with holiday data. Pure functions; the page is pages/[newyear].astro.
  *
  *  - The URL is permanent (owner 2026-12-10): never deleted, redirected or noindexed out of season; the year is only in the title,
- *    and it rolls the day after the season's last closures day (Jan 5).
+ *    and it rolls on Feb 1 (owner 1 Jan 2027; before: Jan 5). The closures table stays after Jan 4 under "New Year 2026/27", until the
+ *    next season has its own (closuresSeasonOn, tableHeading). Events that are over drop out as on every page.
  *  - Closures are the town's Christmas page rows (config/holiday-pages), the same confirmed rows /christmas/ shows, cut to the
  *    closures window. Nothing is copied or re-entered: /christmas/ and /new-year/ cannot disagree. Rows still unconfirmed are listed
  *    with the official page to check. /holidays/ takes its Dec 24 - Jan 4 "Closed:" lines from here.
@@ -16,7 +17,7 @@ import { DAY_MS as DAY } from './units';
 
 
 /** Month-days of the season, owner 2026-12-10: events Dec 31-Jan 2, closures Dec 24-Jan 4, front-page lead from Dec 26. */
-export const NEW_YEAR_DAYS = { eventsFrom: '12-31', eventsTo: '01-02', closuresFrom: '12-24', closuresTo: '01-04', leadFrom: '12-26' } as const;
+export const NEW_YEAR_DAYS = { eventsFrom: '12-31', eventsTo: '01-02', closuresFrom: '12-24', closuresTo: '01-04', leadFrom: '12-26', titleTo: '01-31' } as const;
 
 export interface NewYearProfile {
   /** Front-page post and the /holidays/ link label: "Hogmanay and New Year" / "New Year". */
@@ -38,10 +39,10 @@ export interface NewYearSeason {
   lead: { from: string; to: string };
 }
 
-/** The season a day belongs to: until the last closures day (Jan 4) the one that started the December before, then the coming one. */
+/** The season in the page's title and H1: to Jan 31 the one that started the December before, then the coming one. */
 export function newYearSeason(todayIso: string): NewYearSeason {
   const y = Number(todayIso.slice(0, 4));
-  const year = todayIso.slice(5) <= NEW_YEAR_DAYS.closuresTo ? y - 1 : y;
+  const year = todayIso.slice(5) <= NEW_YEAR_DAYS.titleTo ? y - 1 : y;
   return seasonOf(year);
 }
 
@@ -55,6 +56,13 @@ export function seasonOf(year: number): NewYearSeason {
     lead: { from: a(NEW_YEAR_DAYS.leadFrom), to: b(NEW_YEAR_DAYS.closuresTo) },
   };
 }
+
+/** The season's days are over (from Jan 5): what only held for New Year's Eve (free trains, closed bridges) is not shown any more. */
+export const seasonOver = (season: NewYearSeason, todayIso: string): boolean => todayIso > season.closures.to;
+
+/** The heading of the closures table: "Open and closed, Dec 24 – Jan 4" in the season, "New Year 2026/27: open and closed, ..." after it. */
+export const tableHeading = (season: NewYearSeason, todayIso: string, range: string): string =>
+  seasonOver(season, todayIso) ? `New Year ${season.year}/${String(season.year + 1).slice(2)}: open and closed, ${range}` : `Open and closed, ${range}`;
 
 /** A big city's front page (owner 24 Dec 2026: "till och med 1 jan"): the day its New Year block is about, from Dec 20 (the day /new-year/ must
  *  hold the evening's list, scripts/verify_city_evenings.mjs). Dec 31 until that day is over, then Jan 1; null outside. `year` = Dec 31's year. */

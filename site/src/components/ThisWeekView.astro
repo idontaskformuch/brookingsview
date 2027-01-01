@@ -32,13 +32,13 @@ const liveFacets = await getLiveFacetSlugs(); // an empty event facet is not lin
 // Model-written text is never printed (lib/ai-text.ts): an AI weekly story gives no intro, the generic line below shows instead.
 const weeklyParagraphs = (weeklyStory ? publicBody(weeklyStory) : '').split('\n').map((p) => p.trim()).filter(Boolean);
 const weeklyIntro = weeklyParagraphs[0] ?? '';
-const pageMeta = resolvePageMeta('this-week', siteConfig, { WeekLabel: titleWeekLabel(week, siteConfig.townId) });
+const pageMeta = resolvePageMeta('this-week', siteConfig, { WeekLabel: localWeekLabel(week, siteConfig.townId) });
 const hubBacklink = resolveHubBacklink('this-week', siteConfig);
 // The current week gets its own title for the whole week (owner 4 dec 2026, ctr answer 2: "This week in Glasgow, 30 Nov–6 Dec"); a past week,
 // noindex, keeps the dated pattern.
 const title = isCurrent
   ? thisWeekTitle(siteConfig.cityName, Date.UTC(week.monday.y, week.monday.m - 1, week.monday.d) / 86_400_000, siteConfig.country === 'gb' ? 'gb' : 'us', siteConfig.siteName)
-  : pageMeta.title;
+  : resolvePageMeta('this-week', siteConfig, { WeekLabel: titleWeekLabel(week, siteConfig.townId) }).title;
 const university = siteConfig.university ?? null;
 const description = weekDescription(siteConfig, localWeekLabel(week, siteConfig.townId), university?.name ?? null);
 const canonicalUrl = new URL(`/this-week/${week.slug}/`, Astro.site ?? siteConfig.siteUrl).href;

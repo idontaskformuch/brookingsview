@@ -138,6 +138,9 @@ export interface SiteConfig {
     indexApproved?: true;
     /** Page heading when the town's own pattern does not fit (Broomfield: "Tonight in and around Broomfield"). */
     h1?: string;
+    /** The source note at the bottom of /tonight/ and /this-weekend/ writes its day as "1 January 2027"; the one on
+     *  /tonight/ says nothing about drive times, which its cards with cityLabels never show (owner 1 Jan 2027: Manchester). */
+    plainNotes?: true;
     /** Card layout of /tonight (spec .claude/specs/tonight-cards.md) instead of rows. regions = the coarse areas of the chips (region -> OSM neighbourhoods
      *  in it, owner-approved table; chip order = key order). A neighbourhood in no region shows only under "All" and is logged at build. */
     cards?: {
@@ -1297,7 +1300,7 @@ const CITIES: Record<string, SiteConfig> = {
     ticketmaster: { enabled: true, latitude: 53.478, longitude: -2.2445, radiusMiles: 18, source: 'db', oneRowPerDay: true },
     hasWhatsOn: true,
     // Glasgow's evening pages. The venue's own town on each row (Salford, Stockport, Bolton), not "In Manchester" for all ten boroughs.
-    eveningLayer: { mode: 'threshold', maxMiles: 18, includeTicketmasterSports: true, h1: 'Tonight in Greater Manchester', cards: { regions: {}, cityLabels: true } },
+    eveningLayer: { mode: 'threshold', maxMiles: 18, includeTicketmasterSports: true, h1: 'Tonight in Greater Manchester', plainNotes: true, cards: { regions: {}, cityLabels: true } },
     todayPage: { minBlocks: 3, requireOpenTonightData: true },
     hasMetOfficeWarnings: true,
     officialLinks: {

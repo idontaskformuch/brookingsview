@@ -334,6 +334,7 @@ const BLURB_BODIES: Record<string, BlurbBody[]> = {
   ],
   greater_manchester: [
     { refs: ['weather', 'weather_alerts'], label: 'the Met Office' },
+    { refs: ['ticketmaster'], label: 'Ticketmaster' },
   ],
 };
 

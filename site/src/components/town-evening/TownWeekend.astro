@@ -144,7 +144,7 @@ console.log(`[this-weekend] Event JSON-LD: ${eventList.emitted} with an address,
   <p class="ev-more-links">Just tonight? See <a href="/tonight/">what is on tonight</a>{gigsLink && <> · <a href="/gigs/">{gigsLink}</a></>} · the <a href="/events/">full events list</a>.</p>
 
   <EveningAbout>
-    <Fragment slot="sources">{sourceNames}, read {checked}. <a href="/how-we-gather-this/">How we gather this</a>.</Fragment>
+    <Fragment slot="sources">{sourceNames}, read {layer.plainNotes ? updatedLabel : checked}. <a href="/how-we-gather-this/">How we gather this</a>.</Fragment>
     {anyLate && (
       <p class="ev-note">Open late lists pubs, bars, nightclubs and restaurants whose opening hours keep them open past 11 pm on Friday and Saturday, latest closing first. Hours come from <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a>, read {osmChecked}. People edit them by hand, so check with the place before you go.</p>
     )}

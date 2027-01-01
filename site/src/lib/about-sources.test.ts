@@ -101,6 +101,7 @@ describe('aboutSourcesFor', () => {
     expect(blurb('brookings_sd')).toBe('Brookings View gathers public information from Brookings County, South Dakota State University, the Brookings School District, and Brookings Public Library.');
     expect(blurb('moreno_valley_ca')).toBe('Moreno Valley View gathers public information from the City of Moreno Valley and Riverside County.');
     expect(blurb('broomfield_co')).toBe('Broomfield View gathers public information from the City and County of Broomfield, the National Weather Service, and the Colorado Department of Transportation.');
+    expect(sourceBlurbFor('greater_manchester', 'Manchester View')).toBe('Manchester View gathers public information from the Met Office and Ticketmaster.'); // owner 1 Jan 2027
     expect(blurb('glasgow')).toBe('Glasgow Loop gathers public information from Glasgow City Council, Glasgow Life, and the Met Office.');
   });
 

@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
-  closedNamesOnDay, daysBetween, deckDays, fillNewYear, newYearMatrix, newYearSeason, newYearSources, officialLinks, seasonEntry, seasonOf, toCheck,
+  closedNamesOnDay, daysBetween, deckDays, fillNewYear, newYearMatrix, newYearSeason, newYearSources, officialLinks, seasonEntry, seasonOf, seasonOver, tableHeading, toCheck,
 } from './new-year';
 import { newYearHeading, newYearDateLabel } from './new-year-events';
 import { holidayPageFor, holidayPagesForTown } from '../config/holiday-pages/registry';
@@ -24,10 +24,18 @@ const matrixFor = (town: string) => {
 };
 
 describe('season and words', () => {
-  it('rolls the day after the last closures day (Jan 4)', () => {
+  it('title and H1 keep 2026/27 to Jan 31, and the table keeps its place under its own season (owner 1 Jan 2027; before: both rolled on Jan 5)', () => {
+    for (const d of ['2027-01-05', '2027-01-31']) expect(fillNewYear(newYearProfile('gb', 'scotland').h1, 'Glasgow', newYearSeason(d))).toBe('Hogmanay & New Year in Glasgow 2026/27');
+    expect(fillNewYear(newYearProfile('gb', 'scotland').h1, 'Glasgow', newYearSeason('2027-02-01'))).toBe('Hogmanay & New Year in Glasgow 2027/28');
+    expect(tableHeading(S, '2027-01-04', '24 Dec – 4 Jan')).toBe('Open and closed, 24 Dec – 4 Jan');
+    expect(tableHeading(S, '2027-01-05', '24 Dec – 4 Jan')).toBe('New Year 2026/27: open and closed, 24 Dec – 4 Jan');
+    expect([seasonOver(S, '2027-01-04'), seasonOver(S, '2027-01-05'), seasonOver(seasonOf(2027), '2027-02-01')]).toEqual([false, true, false]);
+  });
+  it('the season: to Jan 31 the one that started the December before', () => {
     expect(newYearSeason('2026-12-10').year).toBe(2026);
     expect(newYearSeason('2027-01-04').year).toBe(2026);
-    expect(newYearSeason('2027-01-05').year).toBe(2027);
+    expect(newYearSeason('2027-01-31').year).toBe(2026);
+    expect(newYearSeason('2027-02-01').year).toBe(2027);
     expect(S).toEqual({
       year: 2026, events: { from: '2026-12-31', to: '2027-01-02' }, closures: { from: '2026-12-24', to: '2027-01-04' },
       lead: { from: '2026-12-26', to: '2027-01-04' },

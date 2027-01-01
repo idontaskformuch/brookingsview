@@ -2,7 +2,8 @@
  *  "commission" (owner 31 Dec 2026, Manchester). Only the site's own sentences go through here, never a title or a venue name from a source.
  *  A town is in the list once the owner has seen its pages. */
 export const BRITISH_COPY_TOWNS: readonly string[] = ['greater_manchester', 'glasgow'];
-/** Glasgow's titles and H1s stay as Google has them (owner 31 Dec 2026): only the words around them change. */
+/** Glasgow's titles stay as Google has them (owner 31 Dec 2026): only the words around them change. The week in the H1 of a week page is
+ *  written day first too: that heading changes every week anyway (owner 1 Jan 2027). */
 const KEEPS_ITS_TITLES: readonly string[] = ['glasgow'];
 export const hasBritishCopy = (townId: string): boolean => BRITISH_COPY_TOWNS.includes(townId);
 
@@ -26,7 +27,7 @@ export function localCopy(text: string, townId: string): string {
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 type Day = { y: number; m: number; d: number };
-/** The week in a week page's title and H1. */
+/** The week in a week page's title. */
 export const titleWeekLabel = (week: { label: string; monday: Day; sunday: Day }, townId: string): string =>
   (KEEPS_ITS_TITLES.includes(townId) ? week.label : localWeekLabel(week, townId));
 /** The label of a week page, day first: "24–30 August 2026", "28 December 2026 – 3 January 2027". */
