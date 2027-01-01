@@ -7,9 +7,11 @@
  *  - Trafford's feed keeps sessions that no longer run. Those of its sports that were not in the operator's own week 2-7 Jan 2027 are in
  *    data/open-sessions/not-running.json and not shown.
  *  - Left out: gym, classes, spa, one-to-one, lessons and assessments, staff training, "Invite only".
- *  - No two times of one activity at one place on one weekday overlap (owner 1 Jan 2027, settle()). Wigan puts a holiday's times beside the usual
- *    ones as series of two weeks (1 Jan 2027: 21 Dec to 5 Jan): such a dated time takes the place of the usual ones it overlaps, that day only; the
- *    usual ones it was laid around stay. What still overlaps is not shown: "Times vary, see Details".
+ *  - Wigan's school holiday times are not shown (owner 1 Jan 2027, holidayRows()): its feed has them as short series beside the usual ones, and they
+ *    were not those of its own timetable (Ashton, Mon 4 Jan 2027). Its usual times stay as they are, with one line per centre while the holiday lasts.
+ *  - Elsewhere a dated time takes the place of the usual ones it overlaps, that day only.
+ *  - Times of one activity at one place that overlap (settle()): a session every half hour is real (Ashton's timetable, Sun 3 Jan 2027: 13 of 13), so
+ *    with another start, another end and the same price both are shown; any other overlap is not explained: "Times vary, see Details".
  *  - A session whose place is not known is not shown.
  *  - A sport has a page from MIN_SESSIONS a week (owner). A price of 0 is "Free" only when the session's text says so. */
 import { rowDate } from './public-holidays';
@@ -28,20 +30,28 @@ export interface OpenSessionsConfig {
   places: { match: RegExp; weekday?: number; hours?: [string, string]; name: string; address?: string; href?: string }[];
   /** Sessions whose price in the feed is not the one the operator charges. */
   noPrice: string[];
+  /** The feeds whose short series are school holiday times that are not shown. */
+  hideHoliday: string[];
   elsewhere: { venue: string; borough: string; href: string };
 }
 export interface SessionRow {
   id: string; operator: string; sport: string; title: string; venue: SessionVenue; weekday: number; from: string; to: string;
   age: string | null; price: string | null; period: string; off: string[]; last: string;
   /** The first day to come. */ next: string;
+  /** The series' first day. */ start: string;
   /** A series of at most DATED_DAYS: a holiday's or a single day's time, not a weekly one. */ dated: boolean;
   /** Its times overlapped (settle): none is shown. */ vary?: true;
+  /** One line for a centre's school holiday times, which are not shown; `last` is the last of them. */ holiday?: true;
 }
 export interface OpenSport { slug: string; name: string; /** In the heading, where it is not the name. */ heading?: string; match: (s: OpenSession) => boolean; title: (s: OpenSession) => string }
 
 export const MIN_SESSIONS = 5;
 /** The longest series taken for a holiday's or a single day's times; Wigan's over Christmas ran for 16 days. */
 export const DATED_DAYS = 28;
+/** So many such series at once are a holiday; fewer are single sessions. Wigan had 27 on 1 Jan 2027. */
+export const HOLIDAY_SERIES = 5;
+/** Days without one between two series of the same holiday: a weekend, a bank holiday. */
+const HOLIDAY_GAP = 4;
 /** A feed not read for this long is not shown: its times may have changed. */
 export const STALE_DAYS = 14;
 const NO_END = '9999-12-31';
@@ -157,18 +167,42 @@ const overlap = (a: SessionRow, b: SessionRow): boolean => a.from < b.to && b.fr
 /** Whether both are on on some day; of one weekday. */
 const sameDays = (a: SessionRow, b: SessionRow): boolean => a.next <= b.last && b.next <= a.last;
 const activity = (r: SessionRow): string => [r.sport, r.venue.name, r.title, r.weekday].join('|');
-/** The pairs of shown times that overlap: none after settle(). */
+/** A session every half hour: another start, another end, the same price (owner 1 Jan 2027). */
+const explained = (a: SessionRow, b: SessionRow): boolean => a.from !== b.from && a.to !== b.to && a.price === b.price;
+/** The pairs of shown times whose overlap is not explained: none after settle(). */
 export function clashes(rows: SessionRow[]): [SessionRow, SessionRow][] {
   const groups = new Map<string, SessionRow[]>();
-  for (const r of rows) if (!r.vary) groups.set(activity(r), [...(groups.get(activity(r)) ?? []), r]);
+  for (const r of rows) if (!r.vary && !r.holiday) groups.set(activity(r), [...(groups.get(activity(r)) ?? []), r]);
   return [...groups.values()].flatMap((g) => g.flatMap((a, i) => g.slice(i + 1)
-    .filter((b) => overlap(a, b) && sameDays(a, b) && !(a.dated !== b.dated && replaced(a.dated ? b : a, a.dated ? a : b))).map((b): [SessionRow, SessionRow] => [a, b])));
+    .filter((b) => overlap(a, b) && !explained(a, b) && sameDays(a, b) && !(a.dated !== b.dated && replaced(a.dated ? b : a, a.dated ? a : b))).map((b): [SessionRow, SessionRow] => [a, b])));
 }
 const daysOf = (r: SessionRow): string[] => { const days: string[] = []; for (let d = r.next; d <= r.last; d = addDays(d, 7)) days.push(d); return days; };
 /** Whether the usual time is off on every day of the dated one. */
 const replaced = (usual: SessionRow, dated: SessionRow): boolean => daysOf(dated).every((d) => d < usual.next || usual.off.includes(d));
 
-/** A dated time takes the place of the usual ones it overlaps, on its days; times that still overlap become one "times vary". */
+/** Instead of the school holiday times of the feeds in `hide`: one line per sport and centre while the holiday lasts. A short series is a holiday's
+ *  when the centre has the same activity every week too; a course's single day ("New to pickleball", "Couch to 5k, week 1") is not. */
+function holidayRows(rows: SessionRow[], hide: string[], today: string): SessionRow[] {
+  const at = (r: SessionRow) => [r.sport, r.venue.name, r.title].join('|');
+  const every = new Set(rows.filter((r) => !r.dated).map(at));
+  const gone = new Set<SessionRow>(), lines = new Map<string, SessionRow>();
+  for (const operator of hide) {
+    const spans: SessionRow[][] = [];
+    for (const r of rows.filter((x) => x.operator === operator && x.dated && every.has(at(x))).sort((a, b) => a.start.localeCompare(b.start))) {
+      const span = spans.at(-1);
+      if (span && r.start <= addDays(span.map((x) => x.last).sort().at(-1)!, HOLIDAY_GAP)) span.push(r); else spans.push([r]);
+    }
+    for (const span of spans.filter((s) => new Set(s.map((r) => r.id)).size >= HOLIDAY_SERIES)) for (const r of span) {
+      gone.add(r);
+      if (span[0].start > today) continue; // not begun
+      const key = `${r.sport}|${r.venue.name}`, line = lines.get(key);
+      if (!line || r.last > line.last) lines.set(key, { ...r, title: '', from: '', to: '', age: null, price: null, off: [], holiday: true });
+    }
+  }
+  return [...rows.filter((r) => !gone.has(r)), ...lines.values()];
+}
+
+/** A dated time takes the place of the usual ones it overlaps, on its days; overlaps that are not explained become one "times vary". */
 function settle(rows: SessionRow[]): SessionRow[] {
   const dated = new Map<string, SessionRow[]>();
   // a dated time that is the usual one is not said twice
@@ -220,30 +254,34 @@ export function sessionRows(all: SessionSource[], c: OpenSessionsConfig, today: 
         const period = last <= next ? dayMonth(next) : [t.start > addDays(today, 6) && `from ${dayMonth(next)}`, last !== NO_END && last <= addDays(today, 183) && `until ${dayMonth(last)}`].filter(Boolean).join(' ');
         const isDated = last !== NO_END && addDays(t.start, DATED_DAYS) >= t.end!;
         for (const sport of sports) {
-          const row: SessionRow = { id: s.id, operator: src.source_id, sport: sport.slug, title: sport.title(s), venue, weekday, from: t.from, to: t.to, age: ageOf(s), price: c.noPrice.includes(s.id) ? null : priceOf(s), period, off, last: last <= next ? next : last, next, dated: isDated };
+          const row: SessionRow = { id: s.id, operator: src.source_id, sport: sport.slug, title: sport.title(s), venue, weekday, from: t.from, to: t.to, age: ageOf(s), price: c.noPrice.includes(s.id) ? null : priceOf(s), period, off, last: last <= next ? next : last, next, start: t.start, dated: isDated };
           const key = [sport.slug, venue.name, row.title, weekday, t.from, t.to, isDated].join('|');
           if (!out.has(key)) out.set(key, row);
         }
       }
     }
   }
-  return settle([...out.values()]);
+  return settle(holidayRows([...out.values()], c.hideHoliday, today));
 }
 
-/** Times that follow on each other, on the same days, are one: "6:30–9:25am" (owner 1 Jan 2027, for the swims). */
+/** Times that follow on each other, on the same days, are one: "6:30–9:25am" (owner 1 Jan 2027, for the swims). One that overlaps another stays by
+ *  itself, so that every start of a session every half hour is there. */
 export function joinRuns(rows: SessionRow[]): SessionRow[] {
   const out: SessionRow[] = [];
   const days = (r: SessionRow) => [r.weekday, r.period, r.off.join(), !!r.vary].join('|');
+  const alone = (r: SessionRow) => rows.some((x) => x !== r && !x.vary && days(x) === days(r) && overlap(x, r));
+  let joins = false;
   for (const r of [...rows].sort((a, b) => days(a).localeCompare(days(b)) || a.from.localeCompare(b.from))) {
     const before = out.at(-1);
-    if (before && !r.vary && days(before) === days(r) && before.to === r.from) out[out.length - 1] = { ...before, to: r.to, last: before.last > r.last ? before.last : r.last };
+    if (before && joins && !r.vary && !alone(r) && days(before) === days(r) && before.to === r.from) out[out.length - 1] = { ...before, to: r.to, last: before.last > r.last ? before.last : r.last };
     else out.push(r);
+    joins = !alone(r);
   }
   return out;
 }
 
-/** The sessions of an ordinary week: without a holiday's dates and times that are not shown. */
-export const weekly = (rows: SessionRow[]): number => rows.filter((r) => !r.dated && !r.vary).length;
+/** The sessions of an ordinary week: without single days and times that are not shown. */
+export const weekly = (rows: SessionRow[]): number => rows.filter((r) => !r.dated && !r.vary && !r.holiday).length;
 export const sportRows = (rows: SessionRow[], slug: string): SessionRow[] => rows.filter((r) => r.sport === slug);
 /** The sports with a page now, most sessions first. */
 export const openSports = (rows: SessionRow[]): { sport: OpenSport; n: number }[] =>

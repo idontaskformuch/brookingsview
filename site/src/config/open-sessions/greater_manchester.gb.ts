@@ -58,5 +58,6 @@ export const GREATER_MANCHESTER_SESSIONS: OpenSessionsConfig = {
   ],
   /** Women's walking football, Move Urmston: £2.50 in the feed, no price under £2.75 on the trust's own page (owner 1 Jan 2027). */
   noPrice: ['U3CLWWF19000123'],
+  hideHoliday: ['wigan'],
   elsewhere: { venue: 'Community Venues', borough: 'wigan', href: BE_WELL_PARKS },
 };

@@ -1845,8 +1845,8 @@
     },
     "data.session-times-overlap": {
       "severity": "hard",
-      "born_from": "Owner 1 Jan 2027, Manchester live: Ashton 'Fun and floats' on Sundays and Howe Bridge 'General swim' on Thursdays had overlapping times, a holiday's times stood beside the usual ones, 'Place: see Details' was a heading, and women's walking football at Urmston had a price its own operator does not charge. Fix: settle() and placeOf() in site/src/lib/open-sessions.ts. Fixture: open-sessions-clashes-2027-01-01.json.",
-      "what": "two times of one activity at one centre on one weekday overlap, a dated time is added to the usual one instead of replacing it, or a session without a known place is shown (vitest open-sessions-clashes.test.ts)"
+      "born_from": "Owner 1 Jan 2027, Manchester live: Ashton 'Fun and floats' on Sundays and Howe Bridge 'General swim' on Thursdays had overlapping times, a holiday's times stood beside the usual ones, 'Place: see Details' was a heading, and women's walking football at Urmston had a price its own operator does not charge. The owner read Be Well's own timetable the same night: Ashton's half-hour starts are real, its holiday times in the feed are not right. Fix: holidayRows(), settle() and placeOf() in site/src/lib/open-sessions.ts. Fixture: open-sessions-clashes-2027-01-01.json.",
+      "what": "two times of one activity at one centre on one weekday overlap without an explanation (explained: another start, another end, the same price), a school holiday time of Wigan is shown or its line is missing, or a session without a known place is shown (vitest open-sessions-clashes.test.ts)"
     },
     "build.manchester-page-words": {
       "severity": "hard",

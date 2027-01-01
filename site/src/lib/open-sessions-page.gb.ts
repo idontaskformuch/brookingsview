@@ -43,11 +43,12 @@ function sessionsHtml(rows: SessionRow[], sport: OpenSport): string {
   return `<div class="ps-swim" data-ps-group data-last="${rows.map((r) => r.last).sort().at(-1)}" data-ages="all" data-open-session="${esc(venue.name)}">${head ? `<p><b>${esc(head)}</b></p>` : ''}<ul class="ps-lines" aria-label="${esc(title || sport.name)}">${lines.join('')}</ul></div>`;
 }
 
-function venueHtml(rows: SessionRow[], sport: OpenSport): string {
-  const { venue } = rows[0];
+function venueHtml(all: SessionRow[], sport: OpenSport): string {
+  const { venue } = all[0], holiday = all.find((r) => r.holiday), rows = all.filter((r) => !r.holiday);
   const groups = groupBy(rows, (r) => JSON.stringify([r.title, r.age, r.price])).sort((a, b) => b.length - a.length || a[0].title.localeCompare(b[0].title));
   return `<li class="ps" id="${venueId(venue.name)}" data-ps data-last="${rows.map((r) => r.last).sort().at(-1)}" data-ages="all"><h3>${esc(venue.name)}</h3>`
     + `<p class="ps-meta">${venue.address ? `<span data-ps-place>${esc(venue.address)}</span> · ` : ''}<a href="${esc(venue.href)}" rel="noopener" aria-label="${esc(`Details: ${sport.name}, ${venue.name}`)}">Details</a></p>`
+    + (holiday ? `<p class="ps-when" data-last="${holiday.last}" data-ps-holiday>School holiday times until ${esc(rowDate(holiday.last, 'en-GB').split(' ').slice(1).join(' '))}: see Details</p>` : '')
     + groups.map((g) => sessionsHtml(g, sport)).join('') + '</li>';
 }
 
