@@ -2,7 +2,7 @@
  *  row from an official source (owner 2026-11-04: no empty shells, and no page where the town has no local effect):
  *  anything else is simply not built, so the host answers a real 404. */
 import { hasConfirmedRow, type HolidayPageData } from '../../lib/holiday-page';
-import { activeHoliday, inCalendarOrder, resolvePageState } from '../../lib/holiday-calendar';
+import { activeHoliday, inCalendarOrder, localDay, resolvePageState } from '../../lib/holiday-calendar';
 import { HOLIDAY_PAGE_DEFS, defForCountry, holidayPageDef, type HolidayPageDef } from './calendar';
 import { TOWN_REGISTRY } from '../../lib/town-registry.mjs';
 import { publicHolidayProfile } from '../../lib/country-profile';
@@ -74,10 +74,12 @@ export function townHasHolidayData(townId: string): boolean {
 }
 
 /** The one holiday whose window is open (the nearest if two are), for the context card; null otherwise. A window
- *  that is open for a season the data does not cover counts as closed, so the card never promises stale facts. */
+ *  that is open for a season the data does not cover counts as closed, so the card never promises stale facts. The card goes the day
+ *  after the holiday ends (Christmas: after 26 December, owner 1 Jan 2027); the page itself stays open to its window's end. */
 export function activeHolidayCard(townId: string, nowMs: number, timezone: string) {
   const covered = holidayPagesForTown(townId).filter((e) => resolvePageState(e.def, e.page.year, nowMs, timezone).kind === 'active');
-  return activeHoliday(covered, nowMs, timezone);
+  const card = activeHoliday(covered, nowMs, timezone);
+  return card && localDay(nowMs, timezone) <= card.day + 86_400_000 ? card : null;
 }
 
 export function holidayListing(townId: string, nowMs: number, timezone: string) {

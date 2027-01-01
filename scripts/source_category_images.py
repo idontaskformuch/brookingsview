@@ -130,35 +130,32 @@ POOL_SIZE = 6
 # NEEDS-HUMAN-REVIEW.md, not worth a per-town value for a tracking param).
 UNSPLASH_APP_NAME = "brookingsview"
 
-# The same human-facing alt text CATEGORY_MOTIFS already had in the retired
-# generate_venue_category_images.py -- reused verbatim, this feature only
-# changes the IMAGE, never the alt text a reader/screen-reader sees. Every
-# image in a category's pool shares the same alt text (it's a description
-# of the CATEGORY, "Civic buildings in Brookings", not of one specific photo).
+# What the photo shows, never the town's name: these are stock photos from elsewhere (owner 1 Jan 2027: Moreno Valley's city hall photo was
+# Beverly Hills). A pool shares one line here; photos that differ get their own in site/src/config/category-images.ts by hand.
 ALT_TEXT: dict[tuple[str, str], str] = {
-    ("brookings_sd", "city_hall"): "Civic buildings in Brookings.",
-    ("brookings_sd", "events"): "Community events in Brookings.",
-    ("brookings_sd", "home_sales"): "Residential homes in Brookings.",
-    ("brookings_sd", "jobs"): "Local employers in Brookings.",
-    ("brookings_sd", "sports"): "Jackrabbits and regional sports in Brookings.",
-    ("brookings_sd", "school_alerts"): "Schools in Brookings.",
-    ("brookings_sd", "weather_alert"): "Weather conditions in Brookings.",
-    ("brookings_sd", "university"): "South Dakota State University in Brookings.",
-    ("moreno_valley_ca", "city_hall"): "Civic buildings in Moreno Valley.",
-    ("moreno_valley_ca", "events"): "Community events in Moreno Valley.",
-    ("moreno_valley_ca", "home_sales"): "Residential homes in Moreno Valley.",
-    ("moreno_valley_ca", "jobs"): "Warehouse and logistics employers in Moreno Valley.",
-    ("moreno_valley_ca", "sports"): "Regional sports in the Moreno Valley area.",
-    ("moreno_valley_ca", "school_alerts"): "Schools in Moreno Valley.",
-    ("moreno_valley_ca", "weather_alert"): "Weather conditions in Moreno Valley.",
-    ("moreno_valley_ca", "traffic"): "Freeway traffic in Moreno Valley.",
-    ("moreno_valley_ca", "workplace_watch"): "Warehouse and logistics workplaces in Moreno Valley.",
-    ("broomfield_co", "city_hall"): "Civic buildings in Broomfield.",
-    ("broomfield_co", "events"): "Community events in Broomfield.",
-    ("broomfield_co", "jobs"): "Local employers in Broomfield.",
-    ("broomfield_co", "traffic"): "Traffic in Broomfield.",
-    ("broomfield_co", "weather_alert"): "Weather conditions in Broomfield.",
-    ("broomfield_co", "workplace_watch"): "Workplaces in Broomfield.",
+    ("brookings_sd", "city_hall"): "A stone building on a street corner.",
+    ("brookings_sd", "events"): "A person holding an American flag at a parade.",
+    ("brookings_sd", "home_sales"): "Residential homes.",
+    ("brookings_sd", "jobs"): "Grain silos and elevators.",
+    ("brookings_sd", "sports"): "A football game.",
+    ("brookings_sd", "school_alerts"): "A school.",
+    ("brookings_sd", "weather_alert"): "Open country and sky.",
+    ("brookings_sd", "university"): "Trees on a lawn.",
+    ("moreno_valley_ca", "city_hall"): "A public building.",
+    ("moreno_valley_ca", "events"): "An outdoor market.",
+    ("moreno_valley_ca", "home_sales"): "Residential homes.",
+    ("moreno_valley_ca", "jobs"): "Warehouses and loading docks.",
+    ("moreno_valley_ca", "sports"): "A football game.",
+    ("moreno_valley_ca", "school_alerts"): "A classroom.",
+    ("moreno_valley_ca", "weather_alert"): "Open country and sky.",
+    ("moreno_valley_ca", "traffic"): "Roads and traffic.",
+    ("moreno_valley_ca", "workplace_watch"): "Trailers and a loading area.",
+    ("broomfield_co", "city_hall"): "A public building.",
+    ("broomfield_co", "events"): "An outdoor market.",
+    ("broomfield_co", "jobs"): "An office building.",
+    ("broomfield_co", "traffic"): "Roads and traffic.",
+    ("broomfield_co", "weather_alert"): "Open country and sky.",
+    ("broomfield_co", "workplace_watch"): "An office interior.",
 }
 
 # (town, category) -> {"query": str, "chosen": [(source, id), ...]}. `query`

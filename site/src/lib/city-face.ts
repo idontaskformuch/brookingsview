@@ -92,7 +92,7 @@ export function pickWeekImage(i: WeekImageInput): WeekImagePick {
  *  category photo, which belongs to no season, in a town whose category photos show the town; else null (a page without a photo). Never
  *  recorded in the history, so a photo added later in the week takes over. The issue is opened by scripts/check_season_images.py. */
 /** Towns whose category photos are of the town itself. Brookings', Moreno Valley's and Broomfield's are stock photos from elsewhere (Moreno
- *  Valley's city_hall-1 shows the Beverly Hills Civic Center, seen 1 Jan 2027): never the front page's photo of the town. */
+ *  Valley's city hall one was the Beverly Hills Civic Center, removed 1 Jan 2027): never the front page's photo of the town. */
 export const TOWNS_WITH_OWN_CATEGORY_PHOTOS: ReadonlySet<string> = new Set(['glasgow', 'chicago_il']);
 const NEUTRAL_ORDER: ImageCategory[] = ['city_hall', 'events', 'university', 'traffic'];
 export function neutralWeekImage(

@@ -377,7 +377,9 @@ def ingest(conn, town_id: str, records: list[dict], dry_run: bool) -> dict:
                          %(website)s, %(hours_text)s, %(lat)s, %(lon)s,
                          %(source_url)s, current_date, %(content_hash)s, now())
                     ON CONFLICT (town_id, slug) DO UPDATE SET
-                        lat = EXCLUDED.lat, lon = EXCLUDED.lon,
+                        -- a row moved to the place's own page as its source keeps its map point (the electric utility, owner 1 Jan 2027)
+                        lat = CASE WHEN places.source_url = EXCLUDED.source_url THEN EXCLUDED.lat ELSE places.lat END,
+                        lon = CASE WHEN places.source_url = EXCLUDED.source_url THEN EXCLUDED.lon ELSE places.lon END,
                         postal_code = COALESCE(places.postal_code, EXCLUDED.postal_code),
                         content_hash = EXCLUDED.content_hash, updated_at = now()
                     """,

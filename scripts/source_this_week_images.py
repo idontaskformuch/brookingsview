@@ -502,18 +502,18 @@ ROUND1_REVIEW: dict[tuple[str, str], dict[str, list]] = {
 }
 
 ALT_TEXT: dict[tuple[str, str], str] = {
-    ("brookings_sd", "winter"): "Winter in Brookings, South Dakota.",
-    ("brookings_sd", "spring"): "Spring in Brookings, South Dakota.",
-    ("brookings_sd", "summer"): "Summer in Brookings, South Dakota.",
-    ("brookings_sd", "autumn"): "Autumn in Brookings, South Dakota.",
-    ("moreno_valley_ca", "winter"): "Winter in Moreno Valley, California.",
-    ("moreno_valley_ca", "spring"): "Spring in Moreno Valley, California.",
-    ("moreno_valley_ca", "summer"): "Summer in Moreno Valley, California.",
-    ("moreno_valley_ca", "autumn"): "Autumn in Moreno Valley, California.",
-    ("broomfield_co", "winter"): "Winter in Broomfield, Colorado.",
-    ("broomfield_co", "spring"): "Spring in Broomfield, Colorado.",
-    ("broomfield_co", "summer"): "Summer in Broomfield, Colorado.",
-    ("broomfield_co", "autumn"): "Autumn in Broomfield, Colorado.",
+    ("brookings_sd", "winter"): "A winter scene.",
+    ("brookings_sd", "spring"): "A spring scene.",
+    ("brookings_sd", "summer"): "A summer scene.",
+    ("brookings_sd", "autumn"): "An autumn scene.",
+    ("moreno_valley_ca", "winter"): "A winter scene.",
+    ("moreno_valley_ca", "spring"): "A spring scene.",
+    ("moreno_valley_ca", "summer"): "A summer scene.",
+    ("moreno_valley_ca", "autumn"): "An autumn scene.",
+    ("broomfield_co", "winter"): "A winter scene.",
+    ("broomfield_co", "spring"): "A spring scene.",
+    ("broomfield_co", "summer"): "A summer scene.",
+    ("broomfield_co", "autumn"): "An autumn scene.",
 }
 
 # (town, season) -> {bucket: [query, ...]}. "built" queries point at
@@ -1346,7 +1346,7 @@ def main() -> int:
                     print(f"Skipping {town}/{holiday}: only {len(chosen)} chosen (< {HOLIDAY_MIN_POOL_SIZE})")
                     continue
                 holiday_label = next((label for hid, label in HOLIDAYS if hid == holiday), holiday)
-                alt = f"{holiday_label} in {TOWN_LABEL[town]}."
+                alt = f"A {holiday_label} scene."  # stock photo from elsewhere: never the town's name (owner 1 Jan 2027)
                 for i, choice in enumerate(chosen, start=1):
                     photo = pexels_get_photo(choice["id"], pexels_key)
                     image_id = f"{town}-{holiday}-{i:02d}"

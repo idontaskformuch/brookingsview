@@ -57,6 +57,7 @@ import { otherTownOf } from '../../lib/place-locality';
 import { buildNow } from '../../lib/build-clock.mjs';
 import { holidayGuardDates } from '../../lib/public-holidays';
 import { todayIn } from '../../lib/city-answers';
+import { hasEnded } from '../../lib/local-day';
 
 export async function getStaticPaths() {
   if (!isSectionBuilt('facilities', siteConfig)) return []; // no detail pages under a section the town does not build (lib/sections.ts)
@@ -96,9 +97,12 @@ const allUpcoming = await getUpcomingStories(['event'], 200);
 // "next 5 events ... plus a link to more" wording.
 // A CPL branch (places from the Data Portal, verification_method cpl_portal): its own CPL listings, matched by lib/portal-events.ts
 // branchOf (owner 19 Dec 2026, batch 2 prep). Every other place: the venue registry as before.
+// Ended rows go before the cap: a list of ended events only would be a heading over nothing (owner 1 Jan 2027, Farm House Collective).
+const notEnded = (s: { occurs_at: string | null; ends_at?: string | null }) =>
+  !s.occurs_at || !hasEnded({ start: new Date(s.occurs_at).toISOString(), end: s.ends_at ? new Date(s.ends_at).toISOString() : null }, buildNow(), siteConfig.timezone);
 const upcomingHere = facility.verification_method === 'cpl_portal'
-  ? branchListings(await getPortalEventStories(), facility.name, 5)
-  : eventsAtVenue(allUpcoming, await getFacilities(), facility.slug, undefined, 5);
+  ? branchListings((await getPortalEventStories()).filter(notEnded), facility.name, 5)
+  : eventsAtVenue(allUpcoming.filter(notEnded), await getFacilities(), facility.slug, undefined, 5);
 
 const hasFullAddress = Boolean(facility.street_address && facility.postal_code);
 
@@ -329,12 +333,9 @@ const breadcrumbTrail: BreadcrumbEntry[] = buildClusterBreadcrumbTrail('faciliti
       {facility.hours_link ? (
         <div class="fact"><dt>Hours</dt><dd><a href={facility.hours_link.url} rel="noopener">{facility.hours_link.label}</a></dd></div>
       ) : hours.length > 0 ? (
-        <div class="fact">
+        <div class="fact" data-open-status-row hidden>
           <dt>Hours</dt>
-          <dd>
-            <span class="open-status" data-open-status-badge hidden></span>
-            <noscript><span class="hours-text">See weekly hours below.</span></noscript>
-          </dd>
+          <dd><span class="open-status" data-open-status-badge hidden></span></dd>
         </div>
       ) : facility.hours_text ? (
         <div class="fact"><dt>Hours</dt><dd><span class="hours-text">{facility.hours_text}</span></dd></div>
@@ -418,9 +419,9 @@ const breadcrumbTrail: BreadcrumbEntry[] = buildClusterBreadcrumbTrail('faciliti
     )}
 
     {upcomingHere.length > 0 && (
-      <>
+      <section>
         <h2 class="section-label">Upcoming events here</h2>
-        <ul class="events" data-hide-ended>
+        <ul class="events" data-hide-ended data-hide-section>
           {upcomingHere.map((s) => (
             <li data-start={s.occurs_at ? new Date(s.occurs_at).toISOString() : undefined} data-end={s.ends_at ? new Date(s.ends_at).toISOString() : undefined}>
               {linkTarget(s) ? <a href={linkTarget(s)!}>{s.title}</a> : s.title}
@@ -432,7 +433,7 @@ const breadcrumbTrail: BreadcrumbEntry[] = buildClusterBreadcrumbTrail('faciliti
         {otherTown
           ? <p class="more-events"><a href="/events/#h-nearby">More events near {siteConfig.cityName} →</a></p>
           : <p class="more-events"><a href="/events/">See all events in {siteConfig.cityName} →</a></p>}
-      </>
+      </section>
     )}
 
     <p class="back"><a href="/facilities/">← All local facilities</a></p>
@@ -490,6 +491,7 @@ const breadcrumbTrail: BreadcrumbEntry[] = buildClusterBreadcrumbTrail('faciliti
       const status = computePlaceOpenStatus(payload.hours, payload.exceptions, new Date(), payload.timezone, !!payload.gb, payload.sun ?? null, payload.guard ?? []);
       if (status.known) {
         badge.hidden = false;
+        badge.closest<HTMLElement>('[data-open-status-row]')?.removeAttribute('hidden');
         badge.className = `open-status ${status.isOpen ? 'open-status--open' : 'open-status--closed'}`;
         badge.textContent = status.isOpen
           ? `Open now — closes ${status.closesAt} today`
@@ -513,6 +515,7 @@ const breadcrumbTrail: BreadcrumbEntry[] = buildClusterBreadcrumbTrail('faciliti
 .visit-notes { max-width: 40rem; margin: 1.25rem 0; }
 .visit-notes h2 { margin: 0 0 0.4rem; font-size: 1.1rem; }
 .fact { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 0.75rem; padding: 0.375rem 0; border-bottom: 1px solid var(--rule); }
+.fact[hidden] { display: none; }
 .fact dt { font-family: var(--font-ui); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
 .fact dd { margin: 0; overflow-wrap: anywhere; }
 .open-status { display: block; font-weight: 700; font-size: 0.9rem; margin-bottom: 0.15rem; }

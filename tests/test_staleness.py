@@ -204,6 +204,8 @@ def test_thresholds_sub_source_then_block_then_default():
     assert event_source_threshold(bf, no_own) == DEFAULT_STALENESS_DAYS["events"] == 7
     mv = _cfg("moreno_valley_ca")["data_sources"]["events"]  # the block's own 21 (owner 2026-11-24) is the default for its sources
     assert event_source_threshold(mv, next(s for s in mv["sources"] if s["name"] == "berc")) == 21
+    # its calendar ended 31 December with January not published yet (21.9 days on 1 Jan 2027, owner: 35)
+    assert event_source_threshold(mv, next(s for s in mv["sources"] if s["name"] == "farm_house_collective")) == 35
 
 
 def test_a_block_with_every_source_paused_is_not_checked_and_never_stale():

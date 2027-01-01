@@ -781,6 +781,8 @@ const CITIES: Record<string, SiteConfig> = {
     help: { enabled: true, foodTerm: 'Food pantries', postcodeSearch: false },
     // Owner 2026-11-05: the AI content track (essays, recipes, reviews, columns) is retired here too: no /s/ pages (404), sections redirect to /.
     contentTrackRetired: true,
+    // No photo of its own city hall: the stock one was the Beverly Hills Civic Center, removed (owner 1 Jan 2027: rather none).
+    imageCategoriesNotRequired: ['city_hall'],
     disabledSections: ['reviews', 'recipes', 'editorials', 'columns'],
     safetyNotices: true,
     eveningLayer: { mode: 'threshold', maxMiles: 35, includeTicketmasterSports: true, cards: { regions: {}, hidePrice: true, cityLabels: true } },

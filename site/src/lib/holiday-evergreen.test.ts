@@ -227,6 +227,14 @@ describe('/holidays/ listing and the single context card', () => {
     expect(activeHolidayCard('glasgow', D(2026, 12, 20), TOWN_TZ.glasgow)?.def.slug).toBe('christmas');
     expect(activeHolidayCard('glasgow', D(2027, 1, 10), TOWN_TZ.glasgow)).toBeNull();
   });
+  // Owner 1 Jan 2027: Moreno Valley's /events/ still had "Christmas Dec 25". The page's window is open to 4 January, the card is not.
+  it('the Christmas card goes after 26 December in every town, while its page stays', () => {
+    for (const [town, tz] of Object.entries(TOWN_TZ)) {
+      if (!holidayPageFor(town, 'christmas')) continue;
+      expect(activeHolidayCard(town, D(2026, 12, 26), tz)?.def.slug, town).toBe('christmas');
+      for (const day of [D(2026, 12, 27), D(2026, 12, 31), D(2027, 1, 1)]) expect(activeHolidayCard(town, day, tz), town).toBeNull();
+    }
+  });
   it('with two open windows the nearest holiday wins', () => {
     const entries = [{ def: xmas }, { def: vet }];
     expect(activeHoliday(entries, D(2026, 11, 5), UTC)?.def.slug).toBe('veterans-day');

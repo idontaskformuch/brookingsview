@@ -1842,6 +1842,21 @@
       "severity": "hard",
       "born_from": "Owner 31 Dec 2026: Glasgow's /holidays/ rows for Jan 1 and Jan 4, 2027 linked to /christmas/ beside /new-year/. The Christmas window runs past New Year there. Fix: publicHolidayRows in site/src/lib/public-holidays.ts leaves the Christmas page out from Jan 1 to 4 in Glasgow. Test: new-year.test.ts, with the Scottish dataset's own rows.",
       "what": "a /holidays/ row from January 1 to 4 links to /christmas/ (vitest)"
+    },
+    "build.stock-photo-names-no-town": {
+      "severity": "hard",
+      "born_from": "1 Jan 2027, seen by eye: Moreno Valley's 'Civic buildings in Moreno Valley.' was a stock photo of the Beverly Hills Civic Center, and every other Pexels photo in Brookings, Moreno Valley and Broomfield had the town's name in its alt text. Fix: that photo removed, alt texts say what is pictured. Test: category-images.test.ts.",
+      "what": "a Pexels photo's alt text names a town or state, or Moreno Valley has a city hall photo (vitest)"
+    },
+    "build.holiday-card-after-the-day": {
+      "severity": "hard",
+      "born_from": "Owner 1 Jan 2027: /events/ in Moreno Valley still had the card 'Christmas Dec 25'. The card followed the page's window, open to 4 January. Fix: activeHolidayCard in site/src/config/holiday-pages/registry.ts. Test: holiday-evergreen.test.ts.",
+      "what": "the holiday card shows later than the day after the holiday (vitest)"
+    },
+    "build.place-page-no-empty-rows": {
+      "severity": "hard",
+      "born_from": "Owner 1 Jan 2027, /facilities/farm-house-collective/: an empty 'Hours' row (no open/closed answer on a public holiday) and 'Upcoming events here' over nothing (Lakers vs Pelicans, 31 Dec, had ended). Fix: data-open-status-row and data-hide-section in site/src/pages/facilities/[slug].astro, ended rows left out at build. Test: hide-ended.test.ts.",
+      "what": "a place page shows an Hours row without a value or an events heading without events (vitest)"
     }
   }
 }

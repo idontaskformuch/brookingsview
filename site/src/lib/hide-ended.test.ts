@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { buildSync } from 'esbuild';
 import { chromium, type Browser } from 'playwright-core';
 import { siteThresholds } from './thresholds.mjs';
@@ -87,5 +88,23 @@ describe.skipIf(!browser)('sweepEnded in a real browser', { timeout: 30_000 }, (
     expect(await run(status, '2026-10-23T17:00:00Z')).toMatchObject({ statusShown: false, status: '' });
     expect(await run(status, '2026-10-23T19:00:00Z')).toMatchObject({ statusShown: true, status: 'This event is on now.' });
     expect(await run(status, '2026-10-23T22:00:00Z')).toMatchObject({ statusShown: true, status: 'This event has passed.' });
+  });
+
+  // Owner 1 Jan 2027: /facilities/farm-house-collective/ had "Upcoming events here" over nothing after Lakers vs Pelicans (31 Dec).
+  it('a place page: the events heading and its link go with the last row, and an Hours row without an answer is hidden', async () => {
+    const src = readFileSync(new URL('../pages/facilities/[slug].astro', import.meta.url), 'utf8');
+    expect(src).toMatch(/<section>\s*<h2 class="section-label">Upcoming events here<\/h2>\s*<ul class="events" data-hide-ended data-hide-section>/);
+    expect(src).toContain('<div class="fact" data-open-status-row hidden>');
+    expect(src).toContain('.fact[hidden] { display: none; }');
+    const page = await browser!.newPage();
+    await page.setContent(`<!doctype html><body><section id="here"><h2>Upcoming events here</h2><ul data-hide-ended data-hide-section>
+      <li data-start="2027-01-01T03:00:00.000Z">Lakers vs Pelicans</li></ul><p>See all events</p></section></body>`);
+    await page.addScriptTag({ content: bundle });
+    const shown = await page.evaluate(() => {
+      (window as any).HE.sweepEnded(document, new Date('2027-01-01T20:00:00Z'), 'America/Los_Angeles');
+      return getComputedStyle(document.querySelector('#here')!).display !== 'none';
+    });
+    await page.close();
+    expect(shown).toBe(false);
   });
 });
