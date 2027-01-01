@@ -68,10 +68,10 @@ import { daysBetween, todayIn } from './election';
 import { countVisible, helpPageHasEnough } from './help-visibility';
 import { calendarDateParts } from './calendar-date';
 import type { Season } from './this-week-images';
-import { pickWeekImage, recordedWeekImage } from './city-face';
+import { neutralWeekImage, pickWeekImage, recordedWeekImage } from './city-face';
+import type { ImageRef } from './images';
 import type { ThisWeekImage } from '../config/this-week-images';
 import type { DateYMD } from './holidays';
-import type { HolidayImage } from '../config/holidays';
 import type { MeetingDecision } from './meeting-decisions';
 import { FROZEN_EVENT_SOURCES, hiddenFrozenSlugs } from './frozen-sources.mjs';
 import { hasVenueClosures, venueClosedAt } from './venue-closures';
@@ -945,18 +945,15 @@ export async function getAllWeeklyStories(): Promise<Story[]> {
  *  pick STABLE rather than merely "probably the same" -- and only select +
  *  persist a new one when none exists yet.
  *
- *  Throws (fails the build) when no eligible candidate exists, same
- *  "never silently degrade" principle as assertCategoryImagesComplete()/
- *  resolveVenue()'s hasResolvedAddress() gate elsewhere in this codebase --
- *  reusing a recently-shown or wrong-season image would defeat the entire
- *  point of this feature more quietly than just failing the build does. */
+ *  A missing photo never fails the build (owner 1 Jan 2027): without an eligible one the page takes a neutral photo of the town
+ *  (lib/city-face.ts neutralWeekImage) or none, and scripts/check_season_images.py has opened an issue 30 days ahead. */
 export async function resolveThisWeekImage(
   isoYearWeek: string,
   season: Season,
   pool: ThisWeekImage[],
   weekMonday: DateYMD,
   weekSunday: DateYMD,
-): Promise<ThisWeekImage | HolidayImage> {
+): Promise<(ImageRef & { id: string }) | null> {
   // The pick itself is lib/city-face.ts's pickWeekImage() (pure, simulated over a whole year in city-face.test.ts): an active holiday's
   // pool first, minus the photo reserved for the holiday's page; the season pool otherwise or when the holiday pool has nothing eligible.
   const existing = (await sql`
@@ -965,26 +962,19 @@ export async function resolveThisWeekImage(
   `) as { image_id: string }[];
   if (existing.length > 0) {
     const found = recordedWeekImage(TOWN_ID, existing[0].image_id, weekMonday, weekSunday, pool);
-    if (!found) {
-      throw new Error(
-        `resolveThisWeekImage: town "${TOWN_ID}" week "${isoYearWeek}" already recorded image_id ` +
-        `"${existing[0].image_id}", but no pool entry with that id exists anymore (checked both the season ` +
-        'pool and, if a holiday is active this week, the holiday pool) -- it was likely removed during ' +
-        'curation. Fix config/this-week-images.ts or config/holidays.ts (re-add it, or re-point this ' +
-        'historical row at a replacement) rather than silently re-selecting a different image for an ' +
-        'already-published week.',
-      );
-    }
-    return found;
+    if (found) return found;
+    // Removed from the pool during curation: another photo is picked, the build goes on (owner 1 Jan 2027).
+    console.warn(`::warning::[this-week-image] ${TOWN_ID} ${isoYearWeek}: the recorded photo "${existing[0].image_id}" is no longer in the pool; another one is shown`);
   }
 
   const history = (await sql`
     SELECT image_id, shown_at FROM this_week_image_usage WHERE town_id = ${TOWN_ID}
   `) as { image_id: string; shown_at: string }[];
-  const pick = pickWeekImage({
+  const input = {
     town: TOWN_ID, isoYearWeek, monday: weekMonday, sunday: weekSunday, seasonPool: pool,
     history: history.map((h) => ({ imageId: h.image_id, shownAt: new Date(h.shown_at) })), now: buildNow(),
-  });
+  };
+  const pick = pickWeekImage(input);
   if (pick.holidayFellBack) {
     console.warn(
       `resolveThisWeekImage: active holiday "${pick.holiday!.holiday}" for town "${TOWN_ID}" week ` +
@@ -993,12 +983,9 @@ export async function resolveThisWeekImage(
     );
   }
   if (!pick.image) {
-    throw new Error(
-      `resolveThisWeekImage: no eligible "This week" image for town "${TOWN_ID}", week "${isoYearWeek}", ` +
-      `season "${season}" -- every candidate for this town+season was shown within the last 60 days, or ` +
-      'config/this-week-images.ts has no entry at all for this town+season. Add more curated images ' +
-      '(see that file\'s own module comment) rather than letting this fall back to a stale or wrong-season pick.',
-    );
+    const neutral = neutralWeekImage(input);
+    console.warn(`::warning::[this-week-image] ${TOWN_ID} ${isoYearWeek}: no ${season} photo to show; ${neutral ? `${neutral.path} instead` : 'the page has none'}. Add photos: scripts/source_this_week_images.py`);
+    return neutral;
   }
   await recordThisWeekImageUse(isoYearWeek, pick.image.id);
   return pick.image;

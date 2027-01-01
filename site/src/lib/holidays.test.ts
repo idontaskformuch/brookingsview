@@ -249,7 +249,7 @@ describe('53-week year handling (2026-10-07 review instruction: 2026 has an ISO 
 });
 
 describe('holiday-aware season-pool coverage/size checks (2026-10-07 review instruction)', () => {
-  /** build-checks.ts's assertThisWeekImageCoverage()/assertThisWeekSeasonPoolSizes()
+  /** build-checks.ts's warnThisWeekImageCoverage()/warnThisWeekSeasonPoolSizes()
    *  used to compute "is this week covered" purely from the SEASON pool,
    *  with no idea an active holiday pool might already be serving that
    *  exact week -- confirmed live by simulating Dec 7 2026 (w50) against
@@ -270,7 +270,7 @@ describe('holiday-aware season-pool coverage/size checks (2026-10-07 review inst
   ];
 
   function effectiveCoverageForDec7Scenario(): WeekCoverage[] {
-    // Mirrors assertThisWeekImageCoverage()'s own 8-week horizon starting
+    // Mirrors warnThisWeekImageCoverage()'s own 8-week horizon starting
     // at the real-world week containing Dec 7 2026 (w50).
     const weekSlugs = ['2026-w50', '2026-w51', '2026-w52', '2026-w53', '2027-w01', '2027-w02', '2027-w03', '2027-w04'];
     const weekInfos = weekSlugs.map((slug) => weekInfoForSlug(slug, 'America/Chicago')!);
@@ -301,8 +301,7 @@ describe('holiday-aware season-pool coverage/size checks (2026-10-07 review inst
     expect(forwardCoverageWeeks(coverage)).toBe(3);
   });
 
-  it('the CURRENT week (w50) being holiday-covered is what turns assertThisWeekSeasonPoolSizes()\'s ' +
-     'THROW into a WARN -- this is the exact boolean that check now branches on', () => {
+  it('the CURRENT week (w50) being holiday-covered counts as covered although the season pool is empty', () => {
     const w50 = weekInfoForSlug('2026-w50', 'America/Chicago')!;
     const holidayCoversNow = holidayPoolSizeForWeek(HOLIDAYS, fourImageChristmasPool, 'brookings_sd', w50.monday, w50.sunday) > 0;
     expect(holidayCoversNow).toBe(true);

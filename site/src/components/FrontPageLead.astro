@@ -7,14 +7,15 @@
  *  (cityImageSlot). A holiday secondary keeps its insight lines (Fas 1c). Only the lead photo loads with priority; thumbnails are lazy. */
 import { leadDeckLines, type FrontPage, type FrontPageItem, type FrontPageType } from '../lib/front-page';
 import RelKicker from './RelKicker.astro';
-import { cityImageSlot, responsiveSrc, type CityImage } from '../lib/city-face';
+import { cityImageSlot, responsiveSrc } from '../lib/city-face';
+import type { ImageRef } from '../lib/images';
 import type { BlockImage } from '../lib/home-blocks';
 import CityPhoto from './CityPhoto.astro';
 
 interface Props {
   page: FrontPage;
   /** The week's front-page photo; null when the town has no pool yet. */
-  cityImage: CityImage | null;
+  cityImage: (ImageRef & { id: string }) | null;
   /** One thumbnail per secondary, same order (null: none could be found). */
   thumbs: (BlockImage | null)[];
 }

@@ -5,9 +5,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import {
-  pickWeekImage, reservedHolidayImage, reserveFrom, holidayBandImage, cityImageSlot, responsiveSrc, weeksInWindow, reservedIdsForWeek,
+  neutralWeekImage, pickWeekImage, reservedHolidayImage, reserveFrom, holidayBandImage, cityImageSlot, responsiveSrc, weeksInWindow, reservedIdsForWeek,
   type CityImage,
 } from './city-face';
+import { categoryImagesFor } from '../config/category-images';
 import { thisWeekImagesFor } from '../config/this-week-images';
 import { townHolidays, holidayImagesFor } from '../config/holidays';
 import { holidayWindow, type DateYMD } from './holidays';
@@ -45,6 +46,33 @@ function simulate(town: string) {
   }
   return { byWeek, days, history };
 }
+
+describe('a missing photo never stops a build (QA build.season-photo-missing, owner 1 Jan 2027)', () => {
+  const week = (iso: string, town: string) => weekInfoForInstant(new Date(iso), tzOf(town));
+  const input = (town: string, iso: string, seasonPool = thisWeekImagesFor(town), history: ThisWeekUsageRecord[] = []) => {
+    const w = week(iso, town);
+    return { town, isoYearWeek: w.slug, monday: w.monday, sunday: w.sunday, seasonPool, history, now: new Date(iso) };
+  };
+  it.each(TOWNS)('%s on 1 March without spring photos: a photo of the town from its category pools', (town) => {
+    const notSpring = thisWeekImagesFor(town).filter((i) => !i.seasons.includes('spring'));
+    const i = input(town, '2027-03-01T18:00:00Z', notSpring);
+    expect(pickWeekImage(i).image).toBeNull();
+    const img = neutralWeekImage(i)!;
+    expect(img.id).toBe(`neutral:${img.path}`);
+    expect(Object.values(categoryImagesFor(town)).flat().map((c) => c.path)).toContain(img.path);
+  });
+  it('every photo of the season shown within 60 days: the one shown longest ago', () => {
+    const town = 'brookings_sd';
+    const winter = thisWeekImagesFor(town).filter((i) => i.seasons.includes('winter'));
+    const now = Date.parse('2027-01-19T18:00:00Z');
+    const history = winter.map((i, n) => ({ imageId: i.id, shownAt: new Date(now - (n + 1) * DAY) }));
+    const i = input(town, '2027-01-19T18:00:00Z', winter, history);
+    expect(neutralWeekImage(i)!.id).toBe(winter.at(-1)!.id);
+  });
+  it('a town without any photo gets none', () => {
+    expect(neutralWeekImage(input('greater_manchester', '2027-03-01T18:00:00Z', []), {})).toBeNull();
+  });
+});
 
 describe('front-page photo rotation, every day 7 Sep 2026 - 28 Feb 2027', () => {
   for (const town of TOWNS) {

@@ -93,15 +93,10 @@ export interface SeasonPoolSize {
  * firing every build until the gap is actually closed, not just once).
  */
 /** Seasons for which a town has no "This week" image at all. Used for a pre-launch town (noindexSite, Glasgow), whose
- *  full pool checks are skipped: a missing season is a WARNING until `deadlineMs` (owner, 2026-10-24: Glasgow's spring
- *  and summer pools may be missing until 1 March 2027) and an ERROR from then on, since spring would render with none. */
+ *  full pool checks are skipped: a missing season is a warning in the build, never an error (owner 1 Jan 2027). */
 export function missingSeasonPools(pool: ThisWeekImage[], townId: string): Season[] {
   const seasons: Season[] = ['winter', 'spring', 'summer', 'autumn'];
   return seasons.filter((s) => !pool.some((img) => img.town_ids.includes(townId as ThisWeekImage['town_ids'][number]) && img.seasons.includes(s)));
-}
-
-export function seasonPoolGapSeverity(nowMs: number, deadlineMs: number): 'warn' | 'error' {
-  return nowMs < deadlineMs ? 'warn' : 'error';
 }
 
 export function seasonPoolSizes(
@@ -144,7 +139,7 @@ export interface WeekCoverage {
  * an editor can act on well before a week actually runs dry: "does
  * config/this-week-images.ts have ANY entry at all for this town+season,
  * for each of the next N weeks" -- see build-checks.ts's
- * assertThisWeekImageCoverage() for the warn/fail thresholds built on top
+ * warnThisWeekImageCoverage() for the thresholds built on top
  * of this.
  *
  * `weeks` is supplied by the caller (real ISO-week slug + 1-12 calendar

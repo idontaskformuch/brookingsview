@@ -7,7 +7,7 @@ import {
 } from './this-week-images';
 import { THIS_WEEK_IMAGES, type ThisWeekImage } from '../config/this-week-images';
 import type { Town } from '../config/category-images';
-import { missingSeasonPools, seasonPoolGapSeverity } from './this-week-images';
+import { missingSeasonPools } from './this-week-images';
 
 function img(id: string, seasons: Season[], townIds: Town[] = ['brookings_sd']): ThisWeekImage {
   return {
@@ -373,10 +373,5 @@ describe('missingSeasonPools (pre-launch towns)', () => {
   it('lists the seasons with no image for the town', () => {
     expect(missingSeasonPools([img('autumn'), img('winter')], 'glasgow').sort()).toEqual(['spring', 'summer']);
     expect(missingSeasonPools([img('autumn'), img('winter')], 'brookings_sd').length).toBe(4);
-  });
-  it('is a warning before 1 March 2027 and an error from then on', () => {
-    const deadline = Date.parse('2027-03-01T00:00:00Z');
-    expect(seasonPoolGapSeverity(Date.parse('2027-02-28T23:59:00Z'), deadline)).toBe('warn');
-    expect(seasonPoolGapSeverity(deadline, deadline)).toBe('error');
   });
 });

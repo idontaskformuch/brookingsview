@@ -150,6 +150,29 @@ jobs:
           cat times.md
           cat times.md >> "$GITHUB_STEP_SUMMARY"
 
+  # "This week" photos for the season now and 30 days ahead (owner 1 Jan 2027): a build goes on with a neutral photo, this opens the issue.
+  season-images:
+    needs: guard
+    if: needs.guard.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version-file: .python-version
+      - run: pip install -r requirements.txt
+      - run: npm ci
+        working-directory: site
+      - run: python -m scripts.check_season_images
+
   # Owner 2026-11-15 (part 3, option A): the live sitemap and the robots tags of the data-driven pages, once a day per town, kept 90 days,
   # so the next inventory can count index switches (scripts/snapshot_live_index.mjs). Glasgow: only the sitemap and the addresses its
   # Cloudflare challenge already lets through. Plain reads with the builds' user agent: no browser, no analytics, never deploys.

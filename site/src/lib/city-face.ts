@@ -16,6 +16,8 @@ import {
 } from './holidays';
 import { selectThisWeekImage, seasonForMonth, stableHash, type Season, type ThisWeekUsageRecord } from './this-week-images';
 import { DAY_MS } from './units';
+import { categoryImagesFor } from '../config/category-images';
+import type { ImageCategory, ImageRef } from './images';
 
 export type CityImage = ThisWeekImage | HolidayImage;
 
@@ -61,7 +63,7 @@ export interface WeekImageInput {
 }
 
 export interface WeekImagePick {
-  /** null: nothing eligible (the caller fails the build, see db.ts). */
+  /** null: nothing eligible; the caller takes a neutral photo (neutralWeekImage), never a failed build. */
   image: CityImage | null;
   holiday: ActiveHolidayMatch | null;
   season: Season;
@@ -83,6 +85,26 @@ export function pickWeekImage(i: WeekImageInput): WeekImagePick {
   }
   const id = selectThisWeekImage(i.seasonPool, i.town, season, i.history, i.isoYearWeek, i.now);
   return { image: id ? i.seasonPool.find((img) => img.id === id)! : null, holiday: match, season, holidayFellBack };
+}
+
+/** A missing photo never stops a build (owner 1 Jan 2027: spring had no photos in four towns, and every build would have failed from 30 Jan).
+ *  When the week has no eligible photo: the season's photo shown longest ago, although it was up within 60 days; without any for the season a
+ *  photo of the town from its category pools, which belong to no season; null when the town has none at all (a page without a photo). Never
+ *  recorded in the history, so a photo added later in the week takes over. The issue is opened by scripts/check_season_images.py. */
+const NEUTRAL_ORDER: ImageCategory[] = ['city_hall', 'events', 'university', 'traffic'];
+export function neutralWeekImage(
+  i: WeekImageInput, categories: Partial<Record<ImageCategory, ImageRef[]>> = categoryImagesFor(i.town),
+): (ImageRef & { id: string }) | null {
+  const season = seasonForMonth(i.monday.m);
+  const seed = stableHash(`${i.town}:${i.isoYearWeek}`);
+  const shown = (id: string) => Math.max(0, ...i.history.filter((h) => h.imageId === id).map((h) => h.shownAt.getTime()));
+  const own = i.seasonPool.filter((img) => img.town_ids.includes(i.town as never) && img.seasons.includes(season))
+    .sort((a, b) => shown(a.id) - shown(b.id) || a.id.localeCompare(b.id));
+  if (own.length > 0) return own[0];
+  const pool = NEUTRAL_ORDER.map((c) => categories[c] ?? []).find((p) => p.length > 0);
+  if (!pool) return null;
+  const pick = pool[seed % pool.length];
+  return { ...pick, id: `neutral:${pick.path}` };
 }
 
 /** A recorded id for a week, looked up in the season pool and the holiday's full pool (a row may name a photo recorded before the

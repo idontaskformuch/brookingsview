@@ -50,17 +50,17 @@ import { facilityTitleElements } from './facility-lede';
 import { weekInfoForInstant, currentWeekInfo } from './this-week';
 import { localDateParts } from './events';
 import {
-  weeksCoverage, forwardCoverageWeeks, seasonPoolSizes, seasonForMonth, missingSeasonPools, seasonPoolGapSeverity, MIN_POOL_SIZE_FOR_60_DAY_RULE, RECOMMENDED_MIN_POOL_SIZE,
+  weeksCoverage, forwardCoverageWeeks, seasonPoolSizes, seasonForMonth, missingSeasonPools, MIN_POOL_SIZE_FOR_60_DAY_RULE, RECOMMENDED_MIN_POOL_SIZE,
   type WeekCoverage, type SeasonPoolSize,
 } from './this-week-images';
 import { THIS_WEEK_IMAGES } from '../config/this-week-images';
 import { holidayPoolSizesDueSoon, holidayPoolSizeForWeek as _holidayPoolSizeForWeek, type DateYMD } from './holidays';
 import { townHolidays, HOLIDAY_IMAGES } from '../config/holidays';
 import { sectionsFor } from './section-hero';
-import { buildNow, buildNowMs } from './build-clock.mjs';
+import { buildNow } from './build-clock.mjs';
 import { dayRange } from './evening-meta';
 import { weekendFriday } from './evening-weekend';
-import { BUILD_CHECK_TITLE_MAX_LENGTH as TITLE_MAX_LENGTH, BUILD_CHECK_MIN_H1_WORDS as MIN_H1_WORDS, BUILD_CHECK_MAX_TITLE_H1_SIMILARITY as MAX_TITLE_H1_SIMILARITY, THIS_WEEK_IMAGE_COVERAGE_HORIZON_WEEKS, THIS_WEEK_IMAGE_COVERAGE_WARN_THRESHOLD, THIS_WEEK_IMAGE_COVERAGE_FAIL_THRESHOLD, SEASON_POOL_SHIFT_WARNING_DAYS, HOLIDAY_WINDOW_WARNING_DAYS, HOLIDAY_MIN_POOL_SIZE } from './constants';
+import { BUILD_CHECK_TITLE_MAX_LENGTH as TITLE_MAX_LENGTH, BUILD_CHECK_MIN_H1_WORDS as MIN_H1_WORDS, BUILD_CHECK_MAX_TITLE_H1_SIMILARITY as MAX_TITLE_H1_SIMILARITY, THIS_WEEK_IMAGE_COVERAGE_HORIZON_WEEKS, THIS_WEEK_IMAGE_COVERAGE_WARN_THRESHOLD, SEASON_POOL_SHIFT_WARNING_DAYS, HOLIDAY_WINDOW_WARNING_DAYS, HOLIDAY_MIN_POOL_SIZE } from './constants';
 
 let checked = false;
 
@@ -472,7 +472,7 @@ function holidayPoolSizeForWeek(monday: DateYMD, sunday: DateYMD): number {
 /** "This week" image pool, forward-looking coverage guardrail -- see
  *  lib/this-week-images.ts's weeksCoverage()/forwardCoverageWeeks() for the
  *  pure pool-only math this wraps. Deliberately NOT a duplicate of db.ts's
- *  resolveThisWeekImage() own per-week throw (kept as-is, unchanged): that
+ *  resolveThisWeekImage()'s own neutral photo: that
  *  one additionally accounts for the live 60-day no-repeat usage history
  *  from the DB, so it's the authoritative check for whether THIS week's
  *  build will actually succeed. This check is a cheaper, static radar with
@@ -496,12 +496,9 @@ function holidayPoolSizeForWeek(monday: DateYMD, sunday: DateYMD): number {
  *  runway to add more curated images (scripts/source_this_week_images.py)
  *  before it becomes a real failure.
  *
- *  THROW when fewer than THIS_WEEK_IMAGE_COVERAGE_FAIL_THRESHOLD -- i.e. the
- *  CURRENT week's own pool is already empty. db.ts's resolveThisWeekImage()
- *  would fail the build anyway once WeeklyRoundup.astro actually renders,
- *  but this throws earlier, with the full forward picture already in the
- *  message, rather than waiting for that render to happen. */
-function assertThisWeekImageCoverage(): void {
+ *  Never an error (owner 1 Jan 2027: spring had no photos, and four towns' builds would have stopped on 30 Jan): the page takes a
+ *  neutral photo (lib/city-face.ts neutralWeekImage). */
+function warnThisWeekImageCoverage(): void {
   const now = buildNow();
   const weekInfos = Array.from({ length: THIS_WEEK_IMAGE_COVERAGE_HORIZON_WEEKS }, (_, i) =>
     weekInfoForInstant(new Date(now.getTime() + i * 7 * 86_400_000), siteConfig.timezone));
@@ -515,15 +512,6 @@ function assertThisWeekImageCoverage(): void {
   });
   const forward = forwardCoverageWeeks(coverage);
 
-  if (forward < THIS_WEEK_IMAGE_COVERAGE_FAIL_THRESHOLD) {
-    throw new Error(
-      `Build-time "This week" image coverage check failed for "${TOWN_ID}": the CURRENT week ` +
-      `(${coverage[0].isoYearWeek}, ${coverage[0].season}) has zero eligible images in ` +
-      `config/this-week-images.ts. Next ${THIS_WEEK_IMAGE_COVERAGE_HORIZON_WEEKS} weeks: ${describeCoverage(coverage)}. ` +
-      'Add curated images via scripts/source_this_week_images.py before this town can build.',
-    );
-  }
-
   if (forward < THIS_WEEK_IMAGE_COVERAGE_WARN_THRESHOLD) {
     console.warn(
       `\n⚠️  "This week" image coverage for "${TOWN_ID}" runs out in ${forward} week(s) ` +
@@ -533,24 +521,17 @@ function assertThisWeekImageCoverage(): void {
     );
   }
 
-  assertThisWeekSeasonPoolSizes(now);
-  assertHolidayPoolSizes(now);
+  warnThisWeekSeasonPoolSizes(now);
+  warnHolidayPoolSizes(now);
 }
 
 
-/** Pre-launch towns (noindexSite) skip the photo-pool checks above. A pre-launch town that already HAS some "This
- *  week" images but not every season gets a loud warning, and an error once the first missing season begins
- *  (owner, 2026-10-24: Glasgow's spring/summer pools are allowed to be missing until 1 March 2027). */
-const PRELAUNCH_SEASON_POOL_DEADLINE_MS = Date.parse('2027-03-01T00:00:00Z');
-function checkPrelaunchSeasonPools(): void {
+/** Pre-launch towns (noindexSite) skip the photo-pool checks above. One that already HAS some "This week" images but not every season gets
+ *  a warning, never an error (owner 1 Jan 2027; before: an error from 1 March 2027). */
+function warnPrelaunchSeasonPools(): void {
   if (!THIS_WEEK_IMAGES.some((img) => img.town_ids.includes(siteConfig.townId as never))) return;
   const missing = missingSeasonPools(THIS_WEEK_IMAGES, TOWN_ID);
-  if (missing.length === 0) return;
-  const msg = `"${TOWN_ID}" has no "This week" images for: ${missing.join(', ')}. Add curated pools before 1 March 2027 (see .claude/annual.md).`;
-  if (seasonPoolGapSeverity(buildNowMs(), PRELAUNCH_SEASON_POOL_DEADLINE_MS) === 'error') throw new Error(`Build-time season pool check failed: ${msg}`);
-  console.warn(`
-⚠️  [build-checks] ${msg}
-`);
+  if (missing.length > 0) console.warn(`\n⚠️  [build-checks] "${TOWN_ID}" has no "This week" images for: ${missing.join(', ')}.\n`);
 }
 
 function describeSeasonPools(sizes: SeasonPoolSize[]): string {
@@ -569,46 +550,16 @@ function describeSeasonPools(sizes: SeasonPoolSize[]): string {
  *  date -- see seasonPoolSizes()'s own comment for why that's worth doing
  *  ahead of weeksCoverage() ever reaching that boundary itself.
  *
- *  THROW below MIN_POOL_SIZE_FOR_60_DAY_RULE (9) -- the 60-day rule cannot
- *  be upheld indefinitely at this size, regardless of usage history. BUT
- *  only for the 'current' scope when the week happening RIGHT NOW isn't
- *  already covered by an active, non-empty holiday pool (holidayPoolSizeForWeek()
- *  above) -- otherwise this threw on an empty winter season pool throughout
- *  the Dec 11-25 Christmas window even though that window's own pool was
- *  already covering every one of those weeks (2026-10-07 review, same
- *  diagnosis as assertThisWeekImageCoverage() above). Still WARNS in that
- *  case, since the season pool genuinely will be needed the moment the
- *  holiday window ends -- just doesn't hard-fail a build that would
- *  actually succeed today. The 'next'-scope entry (the season-shift
- *  warning) is a season that hasn't started yet by definition, so it's
- *  never holiday-covered and always throws/warns normally.
- *  WARN below RECOMMENDED_MIN_POOL_SIZE (13) -- the brief's own stated
- *  minimum (see config/this-week-images.ts's module comment); mechanically
- *  sustainable but thinner variety than intended. */
-function assertThisWeekSeasonPoolSizes(now: Date): void {
+ *  WARN below RECOMMENDED_MIN_POOL_SIZE (13), louder below MIN_POOL_SIZE_FOR_60_DAY_RULE (9). Never an error since 1 Jan 2027 (owner):
+ *  scripts/check_season_images.py opens an issue for the same gap, the build goes on with a neutral photo. */
+function warnThisWeekSeasonPoolSizes(now: Date): void {
   const today = localDateParts(now, siteConfig.timezone);
   const sizes = seasonPoolSizes(THIS_WEEK_IMAGES, TOWN_ID, today.m, today.d, SEASON_POOL_SHIFT_WARNING_DAYS);
-
-  const thisWeek = weekInfoForInstant(now, siteConfig.timezone);
-  const holidayCoversNow = holidayPoolSizeForWeek(thisWeek.monday, thisWeek.sunday) > 0;
-
   const tooSmall = sizes.filter((s) => s.poolSize < MIN_POOL_SIZE_FOR_60_DAY_RULE);
-  const mustThrow = tooSmall.filter((s) => !(s.scope === 'current' && holidayCoversNow));
-  if (mustThrow.length > 0) {
-    throw new Error(
-      `Build-time "This week" image pool-size check failed for "${TOWN_ID}": ${describeSeasonPools(mustThrow)} -- ` +
-      `below the structural minimum of ${MIN_POOL_SIZE_FOR_60_DAY_RULE} (the 60-day no-repeat rule cannot be ` +
-      'upheld indefinitely at this size, regardless of usage history). Add curated images via ' +
-      'scripts/source_this_week_images.py.',
-    );
-  }
-  const suppressed = tooSmall.filter((s) => s.scope === 'current' && holidayCoversNow);
-  if (suppressed.length > 0) {
+  if (tooSmall.length > 0) {
     console.warn(
-      `\n⚠️  "This week" image pool for "${TOWN_ID}" is below the structural minimum of ` +
-      `${MIN_POOL_SIZE_FOR_60_DAY_RULE} (${describeSeasonPools(suppressed)}), not failing the build because the ` +
-      `current week is already covered by an active holiday pool -- but this will be needed the moment that ` +
-      'window ends. Add curated images via scripts/source_this_week_images.py.\n',
+      `::warning::[this-week-image] "${TOWN_ID}": ${describeSeasonPools(tooSmall)}, below the ${MIN_POOL_SIZE_FOR_60_DAY_RULE} the 60-day ` +
+      'rule needs. Add photos with scripts/source_this_week_images.py.',
     );
   }
 
@@ -623,7 +574,7 @@ function assertThisWeekSeasonPoolSizes(now: Date): void {
 }
 
 
-/** Holiday equivalent of assertThisWeekSeasonPoolSizes() above -- WARN only
+/** Holiday equivalent of warnThisWeekSeasonPoolSizes() above -- WARN only
  *  (2026-10-06 review instruction: "byggvarning", not a build-failing
  *  check -- a thin or still-empty holiday pool is expected right up until
  *  curation finishes, not a data-entry mistake the way an empty SEASON
@@ -633,7 +584,7 @@ function assertThisWeekSeasonPoolSizes(now: Date): void {
  *  Level-2 entry in config/holidays.ts today) are never checked at all --
  *  same as the real week-resolver, which never looks at an inactive
  *  holiday's pool either. */
-function assertHolidayPoolSizes(now: Date): void {
+function warnHolidayPoolSizes(now: Date): void {
   const today = localDateParts(now, siteConfig.timezone);
   const dueSoon = holidayPoolSizesDueSoon(townHolidays(TOWN_ID), HOLIDAY_IMAGES, TOWN_ID, today, HOLIDAY_WINDOW_WARNING_DAYS);
   const tooSmall = dueSoon.filter((c) => c.poolSize < HOLIDAY_MIN_POOL_SIZE);
@@ -677,7 +628,7 @@ export async function runBuildTimeChecks(): Promise<void> {
   const prelaunch = !!siteConfig.noindexSite;
   if (prelaunch) {
     console.warn(`[build-checks] ${siteConfig.townId}: noindexSite -- skipping photo-pool coverage checks (category, this-week, section-hero).`);
-    checkPrelaunchSeasonPools();
+    warnPrelaunchSeasonPools();
     // Venue-based image matching feeds the photo pools, which a pre-launch town does not use yet; Glasgow got its
     // 12 curated facilities on 2026-10-23 without aliases or venue_raw. Comes back with the flag (launch checklist).
     console.warn(`[build-checks] ${siteConfig.townId}: noindexSite -- skipping venue-image matching check.`);
@@ -691,7 +642,7 @@ export async function runBuildTimeChecks(): Promise<void> {
   await assertPlaceLayerConsistent();
   await assertNoSandboxSourceUrls();
   if (!prelaunch) {
-    assertThisWeekImageCoverage();
+    warnThisWeekImageCoverage();
     warnSectionHeroPoolSize(buildNow());
   }
 }

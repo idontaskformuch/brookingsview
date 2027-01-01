@@ -74,6 +74,8 @@ export interface SectionHeroOptions {
   timezone?: string;
   /** The homepage "This week" image id for the same week -- never repeated. */
   homepageImageId?: string | null;
+  /** Its path: in a season without photos the front page has a category photo too, and a section takes another one when there is one. */
+  homepageImagePath?: string | null;
   /** Test/override hooks; default to the real config pools. */
   seasonPool?: PoolImage[];
   holidayPool?: PoolImage[];
@@ -138,7 +140,12 @@ export function getSectionHero(
   const candidates = [...holidayPool, ...seasonPool].filter((img) => (seen.has(img.id) ? false : (seen.add(img.id), true)));
 
   if (candidates.length === 0) {
-    const reservePool = opts.reserve ?? categoryImagesFor(town)[RESERVE_CATEGORY[section]] ?? [];
+    const categories = categoryImagesFor(town);
+    // The section's own category, else any photo of the town: a season without photos never stops a build (owner 1 Jan 2027).
+    const own = opts.reserve ?? categories[RESERVE_CATEGORY[section]] ?? [];
+    const all = own.length > 0 || opts.reserve ? own : Object.values(categories).flat();
+    const others = all.filter((img) => img.path !== opts.homepageImagePath);
+    const reservePool = others.length > 0 ? others : all;
     if (reservePool.length === 0) {
       throw new Error(
         `getSectionHero: no hero for town "${town}", section "${section}", week ${week.slug}: the seasonal/holiday ` +

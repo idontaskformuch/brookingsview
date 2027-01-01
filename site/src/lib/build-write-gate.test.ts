@@ -47,7 +47,7 @@ describe('build writes to the live DB only with IMAGE_HISTORY_WRITE=1', () => {
     it(`${label}: no flag -> same pick, zero writes`, async () => {
       vi.stubEnv('IMAGE_HISTORY_WRITE', '');
       const pick = await resolveAt(town, iso);
-      expect(pick.id).toMatch(new RegExp(`^${town}-`));
+      expect(pick!.id).toMatch(new RegExp(`^${town}-`));
       expect(queries.length).toBeGreaterThan(0);
       expect(writes()).toEqual([]);
     });
@@ -58,7 +58,7 @@ describe('build writes to the live DB only with IMAGE_HISTORY_WRITE=1', () => {
       queries.length = 0;
       vi.stubEnv('IMAGE_HISTORY_WRITE', '1');
       const written = await resolveAt(town, iso);
-      expect(written.id).toBe(readOnly.id);
+      expect(written!.id).toBe(readOnly!.id);
       expect(writes()).toHaveLength(1);
       expect(writes()[0]).toMatch(/INSERT INTO this_week_image_usage/);
     });

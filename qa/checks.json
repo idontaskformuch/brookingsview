@@ -122,6 +122,16 @@
       "what": "a run that deploys a site failed, in any step",
       "closes": "vid nästa gröna deploy av samma sajt"
     },
+    "ops.season-images-missing": {
+      "severity": "hard",
+      "born_from": "Owner 1 Jan 2027: no spring photos in Brookings, Moreno Valley, Broomfield and Glasgow, so every build would have failed from 30 January (build-checks.ts) and the front page from 1 March (db.ts). Fix: neutralWeekImage in site/src/lib/city-face.ts, warnings in build-checks.ts, scripts/check_season_images.py opens the issue.",
+      "what": "a launched town has fewer \"This week\" photos than the 60-day rule needs for the season now or 30 days ahead (qa-daily.yml job season-images)"
+    },
+    "build.season-photo-missing": {
+      "severity": "hard",
+      "born_from": "Owner 1 Jan 2027: no spring photos in Brookings, Moreno Valley, Broomfield and Glasgow, so every build would have failed from 30 January (build-checks.ts) and the front page from 1 March (db.ts). Fix: neutralWeekImage in site/src/lib/city-face.ts, warnings in build-checks.ts, scripts/check_season_images.py opens the issue. Test: city-face.test.ts.",
+      "what": "a season without photos stops a build instead of giving the page a neutral photo or none (vitest)"
+    },
     "ops.chicago-scrape-late": {
       "severity": "hard",
       "born_from": "2026-12-28: GitHub's own schedule had not started the 12:17 UTC run of chicago-scrape at 19:28 UTC and nothing said so; the Cloudflare Worker starts it since, and this check at 14:00 UTC (scripts/check_chicago_scrape.py)",
