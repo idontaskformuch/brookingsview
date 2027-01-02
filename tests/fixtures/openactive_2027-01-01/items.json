@@ -547,5 +547,105 @@
     }
    }
   ]
+ },
+ "netball": {
+  "items": [
+   {
+    "state": "updated",
+    "kind": "ScheduledSession",
+    "id": "261885",
+    "modified": 1,
+    "data": {
+     "@id": "https://engage.englandnetball.co.uk/id/261885",
+     "type": "ScheduledSession",
+     "startDate": "2027-01-08T10:00:00+00:00",
+     "endDate": "2027-01-08T11:00:00+00:00",
+     "eventStatus": "https://schema.org/EventScheduled",
+     "url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=%2b%2fe5y436GXohldkDXQVTgph5fgdMVgWYtGp2jqc5tX27UY3KTw47VSSQzHpDKP7OgpTvxA8OWVgrVGyFvMrZ8EBqiFNKHA3HEbWaWpd%2f%2fRl%2fjMfbX%2bZAocvKnWXmBHse3Ru93YPvdhzRKjxlzVc12g%3d%3d",
+     "superEvent": {
+      "identifier": "WN018522",
+      "name": "Walking Netball",
+      "location": {
+       "@type": "Place",
+       "name": "National Cycling Centre",
+       "address": {
+        "@type": "PostalAddress",
+        "postalCode": "M11 4DQ",
+        "addressCountry": "GB"
+       },
+       "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": 53.485558,
+        "longitude": -2.191953
+       }
+      },
+      "url": "https://www.englandnetball.co.uk",
+      "offers": [
+       {
+        "@type": "Offer",
+        "name": "Full price cost",
+        "price": 0.0,
+        "priceCurrency": "GBP"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "state": "updated",
+    "kind": "ScheduledSession",
+    "id": "262095",
+    "modified": 1,
+    "data": {
+     "@id": "https://engage.englandnetball.co.uk/id/262095",
+     "type": "ScheduledSession",
+     "startDate": "2027-03-31T20:00:00+01:00",
+     "endDate": "2027-03-31T21:00:00+01:00",
+     "eventStatus": "https://schema.org/EventScheduled",
+     "url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=lCfXGATTqxAmy3Mdgjt9EuTYpGFkxNO3XBXKSU3ZoBnV%2fnei8ntoDItMpFs%2fpmqV%2bIHrzacFORa5%2bhZD%2biweGEI1U7VLQQNRsdF7ubl1N%2foBlcTw%2fKlJZagER08Y6QXYhauHlCrV2v71UkOQFYhzgg%3d%3d",
+     "superEvent": {
+      "identifier": "B2N018520",
+      "name": "Back to Netball",
+      "location": {
+       "@type": "Place",
+       "name": "Woodhouse Park Lifestyle Centre",
+       "address": {
+        "@type": "PostalAddress",
+        "postalCode": "M22 1QW",
+        "addressCountry": "GB"
+       },
+       "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": 53.37418599999999,
+        "longitude": -2.2717907
+       }
+      },
+      "url": "https://www.englandnetball.co.uk",
+      "offers": [
+       {
+        "@type": "Offer",
+        "name": "Full price cost",
+        "price": 0.0,
+        "priceCurrency": "GBP"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "state": "updated",
+    "kind": "ScheduledSession",
+    "id": "119598",
+    "modified": 1,
+    "data": {
+     "@id": "https://engage.englandnetball.co.uk/id/119598",
+     "type": "CourseInstance",
+     "startDate": "2019-07-30",
+     "endDate": "2019-07-31",
+     "eventStatus": "https://schema.org/EventScheduled",
+     "url": "https://engage.englandnetball.co.uk/sessionfinder"
+    }
+   }
+  ]
  }
 }

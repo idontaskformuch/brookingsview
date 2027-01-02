@@ -33,7 +33,8 @@ def findings(gaps: list[dict]) -> list[dict]:
 def read_gaps() -> dict:
     npx = shutil.which("npx") or "npx"
     out = subprocess.run([npx, "vite-node", "--config", "vite-node.config.ts", "scripts/season-image-gaps.ts"], cwd=SITE,
-                         env={**os.environ, "SITE_CITY": "brookings_sd"},  # site-config needs one; the script reads every town
+                         # site-config needs a town (the script reads every one), lib/db.ts an address (it asks the database nothing; qa-daily has none)
+                         env={"DATABASE_URL": "postgresql://none:none@localhost/none", **os.environ, "SITE_CITY": "brookings_sd"},
                          check=True, capture_output=True, text=True, encoding="utf-8").stdout
     return json.loads(out.strip().splitlines()[-1])
 

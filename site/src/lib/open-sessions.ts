@@ -19,9 +19,12 @@ import { DAY_MS } from './units';
 import notRunning from '../data/open-sessions/not-running.json';
 
 export interface SessionTimes { days?: number[]; from: string; to: string; start: string; end?: string }
-export interface OpenSession { id: string; name: string; venue: string; category: string; times: SessionTimes[]; prices: [string, number][]; text: string }
+export interface OpenSession { id: string; name: string; venue: string; category: string; times: SessionTimes[]; prices: [string, number][]; text: string;
+  /** The session's own page, where the feed gives one. */ url?: string | null }
 export interface SessionDate { id: string; series: string; start: string }
-export interface SessionSource { source_id: string; confirmed_at: string; rows: (OpenSession | SessionDate)[] }
+/** England Netball has a row per date (owner 2 Jan 2027). */
+export interface NetballDate { id: string; name: string; venue: string; postcode: string; start: string; to: string; url: string | null }
+export interface SessionSource { source_id: string; confirmed_at: string; rows: (OpenSession | SessionDate | NetballDate)[] }
 export interface SessionVenue { name: string; borough: string; address?: string; href: string }
 export interface OpenSessionsConfig {
   operators: Record<string, { name: string; href: string }>;
@@ -33,6 +36,11 @@ export interface OpenSessionsConfig {
   /** The feeds whose short series are school holiday times that are not shown. */
   hideHoliday: string[];
   elsewhere: { venue: string; borough: string; href: string };
+  /** Courts one books, without set times (owner 2 Jan 2027): never mixed with the sessions. By sport, only what the centre's own page names too. */
+  courts?: { borough: string; operator: string; venues: Record<string, SessionVenue>; sports: Record<string, string[]>;
+    /** Sports with a page from their courts alone, whatever the number of sessions. */ pages: string[] };
+  /** Pools without times here: a place and a link to its own timetable. */
+  pools?: { borough: string; list: SessionVenue[]; councilHref: string; weekendsHref: string };
 }
 export interface SessionRow {
   id: string; operator: string; sport: string; title: string; venue: SessionVenue; weekday: number; from: string; to: string;
@@ -111,7 +119,7 @@ export const OPEN_SPORTS: OpenSport[] = [
   { slug: 'tennis', name: 'Tennis', match: (s) => /\btennis\b/i.test(s.name) && !/\btable tennis\b/i.test(s.name),
     title: own([[/^t360/i, 'Free tennis for children'], [/^tennis taster/i, 'Tennis taster'], [/^adult social/i, 'Adult social tennis'], [/^social/i, 'Social tennis'], [/^walking/i, 'Walking tennis'], [/^cardio/i, 'Cardio tennis']], 'Tennis') },
   { slug: 'basketball', name: 'Basketball', match: named(/\bbasketball\b/i), title: () => '' },
-  { slug: 'netball', name: 'Netball', match: named(/\bnetball\b/i), title: own([], 'Netball') },
+  { slug: 'netball', name: 'Netball', match: named(/\bnetball\b/i), title: own([[/^walking/i, 'Walking netball']], 'Netball') },
   { slug: 'football', name: 'Football', match: (s) => /\bfootball\b/i.test(s.name) && !/\bwalking\b/i.test(s.name), title: own([], 'Football') },
   { slug: 'squash', name: 'Squash', match: named(/\bsquash\b/i), title: own([], 'Squash') },
   { slug: 'bowls', name: 'Bowls and petanque', match: named(/\bbowls\b|\bpetanque\b/i), title: own([], 'Bowls') },
@@ -223,10 +231,31 @@ function settle(rows: SessionRow[]): SessionRow[] {
   return [...now.filter((r) => !bad.has(r)), ...vary.values()];
 }
 
-const isDate = (r: OpenSession | SessionDate): r is SessionDate => 'series' in r;
+const isDate = (r: SessionSource['rows'][number]): r is SessionDate => 'series' in r;
+const isNetball = (r: SessionSource['rows'][number]): r is NetballDate => 'postcode' in r;
+/** England Netball's dates as the other feeds have them: a weekly series and its single dates. No price: the feed says £0, the session's own text
+ *  that one pays at the session (owner 2 Jan 2027). */
+function withSeries(all: SessionSource[], today: string): SessionSource[] {
+  return all.flatMap((src) => {
+    if (src.source_id !== 'netball') return [src];
+    const groups = new Map<string, NetballDate[]>();
+    for (const r of src.rows.filter(isNetball)) {
+      const key = [r.name, r.venue, weekdayOf(r.start.slice(0, 10)), r.start.slice(11), r.to].join('|');
+      groups.set(key, [...(groups.get(key) ?? []), r]);
+    }
+    const series: OpenSession[] = [], dates: SessionDate[] = [];
+    for (const g of groups.values()) {
+      const byDay = g.sort((a, b) => a.start.localeCompare(b.start)), first = byDay[0], day = (r: NetballDate) => r.start.slice(0, 10), id = `netball-${first.id}`;
+      series.push({ id, name: first.name, venue: first.venue, category: '', prices: [], text: '', url: (byDay.find((r) => day(r) >= today) ?? first).url,
+        times: [{ days: [weekdayOf(day(first))], from: first.start.slice(11), to: first.to, start: day(first), end: day(byDay.at(-1)!) }] });
+      dates.push(...byDay.map((r) => ({ id: r.id, series: id, start: r.start })));
+    }
+    return [{ ...src, rows: series }, { ...src, source_id: 'netball-dates', rows: dates }];
+  });
+}
 /** Every weekly session of every sport that is still to come, one row per weekday and time; the same session twice is there once. */
-export function sessionRows(all: SessionSource[], c: OpenSessionsConfig, today: string, nowMs = Date.parse(`${today}T12:00:00Z`)): SessionRow[] {
-  const sources = all.filter((x) => nowMs - Date.parse(x.confirmed_at) <= STALE_DAYS * DAY_MS);
+export function sessionRows(given: SessionSource[], c: OpenSessionsConfig, today: string, nowMs = Date.parse(`${today}T12:00:00Z`)): SessionRow[] {
+  const all = withSeries(given, today), sources = all.filter((x) => nowMs - Date.parse(x.confirmed_at) <= STALE_DAYS * DAY_MS);
   const gone = new Set(notRunning.ids), out = new Map<string, SessionRow>();
   for (const src of sources.filter((x) => !x.source_id.endsWith('-dates'))) {
     const dated = all.some((x) => x.source_id === `${src.source_id}-dates`);
@@ -238,11 +267,12 @@ export function sessionRows(all: SessionSource[], c: OpenSessionsConfig, today: 
       if (d.start.slice(0, 10) > until) until = d.start.slice(0, 10);
     }
     for (const s of src.rows) {
-      if (isDate(s) || gone.has(s.id) || !isSport(s)) continue;
+      if (isDate(s) || isNetball(s) || gone.has(s.id) || !isSport(s)) continue;
       const sports = OPEN_SPORTS.filter((x) => x.match(s));
       for (const t of s.times) for (const weekday of t.days ?? [weekdayOf(t.start)]) {
-        const venue = placeOf(s, c, weekday, t.from);
-        if (!venue) continue;
+        const place = placeOf(s, c, weekday, t.from);
+        if (!place) continue;
+        const venue = s.url ? { ...place, href: s.url } : place;
         const from = t.start > today ? t.start : today;
         const mine = [...(dates.get(s.id) ?? [])].filter((d) => weekdayOf(d) === weekday).sort();
         const next = dated ? mine[0] : nextOn(weekday, from, t.end ?? NO_END);
@@ -261,7 +291,9 @@ export function sessionRows(all: SessionSource[], c: OpenSessionsConfig, today: 
       }
     }
   }
-  return settle(holidayRows([...out.values()], c.hideHoliday, today));
+  // England Netball lists a centre's own session too (Robin Park, Tue 11am, 2 Jan 2027): the centre's row stays, it has the end and the price.
+  const found = [...out.values()], rows = found.filter((r) => r.operator !== 'netball' || !found.some((o) => o.operator !== 'netball' && o.sport === r.sport && o.title === r.title && o.venue.name === r.venue.name && o.weekday === r.weekday && o.from === r.from));
+  return settle(holidayRows(rows, c.hideHoliday, today));
 }
 
 /** Times that follow on each other, on the same days, are one: "6:30–9:25am" (owner 1 Jan 2027, for the swims). One that overlaps another stays by
@@ -283,6 +315,9 @@ export function joinRuns(rows: SessionRow[]): SessionRow[] {
 /** The sessions of an ordinary week: without single days and times that are not shown. */
 export const weekly = (rows: SessionRow[]): number => rows.filter((r) => !r.dated && !r.vary && !r.holiday).length;
 export const sportRows = (rows: SessionRow[], slug: string): SessionRow[] => rows.filter((r) => r.sport === slug);
-/** The sports with a page now, most sessions first. */
-export const openSports = (rows: SessionRow[]): { sport: OpenSport; n: number }[] =>
-  OPEN_SPORTS.map((sport) => ({ sport, n: weekly(sportRows(rows, sport.slug)) })).filter((x) => x.n >= MIN_SESSIONS).sort((a, b) => b.n - a.n);
+/** The centres with courts for a sport, by name. */
+export const courtsOf = (c: OpenSessionsConfig | undefined, slug: string): SessionVenue[] =>
+  (c?.courts?.sports[slug] ?? []).map((v) => c!.courts!.venues[v]).sort((a, b) => a.name.localeCompare(b.name));
+/** The sports with a page now, most sessions first: MIN_SESSIONS a week, or courts that have a page of their own. */
+export const openSports = (rows: SessionRow[], c?: OpenSessionsConfig): { sport: OpenSport; n: number }[] =>
+  OPEN_SPORTS.map((sport) => ({ sport, n: weekly(sportRows(rows, sport.slug)) })).filter((x) => x.n >= MIN_SESSIONS || !!c?.courts?.pages.includes(x.sport.slug)).sort((a, b) => b.n - a.n);

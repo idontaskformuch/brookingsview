@@ -150,19 +150,23 @@ def ratings_row(town_id: str, employer_id: int, period, rating: float | None, pr
 
 
 def write_ratings_only(conn, town_id: str, employer: dict, period, results: list[dict], cfg: dict, new_hash: str,
-                       force: bool, dry_run: bool) -> None:
+                       force: bool, dry_run: bool) -> bool:
+    """False: nothing written, the row has no theme_summary and the column is NOT NULL (run 53202750420, 1 Jan 2027; owner 2 Jan: skip it)."""
     with conn.cursor() as cur:
         cur.execute("SELECT content_hash FROM employer_ratings WHERE town_id=%s AND employer_id=%s AND period=%s",
                     (town_id, employer["id"], period))
         row = cur.fetchone()
     if row and row[0] == new_hash and not force:
         print("  underlaget oförändrat -- hoppar över")
-        return
+        return True
     rating = extract_rating(build_grounding_text(employer["name"], results, cfg))
     values = ratings_row(town_id, employer["id"], period, rating, previous_rating(conn, town_id, employer["id"], period), new_hash)
+    if values[5] is None:
+        print(f"  ingen theme_summary -- hoppar över {employer['name']}, inget skrivet")
+        return False
     if dry_run:
         print(f"  ratings-only (dry run): rating={values[3]} delta={values[6]}")
-        return
+        return True
     with conn.cursor() as cur:
         cur.execute(
             """
@@ -181,6 +185,7 @@ def write_ratings_only(conn, town_id: str, employer: dict, period, results: list
         )
     conn.commit()
     print(f"  ratings-only: rating={values[3]}, delta={values[6]}")
+    return True
 
 
 def main() -> int:
@@ -218,6 +223,7 @@ def main() -> int:
                   f"{town_id}' först")
             return 0
 
+        skipped = []
         for employer in employers:
             print(f"\n{employer['name']}")
 
@@ -232,7 +238,11 @@ def main() -> int:
                 print(f"  sök misslyckades ({exc}) -- hoppar över den här arbetsgivaren")
                 continue
 
-            write_ratings_only(conn, town_id, employer, period, results, cfg, results_hash(results), args.force, args.dry_run)
+            if not write_ratings_only(conn, town_id, employer, period, results, cfg, results_hash(results), args.force, args.dry_run):
+                skipped.append(employer["name"])
+        if skipped:
+            print(f"::warning title=Employer ratings skipped::{town_id}: no theme_summary for {len(skipped)} of {len(employers)} employers "
+                  f"({', '.join(skipped)}); their earlier rows stay")
 
     return 0
 

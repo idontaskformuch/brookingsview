@@ -1887,6 +1887,36 @@
       "severity": "hard",
       "born_from": "1 Jan 2027: the owner's hours for the county's DPSS office in Moreno Valley came from rivcodpss.org, read by hand since its robots.txt answers us 403, and no automatic read may be added. The weekly link sweep would have fetched the new link from 4 Jan. Fix: qa/web/never-read-hosts.json, all sites that refused us or whose robots.txt or terms say no. Test: qa-links.test.ts.",
       "what": "the link sweep reads a site that refused us and that the owner reads by hand (vitest)"
+    },
+    "ops.ratings-without-theme-summary": {
+      "severity": "hard",
+      "born_from": "Alarm #44, 1 Jan 2027: moval-workplace-watch-digest stopped at the first employer without a theme_summary and nothing was deployed. Fix: write_ratings_only in ai_pipeline/workplace_watch_digest.py leaves that employer out, says so and goes on. Test: test_workplace_watch_ratings_only.py.",
+      "what": "one employer without a theme summary stops the run of all (pytest)"
+    },
+    "ops.season-images-without-database": {
+      "severity": "hard",
+      "born_from": "qa-daily 2 Jan 2027: the season-images job was red, since reading the calendar imports the database module and the job has no DATABASE_URL. Fix: a stand-in address in scripts/check_season_images.py. Test: test_check_season_images.py.",
+      "what": "the season image check needs a database address (pytest)"
+    },
+    "build.no-glasgow-words-in-manchester": {
+      "severity": "hard",
+      "born_from": "Owner 2 Jan 2027: Manchester's /about/ said 'in Scotland reporting on live criminal proceedings'; /contact/ also named Glasgow City Council and Glasgow Life as its sources. Fix: gb/AboutBody.astro, contact.astro. Test: manchester-pages.test.ts.",
+      "what": "Manchester's about or contact page has Glasgow's or Scotland's facts (vitest)"
+    },
+    "build.british-meeting-clock": {
+      "severity": "hard",
+      "born_from": "Seen 1 Jan 2027: Glasgow's front page wrote council meetings 09:30 and 13:30 and everything else 1:30pm. Fix: meetingWhen in site/src/lib/meetings-view.ts. Test: meeting-rows.test.ts, meetings-towns.test.ts.",
+      "what": "a British town writes a meeting's hour in 24 hours (vitest)"
+    },
+    "build.courts-are-not-sessions": {
+      "severity": "hard",
+      "born_from": "Owner 2 Jan 2027, Better's courts in Manchester: a sport is shown only if the centre's own page names it, courts stand apart from sessions with times, and a page with courts alone has no 'days, times and prices' in its title. Test: open-sessions-courts.test.ts.",
+      "what": "an unconfirmed court is shown, or a page of courts promises times or prices (vitest)"
+    },
+    "build.session-without-a-length": {
+      "severity": "hard",
+      "born_from": "2 Jan 2027: England Netball's feed has Robin Park's Walking Netball from 11:00 to 11:00, and the page would have said 11-11am. Fix: slotWords in site/src/lib/park-sports.ts gives the start alone. Test: open-sessions-courts.test.ts.",
+      "what": "a session is shown with the same start and end (vitest)"
     }
   }
 }

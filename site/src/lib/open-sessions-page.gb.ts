@@ -12,7 +12,7 @@ import { rowDate } from './public-holidays';
 import { daysCompact } from './answer-facility';
 import { slotWords } from './park-sports';
 import { PARK_SPORTS_STYLE, SPORT_LIST_STYLE } from './park-sports-page';
-import { OPEN_SPORTS, joinRuns, openSports, sessionRows, sportRows, type OpenSport, type SessionRow } from './open-sessions';
+import { OPEN_SPORTS, courtsOf, joinRuns, openSports, sessionRows, sportRows, type OpenSport, type SessionRow, type SessionVenue } from './open-sessions';
 import type { HubPage } from './sports-hub-page';
 
 const LICENCE = 'https://creativecommons.org/licenses/by/4.0/';
@@ -27,7 +27,9 @@ const boroughsOf = (rows: SessionRow[]): string[] => [...new Set(rows.map((r) =>
 
 /** "Pickleball in Wigan" while one borough has it, else "in Greater Manchester"; the address stays (owner 1 Jan 2027). */
 const headingOf = (sport: OpenSport, rows: SessionRow[]): string => {
-  const boroughs = boroughsOf(rows);
+  const c = siteConfig.openSessions!, courts = courtsOf(c, sport.slug), pools = sport.slug === 'open-swim' ? c.pools?.list ?? [] : [];
+  if (rows.length === 0 && courts.length) return `${sport.name} courts in ${boroughName(c.courts!.borough)}`;
+  const boroughs = [...new Set([...rows.map((r) => r.venue), ...courts, ...pools].map((v) => v.borough))];
   return `${sport.heading ?? sport.name} in ${boroughs.length === 1 ? boroughName(boroughs[0]) : 'Greater Manchester'}`;
 };
 const venueId = (name: string): string => name.toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -58,6 +60,11 @@ function creditHtml(rows: SessionRow[]): string {
   return `<p class="ps-meta" data-openactive-credit>Session times and prices: ${listed(ops.map((o) => `<a href="${esc(o.href)}" rel="noopener">${esc(o.name)}</a>`))} (OpenActive), <a href="${LICENCE}" rel="license noopener">CC BY 4.0</a></p>`;
 }
 
+function courtsCredit(): string {
+  const o = siteConfig.openSessions!.operators[siteConfig.openSessions!.courts!.operator];
+  return `<p class="ps-meta" data-openactive-credit>Courts: <a href="${esc(o.href)}" rel="noopener">${esc(o.name)}</a> (OpenActive), <a href="${LICENCE}" rel="license noopener">CC BY 4.0</a></p>`;
+}
+
 /** The swimming page: a link to every centre, by borough (owner 1 Jan 2027). */
 function centresHtml(boroughs: string[], rows: SessionRow[]): string {
   return `<nav data-ps-places aria-label="Centres">${boroughs.map((b) => `<div data-ps-jump="${b}"><p class="ps-meta"><a href="#${b}">${esc(boroughName(b))}</a></p><ul class="ps-jump">`
@@ -66,17 +73,43 @@ function centresHtml(boroughs: string[], rows: SessionRow[]): string {
 const venuesOf = (rows: SessionRow[], borough: string): SessionRow[][] =>
   groupBy(rows.filter((r) => r.venue.borough === borough), (r) => r.venue.name).sort((x, y) => x[0].venue.name.localeCompare(y[0].venue.name));
 
+const placeHtml = (v: SessionVenue, link: string, label: string): string =>
+  `<li class="ps" data-place="${venueId(v.name)}"><h3>${esc(v.name)}</h3><p class="ps-meta">${esc(v.address!)} · <a href="${esc(v.href)}" rel="noopener" aria-label="${esc(`${link}: ${label}`)}">${esc(link)}</a></p></li>`;
+
+/** Courts one books: no days and no times, in a section of their own (owner 2 Jan 2027). */
+function courtsHtml(sport: OpenSport, alone: boolean): string {
+  const courts = courtsOf(siteConfig.openSessions, sport.slug), c = siteConfig.openSessions!.courts!;
+  if (!courts.length) return '';
+  return `<section class="ps-section" id="courts" data-courts>${alone ? '<h2>Where to play</h2>' : `<h2>Where to play: courts to book in ${esc(boroughName(c.borough))}</h2>`}`
+    + `<ul class="ps-rows">${courts.map((v) => placeHtml(v, 'Centre', `${sport.name}, ${v.name}`)).join('')}</ul></section>`;
+}
+
+/** The city's pools, first on the swimming page: a link to each pool's own timetable, no times (owner 2 Jan 2027). */
+function poolsHtml(): string {
+  const p = siteConfig.openSessions!.pools;
+  if (!p) return '';
+  const city = esc(boroughName(p.borough));
+  return `<section class="ps-section" id="city-pools" data-city-pools><h2>Pools in ${city}</h2><ul class="ps-rows">${p.list.map((v) => placeHtml(v, 'Timetable', v.name)).join('')}</ul>`
+    + `<h3 id="free-swimming">Free swimming</h3><p>Only for people who live in the city of ${city}:</p><ul data-free-swimming><li>Aged 60 and over: all year</li><li>Aged 16 and under: in the school holidays</li></ul>`
+    + `<p class="ps-meta"><a href="${esc(p.councilHref)}" rel="noopener">Who can swim free, ${city} City Council</a></p>`
+    + `<p class="ps-meta"><a href="${esc(p.weekendsHref)}" rel="noopener">Children's free times at weekends in term time, Better</a></p></section>`;
+}
+
 export function openSportHtml(sport: OpenSport, all: SessionRow[]): string {
   const swim = sport.slug === 'open-swim', rows = swim ? groupBy(all, (r) => JSON.stringify([r.venue.name, r.title, r.age, r.price])).flatMap(joinRuns) : all;
-  const boroughs = boroughsOf(rows);
+  const boroughs = boroughsOf(rows), courts = courtsHtml(sport, rows.length === 0);
+  if (!rows.length && courts) return `${PARK_SPORTS_STYLE}<header class="lede"><h1>${esc(headingOf(sport, rows))}</h1></header>${courts}${courtsCredit()}`;
+  const jumps = [...boroughs.map((b) => `<li data-ps-jump="${b}"><a href="#${b}">${esc(boroughName(b))}</a></li>`), ...(courts ? ['<li><a href="#courts">Courts to book</a></li>'] : [])];
+  const pools = swim ? poolsHtml() : '';
   return `${PARK_SPORTS_STYLE}<header class="lede"><h1>${esc(headingOf(sport, rows))}</h1></header><div data-park-sport="${sport.slug}">`
-    + (swim ? centresHtml(boroughs, rows) : boroughs.length > 1 ? `<ul class="ps-jump" aria-label="Boroughs">${boroughs.map((b) => `<li data-ps-jump="${b}"><a href="#${b}">${esc(boroughName(b))}</a></li>`).join('')}</ul>` : '')
+    + pools + (swim ? `${pools ? '<h2>Times in the other boroughs</h2>' : ''}${centresHtml(boroughs, rows)}` : jumps.length > 1 ? `<ul class="ps-jump" aria-label="Boroughs">${jumps.join('')}</ul>` : '')
     + boroughs.map((b) => `<section class="ps-section" id="${b}" data-ps-section><h2>${esc(boroughName(b))}</h2><ul class="ps-rows">`
       + venuesOf(rows, b).map((g) => venueHtml(g, sport)).join('')
       + '</ul><button type="button" class="ps-more" data-ps-more hidden></button></section>').join('')
-    + `</div>${creditHtml(rows)}`;
+    + `</div>${courts}${creditHtml(rows)}${courts ? courtsCredit() : ''}`;
 }
 
+const COURTS_ABOUT = '<p>Courts you book yourself. The centre says when they are free and what they cost.</p>';
 const ABOUT = '<p>Weekly times as the centres publish them, read once a day. Check the centre before you go on a bank holiday.</p>';
 
 async function rowsNow(): Promise<SessionRow[]> {
@@ -89,35 +122,53 @@ const sourcesOf = (rows: SessionRow[]) => [...new Set(rows.map((r) => r.operator
 export async function openSportPaths(): Promise<{ params: { team: string }; props: { openSport: string } }[]> {
   const rows = await rowsNow();
   if (rows.length) console.log(`[open-sessions] ${siteConfig.townId}: ${OPEN_SPORTS.map((s) => `${s.slug} ${sportRows(rows, s.slug).length}`).join(', ')}`);
-  return openSports(rows).map(({ sport }) => ({ params: { team: sport.slug }, props: { openSport: sport.slug } }));
+  return openSports(rows, siteConfig.openSessions).map(({ sport }) => ({ params: { team: sport.slug }, props: { openSport: sport.slug } }));
 }
 
 const places = (rows: SessionRow[]): string => { const n = new Set(rows.map((r) => r.venue.name)).size; return n === 1 ? rows[0].venue.name : `${n} places`; };
 
 export async function openSportPage(slug: string): Promise<HubPage> {
   const sport = OPEN_SPORTS.find((s) => s.slug === slug)!;
-  const rows = sportRows(await rowsNow(), slug);
+  return openSportMeta(sport, sportRows(await rowsNow(), slug));
+}
+
+export function openSportMeta(sport: OpenSport, rows: SessionRow[]): HubPage {
+  const c = siteConfig.openSessions!, courts = courtsOf(c, sport.slug);
+  if (rows.length === 0 && courts.length) {
+    const h1 = headingOf(sport, rows);
+    return { title: `${h1}: where to play`, h1, meta: null, noindex: false, html: openSportHtml(sport, rows), aboutHtml: COURTS_ABOUT, sources: [c.operators[c.courts!.operator]],
+      description: `${sport.name} courts to book at ${courts.length} leisure centres in ${boroughName(c.courts!.borough)}: ${listed(courts.map((v) => v.name))}, with addresses.` };
+  }
+  const has = rows.filter((r) => r.price).length * 2 > rows.length ? 'days, times and prices' : 'days and times';
   return {
-    title: `${headingOf(sport, rows)}: days, times and prices`, h1: headingOf(sport, rows), meta: null, noindex: rows.length === 0,
-    description: `${sport.name} at ${places(rows)} in ${listed(boroughsOf(rows).map(boroughName))}: the weekly sessions by centre, with days, times and prices.`,
-    html: openSportHtml(sport, rows), aboutHtml: ABOUT, sources: sourcesOf(rows),
+    title: `${headingOf(sport, rows)}: ${has}`, h1: headingOf(sport, rows), meta: null, noindex: rows.length === 0,
+    description: `${sport.name} at ${places(rows)} in ${listed(boroughsOf(rows).map(boroughName))}: the weekly sessions by centre, with ${has}.${sport.slug === 'open-swim' && c.pools ? ` And the ${c.pools.list.length} pools in ${boroughName(c.pools.borough)}.` : courts.length ? ` And courts to book in ${boroughName(c.courts!.borough)}.` : ''}`,
+    html: openSportHtml(sport, rows), aboutHtml: ABOUT, sources: [...new Set([...sourcesOf(rows), ...(courts.length ? [c.operators[c.courts!.operator]] : [])])],
   };
+}
+
+/** "70 sessions a week in Oldham and Wigan, 2 places with courts in Manchester". */
+function countText(sport: OpenSport, n: number, rows: SessionRow[]): string {
+  const c = siteConfig.openSessions!, courts = courtsOf(c, sport.slug).length;
+  return [n && `${n} session${n === 1 ? '' : 's'} a week in ${listed(boroughsOf(sportRows(rows, sport.slug)).map(boroughName))}`,
+    courts && `${courts} ${courts === 1 ? 'place' : 'places'} with courts in ${boroughName(c.courts!.borough)}`,
+    sport.slug === 'open-swim' && c.pools && `${c.pools.list.length} pools in ${boroughName(c.pools.borough)}`].filter(Boolean).join(', ');
 }
 
 export function openSportsListHtml(rows: SessionRow[]): string {
   return `${SPORT_LIST_STYLE}<ul class="ps-links" data-open-sports>`
-    + openSports(rows).map(({ sport, n }) => `<li class="ps-link"><a href="/sports/${sport.slug}/">${esc(sport.name)}</a><span class="ps-meta">${n} sessions a week in ${esc(listed(boroughsOf(sportRows(rows, sport.slug)).map(boroughName)))}</span></li>`).join('') + '</ul>';
+    + openSports(rows, siteConfig.openSessions).map(({ sport, n }) => `<li class="ps-link"><a href="/sports/${sport.slug}/">${esc(sport.name)}</a><span class="ps-meta">${esc(countText(sport, n, rows))}</span></li>`).join('') + '</ul>';
 }
 
 /** /sports/: the list of those pages. */
 export async function openSportsHub(): Promise<HubPage> {
-  const rows = (await rowsNow()), open = openSports(rows), shown = rows.filter((r) => open.some((o) => o.sport.slug === r.sport));
-  const names = open.map((o) => o.sport.name.toLowerCase());
+  const rows = (await rowsNow()), open = openSports(rows, siteConfig.openSessions), shown = rows.filter((r) => open.some((o) => o.sport.slug === r.sport));
+  const names = open.filter((o) => o.n > 0).map((o) => o.sport.name.toLowerCase()), courts = open.filter((o) => o.n === 0).map((o) => o.sport.name.toLowerCase());
   const h1 = 'Where to play sport in Greater Manchester';
   return {
     title: h1, h1, meta: null, noindex: open.length === 0,
-    description: `Weekly sessions at leisure centres across Greater Manchester: ${listed(names)}, with days, times and prices.`,
-    html: `${PARK_SPORTS_STYLE}<header class="lede"><h1>${h1}</h1></header>${openSportsListHtml(rows)}${shown.length ? creditHtml(shown) : ''}`,
+    description: `Weekly sessions at leisure centres across Greater Manchester: ${listed(names)}, with days, times and prices.${courts.length ? ` And ${listed(courts)} courts to book.` : ''}`,
+    html: `${PARK_SPORTS_STYLE}<header class="lede"><h1>${h1}</h1></header>${openSportsListHtml(rows)}${shown.length ? creditHtml(shown) : ''}${siteConfig.openSessions!.courts ? courtsCredit() : ''}`,
     aboutHtml: ABOUT, sources: sourcesOf(shown),
   };
 }

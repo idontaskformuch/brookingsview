@@ -1,0 +1,836 @@
+[
+{
+"source_id": "netball",
+"confirmed_at": "2027-01-02T08:00:00Z",
+"rows": [
+{
+"id": "260247",
+"name": "Back to Netball",
+"venue": "Woodhouse Park Lifestyle Centre",
+"postcode": "M22 1QW",
+"start": "2026-11-04T20:00",
+"to": "21:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=lCfXGATTqxAmy3Mdgjt9EuTYpGFkxNO3XBXKSU3ZoB"
+},
+{
+"id": "260248",
+"name": "Back to Netball",
+"venue": "Woodhouse Park Lifestyle Centre",
+"postcode": "M22 1QW",
+"start": "2026-11-11T20:00",
+"to": "21:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=lCfXGATTqxAmy3Mdgjt9EuTYpGFkxNO3XBXKSU3ZoB"
+},
+{
+"id": "260249",
+"name": "Back to Netball",
+"venue": "Woodhouse Park Lifestyle Centre",
+"postcode": "M22 1QW",
+"start": "2026-11-18T20:00",
+"to": "21:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=lCfXGATTqxAmy3Mdgjt9EuTYpGFkxNO3XBXKSU3ZoB"
+},
+{
+"id": "261406",
+"name": "Back to Netball",
+"venue": "BeActive Urmston",
+"postcode": "M41 7FJ",
+"start": "2026-11-18T20:00",
+"to": "21:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=OefxrGX6Qs8RfVq5XOdAYvjgww2RPnqtrkkmmupGRt"
+},
+{
+"id": "261407",
+"name": "Back to Netball",
+"venue": "BeActive Urmston",
+"postcode": "M41 7FJ",
+"start": "2026-11-25T20:00",
+"to": "21:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=OefxrGX6Qs8RfVq5XOdAYvjgww2RPnqtrkkmmupGRt"
+},
+{
+"id": "261408",
+"name": "Back to Netball",
+"venue": "BeActive Urmston",
+"postcode": "M41 7FJ",
+"start": "2026-12-02T20:00",
+"to": "21:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=OefxrGX6Qs8RfVq5XOdAYvjgww2RPnqtrkkmmupGRt"
+},
+{
+"id": "261409",
+"name": "Back to Netball",
+"venue": "BeActive Urmston",
+"postcode": "M41 7FJ",
+"start": "2026-12-09T20:00",
+"to": "21:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=OefxrGX6Qs8RfVq5XOdAYvjgww2RPnqtrkkmmupGRt"
+},
+{
+"id": "261410",
+"name": "Back to Netball",
+"venue": "BeActive Urmston",
+"postcode": "M41 7FJ",
+"start": "2026-12-16T20:00",
+"to": "21:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=OefxrGX6Qs8RfVq5XOdAYvjgww2RPnqtrkkmmupGRt"
+},
+{
+"id": "261413",
+"name": "Back to Netball",
+"venue": "BeActive Urmston",
+"postcode": "M41 7FJ",
+"start": "2027-01-06T20:00",
+"to": "21:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=OefxrGX6Qs8RfVq5XOdAYvjgww2RPnqtrkkmmupGRt"
+},
+{
+"id": "261414",
+"name": "Back to Netball",
+"venue": "BeActive Urmston",
+"postcode": "M41 7FJ",
+"start": "2027-01-13T20:00",
+"to": "21:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=OefxrGX6Qs8RfVq5XOdAYvjgww2RPnqtrkkmmupGRt"
+},
+{
+"id": "261415",
+"name": "Back to Netball",
+"venue": "BeActive Urmston",
+"postcode": "M41 7FJ",
+"start": "2027-01-20T20:00",
+"to": "21:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=OefxrGX6Qs8RfVq5XOdAYvjgww2RPnqtrkkmmupGRt"
+},
+{
+"id": "261416",
+"name": "Back to Netball",
+"venue": "BeActive Urmston",
+"postcode": "M41 7FJ",
+"start": "2027-01-27T20:00",
+"to": "21:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=OefxrGX6Qs8RfVq5XOdAYvjgww2RPnqtrkkmmupGRt"
+},
+{
+"id": "261417",
+"name": "Back to Netball",
+"venue": "BeActive Urmston",
+"postcode": "M41 7FJ",
+"start": "2027-02-03T20:00",
+"to": "21:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=OefxrGX6Qs8RfVq5XOdAYvjgww2RPnqtrkkmmupGRt"
+},
+{
+"id": "261418",
+"name": "Back to Netball",
+"venue": "BeActive Urmston",
+"postcode": "M41 7FJ",
+"start": "2027-02-10T20:00",
+"to": "21:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=OefxrGX6Qs8RfVq5XOdAYvjgww2RPnqtrkkmmupGRt"
+},
+{
+"id": "261419",
+"name": "Back to Netball",
+"venue": "BeActive Urmston",
+"postcode": "M41 7FJ",
+"start": "2027-02-17T20:00",
+"to": "21:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=OefxrGX6Qs8RfVq5XOdAYvjgww2RPnqtrkkmmupGRt"
+},
+{
+"id": "261420",
+"name": "Back to Netball",
+"venue": "BeActive Urmston",
+"postcode": "M41 7FJ",
+"start": "2027-02-24T20:00",
+"to": "21:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=OefxrGX6Qs8RfVq5XOdAYvjgww2RPnqtrkkmmupGRt"
+},
+{
+"id": "261421",
+"name": "Back to Netball",
+"venue": "BeActive Urmston",
+"postcode": "M41 7FJ",
+"start": "2027-03-03T20:00",
+"to": "21:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=OefxrGX6Qs8RfVq5XOdAYvjgww2RPnqtrkkmmupGRt"
+},
+{
+"id": "261422",
+"name": "Back to Netball",
+"venue": "BeActive Urmston",
+"postcode": "M41 7FJ",
+"start": "2027-03-10T20:00",
+"to": "21:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=OefxrGX6Qs8RfVq5XOdAYvjgww2RPnqtrkkmmupGRt"
+},
+{
+"id": "261423",
+"name": "Back to Netball",
+"venue": "BeActive Urmston",
+"postcode": "M41 7FJ",
+"start": "2027-03-17T20:00",
+"to": "21:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=OefxrGX6Qs8RfVq5XOdAYvjgww2RPnqtrkkmmupGRt"
+},
+{
+"id": "261424",
+"name": "Back to Netball",
+"venue": "BeActive Urmston",
+"postcode": "M41 7FJ",
+"start": "2027-03-24T20:00",
+"to": "21:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=OefxrGX6Qs8RfVq5XOdAYvjgww2RPnqtrkkmmupGRt"
+},
+{
+"id": "261425",
+"name": "Back to Netball",
+"venue": "BeActive Urmston",
+"postcode": "M41 7FJ",
+"start": "2027-03-31T20:00",
+"to": "21:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=OefxrGX6Qs8RfVq5XOdAYvjgww2RPnqtrkkmmupGRt"
+},
+{
+"id": "261426",
+"name": "Back to Netball",
+"venue": "BeActive Urmston",
+"postcode": "M41 7FJ",
+"start": "2027-01-07T19:00",
+"to": "20:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=OefxrGX6Qs8RfVq5XOdAYvjgww2RPnqtrkkmmupGRt"
+},
+{
+"id": "261427",
+"name": "Back to Netball",
+"venue": "BeActive Urmston",
+"postcode": "M41 7FJ",
+"start": "2027-01-14T19:00",
+"to": "20:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=OefxrGX6Qs8RfVq5XOdAYvjgww2RPnqtrkkmmupGRt"
+},
+{
+"id": "261428",
+"name": "Back to Netball",
+"venue": "BeActive Urmston",
+"postcode": "M41 7FJ",
+"start": "2027-01-21T19:00",
+"to": "20:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=OefxrGX6Qs8RfVq5XOdAYvjgww2RPnqtrkkmmupGRt"
+},
+{
+"id": "261429",
+"name": "Back to Netball",
+"venue": "BeActive Urmston",
+"postcode": "M41 7FJ",
+"start": "2027-01-28T19:00",
+"to": "20:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=OefxrGX6Qs8RfVq5XOdAYvjgww2RPnqtrkkmmupGRt"
+},
+{
+"id": "261430",
+"name": "Back to Netball",
+"venue": "BeActive Urmston",
+"postcode": "M41 7FJ",
+"start": "2027-02-04T19:00",
+"to": "20:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=OefxrGX6Qs8RfVq5XOdAYvjgww2RPnqtrkkmmupGRt"
+},
+{
+"id": "261431",
+"name": "Back to Netball",
+"venue": "BeActive Urmston",
+"postcode": "M41 7FJ",
+"start": "2027-02-11T19:00",
+"to": "20:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=OefxrGX6Qs8RfVq5XOdAYvjgww2RPnqtrkkmmupGRt"
+},
+{
+"id": "261432",
+"name": "Back to Netball",
+"venue": "BeActive Urmston",
+"postcode": "M41 7FJ",
+"start": "2027-02-18T19:00",
+"to": "20:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=OefxrGX6Qs8RfVq5XOdAYvjgww2RPnqtrkkmmupGRt"
+},
+{
+"id": "261433",
+"name": "Back to Netball",
+"venue": "BeActive Urmston",
+"postcode": "M41 7FJ",
+"start": "2027-02-25T19:00",
+"to": "20:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=OefxrGX6Qs8RfVq5XOdAYvjgww2RPnqtrkkmmupGRt"
+},
+{
+"id": "261434",
+"name": "Back to Netball",
+"venue": "BeActive Urmston",
+"postcode": "M41 7FJ",
+"start": "2027-03-04T19:00",
+"to": "20:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=OefxrGX6Qs8RfVq5XOdAYvjgww2RPnqtrkkmmupGRt"
+},
+{
+"id": "261435",
+"name": "Back to Netball",
+"venue": "BeActive Urmston",
+"postcode": "M41 7FJ",
+"start": "2027-03-11T19:00",
+"to": "20:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=OefxrGX6Qs8RfVq5XOdAYvjgww2RPnqtrkkmmupGRt"
+},
+{
+"id": "261436",
+"name": "Back to Netball",
+"venue": "BeActive Urmston",
+"postcode": "M41 7FJ",
+"start": "2027-03-18T19:00",
+"to": "20:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=OefxrGX6Qs8RfVq5XOdAYvjgww2RPnqtrkkmmupGRt"
+},
+{
+"id": "261437",
+"name": "Back to Netball",
+"venue": "BeActive Urmston",
+"postcode": "M41 7FJ",
+"start": "2027-03-25T19:00",
+"to": "20:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=OefxrGX6Qs8RfVq5XOdAYvjgww2RPnqtrkkmmupGRt"
+},
+{
+"id": "261848",
+"name": "Walking Netball",
+"venue": "Robin Park Leisure Centre",
+"postcode": "WN5 0UH",
+"start": "2026-12-01T11:00",
+"to": "11:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=1jI5Xp6YwH7DREendgmgQBfh6mJFWYnKU8tpppHw2v"
+},
+{
+"id": "261849",
+"name": "Walking Netball",
+"venue": "Robin Park Leisure Centre",
+"postcode": "WN5 0UH",
+"start": "2026-12-08T11:00",
+"to": "11:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=1jI5Xp6YwH7DREendgmgQBfh6mJFWYnKU8tpppHw2v"
+},
+{
+"id": "261850",
+"name": "Walking Netball",
+"venue": "Robin Park Leisure Centre",
+"postcode": "WN5 0UH",
+"start": "2026-12-15T11:00",
+"to": "11:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=1jI5Xp6YwH7DREendgmgQBfh6mJFWYnKU8tpppHw2v"
+},
+{
+"id": "261851",
+"name": "Walking Netball",
+"venue": "Robin Park Leisure Centre",
+"postcode": "WN5 0UH",
+"start": "2026-12-22T11:00",
+"to": "11:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=1jI5Xp6YwH7DREendgmgQBfh6mJFWYnKU8tpppHw2v"
+},
+{
+"id": "261853",
+"name": "Walking Netball",
+"venue": "Robin Park Leisure Centre",
+"postcode": "WN5 0UH",
+"start": "2027-01-05T11:00",
+"to": "11:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=1jI5Xp6YwH7DREendgmgQBfh6mJFWYnKU8tpppHw2v"
+},
+{
+"id": "261854",
+"name": "Walking Netball",
+"venue": "Robin Park Leisure Centre",
+"postcode": "WN5 0UH",
+"start": "2027-01-12T11:00",
+"to": "11:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=1jI5Xp6YwH7DREendgmgQBfh6mJFWYnKU8tpppHw2v"
+},
+{
+"id": "261855",
+"name": "Walking Netball",
+"venue": "Robin Park Leisure Centre",
+"postcode": "WN5 0UH",
+"start": "2027-01-19T11:00",
+"to": "11:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=1jI5Xp6YwH7DREendgmgQBfh6mJFWYnKU8tpppHw2v"
+},
+{
+"id": "261856",
+"name": "Walking Netball",
+"venue": "Robin Park Leisure Centre",
+"postcode": "WN5 0UH",
+"start": "2027-01-26T11:00",
+"to": "11:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=1jI5Xp6YwH7DREendgmgQBfh6mJFWYnKU8tpppHw2v"
+},
+{
+"id": "261857",
+"name": "Walking Netball",
+"venue": "Robin Park Leisure Centre",
+"postcode": "WN5 0UH",
+"start": "2027-02-02T11:00",
+"to": "11:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=1jI5Xp6YwH7DREendgmgQBfh6mJFWYnKU8tpppHw2v"
+},
+{
+"id": "261858",
+"name": "Walking Netball",
+"venue": "Robin Park Leisure Centre",
+"postcode": "WN5 0UH",
+"start": "2027-02-09T11:00",
+"to": "11:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=1jI5Xp6YwH7DREendgmgQBfh6mJFWYnKU8tpppHw2v"
+},
+{
+"id": "261859",
+"name": "Walking Netball",
+"venue": "Robin Park Leisure Centre",
+"postcode": "WN5 0UH",
+"start": "2027-02-16T11:00",
+"to": "11:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=1jI5Xp6YwH7DREendgmgQBfh6mJFWYnKU8tpppHw2v"
+},
+{
+"id": "261860",
+"name": "Walking Netball",
+"venue": "Robin Park Leisure Centre",
+"postcode": "WN5 0UH",
+"start": "2027-02-23T11:00",
+"to": "11:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=1jI5Xp6YwH7DREendgmgQBfh6mJFWYnKU8tpppHw2v"
+},
+{
+"id": "261861",
+"name": "Walking Netball",
+"venue": "Robin Park Leisure Centre",
+"postcode": "WN5 0UH",
+"start": "2027-03-02T11:00",
+"to": "11:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=1jI5Xp6YwH7DREendgmgQBfh6mJFWYnKU8tpppHw2v"
+},
+{
+"id": "261862",
+"name": "Walking Netball",
+"venue": "Robin Park Leisure Centre",
+"postcode": "WN5 0UH",
+"start": "2027-03-09T11:00",
+"to": "11:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=1jI5Xp6YwH7DREendgmgQBfh6mJFWYnKU8tpppHw2v"
+},
+{
+"id": "261863",
+"name": "Walking Netball",
+"venue": "Robin Park Leisure Centre",
+"postcode": "WN5 0UH",
+"start": "2027-03-16T11:00",
+"to": "11:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=1jI5Xp6YwH7DREendgmgQBfh6mJFWYnKU8tpppHw2v"
+},
+{
+"id": "261852",
+"name": "Walking Netball",
+"venue": "Robin Park Leisure Centre",
+"postcode": "WN5 0UH",
+"start": "2027-03-23T11:00",
+"to": "11:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=1jI5Xp6YwH7DREendgmgQBfh6mJFWYnKU8tpppHw2v"
+},
+{
+"id": "261880",
+"name": "Walking Netball",
+"venue": "National Cycling Centre",
+"postcode": "M11 4DQ",
+"start": "2026-12-04T10:00",
+"to": "11:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=%2b%2fe5y436GXohldkDXQVTgph5fgdMVgWYtGp2jq"
+},
+{
+"id": "261881",
+"name": "Walking Netball",
+"venue": "National Cycling Centre",
+"postcode": "M11 4DQ",
+"start": "2026-12-11T10:00",
+"to": "11:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=%2b%2fe5y436GXohldkDXQVTgph5fgdMVgWYtGp2jq"
+},
+{
+"id": "261882",
+"name": "Walking Netball",
+"venue": "National Cycling Centre",
+"postcode": "M11 4DQ",
+"start": "2026-12-18T10:00",
+"to": "11:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=%2b%2fe5y436GXohldkDXQVTgph5fgdMVgWYtGp2jq"
+},
+{
+"id": "261885",
+"name": "Walking Netball",
+"venue": "National Cycling Centre",
+"postcode": "M11 4DQ",
+"start": "2027-01-08T10:00",
+"to": "11:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=%2b%2fe5y436GXohldkDXQVTgph5fgdMVgWYtGp2jq"
+},
+{
+"id": "261886",
+"name": "Walking Netball",
+"venue": "National Cycling Centre",
+"postcode": "M11 4DQ",
+"start": "2027-01-15T10:00",
+"to": "11:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=%2b%2fe5y436GXohldkDXQVTgph5fgdMVgWYtGp2jq"
+},
+{
+"id": "261887",
+"name": "Walking Netball",
+"venue": "National Cycling Centre",
+"postcode": "M11 4DQ",
+"start": "2027-01-22T10:00",
+"to": "11:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=%2b%2fe5y436GXohldkDXQVTgph5fgdMVgWYtGp2jq"
+},
+{
+"id": "261888",
+"name": "Walking Netball",
+"venue": "National Cycling Centre",
+"postcode": "M11 4DQ",
+"start": "2027-01-29T10:00",
+"to": "11:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=%2b%2fe5y436GXohldkDXQVTgph5fgdMVgWYtGp2jq"
+},
+{
+"id": "261889",
+"name": "Walking Netball",
+"venue": "National Cycling Centre",
+"postcode": "M11 4DQ",
+"start": "2027-02-05T10:00",
+"to": "11:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=%2b%2fe5y436GXohldkDXQVTgph5fgdMVgWYtGp2jq"
+},
+{
+"id": "261890",
+"name": "Walking Netball",
+"venue": "National Cycling Centre",
+"postcode": "M11 4DQ",
+"start": "2027-02-12T10:00",
+"to": "11:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=%2b%2fe5y436GXohldkDXQVTgph5fgdMVgWYtGp2jq"
+},
+{
+"id": "261891",
+"name": "Walking Netball",
+"venue": "National Cycling Centre",
+"postcode": "M11 4DQ",
+"start": "2027-02-19T10:00",
+"to": "11:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=%2b%2fe5y436GXohldkDXQVTgph5fgdMVgWYtGp2jq"
+},
+{
+"id": "261892",
+"name": "Walking Netball",
+"venue": "National Cycling Centre",
+"postcode": "M11 4DQ",
+"start": "2027-02-26T10:00",
+"to": "11:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=%2b%2fe5y436GXohldkDXQVTgph5fgdMVgWYtGp2jq"
+},
+{
+"id": "261893",
+"name": "Walking Netball",
+"venue": "National Cycling Centre",
+"postcode": "M11 4DQ",
+"start": "2027-03-05T10:00",
+"to": "11:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=%2b%2fe5y436GXohldkDXQVTgph5fgdMVgWYtGp2jq"
+},
+{
+"id": "261894",
+"name": "Walking Netball",
+"venue": "National Cycling Centre",
+"postcode": "M11 4DQ",
+"start": "2027-03-12T10:00",
+"to": "11:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=%2b%2fe5y436GXohldkDXQVTgph5fgdMVgWYtGp2jq"
+},
+{
+"id": "261895",
+"name": "Walking Netball",
+"venue": "National Cycling Centre",
+"postcode": "M11 4DQ",
+"start": "2027-03-19T10:00",
+"to": "11:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=%2b%2fe5y436GXohldkDXQVTgph5fgdMVgWYtGp2jq"
+},
+{
+"id": "261883",
+"name": "Walking Netball",
+"venue": "National Cycling Centre",
+"postcode": "M11 4DQ",
+"start": "2027-03-26T10:00",
+"to": "11:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=%2b%2fe5y436GXohldkDXQVTgph5fgdMVgWYtGp2jq"
+},
+{
+"id": "261896",
+"name": "Back to Netball",
+"venue": "Denmark Road Sports Centre",
+"postcode": "M15 6FG",
+"start": "2026-12-07T19:00",
+"to": "20:30",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=9ik47XGwtolFvlDGuHKAGebLt6rJYxMOcPSj9o0W8T"
+},
+{
+"id": "261897",
+"name": "Back to Netball",
+"venue": "Denmark Road Sports Centre",
+"postcode": "M15 6FG",
+"start": "2026-12-14T19:00",
+"to": "20:30",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=9ik47XGwtolFvlDGuHKAGebLt6rJYxMOcPSj9o0W8T"
+},
+{
+"id": "261898",
+"name": "Back to Netball",
+"venue": "Denmark Road Sports Centre",
+"postcode": "M15 6FG",
+"start": "2026-12-21T19:00",
+"to": "20:30",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=9ik47XGwtolFvlDGuHKAGebLt6rJYxMOcPSj9o0W8T"
+},
+{
+"id": "261899",
+"name": "Back to Netball",
+"venue": "Denmark Road Sports Centre",
+"postcode": "M15 6FG",
+"start": "2026-12-28T19:00",
+"to": "20:30",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=9ik47XGwtolFvlDGuHKAGebLt6rJYxMOcPSj9o0W8T"
+},
+{
+"id": "261900",
+"name": "Back to Netball",
+"venue": "Denmark Road Sports Centre",
+"postcode": "M15 6FG",
+"start": "2027-01-04T19:00",
+"to": "20:30",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=9ik47XGwtolFvlDGuHKAGebLt6rJYxMOcPSj9o0W8T"
+},
+{
+"id": "261901",
+"name": "Back to Netball",
+"venue": "Denmark Road Sports Centre",
+"postcode": "M15 6FG",
+"start": "2027-01-11T19:00",
+"to": "20:30",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=9ik47XGwtolFvlDGuHKAGebLt6rJYxMOcPSj9o0W8T"
+},
+{
+"id": "261902",
+"name": "Back to Netball",
+"venue": "Denmark Road Sports Centre",
+"postcode": "M15 6FG",
+"start": "2027-01-18T19:00",
+"to": "20:30",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=9ik47XGwtolFvlDGuHKAGebLt6rJYxMOcPSj9o0W8T"
+},
+{
+"id": "261903",
+"name": "Back to Netball",
+"venue": "Denmark Road Sports Centre",
+"postcode": "M15 6FG",
+"start": "2027-01-25T19:00",
+"to": "20:30",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=9ik47XGwtolFvlDGuHKAGebLt6rJYxMOcPSj9o0W8T"
+},
+{
+"id": "261904",
+"name": "Back to Netball",
+"venue": "Denmark Road Sports Centre",
+"postcode": "M15 6FG",
+"start": "2027-02-01T19:00",
+"to": "20:30",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=9ik47XGwtolFvlDGuHKAGebLt6rJYxMOcPSj9o0W8T"
+},
+{
+"id": "261905",
+"name": "Back to Netball",
+"venue": "Denmark Road Sports Centre",
+"postcode": "M15 6FG",
+"start": "2027-02-08T19:00",
+"to": "20:30",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=9ik47XGwtolFvlDGuHKAGebLt6rJYxMOcPSj9o0W8T"
+},
+{
+"id": "261906",
+"name": "Back to Netball",
+"venue": "Denmark Road Sports Centre",
+"postcode": "M15 6FG",
+"start": "2027-02-15T19:00",
+"to": "20:30",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=9ik47XGwtolFvlDGuHKAGebLt6rJYxMOcPSj9o0W8T"
+},
+{
+"id": "261907",
+"name": "Back to Netball",
+"venue": "Denmark Road Sports Centre",
+"postcode": "M15 6FG",
+"start": "2027-02-22T19:00",
+"to": "20:30",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=9ik47XGwtolFvlDGuHKAGebLt6rJYxMOcPSj9o0W8T"
+},
+{
+"id": "261908",
+"name": "Back to Netball",
+"venue": "Denmark Road Sports Centre",
+"postcode": "M15 6FG",
+"start": "2027-03-01T19:00",
+"to": "20:30",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=9ik47XGwtolFvlDGuHKAGebLt6rJYxMOcPSj9o0W8T"
+},
+{
+"id": "261909",
+"name": "Back to Netball",
+"venue": "Denmark Road Sports Centre",
+"postcode": "M15 6FG",
+"start": "2027-03-08T19:00",
+"to": "20:30",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=9ik47XGwtolFvlDGuHKAGebLt6rJYxMOcPSj9o0W8T"
+},
+{
+"id": "261910",
+"name": "Back to Netball",
+"venue": "Denmark Road Sports Centre",
+"postcode": "M15 6FG",
+"start": "2027-03-15T19:00",
+"to": "20:30",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=9ik47XGwtolFvlDGuHKAGebLt6rJYxMOcPSj9o0W8T"
+},
+{
+"id": "262083",
+"name": "Back to Netball",
+"venue": "Woodhouse Park Lifestyle Centre",
+"postcode": "M22 1QW",
+"start": "2027-01-06T20:00",
+"to": "21:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=lCfXGATTqxAmy3Mdgjt9EuTYpGFkxNO3XBXKSU3ZoB"
+},
+{
+"id": "262084",
+"name": "Back to Netball",
+"venue": "Woodhouse Park Lifestyle Centre",
+"postcode": "M22 1QW",
+"start": "2027-01-13T20:00",
+"to": "21:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=lCfXGATTqxAmy3Mdgjt9EuTYpGFkxNO3XBXKSU3ZoB"
+},
+{
+"id": "262085",
+"name": "Back to Netball",
+"venue": "Woodhouse Park Lifestyle Centre",
+"postcode": "M22 1QW",
+"start": "2027-01-20T20:00",
+"to": "21:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=lCfXGATTqxAmy3Mdgjt9EuTYpGFkxNO3XBXKSU3ZoB"
+},
+{
+"id": "262086",
+"name": "Back to Netball",
+"venue": "Woodhouse Park Lifestyle Centre",
+"postcode": "M22 1QW",
+"start": "2027-01-27T20:00",
+"to": "21:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=lCfXGATTqxAmy3Mdgjt9EuTYpGFkxNO3XBXKSU3ZoB"
+},
+{
+"id": "262087",
+"name": "Back to Netball",
+"venue": "Woodhouse Park Lifestyle Centre",
+"postcode": "M22 1QW",
+"start": "2027-02-03T20:00",
+"to": "21:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=lCfXGATTqxAmy3Mdgjt9EuTYpGFkxNO3XBXKSU3ZoB"
+},
+{
+"id": "262088",
+"name": "Back to Netball",
+"venue": "Woodhouse Park Lifestyle Centre",
+"postcode": "M22 1QW",
+"start": "2027-02-10T20:00",
+"to": "21:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=lCfXGATTqxAmy3Mdgjt9EuTYpGFkxNO3XBXKSU3ZoB"
+},
+{
+"id": "262089",
+"name": "Back to Netball",
+"venue": "Woodhouse Park Lifestyle Centre",
+"postcode": "M22 1QW",
+"start": "2027-02-17T20:00",
+"to": "21:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=lCfXGATTqxAmy3Mdgjt9EuTYpGFkxNO3XBXKSU3ZoB"
+},
+{
+"id": "262090",
+"name": "Back to Netball",
+"venue": "Woodhouse Park Lifestyle Centre",
+"postcode": "M22 1QW",
+"start": "2027-02-24T20:00",
+"to": "21:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=lCfXGATTqxAmy3Mdgjt9EuTYpGFkxNO3XBXKSU3ZoB"
+},
+{
+"id": "262091",
+"name": "Back to Netball",
+"venue": "Woodhouse Park Lifestyle Centre",
+"postcode": "M22 1QW",
+"start": "2027-03-03T20:00",
+"to": "21:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=lCfXGATTqxAmy3Mdgjt9EuTYpGFkxNO3XBXKSU3ZoB"
+},
+{
+"id": "262092",
+"name": "Back to Netball",
+"venue": "Woodhouse Park Lifestyle Centre",
+"postcode": "M22 1QW",
+"start": "2027-03-10T20:00",
+"to": "21:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=lCfXGATTqxAmy3Mdgjt9EuTYpGFkxNO3XBXKSU3ZoB"
+},
+{
+"id": "262093",
+"name": "Back to Netball",
+"venue": "Woodhouse Park Lifestyle Centre",
+"postcode": "M22 1QW",
+"start": "2027-03-17T20:00",
+"to": "21:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=lCfXGATTqxAmy3Mdgjt9EuTYpGFkxNO3XBXKSU3ZoB"
+},
+{
+"id": "262094",
+"name": "Back to Netball",
+"venue": "Woodhouse Park Lifestyle Centre",
+"postcode": "M22 1QW",
+"start": "2027-03-24T20:00",
+"to": "21:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=lCfXGATTqxAmy3Mdgjt9EuTYpGFkxNO3XBXKSU3ZoB"
+},
+{
+"id": "262095",
+"name": "Back to Netball",
+"venue": "Woodhouse Park Lifestyle Centre",
+"postcode": "M22 1QW",
+"start": "2027-03-31T20:00",
+"to": "21:00",
+"url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=lCfXGATTqxAmy3Mdgjt9EuTYpGFkxNO3XBXKSU3ZoB"
+}
+]
+}
+]

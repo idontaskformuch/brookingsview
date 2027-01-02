@@ -6,6 +6,9 @@ Resident question: where near me can I swim or play this sport, on which day, at
 A feed is a list of changes (RPDE): page after page through `next` until a page is empty. A "deleted" item takes its session away. Where a feed
 ended is stored with its rows, so the next day asks only for what changed since; --full starts from the beginning.
 
+England Netball (owner 2 Jan 2027) is the whole country too, a row per date: kept with a postcode of the region (AREA), its boroughs are the site's
+(SessionVenue). Its page before the first session of 2027 is the start: the feed goes back to 2016, 191 pages. Names and e-mail addresses are not kept.
+
 Left out here: everything that is not in the ten boroughs (Better's feed is the whole country: ONLY_VENUES), "Head Office", and `Slot` feeds (free court
 times), which are never read. Which sessions are a sport, and which are gym, classes, spa or lessons, is decided by the site (site/src/lib/open-sessions.ts).
 
@@ -21,8 +24,9 @@ leaves less than half of the rows changes nothing and alerts; the step stays gre
 from __future__ import annotations
 
 import json
+import re
 import sys
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 TOWN = "greater_manchester"
@@ -35,8 +39,12 @@ FEEDS = {
     "oldham": CLOUD.format("OldhamCommunityLeisure-live-session-series"),
     "oldham-dates": CLOUD.format("OldhamCommunityLeisure-live-scheduled-sessions"),  # the only one of the three with single dates
     "better": "https://better-admin.org.uk/api/openactive/better/session-series",
+    "netball": "https://api.englandnetball.co.uk/api/openactive/sessions?afterId=256764&afterTimestamp=1784736379",
 }
 ONLY_VENUES = {"better": {"Debdale Outdoor Centre"}}  # the only one of Better's places with a Manchester postcode, 1 Jan 2027
+DATED = {"oldham-dates", "netball"}  # a row per date: they come and go with the calendar
+AREA = re.compile(r"^(?:M|OL|BL|SK|WN|WA)\d{1,2}[A-Z]? ?\d[A-Z]{2}$", re.I)
+KEEP_DAYS = 60  # a netball date that is over: how long the series has run tells a weekly one from a single day
 DAYS = ("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
 
 
@@ -57,6 +65,8 @@ def row_of(feed: str, item_id: str, data: dict) -> dict | None:
     """What the site needs of one item, or None for one it never shows."""
     if feed == "oldham-dates":
         return {"id": item_id, "series": str(data["superEvent"]).rsplit("/", 1)[-1], "start": data["startDate"][:16]}
+    if feed == "netball":
+        return netball_row(item_id, data)
     venue = (up(data, "location") or {}).get("name", "").strip()
     if not venue or venue == "Head Office" or venue not in ONLY_VENUES.get(feed, {venue}):
         return None
@@ -71,6 +81,17 @@ def row_of(feed: str, item_id: str, data: dict) -> dict | None:
     text = (data.get("attendeeInstructions") or data.get("description") or "").replace("\r\n", "\n").strip()
     return {"id": item_id, "name": " ".join(data["name"].split()), "venue": venue, "category": ", ".join(data.get("category") or []),
             "times": times, "prices": [[o.get("name"), o.get("price")] for o in up(data, "offers") or [] if o.get("price") is not None], "text": text[:400]}
+
+
+def netball_row(item_id: str, data: dict) -> dict | None:
+    """One date. The feed writes the clock of the place with "+00:00", in summer too (Woodhouse Park, 8pm before and after 28 Mar 2027)."""
+    series = data.get("superEvent")
+    place = (series or {}).get("location") or {}
+    postcode = (place.get("address") or {}).get("postalCode", "").strip()
+    if not AREA.match(postcode) or not str(data.get("eventStatus", "EventScheduled")).endswith("EventScheduled"):
+        return None
+    return {"id": item_id, "name": " ".join(series["name"].split()), "venue": place["name"].strip(), "postcode": postcode.upper(),
+            "start": data["startDate"][:16], "to": data["endDate"][11:16], "url": data.get("url") or series.get("url")}
 
 
 def read_feed(feed: str, fetcher, start: str, before: list[dict]) -> tuple[str, list[dict]]:
@@ -96,16 +117,19 @@ def read_feed(feed: str, fetcher, start: str, before: list[dict]) -> tuple[str, 
         except (KeyError, TypeError, ValueError, AttributeError) as exc:
             raise BadRead(f"{url}: {type(exc).__name__}: {exc}") from exc
         if not items or following == url:
+            if feed == "netball":
+                first = (date.today() - timedelta(days=KEEP_DAYS)).isoformat()
+                return url, [r for r in rows.values() if r["start"] >= first]
             return url, list(rows.values())
         url = following
     raise BadRead(f"{feed}: not at the end after {MAX_PAGES} pages")
 
 
 def check(feed: str, rows: list[dict], before: list[dict]) -> None:
-    if not rows:
+    if not rows and feed != "netball":  # no netball between two seasons
         raise BadRead("no sessions")
     # single dates come and go with the calendar (a closed week); the series do not
-    if feed != "oldham-dates" and len(rows) * 2 < len(before):
+    if feed not in DATED and len(rows) * 2 < len(before):
         raise BadRead(f"{len(rows)} sessions, less than half of the {len(before)} stored")
 
 

@@ -48,6 +48,10 @@ describe('weeks', () => {
 });
 
 describe('upcomingRow', () => {
+  it('a British town writes 9:30am, as on the rest of its pages (owner 2 Jan 2027)', () => {
+    const at = meetingWeeks(GLASGOW_WEEK, GLASGOW).flatMap((w) => w.meetings).map((m) => upcomingRow(m, 'gb', null, (s) => s).time);
+    expect([...new Set(at)].sort()).toEqual(['11:30am', '11am', '2pm', '9:30am']);
+  });
   it('Brookings Utility Board: date, weekday · time, agenda chip, anchor for the front page', () => {
     const [m] = buildMeetings([UTILITY], 'America/Chicago', false, undefined, BROOKINGS);
     const r = upcomingRow(m, 'us', null, (s) => `/s/${s}/`);

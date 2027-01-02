@@ -109,3 +109,17 @@ describe('Manchester, the site\'s own words', () => {
     expect(weatherOfficialLink('gb', 'scotland').label).toBe('SEPA Floodline');
   });
 });
+
+describe('no words of Glasgow on Manchester\'s about and contact pages (owner 2 Jan 2027)', () => {
+  const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+  it('the line on court reporting names Scotland for Scottish towns alone', () => {
+    const body = read('components/legal/gb/AboutBody.astro');
+    expect(body).toContain("siteConfig.region === 'Scotland' ? 'Scotland' : 'the UK'");
+    expect(body.match(/Scotland/g)).toHaveLength(2);
+    expect([gm.region, ALL_CONFIGS.find((c) => c.townId === 'glasgow')!.region]).toEqual(['England', 'Scotland']);
+  });
+  it('the contact page says what Manchester covers', () => {
+    expect(read('pages/contact.astro')).toContain("siteConfig.content?.contactCoverage ?? 'Glasgow City Council");
+    expect(gm.content!.contactCoverage).toContain('Greater Manchester');
+  });
+});

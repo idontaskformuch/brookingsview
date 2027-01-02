@@ -7,6 +7,8 @@ const wigan = (code: string) => `https://bewellwigan.org/timetable/?filterByLoca
 const move = (page: string) => `https://twmove.co.uk/locations/${page}/`;
 const oldham = (page: string) => `https://www.oldhamactive.co.uk/venue/${page}/`;
 const BE_WELL_PARKS = 'https://bewellwigan.org/timetable/';
+const better = (page: string) => `https://www.better.org.uk/leisure-centre/manchester/${page}`;
+const NETBALL = 'https://www.englandnetball.co.uk/'; // only for a date without a page of its own
 const INCLUSIVE = 'https://bewellwigan.org/inclusive-activities/';
 
 export const GREATER_MANCHESTER_SESSIONS: OpenSessionsConfig = {
@@ -15,6 +17,7 @@ export const GREATER_MANCHESTER_SESSIONS: OpenSessionsConfig = {
     wigan: { name: 'Wigan Leisure and Culture Trust', href: 'https://bewellwigan.org/' },
     oldham: { name: 'Oldham Community Leisure', href: 'https://www.oldhamactive.co.uk/' },
     better: { name: 'Better', href: 'https://www.better.org.uk/' },
+    netball: { name: 'England Netball', href: NETBALL },
   },
   venues: {
     'Move Altrincham': { name: 'Move Altrincham', borough: 'trafford', address: 'Oakfield Road, Altrincham, WA15 8EW', href: move('move-altrincham') },
@@ -39,7 +42,56 @@ export const GREATER_MANCHESTER_SESSIONS: OpenSessionsConfig = {
     'Chadderton Wellbeing': { name: 'Chadderton Wellbeing Centre', borough: 'oldham', address: 'Burnley Street, Chadderton, OL9 0JW', href: oldham('chadderton-wellbeing-centre') },
     'Failsworth Sports Centre': { name: 'Failsworth Sports Centre', borough: 'oldham', address: 'Brierley Avenue, Failsworth, M35 9HA', href: oldham('failsworth-sports-centre') },
     'Radclyffe Track': { name: 'Radclyffe Athletics Track', borough: 'oldham', address: 'Hunt Lane, Chadderton, OL9 0LS', href: oldham('radclyffe-leisure-centre') },
+    // England Netball's (2 Jan 2027): the postcodes are the feed's, the streets Better's feed's. Robin Park stands above.
+    'National Cycling Centre': { name: 'National Cycling Centre', borough: 'manchester', address: 'Stuart Street, M11 4DQ', href: NETBALL },
+    'Denmark Road Sports Centre': { name: 'Denmark Road Sports Centre', borough: 'manchester', address: '120 Denmark Road, M15 6FG', href: NETBALL },
+    'Woodhouse Park Lifestyle Centre': { name: 'Woodhouse Park Lifestyle Centre', borough: 'manchester', address: 'Woodhouse Park, M22 1QW', href: NETBALL },
+    'BeActive Urmston': { name: 'BeActive Urmston', borough: 'trafford', address: 'Urmston, M41 7FJ', href: NETBALL },
+    'The Oldham Academy North': { name: 'The Oldham Academy North', borough: 'oldham', address: 'Royton, OL2 5BF', href: NETBALL },
+    'Heywood Sports Village': { name: 'Heywood Sports Village', borough: 'rochdale', address: 'Heywood, OL10 4TW', href: NETBALL },
+    'Leigh Sports Village': { name: 'Leigh Sports Village', borough: 'wigan', address: 'Leigh, WN7 4JY', href: NETBALL },
+    'St Thomas More RC College': { name: 'St Thomas More RC College', borough: 'tameside', address: 'Denton, M34 6AF', href: NETBALL },
     'Debdale Outdoor Centre': { name: 'Debdale Outdoor Centre', borough: 'manchester', address: '1073 Hyde Road, Gorton, M18 7LJ', href: 'https://www.better.org.uk/leisure-centre/manchester/debdale-outdoor-centre' },
+  },
+  /** Owner 2 Jan 2027. The courts are those of Better's FacilityUse feed (read 1 Jan 2027, CC BY 4.0), a sport only where the owner has seen it on the
+   *  centre's own page: GLL's terms of use forbid reading better.org.uk by machine, so nothing here is checked there. Not confirmed, and so not shown:
+   *  badminton at Abraham Moss, Ardwick, Belle Vue, Moss Side and the National Cycling Centre; pickleball at Abraham Moss, Moss Side and the
+   *  National Cycling Centre; table tennis anywhere; tennis at the Tennis and Football Centre; netball at Moss Side. Addresses: the feed's. */
+  courts: {
+    borough: 'manchester', operator: 'better', pages: ['squash', 'basketball'],
+    venues: {
+      'abraham-moss': { name: 'Abraham Moss Leisure Centre', borough: 'manchester', address: 'Crescent Road, Crumpsall, M8 5UF', href: better('abraham-moss') },
+      'belle-vue': { name: 'Belle Vue Sports Village', borough: 'manchester', address: 'Kirkmanshulme Lane, M12 4TF', href: better('belle-vue-sports-village') },
+      'denmark-road': { name: 'Denmark Road Sports Centre', borough: 'manchester', address: '120 Denmark Road, M15 6FG', href: better('denmark-road-sports-centre') },
+      'hough-end': { name: 'Hough End Leisure Centre', borough: 'manchester', address: '480 Princess Road, Withington, M20 1HD', href: better('hough-end') },
+      'moss-side': { name: 'Moss Side Leisure Centre', borough: 'manchester', address: 'Moss Lane East, Hulme, M15 5NN', href: better('moss-side') },
+      'national-squash': { name: 'National Squash Centre', borough: 'manchester', address: 'Gate 13, Rowsley Street, Beswick, M11 3FF', href: better('regional-arena-national-squash') },
+      sugden: { name: 'Sugden Sports Centre', borough: 'manchester', address: '114 Grosvenor Street, M1 7HL', href: better('sugden-sports-centre') },
+    },
+    sports: {
+      squash: ['abraham-moss', 'hough-end', 'moss-side', 'national-squash', 'sugden'],
+      basketball: ['belle-vue', 'denmark-road', 'sugden'],
+      badminton: ['denmark-road', 'sugden'],
+      pickleball: ['sugden'],
+      netball: ['sugden'],
+    },
+  },
+  /** The eight pools of the council's page "Swimming in Manchester", and who swims free, as the owner read them on 2 Jan 2027: the council's site answers
+   *  our reader 403. Addresses: Better's feed; Wythenshawe Forum's from Everyone Active's page, 2 Jan 2027. */
+  pools: {
+    borough: 'manchester',
+    councilHref: 'https://secure.manchester.gov.uk/info/200087/sport_activities_and_fitness/5256/swimming_in_manchester/1',
+    weekendsHref: better('community/free-swimming'),
+    list: [
+      { name: 'Abraham Moss Leisure Centre', borough: 'manchester', address: 'Crescent Road, Crumpsall, M8 5UF', href: better('abraham-moss/timetable') },
+      { name: 'Arcadia Library and Leisure Centre', borough: 'manchester', address: 'Yew Tree Avenue, Levenshulme, M19 3PH', href: better('arcadia-leisure-centre/timetable') },
+      { name: 'East Manchester Leisure Centre', borough: 'manchester', address: '189 Grey Mare Lane, Beswick, M11 3ND', href: better('east-manchester/timetable') },
+      { name: 'Hough End Leisure Centre', borough: 'manchester', address: '480 Princess Road, Withington, M20 1HD', href: better('hough-end/timetable') },
+      { name: 'Manchester Aquatics Centre', borough: 'manchester', address: '2 Booth Street East, M13 9SS', href: better('manchester-aquatics-centre/timetable') },
+      { name: 'Moss Side Leisure Centre', borough: 'manchester', address: 'Moss Lane East, Hulme, M15 5NN', href: better('moss-side/timetable') },
+      { name: 'North City Family and Fitness Centre', borough: 'manchester', address: 'Upper Conran Street, Harpurhey, M9 4DA', href: better('north-city/timetable') },
+      { name: 'Wythenshawe Forum', borough: 'manchester', address: 'Simonsway, M22 5RX', href: 'https://www.everyoneactive.com/centre/wythenshawe-forum/#activities' },
+    ],
   },
   /** "Community Venues" is no place: the place stands first in the session's text. The first match is shown; a session with none is not shown
    *  (1 Jan 2027: pickleball on Thursdays at 7pm and 8pm, whose place is neither in the feed nor on bewellwigan.org/activity/pickleball/).

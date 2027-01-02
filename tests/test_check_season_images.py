@@ -18,3 +18,10 @@ def test_one_finding_per_town_and_season():
 def test_the_check_is_known_and_runs_every_day():
     assert f'"{CHECK_ID}"' in json.dumps(json.loads((ROOT / "qa/checks.json").read_text(encoding="utf-8")))
     assert "python -m scripts.check_season_images" in (ROOT / ".github/workflows/qa-daily.yml").read_text(encoding="utf-8")
+
+
+def test_it_runs_without_a_database(monkeypatch):
+    """qa-daily 53257385471, 2 Jan 2027: the job has no DATABASE_URL and lib/db.ts, which the script's imports reach, wants one."""
+    from scripts.check_season_images import read_gaps
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    assert "brookings_sd" in read_gaps()["towns"]

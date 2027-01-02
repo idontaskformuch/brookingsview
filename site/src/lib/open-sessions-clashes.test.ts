@@ -80,7 +80,9 @@ expect(joinRuns(swims(HB, 'General swim', 1)).map((r) => `${r.from}-${r.to}`)).t
     expect(joinRuns(swims(ASHTON, 'Fun and floats', 0)).map((r) => `${r.from}-${r.to}`).slice(-3)).toEqual(['12:00-13:00', '12:30-13:30', '13:30-15:30']);
   });
   it('one borough is named in the heading; a centre has a link at the top of the swimming page', () => {
-    expect(html('pickleball')).toContain('<h1>Pickleball in Wigan</h1>');
+    // Wigan's sessions and, since 2 Jan 2027, a court in Manchester.
+    expect(html('pickleball')).toContain('<h1>Pickleball in Greater Manchester</h1>');
+    expect(html('walking-football')).toMatch(/<h1>Walking football in (?!Greater)[A-Z]/);
     expect(html('open-swim')).toContain('href="#howe-bridge-leisure-centre"');
     expect(html('open-swim')).toContain('id="howe-bridge-leisure-centre"');
     expect(html('open-swim')).toContain('Times vary, see Details');

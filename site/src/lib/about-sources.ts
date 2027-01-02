@@ -161,6 +161,7 @@ const MANCHESTER_CURATED: CuratedSource[] = [
   { refs: ['open_sessions.trafford'], name: 'Trafford Community Leisure Trust (sport sessions)', url: 'https://twmove.co.uk/' },
   { refs: ['open_sessions.wigan'], name: 'Wigan Leisure and Culture Trust (sport sessions)', url: 'https://bewellwigan.org/' },
   { refs: ['open_sessions.oldham'], name: 'Oldham Community Leisure (sport sessions)', url: 'https://www.oldhamactive.co.uk/' },
+  { refs: ['open_sessions.netball'], name: 'England Netball (netball sessions)', url: 'https://www.englandnetball.co.uk/' },
   { refs: ['ticketmaster'], name: 'Ticketmaster (concerts & tickets)', url: 'https://www.ticketmaster.co.uk' },
   { refs: ['weather'], name: 'Met Office forecast', url: 'https://www.metoffice.gov.uk' },
   { refs: ['weather_alerts'], name: 'Met Office weather warnings', url: 'https://www.metoffice.gov.uk/weather/warnings-and-advice/uk-warnings' },
@@ -348,6 +349,7 @@ const BLURB_BODIES: Record<string, BlurbBody[]> = {
     { refs: ['open_sessions.trafford'], label: 'Trafford Community Leisure Trust' },
     { refs: ['open_sessions.wigan'], label: 'Wigan Leisure and Culture Trust' },
     { refs: ['open_sessions.oldham'], label: 'Oldham Community Leisure' },
+    { refs: ['open_sessions.netball'], label: 'England Netball' },
   ],
 };
 

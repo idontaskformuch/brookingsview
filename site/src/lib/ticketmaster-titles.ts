@@ -24,6 +24,8 @@ export const TITLE_FIXES: Record<string, string> = {
   'Man?? - La Residencia - Ages 21+': 'Maná - La Residencia - Ages 21+',
   '¥ØU$UK\u0080 ¥UK1MAT$U': '¥ØU$UK€ ¥UK1MAT$U',
   'Sabaton \u0096 The Legendary Tour': 'Sabaton – The Legendary Tour',
+  // The teams are not in Ticketmaster's title; NBA's own page names them (owner 2 Jan 2027).
+  'NBA Manchester Game 2027': 'NBA: New Orleans Pelicans v San Antonio Spurs',
 };
 
 /** Ticketmaster's own data sometimes carries "?" where a character was lost on their side ("Tim Burton???s The Nightmare Before

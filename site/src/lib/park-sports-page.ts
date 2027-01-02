@@ -27,7 +27,7 @@ export const PARK_SPORTS_STYLE = `<style>
 .ps-jump{display:flex;flex-wrap:wrap;gap:0 var(--ui-3);margin:0 0 var(--ui-3);padding:0;list-style:none;font-family:var(--font-ui);font-size:0.875rem}.ps-jump a{display:inline-flex;align-items:center;min-height:44px}
 .ps-jump [hidden],.ps-section[hidden],.ps[hidden],.ps-more[hidden]{display:none}
 .ps-section{margin:0 0 var(--ui-5);scroll-margin-top:var(--ui-5)}.ps-section h2{margin:0 0 var(--ui-1)}
-.ps-rows{list-style:none;margin:0;padding:0}.ps{padding:0.75rem 0;border-top:1px solid var(--rule)}
+.ps-section[data-courts],.ps-section[data-city-pools]{margin-top:var(--ui-4)}[data-city-pools]>h3{margin:var(--ui-5) 0 var(--ui-1)}.ps-rows{list-style:none;margin:0;padding:0}.ps{padding:0.75rem 0;border-top:1px solid var(--rule)}
 .ps h3{margin:0;font-size:1.0625rem}.ps p{margin:0.125rem 0 0;overflow-wrap:anywhere}
 .ps-meta{font-family:var(--font-ui);font-size:0.875rem;font-variant-numeric:tabular-nums;color:var(--ink-soft)}.ps-when{font-family:var(--font-ui);font-size:0.9375rem;font-variant-numeric:tabular-nums}
 .ps-lines{list-style:none;margin:0.125rem 0 0;padding:0}.ps-lines li{padding:0.125rem 0;overflow-wrap:anywhere}.ps-lines [hidden]{display:none}

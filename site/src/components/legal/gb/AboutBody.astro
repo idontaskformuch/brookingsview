@@ -27,7 +27,7 @@ const siblingSites = ALL_SITES.filter((s) => s.townId !== siteConfig.townId);
   <h2>What you won't find here</h2>
   <p>{siteConfig.siteName} does not cover arrests, charges, court proceedings or obituaries. That is a deliberate
   choice, not an oversight: this site exists to tell you what is happening in your city, not to follow anyone
-  through a hard moment in their life, and in Scotland reporting on live criminal proceedings carries real legal
+  through a hard moment in their life, and in {siteConfig.region === 'Scotland' ? 'Scotland' : 'the UK'} reporting on live criminal proceedings carries real legal
   risk.</p>
 
   <h2>Who built it</h2>

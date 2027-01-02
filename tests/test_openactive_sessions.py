@@ -72,3 +72,16 @@ def test_less_than_half_of_the_sessions_is_a_bad_read():
 def test_slots_and_the_feeds_that_said_no_are_not_read():
     text = " ".join(oa.FEEDS.values()).lower()
     assert not [w for w in ("slot", "bolton", "bury", "rochdale", "tameside", "salford") if w in text]
+
+
+def test_netball_a_row_per_date_with_a_postcode_of_the_region():
+    """Two real dates: the National Cycling Centre, 8 Jan, and Woodhouse Park, 31 Mar 2027 (in summer time; the clock stays 20:00); a camp without a series is left out."""
+    end, rows = oa.read_feed("netball", Feed({"a": {"items": ITEMS["netball"]["items"], "next": "b"}}), "a", [])
+    assert [(r["name"], r["venue"], r["postcode"], r["start"], r["to"]) for r in rows] == [
+        ("Walking Netball", "National Cycling Centre", "M11 4DQ", "2027-01-08T10:00", "11:00"),
+        ("Back to Netball", "Woodhouse Park Lifestyle Centre", "M22 1QW", "2027-03-31T20:00", "21:00")]
+    assert end == "b" and set(rows[0]) == {"id", "name", "venue", "postcode", "start", "to", "url"}  # nobody's name or address
+    far = json.loads(json.dumps(ITEMS["netball"]["items"][0]))
+    far["data"]["superEvent"]["location"]["address"]["postalCode"] = "G31 4HA"  # changed: another region
+    assert oa.read_feed("netball", Feed({"a": {"items": [far], "next": "b"}}), "a", []) == ("b", [])
+    oa.check("netball", [], [{}] * 10)  # the season is over

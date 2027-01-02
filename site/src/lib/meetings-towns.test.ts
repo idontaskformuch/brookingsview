@@ -135,7 +135,7 @@ describe('Glasgow (CoInS)', () => {
   });
   it('uses British dates and a 24-hour clock, and no topic labels', () => {
     const [m] = buildMeetings([coins(1, 'Licensing Board', '2026-11-06T10:00:00.000Z', { agenda_items: [{ title: 'Licensing (Scotland) Act 2005 - Applications for Various Types of Licences' }] })], 'Europe/London', true, undefined, GL);
-    expect(m).toMatchObject({ dateLabel: 'Fri 6 Nov', time: '10:00', topics: [] });
+    expect(m).toMatchObject({ dateLabel: 'Fri 6 Nov', time: '10am', topics: [] });
     expect(formatYmd('2026-11-06', true, 'gb')).toBe('Fri 6 Nov 2026');
   });
   it('only the source\'s own agenda link is an agenda; the committee page is not', () => {

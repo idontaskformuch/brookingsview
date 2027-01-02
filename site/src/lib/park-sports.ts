@@ -12,6 +12,7 @@
  *  - Left out: a year package beside its own seasons ("Special Olympics Seasonal Sports - FWS"), permits and staff offerings.
  *  - /sports/adaptive/ holds only titles reviewed by hand (ADAPTIVE_TITLES). A new one is not there until it is added, and the build log names it. */
 import { daysCompact, timesCompact } from './answer-facility';
+import { formatClock } from './facility-hours';
 import { rangeLabel, rowDate } from './public-holidays';
 import adaptiveTitles from '../data/park-sports/adaptive-titles.json';
 import known from '../data/park-sports/read-2026-12-30.json';
@@ -302,7 +303,7 @@ const listed = (xs: string[]): string => (xs.length < 2 ? xs.join('') : `${xs.sl
 export function slotWords(slots: Slot[], country: 'us' | 'gb' = 'us'): string {
   const byDay = new Map<number, string[]>();
   for (const s of [...slots].sort((a, b) => mondayFirst(a.weekday) - mondayFirst(b.weekday) || a.from.localeCompare(b.from))) {
-    const t = timesCompact(s.from, s.to, country);
+    const t = s.from === s.to ? formatClock(s.from, country === 'gb') : timesCompact(s.from, s.to, country); // no length in the source: the start alone
     byDay.set(s.weekday, [...(byDay.get(s.weekday) ?? []), t]);
   }
   const groups = new Map<string, number[]>();

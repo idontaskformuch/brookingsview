@@ -28,3 +28,47 @@ def test_the_digest_generation_is_gone_and_ratings_only_is_required(monkeypatch)
     assert "INSERT INTO stories" not in src and "safe_create" not in src and "anthropic" not in src
     monkeypatch.setattr(sys, "argv", ["workplace_watch_digest", "--config", "configs/moreno_valley_ca.json"])
     assert wwd.main() == 2
+
+
+class _Conn:
+    """A connection that has no row yet and records what is written."""
+    def __init__(self):
+        self.sql = []
+
+    def cursor(self):
+        return self
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        return False
+
+    def execute(self, sql, _params=None):
+        self.sql.append(" ".join(sql.split()))
+
+    def fetchone(self):
+        return None
+
+    def commit(self):
+        self.sql.append("COMMIT")
+
+
+def test_an_employer_without_a_theme_summary_is_skipped_and_the_run_goes_on(monkeypatch, capsys):
+    """Run 53202750420, 1 Jan 2027 21:31Z: a null theme_summary for employer 5 (rating 3) broke the NOT NULL column, the job stopped and
+    Moreno Valley was not deployed (issue #44). Owner 2 Jan: skip that employer, the rest goes on."""
+    import sys
+    from ai_pipeline import workplace_watch_digest as wwd
+    conn = _Conn()
+    snippet = [{"title": "Glassdoor", "description": "3.0 out of 5 stars"}]
+    cfg = {"display_name": "Moreno Valley", "state": "CA"}
+    assert wwd.write_ratings_only(conn, "moreno_valley_ca", {"id": 5, "name": "Ross Dress for Less"}, date(2027, 1, 1), snippet, cfg, "93e57f", False, False) is False
+    assert not [s for s in conn.sql if s.startswith("INSERT")] and "COMMIT" not in conn.sql
+
+    monkeypatch.setenv("DATABASE_URL", "postgresql://none")
+    monkeypatch.setattr(wwd, "db_connect", lambda _url: conn)
+    monkeypatch.setattr(wwd, "gather_employers", lambda *_: [{"id": 5, "name": "Ross Dress for Less"}, {"id": 2, "name": "Skechers U.S.A."}])
+    monkeypatch.setattr(wwd.search_client, "brave_search", lambda _q: snippet)
+    monkeypatch.setattr(sys, "argv", ["x", "--config", "configs/moreno_valley_ca.json", "--ratings-only"])
+    assert wwd.main() == 0
+    assert "2 of 2 employers (Ross Dress for Less, Skechers U.S.A.)" in capsys.readouterr().out

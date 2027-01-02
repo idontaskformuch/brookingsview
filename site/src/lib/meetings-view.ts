@@ -10,6 +10,7 @@ import { isSandboxUrl } from './sandbox-url';
 import { ukTitleHeld } from './uk-title-guard.gb';
 import { MEETINGS_TOWNS } from '../config/meetings';
 import { buildNow } from './build-clock.mjs';
+import { formatClockCompact } from './country-profile';
 import { MEETING_MAX_ITEM_TITLE as MAX_ITEM_TITLE, MEETING_ARCHIVE_PAGE_SIZE as ARCHIVE_PAGE_SIZE } from './constants';
 export { MAX_ITEM_TITLE, ARCHIVE_PAGE_SIZE };
 
@@ -139,7 +140,7 @@ export function parseClock(text: string | null | undefined): [number, number] | 
 
 export interface MeetingWhen {
   ymd: string;
-  /** "5:30 PM", or null when the source gives no time. */
+  /** "5:30 PM" ("5:30pm" in a British town), or null when the source gives no time. */
   time: string | null;
   /** The real instant, only when there is a time. */
   startMs: number | null;
@@ -152,7 +153,7 @@ export function meetingWhen(row: MeetingRow, tz: string, hasTime: boolean, local
   if (hasTime) {
     const p = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
     const t = locale === 'gb'
-      ? new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d)
+      ? formatClockCompact(d, tz)
       : new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' }).format(d);
     return { ymd: p, time: t, startMs: d.getTime() };
   }
