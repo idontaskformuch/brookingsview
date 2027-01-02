@@ -2,21 +2,21 @@
  *  has them by the rules it has (owner 31 Dec 2026: /new-year/ had the Second City's evening, /tonight/, /today/, /events/ and /this-week/ did not).
  *  They replace any ticket listing of the same show that day: Ticketmaster had the Second City at 8 PM, the theater has 7 and 10 PM. */
 import { NEW_YEAR_FACTS } from '../config/new-year/facts';
-import { ORGANISER_EVENTS } from '../config/gb/organiser-events';
+import { LISTED_BY_HAND } from '../config/gb/listed-by-hand';
 import { DEFAULT_EVENT_MS, localInstantIso } from './local-day';
 import { haversineMiles } from './town-boundary';
 import type { TicketmasterFeedItem } from './ticketmaster';
 
 export interface VenueShowTown { townId?: string; timezone?: string; center: { latitude: number; longitude: number } }
 
-/** Events no feed of ours has, from the organiser's own page (config/gb/organiser-events.ts, owner 2 Jan 2027): a listing per day, until it closes. */
-function organiserListings(town: VenueShowTown, now: Date): TicketmasterFeedItem[] {
-  return ORGANISER_EVENTS.filter((e) => e.townId === town.townId).flatMap((e) => e.days.flatMap(([day, from, to]): TicketmasterFeedItem[] => {
+/** Events no feed of ours has, from the organiser's own page (config/gb/listed-by-hand.ts, owner 2 Jan 2027): a listing per day, until it closes. */
+function handListings(town: VenueShowTown, now: Date): TicketmasterFeedItem[] {
+  return LISTED_BY_HAND.filter((e) => e.townId === town.townId).flatMap((e) => e.days.flatMap(([day, from, to]): TicketmasterFeedItem[] => {
     const [y, m, d] = day.split('-').map(Number);
     const at = (t: string) => localInstantIso({ y, m, d }, Number(t.slice(0, 2)), Number(t.slice(3, 5)), town.timezone!);
     if (Date.parse(at(to)) <= now.getTime()) return [];
     return [{ sourceKind: 'ticketmaster', occurs_at: at(from).replace('.000Z', 'Z'), ticketmasterEvent: {
-      id: `organiser-${e.id}-${day}`, title: e.title, attractionId: null, venueId: `venue:${e.venue.name}`, venueName: e.venue.name,
+      id: `by-hand-${e.id}-${day}`, title: e.title, attractionId: null, venueId: `venue:${e.venue.name}`, venueName: e.venue.name,
       venueLatitude: e.venue.lat, venueLongitude: e.venue.lon, venueAddress: e.venue.address, venueCity: e.venue.city, venueStateCode: null, venueCountryCode: 'GB', venuePostalCode: e.venue.postcode,
       venueDistanceMiles: haversineMiles(town.center.latitude, town.center.longitude, e.venue.lat, e.venue.lon),
       ticketUrl: e.url, imageUrl: null, imageWidth: null, imageHeight: null, priceRangeText: null, priceMin: null, priceMax: null, priceCurrency: null,
@@ -26,7 +26,7 @@ function organiserListings(town: VenueShowTown, now: Date): TicketmasterFeedItem
 }
 
 export function withVenueShows(given: TicketmasterFeedItem[], town: VenueShowTown, now: Date): TicketmasterFeedItem[] {
-  const items = town.timezone ? [...given, ...organiserListings(town, now)] : given;
+  const items = town.timezone ? [...given, ...handListings(town, now)] : given;
   const said = NEW_YEAR_FACTS.filter((f) => f.townId === town.townId).flatMap((f) => f.shows.map((s) => ({ ...s, year: f.year })));
   if (said.length === 0 || !town.timezone) return items;
   const tz = town.timezone;

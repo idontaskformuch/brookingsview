@@ -4,7 +4,7 @@ export interface OrganiserEvent {
   townId: string; id: string; title: string; url: string; days: [string, string, string][]; segment: string; genre: string;
   venue: { name: string; address: string; city: string; postcode: string; lat: number; lon: number };
 }
-export const ORGANISER_EVENTS: OrganiserEvent[] = [
+export const LISTED_BY_HAND: OrganiserEvent[] = [
   // https://nbaevents.nba.com/manchester/nbahouse, read 2 Jan 2027: "Entry to NBA House Manchester is completely free. Register for your ticket".
   { townId: 'greater_manchester', id: 'nba-house-2027', title: 'NBA House Manchester: free entry, register first', url: 'https://nbaevents.nba.com/manchester/nbahouse',
     days: [['2027-01-15', '10:00', '20:00'], ['2027-01-16', '12:00', '20:00'], ['2027-01-17', '10:00', '18:00']], segment: 'Family', genre: 'Family',
