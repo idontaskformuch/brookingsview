@@ -1,5 +1,6 @@
 /** Manchester's pools, courts and netball (owner 2 Jan 2027, .claude/specs/manchester-svar-2jan.md). Netball: fixtures/netball-2027-01-02.json, real rows of
  *  England Netball's feed; the other sessions: fixtures/open-sessions-2027-01-01.json. */
+import { readFileSync, readdirSync } from 'node:fs';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import netball from './fixtures/netball-2027-01-02.json';
 import fixture from './fixtures/open-sessions-2027-01-01.json';
@@ -8,6 +9,9 @@ import { OPEN_SPORTS, courtsOf, openSports, sessionRows, sportRows, type Session
 
 /** Wigan's own row of the session, as stored; the sentence with a person's telephone number left out. */
 const OWN = {"id": "RPL2CWN11001026", "name": "Walking Netball", "text": "(16yrs+) A Be Well Sports session. A fun, social session suitable for all abilities.  Rediscover the joys of playing walking netball in a friendly, slow-paced and non-competitive way.", "times": [{"to": "12:00", "days": [2], "from": "11:00", "start": "2026-10-27"}], "venue": "Robin Park Leisure Centre", "prices": [["Adult", 4.5], ["Concession", 4.5], ["Senior", 4.5]], "category": "Sports Session"};
+/** Leigh's Thursdays: Wigan's row, as stored without its sentence on contact, and England Netball's first three dates. */
+const LEIGH_OWN = {"id": "LLC4WN10000126", "name": "Walking Netball", "text": "(16yrs+) A Be Well Sports session, ideal for anyone looking to return to a sport or looking to try something new!", "times": [{"to": "11:00", "days": [4], "from": "10:00", "start": "2027-01-07"}], "venue": "Leigh Leisure Centre", "prices": [["Adult", 4.5], ["Concession", 4.5], ["Senior", 4.5]], "category": "Sports Session"};
+const LEIGH_NETBALL = [{"id": "261839", "name": "Walking Netball", "venue": "Leigh Sports Village", "postcode": "WN7 4JY", "start": "2027-01-07T11:00", "to": "12:00", "url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=EaLtq%2b9fnlozC3lOvrnZFmWk5WH%2fC8pWkUK19w"}, {"id": "261840", "name": "Walking Netball", "venue": "Leigh Sports Village", "postcode": "WN7 4JY", "start": "2027-01-14T11:00", "to": "12:00", "url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=EaLtq%2b9fnlozC3lOvrnZFmWk5WH%2fC8pWkUK19w"}, {"id": "261841", "name": "Walking Netball", "venue": "Leigh Sports Village", "postcode": "WN7 4JY", "start": "2027-01-21T11:00", "to": "12:00", "url": "https://engage.englandnetball.co.uk//SessionFinder/CourseDetails?qs=EaLtq%2b9fnlozC3lOvrnZFmWk5WH%2fC8pWkUK19w"}];
 const TODAY = '2027-01-02';
 const sources = [...fixture, ...netball] as unknown as SessionSource[];
 const rows = sessionRows(sources, CONFIG, TODAY);
@@ -50,7 +54,13 @@ describe('netball', () => {
     const at = sportRows(sessionRows([...(netball as unknown as SessionSource[]), own], CONFIG, TODAY), 'netball').filter((r) => r.venue.name === 'Robin Park Leisure Centre');
     expect(at.map((r) => [r.operator, r.from, r.to, r.price])).toEqual([['wigan', '11:00', '12:00', '£4.50']]);
   });
-  it('links to the session at England Netball', () => expect(net.every((r) => r.venue.href.startsWith('https://engage.englandnetball.co.uk/'))).toBe(true));
+  it('the same place, day and sport from two sources: the centre’s own, by the postcode where the names differ (Leigh, Thu)', () => {
+    const at = (x: SessionSource[]) => sportRows(sessionRows(x, CONFIG, TODAY), 'netball').filter((r) => r.venue.name.startsWith('Leigh')).map((r) => [r.operator, r.weekday, r.from]);
+    const theirs = { source_id: 'netball', confirmed_at: '2027-01-02T08:00:00Z', rows: LEIGH_NETBALL } as unknown as SessionSource, own = { source_id: 'wigan', confirmed_at: '2027-01-02T08:00:00Z', rows: [LEIGH_OWN] } as unknown as SessionSource;
+    expect(at([theirs])).toEqual([['netball', 4, '11:00']]);
+    expect(at([theirs, own])).toEqual([['wigan', 4, '10:00']]);
+  });
+  it('links to the session at England Netball', () => expect(net.every((r) => r.venue.href?.startsWith('https://engage.englandnetball.co.uk/'))).toBe(true));
   it('a date that is off is named', () => {
     const off = (netball as unknown as { rows: { venue: string; start: string }[] }[]).map((s) => ({ ...s, rows: s.rows.filter((r) => !(r.venue === 'National Cycling Centre' && r.start === '2027-01-15T10:00')) })); // changed: 15 Jan is off
     expect(sessionRows(off as unknown as SessionSource[], CONFIG, TODAY).find((r) => r.venue.name === 'National Cycling Centre')!.off).toEqual(['2027-01-15']);
@@ -58,11 +68,11 @@ describe('netball', () => {
 });
 
 describe('courts to book', () => {
-  it('only the sports the owner has seen on the centre’s own page', () => {
+  it('only the sports the owner has seen on the council’s page of the centre', () => {
     const names = (slug: string) => courtsOf(CONFIG, slug).map((v) => v.name);
     expect(names('squash')).toEqual(['Abraham Moss Leisure Centre', 'Hough End Leisure Centre', 'Moss Side Leisure Centre', 'National Squash Centre', 'Sugden Sports Centre']);
-    expect(names('basketball')).toEqual(['Belle Vue Sports Village', 'Denmark Road Sports Centre', 'Sugden Sports Centre']);
-    expect(names('badminton')).toEqual(['Denmark Road Sports Centre', 'Sugden Sports Centre']);
+    const halls = ['Abraham Moss Leisure Centre', 'Ardwick Sports Hall', 'Belle Vue Sports Village', 'Denmark Road Sports Centre', 'Moss Side Leisure Centre', 'National Cycling Centre', 'Sugden Sports Centre'];
+    for (const slug of ['basketball', 'badminton', 'netball']) expect(names(slug)).toEqual(halls);
     expect(names('pickleball')).toEqual(['Sugden Sports Centre']);
     expect(names('table-tennis')).toEqual([]);
   });
@@ -73,6 +83,19 @@ describe('courts to book', () => {
     expect(text(p.html)).not.toMatch(/\d(?:am|pm)|£|sessions?\b|Monday|days, times/i);
     expect(openSports([], CONFIG).map((s) => s.sport.slug)).toEqual(['basketball', 'squash']);
   });
+  it('link to the council’s page; Denmark Road and Sugden have none there and stand without a link', () => {
+    const s = section(page.openSportHtml(sport('badminton'), sportRows(rows, 'badminton')), 'courts');
+    expect(s.match(/>Council page</g)).toHaveLength(5);
+    expect(s).toContain('/basketball-baseball-or-softball/national-cycling-centre"');
+    expect(text(s)).toMatch(/120 Denmark Road, M15 6FG\s+Moss Side/);
+  });
+  it('the sources: the council under its licence, Better’s feed by name', () => {
+    const squash = text(page.openSportHtml(sport('squash'), [])), pickle = text(page.openSportHtml(sport('pickleball'), sportRows(rows, 'pickleball')));
+    expect(squash).toContain('Manchester City Council, Open Government Licence v3.0');
+    expect(squash).toContain('Better (OpenActive), CC BY 4.0');
+    expect(pickle).not.toContain('Manchester City Council'); // Sugden alone, from the feed
+    expect(page.openSportMeta(sport('squash'), []).sources.map((s) => s.name)).toEqual(['Manchester City Council', 'Better']);
+  });
   it('stand apart from the sessions', () => {
     const html = page.openSportHtml(sport('badminton'), sportRows(rows, 'badminton'));
     expect(html.indexOf('id="courts"')).toBeGreaterThan(html.lastIndexOf('data-open-session'));
@@ -81,19 +104,35 @@ describe('courts to book', () => {
   });
 });
 
+describe('no link to GLL (owner 2 Jan 2027)', () => {
+  const GLL = /\b(?:better\.org\.uk|gll\.org|nationalcyclingcentre\.com)\b/i;
+  it('in the source of any town', () => {
+    const root = new URL('../', import.meta.url), dirs = [root, new URL('../../../configs/', import.meta.url)];
+    const hits = dirs.flatMap((d) => readdirSync(d, { recursive: true, encoding: 'utf8' }).filter((f) => /\.(ts|astro|json|mjs)$/.test(f) && !f.includes('open-sessions-courts.test'))
+      .filter((f) => GLL.test(readFileSync(new URL(f.replace(/\\/g, '/'), d), 'utf8'))));
+    expect(hits).toEqual([]);
+  });
+  it('on the pages', () => {
+    for (const s of OPEN_SPORTS) expect(page.openSportHtml(s, sportRows(rows, s.slug))).not.toMatch(GLL);
+    expect(page.openSportsListHtml(rows)).not.toMatch(GLL);
+  });
+});
+
 describe('the pools of the city', () => {
   const html = () => page.openSportHtml(sport('open-swim'), sportRows(rows, 'open-swim'));
-  it('are first on the page, eight with address and timetable, without times', () => {
+  it('are first on the page, eight with address and the council’s page, without times', () => {
     const s = section(html(), 'city-pools');
     expect(s.match(/data-place=/g)).toHaveLength(8);
-    expect(s.match(/>Timetable</g)).toHaveLength(8);
+    expect(s.match(/>Council page</g)).toHaveLength(8);
     expect(text(s)).not.toMatch(/\d(?:am|pm)|\d[:.]\d\d/);
     expect(html().indexOf('id="city-pools"')).toBeLessThan(html().indexOf('data-open-session'));
-    expect(s).toContain('https://www.everyoneactive.com/centre/wythenshawe-forum/');
+    expect(s).toContain('/wythenshawe-forum-leisure-centre"');
+    expect(text(s)).toContain('Manchester City Council, Open Government Licence v3.0');
   });
-  it('free swimming is for residents only, and the weekend hours are a link', () => {
+  it('free swimming is for residents only, with what to bring', () => {
     const s = text(section(html(), 'city-pools'));
     expect(s).toContain('Only for people who live in the city of Manchester: Aged 60 and over: all year Aged 16 and under: in the school holidays');
-    expect(section(html(), 'city-pools')).toContain('/leisure-centre/manchester/community/free-swimming');
+    expect(s).toContain('Register at the pool with proof of age and address.');
+    expect(section(html(), 'city-pools')).toContain('https://www.manchester.gov.uk/parks-leisure-and-the-arts/sport-activities-and-fitness/swimming-in-manchester"');
   });
 });

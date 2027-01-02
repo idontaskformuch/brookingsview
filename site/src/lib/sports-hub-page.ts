@@ -19,7 +19,7 @@ import { SPORTS_FORM_MIN as FORM_MIN } from './constants';
 
 export interface HubPage {
   title: string; description: string; h1: string; meta: string | null; html: string; aboutHtml: string;
-  sources: { name: string; href: string }[]; noindex: boolean;
+  sources: { name: string; href?: string }[]; noindex: boolean;
 }
 
 const esc = (v: unknown): string => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

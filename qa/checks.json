@@ -1910,8 +1910,13 @@
     },
     "build.courts-are-not-sessions": {
       "severity": "hard",
-      "born_from": "Owner 2 Jan 2027, Better's courts in Manchester: a sport is shown only if the centre's own page names it, courts stand apart from sessions with times, and a page with courts alone has no 'days, times and prices' in its title. Test: open-sessions-courts.test.ts.",
+      "born_from": "Owner 2 Jan 2027, Better's courts in Manchester: a sport is shown only if the centre's own page, or the council's page of it, names it, courts stand apart from sessions with times, and a page with courts alone has no 'days, times and prices' in its title. Test: open-sessions-courts.test.ts.",
       "what": "an unconfirmed court is shown, or a page of courts promises times or prices (vitest)"
+    },
+    "build.no-link-to-gll": {
+      "severity": "hard",
+      "born_from": "Owner 2 Jan 2027: the first version of Manchester's court and pool pages linked to better.org.uk, whose terms (GLL) allow no links without consent. Fix: the council's pages, typed in by the owner, in config/open-sessions/greater_manchester.gb.ts. Test: open-sessions-courts.test.ts.",
+      "what": "any town's source or Manchester's sport pages link to better.org.uk, gll.org or nationalcyclingcentre.com (vitest)"
     },
     "build.session-without-a-length": {
       "severity": "hard",

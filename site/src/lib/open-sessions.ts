@@ -25,9 +25,10 @@ export interface SessionDate { id: string; series: string; start: string }
 /** England Netball has a row per date (owner 2 Jan 2027). */
 export interface NetballDate { id: string; name: string; venue: string; postcode: string; start: string; to: string; url: string | null }
 export interface SessionSource { source_id: string; confirmed_at: string; rows: (OpenSession | SessionDate | NetballDate)[] }
-export interface SessionVenue { name: string; borough: string; address?: string; href: string }
+export interface SessionVenue { name: string; borough: string; address?: string;
+  /** Left out where no page may be linked (GLL's terms, owner 2 Jan 2027). */ href?: string }
 export interface OpenSessionsConfig {
-  operators: Record<string, { name: string; href: string }>;
+  operators: Record<string, { name: string; href?: string }>;
   venues: Record<string, SessionVenue>;
   /** `match`: in the session's name or text. `weekday` and `hours` where the place follows from the time; `href`: the page that says so. */
   places: { match: RegExp; weekday?: number; hours?: [string, string]; name: string; address?: string; href?: string }[];
@@ -39,8 +40,8 @@ export interface OpenSessionsConfig {
   /** Courts one books, without set times (owner 2 Jan 2027): never mixed with the sessions. By sport, only what the centre's own page names too. */
   courts?: { borough: string; operator: string; venues: Record<string, SessionVenue>; sports: Record<string, string[]>;
     /** Sports with a page from their courts alone, whatever the number of sessions. */ pages: string[] };
-  /** Pools without times here: a place and a link to its own timetable. */
-  pools?: { borough: string; list: SessionVenue[]; councilHref: string; weekendsHref: string };
+  /** Pools without times here: a place and a link to the council's page of it. `operator`: whose feed has the addresses. */
+  pools?: { borough: string; operator: string; list: SessionVenue[]; councilHref: string };
 }
 export interface SessionRow {
   id: string; operator: string; sport: string; title: string; venue: SessionVenue; weekday: number; from: string; to: string;
@@ -291,8 +292,11 @@ export function sessionRows(given: SessionSource[], c: OpenSessionsConfig, today
       }
     }
   }
-  // England Netball lists a centre's own session too (Robin Park, Tue 11am, 2 Jan 2027): the centre's row stays, it has the end and the price.
-  const found = [...out.values()], rows = found.filter((r) => r.operator !== 'netball' || !found.some((o) => o.operator !== 'netball' && o.sport === r.sport && o.title === r.title && o.venue.name === r.venue.name && o.weekday === r.weekday && o.from === r.from));
+  // England Netball lists the centres' own sessions too: the same place, day and sport from two sources is the centre's (owner 2 Jan 2027). Robin Park,
+  // Tue 11am under the same name; Leigh, Thu 10am at "Leigh Leisure Centre" and 11am at "Leigh Sports Village", one postcode.
+  const found = [...out.values()], postcode = (v: SessionVenue) => v.address?.match(/[A-Z]{1,2}\d[A-Z\d]? \d[A-Z]{2}$/)?.[0];
+  const samePlace = (a: SessionVenue, b: SessionVenue) => a.name === b.name || (!!postcode(a) && postcode(a) === postcode(b));
+  const rows = found.filter((r) => r.operator !== 'netball' || !found.some((o) => o.operator !== 'netball' && o.sport === r.sport && o.weekday === r.weekday && samePlace(o.venue, r.venue)));
   return settle(holidayRows(rows, c.hideHoliday, today));
 }
 

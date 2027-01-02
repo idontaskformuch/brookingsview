@@ -73,7 +73,7 @@ describe('the pages', () => {
     const town = ALL_CONFIGS.find((c) => c.openSessions)!;
     const slugs = town.areas!.list.map((a) => a.slug);
     for (const v of Object.values(CONFIG.venues)) expect(slugs).toContain(v.borough);
-    expect(Object.values(CONFIG.venues).every((v) => v.href.startsWith('https://'))).toBe(true);
+    expect(Object.values(CONFIG.venues).filter((v) => !v.href?.startsWith('https://')).map((v) => v.name)).toEqual(['Debdale Outdoor Centre']); // GLL's: no link (owner 2 Jan 2027)
   });
   it('only Greater Manchester has them, and its /sports/ is built', () => {
     expect(ALL_CONFIGS.filter((c) => c.openSessions).map((c) => c.townId)).toEqual(['greater_manchester']);
